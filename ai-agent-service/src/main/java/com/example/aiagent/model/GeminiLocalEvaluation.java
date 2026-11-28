@@ -16,7 +16,7 @@ import static com.example.aiagent.model.GeminiExtractionProtocol.*;
  * Admission is intentionally separate from optional signed governance. */
 public final class GeminiLocalEvaluation {
     static final String ORACLE = "local-development-oracle-v1.json";
-    static final String ORACLE_HASH = "c049d90677a652cb6e093c943f639190a6a14bd8f07a6f41f77097c948ff45b3";
+    static final String ORACLE_HASH = "3789ffa6169db4d1e251a6b5b37b525a6563f31d7f74371ffb27e16009d2815f";
     static final String REVIEW = "TECHNICALLY_REVIEWED_DEVELOPMENT_EVALUATION";
     private static final int HARD_CAP = 120;
     private static final Map<String,Integer> PHASE_CAPS = Map.of("TECHNICAL",5,"EXISTING",40,"DIAGNOSTIC",15,"SIMPLIFIED",40,"GENERALIZATION",20);

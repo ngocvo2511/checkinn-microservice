@@ -23,7 +23,8 @@ class GeminiSharedAllocationTest {
         Files.write(descriptor,GeminiOperatorApproval.JSON.writeValueAsBytes(support.allocation(requests,"C1","C2","C3")));
     }
     Process start(String campaign,String mode,String...extras) throws Exception {
-        var command=new ArrayList<String>(List.of(Path.of(System.getProperty("java.home"),"bin","java.exe").toString(),"-Djava.security.manager=allow","-cp",
+        String executable = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win") ? "java.exe" : "java";
+        var command=new ArrayList<String>(List.of(Path.of(System.getProperty("java.home"),"bin",executable).toString(),"-Djava.security.manager=allow","-cp",
                 System.getProperty("surefire.test.class.path",System.getProperty("java.class.path")),GeminiAllocationChild.class.getName(),descriptor.toString(),directory.toString(),campaign,mode));
         command.addAll(List.of(extras));
         return new ProcessBuilder(command).redirectError(directory.resolve("child-"+UUID.randomUUID()+".stderr").toFile()).start();

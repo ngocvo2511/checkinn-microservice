@@ -50,7 +50,7 @@ class GeminiEvaluationMetricsTest {
     @Test void manifestIsPinnedAndSplitsAreDisjointWithoutDroppingDifficultCases() throws Exception {
         byte[] bytes;
         try(var in=getClass().getResourceAsStream("/gemini/vietnamese-nlu-evaluation-candidates-v1.json")) { bytes=Objects.requireNonNull(in).readAllBytes(); }
-        assertThat(hash(bytes)).isEqualTo("9771883545b6bbb20739d28c44205d9b7fd108ff26abe4a4ddd4ea656634e950");
+        assertThat(hash(bytes)).isEqualTo(GeminiEvaluationDataset.HASH);
         var fixtures=GeminiLlmProviderAdapter.JSON.readTree(bytes).path("fixtures"); assertThat(fixtures.size()).isEqualTo(60);
         var ids=new HashSet<String>(); var utterances=new HashSet<String>(); var splits=new HashMap<String,Integer>();
         for(var f:fixtures) {

@@ -10,7 +10,7 @@ import static com.example.aiagent.model.GeminiExtractionProtocol.*;
 /** Pinned synthetic inputs; reviewer oracle is separately hashed and signed by campaign authority.
  * No supplied context is sent to Gemini: current protocol is single-utterance extraction only. */
 final class GeminiEvaluationDataset {
-    static final String HASH = "9771883545b6bbb20739d28c44205d9b7fd108ff26abe4a4ddd4ea656634e950";
+    static final String HASH = "57e1789cdae2f60f091c56d7d29528cce9ba6f6e28a503e6476cfbe635b96446";
     static final String DATASET_VERSION = "vietnamese-nlu-evaluation-candidates-v1";
     record Expectation(JsonNode response, boolean backendExpected, String grammarCategory, boolean remoteApproved) {
         Expectation { response = response.deepCopy(); }
