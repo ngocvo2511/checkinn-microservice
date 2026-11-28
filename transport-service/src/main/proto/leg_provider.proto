@@ -1,0 +1,153 @@
+syntax = "proto3";
+
+// Shared contract between order-service and every sellable vertical. Each service keeps its own copy;
+// only append fields and enum values so separately deployed services stay wire-compatible.
+package checkinn.leg.v1;
+
+option java_multiple_files = true;
+option java_package = "com.checkinn.leg.v1";
+
+// Business results travel in each response's outcome. A gRPC error status means the call itself failed:
+// UNAVAILABLE and DEADLINE_EXCEEDED are safe to retry with the same command_id; ALREADY_EXISTS with
+// description IDEMPOTENCY_CONFLICT means a command_id was reused with different input.
+service LegProvider {
+  rpc Quote(QuoteRequest) returns (QuoteResponse);
+  rpc Hold(HoldRequest) returns (HoldResponse);
+  rpc Confirm(ConfirmRequest) returns (ConfirmResponse);
+  rpc Release(ReleaseRequest) returns (ReleaseResponse);
+  rpc Cancel(CancelRequest) returns (CancelResponse);
+}
+
+message BusSeats {
+  string departure_id = 1;
+  repeated string seat_codes = 2;
+}
+
+message TourSlots {
+  string departure_id = 1;
+  int32 slots = 2;
+}
+
+message HotelRooms {
+  string hotel_id = 1;
+  string room_type_id = 2;
+  string check_in_date = 3;
+  string check_out_date = 4;
+  int32 quantity = 5;
+  int32 adults = 6;
+  int32 children = 7;
+}
+
+message LegItem {
+  oneof item {
+    BusSeats bus = 1;
+    TourSlots tour = 2;
+    HotelRooms hotel = 3;
+  }
+}
+
+// Amounts are whole VND.
+message LegQuote {
+  int64 unit_price = 1;
+  int64 total_price = 2;
+  string currency = 3;
+  string policy_code = 4;
+  int32 policy_version = 5;
+  string quote_expires_at = 6;
+}
+
+enum QuoteOutcome {
+  QUOTE_OUTCOME_UNSPECIFIED = 0;
+  QUOTE_OUTCOME_QUOTED = 1;
+  QUOTE_OUTCOME_NOT_SELLABLE = 2;
+}
+
+message QuoteRequest {
+  LegItem item = 1;
+}
+
+message QuoteResponse {
+  QuoteOutcome outcome = 1;
+  LegQuote quote = 2;
+}
+
+enum HoldOutcome {
+  HOLD_OUTCOME_UNSPECIFIED = 0;
+  HOLD_OUTCOME_HELD = 1;
+  HOLD_OUTCOME_CONFLICT = 2;
+  HOLD_OUTCOME_NOT_SELLABLE = 3;
+  HOLD_OUTCOME_PRICE_CHANGED = 4;
+}
+
+message HoldRequest {
+  string command_id = 1;
+  string order_leg_id = 2;
+  string owner_user_id = 3;
+  LegItem item = 4;
+  LegQuote quote = 5;
+}
+
+message HoldResponse {
+  HoldOutcome outcome = 1;
+  string hold_ref = 2;
+  string expires_at = 3;
+  LegQuote current_quote = 4;
+}
+
+enum ConfirmOutcome {
+  CONFIRM_OUTCOME_UNSPECIFIED = 0;
+  CONFIRM_OUTCOME_CONFIRMED = 1;
+  CONFIRM_OUTCOME_HOLD_EXPIRED = 2;
+  CONFIRM_OUTCOME_CONFLICT = 3;
+}
+
+message ConfirmRequest {
+  string command_id = 1;
+  string hold_ref = 2;
+}
+
+message ConfirmResponse {
+  ConfirmOutcome outcome = 1;
+  string leg_ref = 2;
+}
+
+enum ReleaseOutcome {
+  RELEASE_OUTCOME_UNSPECIFIED = 0;
+  RELEASE_OUTCOME_RELEASED = 1;
+  // The hold was already confirmed (and may since have been cancelled); nothing was freed. Undo the leg
+  // with Cancel on the returned leg_ref instead.
+  RELEASE_OUTCOME_ALREADY_CONFIRMED = 2;
+}
+
+message ReleaseRequest {
+  string command_id = 1;
+  string hold_ref = 2;
+}
+
+message ReleaseResponse {
+  ReleaseOutcome outcome = 1;
+  string leg_ref = 2;
+}
+
+enum CancelInitiator {
+  CANCEL_INITIATOR_UNSPECIFIED = 0;
+  CANCEL_INITIATOR_GUEST = 1;
+  CANCEL_INITIATOR_COMPENSATION = 2;
+}
+
+enum CancelOutcome {
+  CANCEL_OUTCOME_UNSPECIFIED = 0;
+  CANCEL_OUTCOME_CANCELLED = 1;
+  CANCEL_OUTCOME_NOT_CANCELLABLE = 2;
+}
+
+message CancelRequest {
+  string command_id = 1;
+  string leg_ref = 2;
+  CancelInitiator initiator = 3;
+}
+
+message CancelResponse {
+  CancelOutcome outcome = 1;
+  int64 refundable_amount = 2;
+}

@@ -334,6 +334,35 @@ public class UserService {
         userRepository.save(user);
     }
 
+    private static final java.util.Set<com.example.userservice.model.Role> OPERATOR_ASSIGNABLE = java.util.EnumSet.of(
+            com.example.userservice.model.Role.CUSTOMER,
+            com.example.userservice.model.Role.TRANSPORT_OPERATOR,
+            com.example.userservice.model.Role.TOUR_OPERATOR);
+
+    /**
+     * Admin: grant or revoke an operator role. Only customers and operators are eligible, so this
+     * path can never promote to ADMIN or demote an admin or hotel owner.
+     */
+    @Transactional
+    public UserResponse changeOperatorRole(UUID userId, String requestedRole) {
+        com.example.userservice.model.Role target;
+        try {
+            target = com.example.userservice.model.Role.valueOf(requestedRole == null ? "" : requestedRole.trim());
+        } catch (IllegalArgumentException e) {
+            throw new com.example.userservice.exception.UserBusinessException("Vai trò không hợp lệ");
+        }
+        if (!OPERATOR_ASSIGNABLE.contains(target)) throw new com.example.userservice.exception.UserBusinessException("Vai trò không hợp lệ");
+        User user = userRepository.findByIdForUpdate(userId).orElseThrow(() -> new com.example.userservice.exception.UserBusinessException("Không tìm thấy người dùng"));
+        if (!OPERATOR_ASSIGNABLE.contains(user.getRole())) throw new com.example.userservice.exception.UserBusinessException("Không thể đổi vai trò của tài khoản này");
+        if (user.getRole() != target) {
+            // Existing tokens still carry the old role; rotating sessions makes the change take effect now.
+            sessions.rotateUserSessions(user.getId());
+            user.setRole(target);
+            userRepository.save(user);
+        }
+        return toUserResponse(user);
+    }
+
     /**
      * Admin: Unlock user account (set isActive = true)
      */

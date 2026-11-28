@@ -315,6 +315,48 @@ services:
       rabbitmq: {condition: service_healthy}
       place-service: {condition: service_healthy}
 
+  transport-service:
+    <<: *java
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args: {SERVICE: transport-service}
+    image: checkinn/transport-service:local
+    profiles: [app]
+    environment:
+      <<: *java-env
+      SERVER_PORT: "8093"
+      GRPC_SERVER_PORT: "9100"
+      SPRING_DATASOURCE_URL: ${TRANSPORT_DB_URL:-jdbc:postgresql://host.docker.internal:5432/checkinn_transport}
+      SPRING_DATASOURCE_USERNAME: ${TRANSPORT_DB_USERNAME:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${TRANSPORT_DB_PASSWORD:-}
+    depends_on:
+      eureka-server: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+
+  tour-service:
+    <<: *java
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args: {SERVICE: tour-service}
+    image: checkinn/tour-service:local
+    profiles: [app]
+    environment:
+      <<: *java-env
+      SERVER_PORT: "8094"
+      GRPC_SERVER_PORT: "9101"
+      SPRING_DATASOURCE_URL: ${TOUR_DB_URL:-jdbc:postgresql://host.docker.internal:5432/checkinn_tour}
+      SPRING_DATASOURCE_USERNAME: ${TOUR_DB_USERNAME:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${TOUR_DB_PASSWORD:-}
+      PLACE_SERVICE_URL: ${PLACE_SERVICE_URL:-http://place-service:8087}
+    depends_on:
+      eureka-server: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+      place-service: {condition: service_healthy}
+
   notification-service:
     <<: *java
     build:

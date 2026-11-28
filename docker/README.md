@@ -453,6 +453,8 @@ Không module nào có Dockerfile trước thay đổi này. Một Dockerfile d�
 | revenue-service | 8088 | — | PostgreSQL `checkinn_revenue`, RabbitMQ, hotel/regulations |
 | regulations-service | 8091 | — | PostgreSQL `checkinn_regulations`, Redis, RabbitMQ |
 | travel-social-service | 8089 | — | PostgreSQL `checkinn_social`, Redis, RabbitMQ, user-service REST, media and booking gRPC, place-service REST (`PLACE_SERVICE_URL`), hotel-service REST (`HOTEL_SERVICE_URL`) |
+| transport-service | 8093 | 9100 | PostgreSQL `checkinn_transport`, Redis (token revocation), RabbitMQ (`leg.events`), hotel-service REST (cities) |
+| tour-service | 8094 | 9101 | PostgreSQL `checkinn_tour`, Redis (token revocation), RabbitMQ (`leg.events`), hotel-service REST (cities), place-service REST |
 | frontend (profile web) | 3000 | — | Next.js 16 / React 19, Gateway, NextAuth; Google OAuth tùy chọn |
 | redis / rabbitmq | 6379 / 5672 | — | Named volumes; RabbitMQ management 15672 |
 
@@ -1859,3 +1861,40 @@ and [transaction time spec](https://sandbox.vnpayment.vn/apis/files/VNPAY%20Paym
 See [REVIEW_EVENTS_2026-11-07.md](REVIEW_EVENTS_2026-11-07.md) for review fixes,
 fresh validation, the separate PR scopes and coordinated deployment requirements.
 The older checkpoint results above remain historical.
+
+## Bus and tour catalog (transport-and-tour-catalog, 25/11/2026)
+
+Two new inventory providers for package trips. Neither takes payments: bus seats and tour slots are sold only
+through the order layer (`trip-order-saga`), which calls them over the shared `checkinn.leg.v1.LegProvider` gRPC
+contract (`src/main/proto/leg_provider.proto`, one copy per service, append-only).
+
+- **Ports:** transport-service HTTP 8093 / gRPC 9100, tour-service HTTP 8094 / gRPC 9101. 9094, 9098 and 9099 stay
+  reserved for the canonical smoke overlay.
+- **Gateway:** `/api/transport/**` and `/api/tours/**`, path passed through unchanged.
+- **Roles:** `TRANSPORT_OPERATOR` and `TOUR_OPERATOR`. Only an admin grants them, with
+  `PUT /api/user/admin/users/{userId}/role` (CUSTOMER ↔ operator only; the user's sessions are rotated).
+  Self-registration cannot pick them. Apply the user role constraint first: Flyway `V6__operator_roles.sql` on the
+  default profile, or the reviewed `sql/user-operator-roles-v1-20261125.sql` on canonical databases.
+- **gRPC caller:** leg operations accept only a service JWT with subject `order-service`, role `ORDER_SERVICE` and
+  `aud` equal to the provider name, lifetime at most 5 minutes. User tokens get `PERMISSION_DENIED`.
+- **Databases:** both use Flyway with `ddl-auto: validate`. On the host stack create `checkinn_transport` and
+  `checkinn_tour` once (empty); see `.env.example`. The Test overlay creates them on `postgres-test` with the
+  `travel-db-init` container, so no clone is needed.
+- **Events:** operator departure cancellations and tour departures that miss their minimum group size publish
+  `LegCancelledByProvider` (routing key `leg.cancelled_by_provider`) through each service's outbox with publisher
+  confirms. Providers also declare the durable queue `order.leg-cancellations`, so events are kept until
+  order-service exists.
+- **Concurrency invariants:** a bus seat is never held or sold twice (partial unique index on active
+  `seat_allocations`); tour `held + sold` never exceeds capacity (guarded UPDATE plus CHECK). Every write path locks
+  departure → holds → allocations.
+
+Smoke checks (test overlay only, synthetic fixtures removed afterwards): `python -X utf8 docker/transport-smoke.py`
+and `python -X utf8 docker/tour-smoke.py` after `./stack.ps1 -Test -Action Up -Scope App`. They call the LegProvider
+gRPC ports through `fullstorydev/grpcurl` with a synthetic `ORDER_SERVICE` token. Their provider-cancellation events stay
+in `order.leg-cancellations` until order-service consumes and ignores them. Demo listings: `python docker/travel-seed.py`
+(`--purge` removes them).
+
+Run the module tests from the backend root (`mvn -pl transport-service,tour-service test`). The inventory and gRPC
+integration tests start a disposable `postgres:16-alpine` through Testcontainers 1.21.4 (1.20.x cannot talk to
+Docker Engine 29) and are skipped when Docker is not running. They never use the host or Test databases.
+

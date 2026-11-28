@@ -1,0 +1,213 @@
+{
+ "code": "SLEEPER_34_V1",
+ "name": "Giường nằm 34 chỗ",
+ "decks": 2,
+ "rows": 6,
+ "columns": 3,
+ "seats": [
+  {
+   "code": "A01",
+   "deck": 1,
+   "row": 1,
+   "column": 1
+  },
+  {
+   "code": "A02",
+   "deck": 1,
+   "row": 1,
+   "column": 2
+  },
+  {
+   "code": "A03",
+   "deck": 1,
+   "row": 1,
+   "column": 3
+  },
+  {
+   "code": "A04",
+   "deck": 1,
+   "row": 2,
+   "column": 1
+  },
+  {
+   "code": "A05",
+   "deck": 1,
+   "row": 2,
+   "column": 2
+  },
+  {
+   "code": "A06",
+   "deck": 1,
+   "row": 2,
+   "column": 3
+  },
+  {
+   "code": "A07",
+   "deck": 1,
+   "row": 3,
+   "column": 1
+  },
+  {
+   "code": "A08",
+   "deck": 1,
+   "row": 3,
+   "column": 2
+  },
+  {
+   "code": "A09",
+   "deck": 1,
+   "row": 3,
+   "column": 3
+  },
+  {
+   "code": "A10",
+   "deck": 1,
+   "row": 4,
+   "column": 1
+  },
+  {
+   "code": "A11",
+   "deck": 1,
+   "row": 4,
+   "column": 2
+  },
+  {
+   "code": "A12",
+   "deck": 1,
+   "row": 4,
+   "column": 3
+  },
+  {
+   "code": "A13",
+   "deck": 1,
+   "row": 5,
+   "column": 1
+  },
+  {
+   "code": "A14",
+   "deck": 1,
+   "row": 5,
+   "column": 2
+  },
+  {
+   "code": "A15",
+   "deck": 1,
+   "row": 5,
+   "column": 3
+  },
+  {
+   "code": "A16",
+   "deck": 1,
+   "row": 6,
+   "column": 1
+  },
+  {
+   "code": "A17",
+   "deck": 1,
+   "row": 6,
+   "column": 3
+  },
+  {
+   "code": "B01",
+   "deck": 2,
+   "row": 1,
+   "column": 1
+  },
+  {
+   "code": "B02",
+   "deck": 2,
+   "row": 1,
+   "column": 2
+  },
+  {
+   "code": "B03",
+   "deck": 2,
+   "row": 1,
+   "column": 3
+  },
+  {
+   "code": "B04",
+   "deck": 2,
+   "row": 2,
+   "column": 1
+  },
+  {
+   "code": "B05",
+   "deck": 2,
+   "row": 2,
+   "column": 2
+  },
+  {
+   "code": "B06",
+   "deck": 2,
+   "row": 2,
+   "column": 3
+  },
+  {
+   "code": "B07",
+   "deck": 2,
+   "row": 3,
+   "column": 1
+  },
+  {
+   "code": "B08",
+   "deck": 2,
+   "row": 3,
+   "column": 2
+  },
+  {
+   "code": "B09",
+   "deck": 2,
+   "row": 3,
+   "column": 3
+  },
+  {
+   "code": "B10",
+   "deck": 2,
+   "row": 4,
+   "column": 1
+  },
+  {
+   "code": "B11",
+   "deck": 2,
+   "row": 4,
+   "column": 2
+  },
+  {
+   "code": "B12",
+   "deck": 2,
+   "row": 4,
+   "column": 3
+  },
+  {
+   "code": "B13",
+   "deck": 2,
+   "row": 5,
+   "column": 1
+  },
+  {
+   "code": "B14",
+   "deck": 2,
+   "row": 5,
+   "column": 2
+  },
+  {
+   "code": "B15",
+   "deck": 2,
+   "row": 5,
+   "column": 3
+  },
+  {
+   "code": "B16",
+   "deck": 2,
+   "row": 6,
+   "column": 1
+  },
+  {
+   "code": "B17",
+   "deck": 2,
+   "row": 6,
+   "column": 3
+  }
+ ]
+}

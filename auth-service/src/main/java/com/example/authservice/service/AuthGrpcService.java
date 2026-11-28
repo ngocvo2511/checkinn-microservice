@@ -18,7 +18,7 @@ public class AuthGrpcService extends AuthServiceGrpc.AuthServiceImplBase {
     private final UserGrpcClient userGrpcClient;
     private final JwtService jwtService;
     private final TokenRevocationService revocations;
-    private static final java.util.Set<String> USER_ROLES=java.util.Set.of("USER","CUSTOMER","OWNER","ADMIN");
+    private static final java.util.Set<String> USER_ROLES=java.util.Set.of("USER","CUSTOMER","OWNER","ADMIN","TRANSPORT_OPERATOR","TOUR_OPERATOR");
 
     @Override
     public void login(AuthLoginRequest request,
