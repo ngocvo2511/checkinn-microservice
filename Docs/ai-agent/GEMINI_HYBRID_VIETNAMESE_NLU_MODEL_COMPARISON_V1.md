@@ -11,7 +11,7 @@ Shared identities are the first8 assistance-eligible challenge samples, VHY1-001
 |gemini-2.5-flash-lite|8|7|7|7|0|1|
 |gemini-2.5-flash|8|7|7|7|0|1|
 
-[Per-model tokens, actual reported identities and failure counts](hybrid-nlu-v1/model-specific-metrics-v1.json), [all comparison observations](hybrid-nlu-v1/model-comparison-observations-v1.json), [attempt/logical latency](hybrid-nlu-v1/performance-v1.json). Provider-reported identity is distinguished from requested identity; absent response means NOT_REPORTED. No alternate model replaces a fixed-model failure. Missing/provider/compiler failures remain in overall attempted denominators, while conditional received-proposal quality is identified separately.
+[Per-model tokens, actual reported identities and failure counts](hybrid-nlu-v1/model-specific-metrics-v1.json), [all comparison observations](EVIDENCE_ARCHIVE.md#file-5b3739a5a14a), [attempt/logical latency](hybrid-nlu-v1/performance-v1.json). Provider-reported identity is distinguished from requested identity; absent response means NOT_REPORTED. No alternate model replaces a fixed-model failure. Missing/provider/compiler failures remain in overall attempted denominators, while conditional received-proposal quality is identified separately.
 
 3.5/3.1 retain the existing SDK wire.2.5 profiles retain their prior bounded serving-schema simplification while strict local validation remains unchanged. No thinking/sampling override or larger output allowance was added. Thinking metadata is reported where available and otherwise NOT_REPORTED. Model-specific wire hashes were frozen before dispatch; semantic contract equality is not byte-identical wire equality.
 

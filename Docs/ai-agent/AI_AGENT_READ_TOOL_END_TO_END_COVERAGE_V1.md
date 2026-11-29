@@ -25,4 +25,4 @@ ReadToolsTest covers all10 successful fixed-route anonymous projections, all10 w
 
 Captured loopback requests check method/path/query keys and values, URL encoding and absent Authorization/Cookie; existing adapter tests also inspect absent X-Role/X-User-Id. Model-supplied URL/authentication/revision/confirmation/foreign IDs are denied before dispatch. No arbitrary endpoint or WRITE tool exists. Successful scoped coverage is distinct from a complete per-tool unauthorized-scope matrix, which remains unfinished.
 
-[Inventory/schemas](full-synthetic-e2e-v1/read-tool-inventory.json), [additional scoped executions](full-synthetic-e2e-v1/additional-read-coverage.json), [actual requests](full-synthetic-e2e-v1/per-turn-request-traces-v1.json).
+[Inventory/schemas](full-synthetic-e2e-v1/read-tool-inventory.json), [additional scoped executions](full-synthetic-e2e-v1/additional-read-coverage.json), [actual requests](EVIDENCE_ARCHIVE.md#file-62cb868b45e4).

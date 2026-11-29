@@ -1,6 +1,6 @@
 # Vietnamese NLU remaining failure analysis v3
 
-24/11/2026. **LIVE_TECHNICAL_BLOCKED**. Frozen40/fresh20 are NOT_RUN. The latest attempted diagnostic failures are listed below with actual retained text and unchanged expected semantics. Compiler failures remain failures; no retest replaces them. Diagnostic failures are separately retained in [diagnostic observations](semantic-quality-v2/diagnostic-observations-v2.json) and [revision metrics](semantic-quality-v2/diagnostic-revision-metrics-v2.json).
+24/11/2026. **LIVE_TECHNICAL_BLOCKED**. Frozen40/fresh20 are NOT_RUN. The latest attempted diagnostic failures are listed below with actual retained text and unchanged expected semantics. Compiler failures remain failures; no retest replaces them. Diagnostic failures are separately retained in [diagnostic observations](EVIDENCE_ARCHIVE.md#file-349045f60b8f) and [revision metrics](semantic-quality-v2/diagnostic-revision-metrics-v2.json).
 
 
 ## DIAG-VNE1-003 (DIAGNOSTIC, segment-01-diagnostic-r2, gemini-3.5-flash-lite)

@@ -175,7 +175,7 @@ Offline recorded-response regression (no key/network to Gemini):
 mvn -o -B -ntp -pl ai-agent-service '-Dtest=GeminiCompatibilityTest,GeminiNluQualityTest,GeminiLocalEvaluationTest' test
 ```
 
-This replays recorded compatibility responses and fake proposals through existing validators; it is not a new live evaluation or a before/after backend improvement campaign. No batch replay campaign was run because parser/backend semantics did not change. [Machine evidence](../Docs/ai-agent/nlu-quality-v1/aggregate-metrics-v1.json), [offline replay status](../Docs/ai-agent/nlu-quality-v1/offline-replay-v1.json). Raw synthetic bodies remain in ignored `.local/batch10b4d/*.json.responses/`; contract snapshots preserve exact instruction/schema bytes and digests.
+This replays recorded compatibility responses and fake proposals through existing validators; it is not a new live evaluation or a before/after backend improvement campaign. No batch replay campaign was run because parser/backend semantics did not change. [Machine evidence](../Docs/ai-agent/nlu-quality-v1/aggregate-metrics-v1.json), [offline replay status](../Docs/ai-agent/EVIDENCE_ARCHIVE.md#file-822cade9942d). Raw synthetic bodies remain in ignored `.local/batch10b4d/*.json.responses/`; contract snapshots preserve exact instruction/schema bytes and digests.
 
 ---
 
@@ -559,3 +559,7 @@ Agent endpoint answers `503 AGENT_DISABLED` *after* authentication.
 - Never run it against shared infrastructure: start the topology with
   `Docs/ai-agent/local-backend-runtime-integration-v1/{local_cluster.py,runtime.py}` and run it with `run_flows.py`.
   Report: `Docs/ai-agent/BATCH10B6A_LOCAL_BACKEND_RUNTIME_INTEGRATION_REPORT.md`.
+
+## Historical evaluation evidence
+
+Large raw run outputs are kept in a checksum-verified release archive; normal Maven tests use the inputs retained in Git and need no archive download. See [evidence storage, download and restoration](../Docs/ai-agent/EVIDENCE_ARCHIVE.md). New output belongs in `.local/agent-evidence/<run-id>/` or `target/`. Historical analysis scripts retain their original paths and must only be run after reviewing their prerequisites.

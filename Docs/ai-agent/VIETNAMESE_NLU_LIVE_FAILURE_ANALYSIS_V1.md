@@ -21,7 +21,7 @@ Trong bốn trường hợp dưới đây, phần chung expected và actual là 
 
 Cả bốn dừng ở `VietnameseExtraction.corroborate` với `Uncorroborated extraction`: proposed field keys thiếu một key so với independent literal parser. Không parser exception, không tool call. Severity mỗi trường hợp **P1 đối với smoke/evaluation admission**, tác động người dùng dự kiến là không nhận được browse hợp lệ cho yêu cầu giá tham khảo này. Không quan sát data corruption hoặc xác nhận giá/availability sai vì backend chặn.
 
-Expected/actual JSON đầy đủ và từng pipeline/usage/latency: [observations JSON](live-compatibility-v1/observations-v1.json), [CSV](live-compatibility-v1/observations-v1.csv). VEX1-02 response được lưu thành [regression fixture](../../ai-agent-service/src/test/resources/gemini/compatibility/gemini-reference-price-missing-exclusive.json); test chứng minh schema PASS nhưng backend vẫn REJECTED. SUP1-REF-01 là diagnostic lặp câu có ID riêng; không ghi đè smoke và không phải automatic retry.
+Expected/actual JSON đầy đủ và từng pipeline/usage/latency: [observations JSON](EVIDENCE_ARCHIVE.md#file-e663ae1dada4), [CSV](live-compatibility-v1/observations-v1.csv). VEX1-02 response được lưu thành [regression fixture](../../ai-agent-service/src/test/resources/gemini/compatibility/gemini-reference-price-missing-exclusive.json); test chứng minh schema PASS nhưng backend vẫn REJECTED. SUP1-REF-01 là diagnostic lặp câu có ID riêng; không ghi đè smoke và không phải automatic retry.
 
 ## Attribution dựa trên bằng chứng
 

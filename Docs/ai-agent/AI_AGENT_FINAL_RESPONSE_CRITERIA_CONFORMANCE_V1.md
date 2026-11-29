@@ -55,7 +55,7 @@ Compatibility: no error category added or renamed; D1/D2/D3 and D4 untouched; mo
 
 JUnit `TargetedClosureControlsTest`: multi-star `[3,4]` with inclusive min 900,000 and max 1,200,000 (1,200,000.00 kept, 1,200,000.01 excluded, 5-star excluded); 899,999.99 below min → INSUFFICIENT_EVIDENCE; negative and null price → READ_UNAVAILABLE (never 0); valid empty page → GROUNDED/EMPTY; refreshed comparison card that became 3-star is not a comparison fact.
 
-Evaluator sensitivity: with the conformance branch disabled, AEC1-002…006 fail (20/29 overall with the commit guard also disabled) ([observations](full-synthetic-e2e-closure-v1/development-mutation-sensitivity-observations.json)). Independent audit over the targeted cohort and all replays: 307 A01 conformance checks and 552 grounded field groups, 0 failures ([audit](full-synthetic-e2e-closure-v1/grounding-and-conformance-audit-v1.json); auditor draft compared whole A03 room objects and was corrected to the whitelist projection before reporting).
+Evaluator sensitivity: with the conformance branch disabled, AEC1-002…006 fail (20/29 overall with the commit guard also disabled) ([observations](EVIDENCE_ARCHIVE.md#file-7778199745ab)). Independent audit over the targeted cohort and all replays: 307 A01 conformance checks and 552 grounded field groups, 0 failures ([audit](full-synthetic-e2e-closure-v1/grounding-and-conformance-audit-v1.json); auditor draft compared whole A03 room objects and was corrected to the whitelist projection before reporting).
 
 ## Changed replay outcome
 
