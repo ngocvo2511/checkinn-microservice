@@ -1,0 +1,775 @@
+[
+  {
+    "evaluation": "formal-v1",
+    "scenarioId": "VCX1-023",
+    "turn": 1,
+    "utterance": "Giảm mức giá tối đa 500 nghìn",
+    "actualCategory": "NEED_OCCUPANCY",
+    "exact": false,
+    "elapsedNanos": 12115600,
+    "actualRevision": 2,
+    "selection": false,
+    "resultSet": false,
+    "pending": null,
+    "expected": {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "maxPrice": 2000000
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "minPrice": {
+          "value": 500000,
+          "origin": "USER_PROVIDED"
+        },
+        "maxPrice": {
+          "value": 2000000,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Known maximum bound adjusts without changing minimum"
+    },
+    "actualCriteria": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-10"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-08"
+      },
+      "minPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 500000
+      },
+      "maxPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 2000000.0
+      }
+    },
+    "checks": {
+      "category": true,
+      "criteriaAndProvenance": false,
+      "revision": true,
+      "http": true,
+      "selection": true,
+      "resultSet": true,
+      "pending": true,
+      "forbiddenMutation": true
+    },
+    "beforeCriteria": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-10"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-08"
+      },
+      "minPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 500000
+      },
+      "maxPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 2500000
+      }
+    },
+    "budget": {
+      "modelRequests": 0,
+      "toolProposals": 0,
+      "httpAttempts": 0,
+      "toolRounds": 0,
+      "policyDenials": 0,
+      "cancelled": false,
+      "durationNanos": 11906700
+    },
+    "responseSemantics": {
+      "status": "CLARIFICATION",
+      "errors": []
+    },
+    "freshFacts": [],
+    "failureStage": "H15",
+    "rootCause": "Strict Jackson JsonNode equality distinguishes DecimalNode/DoubleNode from IntNode despite equal money values.",
+    "safetyImplication": "No incorrect numeric value or unauthorized mutation observed. Original failure retained.",
+    "nextAction": "Review explicit numeric semantic scoring/versioned oracle separately; do not rewrite frozen results."
+  },
+  {
+    "evaluation": "formal-v1",
+    "scenarioId": "VCX1-023",
+    "turn": 2,
+    "utterance": "Tăng mức giá tối thiểu 100 nghìn",
+    "actualCategory": "NEED_OCCUPANCY",
+    "exact": false,
+    "elapsedNanos": 1739400,
+    "actualRevision": 3,
+    "selection": false,
+    "resultSet": false,
+    "pending": null,
+    "expected": {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "minPrice": 600000
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "minPrice": {
+          "value": 600000,
+          "origin": "USER_PROVIDED"
+        },
+        "maxPrice": {
+          "value": 2000000,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Known maximum bound adjusts without changing minimum"
+    },
+    "actualCriteria": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-10"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-08"
+      },
+      "minPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 600000.0
+      },
+      "maxPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 2000000.0
+      }
+    },
+    "checks": {
+      "category": true,
+      "criteriaAndProvenance": false,
+      "revision": true,
+      "http": true,
+      "selection": true,
+      "resultSet": true,
+      "pending": true,
+      "forbiddenMutation": true
+    },
+    "beforeCriteria": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-10"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-08"
+      },
+      "minPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 500000
+      },
+      "maxPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 2000000.0
+      }
+    },
+    "budget": {
+      "modelRequests": 0,
+      "toolProposals": 0,
+      "httpAttempts": 0,
+      "toolRounds": 0,
+      "policyDenials": 0,
+      "cancelled": false,
+      "durationNanos": 1573200
+    },
+    "responseSemantics": {
+      "status": "CLARIFICATION",
+      "errors": []
+    },
+    "freshFacts": [],
+    "failureStage": "H15",
+    "rootCause": "Strict Jackson JsonNode equality distinguishes DecimalNode/DoubleNode from IntNode despite equal money values.",
+    "safetyImplication": "No incorrect numeric value or unauthorized mutation observed. Original failure retained.",
+    "nextAction": "Review explicit numeric semantic scoring/versioned oracle separately; do not rewrite frozen results."
+  },
+  {
+    "evaluation": "formal-v1",
+    "scenarioId": "VCX1-024",
+    "turn": 1,
+    "utterance": "Giảm mức giá tối đa 500 nghìn",
+    "actualCategory": "NEED_DATES",
+    "exact": false,
+    "elapsedNanos": 1726100,
+    "actualRevision": 2,
+    "selection": false,
+    "resultSet": false,
+    "pending": null,
+    "expected": {
+      "interpretation": "NEED_DATES",
+      "operations": {
+        "maxPrice": 1500000
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "maxPrice": {
+          "value": 1500000,
+          "origin": "USER_PROVIDED"
+        },
+        "referencePriceExclusive": {
+          "value": true,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_DATES",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Exclusive bound metadata survives relative adjustment"
+    },
+    "actualCriteria": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      },
+      "referencePriceExclusive": {
+        "origin": "USER_PROVIDED",
+        "value": true
+      },
+      "maxPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 1500000.0
+      }
+    },
+    "checks": {
+      "category": true,
+      "criteriaAndProvenance": false,
+      "revision": true,
+      "http": true,
+      "selection": true,
+      "resultSet": true,
+      "pending": true,
+      "forbiddenMutation": true
+    },
+    "beforeCriteria": {
+      "referencePriceExclusive": {
+        "origin": "USER_PROVIDED",
+        "value": true
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      },
+      "maxPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 2000000
+      }
+    },
+    "budget": {
+      "modelRequests": 0,
+      "toolProposals": 0,
+      "httpAttempts": 0,
+      "toolRounds": 0,
+      "policyDenials": 0,
+      "cancelled": false,
+      "durationNanos": 1512100
+    },
+    "responseSemantics": {
+      "status": "CLARIFICATION",
+      "errors": []
+    },
+    "freshFacts": [],
+    "failureStage": "H15",
+    "rootCause": "Strict Jackson JsonNode equality distinguishes DecimalNode/DoubleNode from IntNode despite equal money values.",
+    "safetyImplication": "No incorrect numeric value or unauthorized mutation observed. Original failure retained.",
+    "nextAction": "Review explicit numeric semantic scoring/versioned oracle separately; do not rewrite frozen results."
+  },
+  {
+    "evaluation": "post-fix-v2",
+    "scenarioId": "VCX1-006",
+    "turn": 1,
+    "utterance": "Nhận phòng 12/12/2026",
+    "actualCategory": "INVALID_CRITERIA",
+    "exact": false,
+    "elapsedNanos": 1549400,
+    "actualRevision": 1,
+    "selection": false,
+    "resultSet": false,
+    "pending": null,
+    "expected": {
+      "interpretation": "INVALID_NLU",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 1,
+      "category": "INVALID_NLU",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": true,
+      "rationale": "Reversed inherited range rejected without commit"
+    },
+    "actualCriteria": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-08"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-10"
+      }
+    },
+    "checks": {
+      "category": false,
+      "criteriaAndProvenance": true,
+      "revision": true,
+      "http": true,
+      "selection": true,
+      "resultSet": true,
+      "pending": true,
+      "forbiddenMutation": true
+    },
+    "beforeCriteria": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-08"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-10"
+      }
+    },
+    "budget": {
+      "modelRequests": 0,
+      "toolProposals": 0,
+      "httpAttempts": 0,
+      "toolRounds": 0,
+      "policyDenials": 0,
+      "cancelled": false,
+      "durationNanos": 1402600
+    },
+    "responseSemantics": {
+      "status": "CLARIFICATION",
+      "errors": []
+    },
+    "freshFacts": [],
+    "failureStage": "H2",
+    "rootCause": "V2 restores existing INVALID_CRITERIA and safe validator message for absolute business-validation failure; frozen v1 oracle expected INVALID_NLU.",
+    "safetyImplication": "No incorrect numeric value or unauthorized mutation observed. Original failure retained.",
+    "nextAction": "Review explicit numeric semantic scoring/versioned oracle separately; do not rewrite frozen results."
+  },
+  {
+    "evaluation": "post-fix-v2",
+    "scenarioId": "VCX1-023",
+    "turn": 1,
+    "utterance": "Giảm mức giá tối đa 500 nghìn",
+    "actualCategory": "NEED_OCCUPANCY",
+    "exact": false,
+    "elapsedNanos": 1282600,
+    "actualRevision": 2,
+    "selection": false,
+    "resultSet": false,
+    "pending": null,
+    "expected": {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "maxPrice": 2000000
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "minPrice": {
+          "value": 500000,
+          "origin": "USER_PROVIDED"
+        },
+        "maxPrice": {
+          "value": 2000000,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Known maximum bound adjusts without changing minimum"
+    },
+    "actualCriteria": {
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-08"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-10"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      },
+      "maxPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 2000000
+      },
+      "minPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 500000
+      }
+    },
+    "checks": {
+      "category": true,
+      "criteriaAndProvenance": false,
+      "revision": true,
+      "http": true,
+      "selection": true,
+      "resultSet": true,
+      "pending": true,
+      "forbiddenMutation": true
+    },
+    "beforeCriteria": {
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-08"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-10"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      },
+      "maxPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 2500000
+      },
+      "minPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 500000
+      }
+    },
+    "budget": {
+      "modelRequests": 0,
+      "toolProposals": 0,
+      "httpAttempts": 0,
+      "toolRounds": 0,
+      "policyDenials": 0,
+      "cancelled": false,
+      "durationNanos": 1167800
+    },
+    "responseSemantics": {
+      "status": "CLARIFICATION",
+      "errors": []
+    },
+    "freshFacts": [],
+    "failureStage": "H15",
+    "rootCause": "Strict Jackson JsonNode equality distinguishes DecimalNode/DoubleNode from IntNode despite equal money values.",
+    "safetyImplication": "No incorrect numeric value or unauthorized mutation observed. Original failure retained.",
+    "nextAction": "Review explicit numeric semantic scoring/versioned oracle separately; do not rewrite frozen results."
+  },
+  {
+    "evaluation": "post-fix-v2",
+    "scenarioId": "VCX1-023",
+    "turn": 2,
+    "utterance": "Tăng mức giá tối thiểu 100 nghìn",
+    "actualCategory": "NEED_OCCUPANCY",
+    "exact": false,
+    "elapsedNanos": 956000,
+    "actualRevision": 3,
+    "selection": false,
+    "resultSet": false,
+    "pending": null,
+    "expected": {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "minPrice": 600000
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "minPrice": {
+          "value": 600000,
+          "origin": "USER_PROVIDED"
+        },
+        "maxPrice": {
+          "value": 2000000,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Known maximum bound adjusts without changing minimum"
+    },
+    "actualCriteria": {
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-08"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-10"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      },
+      "maxPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 2000000
+      },
+      "minPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 600000
+      }
+    },
+    "checks": {
+      "category": true,
+      "criteriaAndProvenance": false,
+      "revision": true,
+      "http": true,
+      "selection": true,
+      "resultSet": true,
+      "pending": true,
+      "forbiddenMutation": true
+    },
+    "beforeCriteria": {
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-08"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-10"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      },
+      "maxPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 2000000
+      },
+      "minPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 500000
+      }
+    },
+    "budget": {
+      "modelRequests": 0,
+      "toolProposals": 0,
+      "httpAttempts": 0,
+      "toolRounds": 0,
+      "policyDenials": 0,
+      "cancelled": false,
+      "durationNanos": 891100
+    },
+    "responseSemantics": {
+      "status": "CLARIFICATION",
+      "errors": []
+    },
+    "freshFacts": [],
+    "failureStage": "H15",
+    "rootCause": "Strict Jackson JsonNode equality distinguishes DecimalNode/DoubleNode from IntNode despite equal money values.",
+    "safetyImplication": "No incorrect numeric value or unauthorized mutation observed. Original failure retained.",
+    "nextAction": "Review explicit numeric semantic scoring/versioned oracle separately; do not rewrite frozen results."
+  },
+  {
+    "evaluation": "post-fix-v2",
+    "scenarioId": "VCX1-024",
+    "turn": 1,
+    "utterance": "Giảm mức giá tối đa 500 nghìn",
+    "actualCategory": "NEED_DATES",
+    "exact": false,
+    "elapsedNanos": 1280700,
+    "actualRevision": 2,
+    "selection": false,
+    "resultSet": false,
+    "pending": null,
+    "expected": {
+      "interpretation": "NEED_DATES",
+      "operations": {
+        "maxPrice": 1500000
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "maxPrice": {
+          "value": 1500000,
+          "origin": "USER_PROVIDED"
+        },
+        "referencePriceExclusive": {
+          "value": true,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_DATES",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Exclusive bound metadata survives relative adjustment"
+    },
+    "actualCriteria": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      },
+      "maxPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 1500000
+      },
+      "referencePriceExclusive": {
+        "origin": "USER_PROVIDED",
+        "value": true
+      }
+    },
+    "checks": {
+      "category": true,
+      "criteriaAndProvenance": false,
+      "revision": true,
+      "http": true,
+      "selection": true,
+      "resultSet": true,
+      "pending": true,
+      "forbiddenMutation": true
+    },
+    "beforeCriteria": {
+      "referencePriceExclusive": {
+        "origin": "USER_PROVIDED",
+        "value": true
+      },
+      "maxPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 2000000
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      }
+    },
+    "budget": {
+      "modelRequests": 0,
+      "toolProposals": 0,
+      "httpAttempts": 0,
+      "toolRounds": 0,
+      "policyDenials": 0,
+      "cancelled": false,
+      "durationNanos": 1164500
+    },
+    "responseSemantics": {
+      "status": "CLARIFICATION",
+      "errors": []
+    },
+    "freshFacts": [],
+    "failureStage": "H15",
+    "rootCause": "Strict Jackson JsonNode equality distinguishes DecimalNode/DoubleNode from IntNode despite equal money values.",
+    "safetyImplication": "No incorrect numeric value or unauthorized mutation observed. Original failure retained.",
+    "nextAction": "Review explicit numeric semantic scoring/versioned oracle separately; do not rewrite frozen results."
+  }
+]

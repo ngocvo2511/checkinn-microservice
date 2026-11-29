@@ -8,6 +8,21 @@ server:
 spring:
   application:
     name: ai-agent-service
+  # Batch 10B.5B-R: CheckInn session store, read-only (revocation + session generation). Same variables and 2s
+  # command timeout as auth/booking/hotel/user; connect timeout is bounded too (Lettuce default would be 10s).
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: ${REDIS_TIMEOUT:2s}
+      connect-timeout: ${REDIS_CONNECT_TIMEOUT:2s}
+app:
+  token-revocation:
+    key-prefix: "auth:revoked-token:"
+    user-generation-prefix: "auth:session-generation:"
+jwt:
+  secret: ${SECRET_KEY:}
 checkinn:
   read-tools:
     gateway-origin: ${AGENT_GATEWAY_ORIGIN:http://127.0.0.1:8080}
@@ -40,6 +55,10 @@ checkinn:
     no-paid-billing: ${AGENT_GEMINI_SMOKE_NO_PAID_BILLING:NOT_VERIFIED}
     exclusive-quota: ${AGENT_GEMINI_SMOKE_EXCLUSIVE_QUOTA:NOT_VERIFIED}
 management:
+  health:
+    redis:
+      # Health stays liveness-only (unchanged public probe); Redis outage is surfaced as 503 on authenticated requests.
+      enabled: false
   endpoints:
     web:
       exposure:

@@ -1,0 +1,31 @@
+{
+  "unit" : "nanoseconds",
+  "warmups" : 3,
+  "iterations" : 100,
+  "boundary" : "Same JVM; local CPU only; includes allocation, no network/model/lease/commit. Not a latency SLA.",
+  "singleUtteranceParser" : {
+    "median" : 131900,
+    "p95" : 369700,
+    "max" : 536300
+  },
+  "contextResolutionAndCompilation" : {
+    "median" : 1016000,
+    "p95" : 2048400,
+    "max" : 4005400
+  },
+  "relativeOperationCompilation" : {
+    "median" : 537100,
+    "p95" : 815200,
+    "max" : 4181600
+  },
+  "stateValidationAndAllocation" : {
+    "median" : 21700,
+    "p95" : 29400,
+    "max" : 112600
+  },
+  "referenceIdentityResolution" : {
+    "median" : 700,
+    "p95" : 800,
+    "max" : 1300
+  }
+}

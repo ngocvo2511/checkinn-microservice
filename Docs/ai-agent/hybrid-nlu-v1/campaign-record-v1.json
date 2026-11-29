@@ -1,0 +1,12 @@
+{
+  "source": "ai-agent-service/.local/hybrid-nlu-v1/campaign.json",
+  "sha256": "4a6ace635b57e3ab39053f5621661977110e8fbf736bb8fe4d00a0c64ad4e3b5",
+  "terminalReason": "TRANSIENT_FAILURE_THRESHOLD",
+  "actualHttpAttempts": 109,
+  "notRun": [
+    "CMP-FLASH_25_LITE-VHY1-008",
+    "CMP-FLASH_25-VHY1-008"
+  ],
+  "noFurtherDispatch": "Single terminal campaign record; never restarted",
+  "frozenCandidateSha256": "18890789435a8c830b479bd602158d948f9c1796880b7985bd3c217fd8a66d06"
+}

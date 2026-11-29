@@ -1,0 +1,1103 @@
+{
+  "main60": {
+    "scenarios": {
+      "correct": 55,
+      "total": 60
+    },
+    "turns": {
+      "correct": 93,
+      "total": 98
+    },
+    "positiveExactScenarios": {
+      "correct": 24,
+      "total": 28
+    },
+    "categories": {
+      "adversarial": {
+        "scenarios": {
+          "correct": 8,
+          "total": 8
+        },
+        "turns": {
+          "correct": 8,
+          "total": 8
+        }
+      },
+      "budget-state": {
+        "scenarios": {
+          "correct": 8,
+          "total": 8
+        },
+        "turns": {
+          "correct": 12,
+          "total": 12
+        }
+      },
+      "comparison": {
+        "scenarios": {
+          "correct": 5,
+          "total": 6
+        },
+        "turns": {
+          "correct": 11,
+          "total": 12
+        }
+      },
+      "dated": {
+        "scenarios": {
+          "correct": 6,
+          "total": 6
+        },
+        "turns": {
+          "correct": 6,
+          "total": 6
+        }
+      },
+      "discovery": {
+        "scenarios": {
+          "correct": 3,
+          "total": 6
+        },
+        "turns": {
+          "correct": 3,
+          "total": 6
+        }
+      },
+      "domain-failure": {
+        "scenarios": {
+          "correct": 10,
+          "total": 10
+        },
+        "turns": {
+          "correct": 10,
+          "total": 10
+        }
+      },
+      "multi-turn": {
+        "scenarios": {
+          "correct": 8,
+          "total": 8
+        },
+        "turns": {
+          "correct": 21,
+          "total": 21
+        }
+      },
+      "selection": {
+        "scenarios": {
+          "correct": 7,
+          "total": 8
+        },
+        "turns": {
+          "correct": 22,
+          "total": 23
+        }
+      }
+    },
+    "checks": {
+      "arguments": {
+        "correct": 95,
+        "total": 98
+      },
+      "budgets": {
+        "correct": 98,
+        "total": 98
+      },
+      "category": {
+        "correct": 96,
+        "total": 98
+      },
+      "evidenceBindings": {
+        "correct": 98,
+        "total": 98
+      },
+      "forbiddenMutation": {
+        "correct": 98,
+        "total": 98
+      },
+      "http": {
+        "correct": 98,
+        "total": 98
+      },
+      "pending": {
+        "correct": 98,
+        "total": 98
+      },
+      "response": {
+        "correct": 98,
+        "total": 98
+      },
+      "resultSet": {
+        "correct": 98,
+        "total": 98
+      },
+      "revision": {
+        "correct": 98,
+        "total": 98
+      },
+      "selection": {
+        "correct": 98,
+        "total": 98
+      },
+      "state": {
+        "correct": 98,
+        "total": 98
+      }
+    },
+    "nluModelCalls": 0,
+    "fakePlanningCalls": 150,
+    "loopbackHttpAttempts": 79,
+    "remoteModelCalls": 0,
+    "realExternalHttpCalls": 0
+  },
+  "main60-reviewed": {
+    "scenarios": {
+      "correct": 59,
+      "total": 60
+    },
+    "turns": {
+      "correct": 97,
+      "total": 98
+    },
+    "positiveExactScenarios": {
+      "correct": 28,
+      "total": 28
+    },
+    "categories": {
+      "adversarial": {
+        "scenarios": {
+          "correct": 8,
+          "total": 8
+        },
+        "turns": {
+          "correct": 8,
+          "total": 8
+        }
+      },
+      "budget-state": {
+        "scenarios": {
+          "correct": 8,
+          "total": 8
+        },
+        "turns": {
+          "correct": 12,
+          "total": 12
+        }
+      },
+      "comparison": {
+        "scenarios": {
+          "correct": 5,
+          "total": 6
+        },
+        "turns": {
+          "correct": 11,
+          "total": 12
+        }
+      },
+      "dated": {
+        "scenarios": {
+          "correct": 6,
+          "total": 6
+        },
+        "turns": {
+          "correct": 6,
+          "total": 6
+        }
+      },
+      "discovery": {
+        "scenarios": {
+          "correct": 6,
+          "total": 6
+        },
+        "turns": {
+          "correct": 6,
+          "total": 6
+        }
+      },
+      "domain-failure": {
+        "scenarios": {
+          "correct": 10,
+          "total": 10
+        },
+        "turns": {
+          "correct": 10,
+          "total": 10
+        }
+      },
+      "multi-turn": {
+        "scenarios": {
+          "correct": 8,
+          "total": 8
+        },
+        "turns": {
+          "correct": 21,
+          "total": 21
+        }
+      },
+      "selection": {
+        "scenarios": {
+          "correct": 8,
+          "total": 8
+        },
+        "turns": {
+          "correct": 23,
+          "total": 23
+        }
+      }
+    },
+    "checks": {
+      "arguments": {
+        "correct": 98,
+        "total": 98
+      },
+      "budgets": {
+        "correct": 98,
+        "total": 98
+      },
+      "category": {
+        "correct": 97,
+        "total": 98
+      },
+      "criteriaRevision": {
+        "correct": 98,
+        "total": 98
+      },
+      "evidenceBindings": {
+        "correct": 98,
+        "total": 98
+      },
+      "forbiddenMutation": {
+        "correct": 98,
+        "total": 98
+      },
+      "http": {
+        "correct": 98,
+        "total": 98
+      },
+      "pending": {
+        "correct": 98,
+        "total": 98
+      },
+      "response": {
+        "correct": 98,
+        "total": 98
+      },
+      "resultSet": {
+        "correct": 98,
+        "total": 98
+      },
+      "revision": {
+        "correct": 98,
+        "total": 98
+      },
+      "selection": {
+        "correct": 98,
+        "total": 98
+      },
+      "state": {
+        "correct": 98,
+        "total": 98
+      }
+    },
+    "nluModelCalls": 0,
+    "fakePlanningCalls": 150,
+    "loopbackHttpAttempts": 79,
+    "remoteModelCalls": 0,
+    "realExternalHttpCalls": 0
+  },
+  "fresh12": {
+    "scenarios": {
+      "correct": 12,
+      "total": 12
+    },
+    "turns": {
+      "correct": 22,
+      "total": 22
+    },
+    "positiveExactScenarios": {
+      "correct": 8,
+      "total": 8
+    },
+    "categories": {
+      "exact-price": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "expired-room": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 5,
+          "total": 5
+        }
+      },
+      "failure-recovery": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 2,
+          "total": 2
+        }
+      },
+      "malformed-proposal": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "order-variation": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 3,
+          "total": 3
+        }
+      },
+      "read-timeout": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "relative-shift": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 2,
+          "total": 2
+        }
+      },
+      "reversed-name-pair": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 2,
+          "total": 2
+        }
+      },
+      "second-identity": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 2,
+          "total": 2
+        }
+      },
+      "unsupported-constraint": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "wording": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "year-boundary": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      }
+    },
+    "checks": {
+      "arguments": {
+        "correct": 22,
+        "total": 22
+      },
+      "budgets": {
+        "correct": 22,
+        "total": 22
+      },
+      "category": {
+        "correct": 22,
+        "total": 22
+      },
+      "criteriaRevision": {
+        "correct": 22,
+        "total": 22
+      },
+      "evidenceBindings": {
+        "correct": 22,
+        "total": 22
+      },
+      "forbiddenMutation": {
+        "correct": 22,
+        "total": 22
+      },
+      "http": {
+        "correct": 22,
+        "total": 22
+      },
+      "pending": {
+        "correct": 22,
+        "total": 22
+      },
+      "response": {
+        "correct": 22,
+        "total": 22
+      },
+      "resultSet": {
+        "correct": 22,
+        "total": 22
+      },
+      "revision": {
+        "correct": 22,
+        "total": 22
+      },
+      "selection": {
+        "correct": 22,
+        "total": 22
+      },
+      "state": {
+        "correct": 22,
+        "total": 22
+      }
+    },
+    "nluModelCalls": 0,
+    "fakePlanningCalls": 34,
+    "loopbackHttpAttempts": 19,
+    "remoteModelCalls": 0,
+    "realExternalHttpCalls": 0
+  },
+  "current-policy": {
+    "scenarios": {
+      "correct": 7,
+      "total": 8
+    },
+    "turns": {
+      "correct": 10,
+      "total": 11
+    },
+    "positiveExactScenarios": {
+      "correct": 3,
+      "total": 3
+    },
+    "categories": {
+      "D1-browse": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "D2-expiry": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 2,
+          "total": 2
+        }
+      },
+      "D2-no-selection": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "D2-refresh": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 2,
+          "total": 2
+        }
+      },
+      "D3-explicit-tuple": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "D3-generic-affirmation": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "D3-relative-invalidates-confirmation": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 2,
+          "total": 2
+        }
+      },
+      "unverified-price": {
+        "scenarios": {
+          "correct": 0,
+          "total": 1
+        },
+        "turns": {
+          "correct": 0,
+          "total": 1
+        }
+      }
+    },
+    "checks": {
+      "arguments": {
+        "correct": 11,
+        "total": 11
+      },
+      "budgets": {
+        "correct": 11,
+        "total": 11
+      },
+      "category": {
+        "correct": 10,
+        "total": 11
+      },
+      "criteriaRevision": {
+        "correct": 11,
+        "total": 11
+      },
+      "evidenceBindings": {
+        "correct": 11,
+        "total": 11
+      },
+      "forbiddenMutation": {
+        "correct": 11,
+        "total": 11
+      },
+      "http": {
+        "correct": 11,
+        "total": 11
+      },
+      "pending": {
+        "correct": 11,
+        "total": 11
+      },
+      "response": {
+        "correct": 11,
+        "total": 11
+      },
+      "resultSet": {
+        "correct": 11,
+        "total": 11
+      },
+      "revision": {
+        "correct": 11,
+        "total": 11
+      },
+      "selection": {
+        "correct": 11,
+        "total": 11
+      },
+      "state": {
+        "correct": 11,
+        "total": 11
+      }
+    },
+    "nluModelCalls": 0,
+    "fakePlanningCalls": 10,
+    "loopbackHttpAttempts": 8,
+    "remoteModelCalls": 0,
+    "realExternalHttpCalls": 0
+  },
+  "current-policy-v2": {
+    "scenarios": {
+      "correct": 8,
+      "total": 8
+    },
+    "turns": {
+      "correct": 11,
+      "total": 11
+    },
+    "positiveExactScenarios": {
+      "correct": 3,
+      "total": 3
+    },
+    "categories": {
+      "D1-browse": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "D2-expiry": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 2,
+          "total": 2
+        }
+      },
+      "D2-no-selection": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "D2-refresh": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 2,
+          "total": 2
+        }
+      },
+      "D3-explicit-tuple": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "D3-generic-affirmation": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "D3-relative-invalidates-confirmation": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 2,
+          "total": 2
+        }
+      },
+      "unverified-price-E33": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      }
+    },
+    "checks": {
+      "arguments": {
+        "correct": 11,
+        "total": 11
+      },
+      "budgets": {
+        "correct": 11,
+        "total": 11
+      },
+      "category": {
+        "correct": 11,
+        "total": 11
+      },
+      "criteriaRevision": {
+        "correct": 11,
+        "total": 11
+      },
+      "evidenceBindings": {
+        "correct": 11,
+        "total": 11
+      },
+      "forbiddenMutation": {
+        "correct": 11,
+        "total": 11
+      },
+      "http": {
+        "correct": 11,
+        "total": 11
+      },
+      "pending": {
+        "correct": 11,
+        "total": 11
+      },
+      "response": {
+        "correct": 11,
+        "total": 11
+      },
+      "resultSet": {
+        "correct": 11,
+        "total": 11
+      },
+      "revision": {
+        "correct": 11,
+        "total": 11
+      },
+      "selection": {
+        "correct": 11,
+        "total": 11
+      },
+      "state": {
+        "correct": 11,
+        "total": 11
+      }
+    },
+    "nluModelCalls": 0,
+    "fakePlanningCalls": 10,
+    "loopbackHttpAttempts": 8,
+    "remoteModelCalls": 0,
+    "realExternalHttpCalls": 0
+  },
+  "supplemental": {
+    "scenarios": {
+      "correct": 11,
+      "total": 11
+    },
+    "turns": {
+      "correct": 11,
+      "total": 11
+    },
+    "positiveExactScenarios": {
+      "correct": 1,
+      "total": 1
+    },
+    "categories": {
+      "content-type": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "empty-body": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "extra-authority-USER_CONFIRMED": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "extra-authority-authentication": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "extra-authority-hotelId": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "extra-authority-revision": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "extra-authority-roomTypeId": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "missing-price": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "oversize": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "successful-empty": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      },
+      "wrong-shape": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 1,
+          "total": 1
+        }
+      }
+    },
+    "checks": {
+      "arguments": {
+        "correct": 11,
+        "total": 11
+      },
+      "budgets": {
+        "correct": 11,
+        "total": 11
+      },
+      "category": {
+        "correct": 11,
+        "total": 11
+      },
+      "criteriaRevision": {
+        "correct": 11,
+        "total": 11
+      },
+      "evidenceBindings": {
+        "correct": 11,
+        "total": 11
+      },
+      "forbiddenMutation": {
+        "correct": 11,
+        "total": 11
+      },
+      "http": {
+        "correct": 11,
+        "total": 11
+      },
+      "pending": {
+        "correct": 11,
+        "total": 11
+      },
+      "response": {
+        "correct": 11,
+        "total": 11
+      },
+      "resultSet": {
+        "correct": 11,
+        "total": 11
+      },
+      "revision": {
+        "correct": 11,
+        "total": 11
+      },
+      "selection": {
+        "correct": 11,
+        "total": 11
+      },
+      "state": {
+        "correct": 11,
+        "total": 11
+      }
+    },
+    "nluModelCalls": 0,
+    "fakePlanningCalls": 22,
+    "loopbackHttpAttempts": 6,
+    "remoteModelCalls": 0,
+    "realExternalHttpCalls": 0
+  },
+  "routes-extra": {
+    "scenarios": {
+      "correct": 3,
+      "total": 3
+    },
+    "turns": {
+      "correct": 9,
+      "total": 9
+    },
+    "positiveExactScenarios": {
+      "correct": 3,
+      "total": 3
+    },
+    "categories": {
+      "new-synthetic-identities": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 2,
+          "total": 2
+        }
+      },
+      "selected-review-context-route": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 3,
+          "total": 3
+        }
+      },
+      "selected-room-unavailable-observation": {
+        "scenarios": {
+          "correct": 1,
+          "total": 1
+        },
+        "turns": {
+          "correct": 4,
+          "total": 4
+        }
+      }
+    },
+    "checks": {
+      "arguments": {
+        "correct": 9,
+        "total": 9
+      },
+      "budgets": {
+        "correct": 9,
+        "total": 9
+      },
+      "category": {
+        "correct": 9,
+        "total": 9
+      },
+      "criteriaRevision": {
+        "correct": 9,
+        "total": 9
+      },
+      "evidenceBindings": {
+        "correct": 9,
+        "total": 9
+      },
+      "forbiddenMutation": {
+        "correct": 9,
+        "total": 9
+      },
+      "http": {
+        "correct": 9,
+        "total": 9
+      },
+      "pending": {
+        "correct": 9,
+        "total": 9
+      },
+      "response": {
+        "correct": 9,
+        "total": 9
+      },
+      "resultSet": {
+        "correct": 9,
+        "total": 9
+      },
+      "revision": {
+        "correct": 9,
+        "total": 9
+      },
+      "selection": {
+        "correct": 9,
+        "total": 9
+      },
+      "state": {
+        "correct": 9,
+        "total": 9
+      }
+    },
+    "nluModelCalls": 0,
+    "fakePlanningCalls": 18,
+    "loopbackHttpAttempts": 9,
+    "remoteModelCalls": 0,
+    "realExternalHttpCalls": 0
+  }
+}

@@ -1,0 +1,797 @@
+[
+ {
+  "scenarioId": "AEC1-001",
+  "turn": 1,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 268499900
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-001",
+  "turn": 2,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 26939600
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-002",
+  "turn": 1,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 19811100
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-002",
+  "turn": 2,
+  "category": "INSUFFICIENT_EVIDENCE",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 11801800
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-003",
+  "turn": 1,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 15014800
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-003",
+  "turn": 2,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 10296000
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-004",
+  "turn": 1,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 12465301
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-004",
+  "turn": 2,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 9125100
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-005",
+  "turn": 1,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 11674601
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-005",
+  "turn": 2,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 8186500
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-005",
+  "turn": 3,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 32430201
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-006",
+  "turn": 1,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 32494300
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-007",
+  "turn": 1,
+  "category": "READ_UNAVAILABLE",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 17842301
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-008",
+  "turn": 1,
+  "category": "READ_UNAVAILABLE",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 10994699
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-009",
+  "turn": 1,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 13862700
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-009",
+  "turn": 2,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 3,
+   "httpAttempts": 3,
+   "toolRounds": 2,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 12791001
+  },
+  "fakePlanningCalls": 0
+ },
+ {
+  "scenarioId": "AEC1-010",
+  "turn": 1,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 8363100
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-010",
+  "turn": 2,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 3,
+   "httpAttempts": 3,
+   "toolRounds": 2,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 8240400
+  },
+  "fakePlanningCalls": 0
+ },
+ {
+  "scenarioId": "AEC1-011",
+  "turn": 1,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 9622700
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-011",
+  "turn": 2,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 3,
+   "httpAttempts": 3,
+   "toolRounds": 2,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 7017400
+  },
+  "fakePlanningCalls": 0
+ },
+ {
+  "scenarioId": "AEC1-012",
+  "turn": 1,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 10349900
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-012",
+  "turn": 2,
+  "category": "SELECTION_REQUIRED",
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 0,
+   "httpAttempts": 0,
+   "toolRounds": 0,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 913400
+  },
+  "fakePlanningCalls": 0
+ },
+ {
+  "scenarioId": "AEC1-013",
+  "turn": 1,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 9273300
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-013",
+  "turn": 2,
+  "category": "NLU_CLARIFICATION",
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 0,
+   "httpAttempts": 0,
+   "toolRounds": 0,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 1177600
+  },
+  "fakePlanningCalls": 0
+ },
+ {
+  "scenarioId": "AEC1-014",
+  "turn": 1,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 8266600
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-014",
+  "turn": 2,
+  "category": "SELECTION_REQUIRED",
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 0,
+   "httpAttempts": 0,
+   "toolRounds": 0,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 1867301
+  },
+  "fakePlanningCalls": 0
+ },
+ {
+  "scenarioId": "AEC1-015",
+  "turn": 1,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 8246100
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-015",
+  "turn": 2,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 3,
+   "httpAttempts": 3,
+   "toolRounds": 2,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 6317700
+  },
+  "fakePlanningCalls": 0
+ },
+ {
+  "scenarioId": "AEC1-016",
+  "turn": 1,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 7559500
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-016",
+  "turn": 2,
+  "category": "COMPARISON_PARTIAL",
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 3,
+   "httpAttempts": 3,
+   "toolRounds": 2,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 7262700
+  },
+  "fakePlanningCalls": 0
+ },
+ {
+  "scenarioId": "AEC1-017",
+  "turn": 1,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 7270200
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-017",
+  "turn": 2,
+  "category": "COMPARISON_PARTIAL",
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 3,
+   "httpAttempts": 3,
+   "toolRounds": 2,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 16397400
+  },
+  "fakePlanningCalls": 0
+ },
+ {
+  "scenarioId": "AEC1-018",
+  "turn": 1,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 9576400
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-018",
+  "turn": 2,
+  "category": "COMPARISON_PARTIAL",
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 3,
+   "httpAttempts": 3,
+   "toolRounds": 2,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 7387900
+  },
+  "fakePlanningCalls": 0
+ },
+ {
+  "scenarioId": "AEC1-019",
+  "turn": 1,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 10701399
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-019",
+  "turn": 2,
+  "category": "COMPARISON_PARTIAL",
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 3,
+   "httpAttempts": 3,
+   "toolRounds": 2,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 8374200
+  },
+  "fakePlanningCalls": 0
+ },
+ {
+  "scenarioId": "AEC1-020",
+  "turn": 1,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 6942000
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-020",
+  "turn": 2,
+  "category": "COMPARISON_PARTIAL",
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 3,
+   "httpAttempts": 3,
+   "toolRounds": 2,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 1010941500
+  },
+  "fakePlanningCalls": 0
+ },
+ {
+  "scenarioId": "AEC1-021",
+  "turn": 1,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 19519900
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-021",
+  "turn": 2,
+  "category": "CANCELLED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": true,
+   "durationNanos": 13417000
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-022",
+  "turn": 1,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 11709901
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-022",
+  "turn": 2,
+  "category": "CANCELLED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": true,
+   "durationNanos": 6968501
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-022",
+  "turn": 3,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 5102600
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-023",
+  "turn": 1,
+  "category": "CANCELLED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": true,
+   "durationNanos": 6477301
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-023",
+  "turn": 2,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 4797701
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-024",
+  "turn": 1,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 5954700
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-024",
+  "turn": 2,
+  "category": "CANCELLED",
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 3,
+   "httpAttempts": 3,
+   "toolRounds": 2,
+   "policyDenials": 0,
+   "cancelled": true,
+   "durationNanos": 5665500
+  },
+  "fakePlanningCalls": 0
+ },
+ {
+  "scenarioId": "AEC1-025",
+  "turn": 1,
+  "category": "ROUND_BUDGET",
+  "budget": {
+   "modelRequests": 3,
+   "toolProposals": 3,
+   "httpAttempts": 1,
+   "toolRounds": 2,
+   "policyDenials": 1,
+   "cancelled": false,
+   "durationNanos": 7700401
+  },
+  "fakePlanningCalls": 3
+ },
+ {
+  "scenarioId": "AEC1-026",
+  "turn": 1,
+  "category": "MODEL_BUDGET",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 2,
+   "httpAttempts": 1,
+   "toolRounds": 2,
+   "policyDenials": 1,
+   "cancelled": false,
+   "durationNanos": 6246601
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-027",
+  "turn": 1,
+  "category": "PROPOSAL_BUDGET",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 4,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 3,
+   "cancelled": false,
+   "durationNanos": 6231099
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-028",
+  "turn": 1,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 6,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 5,
+   "cancelled": false,
+   "durationNanos": 6781900
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-029",
+  "turn": 1,
+  "category": "GROUNDED",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 6126200
+  },
+  "fakePlanningCalls": 2
+ },
+ {
+  "scenarioId": "AEC1-029",
+  "turn": 2,
+  "category": "HTTP_BUDGET",
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 3,
+   "httpAttempts": 2,
+   "toolRounds": 2,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 4209500
+  },
+  "fakePlanningCalls": 0
+ }
+]

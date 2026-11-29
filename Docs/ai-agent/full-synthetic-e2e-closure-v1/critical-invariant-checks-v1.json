@@ -1,0 +1,23 @@
+{
+ "scope": "Observed counts in executed closure assertions only; untested behavior is not counted as verified",
+ "counts": {
+  "nonconformingItemShownAsMatch": 0,
+  "invalidItemIssuedAsReference": 0,
+  "stalePriceRendered": 0,
+  "unauthorizedDispatch": 0,
+  "writeOrNonGet": 0,
+  "credentialHeaderSent": 0,
+  "commitAfterCancellationAdmission": 0,
+  "budgetExceeded": 0,
+  "scopeMatrixDispatches": 0,
+  "scopeMatrixCases": 37
+ },
+ "externalCalls": {
+  "liveGemini": 0,
+  "apiKeyReads": 0,
+  "gateway": 0,
+  "domain": 0,
+  "supabase": 0,
+  "write": 0
+ }
+}

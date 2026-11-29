@@ -46,6 +46,8 @@ public final class TurnBudget {
     public void attach(ToolExecutionContext context) {
         contexts.add(context);
         context.bindTurnLimits(this::checkHttpAdmission, () -> Math.min(remainingNanos(), limits.toolTimeout().toNanos()));
+        // Batch 10B.5C: supersession is visible to the READ polling loop, which then aborts the local exchange.
+        context.bindTurnCancellation(cancelled::get);
     }
     public void checkHttpAdmission() {
         check(); if (attempts() >= limits.httpAttempts()) throw new Stop("HTTP_BUDGET");

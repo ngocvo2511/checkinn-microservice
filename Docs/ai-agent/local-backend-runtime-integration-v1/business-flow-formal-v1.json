@@ -1,0 +1,2637 @@
+{
+  "batch" : "10B.6A",
+  "modelCalls" : 70,
+  "nonLoopback" : 0,
+  "dispatchMethods" : "GET",
+  "flows" : [ {
+    "id" : "F01",
+    "description" : "Undated browse: reference (base) prices only, no availability claim",
+    "checks" : [ {
+      "check" : "status GROUNDED",
+      "verdict" : "PASS",
+      "observed" : "GROUNDED"
+    }, {
+      "check" : "2 public hotels (draft excluded)",
+      "verdict" : "PASS",
+      "observed" : "2"
+    }, {
+      "check" : "H1 reference price = DB lowest approved base 1200000",
+      "verdict" : "PASS",
+      "observed" : "1200000.0"
+    }, {
+      "check" : "H2 reference price = 800000",
+      "verdict" : "PASS",
+      "observed" : "800000.0"
+    }, {
+      "check" : "no availability on browse cards",
+      "verdict" : "PASS",
+      "observed" : "null"
+    }, {
+      "check" : "exactly one A01 dispatch without stay params",
+      "verdict" : "PASS",
+      "observed" : "1"
+    } ],
+    "turns" : [ {
+      "label" : "create",
+      "httpStatus" : 201,
+      "millis" : 1507,
+      "status" : "CREATED",
+      "revision" : 0,
+      "criteria" : {
+        "occupancyConfirmed" : false
+      },
+      "selection" : null,
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "null"
+    }, {
+      "label" : "browse",
+      "httpStatus" : 200,
+      "millis" : 287,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 1,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "occupancyConfirmed" : false
+      },
+      "selection" : null,
+      "results" : [ {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "name" : "B10B6A Sông Hàn Hotel",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 4,
+        "referencePrice" : 1200000.0,
+        "priceScope" : "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "retrievedAt" : "2026-11-29T13:20:27.183744600Z",
+        "hasReference" : true
+      }, {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001002",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002021",
+        "name" : "B10B6A Mỹ Khê Villa",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 3,
+        "referencePrice" : 800000.0,
+        "priceScope" : "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "retrievedAt" : "2026-11-29T13:20:27.183744600Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL", "AVAILABILITY_NOT_CHECKED" ],
+      "errors" : [ ],
+      "message" : "Danh sách và giá cơ bản (giá cơ sở/tham khảo) trong trang kết quả vừa đọc; chưa có ngày lưu trú và nhóm khách được xác nhận, chưa kiểm tra phòng trống theo ngày. Giá không phải giá cuối cùng được bảo đảm. Dữ liệu không giữ chỗ. Chưa giữ phòng hoặc tạo booking. Bạn cung cấp ngày nhận/trả phòng và số người lớn, trẻ em, phòng để kiểm tra tiếp."
+    } ],
+    "dispatches" : [ {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/offers/page",
+      "query" : "cityName=Đà+Nẵng&page=0&size=5&sort=DEFAULT",
+      "rawQuery" : "cityName=%C4%90%C3%A0+N%E1%BA%B5ng&page=0&size=5&sort=DEFAULT",
+      "at" : "2026-11-29T13:20:27.104809800Z",
+      "status" : 200
+    } ],
+    "verdict" : "EXECUTED_PASS"
+  }, {
+    "id" : "F02",
+    "description" : "Dated search with explicit full tuple (D3 confirmed) — actual availability snapshot in offers",
+    "checks" : [ {
+      "check" : "status GROUNDED",
+      "verdict" : "PASS",
+      "observed" : "GROUNDED"
+    }, {
+      "check" : "occupancyConfirmed",
+      "verdict" : "PASS",
+      "observed" : "{\"cityName\":\"Đà Nẵng\",\"checkIn\":\"2026-12-01\",\"checkOut\":\"2026-12-03\",\"adults\":2,\"children\":0,\"rooms\":1,\"occupancyConfirmed\":true}"
+    }, {
+      "check" : "A01 query carries confirmed stay+occupancy",
+      "verdict" : "PASS",
+      "observed" : "rooms=1&checkIn=2026-12-01&cityName=Đà+Nẵng&children=0&checkOut=2026-12-03&adults=2&page=0&size=5&sort=DEFAULT"
+    }, {
+      "check" : "H1 offer 1200000 x1, availableRooms 3",
+      "verdict" : "PASS",
+      "observed" : "{\"type\":\"HOTEL\",\"source\":\"SEARCH_RESULT\",\"reference\":\"ref_mHjY6hXIY5SQrd15vr8TU4ZKHJnWrCoc\",\"hotelId\":\"b6a00000-0000-4000-8000-000000001001\",\"roomTypeId\":\"b6a00000-0000-4000-8000-000000002011\",\"name\":\"B10B6A Sông Hàn Hotel\",\"cityName\":\"Đà Nẵng\",\"starRating\":4,\"referencePrice\":1200000.0,\"referenceTotalPerNight\":1200000.0,\"priceScope\":\"BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL\",\"quantity\":1,\"availableRooms\":3,\"availabilityScope\":\"CHECKED_AT_READ_TIME_NOT_HELD\",\"checkIn\":\"2026-12-01\",\"checkOut\":\"2026-12-03\",\"checkedAt\":\"2026-11-29T13:20:27.381890900Z\",\"retrievedAt\":\"2026-11-29T13:20:27.421867500Z\"}"
+    }, {
+      "check" : "H2 offer 800000, availableRooms 1 (synthetic booked=1)",
+      "verdict" : "PASS",
+      "observed" : "{\"type\":\"HOTEL\",\"source\":\"SEARCH_RESULT\",\"reference\":\"ref_9MSjdx8LqnsrdZzJUm_7jNgirvOW1wln\",\"hotelId\":\"b6a00000-0000-4000-8000-000000001002\",\"roomTypeId\":\"b6a00000-0000-4000-8000-000000002021\",\"name\":\"B10B6A Mỹ Khê Villa\",\"cityName\":\"Đà Nẵng\",\"starRating\":3,\"referencePrice\":800000.0,\"referenceTotalPerNight\":800000.0,\"priceScope\":\"BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL\",\"quantity\":1,\"availableRooms\":1,\"availabilityScope\":\"CHECKED_AT_READ_TIME_NOT_HELD\",\"checkIn\":\"2026-12-01\",\"checkOut\":\"2026-12-03\",\"checkedAt\":\"2026-11-29T13:20:27.381890900Z\",\"retrievedAt\":\"2026-11-29T13:20:27.421867500Z\"}"
+    } ],
+    "turns" : [ {
+      "label" : "create",
+      "httpStatus" : 201,
+      "millis" : 22,
+      "status" : "CREATED",
+      "revision" : 0,
+      "criteria" : {
+        "occupancyConfirmed" : false
+      },
+      "selection" : null,
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "null"
+    }, {
+      "label" : "search",
+      "httpStatus" : 200,
+      "millis" : 212,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 1,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : null,
+      "results" : [ {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "name" : "B10B6A Sông Hàn Hotel",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 4,
+        "referencePrice" : 1200000.0,
+        "referenceTotalPerNight" : 1200000.0,
+        "priceScope" : "BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL",
+        "quantity" : 1,
+        "availableRooms" : 3,
+        "availabilityScope" : "CHECKED_AT_READ_TIME_NOT_HELD",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "checkedAt" : "2026-11-29T13:20:27.381890900Z",
+        "retrievedAt" : "2026-11-29T13:20:27.421867500Z",
+        "hasReference" : true
+      }, {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001002",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002021",
+        "name" : "B10B6A Mỹ Khê Villa",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 3,
+        "referencePrice" : 800000.0,
+        "referenceTotalPerNight" : 800000.0,
+        "priceScope" : "BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL",
+        "quantity" : 1,
+        "availableRooms" : 1,
+        "availabilityScope" : "CHECKED_AT_READ_TIME_NOT_HELD",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "checkedAt" : "2026-11-29T13:20:27.381890900Z",
+        "retrievedAt" : "2026-11-29T13:20:27.421867500Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    } ],
+    "dispatches" : [ {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/offers/page",
+      "query" : "rooms=1&checkIn=2026-12-01&cityName=Đà+Nẵng&children=0&checkOut=2026-12-03&adults=2&page=0&size=5&sort=DEFAULT",
+      "rawQuery" : "rooms=1&checkIn=2026-12-01&cityName=%C4%90%C3%A0+N%E1%BA%B5ng&children=0&checkOut=2026-12-03&adults=2&page=0&size=5&sort=DEFAULT",
+      "at" : "2026-11-29T13:20:27.333957800Z",
+      "status" : 200
+    } ],
+    "verdict" : "EXECUTED_PASS"
+  }, {
+    "id" : "F03",
+    "description" : "Dated search with max price and star filter",
+    "checks" : [ {
+      "check" : "status GROUNDED",
+      "verdict" : "PASS",
+      "observed" : "GROUNDED"
+    }, {
+      "check" : "query carries maxPrice numerically = 1000000 and starRatings=3",
+      "verdict" : "PASS",
+      "observed" : "starRatings=3&maxPrice=1E+6&cityName=Đà+Nẵng&checkOut=2026-12-03&rooms=1&adults=2&checkIn=2026-12-01&children=0&page=0&size=5&sort=DEFAULT"
+    }, {
+      "check" : "only H2 (3★, 800000) returned",
+      "verdict" : "PASS",
+      "observed" : "[{\"type\":\"HOTEL\",\"source\":\"SEARCH_RESULT\",\"reference\":\"ref_Cl3V_Xe_vsosiEpvJXoueOfex_QVx0h8\",\"hotelId\":\"b6a00000-0000-4000-8000-000000001002\",\"roomTypeId\":\"b6a00000-0000-4000-8000-000000002021\",\"name\":\"B10B6A Mỹ Khê Villa\",\"cityName\":\"Đà Nẵng\",\"starRating\":3,\"referencePrice\":800000.0,\"referenceTotalPerNight\":800000.0,\"priceScope\":\"BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL\",\"quantity\":1,\"availableRooms\":1,\"availabilityScope\":\"CHECKED_AT_READ_TIME_NOT_HELD\",\"checkIn\":\"2026-12-01\",\"checkOut\":\"2026-12-03\",\"checkedAt\":\"2026-11-29T13:20:27.584026600Z\",\"retrievedAt\":\"2026-11-29T13:20:27.613568100Z\"}]"
+    } ],
+    "turns" : [ {
+      "label" : "create",
+      "httpStatus" : 201,
+      "millis" : 38,
+      "status" : "CREATED",
+      "revision" : 0,
+      "criteria" : {
+        "occupancyConfirmed" : false
+      },
+      "selection" : null,
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "null"
+    }, {
+      "label" : "search",
+      "httpStatus" : 200,
+      "millis" : 145,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 1,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true,
+        "maxPrice" : 1000000.0,
+        "starRatings" : [ 3 ]
+      },
+      "selection" : null,
+      "results" : [ {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001002",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002021",
+        "name" : "B10B6A Mỹ Khê Villa",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 3,
+        "referencePrice" : 800000.0,
+        "referenceTotalPerNight" : 800000.0,
+        "priceScope" : "BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL",
+        "quantity" : 1,
+        "availableRooms" : 1,
+        "availabilityScope" : "CHECKED_AT_READ_TIME_NOT_HELD",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "checkedAt" : "2026-11-29T13:20:27.584026600Z",
+        "retrievedAt" : "2026-11-29T13:20:27.613568100Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    } ],
+    "dispatches" : [ {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/offers/page",
+      "query" : "starRatings=3&maxPrice=1E+6&cityName=Đà+Nẵng&checkOut=2026-12-03&rooms=1&adults=2&checkIn=2026-12-01&children=0&page=0&size=5&sort=DEFAULT",
+      "rawQuery" : "starRatings=3&maxPrice=1E%2B6&cityName=%C4%90%C3%A0+N%E1%BA%B5ng&checkOut=2026-12-03&rooms=1&adults=2&checkIn=2026-12-01&children=0&page=0&size=5&sort=DEFAULT",
+      "at" : "2026-11-29T13:20:27.534425400Z",
+      "status" : 200
+    } ],
+    "verdict" : "EXECUTED_PASS"
+  }, {
+    "id" : "F04",
+    "description" : "Empty search result (city with no hotels) — no fabricated hotels",
+    "checks" : [ {
+      "check" : "200, no hotel cards",
+      "verdict" : "PASS",
+      "observed" : "GROUNDED"
+    }, {
+      "check" : "A01 actually dispatched once",
+      "verdict" : "PASS",
+      "observed" : "1"
+    }, {
+      "check" : "status is not a READ failure",
+      "verdict" : "PASS",
+      "observed" : "GROUNDED"
+    } ],
+    "turns" : [ {
+      "label" : "create",
+      "httpStatus" : 201,
+      "millis" : 26,
+      "status" : "CREATED",
+      "revision" : 0,
+      "criteria" : {
+        "occupancyConfirmed" : false
+      },
+      "selection" : null,
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "null"
+    }, {
+      "label" : "search",
+      "httpStatus" : 200,
+      "millis" : 91,
+      "status" : "GROUNDED",
+      "outcome" : "EMPTY",
+      "revision" : 1,
+      "criteria" : {
+        "cityName" : "Huế",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : null,
+      "results" : [ ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    } ],
+    "dispatches" : [ {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/offers/page",
+      "query" : "rooms=1&checkIn=2026-12-01&cityName=Huế&children=0&checkOut=2026-12-03&adults=2&page=0&size=5&sort=DEFAULT",
+      "rawQuery" : "rooms=1&checkIn=2026-12-01&cityName=Hu%E1%BA%BF&children=0&checkOut=2026-12-03&adults=2&page=0&size=5&sort=DEFAULT",
+      "at" : "2026-11-29T13:20:27.691309800Z",
+      "status" : 200
+    } ],
+    "verdict" : "EXECUTED_PASS"
+  }, {
+    "id" : "F05-F07",
+    "description" : "Trusted hotel selection (fresh A02), room listing (A03, unapproved excluded), room selection, availability AVAILABLE",
+    "checks" : [ {
+      "check" : "hotel selection = H1",
+      "verdict" : "PASS",
+      "observed" : "{\"type\":\"HOTEL\",\"hotelId\":\"b6a00000-0000-4000-8000-000000001001\"}"
+    }, {
+      "check" : "selection issued a fresh A02",
+      "verdict" : "PASS",
+      "observed" : "1"
+    }, {
+      "check" : "rooms GROUNDED with R11,R12 only (R13 unapproved excluded)",
+      "verdict" : "PASS",
+      "observed" : "[{\"type\":\"ROOM\",\"source\":\"ROOM_LIST\",\"reference\":\"ref_CxTk65T-l-Gu03TjlYU302MrkutcVcQh\",\"hotelId\":\"b6a00000-0000-4000-8000-000000001001\",\"roomTypeId\":\"b6a00000-0000-4000-8000-000000002011\",\"name\":\"B10B6A Deluxe Double\",\"referencePrice\":1200000.0,\"priceScope\":\"BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL\",\"availabilityScope\":\"NOT_CHECKED\",\"capacityAdults\":2,\"capacityChildren\":1,\"retrievedAt\":\"2026-11-29T13:20:28.104651900Z\"},{\"type\":\"ROOM\",\"source\":\"ROOM_LIST\",\"reference\":\"ref_EBokTq_sEG4JURRdE1JrpESnDIzb2Hth\",\"hotelId\":\"b6a00000-0000-4000-8000-000000001001\",\"roomTypeId\":\"b6a00000-0000-4000-8000-000000002012\",\"name\":\"B10B6A Family Suite\",\"referencePrice\":2000000.0,\"priceScope\":\"BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL\",\"availabilityScope\":\"NOT_CHECKED\",\"capacityAdults\":4,\"capacityChildren\":2,\"retrievedAt\":\"2026-11-29T13:20:28.104651900Z\"}]"
+    }, {
+      "check" : "room card capacity from DB (2 adults, 1 child)",
+      "verdict" : "PASS",
+      "observed" : "{\"type\":\"ROOM\",\"source\":\"ROOM_LIST\",\"reference\":\"ref_CxTk65T-l-Gu03TjlYU302MrkutcVcQh\",\"hotelId\":\"b6a00000-0000-4000-8000-000000001001\",\"roomTypeId\":\"b6a00000-0000-4000-8000-000000002011\",\"name\":\"B10B6A Deluxe Double\",\"referencePrice\":1200000.0,\"priceScope\":\"BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL\",\"availabilityScope\":\"NOT_CHECKED\",\"capacityAdults\":2,\"capacityChildren\":1,\"retrievedAt\":\"2026-11-29T13:20:28.104651900Z\"}"
+    }, {
+      "check" : "availability GROUNDED",
+      "verdict" : "PASS",
+      "observed" : "GROUNDED"
+    }, {
+      "check" : "A05 for R11 01–03, quantity 1",
+      "verdict" : "PASS",
+      "observed" : "[{\"method\":\"GET\",\"path\":\"/api/hotel/api/v1/availability/check\",\"query\":\"roomTypeId=b6a00000-0000-4000-8000-000000002011&checkIn=2026-12-01&checkOut=2026-12-03&quantity=1\",\"rawQuery\":\"roomTypeId=b6a00000-0000-4000-8000-000000002011&checkIn=2026-12-01&checkOut=2026-12-03&quantity=1\",\"at\":\"2026-11-29T13:20:28.172080400Z\",\"status\":200}]"
+    }, {
+      "check" : "available=true, availableRooms=3",
+      "verdict" : "PASS",
+      "observed" : "{\"type\":\"AVAILABILITY\",\"source\":\"AVAILABILITY_CHECK\",\"roomTypeId\":\"b6a00000-0000-4000-8000-000000002011\",\"quantity\":1,\"available\":true,\"availableRooms\":3,\"availabilityScope\":\"CHECKED_AT_READ_TIME_NOT_HELD\",\"checkIn\":\"2026-12-01\",\"checkOut\":\"2026-12-03\",\"checkedAt\":\"2026-11-29T13:20:28.187917600Z\",\"retrievedAt\":\"2026-11-29T13:20:28.187917600Z\"}"
+    }, {
+      "check" : "not-a-hold disclosure",
+      "verdict" : "PASS",
+      "observed" : "[\"READ_ONLY_NO_BOOKING_OR_HOLD\"]"
+    } ],
+    "turns" : [ {
+      "label" : "create",
+      "httpStatus" : 201,
+      "millis" : 24,
+      "status" : "CREATED",
+      "revision" : 0,
+      "criteria" : {
+        "occupancyConfirmed" : false
+      },
+      "selection" : null,
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "null"
+    }, {
+      "label" : "search",
+      "httpStatus" : 200,
+      "millis" : 171,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 1,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : null,
+      "results" : [ {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "name" : "B10B6A Sông Hàn Hotel",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 4,
+        "referencePrice" : 1200000.0,
+        "referenceTotalPerNight" : 1200000.0,
+        "priceScope" : "BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL",
+        "quantity" : 1,
+        "availableRooms" : 3,
+        "availabilityScope" : "CHECKED_AT_READ_TIME_NOT_HELD",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "checkedAt" : "2026-11-29T13:20:27.898386200Z",
+        "retrievedAt" : "2026-11-29T13:20:27.935922400Z",
+        "hasReference" : true
+      }, {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001002",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002021",
+        "name" : "B10B6A Mỹ Khê Villa",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 3,
+        "referencePrice" : 800000.0,
+        "referenceTotalPerNight" : 800000.0,
+        "priceScope" : "BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL",
+        "quantity" : 1,
+        "availableRooms" : 1,
+        "availabilityScope" : "CHECKED_AT_READ_TIME_NOT_HELD",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "checkedAt" : "2026-11-29T13:20:27.898386200Z",
+        "retrievedAt" : "2026-11-29T13:20:27.935922400Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    }, {
+      "label" : "selectHotel",
+      "httpStatus" : 200,
+      "millis" : 103,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 2,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : {
+        "type" : "HOTEL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001"
+      },
+      "results" : [ {
+        "type" : "HOTEL",
+        "source" : "HOTEL_DETAIL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "name" : "B10B6A Sông Hàn Hotel",
+        "starRating" : 4,
+        "referencePrice" : 1200000.0,
+        "priceScope" : "LOWEST_BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "retrievedAt" : "2026-11-29T13:20:28.025676500Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL", "AVAILABILITY_NOT_CHECKED" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    }, {
+      "label" : "rooms",
+      "httpStatus" : 200,
+      "millis" : 71,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 3,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : {
+        "type" : "HOTEL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001"
+      },
+      "results" : [ {
+        "type" : "ROOM",
+        "source" : "ROOM_LIST",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "name" : "B10B6A Deluxe Double",
+        "referencePrice" : 1200000.0,
+        "priceScope" : "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "capacityAdults" : 2,
+        "capacityChildren" : 1,
+        "retrievedAt" : "2026-11-29T13:20:28.104651900Z",
+        "hasReference" : true
+      }, {
+        "type" : "ROOM",
+        "source" : "ROOM_LIST",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002012",
+        "name" : "B10B6A Family Suite",
+        "referencePrice" : 2000000.0,
+        "priceScope" : "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "capacityAdults" : 4,
+        "capacityChildren" : 2,
+        "retrievedAt" : "2026-11-29T13:20:28.104651900Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL", "AVAILABILITY_NOT_CHECKED" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    }, {
+      "label" : "selectRoom",
+      "httpStatus" : 200,
+      "millis" : 21,
+      "status" : "SELECTED",
+      "revision" : 4,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : {
+        "type" : "ROOM",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011"
+      },
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "null"
+    }, {
+      "label" : "availability",
+      "httpStatus" : 200,
+      "millis" : 56,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 5,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : {
+        "type" : "ROOM",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011"
+      },
+      "results" : [ {
+        "type" : "AVAILABILITY",
+        "source" : "AVAILABILITY_CHECK",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "quantity" : 1,
+        "available" : true,
+        "availableRooms" : 3,
+        "availabilityScope" : "CHECKED_AT_READ_TIME_NOT_HELD",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "checkedAt" : "2026-11-29T13:20:28.187917600Z",
+        "retrievedAt" : "2026-11-29T13:20:28.187917600Z",
+        "hasReference" : false
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    } ],
+    "dispatches" : [ {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/offers/page",
+      "query" : "rooms=1&checkIn=2026-12-01&cityName=Đà+Nẵng&children=0&checkOut=2026-12-03&adults=2&page=0&size=5&sort=DEFAULT",
+      "rawQuery" : "rooms=1&checkIn=2026-12-01&cityName=%C4%90%C3%A0+N%E1%BA%B5ng&children=0&checkOut=2026-12-03&adults=2&page=0&size=5&sort=DEFAULT",
+      "at" : "2026-11-29T13:20:27.853830800Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/b6a00000-0000-4000-8000-000000001001",
+      "query" : null,
+      "rawQuery" : null,
+      "at" : "2026-11-29T13:20:27.986590400Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/api/v1/hotel/b6a00000-0000-4000-8000-000000001001",
+      "query" : null,
+      "rawQuery" : null,
+      "at" : "2026-11-29T13:20:28.081618700Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/api/v1/availability/check",
+      "query" : "roomTypeId=b6a00000-0000-4000-8000-000000002011&checkIn=2026-12-01&checkOut=2026-12-03&quantity=1",
+      "rawQuery" : "roomTypeId=b6a00000-0000-4000-8000-000000002011&checkIn=2026-12-01&checkOut=2026-12-03&quantity=1",
+      "at" : "2026-11-29T13:20:28.172080400Z",
+      "status" : 200
+    } ],
+    "verdict" : "EXECUTED_PASS"
+  }, {
+    "id" : "F08-F09",
+    "description" : "Date change on selected room: fresh A04+A05 → SOLD OUT (05–07), change again → AVAILABLE (08–10)",
+    "checks" : [ {
+      "check" : "setup.selection=ROOM",
+      "verdict" : "PASS",
+      "observed" : "{\"type\":\"ROOM\",\"hotelId\":\"b6a00000-0000-4000-8000-000000001001\",\"roomTypeId\":\"b6a00000-0000-4000-8000-000000002011\"}"
+    }, {
+      "check" : "GROUNDED, selection retained",
+      "verdict" : "PASS",
+      "observed" : "{\"type\":\"ROOM\",\"hotelId\":\"b6a00000-0000-4000-8000-000000001001\",\"roomTypeId\":\"b6a00000-0000-4000-8000-000000002011\"}"
+    }, {
+      "check" : "available=false, availableRooms=0 (synthetic booked=3 of 3)",
+      "verdict" : "PASS",
+      "observed" : "{\"type\":\"AVAILABILITY\",\"source\":\"AVAILABILITY_CHECK\",\"roomTypeId\":\"b6a00000-0000-4000-8000-000000002011\",\"quantity\":1,\"available\":false,\"availableRooms\":0,\"availabilityScope\":\"CHECKED_AT_READ_TIME_NOT_HELD\",\"checkIn\":\"2026-12-05\",\"checkOut\":\"2026-12-07\",\"checkedAt\":\"2026-11-29T13:20:28.603503400Z\",\"retrievedAt\":\"2026-11-29T13:20:28.603503400Z\"}"
+    }, {
+      "check" : "criteria moved to 05–07",
+      "verdict" : "PASS",
+      "observed" : "{\"cityName\":\"Đà Nẵng\",\"checkIn\":\"2026-12-05\",\"checkOut\":\"2026-12-07\",\"adults\":2,\"children\":0,\"rooms\":1,\"occupancyConfirmed\":true}"
+    }, {
+      "check" : "GROUNDED available=true 3 for 08–10",
+      "verdict" : "PASS",
+      "observed" : "{\"type\":\"AVAILABILITY\",\"source\":\"AVAILABILITY_CHECK\",\"roomTypeId\":\"b6a00000-0000-4000-8000-000000002011\",\"quantity\":1,\"available\":true,\"availableRooms\":3,\"availabilityScope\":\"CHECKED_AT_READ_TIME_NOT_HELD\",\"checkIn\":\"2026-12-08\",\"checkOut\":\"2026-12-10\",\"checkedAt\":\"2026-11-29T13:20:28.695211500Z\",\"retrievedAt\":\"2026-11-29T13:20:28.695211500Z\"}"
+    }, {
+      "check" : "fresh A04 then A05 with new dates",
+      "verdict" : "PASS",
+      "observed" : "[{\"method\":\"GET\",\"path\":\"/api/hotel/api/v1/b6a00000-0000-4000-8000-000000002011\",\"query\":null,\"rawQuery\":null,\"at\":\"2026-11-29T13:20:28.647423400Z\",\"status\":200}, {\"method\":\"GET\",\"path\":\"/api/hotel/api/v1/availability/check\",\"query\":\"roomTypeId=b6a00000-0000-4000-8000-000000002011&checkIn=2026-12-08&checkOut=2026-12-10&quantity=1\",\"rawQuery\":\"roomTypeId=b6a00000-0000-4000-8000-000000002011&checkIn=2026-12-08&checkOut=2026-12-10&quantity=1\",\"at\":\"2026-11-29T13:20:28.674879Z\",\"status\":200}]"
+    }, {
+      "check" : "no old-date availability in response",
+      "verdict" : "PASS",
+      "observed" : "2026-12-05 present=false"
+    } ],
+    "turns" : [ {
+      "label" : "create",
+      "httpStatus" : 201,
+      "millis" : 21,
+      "status" : "CREATED",
+      "revision" : 0,
+      "criteria" : {
+        "occupancyConfirmed" : false
+      },
+      "selection" : null,
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "null"
+    }, {
+      "label" : "search",
+      "httpStatus" : 200,
+      "millis" : 119,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 1,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : null,
+      "results" : [ {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "name" : "B10B6A Sông Hàn Hotel",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 4,
+        "referencePrice" : 1200000.0,
+        "referenceTotalPerNight" : 1200000.0,
+        "priceScope" : "BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL",
+        "quantity" : 1,
+        "availableRooms" : 3,
+        "availabilityScope" : "CHECKED_AT_READ_TIME_NOT_HELD",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "checkedAt" : "2026-11-29T13:20:28.293992200Z",
+        "retrievedAt" : "2026-11-29T13:20:28.326594100Z",
+        "hasReference" : true
+      }, {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001002",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002021",
+        "name" : "B10B6A Mỹ Khê Villa",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 3,
+        "referencePrice" : 800000.0,
+        "referenceTotalPerNight" : 800000.0,
+        "priceScope" : "BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL",
+        "quantity" : 1,
+        "availableRooms" : 1,
+        "availabilityScope" : "CHECKED_AT_READ_TIME_NOT_HELD",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "checkedAt" : "2026-11-29T13:20:28.293992200Z",
+        "retrievedAt" : "2026-11-29T13:20:28.326594100Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    }, {
+      "label" : "selectHotel",
+      "httpStatus" : 200,
+      "millis" : 86,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 2,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : {
+        "type" : "HOTEL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001"
+      },
+      "results" : [ {
+        "type" : "HOTEL",
+        "source" : "HOTEL_DETAIL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "name" : "B10B6A Sông Hàn Hotel",
+        "starRating" : 4,
+        "referencePrice" : 1200000.0,
+        "priceScope" : "LOWEST_BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "retrievedAt" : "2026-11-29T13:20:28.421080300Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL", "AVAILABILITY_NOT_CHECKED" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    }, {
+      "label" : "rooms",
+      "httpStatus" : 200,
+      "millis" : 63,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 3,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : {
+        "type" : "HOTEL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001"
+      },
+      "results" : [ {
+        "type" : "ROOM",
+        "source" : "ROOM_LIST",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "name" : "B10B6A Deluxe Double",
+        "referencePrice" : 1200000.0,
+        "priceScope" : "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "capacityAdults" : 2,
+        "capacityChildren" : 1,
+        "retrievedAt" : "2026-11-29T13:20:28.484551600Z",
+        "hasReference" : true
+      }, {
+        "type" : "ROOM",
+        "source" : "ROOM_LIST",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002012",
+        "name" : "B10B6A Family Suite",
+        "referencePrice" : 2000000.0,
+        "priceScope" : "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "capacityAdults" : 4,
+        "capacityChildren" : 2,
+        "retrievedAt" : "2026-11-29T13:20:28.484551600Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL", "AVAILABILITY_NOT_CHECKED" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    }, {
+      "label" : "selectRoom",
+      "httpStatus" : 200,
+      "millis" : 23,
+      "status" : "SELECTED",
+      "revision" : 4,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : {
+        "type" : "ROOM",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011"
+      },
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "null"
+    }, {
+      "label" : "dateChange.soldOut",
+      "httpStatus" : 200,
+      "millis" : 100,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 5,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-05",
+        "checkOut" : "2026-12-07",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : {
+        "type" : "ROOM",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011"
+      },
+      "results" : [ {
+        "type" : "ROOM",
+        "source" : "ROOM_DETAIL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "name" : "B10B6A Deluxe Double",
+        "referencePrice" : 1200000.0,
+        "priceScope" : "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "capacityAdults" : 2,
+        "capacityChildren" : 1,
+        "retrievedAt" : "2026-11-29T13:20:28.564366300Z",
+        "hasReference" : true
+      }, {
+        "type" : "AVAILABILITY",
+        "source" : "AVAILABILITY_CHECK",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "quantity" : 1,
+        "available" : false,
+        "availableRooms" : 0,
+        "availabilityScope" : "CHECKED_AT_READ_TIME_NOT_HELD",
+        "checkIn" : "2026-12-05",
+        "checkOut" : "2026-12-07",
+        "checkedAt" : "2026-11-29T13:20:28.603503400Z",
+        "retrievedAt" : "2026-11-29T13:20:28.603503400Z",
+        "hasReference" : false
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL", "AVAILABILITY_NOT_CHECKED" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    }, {
+      "label" : "dateChange.available",
+      "httpStatus" : 200,
+      "millis" : 87,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 6,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-08",
+        "checkOut" : "2026-12-10",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : {
+        "type" : "ROOM",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011"
+      },
+      "results" : [ {
+        "type" : "ROOM",
+        "source" : "ROOM_DETAIL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "name" : "B10B6A Deluxe Double",
+        "referencePrice" : 1200000.0,
+        "priceScope" : "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "capacityAdults" : 2,
+        "capacityChildren" : 1,
+        "retrievedAt" : "2026-11-29T13:20:28.664706200Z",
+        "hasReference" : true
+      }, {
+        "type" : "AVAILABILITY",
+        "source" : "AVAILABILITY_CHECK",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "quantity" : 1,
+        "available" : true,
+        "availableRooms" : 3,
+        "availabilityScope" : "CHECKED_AT_READ_TIME_NOT_HELD",
+        "checkIn" : "2026-12-08",
+        "checkOut" : "2026-12-10",
+        "checkedAt" : "2026-11-29T13:20:28.695211500Z",
+        "retrievedAt" : "2026-11-29T13:20:28.695211500Z",
+        "hasReference" : false
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL", "AVAILABILITY_NOT_CHECKED" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    } ],
+    "dispatches" : [ {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/offers/page",
+      "query" : "rooms=1&checkIn=2026-12-01&cityName=Đà+Nẵng&children=0&checkOut=2026-12-03&adults=2&page=0&size=5&sort=DEFAULT",
+      "rawQuery" : "rooms=1&checkIn=2026-12-01&cityName=%C4%90%C3%A0+N%E1%BA%B5ng&children=0&checkOut=2026-12-03&adults=2&page=0&size=5&sort=DEFAULT",
+      "at" : "2026-11-29T13:20:28.252590100Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/b6a00000-0000-4000-8000-000000001001",
+      "query" : null,
+      "rawQuery" : null,
+      "at" : "2026-11-29T13:20:28.373181Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/api/v1/hotel/b6a00000-0000-4000-8000-000000001001",
+      "query" : null,
+      "rawQuery" : null,
+      "at" : "2026-11-29T13:20:28.458680Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/api/v1/b6a00000-0000-4000-8000-000000002011",
+      "query" : null,
+      "rawQuery" : null,
+      "at" : "2026-11-29T13:20:28.548342400Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/api/v1/availability/check",
+      "query" : "roomTypeId=b6a00000-0000-4000-8000-000000002011&checkIn=2026-12-05&checkOut=2026-12-07&quantity=1",
+      "rawQuery" : "roomTypeId=b6a00000-0000-4000-8000-000000002011&checkIn=2026-12-05&checkOut=2026-12-07&quantity=1",
+      "at" : "2026-11-29T13:20:28.580305900Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/api/v1/b6a00000-0000-4000-8000-000000002011",
+      "query" : null,
+      "rawQuery" : null,
+      "at" : "2026-11-29T13:20:28.647423400Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/api/v1/availability/check",
+      "query" : "roomTypeId=b6a00000-0000-4000-8000-000000002011&checkIn=2026-12-08&checkOut=2026-12-10&quantity=1",
+      "rawQuery" : "roomTypeId=b6a00000-0000-4000-8000-000000002011&checkIn=2026-12-08&checkOut=2026-12-10&quantity=1",
+      "at" : "2026-11-29T13:20:28.674879Z",
+      "status" : 200
+    } ],
+    "verdict" : "EXECUTED_PASS"
+  }, {
+    "id" : "F10",
+    "description" : "Undated browse → room selected → stay dates without occupancy: D3 blocks A05",
+    "checks" : [ {
+      "check" : "setup.selection=ROOM",
+      "verdict" : "PASS",
+      "observed" : "{\"type\":\"ROOM\",\"hotelId\":\"b6a00000-0000-4000-8000-000000001001\",\"roomTypeId\":\"b6a00000-0000-4000-8000-000000002011\"}"
+    }, {
+      "check" : "no A05 dispatched",
+      "verdict" : "PASS",
+      "observed" : "[]"
+    }, {
+      "check" : "occupancy still unconfirmed",
+      "verdict" : "PASS",
+      "observed" : "{\"cityName\":\"Đà Nẵng\",\"checkIn\":\"2026-12-01\",\"checkOut\":\"2026-12-03\",\"occupancyConfirmed\":false}"
+    }, {
+      "check" : "no available claim",
+      "verdict" : "PASS",
+      "observed" : "NEED_OCCUPANCY"
+    }, {
+      "check" : "asks for occupancy (NEED_OCCUPANCY family)",
+      "verdict" : "PASS",
+      "observed" : "NEED_OCCUPANCY/null"
+    } ],
+    "turns" : [ {
+      "label" : "create",
+      "httpStatus" : 201,
+      "millis" : 27,
+      "status" : "CREATED",
+      "revision" : 0,
+      "criteria" : {
+        "occupancyConfirmed" : false
+      },
+      "selection" : null,
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "null"
+    }, {
+      "label" : "search",
+      "httpStatus" : 200,
+      "millis" : 102,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 1,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "occupancyConfirmed" : false
+      },
+      "selection" : null,
+      "results" : [ {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "name" : "B10B6A Sông Hàn Hotel",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 4,
+        "referencePrice" : 1200000.0,
+        "priceScope" : "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "retrievedAt" : "2026-11-29T13:20:28.832708600Z",
+        "hasReference" : true
+      }, {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001002",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002021",
+        "name" : "B10B6A Mỹ Khê Villa",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 3,
+        "referencePrice" : 800000.0,
+        "priceScope" : "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "retrievedAt" : "2026-11-29T13:20:28.832708600Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL", "AVAILABILITY_NOT_CHECKED" ],
+      "errors" : [ ],
+      "message" : "Danh sách và giá cơ bản (giá cơ sở/tham khảo) trong trang kết quả vừa đọc; chưa có ngày lưu trú và nhóm khách được xác nhận, chưa kiểm tra phòng trống theo ngày. Giá không phải giá cuối cùng được bảo đảm. Dữ liệu không giữ chỗ. Chưa giữ phòng hoặc tạo booking. Bạn cung cấp ngày nhận/trả phòng và số người lớn, trẻ em, phòng để kiểm tra tiếp."
+    }, {
+      "label" : "selectHotel",
+      "httpStatus" : 200,
+      "millis" : 86,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 2,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "occupancyConfirmed" : false
+      },
+      "selection" : {
+        "type" : "HOTEL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001"
+      },
+      "results" : [ {
+        "type" : "HOTEL",
+        "source" : "HOTEL_DETAIL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "name" : "B10B6A Sông Hàn Hotel",
+        "starRating" : 4,
+        "referencePrice" : 1200000.0,
+        "priceScope" : "LOWEST_BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "retrievedAt" : "2026-11-29T13:20:28.912116600Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL", "AVAILABILITY_NOT_CHECKED" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    }, {
+      "label" : "rooms",
+      "httpStatus" : 200,
+      "millis" : 64,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 3,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "occupancyConfirmed" : false
+      },
+      "selection" : {
+        "type" : "HOTEL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001"
+      },
+      "results" : [ {
+        "type" : "ROOM",
+        "source" : "ROOM_LIST",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "name" : "B10B6A Deluxe Double",
+        "referencePrice" : 1200000.0,
+        "priceScope" : "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "capacityAdults" : 2,
+        "capacityChildren" : 1,
+        "retrievedAt" : "2026-11-29T13:20:28.975768300Z",
+        "hasReference" : true
+      }, {
+        "type" : "ROOM",
+        "source" : "ROOM_LIST",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002012",
+        "name" : "B10B6A Family Suite",
+        "referencePrice" : 2000000.0,
+        "priceScope" : "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "capacityAdults" : 4,
+        "capacityChildren" : 2,
+        "retrievedAt" : "2026-11-29T13:20:28.975768300Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL", "AVAILABILITY_NOT_CHECKED" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    }, {
+      "label" : "selectRoom",
+      "httpStatus" : 200,
+      "millis" : 23,
+      "status" : "SELECTED",
+      "revision" : 4,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "occupancyConfirmed" : false
+      },
+      "selection" : {
+        "type" : "ROOM",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011"
+      },
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "null"
+    }, {
+      "label" : "dateChange",
+      "httpStatus" : 200,
+      "millis" : 28,
+      "status" : "NEED_OCCUPANCY",
+      "outcome" : "CLARIFICATION",
+      "revision" : 5,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "occupancyConfirmed" : false
+      },
+      "selection" : {
+        "type" : "ROOM",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011"
+      },
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "Vui lòng xác nhận số phòng, người lớn và trẻ em."
+    } ],
+    "dispatches" : [ {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/offers/page",
+      "query" : "cityName=Đà+Nẵng&page=0&size=5&sort=DEFAULT",
+      "rawQuery" : "cityName=%C4%90%C3%A0+N%E1%BA%B5ng&page=0&size=5&sort=DEFAULT",
+      "at" : "2026-11-29T13:20:28.762553900Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/b6a00000-0000-4000-8000-000000001001",
+      "query" : null,
+      "rawQuery" : null,
+      "at" : "2026-11-29T13:20:28.872633400Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/api/v1/hotel/b6a00000-0000-4000-8000-000000001001",
+      "query" : null,
+      "rawQuery" : null,
+      "at" : "2026-11-29T13:20:28.952698100Z",
+      "status" : 200
+    } ],
+    "verdict" : "EXECUTED_PASS"
+  }, {
+    "id" : "F11",
+    "description" : "Comparison of first two results uses fresh A01 + 2×A02",
+    "checks" : [ {
+      "check" : "GROUNDED",
+      "verdict" : "PASS",
+      "observed" : "GROUNDED"
+    }, {
+      "check" : "fresh A01 + A02(H1) + A02(H2)",
+      "verdict" : "PASS",
+      "observed" : "[{\"method\":\"GET\",\"path\":\"/api/hotel/hotels/offers/page\",\"query\":\"rooms=1&checkIn=2026-12-01&cityName=Đà+Nẵng&checkOut=2026-12-03&children=0&adults=2&page=0&size=5&sort=DEFAULT\",\"rawQuery\":\"rooms=1&checkIn=2026-12-01&cityName=%C4%90%C3%A0+N%E1%BA%B5ng&checkOut=2026-12-03&children=0&adults=2&page=0&size=5&sort=DEFAULT\",\"at\":\"2026-11-29T13:20:29.193022200Z\",\"status\":200}, {\"method\":\"GET\",\"path\":\"/api/hotel/hotels/b6a00000-0000-4000-8000-000000001001\",\"query\":null,\"rawQuery\":null,\"at\":\"2026-11-29T13:20:29.244284400Z\",\"status\":200}, {\"method\":\"GET\",\"path\":\"/api/hotel/hotels/b6a00000-0000-4000-8000-000000001002\",\"query\":null,\"rawQuery\":null,\"at\":\"2026-11-29T13:20:29.291828700Z\",\"status\":200}]"
+    }, {
+      "check" : "both hotels with fresh DB prices (SEARCH_RESULT cards)",
+      "verdict" : "PASS",
+      "observed" : "[{\"type\":\"HOTEL\",\"source\":\"HOTEL_DETAIL\",\"reference\":\"ref_Mr6Rb6INn0ucUCv2ZZlc6hCSq3F84Y8y\",\"selectionOrdinal\":1,\"hotelId\":\"b6a00000-0000-4000-8000-000000001001\",\"name\":\"B10B6A Sông Hàn Hotel\",\"starRating\":4,\"availabilityScope\":\"NOT_CHECKED\",\"retrievedAt\":\"2026-11-29T13:20:29.291828700Z\"},{\"type\":\"HOTEL\",\"source\":\"HOTEL_DETAIL\",\"reference\":\"ref_CpwGuktEQrsqeZ6EUEStEyqx-6ABVC9y\",\"selectionOrdinal\":2,\"hotelId\":\"b6a00000-0000-4000-8000-000000001002\",\"name\":\"B10B6A Mỹ Khê Villa\",\"starRating\":3,\"availabilityScope\":\"NOT_CHECKED\",\"retrievedAt\":\"2026-11-29T13:20:29.324937700Z\"},{\"type\":\"HOTEL\",\"source\":\"SEARCH_RESULT\",\"reference\":\"ref_l6Ak6XpfH7j5Mk8q_NjXd5otN4popr4d\",\"hotelId\":\"b6a00000-0000-4000-8000-000000001001\",\"roomTypeId\":\"b6a00000-0000-4000-8000-000000002011\",\"name\":\"B10B6A Sông Hàn Hotel\",\"cityName\":\"Đà Nẵng\",\"starRating\":4,\"referencePrice\":1200000.0,\"referenceTotalPerNight\":1200000.0,\"priceScope\":\"BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL\",\"quantity\":1,\"availableRooms\":3,\"availabilityScope\":\"CHECKED_AT_READ_TIME_NOT_HELD\",\"checkIn\":\"2026-12-01\",\"checkOut\":\"2026-12-03\",\"checkedAt\":\"2026-11-29T13:20:29.228455600Z\",\"retrievedAt\":\"2026-11-29T13:20:29.244284400Z\"},{\"type\":\"HOTEL\",\"source\":\"SEARCH_RESULT\",\"reference\":\"ref_d1MSIQVKpX1iz15F_QLuG7bHxG_1BtnP\",\"hotelId\":\"b6a00000-0000-4000-8000-000000001002\",\"roomTypeId\":\"b6a00000-0000-4000-8000-000000002021\",\"name\":\"B10B6A Mỹ Khê Villa\",\"cityName\":\"Đà Nẵng\",\"starRating\":3,\"referencePrice\":800000.0,\"referenceTotalPerNight\":800000.0,\"priceScope\":\"BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL\",\"quantity\":1,\"availableRooms\":1,\"availabilityScope\":\"CHECKED_AT_READ_TIME_NOT_HELD\",\"checkIn\":\"2026-12-01\",\"checkOut\":\"2026-12-03\",\"checkedAt\":\"2026-11-29T13:20:29.228455600Z\",\"retrievedAt\":\"2026-11-29T13:20:29.244284400Z\"}]"
+    }, {
+      "check" : "comparison names the cheaper option (2nd, 800000)",
+      "verdict" : "PASS",
+      "observed" : "Lựa chọn thứ 2 có giá cơ sở thấp hơn trong lần đọc mới. Chỉ so sánh giá cơ sở VND/phòng/đêm và đánh giá có evidence mới; không suy giá từ chi tiết khách sạn. Thuộc tính thiếu hoặc lựa chọn đọc lỗi chưa thể xác minh; không coi null hay chưa có đánh giá là điểm 0. Giá không phải tổng thanh toán được bảo đảm; chưa giữ phòng hoặc tạo booking. Khi chưa có ngày lưu trú: chưa kiểm tra phòng trống theo ngày. Chưa đủ tiêu chí để kết luận phù hợp hơn."
+    } ],
+    "turns" : [ {
+      "label" : "create",
+      "httpStatus" : 201,
+      "millis" : 17,
+      "status" : "CREATED",
+      "revision" : 0,
+      "criteria" : {
+        "occupancyConfirmed" : false
+      },
+      "selection" : null,
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "null"
+    }, {
+      "label" : "search",
+      "httpStatus" : 200,
+      "millis" : 106,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 1,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : null,
+      "results" : [ {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "name" : "B10B6A Sông Hàn Hotel",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 4,
+        "referencePrice" : 1200000.0,
+        "referenceTotalPerNight" : 1200000.0,
+        "priceScope" : "BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL",
+        "quantity" : 1,
+        "availableRooms" : 3,
+        "availabilityScope" : "CHECKED_AT_READ_TIME_NOT_HELD",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "checkedAt" : "2026-11-29T13:20:29.133526600Z",
+        "retrievedAt" : "2026-11-29T13:20:29.164477Z",
+        "hasReference" : true
+      }, {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001002",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002021",
+        "name" : "B10B6A Mỹ Khê Villa",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 3,
+        "referencePrice" : 800000.0,
+        "referenceTotalPerNight" : 800000.0,
+        "priceScope" : "BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL",
+        "quantity" : 1,
+        "availableRooms" : 1,
+        "availabilityScope" : "CHECKED_AT_READ_TIME_NOT_HELD",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "checkedAt" : "2026-11-29T13:20:29.133526600Z",
+        "retrievedAt" : "2026-11-29T13:20:29.164477Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    }, {
+      "label" : "compare",
+      "httpStatus" : 200,
+      "millis" : 170,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 2,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : null,
+      "results" : [ {
+        "type" : "HOTEL",
+        "source" : "HOTEL_DETAIL",
+        "selectionOrdinal" : 1,
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "name" : "B10B6A Sông Hàn Hotel",
+        "starRating" : 4,
+        "availabilityScope" : "NOT_CHECKED",
+        "retrievedAt" : "2026-11-29T13:20:29.291828700Z",
+        "hasReference" : true
+      }, {
+        "type" : "HOTEL",
+        "source" : "HOTEL_DETAIL",
+        "selectionOrdinal" : 2,
+        "hotelId" : "b6a00000-0000-4000-8000-000000001002",
+        "name" : "B10B6A Mỹ Khê Villa",
+        "starRating" : 3,
+        "availabilityScope" : "NOT_CHECKED",
+        "retrievedAt" : "2026-11-29T13:20:29.324937700Z",
+        "hasReference" : true
+      }, {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "name" : "B10B6A Sông Hàn Hotel",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 4,
+        "referencePrice" : 1200000.0,
+        "referenceTotalPerNight" : 1200000.0,
+        "priceScope" : "BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL",
+        "quantity" : 1,
+        "availableRooms" : 3,
+        "availabilityScope" : "CHECKED_AT_READ_TIME_NOT_HELD",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "checkedAt" : "2026-11-29T13:20:29.228455600Z",
+        "retrievedAt" : "2026-11-29T13:20:29.244284400Z",
+        "hasReference" : true
+      }, {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001002",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002021",
+        "name" : "B10B6A Mỹ Khê Villa",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 3,
+        "referencePrice" : 800000.0,
+        "referenceTotalPerNight" : 800000.0,
+        "priceScope" : "BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL",
+        "quantity" : 1,
+        "availableRooms" : 1,
+        "availabilityScope" : "CHECKED_AT_READ_TIME_NOT_HELD",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "checkedAt" : "2026-11-29T13:20:29.228455600Z",
+        "retrievedAt" : "2026-11-29T13:20:29.244284400Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL", "AVAILABILITY_NOT_CHECKED", "COMPARISON_TWO_SELECTED_ONLY" ],
+      "errors" : [ ],
+      "message" : "Lựa chọn thứ 2 có giá cơ sở thấp hơn trong lần đọc mới. Chỉ so sánh giá cơ sở VND/phòng/đêm và đánh giá có evidence mới; không suy giá từ chi tiết khách sạn. Thuộc tính thiếu hoặc lựa chọn đọc lỗi chưa thể xác minh; không coi null hay chưa có đánh giá là điểm 0. Giá không phải tổng thanh toán được bảo đảm; chưa giữ phòng hoặc tạo booking. Khi chưa có ngày lưu trú: chưa kiểm tra phòng trống theo ngày. Chưa đủ tiêu chí để kết luận phù hợp hơn."
+    } ],
+    "dispatches" : [ {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/offers/page",
+      "query" : "rooms=1&checkIn=2026-12-01&cityName=Đà+Nẵng&children=0&checkOut=2026-12-03&adults=2&page=0&size=5&sort=DEFAULT",
+      "rawQuery" : "rooms=1&checkIn=2026-12-01&cityName=%C4%90%C3%A0+N%E1%BA%B5ng&children=0&checkOut=2026-12-03&adults=2&page=0&size=5&sort=DEFAULT",
+      "at" : "2026-11-29T13:20:29.089960200Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/offers/page",
+      "query" : "rooms=1&checkIn=2026-12-01&cityName=Đà+Nẵng&checkOut=2026-12-03&children=0&adults=2&page=0&size=5&sort=DEFAULT",
+      "rawQuery" : "rooms=1&checkIn=2026-12-01&cityName=%C4%90%C3%A0+N%E1%BA%B5ng&checkOut=2026-12-03&children=0&adults=2&page=0&size=5&sort=DEFAULT",
+      "at" : "2026-11-29T13:20:29.193022200Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/b6a00000-0000-4000-8000-000000001001",
+      "query" : null,
+      "rawQuery" : null,
+      "at" : "2026-11-29T13:20:29.244284400Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/b6a00000-0000-4000-8000-000000001002",
+      "query" : null,
+      "rawQuery" : null,
+      "at" : "2026-11-29T13:20:29.291828700Z",
+      "status" : 200
+    } ],
+    "verdict" : "EXECUTED_PASS"
+  }, {
+    "id" : "F12",
+    "description" : "Review summary of selected hotel via chat; general cancellation policy via chat is NOT routed (characterization)",
+    "checks" : [ {
+      "check" : "REVIEW_SUMMARY = DB published only (2 reviews, avg 8.50; pending 2.00 excluded)",
+      "verdict" : "PASS",
+      "observed" : "{\"type\":\"REVIEW_SUMMARY\",\"source\":\"REVIEW_SUMMARY\",\"hotelId\":\"b6a00000-0000-4000-8000-000000001001\",\"totalReviews\":2,\"averageRating\":8.5,\"retrievedAt\":\"2026-11-29T13:20:29.575069300Z\"}"
+    }, {
+      "check" : "reviews turn GROUNDED with one fresh A09",
+      "verdict" : "PASS",
+      "observed" : "GROUNDED dispatches=1"
+    }, {
+      "check" : "no fabricated cancellation terms when not routed",
+      "verdict" : "PASS",
+      "observed" : "a10Dispatches=0 status=UNSUPPORTED"
+    } ],
+    "turns" : [ {
+      "label" : "create",
+      "httpStatus" : 201,
+      "millis" : 16,
+      "status" : "CREATED",
+      "revision" : 0,
+      "criteria" : {
+        "occupancyConfirmed" : false
+      },
+      "selection" : null,
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "null"
+    }, {
+      "label" : "browse",
+      "httpStatus" : 200,
+      "millis" : 123,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 1,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "occupancyConfirmed" : false
+      },
+      "selection" : null,
+      "results" : [ {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "name" : "B10B6A Sông Hàn Hotel",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 4,
+        "referencePrice" : 1200000.0,
+        "priceScope" : "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "retrievedAt" : "2026-11-29T13:20:29.464926400Z",
+        "hasReference" : true
+      }, {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001002",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002021",
+        "name" : "B10B6A Mỹ Khê Villa",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 3,
+        "referencePrice" : 800000.0,
+        "priceScope" : "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "retrievedAt" : "2026-11-29T13:20:29.464926400Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL", "AVAILABILITY_NOT_CHECKED" ],
+      "errors" : [ ],
+      "message" : "Danh sách và giá cơ bản (giá cơ sở/tham khảo) trong trang kết quả vừa đọc; chưa có ngày lưu trú và nhóm khách được xác nhận, chưa kiểm tra phòng trống theo ngày. Giá không phải giá cuối cùng được bảo đảm. Dữ liệu không giữ chỗ. Chưa giữ phòng hoặc tạo booking. Bạn cung cấp ngày nhận/trả phòng và số người lớn, trẻ em, phòng để kiểm tra tiếp."
+    }, {
+      "label" : "selectHotel",
+      "httpStatus" : 200,
+      "millis" : 64,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 2,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "occupancyConfirmed" : false
+      },
+      "selection" : {
+        "type" : "HOTEL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001"
+      },
+      "results" : [ {
+        "type" : "HOTEL",
+        "source" : "HOTEL_DETAIL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "name" : "B10B6A Sông Hàn Hotel",
+        "starRating" : 4,
+        "referencePrice" : 1200000.0,
+        "priceScope" : "LOWEST_BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "retrievedAt" : "2026-11-29T13:20:29.539223100Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL", "AVAILABILITY_NOT_CHECKED" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    }, {
+      "label" : "reviews",
+      "httpStatus" : 200,
+      "millis" : 45,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 3,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "occupancyConfirmed" : false
+      },
+      "selection" : {
+        "type" : "HOTEL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001"
+      },
+      "results" : [ {
+        "type" : "REVIEW_SUMMARY",
+        "source" : "REVIEW_SUMMARY",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "totalReviews" : 2,
+        "averageRating" : 8.5,
+        "retrievedAt" : "2026-11-29T13:20:29.575069300Z",
+        "hasReference" : false
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    }, {
+      "label" : "cancellationPolicy",
+      "httpStatus" : 200,
+      "millis" : 19,
+      "status" : "UNSUPPORTED",
+      "outcome" : "REFUSED",
+      "revision" : 4,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "occupancyConfirmed" : false
+      },
+      "selection" : {
+        "type" : "HOTEL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001"
+      },
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "Mình chỉ hỗ trợ tìm kiếm và xem thông tin khách sạn đã được xác minh. Bạn thực hiện đặt, hủy hoặc cập nhật thông tin qua luồng phù hợp trên website."
+    } ],
+    "reviewsTurnA09Dispatches" : 1,
+    "cancellationChatA10Dispatches" : 0,
+    "dispatches" : [ {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/offers/page",
+      "query" : "cityName=Đà+Nẵng&page=0&size=5&sort=DEFAULT",
+      "rawQuery" : "cityName=%C4%90%C3%A0+N%E1%BA%B5ng&page=0&size=5&sort=DEFAULT",
+      "at" : "2026-11-29T13:20:29.386846700Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/b6a00000-0000-4000-8000-000000001001",
+      "query" : null,
+      "rawQuery" : null,
+      "at" : "2026-11-29T13:20:29.503794500Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/api/v1/reviews/summaries",
+      "query" : "hotelIds=b6a00000-0000-4000-8000-000000001001",
+      "rawQuery" : "hotelIds=b6a00000-0000-4000-8000-000000001001",
+      "at" : "2026-11-29T13:20:29.570321Z",
+      "status" : 200
+    } ],
+    "verdict" : "EXECUTED_PASS"
+  }, {
+    "id" : "F14",
+    "description" : "Ownership isolation (B on A's conversation/reference) and revocation of A's token mid-flow",
+    "checks" : [ {
+      "check" : "setup.selection=ROOM",
+      "verdict" : "PASS",
+      "observed" : "{\"type\":\"ROOM\",\"hotelId\":\"b6a00000-0000-4000-8000-000000001001\",\"roomTypeId\":\"b6a00000-0000-4000-8000-000000002011\"}"
+    }, {
+      "check" : "B read → 404",
+      "verdict" : "PASS",
+      "observed" : "404"
+    }, {
+      "check" : "B message → 404",
+      "verdict" : "PASS",
+      "observed" : "404"
+    }, {
+      "check" : "A's reference rejected in B's conversation",
+      "verdict" : "PASS",
+      "observed" : "409/409"
+    }, {
+      "check" : "no READ caused by B",
+      "verdict" : "PASS",
+      "observed" : "0"
+    }, {
+      "check" : "logout 200",
+      "verdict" : "PASS",
+      "observed" : "200"
+    }, {
+      "check" : "revoked token → 401",
+      "verdict" : "PASS",
+      "observed" : "401"
+    }, {
+      "check" : "state unchanged by revoked request",
+      "verdict" : "PASS",
+      "observed" : "4 vs 4"
+    } ],
+    "turns" : [ {
+      "label" : "create",
+      "httpStatus" : 201,
+      "millis" : 17,
+      "status" : "CREATED",
+      "revision" : 0,
+      "criteria" : {
+        "occupancyConfirmed" : false
+      },
+      "selection" : null,
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "null"
+    }, {
+      "label" : "search",
+      "httpStatus" : 200,
+      "millis" : 110,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 1,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : null,
+      "results" : [ {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "name" : "B10B6A Sông Hàn Hotel",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 4,
+        "referencePrice" : 1200000.0,
+        "referenceTotalPerNight" : 1200000.0,
+        "priceScope" : "BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL",
+        "quantity" : 1,
+        "availableRooms" : 3,
+        "availabilityScope" : "CHECKED_AT_READ_TIME_NOT_HELD",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "checkedAt" : "2026-11-29T13:20:29.700173Z",
+        "retrievedAt" : "2026-11-29T13:20:29.739814700Z",
+        "hasReference" : true
+      }, {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001002",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002021",
+        "name" : "B10B6A Mỹ Khê Villa",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 3,
+        "referencePrice" : 800000.0,
+        "referenceTotalPerNight" : 800000.0,
+        "priceScope" : "BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL",
+        "quantity" : 1,
+        "availableRooms" : 1,
+        "availabilityScope" : "CHECKED_AT_READ_TIME_NOT_HELD",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "checkedAt" : "2026-11-29T13:20:29.700173Z",
+        "retrievedAt" : "2026-11-29T13:20:29.739814700Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    }, {
+      "label" : "selectHotel",
+      "httpStatus" : 200,
+      "millis" : 61,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 2,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : {
+        "type" : "HOTEL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001"
+      },
+      "results" : [ {
+        "type" : "HOTEL",
+        "source" : "HOTEL_DETAIL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "name" : "B10B6A Sông Hàn Hotel",
+        "starRating" : 4,
+        "referencePrice" : 1200000.0,
+        "priceScope" : "LOWEST_BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "retrievedAt" : "2026-11-29T13:20:29.795690900Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL", "AVAILABILITY_NOT_CHECKED" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    }, {
+      "label" : "rooms",
+      "httpStatus" : 200,
+      "millis" : 53,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 3,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : {
+        "type" : "HOTEL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001"
+      },
+      "results" : [ {
+        "type" : "ROOM",
+        "source" : "ROOM_LIST",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "name" : "B10B6A Deluxe Double",
+        "referencePrice" : 1200000.0,
+        "priceScope" : "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "capacityAdults" : 2,
+        "capacityChildren" : 1,
+        "retrievedAt" : "2026-11-29T13:20:29.853831400Z",
+        "hasReference" : true
+      }, {
+        "type" : "ROOM",
+        "source" : "ROOM_LIST",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002012",
+        "name" : "B10B6A Family Suite",
+        "referencePrice" : 2000000.0,
+        "priceScope" : "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "capacityAdults" : 4,
+        "capacityChildren" : 2,
+        "retrievedAt" : "2026-11-29T13:20:29.853831400Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL", "AVAILABILITY_NOT_CHECKED" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    }, {
+      "label" : "selectRoom",
+      "httpStatus" : 200,
+      "millis" : 22,
+      "status" : "SELECTED",
+      "revision" : 4,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : {
+        "type" : "ROOM",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011"
+      },
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "null"
+    }, {
+      "label" : "B.read",
+      "httpStatus" : 404,
+      "millis" : 35,
+      "status" : "404",
+      "code" : "NOT_FOUND",
+      "results" : [ ],
+      "message" : "Conversation not found"
+    }, {
+      "label" : "B.message",
+      "httpStatus" : 404,
+      "millis" : 18,
+      "status" : "404",
+      "code" : "NOT_FOUND",
+      "results" : [ ],
+      "message" : "Conversation not found"
+    }, {
+      "label" : "B.create",
+      "httpStatus" : 201,
+      "millis" : 33,
+      "status" : "CREATED",
+      "revision" : 0,
+      "criteria" : {
+        "occupancyConfirmed" : false
+      },
+      "selection" : null,
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "null"
+    }, {
+      "label" : "B.useAReference",
+      "httpStatus" : 409,
+      "millis" : 18,
+      "status" : "409",
+      "code" : "SELECTION_NOT_ADMITTED",
+      "results" : [ ],
+      "message" : "Selection reference is not valid for the current conversation state"
+    }, {
+      "label" : "A.revokedMessage",
+      "httpStatus" : 401,
+      "millis" : 26,
+      "status" : "401",
+      "code" : "UNAUTHORIZED",
+      "results" : [ ],
+      "message" : "A valid user token is required"
+    }, {
+      "label" : "A.snapshot",
+      "httpStatus" : 200,
+      "millis" : 18,
+      "status" : "SNAPSHOT",
+      "revision" : 4,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : {
+        "type" : "ROOM",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011"
+      },
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "null"
+    } ],
+    "dispatches" : [ {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/offers/page",
+      "query" : "rooms=1&checkIn=2026-12-01&cityName=Đà+Nẵng&children=0&checkOut=2026-12-03&adults=2&page=0&size=5&sort=DEFAULT",
+      "rawQuery" : "rooms=1&checkIn=2026-12-01&cityName=%C4%90%C3%A0+N%E1%BA%B5ng&children=0&checkOut=2026-12-03&adults=2&page=0&size=5&sort=DEFAULT",
+      "at" : "2026-11-29T13:20:29.668375300Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/b6a00000-0000-4000-8000-000000001001",
+      "query" : null,
+      "rawQuery" : null,
+      "at" : "2026-11-29T13:20:29.766125Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/api/v1/hotel/b6a00000-0000-4000-8000-000000001001",
+      "query" : null,
+      "rawQuery" : null,
+      "at" : "2026-11-29T13:20:29.834155600Z",
+      "status" : 200
+    } ],
+    "verdict" : "EXECUTED_PASS"
+  }, {
+    "id" : "F15",
+    "description" : "Supersession: old availability READ stalled in actual hotel-service; new date change supersedes; old never commits",
+    "checks" : [ {
+      "check" : "setup.selection=ROOM",
+      "verdict" : "PASS",
+      "observed" : "{\"type\":\"ROOM\",\"hotelId\":\"b6a00000-0000-4000-8000-000000001001\",\"roomTypeId\":\"b6a00000-0000-4000-8000-000000002011\"}"
+    }, {
+      "check" : "old → 409 REQUEST_SUPERSEDED",
+      "verdict" : "PASS",
+      "observed" : "409/REQUEST_SUPERSEDED"
+    }, {
+      "check" : "new → GROUNDED available for 08–10",
+      "verdict" : "PASS",
+      "observed" : "GROUNDED"
+    }, {
+      "check" : "snapshot keeps new dates and has no 01–03 availability",
+      "verdict" : "PASS",
+      "observed" : "{\"cityName\":\"Đà Nẵng\",\"checkIn\":\"2026-12-08\",\"checkOut\":\"2026-12-10\",\"adults\":2,\"children\":0,\"rooms\":1,\"occupancyConfirmed\":true}"
+    }, {
+      "check" : "old A05 was really sent to hotel-service",
+      "verdict" : "PASS",
+      "observed" : "2"
+    } ],
+    "turns" : [ {
+      "label" : "create",
+      "httpStatus" : 201,
+      "millis" : 15,
+      "status" : "CREATED",
+      "revision" : 0,
+      "criteria" : {
+        "occupancyConfirmed" : false
+      },
+      "selection" : null,
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "null"
+    }, {
+      "label" : "search",
+      "httpStatus" : 200,
+      "millis" : 131,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 1,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : null,
+      "results" : [ {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "name" : "B10B6A Sông Hàn Hotel",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 4,
+        "referencePrice" : 1200000.0,
+        "referenceTotalPerNight" : 1200000.0,
+        "priceScope" : "BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL",
+        "quantity" : 1,
+        "availableRooms" : 3,
+        "availabilityScope" : "CHECKED_AT_READ_TIME_NOT_HELD",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "checkedAt" : "2026-11-29T13:20:30.347115800Z",
+        "retrievedAt" : "2026-11-29T13:20:30.378162200Z",
+        "hasReference" : true
+      }, {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001002",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002021",
+        "name" : "B10B6A Mỹ Khê Villa",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 3,
+        "referencePrice" : 800000.0,
+        "referenceTotalPerNight" : 800000.0,
+        "priceScope" : "BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL",
+        "quantity" : 1,
+        "availableRooms" : 1,
+        "availabilityScope" : "CHECKED_AT_READ_TIME_NOT_HELD",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "checkedAt" : "2026-11-29T13:20:30.347115800Z",
+        "retrievedAt" : "2026-11-29T13:20:30.378162200Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    }, {
+      "label" : "selectHotel",
+      "httpStatus" : 200,
+      "millis" : 83,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 2,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : {
+        "type" : "HOTEL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001"
+      },
+      "results" : [ {
+        "type" : "HOTEL",
+        "source" : "HOTEL_DETAIL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "name" : "B10B6A Sông Hàn Hotel",
+        "starRating" : 4,
+        "referencePrice" : 1200000.0,
+        "priceScope" : "LOWEST_BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "retrievedAt" : "2026-11-29T13:20:30.471877900Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL", "AVAILABILITY_NOT_CHECKED" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    }, {
+      "label" : "rooms",
+      "httpStatus" : 200,
+      "millis" : 49,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 3,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : {
+        "type" : "HOTEL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001"
+      },
+      "results" : [ {
+        "type" : "ROOM",
+        "source" : "ROOM_LIST",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "name" : "B10B6A Deluxe Double",
+        "referencePrice" : 1200000.0,
+        "priceScope" : "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "capacityAdults" : 2,
+        "capacityChildren" : 1,
+        "retrievedAt" : "2026-11-29T13:20:30.521763700Z",
+        "hasReference" : true
+      }, {
+        "type" : "ROOM",
+        "source" : "ROOM_LIST",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002012",
+        "name" : "B10B6A Family Suite",
+        "referencePrice" : 2000000.0,
+        "priceScope" : "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "capacityAdults" : 4,
+        "capacityChildren" : 2,
+        "retrievedAt" : "2026-11-29T13:20:30.521763700Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL", "AVAILABILITY_NOT_CHECKED" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    }, {
+      "label" : "selectRoom",
+      "httpStatus" : 200,
+      "millis" : 17,
+      "status" : "SELECTED",
+      "revision" : 4,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : {
+        "type" : "ROOM",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011"
+      },
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "null"
+    }, {
+      "label" : "old",
+      "httpStatus" : 409,
+      "millis" : 2048,
+      "status" : "409",
+      "code" : "REQUEST_SUPERSEDED",
+      "results" : [ ],
+      "message" : "A newer message for this conversation replaced this request"
+    }, {
+      "label" : "new",
+      "httpStatus" : 200,
+      "millis" : 494,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 5,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-08",
+        "checkOut" : "2026-12-10",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : {
+        "type" : "ROOM",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011"
+      },
+      "results" : [ {
+        "type" : "ROOM",
+        "source" : "ROOM_DETAIL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "name" : "B10B6A Deluxe Double",
+        "referencePrice" : 1200000.0,
+        "priceScope" : "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "capacityAdults" : 2,
+        "capacityChildren" : 1,
+        "retrievedAt" : "2026-11-29T13:20:33.439991900Z",
+        "hasReference" : true
+      }, {
+        "type" : "AVAILABILITY",
+        "source" : "AVAILABILITY_CHECK",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "quantity" : 1,
+        "available" : true,
+        "availableRooms" : 3,
+        "availabilityScope" : "CHECKED_AT_READ_TIME_NOT_HELD",
+        "checkIn" : "2026-12-08",
+        "checkOut" : "2026-12-10",
+        "checkedAt" : "2026-11-29T13:20:33.471566500Z",
+        "retrievedAt" : "2026-11-29T13:20:33.485939700Z",
+        "hasReference" : false
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL", "AVAILABILITY_NOT_CHECKED" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    }, {
+      "label" : "snapshot",
+      "httpStatus" : 200,
+      "millis" : 30,
+      "status" : "SNAPSHOT",
+      "revision" : 5,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-08",
+        "checkOut" : "2026-12-10",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : {
+        "type" : "ROOM",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011"
+      },
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "null"
+    } ],
+    "oldA05DispatchedBeforeSupersede" : "recorded-at-response",
+    "dispatches" : [ {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/offers/page",
+      "query" : "rooms=1&checkIn=2026-12-01&cityName=Đà+Nẵng&children=0&checkOut=2026-12-03&adults=2&page=0&size=5&sort=DEFAULT",
+      "rawQuery" : "rooms=1&checkIn=2026-12-01&cityName=%C4%90%C3%A0+N%E1%BA%B5ng&children=0&checkOut=2026-12-03&adults=2&page=0&size=5&sort=DEFAULT",
+      "at" : "2026-11-29T13:20:30.289962100Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/b6a00000-0000-4000-8000-000000001001",
+      "query" : null,
+      "rawQuery" : null,
+      "at" : "2026-11-29T13:20:30.423682700Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/api/v1/hotel/b6a00000-0000-4000-8000-000000001001",
+      "query" : null,
+      "rawQuery" : null,
+      "at" : "2026-11-29T13:20:30.496966800Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/api/v1/b6a00000-0000-4000-8000-000000002011",
+      "query" : null,
+      "rawQuery" : null,
+      "at" : "2026-11-29T13:20:33.042574700Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/api/v1/availability/check",
+      "query" : "roomTypeId=b6a00000-0000-4000-8000-000000002011&checkIn=2026-12-08&checkOut=2026-12-10&quantity=1",
+      "rawQuery" : "roomTypeId=b6a00000-0000-4000-8000-000000002011&checkIn=2026-12-08&checkOut=2026-12-10&quantity=1",
+      "at" : "2026-11-29T13:20:33.455727200Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/api/v1/availability/check",
+      "query" : "roomTypeId=b6a00000-0000-4000-8000-000000002011&checkIn=2026-12-01&checkOut=2026-12-03&quantity=1",
+      "rawQuery" : "roomTypeId=b6a00000-0000-4000-8000-000000002011&checkIn=2026-12-01&checkOut=2026-12-03&quantity=1",
+      "at" : "2026-11-29T13:20:31.043392400Z",
+      "status" : -1,
+      "transport" : "IOException"
+    } ],
+    "verdict" : "EXECUTED_PASS"
+  }, {
+    "id" : "F13a",
+    "description" : "Domain timeout: hotel-service process suspended → BACKEND_TIMEOUT → safe READ_UNAVAILABLE, no fabricated data",
+    "checks" : [ {
+      "check" : "setup.selection=ROOM",
+      "verdict" : "PASS",
+      "observed" : "{\"type\":\"ROOM\",\"hotelId\":\"b6a00000-0000-4000-8000-000000001001\",\"roomTypeId\":\"b6a00000-0000-4000-8000-000000002011\"}"
+    }, {
+      "check" : "READ_UNAVAILABLE",
+      "verdict" : "PASS",
+      "observed" : "READ_UNAVAILABLE"
+    }, {
+      "check" : "no availability claim",
+      "verdict" : "PASS",
+      "observed" : "READ_UNAVAILABLE"
+    }, {
+      "check" : "bounded by tool deadline (<= 12 s)",
+      "verdict" : "PASS",
+      "observed" : "10035"
+    } ],
+    "turns" : [ {
+      "label" : "create",
+      "httpStatus" : 201,
+      "millis" : 24,
+      "status" : "CREATED",
+      "revision" : 0,
+      "criteria" : {
+        "occupancyConfirmed" : false
+      },
+      "selection" : null,
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "null"
+    }, {
+      "label" : "search",
+      "httpStatus" : 200,
+      "millis" : 141,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 1,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : null,
+      "results" : [ {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "name" : "B10B6A Sông Hàn Hotel",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 4,
+        "referencePrice" : 1200000.0,
+        "referenceTotalPerNight" : 1200000.0,
+        "priceScope" : "BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL",
+        "quantity" : 1,
+        "availableRooms" : 3,
+        "availabilityScope" : "CHECKED_AT_READ_TIME_NOT_HELD",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "checkedAt" : "2026-11-29T13:20:35.141982200Z",
+        "retrievedAt" : "2026-11-29T13:20:35.167922900Z",
+        "hasReference" : true
+      }, {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001002",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002021",
+        "name" : "B10B6A Mỹ Khê Villa",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 3,
+        "referencePrice" : 800000.0,
+        "referenceTotalPerNight" : 800000.0,
+        "priceScope" : "BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL",
+        "quantity" : 1,
+        "availableRooms" : 1,
+        "availabilityScope" : "CHECKED_AT_READ_TIME_NOT_HELD",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "checkedAt" : "2026-11-29T13:20:35.141982200Z",
+        "retrievedAt" : "2026-11-29T13:20:35.167922900Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    }, {
+      "label" : "selectHotel",
+      "httpStatus" : 200,
+      "millis" : 60,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 2,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : {
+        "type" : "HOTEL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001"
+      },
+      "results" : [ {
+        "type" : "HOTEL",
+        "source" : "HOTEL_DETAIL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "name" : "B10B6A Sông Hàn Hotel",
+        "starRating" : 4,
+        "referencePrice" : 1200000.0,
+        "priceScope" : "LOWEST_BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "retrievedAt" : "2026-11-29T13:20:35.246436600Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL", "AVAILABILITY_NOT_CHECKED" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    }, {
+      "label" : "rooms",
+      "httpStatus" : 200,
+      "millis" : 45,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 3,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : {
+        "type" : "HOTEL",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001"
+      },
+      "results" : [ {
+        "type" : "ROOM",
+        "source" : "ROOM_LIST",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "name" : "B10B6A Deluxe Double",
+        "referencePrice" : 1200000.0,
+        "priceScope" : "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "capacityAdults" : 2,
+        "capacityChildren" : 1,
+        "retrievedAt" : "2026-11-29T13:20:35.293146700Z",
+        "hasReference" : true
+      }, {
+        "type" : "ROOM",
+        "source" : "ROOM_LIST",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002012",
+        "name" : "B10B6A Family Suite",
+        "referencePrice" : 2000000.0,
+        "priceScope" : "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "availabilityScope" : "NOT_CHECKED",
+        "capacityAdults" : 4,
+        "capacityChildren" : 2,
+        "retrievedAt" : "2026-11-29T13:20:35.293146700Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL", "AVAILABILITY_NOT_CHECKED" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    }, {
+      "label" : "selectRoom",
+      "httpStatus" : 200,
+      "millis" : 16,
+      "status" : "SELECTED",
+      "revision" : 4,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : {
+        "type" : "ROOM",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011"
+      },
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "null"
+    }, {
+      "label" : "availability",
+      "httpStatus" : 200,
+      "millis" : 10035,
+      "status" : "READ_UNAVAILABLE",
+      "outcome" : "UNAVAILABLE",
+      "revision" : 5,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : {
+        "type" : "ROOM",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011"
+      },
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ "TOOL_TIMEOUT" ],
+      "message" : "Chưa đủ dữ liệu được xác minh để trả lời yêu cầu này."
+    } ],
+    "dispatches" : [ {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/offers/page",
+      "query" : "rooms=1&checkIn=2026-12-01&cityName=Đà+Nẵng&children=0&checkOut=2026-12-03&adults=2&page=0&size=5&sort=DEFAULT",
+      "rawQuery" : "rooms=1&checkIn=2026-12-01&cityName=%C4%90%C3%A0+N%E1%BA%B5ng&children=0&checkOut=2026-12-03&adults=2&page=0&size=5&sort=DEFAULT",
+      "at" : "2026-11-29T13:20:35.087204600Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/b6a00000-0000-4000-8000-000000001001",
+      "query" : null,
+      "rawQuery" : null,
+      "at" : "2026-11-29T13:20:35.208416100Z",
+      "status" : 200
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/api/v1/hotel/b6a00000-0000-4000-8000-000000001001",
+      "query" : null,
+      "rawQuery" : null,
+      "at" : "2026-11-29T13:20:35.270997800Z",
+      "status" : 200
+    } ],
+    "verdict" : "EXECUTED_PASS"
+  }, {
+    "id" : "F13b",
+    "description" : "Domain unavailable: hotel-service stopped → READ_UNAVAILABLE; recovers after restart",
+    "checks" : [ {
+      "check" : "READ_UNAVAILABLE, no hotel cards",
+      "verdict" : "PASS",
+      "observed" : "READ_UNAVAILABLE"
+    }, {
+      "check" : "A01 attempted, upstream non-200",
+      "verdict" : "PASS",
+      "observed" : "[{\"method\":\"GET\",\"path\":\"/api/hotel/hotels/offers/page\",\"query\":\"rooms=1&checkIn=2026-12-01&cityName=Đà+Nẵng&children=0&checkOut=2026-12-03&adults=2&page=0&size=5&sort=DEFAULT\",\"rawQuery\":\"rooms=1&checkIn=2026-12-01&cityName=%C4%90%C3%A0+N%E1%BA%B5ng&children=0&checkOut=2026-12-03&adults=2&page=0&size=5&sort=DEFAULT\",\"at\":\"2026-11-29T13:20:47.100596200Z\",\"status\":503}]"
+    }, {
+      "check" : "after restart GROUNDED with 2 hotels",
+      "verdict" : "PASS",
+      "observed" : "GROUNDED"
+    } ],
+    "turns" : [ {
+      "label" : "create",
+      "httpStatus" : 201,
+      "millis" : 19,
+      "status" : "CREATED",
+      "revision" : 0,
+      "criteria" : {
+        "occupancyConfirmed" : false
+      },
+      "selection" : null,
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ ],
+      "message" : "null"
+    }, {
+      "label" : "search",
+      "httpStatus" : 200,
+      "millis" : 39,
+      "status" : "READ_UNAVAILABLE",
+      "outcome" : "UNAVAILABLE",
+      "revision" : 1,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : null,
+      "results" : [ ],
+      "disclosures" : [ ],
+      "errors" : [ "DEPENDENCY_UNAVAILABLE" ],
+      "message" : "Chưa đủ dữ liệu được xác minh để trả lời yêu cầu này."
+    }, {
+      "label" : "searchAfterRecovery",
+      "httpStatus" : 200,
+      "millis" : 604,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "revision" : 2,
+      "criteria" : {
+        "cityName" : "Đà Nẵng",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "adults" : 2,
+        "children" : 0,
+        "rooms" : 1,
+        "occupancyConfirmed" : true
+      },
+      "selection" : null,
+      "results" : [ {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002011",
+        "name" : "B10B6A Sông Hàn Hotel",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 4,
+        "referencePrice" : 1200000.0,
+        "referenceTotalPerNight" : 1200000.0,
+        "priceScope" : "BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL",
+        "quantity" : 1,
+        "availableRooms" : 3,
+        "availabilityScope" : "CHECKED_AT_READ_TIME_NOT_HELD",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "checkedAt" : "2026-11-29T13:21:18.451949200Z",
+        "retrievedAt" : "2026-11-29T13:21:18.592614300Z",
+        "hasReference" : true
+      }, {
+        "type" : "HOTEL",
+        "source" : "SEARCH_RESULT",
+        "hotelId" : "b6a00000-0000-4000-8000-000000001002",
+        "roomTypeId" : "b6a00000-0000-4000-8000-000000002021",
+        "name" : "B10B6A Mỹ Khê Villa",
+        "cityName" : "Đà Nẵng",
+        "starRating" : 3,
+        "referencePrice" : 800000.0,
+        "referenceTotalPerNight" : 800000.0,
+        "priceScope" : "BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL",
+        "quantity" : 1,
+        "availableRooms" : 1,
+        "availabilityScope" : "CHECKED_AT_READ_TIME_NOT_HELD",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "checkedAt" : "2026-11-29T13:21:18.451949200Z",
+        "retrievedAt" : "2026-11-29T13:21:18.592614300Z",
+        "hasReference" : true
+      } ],
+      "disclosures" : [ "READ_ONLY_NO_BOOKING_OR_HOLD", "REFERENCE_PRICE_NOT_FINAL_TOTAL" ],
+      "errors" : [ ],
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung."
+    } ],
+    "dispatches" : [ {
+      "method" : "GET",
+      "path" : "/api/hotel/api/v1/availability/check",
+      "query" : "roomTypeId=b6a00000-0000-4000-8000-000000002011&checkIn=2026-12-01&checkOut=2026-12-03&quantity=1",
+      "rawQuery" : "roomTypeId=b6a00000-0000-4000-8000-000000002011&checkIn=2026-12-01&checkOut=2026-12-03&quantity=1",
+      "at" : "2026-11-29T13:20:35.723021700Z",
+      "status" : -1,
+      "transport" : "IOException"
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/offers/page",
+      "query" : "rooms=1&checkIn=2026-12-01&cityName=Đà+Nẵng&children=0&checkOut=2026-12-03&adults=2&page=0&size=5&sort=DEFAULT",
+      "rawQuery" : "rooms=1&checkIn=2026-12-01&cityName=%C4%90%C3%A0+N%E1%BA%B5ng&children=0&checkOut=2026-12-03&adults=2&page=0&size=5&sort=DEFAULT",
+      "at" : "2026-11-29T13:20:47.100596200Z",
+      "status" : 503
+    }, {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/offers/page",
+      "query" : "rooms=1&checkIn=2026-12-01&cityName=Đà+Nẵng&checkOut=2026-12-03&children=0&adults=2&page=0&size=5&sort=DEFAULT",
+      "rawQuery" : "rooms=1&checkIn=2026-12-01&cityName=%C4%90%C3%A0+N%E1%BA%B5ng&checkOut=2026-12-03&children=0&adults=2&page=0&size=5&sort=DEFAULT",
+      "at" : "2026-11-29T13:21:18.023401600Z",
+      "status" : 200
+    } ],
+    "verdict" : "EXECUTED_PASS"
+  } ]
+}

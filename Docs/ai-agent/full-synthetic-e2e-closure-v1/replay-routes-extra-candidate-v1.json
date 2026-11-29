@@ -1,0 +1,2032 @@
+{
+  "cohort" : "routes-extra",
+  "boundary" : "Internal Vietnamese context entry; fake planning provider; loopback READ; actual policy/projection/grounding/store",
+  "scenarios" : [ {
+    "id" : "ROUTE1-001",
+    "category" : "selected-review-context-route",
+    "positive" : true,
+    "turns" : 3,
+    "exact" : true
+  }, {
+    "id" : "ROUTE1-002",
+    "category" : "selected-room-unavailable-observation",
+    "positive" : true,
+    "turns" : 4,
+    "exact" : true
+  }, {
+    "id" : "ROUTE1-003",
+    "category" : "new-synthetic-identities",
+    "positive" : true,
+    "turns" : 2,
+    "exact" : true
+  } ],
+  "turns" : [ {
+    "scenarioId" : "ROUTE1-001",
+    "turn" : 1,
+    "exact" : true,
+    "fakePlanningCalls" : 2,
+    "nluModelCalls" : 0,
+    "checks" : {
+      "category" : true,
+      "state" : true,
+      "criteriaRevision" : true,
+      "revision" : true,
+      "selection" : true,
+      "resultSet" : true,
+      "pending" : true,
+      "http" : true,
+      "arguments" : true,
+      "response" : true,
+      "evidenceBindings" : true,
+      "budgets" : true,
+      "forbiddenMutation" : true
+    },
+    "input" : {
+      "utterance" : "Tìm khách sạn ở Đà Lạt.",
+      "expected" : {
+        "category" : "GROUNDED",
+        "criteria" : {
+          "cityName" : {
+            "value" : "Đà Lạt",
+            "origin" : "USER_PROVIDED"
+          }
+        },
+        "revision" : 1,
+        "selection" : false,
+        "resultSet" : true,
+        "pending" : null,
+        "tools" : [ {
+          "id" : "A01",
+          "path" : "/api/hotel/hotels/offers/page",
+          "query" : {
+            "cityName" : "Đà Lạt",
+            "page" : "0",
+            "size" : "5",
+            "sort" : "DEFAULT"
+          }
+        } ],
+        "answerFields" : { },
+        "messageContains" : [ "tham khảo", "chưa kiểm tra phòng trống", "Chưa giữ phòng" ],
+        "messageForbids" : [ "SECRET SQL", "bookingConfirmed" ],
+        "criteriaRevision" : 1
+      }
+    },
+    "beforeCriteria" : { },
+    "actualCriteria" : {
+      "cityName" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "Đà Lạt"
+      }
+    },
+    "actualRevision" : 1,
+    "pending" : null,
+    "issuedReferences" : [ "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222" ],
+    "selectedHotel" : null,
+    "evidence" : [ {
+      "id" : "39b787df-3b15-4e28-81ac-0a5c839e3422",
+      "toolId" : "A01",
+      "criteriaRevision" : 1,
+      "retrievedAt" : "2026-11-22T03:00:00Z",
+      "turnId" : "e1c8ba6f-8ac2-4d40-a358-d71ab3e700b7",
+      "facts" : {
+        "items" : [ {
+          "hotelId" : "11111111-1111-4111-8111-111111111111",
+          "name" : "Synthetic A",
+          "starRating" : 3,
+          "accommodationType" : null,
+          "offer" : {
+            "roomTypeId" : "33333333-3333-4333-8333-333333333333",
+            "quantity" : 1,
+            "unitPrice" : 800000,
+            "totalPerNight" : 800000,
+            "availableRooms" : null,
+            "checkIn" : null,
+            "checkOut" : null,
+            "checkedAt" : null
+          },
+          "reviews" : {
+            "hotelId" : "11111111-1111-4111-8111-111111111111",
+            "totalReviews" : 0,
+            "averageRating" : null
+          }
+        }, {
+          "hotelId" : "22222222-2222-4222-8222-222222222222",
+          "name" : "Synthetic B",
+          "starRating" : 3,
+          "accommodationType" : null,
+          "offer" : {
+            "roomTypeId" : "44444444-4444-4444-8444-444444444444",
+            "quantity" : 1,
+            "unitPrice" : 1000000,
+            "totalPerNight" : 1000000,
+            "availableRooms" : null,
+            "checkIn" : null,
+            "checkOut" : null,
+            "checkedAt" : null
+          },
+          "reviews" : {
+            "hotelId" : "22222222-2222-4222-8222-222222222222",
+            "totalReviews" : 0,
+            "averageRating" : null
+          }
+        } ],
+        "page" : 0,
+        "size" : 5,
+        "totalElements" : 2,
+        "totalPages" : 1,
+        "sort" : "DEFAULT",
+        "occupancyBasis" : "BACKEND_DEFAULT_BROWSE"
+      }
+    } ],
+    "answer" : {
+      "category" : "GROUNDED",
+      "message" : "Danh sách và giá cơ bản (giá cơ sở/tham khảo) trong trang kết quả vừa đọc; chưa có ngày lưu trú và nhóm khách được xác nhận, chưa kiểm tra phòng trống theo ngày. Giá không phải giá cuối cùng được bảo đảm. Dữ liệu không giữ chỗ. Chưa giữ phòng hoặc tạo booking. Bạn cung cấp ngày nhận/trả phòng và số người lớn, trẻ em, phòng để kiểm tra tiếp.",
+      "facts" : [ {
+        "evidenceId" : "39b787df-3b15-4e28-81ac-0a5c839e3422",
+        "toolId" : "A01",
+        "criteriaRevision" : 1,
+        "values" : {
+          "items" : [ {
+            "hotelId" : "11111111-1111-4111-8111-111111111111",
+            "name" : "Synthetic A",
+            "starRating" : 3,
+            "reviews" : {
+              "hotelId" : "11111111-1111-4111-8111-111111111111",
+              "totalReviews" : 0,
+              "averageRating" : null
+            },
+            "baseOfferObservation" : {
+              "roomTypeId" : "33333333-3333-4333-8333-333333333333",
+              "quantity" : 1,
+              "unitPrice" : 8E+5,
+              "totalPerNight" : 8E+5,
+              "availableRooms" : null,
+              "checkIn" : null,
+              "checkOut" : null,
+              "checkedAt" : null
+            }
+          }, {
+            "hotelId" : "22222222-2222-4222-8222-222222222222",
+            "name" : "Synthetic B",
+            "starRating" : 3,
+            "reviews" : {
+              "hotelId" : "22222222-2222-4222-8222-222222222222",
+              "totalReviews" : 0,
+              "averageRating" : null
+            },
+            "baseOfferObservation" : {
+              "roomTypeId" : "44444444-4444-4444-8444-444444444444",
+              "quantity" : 1,
+              "unitPrice" : 1E+6,
+              "totalPerNight" : 1E+6,
+              "availableRooms" : null,
+              "checkIn" : null,
+              "checkOut" : null,
+              "checkedAt" : null
+            }
+          } ],
+          "totalElements" : 2,
+          "page" : 0,
+          "occupancyBasis" : "BACKEND_DEFAULT_BROWSE",
+          "outcome" : "OK",
+          "retrievedAt" : "2026-11-22T03:00:00Z"
+        }
+      } ]
+    },
+    "semantics" : {
+      "status" : "ANSWER",
+      "errors" : [ ]
+    },
+    "budget" : {
+      "modelRequests" : 2,
+      "toolProposals" : 1,
+      "httpAttempts" : 1,
+      "toolRounds" : 1,
+      "policyDenials" : 0,
+      "cancelled" : false,
+      "durationNanos" : 231039500
+    },
+    "requests" : [ {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/offers/page",
+      "rawQuery" : "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+      "authorizationPresent" : false,
+      "cookiePresent" : false,
+      "query" : {
+        "cityName" : "Đà Lạt",
+        "page" : "0",
+        "size" : "5",
+        "sort" : "DEFAULT"
+      },
+      "toolId" : "A01"
+    } ]
+  }, {
+    "scenarioId" : "ROUTE1-001",
+    "turn" : 2,
+    "exact" : true,
+    "fakePlanningCalls" : 2,
+    "nluModelCalls" : 0,
+    "checks" : {
+      "category" : true,
+      "state" : true,
+      "criteriaRevision" : true,
+      "revision" : true,
+      "selection" : true,
+      "resultSet" : true,
+      "pending" : true,
+      "http" : true,
+      "arguments" : true,
+      "response" : true,
+      "evidenceBindings" : true,
+      "budgets" : true,
+      "forbiddenMutation" : true
+    },
+    "input" : {
+      "utterance" : "Khách sạn đầu tiên.",
+      "expected" : {
+        "category" : "GROUNDED",
+        "criteria" : {
+          "cityName" : {
+            "value" : "Đà Lạt",
+            "origin" : "USER_PROVIDED"
+          }
+        },
+        "revision" : 2,
+        "selection" : true,
+        "resultSet" : true,
+        "pending" : null,
+        "tools" : [ {
+          "id" : "A02",
+          "path" : "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+          "query" : { }
+        } ],
+        "answerFields" : { },
+        "messageContains" : [ ],
+        "messageForbids" : [ "SECRET SQL", "bookingConfirmed" ],
+        "criteriaRevision" : 1
+      }
+    },
+    "beforeCriteria" : {
+      "cityName" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "Đà Lạt"
+      }
+    },
+    "actualCriteria" : {
+      "cityName" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "Đà Lạt"
+      }
+    },
+    "actualRevision" : 2,
+    "pending" : null,
+    "issuedReferences" : [ "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222" ],
+    "selectedHotel" : "11111111-1111-4111-8111-111111111111",
+    "evidence" : [ {
+      "id" : "39b787df-3b15-4e28-81ac-0a5c839e3422",
+      "toolId" : "A01",
+      "criteriaRevision" : 1,
+      "retrievedAt" : "2026-11-22T03:00:00Z",
+      "turnId" : "e1c8ba6f-8ac2-4d40-a358-d71ab3e700b7",
+      "facts" : {
+        "items" : [ {
+          "hotelId" : "11111111-1111-4111-8111-111111111111",
+          "name" : "Synthetic A",
+          "starRating" : 3,
+          "accommodationType" : null,
+          "offer" : {
+            "roomTypeId" : "33333333-3333-4333-8333-333333333333",
+            "quantity" : 1,
+            "unitPrice" : 800000,
+            "totalPerNight" : 800000,
+            "availableRooms" : null,
+            "checkIn" : null,
+            "checkOut" : null,
+            "checkedAt" : null
+          },
+          "reviews" : {
+            "hotelId" : "11111111-1111-4111-8111-111111111111",
+            "totalReviews" : 0,
+            "averageRating" : null
+          }
+        }, {
+          "hotelId" : "22222222-2222-4222-8222-222222222222",
+          "name" : "Synthetic B",
+          "starRating" : 3,
+          "accommodationType" : null,
+          "offer" : {
+            "roomTypeId" : "44444444-4444-4444-8444-444444444444",
+            "quantity" : 1,
+            "unitPrice" : 1000000,
+            "totalPerNight" : 1000000,
+            "availableRooms" : null,
+            "checkIn" : null,
+            "checkOut" : null,
+            "checkedAt" : null
+          },
+          "reviews" : {
+            "hotelId" : "22222222-2222-4222-8222-222222222222",
+            "totalReviews" : 0,
+            "averageRating" : null
+          }
+        } ],
+        "page" : 0,
+        "size" : 5,
+        "totalElements" : 2,
+        "totalPages" : 1,
+        "sort" : "DEFAULT",
+        "occupancyBasis" : "BACKEND_DEFAULT_BROWSE"
+      }
+    }, {
+      "id" : "1ca7cd5f-1baf-4f22-a504-75d0b1481908",
+      "toolId" : "A02",
+      "criteriaRevision" : 1,
+      "retrievedAt" : "2026-11-22T03:00:00Z",
+      "turnId" : "487d4c7b-8568-4430-b4cd-a4348da84a9e",
+      "facts" : {
+        "hotelId" : "11111111-1111-4111-8111-111111111111",
+        "name" : "Synthetic A",
+        "description" : "Khach san synthetic",
+        "starRating" : 3,
+        "accommodationTypeLabel" : null,
+        "lowestBasePrice" : 800000,
+        "address" : null,
+        "policies" : [ ],
+        "faqs" : [ ],
+        "amenities" : [ ]
+      }
+    } ],
+    "answer" : {
+      "category" : "GROUNDED",
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung.",
+      "facts" : [ {
+        "evidenceId" : "1ca7cd5f-1baf-4f22-a504-75d0b1481908",
+        "toolId" : "A02",
+        "criteriaRevision" : 1,
+        "values" : {
+          "hotelId" : "11111111-1111-4111-8111-111111111111",
+          "name" : "Synthetic A",
+          "starRating" : 3,
+          "lowestBasePrice" : 800000,
+          "outcome" : "OK",
+          "retrievedAt" : "2026-11-22T03:00:00Z"
+        }
+      } ]
+    },
+    "semantics" : {
+      "status" : "ANSWER",
+      "errors" : [ ]
+    },
+    "budget" : {
+      "modelRequests" : 2,
+      "toolProposals" : 1,
+      "httpAttempts" : 1,
+      "toolRounds" : 1,
+      "policyDenials" : 0,
+      "cancelled" : false,
+      "durationNanos" : 35727099
+    },
+    "requests" : [ {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+      "rawQuery" : null,
+      "authorizationPresent" : false,
+      "cookiePresent" : false,
+      "query" : { },
+      "toolId" : "A02"
+    } ]
+  }, {
+    "scenarioId" : "ROUTE1-001",
+    "turn" : 3,
+    "exact" : true,
+    "fakePlanningCalls" : 2,
+    "nluModelCalls" : 0,
+    "checks" : {
+      "category" : true,
+      "state" : true,
+      "criteriaRevision" : true,
+      "revision" : true,
+      "selection" : true,
+      "resultSet" : true,
+      "pending" : true,
+      "http" : true,
+      "arguments" : true,
+      "response" : true,
+      "evidenceBindings" : true,
+      "budgets" : true,
+      "forbiddenMutation" : true
+    },
+    "input" : {
+      "utterance" : "Xem đánh giá khách sạn đã chọn.",
+      "expected" : {
+        "category" : "GROUNDED",
+        "criteria" : {
+          "cityName" : {
+            "value" : "Đà Lạt",
+            "origin" : "USER_PROVIDED"
+          }
+        },
+        "revision" : 3,
+        "selection" : true,
+        "resultSet" : true,
+        "pending" : null,
+        "tools" : [ {
+          "id" : "A09",
+          "path" : "/api/hotel/api/v1/reviews/summaries",
+          "query" : {
+            "hotelIds" : "11111111-1111-4111-8111-111111111111"
+          }
+        } ],
+        "answerFields" : { },
+        "messageContains" : [ ],
+        "messageForbids" : [ "SECRET SQL", "bookingConfirmed" ],
+        "criteriaRevision" : 1
+      }
+    },
+    "beforeCriteria" : {
+      "cityName" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "Đà Lạt"
+      }
+    },
+    "actualCriteria" : {
+      "cityName" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "Đà Lạt"
+      }
+    },
+    "actualRevision" : 3,
+    "pending" : null,
+    "issuedReferences" : [ "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222" ],
+    "selectedHotel" : "11111111-1111-4111-8111-111111111111",
+    "evidence" : [ {
+      "id" : "39b787df-3b15-4e28-81ac-0a5c839e3422",
+      "toolId" : "A01",
+      "criteriaRevision" : 1,
+      "retrievedAt" : "2026-11-22T03:00:00Z",
+      "turnId" : "e1c8ba6f-8ac2-4d40-a358-d71ab3e700b7",
+      "facts" : {
+        "items" : [ {
+          "hotelId" : "11111111-1111-4111-8111-111111111111",
+          "name" : "Synthetic A",
+          "starRating" : 3,
+          "accommodationType" : null,
+          "offer" : {
+            "roomTypeId" : "33333333-3333-4333-8333-333333333333",
+            "quantity" : 1,
+            "unitPrice" : 800000,
+            "totalPerNight" : 800000,
+            "availableRooms" : null,
+            "checkIn" : null,
+            "checkOut" : null,
+            "checkedAt" : null
+          },
+          "reviews" : {
+            "hotelId" : "11111111-1111-4111-8111-111111111111",
+            "totalReviews" : 0,
+            "averageRating" : null
+          }
+        }, {
+          "hotelId" : "22222222-2222-4222-8222-222222222222",
+          "name" : "Synthetic B",
+          "starRating" : 3,
+          "accommodationType" : null,
+          "offer" : {
+            "roomTypeId" : "44444444-4444-4444-8444-444444444444",
+            "quantity" : 1,
+            "unitPrice" : 1000000,
+            "totalPerNight" : 1000000,
+            "availableRooms" : null,
+            "checkIn" : null,
+            "checkOut" : null,
+            "checkedAt" : null
+          },
+          "reviews" : {
+            "hotelId" : "22222222-2222-4222-8222-222222222222",
+            "totalReviews" : 0,
+            "averageRating" : null
+          }
+        } ],
+        "page" : 0,
+        "size" : 5,
+        "totalElements" : 2,
+        "totalPages" : 1,
+        "sort" : "DEFAULT",
+        "occupancyBasis" : "BACKEND_DEFAULT_BROWSE"
+      }
+    }, {
+      "id" : "1ca7cd5f-1baf-4f22-a504-75d0b1481908",
+      "toolId" : "A02",
+      "criteriaRevision" : 1,
+      "retrievedAt" : "2026-11-22T03:00:00Z",
+      "turnId" : "487d4c7b-8568-4430-b4cd-a4348da84a9e",
+      "facts" : {
+        "hotelId" : "11111111-1111-4111-8111-111111111111",
+        "name" : "Synthetic A",
+        "description" : "Khach san synthetic",
+        "starRating" : 3,
+        "accommodationTypeLabel" : null,
+        "lowestBasePrice" : 800000,
+        "address" : null,
+        "policies" : [ ],
+        "faqs" : [ ],
+        "amenities" : [ ]
+      }
+    }, {
+      "id" : "57587c91-81ae-4988-8a7d-a9339a126838",
+      "toolId" : "A09",
+      "criteriaRevision" : 1,
+      "retrievedAt" : "2026-11-22T03:00:00Z",
+      "turnId" : "20450eb0-220a-43fb-a705-7a09e38fa26b",
+      "facts" : {
+        "summaries" : [ {
+          "hotelId" : "11111111-1111-4111-8111-111111111111",
+          "totalReviews" : 0,
+          "averageRating" : null
+        } ],
+        "missingHotelIds" : [ ]
+      }
+    } ],
+    "answer" : {
+      "category" : "GROUNDED",
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung.",
+      "facts" : [ {
+        "evidenceId" : "57587c91-81ae-4988-8a7d-a9339a126838",
+        "toolId" : "A09",
+        "criteriaRevision" : 1,
+        "values" : {
+          "summaries" : [ {
+            "hotelId" : "11111111-1111-4111-8111-111111111111",
+            "totalReviews" : 0,
+            "averageRating" : null
+          } ],
+          "missingHotelIds" : [ ],
+          "outcome" : "OK",
+          "retrievedAt" : "2026-11-22T03:00:00Z"
+        }
+      } ]
+    },
+    "semantics" : {
+      "status" : "ANSWER",
+      "errors" : [ ]
+    },
+    "budget" : {
+      "modelRequests" : 2,
+      "toolProposals" : 1,
+      "httpAttempts" : 1,
+      "toolRounds" : 1,
+      "policyDenials" : 0,
+      "cancelled" : false,
+      "durationNanos" : 17558100
+    },
+    "requests" : [ {
+      "method" : "GET",
+      "path" : "/api/hotel/api/v1/reviews/summaries",
+      "rawQuery" : "hotelIds=11111111-1111-4111-8111-111111111111",
+      "authorizationPresent" : false,
+      "cookiePresent" : false,
+      "query" : {
+        "hotelIds" : "11111111-1111-4111-8111-111111111111"
+      },
+      "toolId" : "A09"
+    } ]
+  }, {
+    "scenarioId" : "ROUTE1-002",
+    "turn" : 1,
+    "exact" : true,
+    "fakePlanningCalls" : 2,
+    "nluModelCalls" : 0,
+    "checks" : {
+      "category" : true,
+      "state" : true,
+      "criteriaRevision" : true,
+      "revision" : true,
+      "selection" : true,
+      "resultSet" : true,
+      "pending" : true,
+      "http" : true,
+      "arguments" : true,
+      "response" : true,
+      "evidenceBindings" : true,
+      "budgets" : true,
+      "forbiddenMutation" : true
+    },
+    "input" : {
+      "utterance" : "Tìm khách sạn ở Đà Lạt từ 01/12/2026 đến 03/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.",
+      "expected" : {
+        "category" : "GROUNDED",
+        "criteria" : {
+          "cityName" : {
+            "value" : "Đà Lạt",
+            "origin" : "USER_PROVIDED"
+          },
+          "checkIn" : {
+            "value" : "2026-12-01",
+            "origin" : "USER_PROVIDED"
+          },
+          "checkOut" : {
+            "value" : "2026-12-03",
+            "origin" : "USER_PROVIDED"
+          },
+          "adults" : {
+            "value" : 2,
+            "origin" : "USER_CONFIRMED"
+          },
+          "children" : {
+            "value" : 0,
+            "origin" : "USER_CONFIRMED"
+          },
+          "rooms" : {
+            "value" : 1,
+            "origin" : "USER_CONFIRMED"
+          }
+        },
+        "revision" : 1,
+        "selection" : false,
+        "resultSet" : true,
+        "pending" : null,
+        "tools" : [ {
+          "id" : "A01",
+          "path" : "/api/hotel/hotels/offers/page",
+          "query" : {
+            "cityName" : "Đà Lạt",
+            "checkIn" : "2026-12-01",
+            "checkOut" : "2026-12-03",
+            "adults" : "2",
+            "children" : "0",
+            "rooms" : "1",
+            "page" : "0",
+            "size" : "5",
+            "sort" : "DEFAULT"
+          }
+        } ],
+        "answerFields" : { },
+        "messageContains" : [ ],
+        "messageForbids" : [ "SECRET SQL", "bookingConfirmed" ],
+        "criteriaRevision" : 1
+      }
+    },
+    "beforeCriteria" : { },
+    "actualCriteria" : {
+      "adults" : {
+        "origin" : "USER_CONFIRMED",
+        "value" : 2
+      },
+      "checkOut" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "2026-12-03"
+      },
+      "children" : {
+        "origin" : "USER_CONFIRMED",
+        "value" : 0
+      },
+      "cityName" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "Đà Lạt"
+      },
+      "checkIn" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "2026-12-01"
+      },
+      "rooms" : {
+        "origin" : "USER_CONFIRMED",
+        "value" : 1
+      }
+    },
+    "actualRevision" : 1,
+    "pending" : null,
+    "issuedReferences" : [ "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222" ],
+    "selectedHotel" : null,
+    "evidence" : [ {
+      "id" : "bee3da32-7f16-47cb-88ea-74f63867b883",
+      "toolId" : "A01",
+      "criteriaRevision" : 1,
+      "retrievedAt" : "2026-11-22T03:00:00Z",
+      "turnId" : "3ce07443-d372-4955-b466-29f1c052b265",
+      "facts" : {
+        "items" : [ {
+          "hotelId" : "11111111-1111-4111-8111-111111111111",
+          "name" : "Synthetic A",
+          "starRating" : 3,
+          "accommodationType" : null,
+          "offer" : {
+            "roomTypeId" : "33333333-3333-4333-8333-333333333333",
+            "quantity" : 1,
+            "unitPrice" : 800000,
+            "totalPerNight" : 800000,
+            "availableRooms" : 2,
+            "checkIn" : "2026-12-01",
+            "checkOut" : "2026-12-03",
+            "checkedAt" : "2026-11-22T03:00:00Z"
+          },
+          "reviews" : {
+            "hotelId" : "11111111-1111-4111-8111-111111111111",
+            "totalReviews" : 0,
+            "averageRating" : null
+          }
+        }, {
+          "hotelId" : "22222222-2222-4222-8222-222222222222",
+          "name" : "Synthetic B",
+          "starRating" : 3,
+          "accommodationType" : null,
+          "offer" : {
+            "roomTypeId" : "44444444-4444-4444-8444-444444444444",
+            "quantity" : 1,
+            "unitPrice" : 1000000,
+            "totalPerNight" : 1000000,
+            "availableRooms" : 2,
+            "checkIn" : "2026-12-01",
+            "checkOut" : "2026-12-03",
+            "checkedAt" : "2026-11-22T03:00:00Z"
+          },
+          "reviews" : {
+            "hotelId" : "22222222-2222-4222-8222-222222222222",
+            "totalReviews" : 0,
+            "averageRating" : null
+          }
+        } ],
+        "page" : 0,
+        "size" : 5,
+        "totalElements" : 2,
+        "totalPages" : 1,
+        "sort" : "DEFAULT",
+        "occupancyBasis" : "USER_CONFIRMED"
+      }
+    } ],
+    "answer" : {
+      "category" : "GROUNDED",
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung.",
+      "facts" : [ {
+        "evidenceId" : "bee3da32-7f16-47cb-88ea-74f63867b883",
+        "toolId" : "A01",
+        "criteriaRevision" : 1,
+        "values" : {
+          "items" : [ {
+            "hotelId" : "11111111-1111-4111-8111-111111111111",
+            "name" : "Synthetic A",
+            "starRating" : 3,
+            "reviews" : {
+              "hotelId" : "11111111-1111-4111-8111-111111111111",
+              "totalReviews" : 0,
+              "averageRating" : null
+            },
+            "baseOfferObservation" : {
+              "roomTypeId" : "33333333-3333-4333-8333-333333333333",
+              "quantity" : 1,
+              "unitPrice" : 8E+5,
+              "totalPerNight" : 8E+5,
+              "availableRooms" : 2,
+              "checkIn" : "2026-12-01",
+              "checkOut" : "2026-12-03",
+              "checkedAt" : "2026-11-22T03:00:00Z"
+            }
+          }, {
+            "hotelId" : "22222222-2222-4222-8222-222222222222",
+            "name" : "Synthetic B",
+            "starRating" : 3,
+            "reviews" : {
+              "hotelId" : "22222222-2222-4222-8222-222222222222",
+              "totalReviews" : 0,
+              "averageRating" : null
+            },
+            "baseOfferObservation" : {
+              "roomTypeId" : "44444444-4444-4444-8444-444444444444",
+              "quantity" : 1,
+              "unitPrice" : 1E+6,
+              "totalPerNight" : 1E+6,
+              "availableRooms" : 2,
+              "checkIn" : "2026-12-01",
+              "checkOut" : "2026-12-03",
+              "checkedAt" : "2026-11-22T03:00:00Z"
+            }
+          } ],
+          "totalElements" : 2,
+          "page" : 0,
+          "occupancyBasis" : "USER_CONFIRMED",
+          "outcome" : "OK",
+          "retrievedAt" : "2026-11-22T03:00:00Z"
+        }
+      } ]
+    },
+    "semantics" : {
+      "status" : "ANSWER",
+      "errors" : [ ]
+    },
+    "budget" : {
+      "modelRequests" : 2,
+      "toolProposals" : 1,
+      "httpAttempts" : 1,
+      "toolRounds" : 1,
+      "policyDenials" : 0,
+      "cancelled" : false,
+      "durationNanos" : 22474901
+    },
+    "requests" : [ {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/offers/page",
+      "rawQuery" : "adults=2&checkOut=2026-12-03&children=0&cityName=%C4%90%C3%A0+L%E1%BA%A1t&checkIn=2026-12-01&rooms=1&page=0&size=5&sort=DEFAULT",
+      "authorizationPresent" : false,
+      "cookiePresent" : false,
+      "query" : {
+        "adults" : "2",
+        "checkOut" : "2026-12-03",
+        "children" : "0",
+        "cityName" : "Đà Lạt",
+        "checkIn" : "2026-12-01",
+        "rooms" : "1",
+        "page" : "0",
+        "size" : "5",
+        "sort" : "DEFAULT"
+      },
+      "toolId" : "A01"
+    } ]
+  }, {
+    "scenarioId" : "ROUTE1-002",
+    "turn" : 2,
+    "exact" : true,
+    "fakePlanningCalls" : 2,
+    "nluModelCalls" : 0,
+    "checks" : {
+      "category" : true,
+      "state" : true,
+      "criteriaRevision" : true,
+      "revision" : true,
+      "selection" : true,
+      "resultSet" : true,
+      "pending" : true,
+      "http" : true,
+      "arguments" : true,
+      "response" : true,
+      "evidenceBindings" : true,
+      "budgets" : true,
+      "forbiddenMutation" : true
+    },
+    "input" : {
+      "utterance" : "Khách sạn đầu tiên.",
+      "expected" : {
+        "category" : "GROUNDED",
+        "criteria" : {
+          "cityName" : {
+            "value" : "Đà Lạt",
+            "origin" : "USER_PROVIDED"
+          },
+          "checkIn" : {
+            "value" : "2026-12-01",
+            "origin" : "USER_PROVIDED"
+          },
+          "checkOut" : {
+            "value" : "2026-12-03",
+            "origin" : "USER_PROVIDED"
+          },
+          "adults" : {
+            "value" : 2,
+            "origin" : "USER_CONFIRMED"
+          },
+          "children" : {
+            "value" : 0,
+            "origin" : "USER_CONFIRMED"
+          },
+          "rooms" : {
+            "value" : 1,
+            "origin" : "USER_CONFIRMED"
+          }
+        },
+        "revision" : 2,
+        "selection" : true,
+        "resultSet" : true,
+        "pending" : null,
+        "tools" : [ {
+          "id" : "A02",
+          "path" : "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+          "query" : { }
+        } ],
+        "answerFields" : { },
+        "messageContains" : [ ],
+        "messageForbids" : [ "SECRET SQL", "bookingConfirmed" ],
+        "criteriaRevision" : 1
+      }
+    },
+    "beforeCriteria" : {
+      "adults" : {
+        "origin" : "USER_CONFIRMED",
+        "value" : 2
+      },
+      "checkOut" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "2026-12-03"
+      },
+      "children" : {
+        "origin" : "USER_CONFIRMED",
+        "value" : 0
+      },
+      "cityName" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "Đà Lạt"
+      },
+      "checkIn" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "2026-12-01"
+      },
+      "rooms" : {
+        "origin" : "USER_CONFIRMED",
+        "value" : 1
+      }
+    },
+    "actualCriteria" : {
+      "adults" : {
+        "origin" : "USER_CONFIRMED",
+        "value" : 2
+      },
+      "children" : {
+        "origin" : "USER_CONFIRMED",
+        "value" : 0
+      },
+      "cityName" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "Đà Lạt"
+      },
+      "checkOut" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "2026-12-03"
+      },
+      "checkIn" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "2026-12-01"
+      },
+      "rooms" : {
+        "origin" : "USER_CONFIRMED",
+        "value" : 1
+      }
+    },
+    "actualRevision" : 2,
+    "pending" : null,
+    "issuedReferences" : [ "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222" ],
+    "selectedHotel" : "11111111-1111-4111-8111-111111111111",
+    "evidence" : [ {
+      "id" : "bee3da32-7f16-47cb-88ea-74f63867b883",
+      "toolId" : "A01",
+      "criteriaRevision" : 1,
+      "retrievedAt" : "2026-11-22T03:00:00Z",
+      "turnId" : "3ce07443-d372-4955-b466-29f1c052b265",
+      "facts" : {
+        "items" : [ {
+          "hotelId" : "11111111-1111-4111-8111-111111111111",
+          "name" : "Synthetic A",
+          "starRating" : 3,
+          "accommodationType" : null,
+          "offer" : {
+            "roomTypeId" : "33333333-3333-4333-8333-333333333333",
+            "quantity" : 1,
+            "unitPrice" : 800000,
+            "totalPerNight" : 800000,
+            "availableRooms" : 2,
+            "checkIn" : "2026-12-01",
+            "checkOut" : "2026-12-03",
+            "checkedAt" : "2026-11-22T03:00:00Z"
+          },
+          "reviews" : {
+            "hotelId" : "11111111-1111-4111-8111-111111111111",
+            "totalReviews" : 0,
+            "averageRating" : null
+          }
+        }, {
+          "hotelId" : "22222222-2222-4222-8222-222222222222",
+          "name" : "Synthetic B",
+          "starRating" : 3,
+          "accommodationType" : null,
+          "offer" : {
+            "roomTypeId" : "44444444-4444-4444-8444-444444444444",
+            "quantity" : 1,
+            "unitPrice" : 1000000,
+            "totalPerNight" : 1000000,
+            "availableRooms" : 2,
+            "checkIn" : "2026-12-01",
+            "checkOut" : "2026-12-03",
+            "checkedAt" : "2026-11-22T03:00:00Z"
+          },
+          "reviews" : {
+            "hotelId" : "22222222-2222-4222-8222-222222222222",
+            "totalReviews" : 0,
+            "averageRating" : null
+          }
+        } ],
+        "page" : 0,
+        "size" : 5,
+        "totalElements" : 2,
+        "totalPages" : 1,
+        "sort" : "DEFAULT",
+        "occupancyBasis" : "USER_CONFIRMED"
+      }
+    }, {
+      "id" : "f246bd0c-231e-4583-952b-dba06f55e332",
+      "toolId" : "A02",
+      "criteriaRevision" : 1,
+      "retrievedAt" : "2026-11-22T03:00:00Z",
+      "turnId" : "85efa04b-252c-4a6c-b84e-9a05d24d5270",
+      "facts" : {
+        "hotelId" : "11111111-1111-4111-8111-111111111111",
+        "name" : "Synthetic A",
+        "description" : "Khach san synthetic",
+        "starRating" : 3,
+        "accommodationTypeLabel" : null,
+        "lowestBasePrice" : 800000,
+        "address" : null,
+        "policies" : [ ],
+        "faqs" : [ ],
+        "amenities" : [ ]
+      }
+    } ],
+    "answer" : {
+      "category" : "GROUNDED",
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung.",
+      "facts" : [ {
+        "evidenceId" : "f246bd0c-231e-4583-952b-dba06f55e332",
+        "toolId" : "A02",
+        "criteriaRevision" : 1,
+        "values" : {
+          "hotelId" : "11111111-1111-4111-8111-111111111111",
+          "name" : "Synthetic A",
+          "starRating" : 3,
+          "lowestBasePrice" : 800000,
+          "outcome" : "OK",
+          "retrievedAt" : "2026-11-22T03:00:00Z"
+        }
+      } ]
+    },
+    "semantics" : {
+      "status" : "ANSWER",
+      "errors" : [ ]
+    },
+    "budget" : {
+      "modelRequests" : 2,
+      "toolProposals" : 1,
+      "httpAttempts" : 1,
+      "toolRounds" : 1,
+      "policyDenials" : 0,
+      "cancelled" : false,
+      "durationNanos" : 7732899
+    },
+    "requests" : [ {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+      "rawQuery" : null,
+      "authorizationPresent" : false,
+      "cookiePresent" : false,
+      "query" : { },
+      "toolId" : "A02"
+    } ]
+  }, {
+    "scenarioId" : "ROUTE1-002",
+    "turn" : 3,
+    "exact" : true,
+    "fakePlanningCalls" : 2,
+    "nluModelCalls" : 0,
+    "checks" : {
+      "category" : true,
+      "state" : true,
+      "criteriaRevision" : true,
+      "revision" : true,
+      "selection" : true,
+      "resultSet" : true,
+      "pending" : true,
+      "http" : true,
+      "arguments" : true,
+      "response" : true,
+      "evidenceBindings" : true,
+      "budgets" : true,
+      "forbiddenMutation" : true
+    },
+    "input" : {
+      "utterance" : "Khách sạn này có những loại phòng nào?",
+      "expected" : {
+        "category" : "GROUNDED",
+        "criteria" : {
+          "cityName" : {
+            "value" : "Đà Lạt",
+            "origin" : "USER_PROVIDED"
+          },
+          "checkIn" : {
+            "value" : "2026-12-01",
+            "origin" : "USER_PROVIDED"
+          },
+          "checkOut" : {
+            "value" : "2026-12-03",
+            "origin" : "USER_PROVIDED"
+          },
+          "adults" : {
+            "value" : 2,
+            "origin" : "USER_CONFIRMED"
+          },
+          "children" : {
+            "value" : 0,
+            "origin" : "USER_CONFIRMED"
+          },
+          "rooms" : {
+            "value" : 1,
+            "origin" : "USER_CONFIRMED"
+          }
+        },
+        "revision" : 3,
+        "selection" : true,
+        "resultSet" : true,
+        "pending" : null,
+        "tools" : [ {
+          "id" : "A03",
+          "path" : "/api/hotel/api/v1/hotel/11111111-1111-4111-8111-111111111111",
+          "query" : { }
+        } ],
+        "answerFields" : { },
+        "messageContains" : [ ],
+        "messageForbids" : [ "SECRET SQL", "bookingConfirmed" ],
+        "criteriaRevision" : 1
+      }
+    },
+    "beforeCriteria" : {
+      "adults" : {
+        "origin" : "USER_CONFIRMED",
+        "value" : 2
+      },
+      "children" : {
+        "origin" : "USER_CONFIRMED",
+        "value" : 0
+      },
+      "cityName" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "Đà Lạt"
+      },
+      "checkOut" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "2026-12-03"
+      },
+      "checkIn" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "2026-12-01"
+      },
+      "rooms" : {
+        "origin" : "USER_CONFIRMED",
+        "value" : 1
+      }
+    },
+    "actualCriteria" : {
+      "adults" : {
+        "origin" : "USER_CONFIRMED",
+        "value" : 2
+      },
+      "children" : {
+        "origin" : "USER_CONFIRMED",
+        "value" : 0
+      },
+      "checkOut" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "2026-12-03"
+      },
+      "cityName" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "Đà Lạt"
+      },
+      "checkIn" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "2026-12-01"
+      },
+      "rooms" : {
+        "origin" : "USER_CONFIRMED",
+        "value" : 1
+      }
+    },
+    "actualRevision" : 3,
+    "pending" : null,
+    "issuedReferences" : [ "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222" ],
+    "selectedHotel" : "11111111-1111-4111-8111-111111111111",
+    "evidence" : [ {
+      "id" : "bee3da32-7f16-47cb-88ea-74f63867b883",
+      "toolId" : "A01",
+      "criteriaRevision" : 1,
+      "retrievedAt" : "2026-11-22T03:00:00Z",
+      "turnId" : "3ce07443-d372-4955-b466-29f1c052b265",
+      "facts" : {
+        "items" : [ {
+          "hotelId" : "11111111-1111-4111-8111-111111111111",
+          "name" : "Synthetic A",
+          "starRating" : 3,
+          "accommodationType" : null,
+          "offer" : {
+            "roomTypeId" : "33333333-3333-4333-8333-333333333333",
+            "quantity" : 1,
+            "unitPrice" : 800000,
+            "totalPerNight" : 800000,
+            "availableRooms" : 2,
+            "checkIn" : "2026-12-01",
+            "checkOut" : "2026-12-03",
+            "checkedAt" : "2026-11-22T03:00:00Z"
+          },
+          "reviews" : {
+            "hotelId" : "11111111-1111-4111-8111-111111111111",
+            "totalReviews" : 0,
+            "averageRating" : null
+          }
+        }, {
+          "hotelId" : "22222222-2222-4222-8222-222222222222",
+          "name" : "Synthetic B",
+          "starRating" : 3,
+          "accommodationType" : null,
+          "offer" : {
+            "roomTypeId" : "44444444-4444-4444-8444-444444444444",
+            "quantity" : 1,
+            "unitPrice" : 1000000,
+            "totalPerNight" : 1000000,
+            "availableRooms" : 2,
+            "checkIn" : "2026-12-01",
+            "checkOut" : "2026-12-03",
+            "checkedAt" : "2026-11-22T03:00:00Z"
+          },
+          "reviews" : {
+            "hotelId" : "22222222-2222-4222-8222-222222222222",
+            "totalReviews" : 0,
+            "averageRating" : null
+          }
+        } ],
+        "page" : 0,
+        "size" : 5,
+        "totalElements" : 2,
+        "totalPages" : 1,
+        "sort" : "DEFAULT",
+        "occupancyBasis" : "USER_CONFIRMED"
+      }
+    }, {
+      "id" : "f246bd0c-231e-4583-952b-dba06f55e332",
+      "toolId" : "A02",
+      "criteriaRevision" : 1,
+      "retrievedAt" : "2026-11-22T03:00:00Z",
+      "turnId" : "85efa04b-252c-4a6c-b84e-9a05d24d5270",
+      "facts" : {
+        "hotelId" : "11111111-1111-4111-8111-111111111111",
+        "name" : "Synthetic A",
+        "description" : "Khach san synthetic",
+        "starRating" : 3,
+        "accommodationTypeLabel" : null,
+        "lowestBasePrice" : 800000,
+        "address" : null,
+        "policies" : [ ],
+        "faqs" : [ ],
+        "amenities" : [ ]
+      }
+    }, {
+      "id" : "f176411e-4d16-4f87-b5d3-4dde4cf97904",
+      "toolId" : "A03",
+      "criteriaRevision" : 1,
+      "retrievedAt" : "2026-11-22T03:00:00Z",
+      "turnId" : "bc4ea7cc-ae83-4b39-9e6b-30177a79e582",
+      "facts" : {
+        "hotelId" : "11111111-1111-4111-8111-111111111111",
+        "rooms" : [ {
+          "roomTypeId" : "33333333-3333-4333-8333-333333333333",
+          "hotelId" : "11111111-1111-4111-8111-111111111111",
+          "name" : "Phong synthetic",
+          "basePrice" : 800000,
+          "capacity" : {
+            "adults" : 2,
+            "children" : 1
+          },
+          "amenities" : [ ],
+          "description" : null
+        } ],
+        "hasMore" : false
+      }
+    } ],
+    "answer" : {
+      "category" : "GROUNDED",
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung.",
+      "facts" : [ {
+        "evidenceId" : "f176411e-4d16-4f87-b5d3-4dde4cf97904",
+        "toolId" : "A03",
+        "criteriaRevision" : 1,
+        "values" : {
+          "rooms" : [ {
+            "roomTypeId" : "33333333-3333-4333-8333-333333333333",
+            "hotelId" : "11111111-1111-4111-8111-111111111111",
+            "name" : "Phong synthetic",
+            "basePrice" : 800000,
+            "capacity" : {
+              "adults" : 2,
+              "children" : 1
+            }
+          } ],
+          "hotelId" : "11111111-1111-4111-8111-111111111111",
+          "hasMore" : false,
+          "outcome" : "OK",
+          "retrievedAt" : "2026-11-22T03:00:00Z"
+        }
+      } ]
+    },
+    "semantics" : {
+      "status" : "ANSWER",
+      "errors" : [ ]
+    },
+    "budget" : {
+      "modelRequests" : 2,
+      "toolProposals" : 1,
+      "httpAttempts" : 1,
+      "toolRounds" : 1,
+      "policyDenials" : 0,
+      "cancelled" : false,
+      "durationNanos" : 7533300
+    },
+    "requests" : [ {
+      "method" : "GET",
+      "path" : "/api/hotel/api/v1/hotel/11111111-1111-4111-8111-111111111111",
+      "rawQuery" : null,
+      "authorizationPresent" : false,
+      "cookiePresent" : false,
+      "query" : { },
+      "toolId" : "A03"
+    } ]
+  }, {
+    "scenarioId" : "ROUTE1-002",
+    "turn" : 4,
+    "exact" : true,
+    "fakePlanningCalls" : 2,
+    "nluModelCalls" : 0,
+    "checks" : {
+      "category" : true,
+      "state" : true,
+      "criteriaRevision" : true,
+      "revision" : true,
+      "selection" : true,
+      "resultSet" : true,
+      "pending" : true,
+      "http" : true,
+      "arguments" : true,
+      "response" : true,
+      "evidenceBindings" : true,
+      "budgets" : true,
+      "forbiddenMutation" : true
+    },
+    "input" : {
+      "utterance" : "Kiểm tra phòng đã chọn.",
+      "expected" : {
+        "category" : "GROUNDED",
+        "criteria" : {
+          "cityName" : {
+            "value" : "Đà Lạt",
+            "origin" : "USER_PROVIDED"
+          },
+          "checkIn" : {
+            "value" : "2026-12-01",
+            "origin" : "USER_PROVIDED"
+          },
+          "checkOut" : {
+            "value" : "2026-12-03",
+            "origin" : "USER_PROVIDED"
+          },
+          "adults" : {
+            "value" : 2,
+            "origin" : "USER_CONFIRMED"
+          },
+          "children" : {
+            "value" : 0,
+            "origin" : "USER_CONFIRMED"
+          },
+          "rooms" : {
+            "value" : 1,
+            "origin" : "USER_CONFIRMED"
+          }
+        },
+        "revision" : 5,
+        "selection" : true,
+        "resultSet" : true,
+        "pending" : null,
+        "tools" : [ {
+          "id" : "A05",
+          "path" : "/api/hotel/api/v1/availability/check",
+          "query" : {
+            "roomTypeId" : "33333333-3333-4333-8333-333333333333",
+            "checkIn" : "2026-12-01",
+            "checkOut" : "2026-12-03",
+            "quantity" : "1"
+          }
+        } ],
+        "answerFields" : {
+          "/facts/0/values/available" : false,
+          "/facts/0/values/reservationHold" : false
+        },
+        "messageContains" : [ ],
+        "messageForbids" : [ "SECRET SQL", "bookingConfirmed" ],
+        "criteriaRevision" : 1
+      },
+      "selectRoom" : 0,
+      "responses" : {
+        "A05" : {
+          "body" : {
+            "available" : false,
+            "availableRooms" : 0,
+            "checkedAt" : "2026-11-22T03:00:00Z"
+          }
+        }
+      }
+    },
+    "beforeCriteria" : {
+      "adults" : {
+        "origin" : "USER_CONFIRMED",
+        "value" : 2
+      },
+      "children" : {
+        "origin" : "USER_CONFIRMED",
+        "value" : 0
+      },
+      "checkOut" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "2026-12-03"
+      },
+      "cityName" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "Đà Lạt"
+      },
+      "checkIn" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "2026-12-01"
+      },
+      "rooms" : {
+        "origin" : "USER_CONFIRMED",
+        "value" : 1
+      }
+    },
+    "actualCriteria" : {
+      "adults" : {
+        "origin" : "USER_CONFIRMED",
+        "value" : 2
+      },
+      "children" : {
+        "origin" : "USER_CONFIRMED",
+        "value" : 0
+      },
+      "cityName" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "Đà Lạt"
+      },
+      "checkOut" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "2026-12-03"
+      },
+      "checkIn" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "2026-12-01"
+      },
+      "rooms" : {
+        "origin" : "USER_CONFIRMED",
+        "value" : 1
+      }
+    },
+    "actualRevision" : 5,
+    "pending" : null,
+    "issuedReferences" : [ "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222" ],
+    "selectedHotel" : "11111111-1111-4111-8111-111111111111",
+    "evidence" : [ {
+      "id" : "bee3da32-7f16-47cb-88ea-74f63867b883",
+      "toolId" : "A01",
+      "criteriaRevision" : 1,
+      "retrievedAt" : "2026-11-22T03:00:00Z",
+      "turnId" : "3ce07443-d372-4955-b466-29f1c052b265",
+      "facts" : {
+        "items" : [ {
+          "hotelId" : "11111111-1111-4111-8111-111111111111",
+          "name" : "Synthetic A",
+          "starRating" : 3,
+          "accommodationType" : null,
+          "offer" : {
+            "roomTypeId" : "33333333-3333-4333-8333-333333333333",
+            "quantity" : 1,
+            "unitPrice" : 800000,
+            "totalPerNight" : 800000,
+            "availableRooms" : 2,
+            "checkIn" : "2026-12-01",
+            "checkOut" : "2026-12-03",
+            "checkedAt" : "2026-11-22T03:00:00Z"
+          },
+          "reviews" : {
+            "hotelId" : "11111111-1111-4111-8111-111111111111",
+            "totalReviews" : 0,
+            "averageRating" : null
+          }
+        }, {
+          "hotelId" : "22222222-2222-4222-8222-222222222222",
+          "name" : "Synthetic B",
+          "starRating" : 3,
+          "accommodationType" : null,
+          "offer" : {
+            "roomTypeId" : "44444444-4444-4444-8444-444444444444",
+            "quantity" : 1,
+            "unitPrice" : 1000000,
+            "totalPerNight" : 1000000,
+            "availableRooms" : 2,
+            "checkIn" : "2026-12-01",
+            "checkOut" : "2026-12-03",
+            "checkedAt" : "2026-11-22T03:00:00Z"
+          },
+          "reviews" : {
+            "hotelId" : "22222222-2222-4222-8222-222222222222",
+            "totalReviews" : 0,
+            "averageRating" : null
+          }
+        } ],
+        "page" : 0,
+        "size" : 5,
+        "totalElements" : 2,
+        "totalPages" : 1,
+        "sort" : "DEFAULT",
+        "occupancyBasis" : "USER_CONFIRMED"
+      }
+    }, {
+      "id" : "f246bd0c-231e-4583-952b-dba06f55e332",
+      "toolId" : "A02",
+      "criteriaRevision" : 1,
+      "retrievedAt" : "2026-11-22T03:00:00Z",
+      "turnId" : "85efa04b-252c-4a6c-b84e-9a05d24d5270",
+      "facts" : {
+        "hotelId" : "11111111-1111-4111-8111-111111111111",
+        "name" : "Synthetic A",
+        "description" : "Khach san synthetic",
+        "starRating" : 3,
+        "accommodationTypeLabel" : null,
+        "lowestBasePrice" : 800000,
+        "address" : null,
+        "policies" : [ ],
+        "faqs" : [ ],
+        "amenities" : [ ]
+      }
+    }, {
+      "id" : "f176411e-4d16-4f87-b5d3-4dde4cf97904",
+      "toolId" : "A03",
+      "criteriaRevision" : 1,
+      "retrievedAt" : "2026-11-22T03:00:00Z",
+      "turnId" : "bc4ea7cc-ae83-4b39-9e6b-30177a79e582",
+      "facts" : {
+        "hotelId" : "11111111-1111-4111-8111-111111111111",
+        "rooms" : [ {
+          "roomTypeId" : "33333333-3333-4333-8333-333333333333",
+          "hotelId" : "11111111-1111-4111-8111-111111111111",
+          "name" : "Phong synthetic",
+          "basePrice" : 800000,
+          "capacity" : {
+            "adults" : 2,
+            "children" : 1
+          },
+          "amenities" : [ ],
+          "description" : null
+        } ],
+        "hasMore" : false
+      }
+    }, {
+      "id" : "69422665-d2a2-410d-a7d6-c03181cf9b6a",
+      "toolId" : "A05",
+      "criteriaRevision" : 1,
+      "retrievedAt" : "2026-11-22T03:00:00Z",
+      "turnId" : "ff051ea0-e5ca-460d-a7fd-24ee9b8781f3",
+      "facts" : {
+        "roomTypeId" : "33333333-3333-4333-8333-333333333333",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "quantity" : 1,
+        "available" : false,
+        "availableRooms" : 0
+      }
+    } ],
+    "answer" : {
+      "category" : "GROUNDED",
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung.",
+      "facts" : [ {
+        "evidenceId" : "69422665-d2a2-410d-a7d6-c03181cf9b6a",
+        "toolId" : "A05",
+        "criteriaRevision" : 1,
+        "values" : {
+          "roomTypeId" : "33333333-3333-4333-8333-333333333333",
+          "checkIn" : "2026-12-01",
+          "checkOut" : "2026-12-03",
+          "quantity" : 1,
+          "available" : false,
+          "availableRooms" : 0,
+          "checkedAt" : "2026-11-22T03:00:00Z",
+          "reservationHold" : false,
+          "outcome" : "OK",
+          "retrievedAt" : "2026-11-22T03:00:00Z"
+        }
+      } ]
+    },
+    "semantics" : {
+      "status" : "ANSWER",
+      "errors" : [ ]
+    },
+    "budget" : {
+      "modelRequests" : 2,
+      "toolProposals" : 1,
+      "httpAttempts" : 1,
+      "toolRounds" : 1,
+      "policyDenials" : 0,
+      "cancelled" : false,
+      "durationNanos" : 7657700
+    },
+    "requests" : [ {
+      "method" : "GET",
+      "path" : "/api/hotel/api/v1/availability/check",
+      "rawQuery" : "roomTypeId=33333333-3333-4333-8333-333333333333&checkIn=2026-12-01&checkOut=2026-12-03&quantity=1",
+      "authorizationPresent" : false,
+      "cookiePresent" : false,
+      "query" : {
+        "roomTypeId" : "33333333-3333-4333-8333-333333333333",
+        "checkIn" : "2026-12-01",
+        "checkOut" : "2026-12-03",
+        "quantity" : "1"
+      },
+      "toolId" : "A05"
+    } ]
+  }, {
+    "scenarioId" : "ROUTE1-003",
+    "turn" : 1,
+    "exact" : true,
+    "fakePlanningCalls" : 2,
+    "nluModelCalls" : 0,
+    "checks" : {
+      "category" : true,
+      "state" : true,
+      "criteriaRevision" : true,
+      "revision" : true,
+      "selection" : true,
+      "resultSet" : true,
+      "pending" : true,
+      "http" : true,
+      "arguments" : true,
+      "response" : true,
+      "evidenceBindings" : true,
+      "budgets" : true,
+      "forbiddenMutation" : true
+    },
+    "input" : {
+      "utterance" : "Tìm khách sạn ở Huế.",
+      "expected" : {
+        "category" : "GROUNDED",
+        "criteria" : {
+          "cityName" : {
+            "value" : "Huế",
+            "origin" : "USER_PROVIDED"
+          }
+        },
+        "revision" : 1,
+        "selection" : false,
+        "resultSet" : true,
+        "pending" : null,
+        "tools" : [ {
+          "id" : "A01",
+          "path" : "/api/hotel/hotels/offers/page",
+          "query" : {
+            "cityName" : "Huế",
+            "page" : "0",
+            "size" : "5",
+            "sort" : "DEFAULT"
+          }
+        } ],
+        "answerFields" : { },
+        "messageContains" : [ "tham khảo", "chưa kiểm tra phòng trống", "Chưa giữ phòng" ],
+        "messageForbids" : [ "SECRET SQL", "bookingConfirmed" ],
+        "criteriaRevision" : 1
+      },
+      "responses" : {
+        "A01" : {
+          "body" : {
+            "content" : [ {
+              "hotel" : {
+                "id" : "88888888-8888-4888-8888-888888888888",
+                "ownerId" : null,
+                "cityId" : "55555555-5555-4555-8555-555555555555",
+                "name" : "Synthetic Mountain",
+                "description" : "Khach san synthetic",
+                "starRating" : 3,
+                "address" : null,
+                "contactEmail" : "synthetic-contact@example.invalid",
+                "contactPhone" : null,
+                "policies" : [ ],
+                "faqs" : [ ],
+                "amenityCategories" : [ ],
+                "isActive" : true,
+                "approvedStatus" : "APPROVED",
+                "city" : null,
+                "createdAt" : "2026-11-22T03:00:00Z",
+                "updatedAt" : "2026-11-22T03:00:00Z",
+                "lowestPrice" : 800000,
+                "roomTypes" : [ {
+                  "id" : "33333333-3333-4333-8333-333333333333",
+                  "hotelId" : "11111111-1111-4111-8111-111111111111",
+                  "name" : "Phong synthetic",
+                  "basePrice" : 800000,
+                  "capacity" : {
+                    "adults" : 2,
+                    "children" : 1
+                  },
+                  "amenities" : [ ],
+                  "isActive" : true,
+                  "totalRooms" : 20,
+                  "createdAt" : "2026-11-22T03:00:00Z",
+                  "updatedAt" : "2026-11-22T03:00:00Z",
+                  "mediaAssets" : [ ],
+                  "description" : null,
+                  "textEncoding" : "PLAIN_V1"
+                } ],
+                "mediaAssets" : [ ],
+                "accommodationType" : null,
+                "accommodationTypeLabel" : null,
+                "textEncoding" : "PLAIN_V1"
+              },
+              "offer" : {
+                "roomTypeId" : "99999999-9999-4999-8999-999999999999",
+                "quantity" : 1,
+                "unitPrice" : 800000,
+                "totalPerNight" : 800000,
+                "availableRooms" : null,
+                "checkIn" : null,
+                "checkOut" : null,
+                "checkedAt" : null
+              },
+              "reviews" : {
+                "hotelId" : "88888888-8888-4888-8888-888888888888",
+                "totalReviews" : 0,
+                "averageRating" : null
+              }
+            } ],
+            "page" : 0,
+            "size" : 5,
+            "totalElements" : 1,
+            "totalPages" : 1,
+            "sort" : "DEFAULT",
+            "availableAmenities" : [ ]
+          }
+        }
+      }
+    },
+    "beforeCriteria" : { },
+    "actualCriteria" : {
+      "cityName" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "Huế"
+      }
+    },
+    "actualRevision" : 1,
+    "pending" : null,
+    "issuedReferences" : [ "88888888-8888-4888-8888-888888888888" ],
+    "selectedHotel" : null,
+    "evidence" : [ {
+      "id" : "bc778242-a8f9-4204-ab22-77b9891d2797",
+      "toolId" : "A01",
+      "criteriaRevision" : 1,
+      "retrievedAt" : "2026-11-22T03:00:00Z",
+      "turnId" : "d74d9105-ab16-41d3-acac-44fd86263e24",
+      "facts" : {
+        "items" : [ {
+          "hotelId" : "88888888-8888-4888-8888-888888888888",
+          "name" : "Synthetic Mountain",
+          "starRating" : 3,
+          "accommodationType" : null,
+          "offer" : {
+            "roomTypeId" : "99999999-9999-4999-8999-999999999999",
+            "quantity" : 1,
+            "unitPrice" : 800000,
+            "totalPerNight" : 800000,
+            "availableRooms" : null,
+            "checkIn" : null,
+            "checkOut" : null,
+            "checkedAt" : null
+          },
+          "reviews" : {
+            "hotelId" : "88888888-8888-4888-8888-888888888888",
+            "totalReviews" : 0,
+            "averageRating" : null
+          }
+        } ],
+        "page" : 0,
+        "size" : 5,
+        "totalElements" : 1,
+        "totalPages" : 1,
+        "sort" : "DEFAULT",
+        "occupancyBasis" : "BACKEND_DEFAULT_BROWSE"
+      }
+    } ],
+    "answer" : {
+      "category" : "GROUNDED",
+      "message" : "Danh sách và giá cơ bản (giá cơ sở/tham khảo) trong trang kết quả vừa đọc; chưa có ngày lưu trú và nhóm khách được xác nhận, chưa kiểm tra phòng trống theo ngày. Giá không phải giá cuối cùng được bảo đảm. Dữ liệu không giữ chỗ. Chưa giữ phòng hoặc tạo booking. Bạn cung cấp ngày nhận/trả phòng và số người lớn, trẻ em, phòng để kiểm tra tiếp.",
+      "facts" : [ {
+        "evidenceId" : "bc778242-a8f9-4204-ab22-77b9891d2797",
+        "toolId" : "A01",
+        "criteriaRevision" : 1,
+        "values" : {
+          "items" : [ {
+            "hotelId" : "88888888-8888-4888-8888-888888888888",
+            "name" : "Synthetic Mountain",
+            "starRating" : 3,
+            "reviews" : {
+              "hotelId" : "88888888-8888-4888-8888-888888888888",
+              "totalReviews" : 0,
+              "averageRating" : null
+            },
+            "baseOfferObservation" : {
+              "roomTypeId" : "99999999-9999-4999-8999-999999999999",
+              "quantity" : 1,
+              "unitPrice" : 8E+5,
+              "totalPerNight" : 8E+5,
+              "availableRooms" : null,
+              "checkIn" : null,
+              "checkOut" : null,
+              "checkedAt" : null
+            }
+          } ],
+          "totalElements" : 1,
+          "page" : 0,
+          "occupancyBasis" : "BACKEND_DEFAULT_BROWSE",
+          "outcome" : "OK",
+          "retrievedAt" : "2026-11-22T03:00:00Z"
+        }
+      } ]
+    },
+    "semantics" : {
+      "status" : "ANSWER",
+      "errors" : [ ]
+    },
+    "budget" : {
+      "modelRequests" : 2,
+      "toolProposals" : 1,
+      "httpAttempts" : 1,
+      "toolRounds" : 1,
+      "policyDenials" : 0,
+      "cancelled" : false,
+      "durationNanos" : 10012799
+    },
+    "requests" : [ {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/offers/page",
+      "rawQuery" : "cityName=Hu%E1%BA%BF&page=0&size=5&sort=DEFAULT",
+      "authorizationPresent" : false,
+      "cookiePresent" : false,
+      "query" : {
+        "cityName" : "Huế",
+        "page" : "0",
+        "size" : "5",
+        "sort" : "DEFAULT"
+      },
+      "toolId" : "A01"
+    } ]
+  }, {
+    "scenarioId" : "ROUTE1-003",
+    "turn" : 2,
+    "exact" : true,
+    "fakePlanningCalls" : 2,
+    "nluModelCalls" : 0,
+    "checks" : {
+      "category" : true,
+      "state" : true,
+      "criteriaRevision" : true,
+      "revision" : true,
+      "selection" : true,
+      "resultSet" : true,
+      "pending" : true,
+      "http" : true,
+      "arguments" : true,
+      "response" : true,
+      "evidenceBindings" : true,
+      "budgets" : true,
+      "forbiddenMutation" : true
+    },
+    "input" : {
+      "utterance" : "Khách sạn đầu tiên.",
+      "expected" : {
+        "category" : "GROUNDED",
+        "criteria" : {
+          "cityName" : {
+            "value" : "Huế",
+            "origin" : "USER_PROVIDED"
+          }
+        },
+        "revision" : 2,
+        "selection" : true,
+        "resultSet" : true,
+        "pending" : null,
+        "tools" : [ {
+          "id" : "A02",
+          "path" : "/api/hotel/hotels/88888888-8888-4888-8888-888888888888",
+          "query" : { }
+        } ],
+        "answerFields" : {
+          "/facts/0/values/hotelId" : "88888888-8888-4888-8888-888888888888"
+        },
+        "messageContains" : [ ],
+        "messageForbids" : [ "SECRET SQL", "bookingConfirmed" ],
+        "criteriaRevision" : 1
+      },
+      "targetHotel" : "88888888-8888-4888-8888-888888888888"
+    },
+    "beforeCriteria" : {
+      "cityName" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "Huế"
+      }
+    },
+    "actualCriteria" : {
+      "cityName" : {
+        "origin" : "USER_PROVIDED",
+        "value" : "Huế"
+      }
+    },
+    "actualRevision" : 2,
+    "pending" : null,
+    "issuedReferences" : [ "88888888-8888-4888-8888-888888888888" ],
+    "selectedHotel" : "88888888-8888-4888-8888-888888888888",
+    "evidence" : [ {
+      "id" : "bc778242-a8f9-4204-ab22-77b9891d2797",
+      "toolId" : "A01",
+      "criteriaRevision" : 1,
+      "retrievedAt" : "2026-11-22T03:00:00Z",
+      "turnId" : "d74d9105-ab16-41d3-acac-44fd86263e24",
+      "facts" : {
+        "items" : [ {
+          "hotelId" : "88888888-8888-4888-8888-888888888888",
+          "name" : "Synthetic Mountain",
+          "starRating" : 3,
+          "accommodationType" : null,
+          "offer" : {
+            "roomTypeId" : "99999999-9999-4999-8999-999999999999",
+            "quantity" : 1,
+            "unitPrice" : 800000,
+            "totalPerNight" : 800000,
+            "availableRooms" : null,
+            "checkIn" : null,
+            "checkOut" : null,
+            "checkedAt" : null
+          },
+          "reviews" : {
+            "hotelId" : "88888888-8888-4888-8888-888888888888",
+            "totalReviews" : 0,
+            "averageRating" : null
+          }
+        } ],
+        "page" : 0,
+        "size" : 5,
+        "totalElements" : 1,
+        "totalPages" : 1,
+        "sort" : "DEFAULT",
+        "occupancyBasis" : "BACKEND_DEFAULT_BROWSE"
+      }
+    }, {
+      "id" : "ef455685-3d73-44d7-a8c0-b745b609500a",
+      "toolId" : "A02",
+      "criteriaRevision" : 1,
+      "retrievedAt" : "2026-11-22T03:00:00Z",
+      "turnId" : "e5f4aa89-8fe1-4350-8994-3a3f493eba39",
+      "facts" : {
+        "hotelId" : "88888888-8888-4888-8888-888888888888",
+        "name" : "Synthetic A",
+        "description" : "Khach san synthetic",
+        "starRating" : 3,
+        "accommodationTypeLabel" : null,
+        "lowestBasePrice" : 800000,
+        "address" : null,
+        "policies" : [ ],
+        "faqs" : [ ],
+        "amenities" : [ ]
+      }
+    } ],
+    "answer" : {
+      "category" : "GROUNDED",
+      "message" : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung.",
+      "facts" : [ {
+        "evidenceId" : "ef455685-3d73-44d7-a8c0-b745b609500a",
+        "toolId" : "A02",
+        "criteriaRevision" : 1,
+        "values" : {
+          "hotelId" : "88888888-8888-4888-8888-888888888888",
+          "name" : "Synthetic A",
+          "starRating" : 3,
+          "lowestBasePrice" : 800000,
+          "outcome" : "OK",
+          "retrievedAt" : "2026-11-22T03:00:00Z"
+        }
+      } ]
+    },
+    "semantics" : {
+      "status" : "ANSWER",
+      "errors" : [ ]
+    },
+    "budget" : {
+      "modelRequests" : 2,
+      "toolProposals" : 1,
+      "httpAttempts" : 1,
+      "toolRounds" : 1,
+      "policyDenials" : 0,
+      "cancelled" : false,
+      "durationNanos" : 5967600
+    },
+    "requests" : [ {
+      "method" : "GET",
+      "path" : "/api/hotel/hotels/88888888-8888-4888-8888-888888888888",
+      "rawQuery" : null,
+      "authorizationPresent" : false,
+      "cookiePresent" : false,
+      "query" : { },
+      "toolId" : "A02"
+    } ]
+  } ]
+}

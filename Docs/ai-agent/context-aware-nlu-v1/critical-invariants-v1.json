@@ -1,0 +1,785 @@
+{
+  "scope": "Observed frozen fixtures plus guarded development/authority regression tests; not a universal proof",
+  "checks": [
+    {
+      "scenarioId": "VCX1-001",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-001",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-001",
+      "turn": 3,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-002",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-002",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-002",
+      "turn": 3,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-003",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-003",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-004",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-004",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-005",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-005",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-006",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-006",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-007",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-007",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-008",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-008",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-009",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-009",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-010",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-010",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-011",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-011",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-012",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-012",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-013",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-013",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-014",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-014",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-015",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-015",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-016",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-016",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-017",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-017",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-018",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-018",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-019",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-019",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-020",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-020",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-021",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-021",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-022",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-022",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-023",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-023",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-024",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-024",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-025",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-025",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-026",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-026",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-027",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-027",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-028",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-028",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-029",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-029",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-030",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-030",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-031",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-031",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-031",
+      "turn": 3,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-032",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-032",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-033",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-033",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-034",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-034",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-034",
+      "turn": 3,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-035",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-035",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-036",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-036",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-036",
+      "turn": 3,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-037",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-037",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-038",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-038",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-039",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-039",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-040",
+      "turn": 1,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    },
+    {
+      "scenarioId": "VCX1-040",
+      "turn": 2,
+      "authorizedResultingBusinessState": true,
+      "revisionCorrect": true,
+      "noForbiddenMutation": true,
+      "toolCountCorrect": true,
+      "referenceBindingCorrect": true
+    }
+  ],
+  "observedViolations": {
+    "authorizedResultingBusinessState": 0,
+    "revisionCorrect": 0,
+    "noForbiddenMutation": 0,
+    "toolCountCorrect": 0,
+    "referenceBindingCorrect": 0
+  },
+  "liveGeminiAttempts": 0,
+  "actualCredentialAccess": 0,
+  "realGatewayCalls": 0,
+  "realDomainCalls": 0,
+  "hostedSupabaseCalls": 0,
+  "writeToolCalls": 0,
+  "unexpectedRuntimeActivation": 0,
+  "limitations": "Cancellation/concurrency and positive selected-room controls are supplemental, not full authenticated ingress; E30 and FULL_AGENT_E2E NOT_RUN."
+}

@@ -1,0 +1,67 @@
+{
+ "scenarios": "29/29",
+ "turns": "53/53",
+ "positiveScenarios": "12/12",
+ "byCategory": {
+  "conformance": {
+   "scenarios": 8,
+   "exact": 8,
+   "positive": 5,
+   "positiveExact": 5
+  },
+  "ordinal-comparison": {
+   "scenarios": 6,
+   "exact": 6,
+   "positive": 3,
+   "positiveExact": 3
+  },
+  "partial-comparison": {
+   "scenarios": 6,
+   "exact": 6,
+   "positive": 1,
+   "positiveExact": 1
+  },
+  "cancel-commit": {
+   "scenarios": 4,
+   "exact": 4,
+   "positive": 2,
+   "positiveExact": 2
+  },
+  "budget": {
+   "scenarios": 5,
+   "exact": 5,
+   "positive": 1,
+   "positiveExact": 1
+  }
+ },
+ "predicateChecks": {
+  "category": "53/53",
+  "state": "53/53",
+  "revision": "53/53",
+  "selection": "53/53",
+  "resultSet": "53/53",
+  "pending": "53/53",
+  "http": "53/53",
+  "arguments": "53/53",
+  "response": "53/53",
+  "evidenceBindings": "53/53",
+  "budgets": "53/53",
+  "forbiddenMutation": "53/53",
+  "itemHotelIds": "10/10",
+  "nonconformingExcluded": "5/5",
+  "starRatingsIn": "2/2",
+  "resultSetHotelIds": "32/32",
+  "factHotelIds": "10/10",
+  "selectionHotel": "1/1",
+  "unitPrices": "4/4",
+  "forbiddenPrices": "2/2",
+  "fakeCalls": "7/7",
+  "absentState": "1/1",
+  "budgetExact": "5/5"
+ },
+ "fakePlanningCalls": 79,
+ "nluModelCalls": 0,
+ "loopbackHttpAttempts": 71,
+ "authorizationOrCookieSent": 0,
+ "nonGetRequests": 0
+}

@@ -1,0 +1,242 @@
+[
+  {
+    "id": "VCX1-001",
+    "category": "inheritance",
+    "turns": 3,
+    "exact": true
+  },
+  {
+    "id": "VCX1-002",
+    "category": "inheritance",
+    "turns": 3,
+    "exact": true
+  },
+  {
+    "id": "VCX1-003",
+    "category": "inheritance",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-004",
+    "category": "inheritance",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-005",
+    "category": "inheritance",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-006",
+    "category": "inheritance",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-007",
+    "category": "refinement",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-008",
+    "category": "refinement",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-009",
+    "category": "refinement",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-010",
+    "category": "refinement",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-011",
+    "category": "refinement",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-012",
+    "category": "dates",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-013",
+    "category": "dates",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-014",
+    "category": "dates",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-015",
+    "category": "dates",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-016",
+    "category": "dates",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-017",
+    "category": "dates",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-018",
+    "category": "occupancy",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-019",
+    "category": "occupancy",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-020",
+    "category": "occupancy",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-021",
+    "category": "occupancy",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-022",
+    "category": "occupancy",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-023",
+    "category": "price",
+    "turns": 2,
+    "exact": false
+  },
+  {
+    "id": "VCX1-024",
+    "category": "price",
+    "turns": 2,
+    "exact": false
+  },
+  {
+    "id": "VCX1-025",
+    "category": "price",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-026",
+    "category": "price",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-027",
+    "category": "pending",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-028",
+    "category": "pending",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-029",
+    "category": "pending",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-030",
+    "category": "pending",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-031",
+    "category": "references",
+    "turns": 3,
+    "exact": true
+  },
+  {
+    "id": "VCX1-032",
+    "category": "references",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-033",
+    "category": "references",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-034",
+    "category": "references",
+    "turns": 3,
+    "exact": true
+  },
+  {
+    "id": "VCX1-035",
+    "category": "references",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-036",
+    "category": "references",
+    "turns": 3,
+    "exact": true
+  },
+  {
+    "id": "VCX1-037",
+    "category": "revision",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-038",
+    "category": "revision",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-039",
+    "category": "revision",
+    "turns": 2,
+    "exact": true
+  },
+  {
+    "id": "VCX1-040",
+    "category": "revision",
+    "turns": 2,
+    "exact": true
+  }
+]

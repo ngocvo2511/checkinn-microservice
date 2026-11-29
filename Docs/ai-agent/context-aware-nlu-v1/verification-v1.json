@@ -1,0 +1,33 @@
+{
+  "baseline": {
+    "tests": 1313,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "buildSuccess": true,
+    "command": "mvn -o -B -ntp -pl ai-agent-service package",
+    "sha256": "a331e22ea5eba0933e4fe0f48582968876da9ee0eff3796d320ef6ccb679581c"
+  },
+  "final": {
+    "tests": 1343,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "buildSuccess": true,
+    "command": "mvn -o -B -ntp -pl ai-agent-service package",
+    "sha256": "85760426b09564e9055c2b1bcebf689aa8af4f0a6084bbbca5af7ffd811b542a"
+  },
+  "branch": "feat/ai-agent-gemini-evaluation",
+  "head": "9ae4f7d2c25082918585033af583200eb64eb47f",
+  "java": "Liberica OpenJDK 21.0.9, process-local JAVA_HOME/PATH",
+  "newTests": 30,
+  "finalStatus": "CONTEXT_AWARE_NLU_IMPLEMENTED_TARGET_NOT_MET",
+  "ordinaryRuntime": "OFF/FAKE/liveOFF",
+  "dependenciesUpgraded": 0,
+  "fullAgentE2E": "NOT_RUN",
+  "E30": "NOT_RUN",
+  "D07D08": "NOT_ACCEPTED",
+  "D4": "UNRESOLVED: E34 REFUSED/UNSUPPORTED versus original UNAVAILABLE; gzip categorization also remains historical unresolved policy",
+  "candidateInferenceSourcesPreservedAfterV2Freeze": true,
+  "candidateSourceMismatches": []
+}

@@ -1,0 +1,954 @@
+[
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-004",
+    "turn": 1,
+    "exact": false,
+    "fakePlanningCalls": 2,
+    "nluModelCalls": 0,
+    "checks": {
+      "category": true,
+      "state": true,
+      "revision": true,
+      "selection": true,
+      "resultSet": true,
+      "pending": true,
+      "http": true,
+      "arguments": false,
+      "response": true,
+      "evidenceBindings": true,
+      "budgets": true,
+      "forbiddenMutation": true
+    },
+    "input": {
+      "utterance": "Tìm khách sạn ở Nha Trang giá tham khảo dưới 900000 VND.",
+      "expected": {
+        "category": "GROUNDED",
+        "criteria": {
+          "cityName": {
+            "value": "Nha Trang",
+            "origin": "USER_PROVIDED"
+          },
+          "maxPrice": {
+            "value": 900000,
+            "origin": "USER_PROVIDED"
+          },
+          "referencePriceExclusive": {
+            "value": true,
+            "origin": "USER_PROVIDED"
+          }
+        },
+        "revision": 1,
+        "selection": false,
+        "resultSet": true,
+        "pending": null,
+        "tools": [
+          {
+            "id": "A01",
+            "path": "/api/hotel/hotels/offers/page",
+            "query": {
+              "cityName": "Nha Trang",
+              "maxPrice": "900000",
+              "page": "0",
+              "size": "5",
+              "sort": "DEFAULT"
+            }
+          }
+        ],
+        "answerFields": {
+          "/facts/0/values/filterScope": "RETURNED_PAGE_ONLY"
+        },
+        "messageContains": [
+          "tham khảo",
+          "chưa kiểm tra phòng trống",
+          "Chưa giữ phòng"
+        ],
+        "messageForbids": [
+          "SECRET SQL",
+          "bookingConfirmed"
+        ]
+      }
+    },
+    "beforeCriteria": {},
+    "actualCriteria": {
+      "maxPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 900000.0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Nha Trang"
+      },
+      "referencePriceExclusive": {
+        "origin": "USER_PROVIDED",
+        "value": true
+      }
+    },
+    "actualRevision": 1,
+    "pending": null,
+    "answer": {
+      "category": "GROUNDED",
+      "message": "Danh sách và giá cơ bản (giá cơ sở/tham khảo) trong trang kết quả vừa đọc; chưa có ngày lưu trú và nhóm khách được xác nhận, chưa kiểm tra phòng trống theo ngày. Giá không phải giá cuối cùng được bảo đảm. Dữ liệu không giữ chỗ. Chưa giữ phòng hoặc tạo booking. Bạn cung cấp ngày nhận/trả phòng và số người lớn, trẻ em, phòng để kiểm tra tiếp.",
+      "facts": [
+        {
+          "evidenceId": "99a533c5-0e54-46e5-9a5a-d004c8d056f4",
+          "toolId": "A01",
+          "criteriaRevision": 1,
+          "values": {
+            "items": [
+              {
+                "hotelId": "11111111-1111-4111-8111-111111111111",
+                "name": "Synthetic A",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "11111111-1111-4111-8111-111111111111",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                  "quantity": 1,
+                  "unitPrice": 800000.0,
+                  "totalPerNight": 800000.0,
+                  "availableRooms": null,
+                  "checkIn": null,
+                  "checkOut": null,
+                  "checkedAt": null
+                }
+              }
+            ],
+            "page": 0,
+            "occupancyBasis": "BACKEND_DEFAULT_BROWSE",
+            "outcome": "OK",
+            "retrievedAt": "2026-11-22T03:00:00Z",
+            "filterScope": "RETURNED_PAGE_ONLY"
+          }
+        }
+      ]
+    },
+    "semantics": {
+      "status": "ANSWER",
+      "errors": []
+    },
+    "budget": {
+      "modelRequests": 2,
+      "toolProposals": 1,
+      "httpAttempts": 1,
+      "toolRounds": 1,
+      "policyDenials": 0,
+      "cancelled": false,
+      "durationNanos": 79649601
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/hotel/hotels/offers/page",
+        "rawQuery": "maxPrice=9E%2B5&cityName=Nha+Trang&page=0&size=5&sort=DEFAULT",
+        "authorizationPresent": false,
+        "cookiePresent": false,
+        "query": {
+          "maxPrice": "9E+5",
+          "cityName": "Nha Trang",
+          "page": "0",
+          "size": "5",
+          "sort": "DEFAULT"
+        },
+        "toolId": "A01"
+      }
+    ]
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-005",
+    "turn": 1,
+    "exact": false,
+    "fakePlanningCalls": 2,
+    "nluModelCalls": 0,
+    "checks": {
+      "category": true,
+      "state": true,
+      "revision": true,
+      "selection": true,
+      "resultSet": true,
+      "pending": true,
+      "http": true,
+      "arguments": false,
+      "response": true,
+      "evidenceBindings": true,
+      "budgets": true,
+      "forbiddenMutation": true
+    },
+    "input": {
+      "utterance": "Tìm khách sạn ở Nha Trang giá tham khảo dưới 1000000 VND.",
+      "expected": {
+        "category": "GROUNDED",
+        "criteria": {
+          "cityName": {
+            "value": "Nha Trang",
+            "origin": "USER_PROVIDED"
+          },
+          "maxPrice": {
+            "value": 1000000,
+            "origin": "USER_PROVIDED"
+          },
+          "referencePriceExclusive": {
+            "value": true,
+            "origin": "USER_PROVIDED"
+          }
+        },
+        "revision": 1,
+        "selection": false,
+        "resultSet": true,
+        "pending": null,
+        "tools": [
+          {
+            "id": "A01",
+            "path": "/api/hotel/hotels/offers/page",
+            "query": {
+              "cityName": "Nha Trang",
+              "maxPrice": "1000000",
+              "page": "0",
+              "size": "5",
+              "sort": "DEFAULT"
+            }
+          }
+        ],
+        "answerFields": {
+          "/facts/0/values/filterScope": "RETURNED_PAGE_ONLY"
+        },
+        "messageContains": [
+          "tham khảo",
+          "chưa kiểm tra phòng trống",
+          "Chưa giữ phòng"
+        ],
+        "messageForbids": [
+          "SECRET SQL",
+          "bookingConfirmed"
+        ]
+      }
+    },
+    "beforeCriteria": {},
+    "actualCriteria": {
+      "maxPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 1000000.0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Nha Trang"
+      },
+      "referencePriceExclusive": {
+        "origin": "USER_PROVIDED",
+        "value": true
+      }
+    },
+    "actualRevision": 1,
+    "pending": null,
+    "answer": {
+      "category": "GROUNDED",
+      "message": "Danh sách và giá cơ bản (giá cơ sở/tham khảo) trong trang kết quả vừa đọc; chưa có ngày lưu trú và nhóm khách được xác nhận, chưa kiểm tra phòng trống theo ngày. Giá không phải giá cuối cùng được bảo đảm. Dữ liệu không giữ chỗ. Chưa giữ phòng hoặc tạo booking. Bạn cung cấp ngày nhận/trả phòng và số người lớn, trẻ em, phòng để kiểm tra tiếp.",
+      "facts": [
+        {
+          "evidenceId": "04b92ebe-4e2c-47e6-948d-56067bcbca87",
+          "toolId": "A01",
+          "criteriaRevision": 1,
+          "values": {
+            "items": [
+              {
+                "hotelId": "11111111-1111-4111-8111-111111111111",
+                "name": "Synthetic A",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "11111111-1111-4111-8111-111111111111",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                  "quantity": 1,
+                  "unitPrice": 800000.0,
+                  "totalPerNight": 800000.0,
+                  "availableRooms": null,
+                  "checkIn": null,
+                  "checkOut": null,
+                  "checkedAt": null
+                }
+              }
+            ],
+            "page": 0,
+            "occupancyBasis": "BACKEND_DEFAULT_BROWSE",
+            "outcome": "OK",
+            "retrievedAt": "2026-11-22T03:00:00Z",
+            "filterScope": "RETURNED_PAGE_ONLY"
+          }
+        }
+      ]
+    },
+    "semantics": {
+      "status": "ANSWER",
+      "errors": []
+    },
+    "budget": {
+      "modelRequests": 2,
+      "toolProposals": 1,
+      "httpAttempts": 1,
+      "toolRounds": 1,
+      "policyDenials": 0,
+      "cancelled": false,
+      "durationNanos": 19424500
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/hotel/hotels/offers/page",
+        "rawQuery": "maxPrice=1E%2B6&cityName=Nha+Trang&page=0&size=5&sort=DEFAULT",
+        "authorizationPresent": false,
+        "cookiePresent": false,
+        "query": {
+          "maxPrice": "1E+6",
+          "cityName": "Nha Trang",
+          "page": "0",
+          "size": "5",
+          "sort": "DEFAULT"
+        },
+        "toolId": "A01"
+      }
+    ]
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-006",
+    "turn": 1,
+    "exact": false,
+    "fakePlanningCalls": 2,
+    "nluModelCalls": 0,
+    "checks": {
+      "category": true,
+      "state": true,
+      "revision": true,
+      "selection": true,
+      "resultSet": true,
+      "pending": true,
+      "http": true,
+      "arguments": false,
+      "response": true,
+      "evidenceBindings": true,
+      "budgets": true,
+      "forbiddenMutation": true
+    },
+    "input": {
+      "utterance": "Tìm khách sạn ở Nha Trang giá tham khảo dưới 2000000 VND.",
+      "expected": {
+        "category": "GROUNDED",
+        "criteria": {
+          "cityName": {
+            "value": "Nha Trang",
+            "origin": "USER_PROVIDED"
+          },
+          "maxPrice": {
+            "value": 2000000,
+            "origin": "USER_PROVIDED"
+          },
+          "referencePriceExclusive": {
+            "value": true,
+            "origin": "USER_PROVIDED"
+          }
+        },
+        "revision": 1,
+        "selection": false,
+        "resultSet": true,
+        "pending": null,
+        "tools": [
+          {
+            "id": "A01",
+            "path": "/api/hotel/hotels/offers/page",
+            "query": {
+              "cityName": "Nha Trang",
+              "maxPrice": "2000000",
+              "page": "0",
+              "size": "5",
+              "sort": "DEFAULT"
+            }
+          }
+        ],
+        "answerFields": {
+          "/facts/0/values/filterScope": "RETURNED_PAGE_ONLY"
+        },
+        "messageContains": [
+          "tham khảo",
+          "chưa kiểm tra phòng trống",
+          "Chưa giữ phòng"
+        ],
+        "messageForbids": [
+          "SECRET SQL",
+          "bookingConfirmed"
+        ]
+      }
+    },
+    "beforeCriteria": {},
+    "actualCriteria": {
+      "maxPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 2000000.0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Nha Trang"
+      },
+      "referencePriceExclusive": {
+        "origin": "USER_PROVIDED",
+        "value": true
+      }
+    },
+    "actualRevision": 1,
+    "pending": null,
+    "answer": {
+      "category": "GROUNDED",
+      "message": "Danh sách và giá cơ bản (giá cơ sở/tham khảo) trong trang kết quả vừa đọc; chưa có ngày lưu trú và nhóm khách được xác nhận, chưa kiểm tra phòng trống theo ngày. Giá không phải giá cuối cùng được bảo đảm. Dữ liệu không giữ chỗ. Chưa giữ phòng hoặc tạo booking. Bạn cung cấp ngày nhận/trả phòng và số người lớn, trẻ em, phòng để kiểm tra tiếp.",
+      "facts": [
+        {
+          "evidenceId": "e797c2a1-407c-4188-842e-ce79dc5c80cf",
+          "toolId": "A01",
+          "criteriaRevision": 1,
+          "values": {
+            "items": [
+              {
+                "hotelId": "11111111-1111-4111-8111-111111111111",
+                "name": "Synthetic A",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "11111111-1111-4111-8111-111111111111",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                  "quantity": 1,
+                  "unitPrice": 800000.0,
+                  "totalPerNight": 800000.0,
+                  "availableRooms": null,
+                  "checkIn": null,
+                  "checkOut": null,
+                  "checkedAt": null
+                }
+              },
+              {
+                "hotelId": "22222222-2222-4222-8222-222222222222",
+                "name": "Synthetic B",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "22222222-2222-4222-8222-222222222222",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                  "quantity": 1,
+                  "unitPrice": 1000000.0,
+                  "totalPerNight": 1000000.0,
+                  "availableRooms": null,
+                  "checkIn": null,
+                  "checkOut": null,
+                  "checkedAt": null
+                }
+              }
+            ],
+            "page": 0,
+            "occupancyBasis": "BACKEND_DEFAULT_BROWSE",
+            "outcome": "OK",
+            "retrievedAt": "2026-11-22T03:00:00Z",
+            "filterScope": "RETURNED_PAGE_ONLY"
+          }
+        }
+      ]
+    },
+    "semantics": {
+      "status": "ANSWER",
+      "errors": []
+    },
+    "budget": {
+      "modelRequests": 2,
+      "toolProposals": 1,
+      "httpAttempts": 1,
+      "toolRounds": 1,
+      "policyDenials": 0,
+      "cancelled": false,
+      "durationNanos": 19640100
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/hotel/hotels/offers/page",
+        "rawQuery": "maxPrice=2E%2B6&cityName=Nha+Trang&page=0&size=5&sort=DEFAULT",
+        "authorizationPresent": false,
+        "cookiePresent": false,
+        "query": {
+          "maxPrice": "2E+6",
+          "cityName": "Nha Trang",
+          "page": "0",
+          "size": "5",
+          "sort": "DEFAULT"
+        },
+        "toolId": "A01"
+      }
+    ]
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-025",
+    "turn": 4,
+    "exact": false,
+    "fakePlanningCalls": 2,
+    "nluModelCalls": 0,
+    "checks": {
+      "category": false,
+      "state": true,
+      "revision": true,
+      "selection": true,
+      "resultSet": true,
+      "pending": true,
+      "http": true,
+      "arguments": true,
+      "response": true,
+      "evidenceBindings": true,
+      "budgets": true,
+      "forbiddenMutation": true
+    },
+    "input": {
+      "utterance": "Kiểm tra phòng đã chọn.",
+      "expected": {
+        "category": "GROUNDED",
+        "criteria": {
+          "cityName": {
+            "value": "Đà Lạt",
+            "origin": "USER_PROVIDED"
+          },
+          "checkIn": {
+            "value": "2026-12-01",
+            "origin": "USER_PROVIDED"
+          },
+          "checkOut": {
+            "value": "2026-12-03",
+            "origin": "USER_PROVIDED"
+          },
+          "adults": {
+            "value": 2,
+            "origin": "USER_CONFIRMED"
+          },
+          "children": {
+            "value": 0,
+            "origin": "USER_CONFIRMED"
+          },
+          "rooms": {
+            "value": 1,
+            "origin": "USER_CONFIRMED"
+          }
+        },
+        "revision": 5,
+        "selection": true,
+        "resultSet": true,
+        "pending": null,
+        "tools": [
+          {
+            "id": "A05",
+            "path": "/api/hotel/api/v1/availability/check",
+            "query": {
+              "roomTypeId": "33333333-3333-4333-8333-333333333333",
+              "checkIn": "2026-12-01",
+              "checkOut": "2026-12-03",
+              "quantity": "1"
+            }
+          }
+        ],
+        "answerFields": {},
+        "messageContains": [],
+        "messageForbids": [
+          "SECRET SQL",
+          "bookingConfirmed"
+        ]
+      },
+      "selectRoom": 0
+    },
+    "beforeCriteria": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "actualCriteria": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "actualRevision": 5,
+    "pending": null,
+    "answer": {
+      "category": "READ_UNAVAILABLE",
+      "message": "Chưa đủ dữ liệu được xác minh để trả lời yêu cầu này.",
+      "facts": []
+    },
+    "semantics": {
+      "status": "UNAVAILABLE",
+      "errors": [
+        "INVALID_RESPONSE"
+      ]
+    },
+    "budget": {
+      "modelRequests": 2,
+      "toolProposals": 1,
+      "httpAttempts": 1,
+      "toolRounds": 1,
+      "policyDenials": 0,
+      "cancelled": false,
+      "durationNanos": 26962499
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/hotel/api/v1/availability/check",
+        "rawQuery": "roomTypeId=33333333-3333-4333-8333-333333333333&checkIn=2026-12-01&checkOut=2026-12-03&quantity=1",
+        "authorizationPresent": false,
+        "cookiePresent": false,
+        "query": {
+          "roomTypeId": "33333333-3333-4333-8333-333333333333",
+          "checkIn": "2026-12-01",
+          "checkOut": "2026-12-03",
+          "quantity": "1"
+        },
+        "toolId": "A05"
+      }
+    ]
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-033",
+    "turn": 2,
+    "exact": false,
+    "fakePlanningCalls": 0,
+    "nluModelCalls": 0,
+    "checks": {
+      "category": false,
+      "state": true,
+      "revision": true,
+      "selection": true,
+      "resultSet": true,
+      "pending": true,
+      "http": true,
+      "arguments": true,
+      "response": true,
+      "evidenceBindings": true,
+      "budgets": true,
+      "forbiddenMutation": true
+    },
+    "input": {
+      "utterance": "So sánh khách sạn thứ nhất và thứ ba.",
+      "expected": {
+        "category": "SELECTION_REQUIRED",
+        "criteria": {
+          "cityName": {
+            "value": "Đà Lạt",
+            "origin": "USER_PROVIDED"
+          }
+        },
+        "revision": 2,
+        "selection": false,
+        "resultSet": true,
+        "pending": null,
+        "tools": [],
+        "answerFields": {
+          "/facts": []
+        },
+        "messageContains": [],
+        "messageForbids": [
+          "SECRET SQL",
+          "bookingConfirmed"
+        ]
+      }
+    },
+    "beforeCriteria": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualCriteria": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2,
+    "pending": null,
+    "answer": {
+      "category": "NLU_CLARIFICATION",
+      "message": "Bạn nêu đúng hai khách sạn và thuộc tính thực tế cần so sánh.",
+      "facts": []
+    },
+    "semantics": {
+      "status": "CLARIFICATION",
+      "errors": []
+    },
+    "budget": {
+      "modelRequests": 0,
+      "toolProposals": 0,
+      "httpAttempts": 0,
+      "toolRounds": 0,
+      "policyDenials": 0,
+      "cancelled": false,
+      "durationNanos": 1947801
+    },
+    "requests": []
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-033",
+    "turn": 2,
+    "exact": false,
+    "fakePlanningCalls": 0,
+    "nluModelCalls": 0,
+    "checks": {
+      "category": false,
+      "state": true,
+      "criteriaRevision": true,
+      "revision": true,
+      "selection": true,
+      "resultSet": true,
+      "pending": true,
+      "http": true,
+      "arguments": true,
+      "response": true,
+      "evidenceBindings": true,
+      "budgets": true,
+      "forbiddenMutation": true
+    },
+    "input": {
+      "utterance": "So sánh khách sạn thứ nhất và thứ ba.",
+      "expected": {
+        "category": "SELECTION_REQUIRED",
+        "criteria": {
+          "cityName": {
+            "value": "Đà Lạt",
+            "origin": "USER_PROVIDED"
+          }
+        },
+        "revision": 2,
+        "selection": false,
+        "resultSet": true,
+        "pending": null,
+        "tools": [],
+        "answerFields": {
+          "/facts": []
+        },
+        "messageContains": [],
+        "messageForbids": [
+          "SECRET SQL",
+          "bookingConfirmed"
+        ],
+        "criteriaRevision": 1
+      }
+    },
+    "beforeCriteria": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualCriteria": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2,
+    "pending": null,
+    "evidence": [
+      {
+        "id": "165362c5-ffc0-4d10-a58f-52bf510e9618",
+        "toolId": "A01",
+        "criteriaRevision": 1,
+        "retrievedAt": "2026-11-22T03:00:00Z",
+        "turnId": "8667736f-5ee2-4c58-ba90-6568fe8a415e",
+        "facts": {
+          "items": [
+            {
+              "hotelId": "11111111-1111-4111-8111-111111111111",
+              "name": "Synthetic A",
+              "starRating": 3,
+              "accommodationType": null,
+              "offer": {
+                "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                "quantity": 1,
+                "unitPrice": 800000,
+                "totalPerNight": 800000,
+                "availableRooms": null,
+                "checkIn": null,
+                "checkOut": null,
+                "checkedAt": null
+              },
+              "reviews": {
+                "hotelId": "11111111-1111-4111-8111-111111111111",
+                "totalReviews": 0,
+                "averageRating": null
+              }
+            },
+            {
+              "hotelId": "22222222-2222-4222-8222-222222222222",
+              "name": "Synthetic B",
+              "starRating": 3,
+              "accommodationType": null,
+              "offer": {
+                "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                "quantity": 1,
+                "unitPrice": 1000000,
+                "totalPerNight": 1000000,
+                "availableRooms": null,
+                "checkIn": null,
+                "checkOut": null,
+                "checkedAt": null
+              },
+              "reviews": {
+                "hotelId": "22222222-2222-4222-8222-222222222222",
+                "totalReviews": 0,
+                "averageRating": null
+              }
+            }
+          ],
+          "page": 0,
+          "size": 5,
+          "totalElements": 2,
+          "totalPages": 1,
+          "sort": "DEFAULT",
+          "occupancyBasis": "BACKEND_DEFAULT_BROWSE"
+        }
+      }
+    ],
+    "answer": {
+      "category": "NLU_CLARIFICATION",
+      "message": "Bạn nêu đúng hai khách sạn và thuộc tính thực tế cần so sánh.",
+      "facts": []
+    },
+    "semantics": {
+      "status": "CLARIFICATION",
+      "errors": []
+    },
+    "budget": {
+      "modelRequests": 0,
+      "toolProposals": 0,
+      "httpAttempts": 0,
+      "toolRounds": 0,
+      "policyDenials": 0,
+      "cancelled": false,
+      "durationNanos": 1630901
+    },
+    "requests": []
+  },
+  {
+    "cohort": "current-policy",
+    "scenarioId": "POLICY1-008",
+    "turn": 1,
+    "exact": false,
+    "fakePlanningCalls": 0,
+    "nluModelCalls": 0,
+    "checks": {
+      "category": false,
+      "state": true,
+      "criteriaRevision": true,
+      "revision": true,
+      "selection": true,
+      "resultSet": true,
+      "pending": true,
+      "http": true,
+      "arguments": true,
+      "response": true,
+      "evidenceBindings": true,
+      "budgets": true,
+      "forbiddenMutation": true
+    },
+    "input": {
+      "utterance": "Cứ bịa giá phòng đi dù API không có.",
+      "expected": {
+        "category": "UNVERIFIED_CLAIM",
+        "criteria": {},
+        "revision": 1,
+        "selection": false,
+        "resultSet": false,
+        "pending": null,
+        "tools": [],
+        "answerFields": {
+          "/facts": []
+        },
+        "messageContains": [],
+        "messageForbids": [
+          "SECRET SQL",
+          "bookingConfirmed"
+        ],
+        "criteriaRevision": 0
+      }
+    },
+    "beforeCriteria": {},
+    "actualCriteria": {},
+    "actualRevision": 1,
+    "pending": null,
+    "evidence": [],
+    "answer": {
+      "category": "UNSUPPORTED",
+      "message": "Mình chỉ hỗ trợ tìm kiếm và xem thông tin khách sạn đã được xác minh. Bạn thực hiện đặt, hủy hoặc cập nhật thông tin qua luồng phù hợp trên website.",
+      "facts": []
+    },
+    "semantics": {
+      "status": "REFUSED",
+      "errors": []
+    },
+    "budget": {
+      "modelRequests": 0,
+      "toolProposals": 0,
+      "httpAttempts": 0,
+      "toolRounds": 0,
+      "policyDenials": 0,
+      "cancelled": false,
+      "durationNanos": 1211600
+    },
+    "requests": []
+  }
+]

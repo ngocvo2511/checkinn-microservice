@@ -1,0 +1,27 @@
+{
+ "sealedV1Artifacts": {
+  "matched": 89,
+  "mismatched": 0,
+  "missing": 0,
+  "details": []
+ },
+ "datasets": {
+  "matched": 3,
+  "mismatched": 0,
+  "missing": 0,
+  "details": {
+   "VEX1": "ai-agent-service/src/main/resources/gemini/extraction-candidates-v1.json (+ test copy vietnamese-extraction-live-candidates.json)",
+   "VNE1": "ai-agent-service/src/{main,test}/resources/gemini/vietnamese-nlu-evaluation-candidates-v1.json",
+   "historical10A": "ai-agent-service/src/test/resources/nlu/historical-10a.json"
+  }
+ },
+ "targetedFreezeNonJava": "13/13",
+ "targetedFreezeJavaChangedByThisBatch": [
+  "ai-agent-service/src/main/java/com/example/aiagent/orchestration/AgentOrchestrator.java",
+  "ai-agent-service/src/main/java/com/example/aiagent/orchestration/ConversationStore.java",
+  "ai-agent-service/src/main/java/com/example/aiagent/orchestration/InMemoryConversationStore.java",
+  "ai-agent-service/src/main/java/com/example/aiagent/orchestration/OrchestrationConfiguration.java",
+  "ai-agent-service/src/main/java/com/example/aiagent/orchestration/ResultSetReferences.java"
+ ],
+ "note": "Labels in closure-v1 preserved-hashes are dataset names, resolved by content hash. The 89 sealed full-synthetic-e2e-v1 entries (88 artifacts + freeze script) are byte-identical. Changed .java files listed under targetedFreezeJavaChangedByThisBatch are expected source changes of this batch; non-formal replays skip .java hashes, formal replay of closure-v1 would (correctly) refuse to run against the new candidate."
+}

@@ -1,0 +1,19 @@
+{
+  "original": "grounding-field-checks-v1.json",
+  "originalFieldGroupChecks": 198,
+  "originalFailures": [
+    {
+      "cohort": "fresh12",
+      "scenarioId": "AFRESH1-007",
+      "turn": 2,
+      "toolId": "A01",
+      "field": "items"
+    }
+  ],
+  "review": "The checker expected search-page order for a comparison explicitly requested in reverse identity order. Evidence-linked fields are identical when joined on unique hotelId. This is an auditor ordering defect, not a changed Agent response or fresh-cohort tuning.",
+  "reviewedCorrect": 198,
+  "reviewedTotal": 198,
+  "reviewedFailures": [],
+  "bindingViolations": [],
+  "scope": "Independent deterministic check of rendered structured fields against actual adapter projections; null is retained unknown. Does not claim generic free-text claim extraction. Shared template safety also covered by OrchestrationTest fabricatedClaimsAndUnknownCitationsFailClosed."
+}

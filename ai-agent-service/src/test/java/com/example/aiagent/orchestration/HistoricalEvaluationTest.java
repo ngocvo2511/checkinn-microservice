@@ -43,7 +43,7 @@ class HistoricalEvaluationTest {
         var report = JSON.createObjectNode().put("manifestSha256", SHA).put("scope", "Original inputs through internal Vietnamese NLU; scripted fake provider; loopback fixtures only");
         report.set("totals", totals); report.set("cases", results);
         Files.createDirectories(Path.of("target"));
-        Files.writeString(Path.of("target/historical-evaluation-results.json"), JSON.writerWithDefaultPrettyPrinter().writeValueAsString(report));
+        Files.writeString(Path.of(Boolean.getBoolean("context.historical") ? "target/context-historical-evaluation-results.json" : "target/historical-evaluation-results.json"), JSON.writerWithDefaultPrettyPrinter().writeValueAsString(report));
         // Counts only: never print raw prompts, completions or tool bodies.
         System.out.println("Historical 10A evaluation statuses: " + totals);
     }
@@ -131,7 +131,9 @@ class HistoricalEvaluationTest {
                 return proposals.isEmpty() ? grounded(request) : tools(proposals.toArray(dev.langchain4j.agent.tool.ToolExecutionRequest[]::new));
             }, request -> { modelCalls.incrementAndGet(); return grounded(request); }));
             try (var agent = new AgentOrchestrator(limits(), provider, registry, store, clock, meters)) {
-                var result = agent.turnVietnamese(id, revision, c.path("userInput").asText(), new AtomicBoolean());
+                var result = Boolean.getBoolean("context.historical")
+                        ? agent.turnVietnameseWithContext(id, revision, c.path("userInput").asText(), new AtomicBoolean())
+                        : agent.turnVietnamese(id, revision, c.path("userInput").asText(), new AtomicBoolean());
                 assertThat(networkFailure.get()).isNull(); assertThat(result.budget().httpAttempts()).isEqualTo(calls.size());
                 assertThat(result.budget().modelRequests()).isEqualTo(modelCalls.get());
                 assertThat(result.budget().modelRequests()).isLessThanOrEqualTo(3); assertThat(result.budget().httpAttempts()).isLessThanOrEqualTo(6);

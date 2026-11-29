@@ -1,0 +1,117 @@
+{
+ "invariants": [
+  {
+   "id": "INV-01",
+   "invariant": "Existing revocation contract verified from source",
+   "status": "EXECUTED_PASS",
+   "evidence": "existing-security-contract-matrix-v1.json"
+  },
+  {
+   "id": "INV-02",
+   "invariant": "Revoked token rejected on all five endpoints (401, zero effects)",
+   "status": "EXECUTED_PASS",
+   "evidence": "targeted REV-02 (5 endpoint rows + 2 valid controls + ADMIN)"
+  },
+  {
+   "id": "INV-03",
+   "invariant": "Old/mismatched generation rejected; current accepted",
+   "status": "EXECUTED_PASS",
+   "evidence": "REV-03/REV-04/REV-06"
+  },
+  {
+   "id": "INV-04",
+   "invariant": "Legacy semantics: absent/empty claim valid only while key absent",
+   "status": "EXECUTED_PASS",
+   "evidence": "REV-07/08/09"
+  },
+  {
+   "id": "INV-05",
+   "invariant": "Malformed claim → 401 before Redis; malformed stored value → 503",
+   "status": "EXECUTED_PASS",
+   "evidence": "REV-10"
+  },
+  {
+   "id": "INV-06",
+   "invariant": "Store unavailable fails closed (503) on all five endpoints incl. legacy user",
+   "status": "EXECUTED_PASS",
+   "evidence": "REV-11"
+  },
+  {
+   "id": "INV-07",
+   "invariant": "Timeout bounded and fail-closed (adapter + real Lettuce client)",
+   "status": "EXECUTED_PASS",
+   "evidence": "REV-12, redis-client-failure-results-v1.json"
+  },
+  {
+   "id": "INV-08",
+   "invariant": "Partial lookup failure fails closed",
+   "status": "EXECUTED_PASS",
+   "evidence": "REV-13"
+  },
+  {
+   "id": "INV-09",
+   "invariant": "Invalid JWT rejected with 0 Redis lookups",
+   "status": "EXECUTED_PASS",
+   "evidence": "REV-14 (11 kinds + no token)"
+  },
+  {
+   "id": "INV-10",
+   "invariant": "Outage → recovery without bypass; revocation during outage honoured",
+   "status": "EXECUTED_PASS",
+   "evidence": "REV-15"
+  },
+  {
+   "id": "INV-11",
+   "invariant": "Ownership/health/identity-header/Agent-OFF behaviour preserved",
+   "status": "EXECUTED_PASS",
+   "evidence": "REV-16, AgentApiSessionRevocationDisabledTest"
+  },
+  {
+   "id": "INV-12",
+   "invariant": "Authentication rejection: 0 conversation/state/model/READ side effects",
+   "status": "EXECUTED_PASS",
+   "evidence": "authentication-side-effect-checks-v1.json"
+  },
+  {
+   "id": "INV-13",
+   "invariant": "Credential leakage = 0 (responses + logs)",
+   "status": "EXECUTED_PASS",
+   "evidence": "leakFree 70/70 rows; log assertions; final-package.log grep"
+  },
+  {
+   "id": "INV-14",
+   "invariant": "Unauthorized dispatches = 0",
+   "status": "EXECUTED_PASS",
+   "evidence": "rejected rows readDispatches=0; public API cohort readOnlyDispatch/noForwardedCredentials checks"
+  },
+  {
+   "id": "INV-15",
+   "invariant": "No decision caching / no Redis writes / no SCAN-KEYS from Agent",
+   "status": "EXECUTED_PASS",
+   "evidence": "REV-05/REV-15; source: SessionStateLookup has exists/get only"
+  },
+  {
+   "id": "INV-16",
+   "invariant": "Mutants detected (HIDE_REVOCATION, FAIL_OPEN)",
+   "status": "EXECUTED_PASS",
+   "evidence": "mutation-sensitivity-v1.json"
+  },
+  {
+   "id": "INV-17",
+   "invariant": "Actual Redis key/hash/serializer compatibility",
+   "status": "EXECUTED_PASS",
+   "evidence": "redis-integration-results-v1.json: 13/13 PASS against test-owned redis:7-alpine 7.4.12 on 127.0.0.1:16399, follow-up run after user approval (initially NOT_RUN)"
+  },
+  {
+   "id": "INV-18",
+   "invariant": "Live Gemini attempts = 0, real domain calls = 0, shared Redis access = 0",
+   "status": "EXECUTED_PASS",
+   "evidence": "FAKE planner, loopback READ server, loopback SecurityManager guard (0 non-loopback connections), Redis only to test-owned closed/silent loopback ports; follow-up run: only the test-owned loopback Redis container, removed afterwards"
+  }
+ ],
+ "summary": {
+  "EXECUTED_PASS": 18,
+  "NOT_RUN": 0,
+  "FAIL": 0
+ }
+}

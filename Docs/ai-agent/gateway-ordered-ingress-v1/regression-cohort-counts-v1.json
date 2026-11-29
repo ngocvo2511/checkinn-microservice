@@ -1,0 +1,15 @@
+{
+ "current-policy": "7/8, turns 10/11 (mismatch ['POLICY1-008'])",
+ "current-policy-v2": "8/8, turns 11/11",
+ "development": "8/8, turns 14/14",
+ "fresh12": "12/12, turns 22/22",
+ "main60": "59/60, turns 97/98 (mismatch ['AE2E1-018'])",
+ "main60-reviewed": "59/60, turns 97/98 (mismatch ['AE2E1-018'])",
+ "routes-extra": "3/3, turns 9/9",
+ "supplemental": "11/11, turns 11/11",
+ "targeted": "29/29, turns 53/53",
+ "papi-v2/formal-observations-enabled-v1.json": "37/37, steps 212/212 fail=[]",
+ "papi-v2/formal-observations-disabled-v1.json": "2/2, steps 5/5 fail=[]",
+ "papi-v1-replay/formal-observations-enabled-v1.json": "36/37, steps 210/211 fail=['PAPI-REV-001']",
+ "papi-v1-replay/formal-observations-disabled-v1.json": "2/2, steps 5/5 fail=[]"
+}

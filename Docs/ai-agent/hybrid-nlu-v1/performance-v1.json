@@ -1,0 +1,29 @@
+{
+  "deterministicRoutingNanos": {
+    "count": 100,
+    "mean": 1783494,
+    "median": 1437700.0,
+    "p95": 4644200,
+    "maximum": 9442700
+  },
+  "measurementBoundary": "Three warm-ups and one local measurement per heterogeneous utterance, parsing/routing/validation only. No tools or network; not full Agent latency or a calibrated benchmark.",
+  "attemptMillis": {
+    "count": 109,
+    "mean": 1430.9449541284403,
+    "median": 1074,
+    "p95": 1713,
+    "maximum": 10015
+  },
+  "logicalMillis": {
+    "count": 109,
+    "mean": 5472.155963302752,
+    "median": 5051,
+    "p95": 9953,
+    "maximum": 14120
+  },
+  "limiterWaitMillis": 412671,
+  "providerOnlyLatency": "NOT_SEPARATELY_MEASURED",
+  "toolLatency": "NOT_RUN",
+  "configuredCallDeadlineMillis": 10000,
+  "wallDeadlineExcessMillis": 15
+}

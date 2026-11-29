@@ -1,0 +1,68 @@
+{
+ "batch": "10B.5B-R",
+ "finalStatus": "PUBLIC_AGENT_API_SECURITY_REMEDIATION_COMPLETED",
+ "statusReason": "All implementation, targeted, client-failure, mutation and regression evidence PASS; actual Redis protocol compatibility PASS (13/13) in a follow-up run after the user explicitly approved pulling redis:7-alpine.",
+ "baseline": {
+  "branch": "feat/ai-agent-gemini-evaluation",
+  "head": "9ae4f7d2c25082918585033af583200eb64eb47f",
+  "java": "21.0.9 (Liberica, default PATH)",
+  "maven": "3.9.9",
+  "package": "1380 tests, 0 F/E/S, BUILD SUCCESS"
+ },
+ "final": {
+  "package": "1404 tests, 0 failures, 0 errors, 2 skipped (opt-in AgentRedisContractIntegrationTest), BUILD SUCCESS",
+  "log": "final-package.log"
+ },
+ "acceptance": {
+  "contractVerifiedFromSource": "PASS",
+  "tokenRevocationImplemented": "PASS",
+  "sessionGenerationImplemented": "PASS",
+  "actualRedisCompatibilityVerified": "PASS (13/13, test-owned container)",
+  "revokedRejectedOnAllFiveEndpoints": "PASS",
+  "oldGenerationRejected": "PASS",
+  "currentGenerationAccepted": "PASS",
+  "redisOutageTimeoutFailClosed": "PASS (synthetic adapter + real Lettuce client against refused/silent loopback endpoints)",
+  "invalidJwtBeforeRedis": "PASS (0 lookups)",
+  "noSideEffectsOnRejection": "PASS (53/53 rejected rows)",
+  "credentialLeakage": 0,
+  "unauthorizedDispatches": 0,
+  "criticalSecurityViolations": 0,
+  "publicApiRegression": "39/39, 216/216 (runs 2, 3 and final package); run 1 38/39 due to pre-existing evaluator false positive (PAPI-SEL-002, random reference containing 'eyJ')",
+  "acceptedAgentTracksUnchanged": "PASS",
+  "fullMavenPackage": "BUILD SUCCESS",
+  "liveGeminiAttempts": 0,
+  "realDomainCalls": 0,
+  "productionOrSharedRedisAccess": 0,
+  "unrelatedServicesChanged": 0,
+  "priorSealedEvidencePreserved": "PASS (preserved-hash-verification-v1.json: 0 unexpected mismatches)"
+ },
+ "tracks": {
+  "GATEWAY_INTEGRATION": "NOT_RUN",
+  "AUTHENTICATED_ORDERED_INGRESS": "NOT_RUN",
+  "REQUEST_SUPERSESSION": "NOT_RUN",
+  "LATEST_RESPONSE_DELIVERY": "NOT_RUN",
+  "REAL_DOMAIN_INTEGRATION": "NOT_RUN",
+  "RUNTIME_GEMINI_INTEGRATION": "NOT_RUN",
+  "FRONTEND_CHATBOT": "NOT_RUN",
+  "E30": "NOT_RUN",
+  "D07_D08": "UNACCEPTED",
+  "D4": "UNRESOLVED",
+  "PRODUCTION_ACCEPTANCE": "NOT_ACCEPTED",
+  "PUBLIC_AGENT_API_DEVELOPMENT_TARGET": "MET (security-remediation scope; Gateway/E30 remain NOT_RUN)"
+ },
+ "initialStatus": "PUBLIC_AGENT_API_SECURITY_REMEDIATION_PARTIAL (actual Redis NOT_RUN before the image pull was approved)",
+ "actualRedisRun": {
+  "image": "redis:7-alpine",
+  "server": "7.4.12",
+  "digest": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+  "bind": "127.0.0.1:16399 (not 6379)",
+  "persistence": "off",
+  "tests": "2 run, 0 failures, 0 errors, BUILD SUCCESS",
+  "subcases": "13/13 PASS",
+  "leftoverKeysAfterRun": 0,
+  "flushUsed": false,
+  "containerRemoved": true,
+  "log": "redis-integration-run-v1.log",
+  "results": "redis-integration-results-v1.json"
+ }
+}

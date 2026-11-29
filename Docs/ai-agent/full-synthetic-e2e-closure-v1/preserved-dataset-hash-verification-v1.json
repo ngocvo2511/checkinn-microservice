@@ -1,0 +1,56 @@
+[
+ {
+  "path": "ai-agent-service/src/test/resources/gemini/vietnamese-extraction-live-candidates.json",
+  "recorded": "7188532021d1c2151ccf0cc611cc49a437bb2dd53a26306bf66eba60cfcc75a3",
+  "current": "7188532021d1c2151ccf0cc611cc49a437bb2dd53a26306bf66eba60cfcc75a3",
+  "equal": true
+ },
+ {
+  "path": "ai-agent-service/src/main/resources/gemini/extraction-candidates-v1.json",
+  "recorded": "7188532021d1c2151ccf0cc611cc49a437bb2dd53a26306bf66eba60cfcc75a3",
+  "current": "7188532021d1c2151ccf0cc611cc49a437bb2dd53a26306bf66eba60cfcc75a3",
+  "equal": true
+ },
+ {
+  "path": "ai-agent-service/src/test/resources/gemini/vietnamese-nlu-evaluation-candidates-v1.json",
+  "recorded": "9771883545b6bbb20739d28c44205d9b7fd108ff26abe4a4ddd4ea656634e950",
+  "current": "9771883545b6bbb20739d28c44205d9b7fd108ff26abe4a4ddd4ea656634e950",
+  "equal": true
+ },
+ {
+  "path": "ai-agent-service/src/main/resources/gemini/vietnamese-nlu-evaluation-candidates-v1.json",
+  "recorded": "9771883545b6bbb20739d28c44205d9b7fd108ff26abe4a4ddd4ea656634e950",
+  "current": "9771883545b6bbb20739d28c44205d9b7fd108ff26abe4a4ddd4ea656634e950",
+  "equal": true
+ },
+ {
+  "path": "ai-agent-service/src/main/resources/gemini/local-development-oracle-v1.json",
+  "recorded": "c049d90677a652cb6e093c943f639190a6a14bd8f07a6f41f77097c948ff45b3",
+  "current": "c049d90677a652cb6e093c943f639190a6a14bd8f07a6f41f77097c948ff45b3",
+  "equal": true
+ },
+ {
+  "path": "Docs/ai-agent/semantic-quality-v2/fresh-dataset-v2.json",
+  "recorded": "6cf41670b74d44f52d27beb8be5519e5911d11fe0ab445801308e59edcf3e42a",
+  "current": "6cf41670b74d44f52d27beb8be5519e5911d11fe0ab445801308e59edcf3e42a",
+  "equal": true
+ },
+ {
+  "path": "ai-agent-service/src/main/resources/gemini/semantic-quality-fresh-v2.json",
+  "recorded": "6cf41670b74d44f52d27beb8be5519e5911d11fe0ab445801308e59edcf3e42a",
+  "current": "6cf41670b74d44f52d27beb8be5519e5911d11fe0ab445801308e59edcf3e42a",
+  "equal": true
+ },
+ {
+  "path": "Docs/ai-agent/hybrid-nlu-v1/challenge40-v1.json",
+  "recorded": "99d07594050a05a967acc851ef425e3066bd3b6a560ae7b6e7485294479b79aa",
+  "current": "99d07594050a05a967acc851ef425e3066bd3b6a560ae7b6e7485294479b79aa",
+  "equal": true
+ },
+ {
+  "path": "ai-agent-service/src/test/resources/nlu/historical-10a.json",
+  "recorded": "5a1b70efcbf18f7dadb0391e0db2a8105180f87c3860eeb721bfd89e43fcd15f",
+  "current": "5a1b70efcbf18f7dadb0391e0db2a8105180f87c3860eeb721bfd89e43fcd15f",
+  "equal": true
+ }
+]

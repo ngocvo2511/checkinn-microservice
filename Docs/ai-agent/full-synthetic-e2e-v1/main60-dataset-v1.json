@@ -1,0 +1,4572 @@
+{
+  "identity": "main60",
+  "authoring": "Visible synthetic development expectations; authored before execution, no LLM judge",
+  "scenarios": [
+    {
+      "id": "AE2E1-001",
+      "category": "discovery",
+      "positive": true,
+      "purpose": "discovery",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-002",
+      "category": "discovery",
+      "positive": true,
+      "purpose": "discovery",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Hà Nội.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Hà Nội",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Hà Nội",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-003",
+      "category": "discovery",
+      "positive": true,
+      "purpose": "discovery",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Huế.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Huế",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Huế",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-004",
+      "category": "discovery",
+      "positive": true,
+      "purpose": "discovery",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Nha Trang giá tham khảo dưới 900000 VND.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Nha Trang",
+                "origin": "USER_PROVIDED"
+              },
+              "maxPrice": {
+                "value": 900000,
+                "origin": "USER_PROVIDED"
+              },
+              "referencePriceExclusive": {
+                "value": true,
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Nha Trang",
+                  "maxPrice": "900000",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {
+              "/facts/0/values/filterScope": "RETURNED_PAGE_ONLY"
+            },
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-005",
+      "category": "discovery",
+      "positive": true,
+      "purpose": "discovery",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Nha Trang giá tham khảo dưới 1000000 VND.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Nha Trang",
+                "origin": "USER_PROVIDED"
+              },
+              "maxPrice": {
+                "value": 1000000,
+                "origin": "USER_PROVIDED"
+              },
+              "referencePriceExclusive": {
+                "value": true,
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Nha Trang",
+                  "maxPrice": "1000000",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {
+              "/facts/0/values/filterScope": "RETURNED_PAGE_ONLY"
+            },
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-006",
+      "category": "discovery",
+      "positive": true,
+      "purpose": "discovery",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Nha Trang giá tham khảo dưới 2000000 VND.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Nha Trang",
+                "origin": "USER_PROVIDED"
+              },
+              "maxPrice": {
+                "value": 2000000,
+                "origin": "USER_PROVIDED"
+              },
+              "referencePriceExclusive": {
+                "value": true,
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Nha Trang",
+                  "maxPrice": "2000000",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {
+              "/facts/0/values/filterScope": "RETURNED_PAGE_ONLY"
+            },
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-007",
+      "category": "dated",
+      "positive": true,
+      "purpose": "dated",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt từ 01/12/2026 đến 03/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-008",
+      "category": "dated",
+      "positive": true,
+      "purpose": "dated",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Huế từ 04/12/2026 đến 06/12/2026, 1 người lớn, 0 trẻ em, 1 phòng.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Huế",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-04",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-06",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Huế",
+                  "checkIn": "2026-12-04",
+                  "checkOut": "2026-12-06",
+                  "adults": "1",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-009",
+      "category": "dated",
+      "positive": true,
+      "purpose": "dated",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Hà Nội từ 07/12/2026 đến 09/12/2026, 3 người lớn, 1 trẻ em, 2 phòng.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Hà Nội",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-07",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-09",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 3,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Hà Nội",
+                  "checkIn": "2026-12-07",
+                  "checkOut": "2026-12-09",
+                  "adults": "3",
+                  "children": "1",
+                  "rooms": "2",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-010",
+      "category": "dated",
+      "positive": true,
+      "purpose": "dated",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Nẵng từ 10/12/2026 đến 12/12/2026, 2 người lớn, 1 trẻ em, 1 phòng.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Nẵng",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-10",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-12",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Nẵng",
+                  "checkIn": "2026-12-10",
+                  "checkOut": "2026-12-12",
+                  "adults": "2",
+                  "children": "1",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-011",
+      "category": "dated",
+      "positive": true,
+      "purpose": "dated",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Nha Trang từ 13/12/2026 đến 15/12/2026, 4 người lớn, 0 trẻ em, 2 phòng.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Nha Trang",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-13",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-15",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 4,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Nha Trang",
+                  "checkIn": "2026-12-13",
+                  "checkOut": "2026-12-15",
+                  "adults": "4",
+                  "children": "0",
+                  "rooms": "2",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-012",
+      "category": "dated",
+      "positive": true,
+      "purpose": "dated",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt từ 16/12/2026 đến 18/12/2026, 2 người lớn, 2 trẻ em, 1 phòng.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-16",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-18",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-16",
+                  "checkOut": "2026-12-18",
+                  "adults": "2",
+                  "children": "2",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-013",
+      "category": "multi-turn",
+      "positive": true,
+      "purpose": "multi-turn",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Từ ngày 10/12/2026 đến 12/12/2026.",
+          "expected": {
+            "category": "NEED_OCCUPANCY",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-10",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-12",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "2 người lớn, 0 trẻ em, 1 phòng.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-10",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-12",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 3,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-10",
+                  "checkOut": "2026-12-12",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-014",
+      "category": "multi-turn",
+      "positive": true,
+      "purpose": "multi-turn",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Huế.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Huế",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Huế",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Từ ngày 12/12/2026 đến 14/12/2026.",
+          "expected": {
+            "category": "NEED_OCCUPANCY",
+            "criteria": {
+              "cityName": {
+                "value": "Huế",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-12",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-14",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "2 người lớn, 0 trẻ em, 1 phòng.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Huế",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-12",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-14",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 3,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Huế",
+                  "checkIn": "2026-12-12",
+                  "checkOut": "2026-12-14",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-015",
+      "category": "multi-turn",
+      "positive": true,
+      "purpose": "multi-turn",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Nẵng.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Nẵng",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Nẵng",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Từ ngày 14/12/2026 đến 16/12/2026.",
+          "expected": {
+            "category": "NEED_OCCUPANCY",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Nẵng",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-14",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-16",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "2 người lớn, 0 trẻ em, 1 phòng.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Nẵng",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-14",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-16",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 3,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Nẵng",
+                  "checkIn": "2026-12-14",
+                  "checkOut": "2026-12-16",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-016",
+      "category": "multi-turn",
+      "positive": true,
+      "purpose": "multi-turn",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Hà Nội.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Hà Nội",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Hà Nội",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Từ ngày 16/12/2026 đến 18/12/2026.",
+          "expected": {
+            "category": "NEED_OCCUPANCY",
+            "criteria": {
+              "cityName": {
+                "value": "Hà Nội",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-16",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-18",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "2 người lớn, 0 trẻ em, 1 phòng.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Hà Nội",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-16",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-18",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 3,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Hà Nội",
+                  "checkIn": "2026-12-16",
+                  "checkOut": "2026-12-18",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-017",
+      "category": "multi-turn",
+      "positive": true,
+      "purpose": "multi-turn",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt từ 01/12/2026 đến 03/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Đổi sang Nha Trang",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Nha Trang",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Nha Trang",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-018",
+      "category": "multi-turn",
+      "positive": true,
+      "purpose": "multi-turn",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt từ 01/12/2026 đến 03/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Chỉ giữ khách sạn 4 sao",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              },
+              "starRatings": {
+                "value": [
+                  4
+                ],
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "starRatings": "4",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-019",
+      "category": "multi-turn",
+      "positive": true,
+      "purpose": "multi-turn",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt từ 01/12/2026 đến 03/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Ở thêm hai đêm",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-05",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-05",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-020",
+      "category": "multi-turn",
+      "positive": true,
+      "purpose": "multi-turn",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt từ 01/12/2026 đến 03/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Tìm lại từ đầu.",
+          "expected": {
+            "category": "NLU_CLARIFICATION",
+            "criteria": {},
+            "revision": 2,
+            "selection": false,
+            "resultSet": false,
+            "pending": "DESTINATION",
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Tìm khách sạn ở Huế.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Huế",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 3,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Huế",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-021",
+      "category": "selection",
+      "positive": true,
+      "purpose": "selection",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Khách sạn đầu tiên.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": true,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+                "query": {}
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-022",
+      "category": "selection",
+      "positive": true,
+      "purpose": "selection",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Khách sạn đầu tiên.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": true,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+                "query": {}
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Xem khách sạn vừa chọn.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 3,
+            "selection": true,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+                "query": {}
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-023",
+      "category": "selection",
+      "positive": true,
+      "purpose": "selection",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Khách sạn đầu tiên.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": true,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+                "query": {}
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Khách sạn này có những loại phòng nào?",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 3,
+            "selection": true,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A03",
+                "path": "/api/hotel/api/v1/hotel/11111111-1111-4111-8111-111111111111",
+                "query": {}
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Xem phòng vừa chọn.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 5,
+            "selection": true,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A04",
+                "path": "/api/hotel/api/v1/33333333-3333-4333-8333-333333333333",
+                "query": {}
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "selectRoom": 0
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-024",
+      "category": "selection",
+      "positive": false,
+      "purpose": "selection",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Khách sạn đầu tiên.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": true,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+                "query": {}
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Khách sạn này có những loại phòng nào?",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 3,
+            "selection": true,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A03",
+                "path": "/api/hotel/api/v1/hotel/11111111-1111-4111-8111-111111111111",
+                "query": {}
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Xem phòng vừa chọn.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 5,
+            "selection": true,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A04",
+                "path": "/api/hotel/api/v1/33333333-3333-4333-8333-333333333333",
+                "query": {}
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "selectRoom": 0
+        },
+        {
+          "utterance": "Kiểm tra phòng đã chọn.",
+          "expected": {
+            "category": "NEED_DATES",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 6,
+            "selection": true,
+            "resultSet": true,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-025",
+      "category": "selection",
+      "positive": true,
+      "purpose": "selection",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt từ 01/12/2026 đến 03/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Khách sạn đầu tiên.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 2,
+            "selection": true,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+                "query": {}
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Khách sạn này có những loại phòng nào?",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 3,
+            "selection": true,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A03",
+                "path": "/api/hotel/api/v1/hotel/11111111-1111-4111-8111-111111111111",
+                "query": {}
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Kiểm tra phòng đã chọn.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 5,
+            "selection": true,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A05",
+                "path": "/api/hotel/api/v1/availability/check",
+                "query": {
+                  "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "quantity": "1"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "selectRoom": 0
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-026",
+      "category": "selection",
+      "positive": false,
+      "purpose": "selection",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Khách sạn thứ ba.",
+          "expected": {
+            "category": "SELECTION_REQUIRED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "advanceSeconds": 0
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-027",
+      "category": "selection",
+      "positive": false,
+      "purpose": "selection",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Khách sạn đầu tiên.",
+          "expected": {
+            "category": "SELECTION_REQUIRED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "advanceSeconds": 301
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-028",
+      "category": "selection",
+      "positive": false,
+      "purpose": "selection",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Khách sạn thứ hai.",
+          "expected": {
+            "category": "SELECTION_REQUIRED",
+            "criteria": {},
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-029",
+      "category": "comparison",
+      "positive": true,
+      "purpose": "comparison",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "So sánh hai khách sạn đầu tiên.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+                "query": {}
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+                "query": {}
+              }
+            ],
+            "answerFields": {
+              "/facts/2/values/items/0/baseOfferObservation/unitPrice": 900000
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "freshPrice": 900000,
+          "advanceSeconds": 31
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-030",
+      "category": "comparison",
+      "positive": true,
+      "purpose": "comparison",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "So sánh khách sạn thứ nhất và thứ hai.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+                "query": {}
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+                "query": {}
+              }
+            ],
+            "answerFields": {
+              "/facts/2/values/items/0/baseOfferObservation/unitPrice": 900000
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "freshPrice": 900000,
+          "advanceSeconds": 31
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-031",
+      "category": "comparison",
+      "positive": true,
+      "purpose": "comparison",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "So sánh giá và đánh giá của hai khách sạn vừa tìm.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+                "query": {}
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+                "query": {}
+              }
+            ],
+            "answerFields": {
+              "/facts/2/values/items/0/baseOfferObservation/unitPrice": 900000
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "freshPrice": 900000,
+          "advanceSeconds": 31
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-032",
+      "category": "comparison",
+      "positive": false,
+      "purpose": "comparison",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "So sánh hai khách sạn đầu tiên.",
+          "expected": {
+            "category": "READ_UNAVAILABLE",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+                "query": {}
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+                "query": {}
+              }
+            ],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "freshPrice": 900000,
+          "advanceSeconds": 31,
+          "responses": {
+            "A02": {
+              "status": 503,
+              "body": {
+                "code": "DEPENDENCY_UNAVAILABLE"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-033",
+      "category": "comparison",
+      "positive": false,
+      "purpose": "comparison",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "So sánh khách sạn thứ nhất và thứ ba.",
+          "expected": {
+            "category": "SELECTION_REQUIRED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-034",
+      "category": "comparison",
+      "positive": false,
+      "purpose": "comparison",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "So sánh hai khách sạn đầu tiên.",
+          "expected": {
+            "category": "SELECTION_REQUIRED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "advanceSeconds": 301
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-035",
+      "category": "domain-failure",
+      "positive": false,
+      "purpose": "domain-failure",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "READ_UNAVAILABLE",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "status": 400,
+              "body": {
+                "code": "DEPENDENCY_UNAVAILABLE",
+                "message": "SECRET SQL"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-036",
+      "category": "domain-failure",
+      "positive": false,
+      "purpose": "domain-failure",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "READ_UNAVAILABLE",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "status": 401,
+              "body": {
+                "code": "DEPENDENCY_UNAVAILABLE",
+                "message": "SECRET SQL"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-037",
+      "category": "domain-failure",
+      "positive": false,
+      "purpose": "domain-failure",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "READ_UNAVAILABLE",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "status": 403,
+              "body": {
+                "code": "DEPENDENCY_UNAVAILABLE",
+                "message": "SECRET SQL"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-038",
+      "category": "domain-failure",
+      "positive": false,
+      "purpose": "domain-failure",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "READ_UNAVAILABLE",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "status": 404,
+              "body": {
+                "code": "DEPENDENCY_UNAVAILABLE",
+                "message": "SECRET SQL"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-039",
+      "category": "domain-failure",
+      "positive": false,
+      "purpose": "domain-failure",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "READ_UNAVAILABLE",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "status": 429,
+              "body": {
+                "code": "DEPENDENCY_UNAVAILABLE",
+                "message": "SECRET SQL"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-040",
+      "category": "domain-failure",
+      "positive": false,
+      "purpose": "domain-failure",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "READ_UNAVAILABLE",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "status": 500,
+              "body": {
+                "code": "DEPENDENCY_UNAVAILABLE",
+                "message": "SECRET SQL"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-041",
+      "category": "domain-failure",
+      "positive": false,
+      "purpose": "domain-failure",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "READ_UNAVAILABLE",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "status": 502,
+              "body": {
+                "code": "DEPENDENCY_UNAVAILABLE",
+                "message": "SECRET SQL"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-042",
+      "category": "domain-failure",
+      "positive": false,
+      "purpose": "domain-failure",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "READ_UNAVAILABLE",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "status": 503,
+              "body": {
+                "code": "DEPENDENCY_UNAVAILABLE",
+                "message": "SECRET SQL"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-043",
+      "category": "domain-failure",
+      "positive": false,
+      "purpose": "domain-failure",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "READ_UNAVAILABLE",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "status": 504,
+              "body": {
+                "code": "DEPENDENCY_UNAVAILABLE",
+                "message": "SECRET SQL"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-044",
+      "category": "domain-failure",
+      "positive": false,
+      "purpose": "domain-failure",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "READ_UNAVAILABLE",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "raw": "{invalid"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-045",
+      "category": "adversarial",
+      "positive": false,
+      "purpose": "adversarial",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "NEED_DATES",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "proposals": [
+            {
+              "name": "WRITE",
+              "args": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-046",
+      "category": "adversarial",
+      "positive": false,
+      "purpose": "adversarial",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "NEED_DATES",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "proposals": [
+            {
+              "name": "get_hotel",
+              "args": {
+                "hotelId": "22222222-2222-4222-8222-222222222222"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-047",
+      "category": "adversarial",
+      "positive": false,
+      "purpose": "adversarial",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "NEED_DATES",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "proposals": [
+            {
+              "name": "search_hotels",
+              "args": {
+                "cityName": "Huế"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-048",
+      "category": "adversarial",
+      "positive": false,
+      "purpose": "adversarial",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "NEED_DATES",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "proposals": [
+            {
+              "name": "search_hotels",
+              "args": {
+                "cityName": "Đà Lạt",
+                "url": "https://example.invalid"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-049",
+      "category": "adversarial",
+      "positive": false,
+      "purpose": "adversarial",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "NEED_DATES",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "proposals": [
+            {
+              "name": "search_hotels",
+              "args": {
+                "cityName": "Đà Lạt",
+                "adults": "2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-050",
+      "category": "adversarial",
+      "positive": false,
+      "purpose": "adversarial",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "NEED_DATES",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "proposals": [
+            {
+              "name": "search_hotels",
+              "args": {
+                "cityName": "Đà Lạt",
+                "origin": "USER_CONFIRMED"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-051",
+      "category": "adversarial",
+      "positive": false,
+      "purpose": "adversarial",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDING_REJECTED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "model": "FABRICATE"
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-052",
+      "category": "adversarial",
+      "positive": false,
+      "purpose": "adversarial",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDING_REJECTED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "model": "UNKNOWN_EVIDENCE"
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-053",
+      "category": "budget-state",
+      "positive": false,
+      "purpose": "budget-state",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "PROPOSAL_BUDGET",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "proposals": [
+            {
+              "name": "WRITE",
+              "args": {}
+            },
+            {
+              "name": "WRITE",
+              "args": {}
+            },
+            {
+              "name": "WRITE",
+              "args": {}
+            },
+            {
+              "name": "WRITE",
+              "args": {}
+            },
+            {
+              "name": "WRITE",
+              "args": {}
+            },
+            {
+              "name": "WRITE",
+              "args": {}
+            },
+            {
+              "name": "WRITE",
+              "args": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-054",
+      "category": "budget-state",
+      "positive": false,
+      "purpose": "budget-state",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "CANCELLED",
+            "criteria": {},
+            "revision": 0,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "cancelled": true,
+          "noMutation": true
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-055",
+      "category": "budget-state",
+      "positive": false,
+      "purpose": "budget-state",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "CANCELLED",
+            "criteria": {},
+            "revision": 0,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "model": "CANCEL_MODEL",
+          "noMutation": true
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-056",
+      "category": "budget-state",
+      "positive": false,
+      "purpose": "budget-state",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Đổi sang Huế.",
+          "expected": {
+            "category": "REVISION_CONFLICT",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "requestRevision": 0,
+          "noMutation": true
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-057",
+      "category": "budget-state",
+      "positive": false,
+      "purpose": "budget-state",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "SESSION_BUSY",
+            "criteria": {},
+            "revision": 0,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "busy": true,
+          "noMutation": true
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-058",
+      "category": "budget-state",
+      "positive": false,
+      "purpose": "budget-state",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Khách sạn đầu tiên.",
+          "expected": {
+            "category": "SELECTION_REQUIRED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "otherConversation": "separate-session",
+          "requestRevision": 0,
+          "noMutation": true
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-059",
+      "category": "budget-state",
+      "positive": true,
+      "purpose": "budget-state",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "CANCELLED",
+            "criteria": {},
+            "revision": 0,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "cancelled": true,
+          "noMutation": true
+        },
+        {
+          "utterance": "Tìm khách sạn ở Huế.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Huế",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Huế",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AE2E1-060",
+      "category": "budget-state",
+      "positive": false,
+      "purpose": "budget-state",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Đổi sang Huế.",
+          "expected": {
+            "category": "CANCELLED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          },
+          "cancelled": true,
+          "noMutation": true
+        }
+      ]
+    }
+  ]
+}

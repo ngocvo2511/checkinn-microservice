@@ -63,6 +63,9 @@ public final class VietnameseParser {
                 match("[0-9]+ nguoi(?! lon)", text).find()
                         ? "Câu này chưa được áp dụng. Bạn gửi lại các thay đổi, ghi rõ ngày nhận/trả phòng có năm, số người lớn, trẻ em và phòng."
                         : "Câu này chưa được áp dụng. Bạn gửi lại các thay đổi kèm ngày nhận và trả phòng cụ thể, gồm cả năm.");
+        var amenityCode = match("ma tien nghi ([^ ,;]+)", text);
+        if (amenityCode.find() && !amenityCode.group(1).matches("[a-z][a-z0-9_]{0,63}"))
+            return ask(intent, "Mã tiện nghi không hợp lệ; chưa áp dụng bộ lọc. Bạn cung cấp mã từ danh mục đã xác minh.");
         if (match("gan bien|ho boi|bai do xe|tien ich|sap xep|re nhat|gan nhat|gia thap nhat", text).find())
             return ask(intent, "Chưa có ánh xạ được xác minh cho tiêu chí này; chưa áp dụng thay đổi. Bạn muốn bỏ tiêu chí đó hay cung cấp thông tin rõ hơn?");
         if (text.contains("khong phai") && !text.contains("doi sang") || match("khong (?:can|phai) [0-9]+", text).find())
@@ -144,7 +147,7 @@ public final class VietnameseParser {
             put(fields, budget.group(1).equals("tu") ? "minPrice" : "maxPrice", amount);
         }
         if (text.contains("gia") && !text.contains("gia tham khao") && !fields.containsKey("maxPrice") && !fields.containsKey("minPrice"))
-            return ask(intent, "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm.");
+            return ask(intent, "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm. Giá tối thiểu không được lớn hơn giá tối đa.");
         var stars = match("([0-9]+) sao", text); while (stars.find()) put(fields, "starRatings", List.of(Integer.parseInt(stars.group(1))));
         // Fail closed on unconsumed constraints instead of silently dropping an unknown filter.
         String remainder = numbers.replaceAll("(?:khach san ten|khach san) [\"“][^\"”]{1,200}[\"”]", " ");

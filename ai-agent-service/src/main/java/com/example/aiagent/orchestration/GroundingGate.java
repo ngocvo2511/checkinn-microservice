@@ -29,9 +29,12 @@ public final class GroundingGate {
                 facts.add(new Fact(evidence.id(), evidence.toolId(), evidence.criteriaRevision(), render(evidence, criteria)));
             }
             if (facts.isEmpty()) return clarification(criteria);
-            return new Answer("GROUNDED", scope.intent() == PolicyExecutor.Intent.BROWSE
+            if (facts.stream().anyMatch(f -> f.toolId() == ToolId.A01 && inconsistentOnly(f.values()))) return safe("INSUFFICIENT_EVIDENCE");
+            boolean excluded = facts.stream().anyMatch(f -> f.values().path("nonconformingExcluded").asInt() > 0);
+            return new Answer("GROUNDED", (scope.intent() == PolicyExecutor.Intent.BROWSE
                     ? "Danh sách và giá cơ bản (giá cơ sở/tham khảo) trong trang kết quả vừa đọc; chưa có ngày lưu trú và nhóm khách được xác nhận, chưa kiểm tra phòng trống theo ngày. Giá không phải giá cuối cùng được bảo đảm. Dữ liệu không giữ chỗ. Chưa giữ phòng hoặc tạo booking. Bạn cung cấp ngày nhận/trả phòng và số người lớn, trẻ em, phòng để kiểm tra tiếp."
-                    : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung.", facts);
+                    : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung.")
+                    + (excluded ? " Đã loại kết quả trả về không khớp tiêu chí đã nêu; chỉ hiển thị kết quả khớp trong trang vừa đọc, không phải toàn bộ danh mục." : ""), facts);
         } catch (Exception malformed) { return safe("GROUNDING_REJECTED"); }
     }
     public boolean relevant(EvidenceLedger.Record record, PolicyExecutor.Scope scope) {
@@ -87,14 +90,35 @@ public final class GroundingGate {
     private void copy(JsonNode from, ObjectNode to, String... keys) { for (String key : keys) if (from.has(key)) to.set(key, from.get(key).deepCopy()); }
     private JsonNode render(EvidenceLedger.Record record, SearchCriteriaState criteria) {
         var out = (ObjectNode) render(record);
-        if (record.toolId() == ToolId.A01 && criteria.confirmed("referencePriceExclusive") != null) {
-            var filtered = JSON.createArrayNode();
-            for (var item : out.path("items")) if (item.at("/baseOfferObservation/unitPrice").decimalValue()
-                    .compareTo(criteria.confirmed("maxPrice").decimalValue()) < 0) filtered.add(item);
-            out.set("items", filtered); out.remove("totalElements"); out.put("filterScope", "RETURNED_PAGE_ONLY");
-            out.put("outcome", filtered.isEmpty() ? "EMPTY" : "OK");
+        if (record.toolId() != ToolId.A01) return out;
+        // Criteria conformance for directly verifiable A01 witnesses: hotel-service applies starRatings (null star never
+        // matches) and inclusive min/max to the same room basePrice reported as offer.unitPrice. A returned card that
+        // contradicts an applied criterion is upstream inconsistency: never presented, referenced or compared as a match.
+        var stars = criteria.confirmed("starRatings");
+        var min = criteria.confirmed("minPrice"); var max = criteria.confirmed("maxPrice");
+        boolean strict = criteria.confirmed("referencePriceExclusive") != null;
+        var kept = JSON.createArrayNode(); int nonconforming = 0;
+        for (var item : out.path("items")) {
+            var price = item.at("/baseOfferObservation/unitPrice"); var star = item.path("starRating");
+            boolean conforms = (stars == null || stars.isEmpty() || star.isIntegralNumber()
+                    && java.util.stream.StreamSupport.stream(stars.spliterator(), false).anyMatch(s -> s.intValue() == star.intValue()))
+                    && (min == null || price.isNumber() && price.decimalValue().compareTo(min.decimalValue()) >= 0)
+                    && (max == null || price.isNumber() && price.decimalValue().compareTo(max.decimalValue()) <= 0);
+            if (!conforms) { nonconforming++; continue; }
+            // D1 strict reference-below predicate on the returned page only; the boundary item is excluded, not inconsistent.
+            if (strict && price.decimalValue().compareTo(max.decimalValue()) >= 0) continue;
+            kept.add(item);
         }
+        if (strict || nonconforming > 0) {
+            out.set("items", kept); out.remove("totalElements"); out.put("filterScope", "RETURNED_PAGE_ONLY");
+            out.put("outcome", kept.isEmpty() ? "EMPTY" : "OK");
+        }
+        if (nonconforming > 0) out.put("nonconformingExcluded", nonconforming);
         return out;
+    }
+    /** All returned cards contradicted applied criteria: not a verified empty result, not a match. */
+    private static boolean inconsistentOnly(JsonNode values) {
+        return values.path("nonconformingExcluded").asInt() > 0 && values.path("items").isEmpty();
     }
     /** Every rendered fact is selected from this turn's refresh outcomes, never from remembered identity data. */
     Answer comparison(List<ResultSetReferences.Identity> identities, PolicyExecutor.Outcome search,
@@ -140,7 +164,11 @@ public final class GroundingGate {
                         + "Khi chưa có ngày lưu trú: chưa kiểm tra phòng trống theo ngày. Chưa đủ tiêu chí để kết luận phù hợp hơn.", facts);
     }
     public Answer clarification(SearchCriteriaState criteria) {
-        if (!criteria.hasDestination()) return new Answer("NEED_DESTINATION", "Bạn muốn tìm ở đâu hoặc khách sạn nào?", List.of());
+        if (!criteria.hasDestination()) {
+            String missingStay = criteria.hasDates() ? "" : " Bạn cung cấp ngày nhận và trả phòng.";
+            String missingGroup = criteria.hasOccupancy() ? "" : " Bạn cung cấp số người lớn, trẻ em và phòng.";
+            return new Answer("NEED_DESTINATION", "Bạn muốn tìm ở đâu hoặc khách sạn nào?" + missingStay + missingGroup, List.of());
+        }
         return stayClarification(criteria);
     }
     /** Selected-room requests already have a destination through trusted identity, not a location search slot. */

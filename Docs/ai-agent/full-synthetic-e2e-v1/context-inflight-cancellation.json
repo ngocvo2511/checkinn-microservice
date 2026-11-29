@@ -1,0 +1,7 @@
+{
+  "stage" : "in-flight loopback request; result ignored and commit prevented",
+  "httpAttempts" : 1,
+  "cancelledCategory" : "CANCELLED",
+  "cancelledStateAbsent" : true,
+  "recoveryRevision" : 1
+}

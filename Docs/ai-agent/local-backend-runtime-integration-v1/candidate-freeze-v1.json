@@ -1,0 +1,19 @@
+{
+  "frozenBefore": "formal run 1",
+  "files": {
+    "ai-agent-service/src/test/java/com/example/aiagent/orchestration/LocalBackendRuntimeIntegrationTest.java": "30f8c54bebc1ac153edd63889f1eb874ffc7731f4c7f7a107aec0758513168bd",
+    "Docs/ai-agent/local-backend-runtime-integration-v1/seed-hotel-synthetic.sql": "e08a831ca48c64568075d11eec7ad8b96eda23170a76a4e29524dd12df13f98f",
+    "Docs/ai-agent/local-backend-runtime-integration-v1/runtime.py": "188fa7cd26c23caeeb73a49df05a622ed5ff87535da68ff54289fd6c8eedb3c1",
+    "Docs/ai-agent/local-backend-runtime-integration-v1/local_cluster.py": "04fead21a4e67f1658c1a2e9be3c76128f53c574d10dbb075a7265caf163759d",
+    "Docs/ai-agent/local-backend-runtime-integration-v1/run_flows.py": "a760a7d63c5d71cd04185d9934f962527b6452a9b1624c3fa5b3f6aac496bc51",
+    "Docs/ai-agent/local-backend-runtime-integration-v1/auth_parity.py": "cc8a02e1eb3c08bf9ffcbb8f90a6039e699755c8fac23e91cc6b876a0da07f57"
+  },
+  "runtimeJars": {
+    "api-gateway/target/api-gateway-0.0.1-SNAPSHOT.jar": "25be0bd8719ea5c3393bb71afd54c7b70a713e095c8818829895bbfac992ae29",
+    "hotel-service/target/hotel-service-0.0.1-SNAPSHOT.jar": "5e51955a046f3f2874ebb9e951290cedfcbe22a8fa8f885a1958ef162a654e24",
+    "booking-service/target/booking-service-0.0.1-SNAPSHOT.jar": "036f0d6803e59b7a44e87c1e0f42cf25f91105113b63d8d1979f3e35986f8288",
+    "auth-service/target/auth-service-0.0.1-SNAPSHOT.jar": "e38b732a2a36aeb5a4dd6c8f71e25f79247b19a45430bb8c607e610d145c3462",
+    "user-service/target/user-service-0.0.1-SNAPSHOT.jar": "a42fe6ee4cf9d9e07931b0de7aabcf5c7da45247caf29d6e7cc2226aaa8eb98a",
+    "eureka-server/target/eureka-server-0.0.1-SNAPSHOT.jar": "49062812534b9872044943e6f36a5d5051c24f47f80d8e4f9fad783c783f1edc"
+  }
+}

@@ -1,0 +1,37 @@
+{
+ "context": {
+  "accepted": "26/13/0/1",
+  "inProcessRunnerReplay": {
+   "PASS": 26,
+   "FAIL": 13,
+   "NOT_APPLICABLE": 0,
+   "NOT_RUN": 1
+  },
+  "e30ViaGatewayAdapter": "EXECUTED_FAIL",
+  "combined": {
+   "PASS": 26,
+   "FAIL": 14,
+   "NOT_APPLICABLE": 0,
+   "NOT_RUN": 0
+  },
+  "expectedIfE30Passed": {
+   "PASS": 27,
+   "FAIL": 13,
+   "NOT_APPLICABLE": 0,
+   "NOT_RUN": 0
+  },
+  "reached": false
+ },
+ "nonContext": {
+  "accepted": "25/14/0/1",
+  "replay": {
+   "PASS": 25,
+   "FAIL": 14,
+   "NOT_APPLICABLE": 0,
+   "NOT_RUN": 1
+  },
+  "e30": "NOT_RUN (non-context path not executed for E30)"
+ },
+ "otherCasesChanged": 0,
+ "D4": "UNRESOLVED"
+}

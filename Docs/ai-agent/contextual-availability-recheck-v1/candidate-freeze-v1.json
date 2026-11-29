@@ -1,0 +1,24 @@
+{
+ "batch": "10B.5C-R",
+ "candidate": "v1",
+ "frozenAt": "2026-11-29T10:42:01+00:00",
+ "note": "Two development Gateway runs (target/ only) preceded this freeze. They found two implementation defects (invalid/ambiguous stay text reached INVALID_NLU through the safety parse instead of a clarification) and one harness omission (CR12 setup fields); both were fixed in code/harness, the dataset expectations were not changed. Historical E30 expectations are the original manifest oracle (historical-10a.json, unchanged).",
+ "hashes": {
+  "production": {
+   "ai-agent-service/src/main/java/com/example/aiagent/nlu/VietnameseContextResolver.java": "52b42026c0ade9f329b3c4cfe7c6b88a66e28a760d4f8f267c325cd3519fd9e7",
+   "ai-agent-service/src/main/java/com/example/aiagent/orchestration/SelectedTarget.java": "245fbb86a7f0773f2be74f2978f2dda32614b1d8019b7bcf37dcdec426c6cf72",
+   "ai-agent-service/src/main/java/com/example/aiagent/orchestration/AgentOrchestrator.java": "ae9e3cb54129362cd0efcf60fe391cda9d5de4991176f7d33ae0b244f8fff2b3"
+  },
+  "tests": {
+   "ai-agent-service/src/test/java/com/example/aiagent/orchestration/ContextualAvailabilityRecheckTest.java": "15a676367059fae60fc91472e3459618a5e70d62c2984d59c7b2e81d1c2e0a56",
+   "ai-agent-service/src/test/java/com/example/aiagent/orchestration/GatewayOrderedIngressE2ETest.java": "68893be413b073476638b7d7a9aff62b50a5639a62dc4716aaeac55fd58b9f5f",
+   "ai-agent-service/src/test/java/com/example/aiagent/orchestration/PublicApiHarness.java": "b8920608250c8b29eea2f3d98c6b011e55b8bdbf70927b139af7b8532264b0a2",
+   "ai-agent-service/src/test/java/com/example/aiagent/orchestration/HookedConversationStore.java": "573034033d5455cf9f5e267f8d68f80930de0602c2a0139a6c324b11f7867924",
+   "ai-agent-service/src/test/java/com/example/aiagent/orchestration/OrchestrationTest.java": "dca7a367c220d753f7fba0ab4796db3f7cb4c4e1618912a3ddd6b98d12638694"
+  },
+  "datasets": {
+   "Docs/ai-agent/contextual-availability-recheck-v1/targeted-dataset-v1.json": "237abebf7eee60085bc12bd117ca9e2a8e897f56f47ef56b466f8bf978f1e3cb",
+   "ai-agent-service/src/test/resources/nlu/historical-10a.json": "5a1b70efcbf18f7dadb0391e0db2a8105180f87c3860eeb721bfd89e43fcd15f"
+  }
+ }
+}

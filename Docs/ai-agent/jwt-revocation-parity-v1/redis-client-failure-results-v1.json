@@ -1,0 +1,50 @@
+{
+  "transport" : "real Lettuce client via production StringRedisTemplate adapter; loopback test-owned endpoints; no Redis server",
+  "configuredCommandTimeoutMillis" : 500,
+  "configuredConnectTimeoutMillis" : 500,
+  "rows" : [ {
+    "control" : "REV-11",
+    "subcase" : "refused_first_request",
+    "http" : 503,
+    "code" : "DEPENDENCY_UNAVAILABLE",
+    "elapsedMillis" : 1733,
+    "maxAllowedMillis" : 3000,
+    "modelCalls" : 0,
+    "readDispatches" : 0,
+    "leakFree" : true,
+    "result" : "PASS"
+  }, {
+    "control" : "REV-11",
+    "subcase" : "refused_repeat_request_no_cached_success",
+    "http" : 503,
+    "code" : "DEPENDENCY_UNAVAILABLE",
+    "elapsedMillis" : 13,
+    "maxAllowedMillis" : 3000,
+    "modelCalls" : 0,
+    "readDispatches" : 0,
+    "leakFree" : true,
+    "result" : "PASS"
+  }, {
+    "control" : "REV-12",
+    "subcase" : "timeout_silent_endpoint_first",
+    "http" : 503,
+    "code" : "DEPENDENCY_UNAVAILABLE",
+    "elapsedMillis" : 556,
+    "maxAllowedMillis" : 4000,
+    "modelCalls" : 0,
+    "readDispatches" : 0,
+    "leakFree" : true,
+    "result" : "PASS"
+  }, {
+    "control" : "REV-12",
+    "subcase" : "timeout_silent_endpoint_repeat",
+    "http" : 503,
+    "code" : "DEPENDENCY_UNAVAILABLE",
+    "elapsedMillis" : 610,
+    "maxAllowedMillis" : 4000,
+    "modelCalls" : 0,
+    "readDispatches" : 0,
+    "leakFree" : true,
+    "result" : "PASS"
+  } ]
+}

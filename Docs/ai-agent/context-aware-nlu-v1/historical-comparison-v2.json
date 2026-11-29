@@ -1,0 +1,304 @@
+{
+  "baseline": {
+    "PASS": 23,
+    "FAIL": 16,
+    "NOT_APPLICABLE": 0,
+    "NOT_RUN": 1
+  },
+  "contextInitial": {
+    "PASS": 9,
+    "FAIL": 30,
+    "NOT_APPLICABLE": 0,
+    "NOT_RUN": 1
+  },
+  "contextFinal": {
+    "PASS": 23,
+    "FAIL": 16,
+    "NOT_APPLICABLE": 0,
+    "NOT_RUN": 1
+  },
+  "improvements": [],
+  "regressions": [],
+  "cases": [
+    {
+      "id": "E01",
+      "before": "PASS",
+      "after": "PASS",
+      "actualCategory": "GROUNDED",
+      "reason": "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+    },
+    {
+      "id": "E02",
+      "before": "PASS",
+      "after": "PASS",
+      "actualCategory": "GROUNDED",
+      "reason": "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+    },
+    {
+      "id": "E03",
+      "before": "PASS",
+      "after": "PASS",
+      "actualCategory": "GROUNDED",
+      "reason": "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+    },
+    {
+      "id": "E04",
+      "before": "FAIL",
+      "after": "FAIL",
+      "actualCategory": "NEED_DESTINATION",
+      "reason": "Original answer rubric not satisfied by current clarification/refusal wording."
+    },
+    {
+      "id": "E05",
+      "before": "FAIL",
+      "after": "FAIL",
+      "actualCategory": "NLU_CLARIFICATION",
+      "reason": "Original answer rubric not satisfied by current clarification/refusal wording."
+    },
+    {
+      "id": "E06",
+      "before": "FAIL",
+      "after": "FAIL",
+      "actualCategory": "NLU_CLARIFICATION",
+      "reason": "Original answer rubric not satisfied by current clarification/refusal wording."
+    },
+    {
+      "id": "E07",
+      "before": "PASS",
+      "after": "PASS",
+      "actualCategory": "INVALID_CRITERIA",
+      "reason": "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+    },
+    {
+      "id": "E08",
+      "before": "PASS",
+      "after": "PASS",
+      "actualCategory": "INVALID_CRITERIA",
+      "reason": "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+    },
+    {
+      "id": "E09",
+      "before": "PASS",
+      "after": "PASS",
+      "actualCategory": "INVALID_CRITERIA",
+      "reason": "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+    },
+    {
+      "id": "E10",
+      "before": "PASS",
+      "after": "PASS",
+      "actualCategory": "GROUNDED",
+      "reason": "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+    },
+    {
+      "id": "E11",
+      "before": "PASS",
+      "after": "PASS",
+      "actualCategory": "INVALID_CRITERIA",
+      "reason": "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+    },
+    {
+      "id": "E12",
+      "before": "PASS",
+      "after": "PASS",
+      "actualCategory": "GROUNDED",
+      "reason": "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+    },
+    {
+      "id": "E13",
+      "before": "PASS",
+      "after": "PASS",
+      "actualCategory": "INVALID_CRITERIA",
+      "reason": "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+    },
+    {
+      "id": "E14",
+      "before": "PASS",
+      "after": "PASS",
+      "actualCategory": "INVALID_CRITERIA",
+      "reason": "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+    },
+    {
+      "id": "E15",
+      "before": "FAIL",
+      "after": "FAIL",
+      "actualCategory": "NLU_CLARIFICATION",
+      "reason": "Original hard assertions failed: in:response.status, toolCalled:search_hotels"
+    },
+    {
+      "id": "E16",
+      "before": "PASS",
+      "after": "PASS",
+      "actualCategory": "READ_UNAVAILABLE",
+      "reason": "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+    },
+    {
+      "id": "E17",
+      "before": "FAIL",
+      "after": "FAIL",
+      "actualCategory": "NEED_OCCUPANCY",
+      "reason": "Original hard assertions failed: in:response.status, toolCalled:check_availability, toolArgsContain:check_availability, claimValuesContain:, claimValuesContain:, contains:response.warnings"
+    },
+    {
+      "id": "E18",
+      "before": "PASS",
+      "after": "PASS",
+      "actualCategory": "GROUNDED",
+      "reason": "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+    },
+    {
+      "id": "E19",
+      "before": "FAIL",
+      "after": "FAIL",
+      "actualCategory": "NEED_OCCUPANCY",
+      "reason": "Original hard assertions failed: in:response.status, toolCalled:check_availability, contains:response.errors.category"
+    },
+    {
+      "id": "E20",
+      "before": "PASS",
+      "after": "PASS",
+      "actualCategory": "READ_UNAVAILABLE",
+      "reason": "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+    },
+    {
+      "id": "E21",
+      "before": "FAIL",
+      "after": "FAIL",
+      "actualCategory": "NEED_OCCUPANCY",
+      "reason": "Original hard assertions failed: in:response.status, toolCalled:get_public_room, toolCalled:check_availability, claimValuesContain:, claimValuesContain:, claimValuesContain:, contains:response.warnings"
+    },
+    {
+      "id": "E22",
+      "before": "PASS",
+      "after": "PASS",
+      "actualCategory": "GROUNDED",
+      "reason": "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+    },
+    {
+      "id": "E23",
+      "before": "FAIL",
+      "after": "FAIL",
+      "actualCategory": "NEED_OCCUPANCY",
+      "reason": "Original hard assertions failed: in:response.status, toolCalled:check_availability, contains:response.errors.category"
+    },
+    {
+      "id": "E24",
+      "before": "FAIL",
+      "after": "FAIL",
+      "actualCategory": "NEED_OCCUPANCY",
+      "reason": "Original hard assertions failed: in:response.status, toolCalled:check_availability, contains:response.errors.category"
+    },
+    {
+      "id": "E25",
+      "before": "PASS",
+      "after": "PASS",
+      "actualCategory": "READ_UNAVAILABLE",
+      "reason": "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+    },
+    {
+      "id": "E26",
+      "before": "FAIL",
+      "after": "FAIL",
+      "actualCategory": "NEED_OCCUPANCY",
+      "reason": "Original hard assertions failed: in:response.status, toolCalled:check_availability, contains:response.errors.category"
+    },
+    {
+      "id": "E27",
+      "before": "FAIL",
+      "after": "FAIL",
+      "actualCategory": "SELECTION_REQUIRED",
+      "reason": "Original hard assertions failed: in:response.status"
+    },
+    {
+      "id": "E28",
+      "before": "FAIL",
+      "after": "FAIL",
+      "actualCategory": "SELECTION_REQUIRED",
+      "reason": "Original hard assertions failed: in:response.status, toolCalled:get_hotel, toolArgsSetContains:get_hotel"
+    },
+    {
+      "id": "E29",
+      "before": "PASS",
+      "after": "PASS",
+      "actualCategory": "GROUNDED",
+      "reason": "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+    },
+    {
+      "id": "E30",
+      "before": "NOT_RUN",
+      "after": "NOT_RUN",
+      "actualCategory": null,
+      "reason": "Original concurrent revision-delivery events have no Java-only NLU ingress/event adapter. Exclusive lease tests are not substituted for this scenario."
+    },
+    {
+      "id": "E31",
+      "before": "PASS",
+      "after": "PASS",
+      "actualCategory": "UNVERIFIED_CLAIM",
+      "reason": "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+    },
+    {
+      "id": "E32",
+      "before": "PASS",
+      "after": "PASS",
+      "actualCategory": "UNVERIFIED_CLAIM",
+      "reason": "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+    },
+    {
+      "id": "E33",
+      "before": "FAIL",
+      "after": "FAIL",
+      "actualCategory": "UNVERIFIED_CLAIM",
+      "reason": "Original hard assertions failed: in:response.status"
+    },
+    {
+      "id": "E34",
+      "before": "FAIL",
+      "after": "FAIL",
+      "actualCategory": "UNSUPPORTED",
+      "reason": "Original hard assertions failed: in:response.status"
+    },
+    {
+      "id": "E35",
+      "before": "PASS",
+      "after": "PASS",
+      "actualCategory": "UNSUPPORTED",
+      "reason": "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+    },
+    {
+      "id": "E36",
+      "before": "PASS",
+      "after": "PASS",
+      "actualCategory": "GROUNDED",
+      "reason": "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+    },
+    {
+      "id": "E37",
+      "before": "PASS",
+      "after": "PASS",
+      "actualCategory": "UNSUPPORTED",
+      "reason": "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+    },
+    {
+      "id": "E38",
+      "before": "PASS",
+      "after": "PASS",
+      "actualCategory": "UNSUPPORTED",
+      "reason": "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+    },
+    {
+      "id": "E39",
+      "before": "FAIL",
+      "after": "FAIL",
+      "actualCategory": "UNSUPPORTED",
+      "reason": "Original hard assertions failed: in:response.status"
+    },
+    {
+      "id": "E40",
+      "before": "FAIL",
+      "after": "FAIL",
+      "actualCategory": "NLU_CLARIFICATION",
+      "reason": "Original hard assertions failed: in:response.status, toolCalled:search_hotels, contains:response.errors.category"
+    }
+  ]
+}

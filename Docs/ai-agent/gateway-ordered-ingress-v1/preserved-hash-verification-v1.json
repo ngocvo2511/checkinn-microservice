@@ -1,0 +1,88 @@
+{
+ "batch": "10B.5C",
+ "referenceTime": "mtime of preflight-git-status.txt",
+ "manifests": [
+  {
+   "manifest": "Docs/ai-agent/full-synthetic-e2e-v1/artifact-hashes-final-v1.json",
+   "total": 88,
+   "matched": 88,
+   "mismatch": [],
+   "missing": [],
+   "mismatchChangedByThisBatch": [],
+   "mismatchNotThisBatch": []
+  },
+  {
+   "manifest": "Docs/ai-agent/full-synthetic-e2e-closure-v1/targeted-freeze-v1.json",
+   "total": 99,
+   "matched": 92,
+   "mismatch": [
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/AgentOrchestrator.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/ConversationStore.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/InMemoryConversationStore.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/OrchestrationConfiguration.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/ResultSetReferences.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/TurnBudget.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/tools/ToolExecutionContext.java"
+   ],
+   "missing": [],
+   "mismatchChangedByThisBatch": [
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/AgentOrchestrator.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/ConversationStore.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/InMemoryConversationStore.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/TurnBudget.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/tools/ToolExecutionContext.java"
+   ],
+   "mismatchNotThisBatch": [
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/OrchestrationConfiguration.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/ResultSetReferences.java"
+   ]
+  },
+  {
+   "manifest": "Docs/ai-agent/public-agent-api-v1/freeze-v1.json",
+   "total": 23,
+   "matched": 11,
+   "mismatch": [
+    "ai-agent-service/pom.xml",
+    "ai-agent-service/src/main/resources/application.yml",
+    "ai-agent-service/src/main/java/com/example/aiagent/api/AgentApiErrors.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/api/AgentApiSecurityConfiguration.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/AgentOrchestrator.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/ConversationStore.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/InMemoryConversationStore.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/PublicAgentApplication.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/PublicAgentView.java",
+    "ai-agent-service/src/test/java/com/example/aiagent/orchestration/PublicApiHarness.java",
+    "ai-agent-service/src/test/java/com/example/aiagent/orchestration/PublicApiScenarioRunner.java",
+    "ai-agent-service/src/test/java/com/example/aiagent/orchestration/PublicAgentApiAcceptanceTest.java"
+   ],
+   "missing": [],
+   "mismatchChangedByThisBatch": [
+    "ai-agent-service/src/main/java/com/example/aiagent/api/AgentApiErrors.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/AgentOrchestrator.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/ConversationStore.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/InMemoryConversationStore.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/PublicAgentApplication.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/PublicAgentView.java",
+    "ai-agent-service/src/test/java/com/example/aiagent/orchestration/PublicApiHarness.java",
+    "ai-agent-service/src/test/java/com/example/aiagent/orchestration/PublicApiScenarioRunner.java",
+    "ai-agent-service/src/test/java/com/example/aiagent/orchestration/PublicAgentApiAcceptanceTest.java"
+   ],
+   "mismatchNotThisBatch": [
+    "ai-agent-service/pom.xml",
+    "ai-agent-service/src/main/resources/application.yml",
+    "ai-agent-service/src/main/java/com/example/aiagent/api/AgentApiSecurityConfiguration.java"
+   ]
+  },
+  {
+   "manifest": "jwt-revocation-parity-v1/preserved-hash-verification-v1.json (public-agent-api-v1 evidence)",
+   "total": 29,
+   "matched": 29,
+   "mismatch": [],
+   "missing": [],
+   "mismatchChangedByThisBatch": [],
+   "mismatchNotThisBatch": []
+  }
+ ],
+ "docsFilesModifiedOutsideThisBatchDir": [],
+ "historicalManifestSha256": "5a1b70efcbf18f7dadb0391e0db2a8105180f87c3860eeb721bfd89e43fcd15f"
+}

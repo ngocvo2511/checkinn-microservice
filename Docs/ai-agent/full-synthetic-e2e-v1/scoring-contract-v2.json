@@ -1,0 +1,13 @@
+{
+  "criteriaMoneyFields": [
+    "minPrice",
+    "maxPrice"
+  ],
+  "jsonTypes": "Integral and BigDecimal only; binary FloatNode/DoubleNode rejected; no string coercion",
+  "arithmetic": "BigDecimal.compareTo, exact no rounding/epsilon",
+  "constraints": "nonnegative; min <= max; min < max for exclusive upper bound",
+  "otherJson": "Strict node equality, object members, missing/null, provenance, exclusive flag, IDs, revisions, dates, occupancy and booleans remain distinct",
+  "httpMoney": "Only minPrice/maxPrice query strings compare using exact BigDecimal because the typed HTTP contract is decimal; all other query strings and key sets remain exact",
+  "mainReview": "Original main60 55/60 and93/98 preserved. Reviewed replay uses correct AVAILABLE fixture, exact monetary query semantics, and adds criteria-revision assertions. No category oracle correction for unsupported first/third grammar.",
+  "model": "Scripted fake provider only; NLU calls0; no LLM judge"
+}

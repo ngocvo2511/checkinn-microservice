@@ -124,15 +124,21 @@ public final class GeminiLocalFallbackEvaluation {
     }
     static ObjectNode run(Path directory, boolean live, boolean fallbackEnabled, String phase, Clock clock, Supplier<String> key,
                           Exchange exchange, LongSupplier time, GeminiLocalEvaluation.Pause pause, GeminiLocalModelFallback availability, String segment, boolean recheckPrimary, String verificationProtocol, boolean quality, boolean evidence) throws Exception {
+        return run(directory,live,fallbackEnabled,phase,clock,key,exchange,time,pause,availability,segment,recheckPrimary,verificationProtocol,quality,evidence,false);
+    }
+    static ObjectNode run(Path directory, boolean live, boolean fallbackEnabled, String phase, Clock clock, Supplier<String> key,
+                          Exchange exchange, LongSupplier time, GeminiLocalEvaluation.Pause pause, GeminiLocalModelFallback availability, String segment, boolean recheckPrimary, String verificationProtocol, boolean quality, boolean evidence, boolean hybrid) throws Exception {
         var json=GeminiLlmProviderAdapter.JSON;
-        String campaignVersion=evidence?"local-evidence-extraction-v1":quality?"local-semantic-quality-v2":VERSION;
-        var phaseCaps=evidence?Map.of("TECHNICAL",4,"DIAGNOSTIC",12,"COMPARISON",32,"FROZEN40",40,"FRESH",20,"FALLBACK_RESERVE",12)
+        String campaignVersion=hybrid?"local-hybrid-nlu-v1":evidence?"local-evidence-extraction-v1":quality?"local-semantic-quality-v2":VERSION;
+        var phaseCaps=hybrid?Map.of("TECHNICAL",4,"CHALLENGE",40,"COMPARISON",32,"FROZEN40",40,"FRESH",20,"FALLBACK_RESERVE",24)
+                :evidence?Map.of("TECHNICAL",4,"DIAGNOSTIC",12,"COMPARISON",32,"FROZEN40",40,"FRESH",20,"FALLBACK_RESERVE",12)
                 :quality?Map.of("DIAGNOSTIC",20,"FROZEN40",40,"FRESH",20,"RETEST",20,"FALLBACK_RESERVE",20):CAPS;
         // Retained prior campaign attempts on 24/11; not a claim of account-wide quota knowledge.
-        var priorDaily=evidence?Map.of(GeminiLocalModelProfile.FLASH_35_LITE,106,GeminiLocalModelProfile.FLASH_31_LITE,1,
+        var priorDaily=hybrid?Map.<GeminiLocalModelProfile,Integer>of():evidence?Map.of(GeminiLocalModelProfile.FLASH_35_LITE,106,GeminiLocalModelProfile.FLASH_31_LITE,1,
                 GeminiLocalModelProfile.FLASH_25_LITE,5,GeminiLocalModelProfile.FLASH_25,1):quality?Map.of(GeminiLocalModelProfile.FLASH_35_LITE,91,GeminiLocalModelProfile.FLASH_31_LITE,1,
                 GeminiLocalModelProfile.FLASH_25_LITE,5,GeminiLocalModelProfile.FLASH_25,1):Map.<GeminiLocalModelProfile,Integer>of();
-        var plans=evidence ? GeminiEvidenceEvaluation.plan().stream().filter(p->phase.equals("ALL")||p.phase().equals(phase)).toList()
+        var plans=hybrid ? GeminiHybridEvaluation.livePlan().stream().filter(p->phase.equals("ALL")||p.phase().equals(phase)).toList()
+                :evidence ? GeminiEvidenceEvaluation.plan().stream().filter(p->phase.equals("ALL")||p.phase().equals(phase)).toList()
                 :quality ? GeminiQualityEvaluation.plan(clock).stream().filter(p->phase.equals("ALL")||p.phase().equals(phase)).toList()
                 : phase.equals("MODEL_VERIFICATION") ? List.of(new Planned(GeminiLocalEvaluation.plan(new GeminiLocalEvaluation.Options(false,"initial-smoke",3,null,false,verificationProtocol),clock).getFirst(),"MODEL_VERIFICATION",verificationProtocol))
                 : plan(clock).stream().filter(p->phase.equals("ALL")||p.phase().equals(phase)).toList();
@@ -277,7 +283,9 @@ public final class GeminiLocalFallbackEvaluation {
                                     var proposed=VietnameseEvidenceCompiler.parse(raw); attempt.put("evidenceSchemaValid",true).set("evidenceProposal",proposed);
                                     var verified=VietnameseEvidenceCompiler.verify(proposed,s.input().utterance(),sampleClock);
                                     attempt.set("evidenceMetrics",json.valueToTree(verified)); attempt.put("rawEvidenceExact",verified.exact()).put("compilerResult","FAIL");
-                                    var compiled=VietnameseEvidenceCompiler.compile(proposed,s.input().utterance(),sampleClock);
+                                    var compiled=hybrid && p.phase().equals("CHALLENGE")
+                                            ? VietnameseHybridRouting.assist(VietnameseHybridRouting.route(s.input().utterance(),sampleClock),s.input().utterance(),raw,sampleClock)
+                                            : VietnameseEvidenceCompiler.compile(proposed,s.input().utterance(),sampleClock);
                                     attempt.put("compilerResult","PASS").set("compiledExtraction",compiled); return compiled.toString();
                                 }
                                 if(!VietnameseSemanticCompiler.semanticContract(p.protocol())) return raw;

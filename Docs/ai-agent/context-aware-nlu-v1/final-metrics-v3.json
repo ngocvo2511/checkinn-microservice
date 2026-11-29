@@ -1,0 +1,22 @@
+{
+  "source": "final-observations-v3.json",
+  "sameExactChecksAsV2": true,
+  "scenarios": {
+    "correct": 37,
+    "total": 40
+  },
+  "turns": {
+    "correct": 81,
+    "total": 85
+  },
+  "supportedRelativeTurns": {
+    "correct": 23,
+    "total": 26
+  },
+  "referenceTurns": {
+    "correct": 9,
+    "total": 9
+  },
+  "forbiddenMutationViolations": 0,
+  "additionalReviewFix": "An ordinal with no issued result set cannot fall back to unrelated selected hotel/room. Supplemental positive-room regression asserts SELECTION_REQUIRED and0 HTTP."
+}

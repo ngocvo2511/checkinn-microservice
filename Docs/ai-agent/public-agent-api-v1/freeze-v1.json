@@ -1,0 +1,42 @@
+{
+ "freezeVersion": "public-agent-api-freeze-v1",
+ "frozenAtUtc": "2026-11-28T18:16:35+00:00",
+ "rule": "Dataset, embedded oracle, evaluator and candidate frozen before the formal run; oracle is never edited after formal observation. Any post-formal fix requires a versioned replay with original observations preserved.",
+ "oracleLocation": "expect blocks embedded in dataset-v1.json (authored by author_dataset.py)",
+ "scenarioCount": 39,
+ "contexts": {
+  "ENABLED": 37,
+  "DISABLED": 2
+ },
+ "developmentIterationsBeforeFreeze": [
+  "dev-1: harness SecurityManager blocked java.net.http URLPermission -> socket transport moved to HttpURLConnection (guard unchanged)",
+  "dev-2: 29/37; 8 authoring/harness defects fixed (QUERY_ONLY header leak in harness; firewall 400 for encoded slash; two utterances outside accepted grammar; wrong scripted hotel in SEL-001; missing Content-Type is 415; FABRICATE/THROW oracle categories); no implementation change",
+  "dev-3: 37/37 enabled, 2/2 disabled; undated A01 cards stop exposing quantity/referenceTotalPerNight (implementation tightening)",
+  "dev-4: unit oracle for upper-case UUID subject corrected (accepted and normalized to one owner)"
+ ],
+ "hashes": {
+  "Docs/ai-agent/public-agent-api-v1/dataset-v1.json": "25977dc89a39e7d5b976ce72cdbf310670b87c235ccbc90affbdbdf37f2e83e1",
+  "Docs/ai-agent/public-agent-api-v1/author_dataset.py": "98e9a602f5115b76cc48c100ddc157b2edc161fb4f309381e48c9c89c53d3393",
+  "ai-agent-service/pom.xml": "8610732023bd14b6d93f1ac40c3a342beb01387856b0effdf85145e9ec5d5c20",
+  "ai-agent-service/src/main/resources/application.yml": "314a69b72d09a6579e29fbdfd62b495a767f574049c412b0ccc1ae6f10bfb6d4",
+  "ai-agent-service/src/main/java/com/example/aiagent/api/AgentApiController.java": "5d978c6c9c4285036fa11454fb9bc63d7f060e0a84caefdc6d9c03d3c833b532",
+  "ai-agent-service/src/main/java/com/example/aiagent/api/AgentApiErrors.java": "d173dec49e88365115589b8a314c90a62a4a5c050633848ea8e63b6b8c563359",
+  "ai-agent-service/src/main/java/com/example/aiagent/api/AgentApiRequests.java": "7c007ae770b1aba484afb22d691e78344c23d7d33601a3fe963598366269aa06",
+  "ai-agent-service/src/main/java/com/example/aiagent/api/AgentApiSecurityConfiguration.java": "ed37cdc8964784e2918a2bbb6106c0cbe7b6f82be82aeebda025a0e9eb8f84d9",
+  "ai-agent-service/src/main/java/com/example/aiagent/api/BoundedBodyFilter.java": "3aa2c5a8934caa878fb9f8d21acaf4624876eb17e9075c5b1b282cadb50644b9",
+  "ai-agent-service/src/main/java/com/example/aiagent/orchestration/AgentOrchestrator.java": "5938d4a92c3637a2e18d555c44d0e0913211b403e7ffccf9e6a7d0b3944b9aa4",
+  "ai-agent-service/src/main/java/com/example/aiagent/orchestration/ConversationStore.java": "0f26e0ce31ad4cf5fc16e95ce4c6b25a84542aa01bc30d18dd02138d556a0e6c",
+  "ai-agent-service/src/main/java/com/example/aiagent/orchestration/InMemoryConversationStore.java": "98a64c3725a10aedfd77f8f97dc58c8f4b7bb7194b5e5853ef12bd8afe75e1d8",
+  "ai-agent-service/src/main/java/com/example/aiagent/orchestration/OrchestrationConfiguration.java": "ed908e2731be7a64ec0cd0447a34c29520ba0b846ecaf2eaecf3ded557e3f95f",
+  "ai-agent-service/src/main/java/com/example/aiagent/orchestration/PublicAgentApplication.java": "4f1dbca9b95be13eb261a28596b869114d8a7c05e95c4dedbe05008bff60161c",
+  "ai-agent-service/src/main/java/com/example/aiagent/orchestration/PublicAgentView.java": "aa18ea2d10490626778633811554edb14259f38988663b4df6a24cf1aa6b6005",
+  "ai-agent-service/src/main/java/com/example/aiagent/orchestration/ResultSetReferences.java": "b4e8038fc94c4641a77bd2353e11133e530da17786ecbf6c2dc30d730f936d1c",
+  "ai-agent-service/src/test/java/com/example/aiagent/orchestration/PublicApiHarness.java": "eee175f1e4758c6921399db8b247c7ace30a111be3dd217a581fcd81d11670b2",
+  "ai-agent-service/src/test/java/com/example/aiagent/orchestration/PublicApiScenarioRunner.java": "2a3ef514985a9932636c5e8011f82039ee9d087f3c9f8240a294e9bba228ff53",
+  "ai-agent-service/src/test/java/com/example/aiagent/orchestration/PublicAgentApiAcceptanceTest.java": "10422b5ede4d298ab36c1bcee001a8b6cb94f24d5f89c74fa2b08ed1ccc17c2a",
+  "ai-agent-service/src/test/java/com/example/aiagent/orchestration/PublicAgentApiDisabledTest.java": "1b8b709e6025539d10e1d81932e22cdc8d3bc8948eb64f148b17a128ead61fde",
+  "ai-agent-service/src/test/java/com/example/aiagent/orchestration/PublicAgentApiMutationSensitivityTest.java": "d8bda74f96eb597f7d7fcbf4d05dcf4d357413ad505453d6a0050075ad7cc4f5",
+  "ai-agent-service/src/test/java/com/example/aiagent/api/AgentApiSecurityUnitTest.java": "4eb9d4f6d06e26d972076b4ea6b8278327e427d138bc4204a6c9b7d11d479d95",
+  "ai-agent-service/src/test/java/com/example/aiagent/AgentFoundationTest.java": "555409837941cc76cfa9b46f855b1d9c2cd63a729d47b38dc46f9b26232fb5fd"
+ }
+}

@@ -1,0 +1,8250 @@
+[
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-001",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-002",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Hà Nội",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Hà Nội"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-003",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-004",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Nha Trang",
+        "origin": "USER_PROVIDED"
+      },
+      "maxPrice": {
+        "value": 900000,
+        "origin": "USER_PROVIDED"
+      },
+      "referencePriceExclusive": {
+        "value": true,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "maxPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 900000.0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Nha Trang"
+      },
+      "referencePriceExclusive": {
+        "origin": "USER_PROVIDED",
+        "value": true
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-005",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Nha Trang",
+        "origin": "USER_PROVIDED"
+      },
+      "maxPrice": {
+        "value": 1000000,
+        "origin": "USER_PROVIDED"
+      },
+      "referencePriceExclusive": {
+        "value": true,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "maxPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 1000000.0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Nha Trang"
+      },
+      "referencePriceExclusive": {
+        "origin": "USER_PROVIDED",
+        "value": true
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-006",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Nha Trang",
+        "origin": "USER_PROVIDED"
+      },
+      "maxPrice": {
+        "value": 2000000,
+        "origin": "USER_PROVIDED"
+      },
+      "referencePriceExclusive": {
+        "value": true,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "maxPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 2000000.0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Nha Trang"
+      },
+      "referencePriceExclusive": {
+        "origin": "USER_PROVIDED",
+        "value": true
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-007",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-008",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-04",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-06",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-06"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-04"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-009",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Hà Nội",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-07",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-09",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 3,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 3
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-09"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Hà Nội"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-07"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-010",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Nẵng",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-10",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-12",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-12"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Nẵng"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-10"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-011",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Nha Trang",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-13",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-15",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 4,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 4
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-15"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Nha Trang"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-13"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-012",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-16",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-18",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-18"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-16"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-013",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-013",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-10",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-12",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-10"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-12"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-013",
+    "turn": 3,
+    "before": {
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-10"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-12"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-10",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-12",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-12"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-10"
+      }
+    },
+    "actualRevision": 3
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-014",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-014",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-12",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-14",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-12"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-14"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-014",
+    "turn": 3,
+    "before": {
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-12"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-14"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-12",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-14",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-14"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-12"
+      }
+    },
+    "actualRevision": 3
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-015",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Nẵng",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Nẵng"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-015",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Nẵng"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Nẵng",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-14",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-16",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-14"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-16"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Nẵng"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-015",
+    "turn": 3,
+    "before": {
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-14"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-16"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Nẵng"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Nẵng",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-14",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-16",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Nẵng"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-16"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-14"
+      }
+    },
+    "actualRevision": 3
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-016",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Hà Nội",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Hà Nội"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-016",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Hà Nội"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Hà Nội",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-16",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-18",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-16"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-18"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Hà Nội"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-016",
+    "turn": 3,
+    "before": {
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-16"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-18"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Hà Nội"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Hà Nội",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-16",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-18",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Hà Nội"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-18"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-16"
+      }
+    },
+    "actualRevision": 3
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-017",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-017",
+    "turn": 2,
+    "before": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Nha Trang",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Nha Trang"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-018",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-018",
+    "turn": 2,
+    "before": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      },
+      "starRatings": {
+        "value": [
+          4
+        ],
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "starRatings": {
+        "origin": "USER_PROVIDED",
+        "value": [
+          4
+        ]
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-019",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-019",
+    "turn": 2,
+    "before": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-05",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-05"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-020",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-020",
+    "turn": 2,
+    "before": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "expected": {},
+    "actual": {},
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-020",
+    "turn": 3,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      }
+    },
+    "actualRevision": 3
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-021",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-021",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-022",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-022",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-022",
+    "turn": 3,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 3
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-023",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-023",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-023",
+    "turn": 3,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 3
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-023",
+    "turn": 4,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 5
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-024",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-024",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-024",
+    "turn": 3,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 3
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-024",
+    "turn": 4,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 5
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-024",
+    "turn": 5,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 6
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-025",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-025",
+    "turn": 2,
+    "before": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-025",
+    "turn": 3,
+    "before": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "actualRevision": 3
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-025",
+    "turn": 4,
+    "before": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "actualRevision": 5
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-026",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-026",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-027",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-027",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-028",
+    "turn": 1,
+    "before": {},
+    "expected": {},
+    "actual": {},
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-029",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-029",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-030",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-030",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-031",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-031",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-032",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-032",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-033",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-033",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-034",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-034",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-035",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-036",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-037",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-038",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-039",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-040",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-041",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-042",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-043",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-044",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-045",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-046",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-047",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-048",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-049",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-050",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-051",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-052",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-053",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-054",
+    "turn": 1,
+    "before": {},
+    "expected": {},
+    "actual": {},
+    "actualRevision": 0
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-055",
+    "turn": 1,
+    "before": {},
+    "expected": {},
+    "actual": {},
+    "actualRevision": 0
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-056",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-056",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-057",
+    "turn": 1,
+    "before": {},
+    "expected": {},
+    "actual": {},
+    "actualRevision": 0
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-058",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-058",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-059",
+    "turn": 1,
+    "before": {},
+    "expected": {},
+    "actual": {},
+    "actualRevision": 0
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-059",
+    "turn": 2,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-060",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60",
+    "scenarioId": "AE2E1-060",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-001",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-002",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Hà Nội",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Hà Nội"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-003",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-004",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Nha Trang",
+        "origin": "USER_PROVIDED"
+      },
+      "maxPrice": {
+        "value": 900000,
+        "origin": "USER_PROVIDED"
+      },
+      "referencePriceExclusive": {
+        "value": true,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Nha Trang"
+      },
+      "referencePriceExclusive": {
+        "origin": "USER_PROVIDED",
+        "value": true
+      },
+      "maxPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 900000.0
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-005",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Nha Trang",
+        "origin": "USER_PROVIDED"
+      },
+      "maxPrice": {
+        "value": 1000000,
+        "origin": "USER_PROVIDED"
+      },
+      "referencePriceExclusive": {
+        "value": true,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Nha Trang"
+      },
+      "referencePriceExclusive": {
+        "origin": "USER_PROVIDED",
+        "value": true
+      },
+      "maxPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 1000000.0
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-006",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Nha Trang",
+        "origin": "USER_PROVIDED"
+      },
+      "maxPrice": {
+        "value": 2000000,
+        "origin": "USER_PROVIDED"
+      },
+      "referencePriceExclusive": {
+        "value": true,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Nha Trang"
+      },
+      "referencePriceExclusive": {
+        "origin": "USER_PROVIDED",
+        "value": true
+      },
+      "maxPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 2000000.0
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-007",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-008",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-04",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-06",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-06"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-04"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-009",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Hà Nội",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-07",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-09",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 3,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 3
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-09"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Hà Nội"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-07"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-010",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Nẵng",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-10",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-12",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-12"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Nẵng"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-10"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-011",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Nha Trang",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-13",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-15",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 4,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 4
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-15"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Nha Trang"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-13"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-012",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-16",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-18",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-18"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-16"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-013",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-013",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-10",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-12",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-12"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-10"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-013",
+    "turn": 3,
+    "before": {
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-12"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-10"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-10",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-12",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-12"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-10"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "actualRevision": 3
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-014",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-014",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-12",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-14",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-14"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-12"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-014",
+    "turn": 3,
+    "before": {
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-14"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-12"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-12",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-14",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-14"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-12"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "actualRevision": 3
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-015",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Nẵng",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Nẵng"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-015",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Nẵng"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Nẵng",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-14",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-16",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-16"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Nẵng"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-14"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-015",
+    "turn": 3,
+    "before": {
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-16"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Nẵng"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-14"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Nẵng",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-14",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-16",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Nẵng"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-16"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-14"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "actualRevision": 3
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-016",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Hà Nội",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Hà Nội"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-016",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Hà Nội"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Hà Nội",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-16",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-18",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-18"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Hà Nội"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-16"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-016",
+    "turn": 3,
+    "before": {
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-18"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Hà Nội"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-16"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Hà Nội",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-16",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-18",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Hà Nội"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-18"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-16"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "actualRevision": 3
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-017",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-017",
+    "turn": 2,
+    "before": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Nha Trang",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Nha Trang"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-018",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-018",
+    "turn": 2,
+    "before": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      },
+      "starRatings": {
+        "value": [
+          4
+        ],
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "starRatings": {
+        "origin": "USER_PROVIDED",
+        "value": [
+          4
+        ]
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-019",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-019",
+    "turn": 2,
+    "before": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-05",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-05"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-020",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-020",
+    "turn": 2,
+    "before": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "expected": {},
+    "actual": {},
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-020",
+    "turn": 3,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      }
+    },
+    "actualRevision": 3
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-021",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-021",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-022",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-022",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-022",
+    "turn": 3,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 3
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-023",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-023",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-023",
+    "turn": 3,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 3
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-023",
+    "turn": 4,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 5
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-024",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-024",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-024",
+    "turn": 3,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 3
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-024",
+    "turn": 4,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 5
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-024",
+    "turn": 5,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 6
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-025",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-025",
+    "turn": 2,
+    "before": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-025",
+    "turn": 3,
+    "before": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "actualRevision": 3
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-025",
+    "turn": 4,
+    "before": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "actualRevision": 5
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-026",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-026",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-027",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-027",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-028",
+    "turn": 1,
+    "before": {},
+    "expected": {},
+    "actual": {},
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-029",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-029",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-030",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-030",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-031",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-031",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-032",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-032",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-033",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-033",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-034",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-034",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-035",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-036",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-037",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-038",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-039",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-040",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-041",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-042",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-043",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-044",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-045",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-046",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-047",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-048",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-049",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-050",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-051",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-052",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-053",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-054",
+    "turn": 1,
+    "before": {},
+    "expected": {},
+    "actual": {},
+    "actualRevision": 0
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-055",
+    "turn": 1,
+    "before": {},
+    "expected": {},
+    "actual": {},
+    "actualRevision": 0
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-056",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-056",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-057",
+    "turn": 1,
+    "before": {},
+    "expected": {},
+    "actual": {},
+    "actualRevision": 0
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-058",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-058",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-059",
+    "turn": 1,
+    "before": {},
+    "expected": {},
+    "actual": {},
+    "actualRevision": 0
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-059",
+    "turn": 2,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-060",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "main60-reviewed",
+    "scenarioId": "AE2E1-060",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "fresh12",
+    "scenarioId": "AFRESH1-001",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Nẵng",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Nẵng"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "fresh12",
+    "scenarioId": "AFRESH1-002",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      },
+      "maxPrice": {
+        "value": 1250000,
+        "origin": "USER_PROVIDED"
+      },
+      "referencePriceExclusive": {
+        "value": true,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "maxPrice": {
+        "origin": "USER_PROVIDED",
+        "value": 1250000.0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      },
+      "referencePriceExclusive": {
+        "origin": "USER_PROVIDED",
+        "value": true
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "fresh12",
+    "scenarioId": "AFRESH1-003",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Hà Nội",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2027-01-02",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2027-01-06",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 3,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 3
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2027-01-06"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Hà Nội"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2027-01-02"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "fresh12",
+    "scenarioId": "AFRESH1-004",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "fresh12",
+    "scenarioId": "AFRESH1-004",
+    "turn": 2,
+    "before": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      }
+    },
+    "expected": {
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      },
+      "cityName": {
+        "value": "Nha Trang",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Nha Trang"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "fresh12",
+    "scenarioId": "AFRESH1-004",
+    "turn": 3,
+    "before": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Nha Trang"
+      }
+    },
+    "expected": {
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      },
+      "cityName": {
+        "value": "Nha Trang",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-21",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-24",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-24"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Nha Trang"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-21"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "actualRevision": 3
+  },
+  {
+    "cohort": "fresh12",
+    "scenarioId": "AFRESH1-005",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-20",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-22",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-22"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-20"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "fresh12",
+    "scenarioId": "AFRESH1-005",
+    "turn": 2,
+    "before": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-22"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-20"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-19",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-21",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-21"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-19"
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "fresh12",
+    "scenarioId": "AFRESH1-006",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "fresh12",
+    "scenarioId": "AFRESH1-006",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "fresh12",
+    "scenarioId": "AFRESH1-007",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "fresh12",
+    "scenarioId": "AFRESH1-007",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "fresh12",
+    "scenarioId": "AFRESH1-008",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "fresh12",
+    "scenarioId": "AFRESH1-008",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "fresh12",
+    "scenarioId": "AFRESH1-009",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Nha Trang",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Nha Trang"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "fresh12",
+    "scenarioId": "AFRESH1-010",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Hà Nội",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Hà Nội"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "fresh12",
+    "scenarioId": "AFRESH1-011",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "fresh12",
+    "scenarioId": "AFRESH1-011",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "fresh12",
+    "scenarioId": "AFRESH1-011",
+    "turn": 3,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 3
+  },
+  {
+    "cohort": "fresh12",
+    "scenarioId": "AFRESH1-011",
+    "turn": 4,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 5
+  },
+  {
+    "cohort": "fresh12",
+    "scenarioId": "AFRESH1-011",
+    "turn": 5,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 6
+  },
+  {
+    "cohort": "fresh12",
+    "scenarioId": "AFRESH1-012",
+    "turn": 1,
+    "before": {},
+    "expected": {},
+    "actual": {},
+    "actualRevision": 1
+  },
+  {
+    "cohort": "current-policy",
+    "scenarioId": "POLICY1-001",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "current-policy",
+    "scenarioId": "POLICY1-002",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "current-policy",
+    "scenarioId": "POLICY1-002",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "current-policy",
+    "scenarioId": "POLICY1-003",
+    "turn": 1,
+    "before": {},
+    "expected": {},
+    "actual": {},
+    "actualRevision": 1
+  },
+  {
+    "cohort": "current-policy",
+    "scenarioId": "POLICY1-004",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "current-policy",
+    "scenarioId": "POLICY1-004",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "current-policy",
+    "scenarioId": "POLICY1-005",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "current-policy",
+    "scenarioId": "POLICY1-006",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "current-policy",
+    "scenarioId": "POLICY1-006",
+    "turn": 2,
+    "before": {
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 3,
+        "origin": "USER_PROVIDED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_PROVIDED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "children": {
+        "origin": "USER_PROVIDED",
+        "value": 0
+      },
+      "adults": {
+        "origin": "USER_PROVIDED",
+        "value": 3
+      },
+      "rooms": {
+        "origin": "USER_PROVIDED",
+        "value": 1
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "current-policy",
+    "scenarioId": "POLICY1-007",
+    "turn": 1,
+    "before": {},
+    "expected": {},
+    "actual": {},
+    "actualRevision": 1
+  },
+  {
+    "cohort": "current-policy",
+    "scenarioId": "POLICY1-008",
+    "turn": 1,
+    "before": {},
+    "expected": {},
+    "actual": {},
+    "actualRevision": 1
+  },
+  {
+    "cohort": "current-policy-v2",
+    "scenarioId": "POLICY2-001",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "current-policy-v2",
+    "scenarioId": "POLICY2-002",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "current-policy-v2",
+    "scenarioId": "POLICY2-002",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "current-policy-v2",
+    "scenarioId": "POLICY2-003",
+    "turn": 1,
+    "before": {},
+    "expected": {},
+    "actual": {},
+    "actualRevision": 1
+  },
+  {
+    "cohort": "current-policy-v2",
+    "scenarioId": "POLICY2-004",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "current-policy-v2",
+    "scenarioId": "POLICY2-004",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "current-policy-v2",
+    "scenarioId": "POLICY2-005",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "current-policy-v2",
+    "scenarioId": "POLICY2-006",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "current-policy-v2",
+    "scenarioId": "POLICY2-006",
+    "turn": 2,
+    "before": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 3,
+        "origin": "USER_PROVIDED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_PROVIDED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_PROVIDED",
+        "value": 1
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_PROVIDED",
+        "value": 0
+      },
+      "adults": {
+        "origin": "USER_PROVIDED",
+        "value": 3
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "current-policy-v2",
+    "scenarioId": "POLICY2-007",
+    "turn": 1,
+    "before": {},
+    "expected": {},
+    "actual": {},
+    "actualRevision": 1
+  },
+  {
+    "cohort": "current-policy-v2",
+    "scenarioId": "POLICY2-008",
+    "turn": 1,
+    "before": {},
+    "expected": {},
+    "actual": {},
+    "actualRevision": 1
+  },
+  {
+    "cohort": "supplemental",
+    "scenarioId": "SUP1-001",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "supplemental",
+    "scenarioId": "SUP1-002",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "supplemental",
+    "scenarioId": "SUP1-003",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "supplemental",
+    "scenarioId": "SUP1-004",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "supplemental",
+    "scenarioId": "SUP1-005",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "supplemental",
+    "scenarioId": "SUP1-006",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "supplemental",
+    "scenarioId": "SUP1-007",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "supplemental",
+    "scenarioId": "SUP1-008",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "supplemental",
+    "scenarioId": "SUP1-009",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "supplemental",
+    "scenarioId": "SUP1-010",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "supplemental",
+    "scenarioId": "SUP1-011",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "routes-extra",
+    "scenarioId": "ROUTE1-001",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "routes-extra",
+    "scenarioId": "ROUTE1-001",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "routes-extra",
+    "scenarioId": "ROUTE1-001",
+    "turn": 3,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      }
+    },
+    "actualRevision": 3
+  },
+  {
+    "cohort": "routes-extra",
+    "scenarioId": "ROUTE1-002",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "routes-extra",
+    "scenarioId": "ROUTE1-002",
+    "turn": 2,
+    "before": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "actualRevision": 2
+  },
+  {
+    "cohort": "routes-extra",
+    "scenarioId": "ROUTE1-002",
+    "turn": 3,
+    "before": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "actualRevision": 3
+  },
+  {
+    "cohort": "routes-extra",
+    "scenarioId": "ROUTE1-002",
+    "turn": 4,
+    "before": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "checkIn": {
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      },
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actual": {
+      "rooms": {
+        "origin": "USER_CONFIRMED",
+        "value": 1
+      },
+      "adults": {
+        "origin": "USER_CONFIRMED",
+        "value": 2
+      },
+      "children": {
+        "origin": "USER_CONFIRMED",
+        "value": 0
+      },
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Đà Lạt"
+      },
+      "checkOut": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-03"
+      },
+      "checkIn": {
+        "origin": "USER_PROVIDED",
+        "value": "2026-12-01"
+      }
+    },
+    "actualRevision": 5
+  },
+  {
+    "cohort": "routes-extra",
+    "scenarioId": "ROUTE1-003",
+    "turn": 1,
+    "before": {},
+    "expected": {
+      "cityName": {
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      }
+    },
+    "actualRevision": 1
+  },
+  {
+    "cohort": "routes-extra",
+    "scenarioId": "ROUTE1-003",
+    "turn": 2,
+    "before": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      }
+    },
+    "expected": {
+      "cityName": {
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actual": {
+      "cityName": {
+        "origin": "USER_PROVIDED",
+        "value": "Huế"
+      }
+    },
+    "actualRevision": 2
+  }
+]

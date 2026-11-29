@@ -1,0 +1,587 @@
+{
+  "branch": "feat/ai-agent-gemini-evaluation",
+  "head": "9ae4f7d2c25082918585033af583200eb64eb47f",
+  "status": [
+    " M .idea/compiler.xml",
+    " M .idea/encodings.xml",
+    " M ai-agent-service/README.md",
+    " M ai-agent-service/src/main/java/com/example/aiagent/model/GeminiLocalFallbackEvaluation.java",
+    " M ai-agent-service/src/main/java/com/example/aiagent/nlu/ComparisonRouting.java",
+    " M ai-agent-service/src/main/java/com/example/aiagent/nlu/ReadIntentRouting.java",
+    " M ai-agent-service/src/main/java/com/example/aiagent/orchestration/AgentOrchestrator.java",
+    " M ai-agent-service/src/main/java/com/example/aiagent/orchestration/ConversationState.java",
+    " M ai-agent-service/src/main/java/com/example/aiagent/orchestration/InMemoryConversationStore.java",
+    " M ai-agent-service/src/main/java/com/example/aiagent/orchestration/ResultSetReferences.java",
+    " M ai-agent-service/src/test/java/com/example/aiagent/orchestration/HistoricalEvaluationTest.java",
+    "?? Docs/ai-agent/AI_AGENT_CONTEXT_AWARE_HISTORICAL_REGRESSION_V1.md",
+    "?? Docs/ai-agent/AI_AGENT_TRUSTED_CONTEXT_AND_REFERENCE_RESOLUTION_V1.md",
+    "?? Docs/ai-agent/BATCH10B4D_HYBRID_DETERMINISTIC_FIRST_AND_LLM_INCREMENTAL_VALUE_REPORT.md",
+    "?? Docs/ai-agent/BATCH10B4E_TRUSTED_CONTEXT_AWARE_VIETNAMESE_NLU_REPORT.md",
+    "?? Docs/ai-agent/GEMINI_HYBRID_VIETNAMESE_NLU_MODEL_COMPARISON_V1.md",
+    "?? Docs/ai-agent/VIETNAMESE_CONTEXT_AWARE_CONVERSATION_EVALUATION_V1.md",
+    "?? Docs/ai-agent/VIETNAMESE_CONTEXT_AWARE_NLU_REMAINING_FAILURE_ANALYSIS_V1.md",
+    "?? Docs/ai-agent/VIETNAMESE_DETERMINISTIC_FIRST_HYBRID_NLU_DESIGN_V1.md",
+    "?? Docs/ai-agent/VIETNAMESE_HYBRID_NLU_CHALLENGE_DATASET_V1.md",
+    "?? Docs/ai-agent/VIETNAMESE_HYBRID_NLU_REMAINING_FAILURE_ANALYSIS_V1.md",
+    "?? Docs/ai-agent/VIETNAMESE_MULTI_TURN_CRITERIA_OPERATIONS_V1.md",
+    "?? Docs/ai-agent/VIETNAMESE_NLU_HYBRID_CONTRACT_COMPARISON_V1.md",
+    "?? Docs/ai-agent/VIETNAMESE_NLU_LLM_INCREMENTAL_VALUE_ANALYSIS_V1.md",
+    "?? Docs/ai-agent/VIETNAMESE_TRUSTED_CONTEXT_AWARE_NLU_DESIGN_V1.md",
+    "?? Docs/ai-agent/context-aware-nlu-v1/",
+    "?? Docs/ai-agent/hybrid-nlu-v1/",
+    "?? Docs/ai-agent/semantic-quality-v2/source-before-v1.json",
+    "?? Docs/ai-agent/semantic-quality-v2/source-diagnostic-r2-v2.json",
+    "?? Docs/ai-agent/semantic-quality-v2/source-diagnostic-v2.json",
+    "?? Docs/ai-agent/semantic-quality-v2/source-final-v2.json",
+    "?? Docs/ai-agent/semantic-quality-v2/source-final-v3.json",
+    "?? Docs/ai-agent/semantic-quality-v2/source-frozen-final-v3.json",
+    "?? Docs/ai-agent/semantic-quality-v2/source-frozen-v2.json",
+    "?? ai-agent-service/src/main/java/com/example/aiagent/model/GeminiHybridEvaluation.java",
+    "?? ai-agent-service/src/main/java/com/example/aiagent/model/GeminiHybridReplay.java",
+    "?? ai-agent-service/src/main/java/com/example/aiagent/model/VietnameseHybridRouting.java",
+    "?? ai-agent-service/src/main/java/com/example/aiagent/nlu/VietnameseContextResolver.java",
+    "?? ai-agent-service/src/main/java/com/example/aiagent/orchestration/PendingClarification.java",
+    "?? ai-agent-service/src/test/java/com/example/aiagent/model/VietnameseContextRoutingRegressionTest.java",
+    "?? ai-agent-service/src/test/java/com/example/aiagent/model/VietnameseHybridRoutingTest.java",
+    "?? ai-agent-service/src/test/java/com/example/aiagent/orchestration/VietnameseContextDevelopmentTest.java",
+    "?? ai-agent-service/src/test/java/com/example/aiagent/orchestration/VietnameseContextEvaluationTest.java"
+  ],
+  "files": [
+    {
+      "path": ".idea/compiler.xml",
+      "sha256": "b37f4c0aac56b39890cc659abd603d22a85f70c8c6a1313c8755f4eff23ab291"
+    },
+    {
+      "path": ".idea/encodings.xml",
+      "sha256": "15115c4c15f4b0e2d58c781914ffffb4d10f7e7e1f711e4410124b0ca6aa4c93"
+    },
+    {
+      "path": "ai-agent-service/README.md",
+      "sha256": "85c0f4d4e81f041cb6c86de6d9dcbdaf83663fffa2c59a1e4d1b0ade787b2495"
+    },
+    {
+      "path": "ai-agent-service/src/main/java/com/example/aiagent/model/GeminiLocalFallbackEvaluation.java",
+      "sha256": "e4e72adccda9f95a6277a6e484b2d50d2a44bd8967243f75b995542cbaf89605"
+    },
+    {
+      "path": "ai-agent-service/src/main/java/com/example/aiagent/nlu/ComparisonRouting.java",
+      "sha256": "62c6ca7e93bf5c29abc38bee570cff9515e97e0a3e398c3533010abcdaab99a4"
+    },
+    {
+      "path": "ai-agent-service/src/main/java/com/example/aiagent/nlu/ReadIntentRouting.java",
+      "sha256": "87214c095896db59722373c1e36e67dc4d243d9dcda72ed692b67a4089555b85"
+    },
+    {
+      "path": "ai-agent-service/src/main/java/com/example/aiagent/orchestration/AgentOrchestrator.java",
+      "sha256": "d06475ad968a255d3a0056ac0bc91ee4bc71389666f2220350edbf015c2c3c1a"
+    },
+    {
+      "path": "ai-agent-service/src/main/java/com/example/aiagent/orchestration/ConversationState.java",
+      "sha256": "bb879deff15cfce8419d23aeb3d1ed01012bd52e5071058a28de0680962e1e8b"
+    },
+    {
+      "path": "ai-agent-service/src/main/java/com/example/aiagent/orchestration/InMemoryConversationStore.java",
+      "sha256": "1475f46c4a59ad6eadf5a3a83dda2bb09d145bc2def9dbf41c238a99ede3f63e"
+    },
+    {
+      "path": "ai-agent-service/src/main/java/com/example/aiagent/orchestration/ResultSetReferences.java",
+      "sha256": "160c88c1b0eaf25185b0b447e92f3bd63ed12440cc9a3a5f4743b00d6bdaf19d"
+    },
+    {
+      "path": "ai-agent-service/src/test/java/com/example/aiagent/orchestration/HistoricalEvaluationTest.java",
+      "sha256": "d8c0662452bceeb7a5d631f136f3d41bb9a9030af060ec754b1d4966363d38ac"
+    },
+    {
+      "path": "Docs/ai-agent/AI_AGENT_CONTEXT_AWARE_HISTORICAL_REGRESSION_V1.md",
+      "sha256": "7fb39caf8e9ecbc91dc01721cef4524a1f1a88b8fa47f644fd10eba1a81cce6a"
+    },
+    {
+      "path": "Docs/ai-agent/AI_AGENT_TRUSTED_CONTEXT_AND_REFERENCE_RESOLUTION_V1.md",
+      "sha256": "1d0d3039b307f9d60af38f6bbeea463be2c1056d37115328a2c24576b545b3eb"
+    },
+    {
+      "path": "Docs/ai-agent/BATCH10B4D_HYBRID_DETERMINISTIC_FIRST_AND_LLM_INCREMENTAL_VALUE_REPORT.md",
+      "sha256": "ff5778cb5ab8d6aa081bd0b4c5ddc03e753fb3ab5eb3b136a605961bd6244799"
+    },
+    {
+      "path": "Docs/ai-agent/BATCH10B4E_TRUSTED_CONTEXT_AWARE_VIETNAMESE_NLU_REPORT.md",
+      "sha256": "9663ef2e123737a81cc5c044afedf244c2f8bd235a8bf1ee642c61ae05ae9d6d"
+    },
+    {
+      "path": "Docs/ai-agent/GEMINI_HYBRID_VIETNAMESE_NLU_MODEL_COMPARISON_V1.md",
+      "sha256": "41a3d0cb695c71c091c961f929154750085859d5f84abac689137ef8451f0b07"
+    },
+    {
+      "path": "Docs/ai-agent/VIETNAMESE_CONTEXT_AWARE_CONVERSATION_EVALUATION_V1.md",
+      "sha256": "4679c1c9a25de7c7f9c72ebe643b1ad8ff1d0390acd8c4d41195ff1d5c26d8e3"
+    },
+    {
+      "path": "Docs/ai-agent/VIETNAMESE_CONTEXT_AWARE_NLU_REMAINING_FAILURE_ANALYSIS_V1.md",
+      "sha256": "f4fce581e1624cf6d511869be14f773f4f5d050775a071b3c64d94cf84892105"
+    },
+    {
+      "path": "Docs/ai-agent/VIETNAMESE_DETERMINISTIC_FIRST_HYBRID_NLU_DESIGN_V1.md",
+      "sha256": "0da173a634d6cc24802044d6b576c179b5d4d405d0f1b39828fd75c8a9297982"
+    },
+    {
+      "path": "Docs/ai-agent/VIETNAMESE_HYBRID_NLU_CHALLENGE_DATASET_V1.md",
+      "sha256": "bca578586c7f68828ef651de88300508592613e61bc4027f4d4963f66f185a1c"
+    },
+    {
+      "path": "Docs/ai-agent/VIETNAMESE_HYBRID_NLU_REMAINING_FAILURE_ANALYSIS_V1.md",
+      "sha256": "1c1ce6ddd9424fe89836090eb074ad899869bb7cba76943cf278eb87fea326bf"
+    },
+    {
+      "path": "Docs/ai-agent/VIETNAMESE_MULTI_TURN_CRITERIA_OPERATIONS_V1.md",
+      "sha256": "71f30d2477957d565d9f23924ee8c61023a00123fcd97cd7de69e17a4812946a"
+    },
+    {
+      "path": "Docs/ai-agent/VIETNAMESE_NLU_HYBRID_CONTRACT_COMPARISON_V1.md",
+      "sha256": "1201af9358d5b6721fbeff8afab011af3a8f346ead1ac8a66d441914ce00cc99"
+    },
+    {
+      "path": "Docs/ai-agent/VIETNAMESE_NLU_LLM_INCREMENTAL_VALUE_ANALYSIS_V1.md",
+      "sha256": "264cb9b1d95c18f50b4586db6a5da72304d49598298ccc30d99100d8f1db6682"
+    },
+    {
+      "path": "Docs/ai-agent/VIETNAMESE_TRUSTED_CONTEXT_AWARE_NLU_DESIGN_V1.md",
+      "sha256": "745547ed3ca4c5ce9b14ac0850b38e8da1dadf17124699aa592a4dff771a6b18"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/analyze.py",
+      "sha256": "50e8a87b47aac3c57549e64cc9e0e8c67edb3b6ee5f20484c15581a5aabfd4a6"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/artifact-hashes-v3.json",
+      "sha256": "3b3c863718fd0038b935a8c35e9f02d83117b580e860029191b139205d3e0f84"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/candidate-freeze-v1.json",
+      "sha256": "71d7be219daa37effc4cdd084a2509b68a6f0dc6f9018ea1b7db4321a24ecf8b"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/candidate-freeze-v2.json",
+      "sha256": "c2e1c897e8d850a3bb63ca09785cccd40da7d4fe2d5f4ec8995f71592e815b4c"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/candidate-freeze-v3.json",
+      "sha256": "d838500965fa0ddfb67e6e4cce49931be52c7ba64c3b62691e9613feee0cfddd"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/category-metrics-v1.json",
+      "sha256": "3a5d4b860124a6cc1d32573151c2fec77bdd2a751f211eeeda446420597cf46f"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/changed-new-files-v3.json",
+      "sha256": "d6a3a3dd8c451a3d3e8b9f5d188f22a3317417607d1b9dd53238aaa0a74610b6"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/context-historical-final-v2.json",
+      "sha256": "a357a89445e04d66a1a65c0157b195cc186742b1e4a42f1e0983e88a806a4167"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/context-historical-final-v3.json",
+      "sha256": "975ab009139edbbebeb95d46e646c9210217807045f227721d36db17fbd2f5b6"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/context-historical-v1.json",
+      "sha256": "958750dd1a181146a004fe245e893a5fb00ad798eec7fab044dda98eb7d2bd3d"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/context-historical-v2.json",
+      "sha256": "975ab009139edbbebeb95d46e646c9210217807045f227721d36db17fbd2f5b6"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/critical-invariants-v1.json",
+      "sha256": "043d729ad4d3dcfb9f3d1c44330ce3230e1997887c1652f6ece03d4bc34b0554"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/dataset-freeze-v1.json",
+      "sha256": "10a9b4233baf03ebef61ed5e44b683e87c915025b5311a4e61239e2df9e19cf7"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/development-controls-v1.json",
+      "sha256": "f707fa6873394518b01be484d4890dcc98b7522f92c8af8346c2d0c925539b73"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/effective-operation-observations-v3.json",
+      "sha256": "cffbe0eab4cd4bfdf3fd0712bfa8784e894c25da92d30e138a39eabd390ab080"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/fake-read-traces-v2.json",
+      "sha256": "5e33d4751816b0c94f5fdcecece80696489d4106801a78304dbca6d81c453816"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/final-metrics-v3.json",
+      "sha256": "ead8c3b6375d598d92f0075199f479046975ef83e1f375b60758111013aa0962"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/final-observations-v3.json",
+      "sha256": "a0076fee0e0354791869a7c8846e795c25f33068d3884d81040b077123e418f9"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/final-verification-v3.json",
+      "sha256": "f80cefc8a4df283b94fc8cf7592c1db7e81e3beeda3f8d350e317a946f19671d"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/final_review.py",
+      "sha256": "62d8d26a1cb737d944cb1703ee08452f32e45bd1f8948a52789c6ac1ced12694"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/formal-observations-v1.json",
+      "sha256": "651b0be2ec5cfb1603fa4fa172269e57c9f4e987b29d61b2d9b7b0cd89615738"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/historical-a-replay-v1.json",
+      "sha256": "35c60ea4a7236ecd27363aa50c3cc29cbaad5af49b59bb0ad861920f7085a91a"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/historical-b-replay-v1.json",
+      "sha256": "2d854bb796733a084a3886a46582baa393be59003bf58de385e0d9b05d78bfb7"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/historical-comparison-v2.json",
+      "sha256": "cb75d617e31fb158967e02f5c7d26ac0a9cb94b656e285de6dbc70b53a7986ec"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/historical-original-final-v1.json",
+      "sha256": "93240a1f9b1ff34a3d0e62b9f245c6ac2759d1f7c45aa2b7e9ec41eed151fa65"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/oracle-v1.json",
+      "sha256": "ac5fa4824589a26f0358530567241c24ea9acc1afc6ca181ac0168feaf2a35f1"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/per-scenario-observations-v1.json",
+      "sha256": "2a33e3516f1eac0e1b05ecf89843686076472b03ca4137721d1fdb551259f63c"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/per-turn-observations-v1.json",
+      "sha256": "0f8a0abe540f25eebb7d53b22cffee45f7e28474ccc22d337c01d296af42f762"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/performance-v1.json",
+      "sha256": "d63d1769acb7d34bfb2ef273f6c0a0ee0088775258a75bc64d3adf80f978376c"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/post-fix-observations-v2.json",
+      "sha256": "8cad9ea1f79648159d4fa400b94f1101d713bf3c4348b0e87456487413b77a85"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/post-fix-state-transitions-v2.json",
+      "sha256": "178cd0af57efa7016a982a57c216ec514129835ced79a9082618f5a2d0d67108"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/preexisting-status.txt",
+      "sha256": "f686d753b4043d54246484f4588ceae0f14c38808549a413fb6900d42e3c26a1"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/preflight.json",
+      "sha256": "06912a0faea11749d1cc3771d4a76b65316508691a9555aa8cd400dceac6ccef"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/prepare_dataset.py",
+      "sha256": "d08d28dc241402cab8cde1d1893066388cad72e4f6e23fcf4a6c2d3c197dc836"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/preservation-v1.json",
+      "sha256": "d0bb43801f5265ea437f98b49de47c78b1cbfc0bb25c2db1bbad8bdc73adcc6d"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/readme-preservation-v1.json",
+      "sha256": "1ce5de3ce2bc28cb40b87acda54adfeefd468244f7a62ed920a032686f44da07"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/reference-observations-v2.json",
+      "sha256": "3df371ea0a4b0fd988e182f76e3f1d486ff07f9f895126212478562749aa4280"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/remaining-failures-v1.json",
+      "sha256": "4c08cc92eb502ea58702c7cba9001d08688c9ccb7807510c46db6334773388c8"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/report.py",
+      "sha256": "ecbfa2dce5870b26647193178287d4108a5279fd1b1c7a0055257169447acd9b"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/retained-c-response-replay-v1.json",
+      "sha256": "1b4371d4a8c234400a3eba4ea8db09ea1e817ec80a74a4790e585b5cb8fb80ff"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/revision-conflict-observations-v2.json",
+      "sha256": "974f484ea0711fa807dbaff63e789c75c65c44669e2bc689413eb81c2648f7b2"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/routing-original-evidence-reference.json",
+      "sha256": "d12ffd59a529888fb6b921d8a89e71edd09f4147a38a38aec863acd1a3125167"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/routing-post-fix-v1.json",
+      "sha256": "4213e4db242e95a3b6e89bca5d934ff7343afa19fcf7f9e8266dd08b8a4c2b02"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/scenarios-v1.json",
+      "sha256": "d7d25c0e9bfc1fe4529da6d614be01919bd82171759d5d478e26068f3715b070"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/test-suites-v1.json",
+      "sha256": "7d2a4e6241b828a6c35daf0f4883b6c40c0dcf976b89855fa2a97ffc640c7ee0"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/verification-v1.json",
+      "sha256": "4960ff3bab4022ab32c6fe17391f1c41fbb02857ed02b5e54e009ff01cd8d25a"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/verify.py",
+      "sha256": "52f83b5a37f20434f86ccff064e92a31c46d00320678798a2c70c00a5dc5d5cc"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/acceptance-v1.json",
+      "sha256": "f3242d1fa5decec10ac0841bd50149455c5759b48502b10dd30b8c8cdca0d2d8"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/actual-attempts-v1.json",
+      "sha256": "8a257a23e3a52d507f28dce217a5a409efe68cbafb4338743aed5d146491304e"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/analysis-summary-v1.json",
+      "sha256": "7edd1e6d5c2554b56797b100fb992c222ed6706f4e3746e2dfef9d4640bd9a68"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/analyze.py",
+      "sha256": "cb9766bcde3092ebf83f6584e5d2f2f5a5f2d17059048be61a291c3bd14f06fb"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/artifact-hashes-v1.json",
+      "sha256": "115d004254e58f5feb20f9b056363ec1f879bfea62620ce6f46c8332f796ba9a"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/b1-actual-response-replay-v1.json",
+      "sha256": "5f7e82ebd62923437784a7b147cf12c7b81b2697bd4640b6476e76479e5f4204"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/backend-confusion-matrices-v1.json",
+      "sha256": "ebed4f5b0002267b43c37f923e8c965a7fef80ef4ac7811e006a9a79f7f2050e"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/baseline-verification-v1.json",
+      "sha256": "38c28bafc462767589de886a149931ee0b964600262ed7076bf77bf95a5bac31"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/budget-accounting-v1.json",
+      "sha256": "2f2d37cf97c47ffabb23d48582200c591700092c479e33c24303612f109865fa"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/call-savings-v1.json",
+      "sha256": "1e0cf849f93adb71925161b98fb5adbf34925cf604a3119b75dae8fb10f7b16f"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/campaign-record-v1.json",
+      "sha256": "f7400977be0437b356ed344d28bfa4d0822e7ccd5fe653f9fefd42ab38e57591"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/challenge-freeze-v1.json",
+      "sha256": "f9da2e64801b6724d827712c380d50f3cb22b26085b6c4c2742f4b8b6bf65b1d"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/challenge40-v1.json",
+      "sha256": "99d07594050a05a967acc851ef425e3066bd3b6a560ae7b6e7485294479b79aa"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/development-controls-v1.json",
+      "sha256": "6dbed49cd6916907de6ef70730133a8fc661389b7133c56a63281aa460e08f09"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/fallback-metrics-v1.json",
+      "sha256": "cc12dbb187cc3fb09c6f1512efe0a50fdf258481f96ac1ed7d41acacc83e8766"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/final-verification-v1.json",
+      "sha256": "3e7f3b99da948483ec2f37a966a392243793db65d8573ca5bc8d623d3de165c1"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/frozen-candidate-v1.json",
+      "sha256": "18890789435a8c830b479bd602158d948f9c1796880b7985bd3c217fd8a66d06"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/historical-actual-response-replay-v1.json",
+      "sha256": "922ba5196ec411b14e45ad67e40c2ac13ab03681a11e1203458e25843d7936e3"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/historical-evaluation-results-v1.json",
+      "sha256": "b1fcdc15e10f23fe81e46fa7a72d88b3ce5b3afff48daef8e4e01c5289d1dee6"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/hybrid-challenge-observations-v1.json",
+      "sha256": "34e646db0ca90b39014ed7a63d2d83245e3463aac100bcea2c81382be06fc22c"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/incremental-coverage-metrics-v1.json",
+      "sha256": "6e839eb32c5c61f01b7f2ddae7e8cc5fbfcd802f8edc2a1cf243da27f117319c"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/independent-raw-review-v1.json",
+      "sha256": "91e36715cdf6de79ae929a5a6b03a488723fb252ee53d60e4374196e56cd1787"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/model-comparison-observations-v1.json",
+      "sha256": "07b2ad7aac13e2af6df7e8d2607e7e75b4bf4398d47528f3adc2e4849a12eb2b"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/model-specific-metrics-v1.json",
+      "sha256": "06c6c249d96b385986e3f7496b92879d796740ff0cecdab1b2654033b578f207"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/offline-observations-v1.json",
+      "sha256": "a6eff133722cadce35f780bd5fa138548c8d30eeb3275ce0d802a59b5d9052ba"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/offline-package-verification-v1.json",
+      "sha256": "976fc7d36c5831ce521ac02829fd6fec78f39bd96e2ca68447ff7cf0bafb912a"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/offline-verification-v1.json",
+      "sha256": "638760382c059b8b2aa7c50197b26784bd5541681a50e2d3fabd468b34a59790"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/original-c-fresh20-observations-v1.json",
+      "sha256": "88b4de50eecd2d60c49441282ee68cffb8a79357f25dbdff57a680a10c6c828b"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/original-c-frozen40-observations-v1.json",
+      "sha256": "d821d810de1f5d15c416c9c8ffb4e754fdf9f6229f37accb4378e0656d6d46a3"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/original-c-targets-v1.json",
+      "sha256": "62d5ca53823f306889e4bef8c0670a95f24c32f53ec30fd4ea22f8972cd67eb0"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/paired-comparisons-v1.json",
+      "sha256": "a44ccb40261f52cd16308cc78cfce47680a08c2f3ad61ac628d1768a5fa4b056"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/parser-only-observations-v1.json",
+      "sha256": "ea5b98ef2b00ea47e719cc298a8da3f3404a0fee5aaec646ce6d216d6d1b1181"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/performance-v1.json",
+      "sha256": "ee3d814996cec39d387d95afe0b826031a615f9fbfcea4b6f2ce352b5cdfed97"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/phase-metrics-v1.json",
+      "sha256": "d57b9f2e051f3818495d726a78fb50e9c7630cd551f728aad0651181c78754d3"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/preflight.json",
+      "sha256": "2a48def3ea0afbbaf078ca49da819ffdfb862c5ec3a18b8474c2306051d8c2bb"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/preservation-v1.json",
+      "sha256": "0892e423dba1366204bd9f4e14b47db1c81c4adca00047e3393d30922b72a29e"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/quota-and-campaign-plan-v1.json",
+      "sha256": "96a7c9e2ed916f93af9ac41334b5542ee97889dc3c3540d38941d9c467825ea2"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/readme-preservation-v1.json",
+      "sha256": "3cc49a7b6ae5c4b86f26a0b1b7ddc381b2be75143c970c47b483ffdca463e438"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/reference-raw-review-v1.json",
+      "sha256": "0906c96d82ff693f65a04a21b5da52ac1cfe9be1845f362dc64836f3160bbcfe"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/remaining-failures-v1.json",
+      "sha256": "287c6dc39d5c2c11f2fa4918df73cd7daaed9631a4ac00cbbd23a0fcce34b063"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/report.py",
+      "sha256": "d6f852f30b4b540f1fee30584279dbec6cb3d0478e3bf9356f0785d93476b2e3"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/routing-confusion-v1.json",
+      "sha256": "90c3e90dfbda4101607e2a3c62fd1a66796d5ce1e65176ab8aac0ec994bf234a"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/routing-observations-v1.json",
+      "sha256": "84285b6c6b15e1461c6fd2f5bf5bf713ee077e1fce19f45e42ff4d32434ea9f1"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/same-response-replay-v1.json",
+      "sha256": "fff1ced8bee6d68d79188d74856831b4f1107863b4fcb678d6559fe3d9c8461e"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/test-suites-v1.json",
+      "sha256": "4a45e19bbaa213966fdfdc2df008751934f7bfc49fa3a9b44aeae7b48c93bf0e"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/verify.py",
+      "sha256": "0297c9d7a2baba3afe3586defa8a6a596cdd967ee77f968a0d5049f3c52af2c0"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/source-before-v1.json",
+      "sha256": "56aa78fd177594b76a81c8494679facec9279d7b3ce5a52d7d01bc0b0a655306"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/source-diagnostic-r2-v2.json",
+      "sha256": "f93e9b4183faabc37962e4331c2b6da0c1d3a96411f03274d938059fc9875921"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/source-diagnostic-v2.json",
+      "sha256": "c6ddf57ce80a5ca8840b70ff7ba5a4eefd0de7c6f6a7b0a53ba39c282d39049d"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/source-final-v2.json",
+      "sha256": "07f16422109db9c2ec2731fbb836e552f462a97d071125865a2609b88a48437f"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/source-final-v3.json",
+      "sha256": "6823138df1e16d1d667b7f77bf21d00a286d63a71909c41df558592c10f7d697"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/source-frozen-final-v3.json",
+      "sha256": "f796f27bf17e76ae15cf73229ea2273192f11040b7cbbc5779f1e0a9c9410ec2"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/source-frozen-v2.json",
+      "sha256": "4785a2c6e433c9225c73392b90cb071a583d2dfc9ca51c79cb52873f6551b04a"
+    },
+    {
+      "path": "ai-agent-service/src/main/java/com/example/aiagent/model/GeminiHybridEvaluation.java",
+      "sha256": "34fdd793ff9df37423af5161dacc0f688aad9bd5d491a37671c281de913edc84"
+    },
+    {
+      "path": "ai-agent-service/src/main/java/com/example/aiagent/model/GeminiHybridReplay.java",
+      "sha256": "521ff0ea8dfeba7915796dd1e908a8e86d7500bcdeb8ff265ed7b8a544c92aa5"
+    },
+    {
+      "path": "ai-agent-service/src/main/java/com/example/aiagent/model/VietnameseHybridRouting.java",
+      "sha256": "6f41a8a065d83791b7f54a63b004c0fa00a1ab1a48dd2fd89d9f09031da75704"
+    },
+    {
+      "path": "ai-agent-service/src/main/java/com/example/aiagent/nlu/VietnameseContextResolver.java",
+      "sha256": "505b5eb17b3c41fe844eb1ca49b1744df581779d3933e28a35c86d979d28ef3d"
+    },
+    {
+      "path": "ai-agent-service/src/main/java/com/example/aiagent/orchestration/PendingClarification.java",
+      "sha256": "9c93991209e47cb900f6f6f112629265ed254fbe6b029790eaa34371b6f75cef"
+    },
+    {
+      "path": "ai-agent-service/src/test/java/com/example/aiagent/model/VietnameseContextRoutingRegressionTest.java",
+      "sha256": "2d29d283c91bac5d2045dbc7e25bedeba35fdf3ab5e5039f28eaa0284acbe360"
+    },
+    {
+      "path": "ai-agent-service/src/test/java/com/example/aiagent/model/VietnameseHybridRoutingTest.java",
+      "sha256": "7305c44f1ddb74563c51f6ea55be55047468165d6b76849f97f3a54108059eb2"
+    },
+    {
+      "path": "ai-agent-service/src/test/java/com/example/aiagent/orchestration/VietnameseContextDevelopmentTest.java",
+      "sha256": "bfac94e1e6cec5c7910242697a77a7b184eadbd412e548269fca8be5009c3c28"
+    },
+    {
+      "path": "ai-agent-service/src/test/java/com/example/aiagent/orchestration/VietnameseContextEvaluationTest.java",
+      "sha256": "f82365864be38d572da28ba177bb4fa9c0ebca5e1a373bd016b45baf043dfe4f"
+    }
+  ]
+}

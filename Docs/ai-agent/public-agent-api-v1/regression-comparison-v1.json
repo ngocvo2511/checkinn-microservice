@@ -1,0 +1,140 @@
+{
+ "comparison": {
+  "maven": {
+   "accepted": "1373 PASS / 0 F / 0 E / 0 S (baseline, reproduced)",
+   "final": "1380 PASS / 0 F / 0 E / 0 S (final, +7 new)",
+   "preserved": true
+  },
+  "targetedClosure": {
+   "accepted": "29/29 scenarios, 53/53 turns, 12/12 positive",
+   "final": "29/29 scenarios, 53/53 turns, 12/12 positive",
+   "preserved": true
+  },
+  "main60Reviewed": {
+   "accepted": "59/60, 97/98, 27/28 positive; only AE2E1-018",
+   "final": "59/60, 97/98, 27/28; nonExact=['AE2E1-018']",
+   "preserved": true
+  },
+  "main60": {
+   "accepted": "59/60, 97/98 (replay)",
+   "final": "59/60, 97/98",
+   "preserved": true
+  },
+  "fresh12": {
+   "accepted": "12/12, 22/22",
+   "final": "12/12, 22/22",
+   "preserved": true
+  },
+  "currentPolicyV1": {
+   "accepted": "7/8, 10/11",
+   "final": "7/8, 10/11",
+   "preserved": true
+  },
+  "currentPolicyV2": {
+   "accepted": "8/8, 11/11",
+   "final": "8/8, 11/11",
+   "preserved": true
+  },
+  "supplemental": {
+   "accepted": "11/11",
+   "final": "11/11",
+   "preserved": true
+  },
+  "routesExtra": {
+   "accepted": "3/3",
+   "final": "3/3",
+   "preserved": true
+  },
+  "development": {
+   "accepted": "8/8",
+   "final": "8/8",
+   "preserved": true
+  },
+  "contextCheckpointReviewed": {
+   "accepted": "40/40, 85/85",
+   "final": "40/40, 85/85",
+   "preserved": true
+  },
+  "contextCheckpointStrict": {
+   "accepted": "37/40, 81/85",
+   "final": "37/40, 81/85",
+   "preserved": true
+  },
+  "supported60": {
+   "accepted": "60/60, 0 NLU model calls",
+   "final": "60/60, 0 NLU model calls",
+   "preserved": true
+  },
+  "historicalContext": {
+   "accepted": "26 PASS / 13 FAIL / 0 NA / 1 NOT_RUN",
+   "final": "26 PASS / 13 FAIL / 0 NA / 1 NOT_RUN",
+   "preserved": true
+  },
+  "historicalNonContext": {
+   "accepted": "25 PASS / 14 FAIL / 0 NA / 1 NOT_RUN",
+   "final": "25 PASS / 14 FAIL / 0 NA / 1 NOT_RUN",
+   "preserved": true
+  },
+  "AE2E1-018": {
+   "accepted": "intentional INSUFFICIENT_EVIDENCE mismatch",
+   "final": "still the only main60-reviewed mismatch",
+   "preserved": true
+  },
+  "AE2E1-033": {
+   "accepted": "fixed (bounded ordinal grammar)",
+   "final": "exact in main60/main60-reviewed",
+   "preserved": true
+  }
+ },
+ "intentionalBehaviourChanges": [
+  {
+   "change": "Unknown/legacy paths (e.g. /api/ai/read/chat, /actuator/env) now answer 401 instead of 404 when unauthenticated",
+   "cause": "Secure-default Spring Security chain: anyRequest().denyAll() except health and the authenticated Agent API",
+   "test": "AgentFoundationTest assertion updated from 404 to 401 (still asserts no legacy endpoint is reachable)",
+   "security": "stricter",
+   "business": "none"
+  },
+  {
+   "change": "ai-agent-service refuses to start without jwt.secret (>=32 bytes)",
+   "cause": "fail-closed JWT configuration",
+   "test": "AgentFoundationTest supplies a synthetic test secret; AgentApiSecurityUnitTest asserts startup failure",
+   "security": "stricter",
+   "business": "deployment must provide SECRET_KEY (ai-agent-service is not in docker compose today)"
+  },
+  {
+   "change": "InMemoryConversationStore.begin() refuses owned (public) conversations with NOT_FOUND",
+   "cause": "owner-checked admission only via beginOwned",
+   "test": "all internal cohorts unaffected (they never use owned conversations)",
+   "security": "stricter",
+   "business": "none"
+  }
+ ],
+ "unintendedRegressions": [],
+ "sealedArtifacts": {
+  "sealedV1Artifacts": {
+   "matched": 89,
+   "mismatched": 0,
+   "missing": 0,
+   "details": []
+  },
+  "datasets": {
+   "matched": 3,
+   "mismatched": 0,
+   "missing": 0,
+   "details": {
+    "VEX1": "ai-agent-service/src/main/resources/gemini/extraction-candidates-v1.json (+ test copy vietnamese-extraction-live-candidates.json)",
+    "VNE1": "ai-agent-service/src/{main,test}/resources/gemini/vietnamese-nlu-evaluation-candidates-v1.json",
+    "historical10A": "ai-agent-service/src/test/resources/nlu/historical-10a.json"
+   }
+  },
+  "targetedFreezeNonJava": "13/13",
+  "targetedFreezeJavaChangedByThisBatch": [
+   "ai-agent-service/src/main/java/com/example/aiagent/orchestration/AgentOrchestrator.java",
+   "ai-agent-service/src/main/java/com/example/aiagent/orchestration/ConversationStore.java",
+   "ai-agent-service/src/main/java/com/example/aiagent/orchestration/InMemoryConversationStore.java",
+   "ai-agent-service/src/main/java/com/example/aiagent/orchestration/OrchestrationConfiguration.java",
+   "ai-agent-service/src/main/java/com/example/aiagent/orchestration/ResultSetReferences.java"
+  ],
+  "note": "Labels in closure-v1 preserved-hashes are dataset names, resolved by content hash. The 89 sealed full-synthetic-e2e-v1 entries (88 artifacts + freeze script) are byte-identical. Changed .java files listed under targetedFreezeJavaChangedByThisBatch are expected source changes of this batch; non-formal replays skip .java hashes, formal replay of closure-v1 would (correctly) refuse to run against the new candidate."
+ }
+}
