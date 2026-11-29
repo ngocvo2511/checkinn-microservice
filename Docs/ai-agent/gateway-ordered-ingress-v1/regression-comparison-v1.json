@@ -1,0 +1,104 @@
+{
+ "source": "regression-replay-v1.log + replay observation files in this directory",
+ "tracks": {
+  "Public API (v2 dataset, default)": {
+   "accepted": "39/39, 216/216 (v1)",
+   "final": "39/39 (37 enabled + 2 disabled), 217/217 steps",
+   "enabled": "37/37, steps 212/212 fail=[]",
+   "disabled": "2/2, steps 5/5 fail=[]"
+  },
+  "Public API (sealed v1 dataset replay)": {
+   "final": "38/39, 215/216 — only PAPI-REV-001 step 2 (intentional 10B.5C contract change)",
+   "enabled": "36/37, steps 210/211 fail=['PAPI-REV-001']"
+  },
+  "Authentication controls": {
+   "accepted": "70/70",
+   "final": "70/70 EXECUTED_PASS (auth-replay/targeted-security-results-v1.json); Redis client failure 4/4"
+  },
+  "Actual Redis protocol": {
+   "accepted": "13/13",
+   "final": "RETAINED_EVIDENCE (auth/Redis code unchanged; opt-in tests skipped 2)"
+  },
+  "Targeted synthetic E2E": {
+   "accepted": "29/29, 53/53",
+   "final": "29/29, turns 53/53"
+  },
+  "Reviewed main60": {
+   "accepted": "59/60, 97/98 (AE2E1-018)",
+   "final": "59/60, turns 97/98 (mismatch ['AE2E1-018'])"
+  },
+  "main60": {
+   "accepted": "59/60, 97/98",
+   "final": "59/60, turns 97/98 (mismatch ['AE2E1-018'])"
+  },
+  "Fresh12": {
+   "accepted": "12/12, 22/22",
+   "final": "12/12, turns 22/22"
+  },
+  "Current-policy v1": {
+   "accepted": "7/8, 10/11",
+   "final": "7/8, turns 10/11 (mismatch ['POLICY1-008'])"
+  },
+  "Current-policy v2": {
+   "accepted": "8/8, 11/11",
+   "final": "8/8, turns 11/11"
+  },
+  "Supplemental / routes-extra / development": {
+   "accepted": "11/11 / 3/3 / 8/8",
+   "final": [
+    "11/11, turns 11/11",
+    "3/3, turns 9/9",
+    "8/8, turns 14/14"
+   ]
+  },
+  "Context reviewed / strict": {
+   "accepted": "40/40, 85/85 / 37/40, 81/85",
+   "final": [
+    "scenarios=40/40 turns=85/85",
+    "scenarios=37/40 turns=81/85"
+   ]
+  },
+  "Supported Vietnamese NLU": {
+   "accepted": "60/60, 0 NLU model calls",
+   "final": "VietnameseNluTest 64/64 tests PASS (asserts supported60 and zero NLU model calls)"
+  },
+  "Historical context": {
+   "accepted": "26/13/0/1",
+   "final": {
+    "PASS": 26,
+    "FAIL": 13,
+    "NOT_APPLICABLE": 0,
+    "NOT_RUN": 1
+   }
+  },
+  "Historical non-context": {
+   "accepted": "25/14/0/1",
+   "final": {
+    "PASS": 25,
+    "FAIL": 14,
+    "NOT_APPLICABLE": 0,
+    "NOT_RUN": 1
+   }
+  }
+ },
+ "unintendedRegressions": 0,
+ "intendedContractChanges": [
+  "PAPI-REV-001 (busy → supersession)"
+ ],
+ "AE2E1-018": "intentional mismatch preserved",
+ "gatewayE2EStability": {
+  "formal": [
+   29,
+   1
+  ],
+  "replay2": [
+   29,
+   1
+  ],
+  "replay3": [
+   29,
+   1
+  ],
+  "identicalVerdicts": true
+ }
+}

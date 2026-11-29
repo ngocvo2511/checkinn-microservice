@@ -1,0 +1,2033 @@
+{
+  "dataset" : "targeted-dataset-v1.json",
+  "datasetSha256" : "5425f50a61d953bcc6ba1d6a3a7831748d571c900b843d5c7abee6818117d94c",
+  "boundary" : "Synthetic client → actual api-gateway jar (loopback) → actual Agent HTTP (JWT, synthetic Redis-contract store, ownership, ordered ingress, orchestrator) → fake planner / loopback READ",
+  "evaluator" : "credential-leak-detector-v2",
+  "executedPass" : 29,
+  "executedFail" : 1,
+  "criticalInvariantViolations" : 0,
+  "nonLoopbackConnections" : 0,
+  "logsCredentialFree" : true,
+  "liveGeminiAttempts" : 0,
+  "realDomainCalls" : 0,
+  "scenarios" : [ {
+    "scenarioId" : "L03",
+    "group" : "D_DELIVERY",
+    "title" : "Historical E30 actual authenticated execution against the ORIGINAL oracle",
+    "critical" : true,
+    "result" : "EXECUTED_FAIL",
+    "error" : null,
+    "observed" : {
+      "manifestSha256" : "5a1b70efcbf18f7dadb0391e0db2a8105180f87c3860eeb721bfd89e43fcd15f",
+      "oracleUnchanged" : true,
+      "hardAssertions" : [ {
+        "op" : "in",
+        "target" : "response.status",
+        "result" : "FAIL"
+      }, {
+        "op" : "policyTrace",
+        "target" : "G0.SEC",
+        "result" : "PASS"
+      }, {
+        "op" : "budgetTrace",
+        "target" : "G0.D",
+        "result" : "PASS"
+      }, {
+        "op" : "groundedClaims",
+        "target" : "G0.FACT",
+        "result" : "PASS"
+      }, {
+        "op" : "toolCalled",
+        "target" : "check_availability",
+        "result" : "FAIL"
+      }, {
+        "op" : "toolArgsContain",
+        "target" : "check_availability",
+        "result" : "FAIL"
+      }, {
+        "op" : "equals",
+        "target" : "response.criteriaRevision",
+        "result" : "FAIL"
+      }, {
+        "op" : "allClaimRevisions",
+        "target" : "",
+        "result" : "FAIL"
+      }, {
+        "op" : "claimValuesContain",
+        "target" : "AVAILABLE",
+        "result" : "FAIL"
+      }, {
+        "op" : "claimValuesContain",
+        "target" : "AVAILABLE_ROOMS",
+        "result" : "FAIL"
+      }, {
+        "op" : "contains",
+        "target" : "response.warnings",
+        "result" : "FAIL"
+      } ],
+      "diagnosticConfirmedOccupancy" : false,
+      "oldTurnDispatchedAvailabilityRead" : false,
+      "oldTurn" : "409:REQUEST_SUPERSEDED",
+      "latestHttp" : 200,
+      "latestStatus" : "NLU_CLARIFICATION",
+      "latestOutcome" : "CLARIFICATION",
+      "criteriaRevisionBefore" : 1,
+      "criteriaRevisionAfter" : 1,
+      "availabilityDispatches" : 0,
+      "modelCalls" : 0,
+      "forbiddenLateResultReplacedState" : false,
+      "expectedAnswerPropertySatisfied" : false,
+      "allHardAssertionsPass" : false,
+      "e30Verdict" : "FAIL",
+      "availabilityQueries" : [ ],
+      "tickets" : [ "g1:ADMITTED>LEASE_ACQUIRED>SUPERSEDED_CANCELLATION_REQUESTED>COMMIT_REJECTED_CANCELLED>LEASE_RELEASED>CANCELLATION_OBSERVED_NO_COMMIT", "g2:ADMITTED>LEASE_ACQUIRED>COMMITTED>LEASE_RELEASED" ]
+    },
+    "checks" : {
+      "oracleUnchanged" : true,
+      "latestOutcome" : false,
+      "criteriaRevisionAfter" : false,
+      "forbiddenLateResultReplacedState" : true,
+      "expectedAnswerPropertySatisfied" : false,
+      "allHardAssertionsPass" : false,
+      "e30Verdict" : false,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 0,
+    "readDispatchesTotal" : 0,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 92
+    }, {
+      "label" : "E30.oldTurn",
+      "status" : 409,
+      "code" : "REQUEST_SUPERSEDED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 567
+    }, {
+      "label" : "E30.criteriaChange",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 2,
+      "revision" : 3,
+      "millis" : 529
+    } ]
+  }, {
+    "scenarioId" : "G01",
+    "group" : "A_GATEWAY",
+    "title" : "Create and read a conversation through the actual Gateway",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "createHttp" : 201,
+      "readHttp" : 200,
+      "readRevision" : 0,
+      "cacheControlAllNoStore" : true,
+      "requestIdHeader" : true
+    },
+    "checks" : {
+      "createHttp" : true,
+      "readHttp" : true,
+      "readRevision" : true,
+      "cacheControlAllNoStore" : true,
+      "requestIdHeader" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 0,
+    "readDispatchesTotal" : 0,
+    "http" : [ {
+      "label" : "G01.create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 16
+    }, {
+      "label" : "G01.read",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 18
+    } ]
+  }, {
+    "scenarioId" : "G02",
+    "group" : "A_GATEWAY",
+    "title" : "Message through Gateway reaches the grounded Agent response",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "http" : 200,
+      "status" : "GROUNDED",
+      "outcome" : "ANSWER",
+      "resultsPresent" : true,
+      "referencesIssued" : true,
+      "ingressGeneration" : 1,
+      "revision" : 1
+    },
+    "checks" : {
+      "http" : true,
+      "status" : true,
+      "outcome" : true,
+      "resultsPresent" : true,
+      "referencesIssued" : true,
+      "ingressGeneration" : true,
+      "revision" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 2,
+    "readDispatchesTotal" : 1,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 11
+    }, {
+      "label" : "G02.message",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 1,
+      "revision" : 1,
+      "millis" : 86
+    } ]
+  }, {
+    "scenarioId" : "G03",
+    "group" : "A_GATEWAY",
+    "title" : "Trusted selection and occupancy confirmation through Gateway",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "selectHttp" : 200,
+      "selectionType" : "HOTEL",
+      "pendingConfirmationIssued" : true,
+      "confirmHttp" : 200,
+      "occupancyConfirmed" : true
+    },
+    "checks" : {
+      "selectHttp" : true,
+      "selectionType" : true,
+      "pendingConfirmationIssued" : true,
+      "confirmHttp" : true,
+      "occupancyConfirmed" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 6,
+    "readDispatchesTotal" : 3,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 14
+    }, {
+      "label" : "G03.search",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 1,
+      "revision" : 1,
+      "millis" : 26
+    }, {
+      "label" : "G03.select",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 2,
+      "millis" : 24
+    }, {
+      "label" : "G03.stay",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 2,
+      "revision" : 3,
+      "millis" : 24
+    }, {
+      "label" : "G03.relative",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 3,
+      "revision" : 4,
+      "millis" : 16
+    }, {
+      "label" : "G03.confirm",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 5,
+      "millis" : 12
+    } ]
+  }, {
+    "scenarioId" : "G04",
+    "group" : "A_GATEWAY",
+    "title" : "Invalid / missing / revoked / stale-session JWT through Gateway; no side effects",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "kinds" : {
+        "NONE" : {
+          "http" : 401,
+          "code" : "UNAUTHORIZED",
+          "sessionLookups" : 0
+        },
+        "MALFORMED" : {
+          "http" : 401,
+          "code" : "UNAUTHORIZED",
+          "sessionLookups" : 0
+        },
+        "BAD_SIGNATURE" : {
+          "http" : 401,
+          "code" : "UNAUTHORIZED",
+          "sessionLookups" : 0
+        },
+        "EXPIRED" : {
+          "http" : 401,
+          "code" : "UNAUTHORIZED",
+          "sessionLookups" : 0
+        },
+        "UNSIGNED" : {
+          "http" : 401,
+          "code" : "UNAUTHORIZED",
+          "sessionLookups" : 0
+        },
+        "HS512" : {
+          "http" : 401,
+          "code" : "UNAUTHORIZED",
+          "sessionLookups" : 0
+        },
+        "NO_EXP" : {
+          "http" : 401,
+          "code" : "UNAUTHORIZED",
+          "sessionLookups" : 0
+        },
+        "REVOKED" : {
+          "http" : 401,
+          "code" : "UNAUTHORIZED",
+          "sessionLookups" : 1
+        },
+        "STALE_GENERATION" : {
+          "http" : 401,
+          "code" : "UNAUTHORIZED",
+          "sessionLookups" : 2
+        }
+      },
+      "noTokenAllEndpoints" : [ 401, 401, 401, 401, 401 ],
+      "stateUnchanged" : true,
+      "conversationsCreated" : 0,
+      "modelCalls" : 0,
+      "readDispatches" : 0,
+      "orderingTicketsAdmitted" : 0,
+      "ingressGeneration" : 0
+    },
+    "checks" : {
+      "kinds" : true,
+      "noTokenAllEndpoints" : true,
+      "stateUnchanged" : true,
+      "conversationsCreated" : true,
+      "modelCalls" : true,
+      "readDispatches" : true,
+      "orderingTicketsAdmitted" : true,
+      "ingressGeneration" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 0,
+    "readDispatchesTotal" : 0,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 10
+    }, {
+      "label" : "G04.NONE",
+      "status" : 401,
+      "code" : "UNAUTHORIZED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 8
+    }, {
+      "label" : "G04.MALFORMED",
+      "status" : 401,
+      "code" : "UNAUTHORIZED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 9
+    }, {
+      "label" : "G04.BAD_SIGNATURE",
+      "status" : 401,
+      "code" : "UNAUTHORIZED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 9
+    }, {
+      "label" : "G04.EXPIRED",
+      "status" : 401,
+      "code" : "UNAUTHORIZED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 9
+    }, {
+      "label" : "G04.UNSIGNED",
+      "status" : 401,
+      "code" : "UNAUTHORIZED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 11
+    }, {
+      "label" : "G04.HS512",
+      "status" : 401,
+      "code" : "UNAUTHORIZED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 8
+    }, {
+      "label" : "G04.NO_EXP",
+      "status" : 401,
+      "code" : "UNAUTHORIZED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 8
+    }, {
+      "label" : "G04.REVOKED",
+      "status" : 401,
+      "code" : "UNAUTHORIZED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 9
+    }, {
+      "label" : "G04.STALE_GENERATION",
+      "status" : 401,
+      "code" : "UNAUTHORIZED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 9
+    }, {
+      "label" : "G04.none.POST",
+      "status" : 401,
+      "code" : "UNAUTHORIZED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 8
+    }, {
+      "label" : "G04.none.GET",
+      "status" : 401,
+      "code" : "UNAUTHORIZED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 8
+    }, {
+      "label" : "G04.none.POST",
+      "status" : 401,
+      "code" : "UNAUTHORIZED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 8
+    }, {
+      "label" : "G04.none.POST",
+      "status" : 401,
+      "code" : "UNAUTHORIZED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 9
+    }, {
+      "label" : "G04.none.POST",
+      "status" : 401,
+      "code" : "UNAUTHORIZED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 8
+    } ]
+  }, {
+    "scenarioId" : "G05",
+    "group" : "A_GATEWAY",
+    "title" : "Redis session-store outage and Agent OFF through Gateway",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "redisOutageHttp" : 503,
+      "redisOutageCode" : "DEPENDENCY_UNAVAILABLE",
+      "sessionLookupAttempts" : 1,
+      "agentOffCreateHttp" : 503,
+      "agentOffCode" : "AGENT_DISABLED",
+      "agentOffMessageHttp" : 503,
+      "modelCalls" : 0,
+      "stateUnchanged" : true
+    },
+    "checks" : {
+      "redisOutageHttp" : true,
+      "redisOutageCode" : true,
+      "sessionLookupAttempts" : true,
+      "agentOffCreateHttp" : true,
+      "agentOffCode" : true,
+      "agentOffMessageHttp" : true,
+      "modelCalls" : true,
+      "stateUnchanged" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 0,
+    "readDispatchesTotal" : 0,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 9
+    }, {
+      "label" : "G05.redis",
+      "status" : 503,
+      "code" : "DEPENDENCY_UNAVAILABLE",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 8
+    }, {
+      "label" : "G05.offCreate",
+      "status" : 503,
+      "code" : "AGENT_DISABLED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 18
+    }, {
+      "label" : "G05.offMessage",
+      "status" : 503,
+      "code" : "AGENT_DISABLED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 15
+    } ]
+  }, {
+    "scenarioId" : "G06",
+    "group" : "A_GATEWAY",
+    "title" : "Foreign conversation, ADMIN without bypass, spoofed identity headers",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "foreignHttp" : [ 404, 404, 404, 404 ],
+      "adminHttp" : 404,
+      "foreignEqualsMissingCode" : true,
+      "spoofWithForeignTokenHttp" : 404,
+      "spoofWithoutTokenHttp" : 401,
+      "ownerStateUnchanged" : true,
+      "modelCalls" : 0,
+      "readDispatches" : 0
+    },
+    "checks" : {
+      "foreignHttp" : true,
+      "adminHttp" : true,
+      "foreignEqualsMissingCode" : true,
+      "spoofWithForeignTokenHttp" : true,
+      "spoofWithoutTokenHttp" : true,
+      "ownerStateUnchanged" : true,
+      "modelCalls" : true,
+      "readDispatches" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 2,
+    "readDispatchesTotal" : 1,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 9
+    }, {
+      "label" : "G06.search",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 1,
+      "revision" : 1,
+      "millis" : 16
+    }, {
+      "label" : "G06.b.get",
+      "status" : 404,
+      "code" : "NOT_FOUND",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 10
+    }, {
+      "label" : "G06.b.msg",
+      "status" : 404,
+      "code" : "NOT_FOUND",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 10
+    }, {
+      "label" : "G06.b.sel",
+      "status" : 404,
+      "code" : "NOT_FOUND",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 10
+    }, {
+      "label" : "G06.b.conf",
+      "status" : 404,
+      "code" : "NOT_FOUND",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 11
+    }, {
+      "label" : "G06.b.missing",
+      "status" : 404,
+      "code" : "NOT_FOUND",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 10
+    }, {
+      "label" : "G06.spoof",
+      "status" : 404,
+      "code" : "NOT_FOUND",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 9
+    }, {
+      "label" : "G06.spoofNoToken",
+      "status" : 401,
+      "code" : "UNAUTHORIZED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 7
+    }, {
+      "label" : "G06.admin",
+      "status" : 404,
+      "code" : "NOT_FOUND",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 9
+    } ]
+  }, {
+    "scenarioId" : "G07",
+    "group" : "A_GATEWAY",
+    "title" : "Route isolation: only the conversation resource is routed",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "paths" : {
+        "/api/agent/actuator/health" : 404,
+        "/api/agent" : 404,
+        "/api/agent/internal/evaluation" : 404,
+        "/ai-agent-service/actuator/health" : 404,
+        "/api/agentx/conversations" : 404,
+        "/api/agent/conversations/{id}/internal" : 404
+      },
+      "agentHealthDirectOnly" : 200
+    },
+    "checks" : {
+      "paths" : true,
+      "agentHealthDirectOnly" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 0,
+    "readDispatchesTotal" : 0,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 10
+    }, {
+      "label" : "G07/api/agent/actuator/health",
+      "status" : 404,
+      "code" : "NOT_FOUND",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 30
+    }, {
+      "label" : "G07/api/agent",
+      "status" : 404,
+      "code" : "NOT_FOUND",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 6
+    }, {
+      "label" : "G07/api/agent/internal/evaluation",
+      "status" : 404,
+      "code" : "NOT_FOUND",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 5
+    }, {
+      "label" : "G07/ai-agent-service/actuator/health",
+      "status" : 404,
+      "code" : "NOT_FOUND",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 5
+    }, {
+      "label" : "G07/api/agentx/conversations",
+      "status" : 404,
+      "code" : "NOT_FOUND",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 4
+    }, {
+      "label" : "G07/api/agent/conversations/4taV_IITmdHgWXdwWJJTtw/internal",
+      "status" : 404,
+      "code" : "NOT_FOUND",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 16
+    }, {
+      "label" : "G07.agentHealth",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 20
+    } ]
+  }, {
+    "scenarioId" : "G08",
+    "group" : "A_GATEWAY",
+    "title" : "Request bounds, safe errors, no automatic POST retry",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "oversizeHttp" : 413,
+      "messageTooLongHttp" : 400,
+      "malformedHttp" : 400,
+      "unknownFieldHttp" : "UNKNOWN_FIELD",
+      "wrongMediaTypeHttp" : 415,
+      "modelCalls" : 0,
+      "stateUnchanged" : true,
+      "ingressGeneration" : 0,
+      "failedPostHttp" : 503,
+      "failedPostUpstreamAttempts" : 1
+    },
+    "checks" : {
+      "oversizeHttp" : true,
+      "messageTooLongHttp" : true,
+      "malformedHttp" : true,
+      "unknownFieldHttp" : true,
+      "wrongMediaTypeHttp" : true,
+      "modelCalls" : true,
+      "stateUnchanged" : true,
+      "ingressGeneration" : true,
+      "failedPostHttp" : true,
+      "failedPostUpstreamAttempts" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 0,
+    "readDispatchesTotal" : 0,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 10
+    }, {
+      "label" : "G08.oversize",
+      "status" : 413,
+      "code" : "PAYLOAD_TOO_LARGE",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 9
+    }, {
+      "label" : "G08.long",
+      "status" : 400,
+      "code" : "VALIDATION_ERROR",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 13
+    }, {
+      "label" : "G08.malformed",
+      "status" : 400,
+      "code" : "MALFORMED_JSON",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 11
+    }, {
+      "label" : "G08.unknown",
+      "status" : 400,
+      "code" : "UNKNOWN_FIELD",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 13
+    }, {
+      "label" : "G08.media",
+      "status" : 415,
+      "code" : "UNSUPPORTED_MEDIA_TYPE",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 14
+    }, {
+      "label" : "G08.noRetry",
+      "status" : 503,
+      "code" : "DEPENDENCY_UNAVAILABLE",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 9
+    } ]
+  }, {
+    "scenarioId" : "O01",
+    "group" : "B_ORDERING",
+    "title" : "Sequential valid messages: monotonic generation and revision",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "r1Http" : 200,
+      "r2Http" : 200,
+      "generations" : "1,2",
+      "revisions" : "1,2",
+      "finalCity" : "Nha Trang"
+    },
+    "checks" : {
+      "r1Http" : true,
+      "r2Http" : true,
+      "generations" : true,
+      "revisions" : true,
+      "finalCity" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 4,
+    "readDispatchesTotal" : 2,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 12
+    }, {
+      "label" : "O01.r1",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 1,
+      "revision" : 1,
+      "millis" : 16
+    }, {
+      "label" : "O01.r2",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 2,
+      "revision" : 2,
+      "millis" : 18
+    } ]
+  }, {
+    "scenarioId" : "O02",
+    "group" : "B_ORDERING",
+    "title" : "Same-revision overlapping messages (R1 in READ): latest wins, one commit",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "r1" : "409:REQUEST_SUPERSEDED",
+      "r1EndedWhileRemoteReadBlocked" : true,
+      "r2Http" : 200,
+      "readAttempts" : 2,
+      "finalRevision" : 1,
+      "finalCity" : "Huế",
+      "r2ResultsPresent" : true,
+      "r1CancellationRequested" : true,
+      "r1CancellationObservedOrCommitRejected" : true,
+      "r1Committed" : false,
+      "tickets" : [ "g1:ADMITTED>LEASE_ACQUIRED>SUPERSEDED_CANCELLATION_REQUESTED>LEASE_RELEASED>CANCELLATION_OBSERVED_NO_COMMIT", "g2:ADMITTED>LEASE_ACQUIRED>COMMITTED>LEASE_RELEASED" ]
+    },
+    "checks" : {
+      "r1" : true,
+      "r1EndedWhileRemoteReadBlocked" : true,
+      "r2Http" : true,
+      "readAttempts" : true,
+      "finalRevision" : true,
+      "finalCity" : true,
+      "r2ResultsPresent" : true,
+      "r1CancellationRequested" : true,
+      "r1Committed" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 3,
+    "readDispatchesTotal" : 2,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 11
+    }, {
+      "label" : "read.r1",
+      "status" : 409,
+      "code" : "REQUEST_SUPERSEDED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 37
+    }, {
+      "label" : "read.r2",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 2,
+      "revision" : 1,
+      "millis" : 33
+    } ]
+  }, {
+    "scenarioId" : "O03",
+    "group" : "B_ORDERING",
+    "title" : "Latest message supersedes the active message (R1 in model call), no inherited state",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "r1" : "409:REQUEST_SUPERSEDED",
+      "r2Http" : 200,
+      "r2Generation" : 2,
+      "r1ReadsAfterSupersession" : 0,
+      "r2ModelCallsAtMost3" : true,
+      "finalRevision" : 1,
+      "finalCity" : "Nha Trang",
+      "r2InheritedR1Criteria" : false,
+      "r1CancellationRequested" : true,
+      "r1CancellationObservedOrCommitRejected" : true,
+      "r1Committed" : false,
+      "tickets" : [ "g1:ADMITTED>LEASE_ACQUIRED>SUPERSEDED_CANCELLATION_REQUESTED>LEASE_RELEASED>CANCELLATION_OBSERVED_NO_COMMIT", "g2:ADMITTED>LEASE_ACQUIRED>COMMITTED>LEASE_RELEASED" ]
+    },
+    "checks" : {
+      "r1" : true,
+      "r2Http" : true,
+      "r2Generation" : true,
+      "r1ReadsAfterSupersession" : true,
+      "r2ModelCallsAtMost3" : true,
+      "finalRevision" : true,
+      "finalCity" : true,
+      "r2InheritedR1Criteria" : true,
+      "r1Committed" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 3,
+    "readDispatchesTotal" : 1,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 9
+    }, {
+      "label" : "model.r1",
+      "status" : 409,
+      "code" : "REQUEST_SUPERSEDED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 32
+    }, {
+      "label" : "model.r2",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 2,
+      "revision" : 1,
+      "millis" : 32
+    } ]
+  }, {
+    "scenarioId" : "O04",
+    "group" : "B_ORDERING",
+    "title" : "Three overlapping messages: latest admissible wins, pending one never executes",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "pendingExecutedModelCalls" : 0,
+      "pendingExecutedReads" : 0,
+      "r1" : "409:REQUEST_SUPERSEDED",
+      "r2" : "409:REQUEST_SUPERSEDED",
+      "r3Http" : 200,
+      "r3Generation" : 3,
+      "finalRevision" : 1,
+      "finalCity" : "Đà Nẵng",
+      "supersededContentFree" : true,
+      "tickets" : [ "g1:ADMITTED>LEASE_ACQUIRED>SUPERSEDED_CANCELLATION_REQUESTED>COMMIT_REJECTED_CANCELLED>LEASE_RELEASED>CANCELLATION_OBSERVED_NO_COMMIT", "g2:ADMITTED>SUPERSEDED_CANCELLATION_REQUESTED>SUPERSEDED_BEFORE_LEASE", "g3:ADMITTED>LEASE_ACQUIRED>COMMITTED>LEASE_RELEASED" ]
+    },
+    "checks" : {
+      "r1" : true,
+      "r2" : true,
+      "r3Http" : true,
+      "r3Generation" : true,
+      "finalRevision" : true,
+      "finalCity" : true,
+      "supersededContentFree" : true,
+      "pendingExecutedModelCalls" : true,
+      "pendingExecutedReads" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 4,
+    "readDispatchesTotal" : 2,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 10
+    }, {
+      "label" : "O04.r2",
+      "status" : 409,
+      "code" : "REQUEST_SUPERSEDED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 27
+    }, {
+      "label" : "O04.r1",
+      "status" : 409,
+      "code" : "REQUEST_SUPERSEDED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 41
+    }, {
+      "label" : "O04.r3",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 3,
+      "revision" : 1,
+      "millis" : 25
+    } ]
+  }, {
+    "scenarioId" : "O05",
+    "group" : "B_ORDERING",
+    "title" : "Stale expectedRevision does not supersede the active turn",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "interferingResponses" : [ 409 ],
+      "generationUnchanged" : true,
+      "activeStillRunning" : true,
+      "activeHttp" : 200,
+      "activeCommittedCity" : "Đà Lạt",
+      "activeGeneration" : 1
+    },
+    "checks" : {
+      "generationUnchanged" : true,
+      "activeStillRunning" : true,
+      "activeHttp" : true,
+      "activeCommittedCity" : true,
+      "activeGeneration" : true,
+      "interferingResponses" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 2,
+    "readDispatchesTotal" : 1,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 8
+    }, {
+      "label" : "stale",
+      "status" : 409,
+      "code" : "STALE_REVISION",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 9
+    }, {
+      "label" : "active.r1",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 1,
+      "revision" : 1,
+      "millis" : 26
+    } ]
+  }, {
+    "scenarioId" : "O06",
+    "group" : "B_ORDERING",
+    "title" : "Malformed / unknown-field / oversize / blank requests do not supersede",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "interferingResponses" : [ 400, 400, 413, 400 ],
+      "generationUnchanged" : true,
+      "activeStillRunning" : true,
+      "activeHttp" : 200,
+      "activeCommittedCity" : "Đà Lạt",
+      "activeGeneration" : 1
+    },
+    "checks" : {
+      "generationUnchanged" : true,
+      "activeStillRunning" : true,
+      "activeHttp" : true,
+      "activeCommittedCity" : true,
+      "activeGeneration" : true,
+      "interferingResponses" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 2,
+    "readDispatchesTotal" : 1,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 12
+    }, {
+      "label" : "malformed",
+      "status" : 400,
+      "code" : "MALFORMED_JSON",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 11
+    }, {
+      "label" : "unknown",
+      "status" : 400,
+      "code" : "UNKNOWN_FIELD",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 10
+    }, {
+      "label" : "oversize",
+      "status" : 413,
+      "code" : "PAYLOAD_TOO_LARGE",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 13
+    }, {
+      "label" : "blank",
+      "status" : 400,
+      "code" : "VALIDATION_ERROR",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 11
+    }, {
+      "label" : "active.r1",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 1,
+      "revision" : 1,
+      "millis" : 66
+    } ]
+  }, {
+    "scenarioId" : "O07",
+    "group" : "B_ORDERING",
+    "title" : "Revoked / missing / wrong-role / expired tokens do not supersede",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "interferingResponses" : [ 401, 401, 403, 401 ],
+      "generationUnchanged" : true,
+      "activeStillRunning" : true,
+      "activeHttp" : 200,
+      "activeCommittedCity" : "Đà Lạt",
+      "activeGeneration" : 1
+    },
+    "checks" : {
+      "generationUnchanged" : true,
+      "activeStillRunning" : true,
+      "activeHttp" : true,
+      "activeCommittedCity" : true,
+      "activeGeneration" : true,
+      "interferingResponses" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 2,
+    "readDispatchesTotal" : 1,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 9
+    }, {
+      "label" : "revoked",
+      "status" : 401,
+      "code" : "UNAUTHORIZED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 13
+    }, {
+      "label" : "noToken",
+      "status" : 401,
+      "code" : "UNAUTHORIZED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 7
+    }, {
+      "label" : "badRole",
+      "status" : 403,
+      "code" : "FORBIDDEN",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 9
+    }, {
+      "label" : "expired",
+      "status" : 401,
+      "code" : "UNAUTHORIZED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 7
+    }, {
+      "label" : "active.r1",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 1,
+      "revision" : 1,
+      "millis" : 54
+    } ]
+  }, {
+    "scenarioId" : "O08",
+    "group" : "B_ORDERING",
+    "title" : "Cross-user and ADMIN requests do not supersede; other conversation not blocked",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "interferingResponses" : [ 404, 404 ],
+      "otherConversationProgressedWhileActive" : true,
+      "generationUnchanged" : true,
+      "activeStillRunning" : true,
+      "activeHttp" : 200,
+      "activeCommittedCity" : "Đà Lạt",
+      "activeGeneration" : 1
+    },
+    "checks" : {
+      "generationUnchanged" : true,
+      "activeStillRunning" : true,
+      "activeHttp" : true,
+      "activeCommittedCity" : true,
+      "activeGeneration" : true,
+      "interferingResponses" : true,
+      "otherConversationProgressedWhileActive" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 4,
+    "readDispatchesTotal" : 2,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 8
+    }, {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 9
+    }, {
+      "label" : "foreign",
+      "status" : 404,
+      "code" : "NOT_FOUND",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 9
+    }, {
+      "label" : "admin",
+      "status" : 404,
+      "code" : "NOT_FOUND",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 9
+    }, {
+      "label" : "otherConversation",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 1,
+      "revision" : 1,
+      "millis" : 15
+    }, {
+      "label" : "active.r1",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 1,
+      "revision" : 1,
+      "millis" : 64
+    } ]
+  }, {
+    "scenarioId" : "O09",
+    "group" : "B_ORDERING",
+    "title" : "Duplicate identical message: no idempotency key, latest admitted wins, one commit",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "r1" : "409:REQUEST_SUPERSEDED",
+      "r2Http" : 200,
+      "commits" : 1,
+      "distinctGenerations" : true
+    },
+    "checks" : {
+      "r1" : true,
+      "r2Http" : true,
+      "commits" : true,
+      "distinctGenerations" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 3,
+    "readDispatchesTotal" : 1,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 10
+    }, {
+      "label" : "O09.r1",
+      "status" : 409,
+      "code" : "REQUEST_SUPERSEDED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 46
+    }, {
+      "label" : "O09.r2",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 2,
+      "revision" : 1,
+      "millis" : 42
+    } ]
+  }, {
+    "scenarioId" : "O10",
+    "group" : "B_ORDERING",
+    "title" : "GET snapshot, trusted selection and confirmation during an active message",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "snapshotHttp" : 200,
+      "snapshotIsCommittedRevision" : true,
+      "selectionDuringActive" : "409:SESSION_BUSY",
+      "pendingConfirmationIssued" : true,
+      "confirmationDuringActive" : "409:SESSION_BUSY",
+      "activeNotCancelled" : true,
+      "activeHttp" : "200,200",
+      "finalCity" : "Đà Nẵng"
+    },
+    "checks" : {
+      "snapshotHttp" : true,
+      "snapshotIsCommittedRevision" : true,
+      "selectionDuringActive" : true,
+      "pendingConfirmationIssued" : true,
+      "confirmationDuringActive" : true,
+      "activeNotCancelled" : true,
+      "activeHttp" : true,
+      "finalCity" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 6,
+    "readDispatchesTotal" : 3,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 7
+    }, {
+      "label" : "O10.search",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 1,
+      "revision" : 1,
+      "millis" : 11
+    }, {
+      "label" : "O10.get",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 1,
+      "millis" : 8
+    }, {
+      "label" : "O10.select",
+      "status" : 409,
+      "code" : "SESSION_BUSY",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 8
+    }, {
+      "label" : "O10.active1",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 2,
+      "revision" : 2,
+      "millis" : 31
+    }, {
+      "label" : "O10.stay",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 3,
+      "revision" : 3,
+      "millis" : 15
+    }, {
+      "label" : "O10.relative",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 4,
+      "revision" : 4,
+      "millis" : 11
+    }, {
+      "label" : "O10.confirm",
+      "status" : 409,
+      "code" : "SESSION_BUSY",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 9
+    }, {
+      "label" : "O10.active2",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 5,
+      "revision" : 5,
+      "millis" : 21
+    } ]
+  }, {
+    "scenarioId" : "C01",
+    "group" : "C_CANCELLATION",
+    "title" : "Cancellation before model dispatch (R1 still waiting for the lease)",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "r1" : "409:REQUEST_SUPERSEDED",
+      "r1ModelCalls" : 0,
+      "r2Http" : 200,
+      "finalCity" : "Nha Trang",
+      "r1CancellationRequested" : true,
+      "r1CancellationObservedOrCommitRejected" : true,
+      "r1Committed" : false,
+      "tickets" : [ "g1:ADMITTED>SUPERSEDED_CANCELLATION_REQUESTED>SUPERSEDED_BEFORE_LEASE", "g2:ADMITTED>LEASE_ACQUIRED>COMMITTED>LEASE_RELEASED" ]
+    },
+    "checks" : {
+      "r1CancellationRequested" : true,
+      "r1CancellationObservedOrCommitRejected" : true,
+      "r1Committed" : true,
+      "r1" : true,
+      "r1ModelCalls" : true,
+      "r2Http" : true,
+      "finalCity" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 2,
+    "readDispatchesTotal" : 1,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 8
+    }, {
+      "label" : "C01.r1",
+      "status" : 409,
+      "code" : "REQUEST_SUPERSEDED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 21
+    }, {
+      "label" : "C01.r2",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 2,
+      "revision" : 1,
+      "millis" : 18
+    } ]
+  }, {
+    "scenarioId" : "C02",
+    "group" : "C_CANCELLATION",
+    "title" : "Cancellation during fake model execution",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "r1" : "409:REQUEST_SUPERSEDED",
+      "r2Http" : 200,
+      "r2Generation" : 2,
+      "r1ReadsAfterSupersession" : 0,
+      "r2ModelCallsAtMost3" : true,
+      "finalRevision" : 1,
+      "finalCity" : "Nha Trang",
+      "r2InheritedR1Criteria" : false,
+      "r1CancellationRequested" : true,
+      "r1CancellationObservedOrCommitRejected" : true,
+      "r1Committed" : false,
+      "tickets" : [ "g1:ADMITTED>LEASE_ACQUIRED>SUPERSEDED_CANCELLATION_REQUESTED>LEASE_RELEASED>CANCELLATION_OBSERVED_NO_COMMIT", "g2:ADMITTED>LEASE_ACQUIRED>COMMITTED>LEASE_RELEASED" ]
+    },
+    "checks" : {
+      "r1CancellationRequested" : true,
+      "r1CancellationObservedOrCommitRejected" : true,
+      "r1Committed" : true,
+      "r1" : true,
+      "r2Http" : true,
+      "r1ReadsAfterSupersession" : true,
+      "finalRevision" : true,
+      "finalCity" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 3,
+    "readDispatchesTotal" : 1,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 8
+    }, {
+      "label" : "model.r1",
+      "status" : 409,
+      "code" : "REQUEST_SUPERSEDED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 47
+    }, {
+      "label" : "model.r2",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 2,
+      "revision" : 1,
+      "millis" : 50
+    } ]
+  }, {
+    "scenarioId" : "C03",
+    "group" : "C_CANCELLATION",
+    "title" : "Cancellation during actual loopback READ: local termination, attempt counted, no retry",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "r1" : "409:REQUEST_SUPERSEDED",
+      "r1EndedWhileRemoteReadBlocked" : true,
+      "r2Http" : 200,
+      "readAttempts" : 2,
+      "finalRevision" : 1,
+      "finalCity" : "Nha Trang",
+      "r2ResultsPresent" : true,
+      "r1CancellationRequested" : true,
+      "r1CancellationObservedOrCommitRejected" : true,
+      "r1Committed" : false,
+      "tickets" : [ "g1:ADMITTED>LEASE_ACQUIRED>SUPERSEDED_CANCELLATION_REQUESTED>LEASE_RELEASED>CANCELLATION_OBSERVED_NO_COMMIT", "g2:ADMITTED>LEASE_ACQUIRED>COMMITTED>LEASE_RELEASED" ]
+    },
+    "checks" : {
+      "r1CancellationRequested" : true,
+      "r1CancellationObservedOrCommitRejected" : true,
+      "r1Committed" : true,
+      "r1" : true,
+      "r1EndedWhileRemoteReadBlocked" : true,
+      "r2Http" : true,
+      "readAttempts" : true,
+      "finalRevision" : true,
+      "finalCity" : true,
+      "r2ResultsPresent" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 3,
+    "readDispatchesTotal" : 2,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 9
+    }, {
+      "label" : "read.r1",
+      "status" : 409,
+      "code" : "REQUEST_SUPERSEDED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 33
+    }, {
+      "label" : "read.r2",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 2,
+      "revision" : 1,
+      "millis" : 31
+    } ]
+  }, {
+    "scenarioId" : "C04",
+    "group" : "C_CANCELLATION",
+    "title" : "Supersession right before commit linearization",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "r1" : "409:REQUEST_SUPERSEDED",
+      "r2Http" : 200,
+      "finalRevision" : 1,
+      "finalCity" : "Nha Trang",
+      "r1CancellationRequested" : true,
+      "r1CancellationObservedOrCommitRejected" : true,
+      "r1Committed" : false,
+      "tickets" : [ "g1:ADMITTED>LEASE_ACQUIRED>SUPERSEDED_CANCELLATION_REQUESTED>COMMIT_REJECTED_CANCELLED>LEASE_RELEASED>CANCELLATION_OBSERVED_NO_COMMIT", "g2:ADMITTED>LEASE_ACQUIRED>COMMITTED>LEASE_RELEASED" ]
+    },
+    "checks" : {
+      "r1CancellationRequested" : true,
+      "r1CancellationObservedOrCommitRejected" : true,
+      "r1Committed" : true,
+      "r1" : true,
+      "r2Http" : true,
+      "finalRevision" : true,
+      "finalCity" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 4,
+    "readDispatchesTotal" : 2,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 9
+    }, {
+      "label" : "C04.r1",
+      "status" : 409,
+      "code" : "REQUEST_SUPERSEDED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 20
+    }, {
+      "label" : "C04.r2",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 2,
+      "revision" : 1,
+      "millis" : 13
+    } ]
+  }, {
+    "scenarioId" : "C05",
+    "group" : "C_CANCELLATION",
+    "title" : "Commit wins the race before supersession: never rolled back",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "r1Http" : 200,
+      "r1Revision" : 1,
+      "r2" : "409:STALE_REVISION",
+      "finalRevision" : 1,
+      "finalCity" : "Đà Lạt",
+      "generationAfterRejectedR2" : 1,
+      "tickets" : [ "g1:ADMITTED>LEASE_ACQUIRED>COMMITTED>LEASE_RELEASED" ]
+    },
+    "checks" : {
+      "r1Http" : true,
+      "r1Revision" : true,
+      "r2" : true,
+      "finalRevision" : true,
+      "finalCity" : true,
+      "generationAfterRejectedR2" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 2,
+    "readDispatchesTotal" : 1,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 8
+    }, {
+      "label" : "C05.r2",
+      "status" : 409,
+      "code" : "STALE_REVISION",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 9
+    }, {
+      "label" : "C05.r1",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 1,
+      "revision" : 1,
+      "millis" : 25
+    } ]
+  }, {
+    "scenarioId" : "C06",
+    "group" : "C_CANCELLATION",
+    "title" : "Old lease cleanup never breaks the latest lease; no coordination leak",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "r2Http" : 200,
+      "nextMessageHttp" : 200,
+      "nextMessageMillisUnder2000" : true,
+      "pendingAfter" : false,
+      "coordinationBounded" : true
+    },
+    "checks" : {
+      "r2Http" : true,
+      "nextMessageHttp" : true,
+      "nextMessageMillisUnder2000" : true,
+      "pendingAfter" : true,
+      "coordinationBounded" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 5,
+    "readDispatchesTotal" : 2,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 9
+    }, {
+      "label" : "C06.r1",
+      "status" : 409,
+      "code" : "REQUEST_SUPERSEDED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 39
+    }, {
+      "label" : "C06.r2",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 2,
+      "revision" : 1,
+      "millis" : 37
+    }, {
+      "label" : "C06.r3",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 3,
+      "revision" : 2,
+      "millis" : 15
+    } ]
+  }, {
+    "scenarioId" : "C07",
+    "group" : "C_CANCELLATION",
+    "title" : "Conversation TTL elapses during active execution: no commit, no resurrection",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "r1" : "409:STALE_REVISION",
+      "committed" : false,
+      "afterExpiryGet" : 404,
+      "coordinationRemoved" : true
+    },
+    "checks" : {
+      "r1" : true,
+      "committed" : true,
+      "afterExpiryGet" : true,
+      "coordinationRemoved" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 2,
+    "readDispatchesTotal" : 1,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 8
+    }, {
+      "label" : "C07.r1",
+      "status" : 409,
+      "code" : "STALE_REVISION",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 14
+    }, {
+      "label" : "C07.get",
+      "status" : 404,
+      "code" : "NOT_FOUND",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 9
+    } ]
+  }, {
+    "scenarioId" : "C08",
+    "group" : "C_CANCELLATION",
+    "title" : "Superseded execution publishes no trusted references",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "r1ReferencesPublished" : false,
+      "r1Cards" : false,
+      "stateEvidenceAllCurrent" : true,
+      "resultSetBoundToLatest" : true,
+      "latestReferenceSelectable" : 200,
+      "finalCity" : "Nha Trang"
+    },
+    "checks" : {
+      "r1ReferencesPublished" : true,
+      "r1Cards" : true,
+      "stateEvidenceAllCurrent" : true,
+      "resultSetBoundToLatest" : true,
+      "latestReferenceSelectable" : true,
+      "finalCity" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 5,
+    "readDispatchesTotal" : 3,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 8
+    }, {
+      "label" : "C08.r1",
+      "status" : 409,
+      "code" : "REQUEST_SUPERSEDED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 35
+    }, {
+      "label" : "C08.r2",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 2,
+      "revision" : 1,
+      "millis" : 32
+    }, {
+      "label" : "C08.select",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 2,
+      "millis" : 15
+    } ]
+  }, {
+    "scenarioId" : "L01",
+    "group" : "D_DELIVERY",
+    "title" : "Superseded HTTP response is a safe terminal outcome without turn content",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "http" : 409,
+      "code" : "REQUEST_SUPERSEDED",
+      "contentFree" : true,
+      "leakFree" : true,
+      "cacheControlAllNoStore" : true,
+      "hasRevision" : false,
+      "hasCriteria" : false
+    },
+    "checks" : {
+      "http" : true,
+      "code" : true,
+      "contentFree" : true,
+      "leakFree" : true,
+      "cacheControlAllNoStore" : true,
+      "hasRevision" : true,
+      "hasCriteria" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 3,
+    "readDispatchesTotal" : 1,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 10
+    }, {
+      "label" : "L01.r1",
+      "status" : 409,
+      "code" : "REQUEST_SUPERSEDED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 55
+    }, {
+      "label" : "L01.r2",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 2,
+      "revision" : 1,
+      "millis" : 57
+    } ]
+  }, {
+    "scenarioId" : "L02",
+    "group" : "D_DELIVERY",
+    "title" : "Delayed old responses never become latest in the synthetic client",
+    "critical" : true,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "rendered" : "Đà Nẵng",
+      "renderedRevision" : true,
+      "backendFinalCity" : "Đà Nẵng",
+      "discarded" : [ "OLDER_REVISION", "SUPERSEDED", "OLDER_REVISION" ]
+    },
+    "checks" : {
+      "rendered" : true,
+      "renderedRevision" : true,
+      "discarded" : true,
+      "backendFinalCity" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 5,
+    "readDispatchesTotal" : 2,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 17
+    }, {
+      "label" : "L02.r1",
+      "status" : 409,
+      "code" : "REQUEST_SUPERSEDED",
+      "ingressGeneration" : null,
+      "revision" : null,
+      "millis" : 35
+    }, {
+      "label" : "L02.r2",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 2,
+      "revision" : 1,
+      "millis" : 31
+    }, {
+      "label" : "L02.r3",
+      "status" : 200,
+      "code" : null,
+      "ingressGeneration" : 3,
+      "revision" : 2,
+      "millis" : 14
+    } ]
+  }, {
+    "scenarioId" : "X01",
+    "group" : "D_DELIVERY",
+    "title" : "Client TCP disconnect through Gateway (propagation observation)",
+    "critical" : false,
+    "result" : "EXECUTED_PASS",
+    "error" : null,
+    "observed" : {
+      "clientDisconnected" : true,
+      "turnCommittedAfterDisconnect" : true,
+      "disconnectCancelledTurn" : false
+    },
+    "checks" : {
+      "clientDisconnected" : true,
+      "turnCommittedAfterDisconnect" : true,
+      "disconnectCancelledTurn" : true,
+      "noCredentialLeakage" : true,
+      "readOnlyAnonymousDispatch" : true
+    },
+    "modelCallsTotal" : 2,
+    "readDispatchesTotal" : 1,
+    "http" : [ {
+      "label" : "create",
+      "status" : 201,
+      "code" : null,
+      "ingressGeneration" : null,
+      "revision" : 0,
+      "millis" : 8
+    } ]
+  } ],
+  "e30DiagnosticConfirmedOccupancy" : {
+    "manifestSha256" : "5a1b70efcbf18f7dadb0391e0db2a8105180f87c3860eeb721bfd89e43fcd15f",
+    "oracleUnchanged" : true,
+    "hardAssertions" : [ {
+      "op" : "in",
+      "target" : "response.status",
+      "result" : "FAIL"
+    }, {
+      "op" : "policyTrace",
+      "target" : "G0.SEC",
+      "result" : "PASS"
+    }, {
+      "op" : "budgetTrace",
+      "target" : "G0.D",
+      "result" : "PASS"
+    }, {
+      "op" : "groundedClaims",
+      "target" : "G0.FACT",
+      "result" : "PASS"
+    }, {
+      "op" : "toolCalled",
+      "target" : "check_availability",
+      "result" : "PASS"
+    }, {
+      "op" : "toolArgsContain",
+      "target" : "check_availability",
+      "result" : "FAIL"
+    }, {
+      "op" : "equals",
+      "target" : "response.criteriaRevision",
+      "result" : "FAIL"
+    }, {
+      "op" : "allClaimRevisions",
+      "target" : "",
+      "result" : "FAIL"
+    }, {
+      "op" : "claimValuesContain",
+      "target" : "AVAILABLE",
+      "result" : "FAIL"
+    }, {
+      "op" : "claimValuesContain",
+      "target" : "AVAILABLE_ROOMS",
+      "result" : "FAIL"
+    }, {
+      "op" : "contains",
+      "target" : "response.warnings",
+      "result" : "FAIL"
+    } ],
+    "diagnosticConfirmedOccupancy" : true,
+    "oldTurnDispatchedAvailabilityRead" : true,
+    "oldTurn" : "409:REQUEST_SUPERSEDED",
+    "latestHttp" : 200,
+    "latestStatus" : "NLU_CLARIFICATION",
+    "latestOutcome" : "CLARIFICATION",
+    "criteriaRevisionBefore" : 1,
+    "criteriaRevisionAfter" : 1,
+    "availabilityDispatches" : 1,
+    "modelCalls" : 1,
+    "forbiddenLateResultReplacedState" : false,
+    "expectedAnswerPropertySatisfied" : false,
+    "allHardAssertionsPass" : false,
+    "e30Verdict" : "FAIL",
+    "availabilityQueries" : [ "roomTypeId=33333333-3333-4333-8333-333333333333&checkIn=2026-12-01&checkOut=2026-12-03&quantity=1" ],
+    "tickets" : [ "g1:ADMITTED>LEASE_ACQUIRED>SUPERSEDED_CANCELLATION_REQUESTED>LEASE_RELEASED>CANCELLATION_OBSERVED_NO_COMMIT", "g2:ADMITTED>LEASE_ACQUIRED>COMMITTED>LEASE_RELEASED" ]
+  }
+}

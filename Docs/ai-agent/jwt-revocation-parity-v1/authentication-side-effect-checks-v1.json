@@ -1,0 +1,15 @@
+{
+ "rejectedRows": 53,
+ "rejectedRowsWithZeroEffects": 53,
+ "rejectedModelCalls": 0,
+ "rejectedReadDispatches": 0,
+ "rejectedConversationsCreated": 0,
+ "rejectedStateMutations": 0,
+ "invalidJwtRowsRedisLookups": 0,
+ "revokedRowsGenerationReads": 0,
+ "leakFreeRows": 70,
+ "totalRows": 70,
+ "trustedSelectionConfirmationSideEffects": "REV-02 SELECT/CONFIRM rejected rows have stateMutated=false; the same conversations then admit valid-token SELECT (GROUNDED) and CONFIRM (OCCUPANCY_CONFIRMED)",
+ "nluInstrumentation": "No direct NLU counter exists; NLU runs only inside PublicAgentApplication after authentication, and rejected requests never reach the controller (zero state mutation, model calls, READ dispatches).",
+ "logScan": "Every targeted test asserts captured logs contain no raw token, token hash, seeded generation value, revocation key, user generation key or signing secret; final-package.log grep: 0 matches for eyJ, auth:revoked-token:, auth:session-generation:<uuid>, synthetic generation values, test secret."
+}

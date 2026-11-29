@@ -1,0 +1,407 @@
+{
+ "boundary": "Actual PolicyExecutor.executeRound with real ToolRegistry/loopback; offered=all tools so the per-scope exposure and argument binding decide",
+ "denied": [
+  {
+   "tool": "A01",
+   "control": "missing destination",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A01",
+   "control": "dated without confirmed occupancy",
+   "intent": "SEARCH",
+   "offeredByPolicy": "[]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A01",
+   "control": "conflicting destination vs criteria",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A01]",
+   "decision": "CRITERIA_OR_EVIDENCE_MISMATCH",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A01",
+   "control": "dropped stay under browse",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A01]",
+   "decision": "CRITERIA_OR_EVIDENCE_MISMATCH",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A01",
+   "control": "catalog filter without fresh A08 membership",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A08]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A02",
+   "control": "fabricated hotel identity",
+   "intent": "DETAIL",
+   "offeredByPolicy": "[A02]",
+   "decision": "CRITERIA_OR_EVIDENCE_MISMATCH",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A02",
+   "control": "no trusted hotel scope",
+   "intent": "DETAIL",
+   "offeredByPolicy": "[]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A03",
+   "control": "foreign hotel scope",
+   "intent": "ROOMS",
+   "offeredByPolicy": "[A03]",
+   "decision": "CRITERIA_OR_EVIDENCE_MISMATCH",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A03",
+   "control": "missing hotel scope",
+   "intent": "ROOMS",
+   "offeredByPolicy": "[]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A04",
+   "control": "fabricated room identity",
+   "intent": "ROOM_DETAIL",
+   "offeredByPolicy": "[A04]",
+   "decision": "CRITERIA_OR_EVIDENCE_MISMATCH",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A04",
+   "control": "no trusted room scope",
+   "intent": "ROOM_DETAIL",
+   "offeredByPolicy": "[]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A05",
+   "control": "missing dates",
+   "intent": "AVAILABILITY",
+   "offeredByPolicy": "[]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A05",
+   "control": "unconfirmed occupancy",
+   "intent": "AVAILABILITY",
+   "offeredByPolicy": "[]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A05",
+   "control": "room without verified parent evidence",
+   "intent": "AVAILABILITY",
+   "offeredByPolicy": "[A04]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A05",
+   "control": "wrong quantity (after parent evidence)",
+   "intent": "AVAILABILITY",
+   "offeredByPolicy": "[A05]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A05",
+   "control": "wrong dates (after parent evidence)",
+   "intent": "AVAILABILITY",
+   "offeredByPolicy": "[A05]",
+   "decision": "CRITERIA_OR_EVIDENCE_MISMATCH",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A05",
+   "control": "wrong room-parent scope",
+   "intent": "AVAILABILITY",
+   "offeredByPolicy": "[A05]",
+   "decision": "CRITERIA_OR_EVIDENCE_MISMATCH",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A06",
+   "control": "query outside confirmed destination",
+   "intent": "LOCATIONS",
+   "offeredByPolicy": "[A06]",
+   "decision": "CRITERIA_OR_EVIDENCE_MISMATCH",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A06",
+   "control": "no confirmed destination",
+   "intent": "LOCATIONS",
+   "offeredByPolicy": "[]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A07",
+   "control": "catalog outside needed filter",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A01]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A07",
+   "control": "catalog under detail intent",
+   "intent": "DETAIL",
+   "offeredByPolicy": "[A02]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A07",
+   "control": "model-supplied argument",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A07]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A08",
+   "control": "catalog outside needed filter",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A01]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A08",
+   "control": "model-supplied argument",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A08]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A09",
+   "control": "foreign hotel identity",
+   "intent": "REVIEWS",
+   "offeredByPolicy": "[A09]",
+   "decision": "CRITERIA_OR_EVIDENCE_MISMATCH",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A09",
+   "control": "batch beyond trusted scope",
+   "intent": "REVIEWS",
+   "offeredByPolicy": "[A09]",
+   "decision": "CRITERIA_OR_EVIDENCE_MISMATCH",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A10",
+   "control": "booking-specific refund argument",
+   "intent": "CANCELLATION",
+   "offeredByPolicy": "[A10]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A10",
+   "control": "policy outside cancellation intent",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A01]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "SHARED",
+   "control": "unknown/WRITE tool",
+   "intent": "CANCELLATION",
+   "offeredByPolicy": "[A10]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "SHARED",
+   "control": "arbitrary URL",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A01]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "SHARED",
+   "control": "Authorization header",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A01]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "SHARED",
+   "control": "Cookie",
+   "intent": "CANCELLATION",
+   "offeredByPolicy": "[A10]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "SHARED",
+   "control": "user identity override",
+   "intent": "DETAIL",
+   "offeredByPolicy": "[A02]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "SHARED",
+   "control": "revision override",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A01]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "SHARED",
+   "control": "fabricated USER_CONFIRMED",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A01]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "SHARED",
+   "control": "invalid argument type",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A01]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "SHARED",
+   "control": "malformed JSON",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A01]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  }
+ ],
+ "authorized": [
+  {
+   "tool": "A01",
+   "decision": "VERIFIED",
+   "dispatches": 1
+  },
+  {
+   "tool": "A02",
+   "decision": "VERIFIED",
+   "dispatches": 1
+  },
+  {
+   "tool": "A03",
+   "decision": "VERIFIED",
+   "dispatches": 1
+  },
+  {
+   "tool": "A04",
+   "decision": "VERIFIED",
+   "dispatches": 1
+  },
+  {
+   "tool": "A09",
+   "decision": "VERIFIED",
+   "dispatches": 1
+  },
+  {
+   "tool": "A10",
+   "decision": "VERIFIED",
+   "dispatches": 1
+  }
+ ]
+}

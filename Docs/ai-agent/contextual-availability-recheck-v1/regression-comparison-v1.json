@@ -1,0 +1,99 @@
+{
+ "cohort development": {
+  "accepted": "8/8",
+  "final": "8/8"
+ },
+ "cohort main60": {
+  "accepted": "59/60",
+  "final": "59/60"
+ },
+ "cohort main60-reviewed": {
+  "accepted": "59/60",
+  "final": "59/60"
+ },
+ "cohort fresh12": {
+  "accepted": "12/12",
+  "final": "12/12"
+ },
+ "cohort current-policy": {
+  "accepted": "7/8",
+  "final": "7/8"
+ },
+ "cohort current-policy-v2": {
+  "accepted": "8/8",
+  "final": "8/8"
+ },
+ "cohort supplemental": {
+  "accepted": "11/11",
+  "final": "11/11"
+ },
+ "cohort routes-extra": {
+  "accepted": "3/3",
+  "final": "3/3"
+ },
+ "cohort targeted (closure)": {
+  "accepted": "29/29",
+  "final": "29/29"
+ },
+ "historical non-context": {
+  "accepted": {
+   "PASS": 25,
+   "FAIL": 14,
+   "NOT_APPLICABLE": 0,
+   "NOT_RUN": 1
+  },
+  "final": {
+   "PASS": 25,
+   "FAIL": 14,
+   "NOT_APPLICABLE": 0,
+   "NOT_RUN": 1
+  }
+ },
+ "historical context (in-process runner)": {
+  "accepted": {
+   "PASS": 26,
+   "FAIL": 13,
+   "NOT_APPLICABLE": 0,
+   "NOT_RUN": 1
+  },
+  "final": {
+   "PASS": 26,
+   "FAIL": 13,
+   "NOT_APPLICABLE": 0,
+   "NOT_RUN": 1
+  }
+ },
+ "context reviewed / strict": {
+  "accepted": [
+   "scenarios=40/40; turns=85/85",
+   "scenarios=37/40; turns=81/85"
+  ],
+  "final": [
+   "scenarios=40/40; turns=85/85",
+   "scenarios=37/40; turns=81/85"
+  ]
+ },
+ "public API v2": {
+  "accepted": "39/39, 217/217",
+  "final": "BUILD SUCCESS"
+ },
+ "auth controls": {
+  "accepted": "70/70 executed + actual Redis retained",
+  "final": "Tests run: 27, Failures: 0, Errors: 0, Skipped: 2"
+ },
+ "ordered ingress + credential evaluator": {
+  "accepted": "14/14 + 1",
+  "final": "Tests run: 15, Failures: 0, Errors: 0, Skipped: 0"
+ },
+ "10B.5C gateway targeted dataset v1": {
+  "accepted": {
+   "pass": 29,
+   "fail": 1
+  },
+  "final": {
+   "pass": 29,
+   "fail": 1
+  },
+  "verdictChanges": {}
+ }
+}

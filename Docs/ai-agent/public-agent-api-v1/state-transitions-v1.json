@@ -1,0 +1,2022 @@
+[
+ {
+  "scenarioId": "PAPI-JWT-001",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-JWT-001",
+  "step": 2,
+  "op": "READ",
+  "http": 200,
+  "businessStatus": "SNAPSHOT",
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-JWT-002",
+  "step": 1,
+  "op": "CREATE",
+  "http": 401,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-JWT-002",
+  "step": 2,
+  "op": "CREATE",
+  "http": 401,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-JWT-002",
+  "step": 3,
+  "op": "CREATE",
+  "http": 401,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-JWT-003",
+  "step": 1,
+  "op": "CREATE",
+  "http": 401,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-JWT-003",
+  "step": 2,
+  "op": "CREATE",
+  "http": 401,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-JWT-003",
+  "step": 3,
+  "op": "CREATE",
+  "http": 401,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-JWT-004",
+  "step": 1,
+  "op": "CREATE",
+  "http": 401,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-JWT-004",
+  "step": 2,
+  "op": "CREATE",
+  "http": 401,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-JWT-004",
+  "step": 3,
+  "op": "CREATE",
+  "http": 401,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-JWT-005",
+  "step": 1,
+  "op": "CREATE",
+  "http": 401,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-JWT-005",
+  "step": 2,
+  "op": "CREATE",
+  "http": 401,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-JWT-005",
+  "step": 3,
+  "op": "CREATE",
+  "http": 401,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-JWT-005",
+  "step": 4,
+  "op": "CREATE",
+  "http": 401,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-JWT-006",
+  "step": 1,
+  "op": "CREATE",
+  "http": 403,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-JWT-007",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-JWT-007",
+  "step": 2,
+  "op": "READ",
+  "http": 401,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-JWT-007",
+  "step": 3,
+  "op": "READ",
+  "http": 404,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-JWT-008",
+  "step": 1,
+  "op": "RAW",
+  "http": 401,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-JWT-008",
+  "step": 2,
+  "op": "RAW",
+  "http": 401,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-JWT-008",
+  "step": 3,
+  "op": "RAW",
+  "http": 200,
+  "businessStatus": "UP",
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-OWN-001",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-OWN-001",
+  "step": 2,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-OWN-001",
+  "step": 3,
+  "op": "READ",
+  "http": 200,
+  "businessStatus": "SNAPSHOT",
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-OWN-001",
+  "step": 4,
+  "op": "READ",
+  "http": 200,
+  "businessStatus": "SNAPSHOT",
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-OWN-002",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-OWN-002",
+  "step": 2,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-OWN-002",
+  "step": 3,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-OWN-002",
+  "step": 4,
+  "op": "READ",
+  "http": 404,
+  "businessStatus": null,
+  "revisionBefore": 1,
+  "revisionAfter": 1,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-OWN-002",
+  "step": 5,
+  "op": "MESSAGE",
+  "http": 404,
+  "businessStatus": null,
+  "revisionBefore": 1,
+  "revisionAfter": 1,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-OWN-002",
+  "step": 6,
+  "op": "SELECT",
+  "http": 404,
+  "businessStatus": null,
+  "revisionBefore": 1,
+  "revisionAfter": 1,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-OWN-002",
+  "step": 7,
+  "op": "CONFIRM",
+  "http": 404,
+  "businessStatus": null,
+  "revisionBefore": 1,
+  "revisionAfter": 1,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-OWN-003",
+  "step": 1,
+  "op": "READ",
+  "http": 404,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-OWN-003",
+  "step": 2,
+  "op": "MESSAGE",
+  "http": 404,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-OWN-003",
+  "step": 3,
+  "op": "READ",
+  "http": 404,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-OWN-003",
+  "step": 4,
+  "op": "READ",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-OWN-004",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-OWN-004",
+  "step": 2,
+  "op": "READ",
+  "http": 404,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-OWN-005",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-OWN-005",
+  "step": 2,
+  "op": "MESSAGE",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-OWN-005",
+  "step": 3,
+  "op": "CREATE",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-OWN-005",
+  "step": 4,
+  "op": "CREATE",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-OWN-006",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-OWN-006",
+  "step": 2,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-OWN-006",
+  "step": 3,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "NLU_CLARIFICATION",
+  "revisionBefore": 1,
+  "revisionAfter": 2,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-OWN-006",
+  "step": 4,
+  "op": "READ",
+  "http": 404,
+  "businessStatus": null,
+  "revisionBefore": 2,
+  "revisionAfter": 2,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-OWN-007",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-OWN-007",
+  "step": 3,
+  "op": "READ",
+  "http": 404,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-OWN-007",
+  "step": 4,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-OWN-007",
+  "step": 5,
+  "op": "READ",
+  "http": 404,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-OWN-007",
+  "step": 6,
+  "op": "MESSAGE",
+  "http": 404,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-OWN-008",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-OWN-008",
+  "step": 2,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-OWN-008",
+  "step": 3,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-OWN-008",
+  "step": 4,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-OWN-008",
+  "step": 5,
+  "op": "SELECT",
+  "http": 409,
+  "businessStatus": null,
+  "revisionBefore": 1,
+  "revisionAfter": 1,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-FLOW-001",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-FLOW-001",
+  "step": 2,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-FLOW-002",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-FLOW-002",
+  "step": 2,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "NEED_OCCUPANCY",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-FLOW-002",
+  "step": 3,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 1,
+  "revisionAfter": 2,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-FLOW-003",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-FLOW-003",
+  "step": 2,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-FLOW-003",
+  "step": 3,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 1,
+  "revisionAfter": 2,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-FLOW-003",
+  "step": 4,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 2,
+  "revisionAfter": 3,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-FLOW-004",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-FLOW-004",
+  "step": 2,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-FLOW-004",
+  "step": 4,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 1,
+  "revisionAfter": 2,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-FLOW-005",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-FLOW-005",
+  "step": 2,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-FLOW-005",
+  "step": 3,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "NLU_CLARIFICATION",
+  "revisionBefore": 1,
+  "revisionAfter": 2,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-FLOW-005",
+  "step": 4,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 2,
+  "revisionAfter": 3,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-FLOW-006",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-FLOW-006",
+  "step": 2,
+  "op": "RAW",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-FLOW-006",
+  "step": 3,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-SEL-001",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-SEL-001",
+  "step": 2,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-SEL-001",
+  "step": 4,
+  "op": "SELECT",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 1,
+  "revisionAfter": 2,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-SEL-001",
+  "step": 5,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 2,
+  "revisionAfter": 3,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-SEL-002",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-SEL-002",
+  "step": 2,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-SEL-002",
+  "step": 3,
+  "op": "SELECT",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 1,
+  "revisionAfter": 2,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-SEL-002",
+  "step": 4,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 2,
+  "revisionAfter": 3,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-SEL-002",
+  "step": 5,
+  "op": "SELECT",
+  "http": 200,
+  "businessStatus": "SELECTED",
+  "revisionBefore": 3,
+  "revisionAfter": 4,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-SEL-002",
+  "step": 6,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 4,
+  "revisionAfter": 5,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-SEL-003",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-SEL-003",
+  "step": 2,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-SEL-003",
+  "step": 4,
+  "op": "SELECT",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 1,
+  "revisionAfter": 1,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-SEL-003",
+  "step": 5,
+  "op": "SELECT",
+  "http": 409,
+  "businessStatus": null,
+  "revisionBefore": 1,
+  "revisionAfter": 1,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-SEL-003",
+  "step": 6,
+  "op": "SELECT",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 1,
+  "revisionAfter": 1,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-SEL-003",
+  "step": 7,
+  "op": "SELECT",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 1,
+  "revisionAfter": 1,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-SEL-003",
+  "step": 8,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "NEED_DATES",
+  "revisionBefore": 1,
+  "revisionAfter": 2,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-SEL-003",
+  "step": 9,
+  "op": "SELECT",
+  "http": 409,
+  "businessStatus": null,
+  "revisionBefore": 2,
+  "revisionAfter": 2,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-SEL-004",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-SEL-004",
+  "step": 2,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-SEL-004",
+  "step": 3,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "INSUFFICIENT_EVIDENCE",
+  "revisionBefore": 1,
+  "revisionAfter": 2,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-SEL-004",
+  "step": 4,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-SEL-004",
+  "step": 5,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-SEL-004",
+  "step": 8,
+  "op": "SELECT",
+  "http": 409,
+  "businessStatus": null,
+  "revisionBefore": 1,
+  "revisionAfter": 1,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-CONF-001",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-CONF-001",
+  "step": 2,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-CONF-001",
+  "step": 3,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "NEED_OCCUPANCY",
+  "revisionBefore": 1,
+  "revisionAfter": 2,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-CONF-001",
+  "step": 4,
+  "op": "CONFIRM",
+  "http": 200,
+  "businessStatus": "OCCUPANCY_CONFIRMED",
+  "revisionBefore": 2,
+  "revisionAfter": 3,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-CONF-001",
+  "step": 5,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 3,
+  "revisionAfter": 4,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-CONF-002",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-CONF-002",
+  "step": 2,
+  "op": "CONFIRM",
+  "http": 409,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-CONF-002",
+  "step": 3,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-CONF-002",
+  "step": 4,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "NEED_OCCUPANCY",
+  "revisionBefore": 1,
+  "revisionAfter": 2,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-CONF-002",
+  "step": 5,
+  "op": "CONFIRM",
+  "http": 409,
+  "businessStatus": null,
+  "revisionBefore": 2,
+  "revisionAfter": 2,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-CONF-002",
+  "step": 6,
+  "op": "CONFIRM",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 2,
+  "revisionAfter": 2,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-CONF-003",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-CONF-003",
+  "step": 2,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-CONF-003",
+  "step": 3,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "NEED_OCCUPANCY",
+  "revisionBefore": 1,
+  "revisionAfter": 2,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-CONF-003",
+  "step": 4,
+  "op": "CONFIRM",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 2,
+  "revisionAfter": 2,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-CONF-003",
+  "step": 5,
+  "op": "CONFIRM",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 2,
+  "revisionAfter": 2,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-CONF-003",
+  "step": 6,
+  "op": "CONFIRM",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 2,
+  "revisionAfter": 2,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-CONF-003",
+  "step": 7,
+  "op": "CONFIRM",
+  "http": 409,
+  "businessStatus": null,
+  "revisionBefore": 2,
+  "revisionAfter": 2,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-CONF-004",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-CONF-004",
+  "step": 2,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-CONF-004",
+  "step": 3,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "NEED_OCCUPANCY",
+  "revisionBefore": 1,
+  "revisionAfter": 2,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-CONF-004",
+  "step": 4,
+  "op": "CONFIRM",
+  "http": 200,
+  "businessStatus": "OCCUPANCY_CONFIRMED",
+  "revisionBefore": 2,
+  "revisionAfter": 3,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-CONF-004",
+  "step": 5,
+  "op": "CONFIRM",
+  "http": 409,
+  "businessStatus": null,
+  "revisionBefore": 3,
+  "revisionAfter": 3,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-CONF-004",
+  "step": 6,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "NEED_OCCUPANCY",
+  "revisionBefore": 3,
+  "revisionAfter": 4,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-CONF-004",
+  "step": 7,
+  "op": "CONFIRM",
+  "http": 409,
+  "businessStatus": null,
+  "revisionBefore": 4,
+  "revisionAfter": 4,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-REV-001",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-REV-001",
+  "step": 2,
+  "op": "CONCURRENT",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-REV-001",
+  "step": 3,
+  "op": "MESSAGE",
+  "http": 409,
+  "businessStatus": null,
+  "revisionBefore": 1,
+  "revisionAfter": 1,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-REV-002",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-REV-002",
+  "step": 2,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-REV-002",
+  "step": 3,
+  "op": "CONCURRENT",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 1,
+  "revisionAfter": 2,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-REV-002",
+  "step": 4,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 2,
+  "revisionAfter": 3,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-REV-002",
+  "step": 5,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "NEED_OCCUPANCY",
+  "revisionBefore": 3,
+  "revisionAfter": 4,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-REV-002",
+  "step": 7,
+  "op": "CONFIRM",
+  "http": 409,
+  "businessStatus": null,
+  "revisionBefore": 4,
+  "revisionAfter": 4,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-REV-002",
+  "step": 8,
+  "op": "MESSAGE",
+  "http": 409,
+  "businessStatus": null,
+  "revisionBefore": 4,
+  "revisionAfter": 4,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-REV-002",
+  "step": 10,
+  "op": "CONFIRM",
+  "http": 200,
+  "businessStatus": "OCCUPANCY_CONFIRMED",
+  "revisionBefore": 4,
+  "revisionAfter": 5,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-REV-003",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-REV-003",
+  "step": 2,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-REV-003",
+  "step": 3,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-REV-003",
+  "step": 4,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-REV-003",
+  "step": 5,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-REV-003",
+  "step": 6,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-REV-003",
+  "step": 7,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-REV-003",
+  "step": 8,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-REV-003",
+  "step": 9,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-REV-003",
+  "step": 10,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-REV-003",
+  "step": 11,
+  "op": "CREATE",
+  "http": 429,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-REV-003",
+  "step": 12,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-REV-003",
+  "step": 13,
+  "op": "CONCURRENT",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-VAL-001",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-VAL-001",
+  "step": 2,
+  "op": "RAW",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-001",
+  "step": 3,
+  "op": "RAW",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-001",
+  "step": 4,
+  "op": "RAW",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-001",
+  "step": 5,
+  "op": "RAW",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-001",
+  "step": 6,
+  "op": "RAW",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-001",
+  "step": 7,
+  "op": "RAW",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-001",
+  "step": 8,
+  "op": "RAW",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-001",
+  "step": 9,
+  "op": "RAW",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-001",
+  "step": 10,
+  "op": "RAW",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-001",
+  "step": 11,
+  "op": "RAW",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-001",
+  "step": 12,
+  "op": "RAW",
+  "http": 415,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-001",
+  "step": 13,
+  "op": "RAW",
+  "http": 415,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-001",
+  "step": 14,
+  "op": "RAW",
+  "http": 413,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-001",
+  "step": 15,
+  "op": "CHUNKED",
+  "http": 413,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-001",
+  "step": 16,
+  "op": "RAW",
+  "http": 405,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-001",
+  "step": 17,
+  "op": "RAW",
+  "http": 405,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-001",
+  "step": 18,
+  "op": "READ",
+  "http": 200,
+  "businessStatus": "SNAPSHOT",
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-002",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-VAL-002",
+  "step": 2,
+  "op": "MESSAGE",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-002",
+  "step": 3,
+  "op": "MESSAGE",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-002",
+  "step": 4,
+  "op": "MESSAGE",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-002",
+  "step": 5,
+  "op": "MESSAGE",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-002",
+  "step": 6,
+  "op": "MESSAGE",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-002",
+  "step": 7,
+  "op": "MESSAGE",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-002",
+  "step": 8,
+  "op": "MESSAGE",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-002",
+  "step": 9,
+  "op": "MESSAGE",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-002",
+  "step": 10,
+  "op": "MESSAGE",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-002",
+  "step": 11,
+  "op": "MESSAGE",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-002",
+  "step": 12,
+  "op": "MESSAGE",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-002",
+  "step": 13,
+  "op": "MESSAGE",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-002",
+  "step": 14,
+  "op": "MESSAGE",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-002",
+  "step": 15,
+  "op": "MESSAGE",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-002",
+  "step": 16,
+  "op": "MESSAGE",
+  "http": 400,
+  "businessStatus": null,
+  "revisionBefore": 0,
+  "revisionAfter": 0,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-VAL-002",
+  "step": 17,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "UNSUPPORTED",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-VAL-003",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-VAL-003",
+  "step": 3,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "ROUND_BUDGET",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-VAL-003",
+  "step": 5,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDING_REJECTED",
+  "revisionBefore": 1,
+  "revisionAfter": 2,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-VAL-003",
+  "step": 7,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "READ_UNAVAILABLE",
+  "revisionBefore": 2,
+  "revisionAfter": 3,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-VAL-003",
+  "step": 9,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "READ_UNAVAILABLE",
+  "revisionBefore": 3,
+  "revisionAfter": 4,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-VAL-003",
+  "step": 11,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "MODEL_UNAVAILABLE",
+  "revisionBefore": 4,
+  "revisionAfter": 5,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-VAL-003",
+  "step": 13,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 5,
+  "revisionAfter": 6,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-VAL-003",
+  "step": 14,
+  "op": "SELECT",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 6,
+  "revisionAfter": 7,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-VAL-003",
+  "step": 15,
+  "op": "READ",
+  "http": 200,
+  "businessStatus": "SNAPSHOT",
+  "revisionBefore": 7,
+  "revisionAfter": 7,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-SOCK-001",
+  "step": 1,
+  "op": "CREATE",
+  "http": 201,
+  "businessStatus": "CREATED",
+  "revisionBefore": null,
+  "revisionAfter": 0,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-SOCK-001",
+  "step": 2,
+  "op": "MESSAGE",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 0,
+  "revisionAfter": 1,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-SOCK-001",
+  "step": 3,
+  "op": "SELECT",
+  "http": 200,
+  "businessStatus": "GROUNDED",
+  "revisionBefore": 1,
+  "revisionAfter": 2,
+  "stateMutated": true
+ },
+ {
+  "scenarioId": "PAPI-SOCK-001",
+  "step": 4,
+  "op": "READ",
+  "http": 200,
+  "businessStatus": "SNAPSHOT",
+  "revisionBefore": 2,
+  "revisionAfter": 2,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-DIS-001",
+  "step": 1,
+  "op": "CREATE",
+  "http": 503,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-DIS-001",
+  "step": 2,
+  "op": "READ",
+  "http": 503,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-DIS-001",
+  "step": 3,
+  "op": "MESSAGE",
+  "http": 503,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-DIS-002",
+  "step": 1,
+  "op": "CREATE",
+  "http": 401,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ },
+ {
+  "scenarioId": "PAPI-DIS-002",
+  "step": 2,
+  "op": "CREATE",
+  "http": 401,
+  "businessStatus": null,
+  "revisionBefore": null,
+  "revisionAfter": null,
+  "stateMutated": false
+ }
+]

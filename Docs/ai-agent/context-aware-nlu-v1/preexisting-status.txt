@@ -1,0 +1,23 @@
+ M .idea/compiler.xml
+ M .idea/encodings.xml
+ M ai-agent-service/README.md
+ M ai-agent-service/src/main/java/com/example/aiagent/model/GeminiLocalFallbackEvaluation.java
+?? Docs/ai-agent/BATCH10B4D_HYBRID_DETERMINISTIC_FIRST_AND_LLM_INCREMENTAL_VALUE_REPORT.md
+?? Docs/ai-agent/GEMINI_HYBRID_VIETNAMESE_NLU_MODEL_COMPARISON_V1.md
+?? Docs/ai-agent/VIETNAMESE_DETERMINISTIC_FIRST_HYBRID_NLU_DESIGN_V1.md
+?? Docs/ai-agent/VIETNAMESE_HYBRID_NLU_CHALLENGE_DATASET_V1.md
+?? Docs/ai-agent/VIETNAMESE_HYBRID_NLU_REMAINING_FAILURE_ANALYSIS_V1.md
+?? Docs/ai-agent/VIETNAMESE_NLU_HYBRID_CONTRACT_COMPARISON_V1.md
+?? Docs/ai-agent/VIETNAMESE_NLU_LLM_INCREMENTAL_VALUE_ANALYSIS_V1.md
+?? Docs/ai-agent/hybrid-nlu-v1/
+?? Docs/ai-agent/semantic-quality-v2/source-before-v1.json
+?? Docs/ai-agent/semantic-quality-v2/source-diagnostic-r2-v2.json
+?? Docs/ai-agent/semantic-quality-v2/source-diagnostic-v2.json
+?? Docs/ai-agent/semantic-quality-v2/source-final-v2.json
+?? Docs/ai-agent/semantic-quality-v2/source-final-v3.json
+?? Docs/ai-agent/semantic-quality-v2/source-frozen-final-v3.json
+?? Docs/ai-agent/semantic-quality-v2/source-frozen-v2.json
+?? ai-agent-service/src/main/java/com/example/aiagent/model/GeminiHybridEvaluation.java
+?? ai-agent-service/src/main/java/com/example/aiagent/model/GeminiHybridReplay.java
+?? ai-agent-service/src/main/java/com/example/aiagent/model/VietnameseHybridRouting.java
+?? ai-agent-service/src/test/java/com/example/aiagent/model/VietnameseHybridRoutingTest.java

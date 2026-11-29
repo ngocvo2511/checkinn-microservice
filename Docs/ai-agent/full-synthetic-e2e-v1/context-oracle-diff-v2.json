@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "path": "/VCX1-006/0/category",
+      "before": "INVALID_NLU",
+      "after": "INVALID_CRITERIA",
+      "rationale": "Absolute date parses successfully; resulting stay fails existing business validation. No other oracle changes."
+    }
+  ]
+}

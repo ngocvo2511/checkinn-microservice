@@ -1,0 +1,219 @@
+{
+ "main60": {
+  "sealedScenarios": "55/60",
+  "replayScenarios": "59/60",
+  "sealedTurns": "93/98",
+  "replayTurns": "97/98",
+  "sealedPositive": "24/28",
+  "replayPositive": "27/28",
+  "fakeCalls": 150,
+  "loopback": 79,
+  "changes": [
+   {
+    "turn": [
+     "AE2E1-004",
+     1
+    ],
+    "oldExact": false,
+    "newExact": true,
+    "oldCat": "GROUNDED",
+    "newCat": "GROUNDED",
+    "failed": [],
+    "msgChanged": true
+   },
+   {
+    "turn": [
+     "AE2E1-005",
+     1
+    ],
+    "oldExact": false,
+    "newExact": true,
+    "oldCat": "GROUNDED",
+    "newCat": "GROUNDED",
+    "failed": [],
+    "msgChanged": false
+   },
+   {
+    "turn": [
+     "AE2E1-006",
+     1
+    ],
+    "oldExact": false,
+    "newExact": true,
+    "oldCat": "GROUNDED",
+    "newCat": "GROUNDED",
+    "failed": [],
+    "msgChanged": false
+   },
+   {
+    "turn": [
+     "AE2E1-018",
+     2
+    ],
+    "oldExact": true,
+    "newExact": false,
+    "oldCat": "GROUNDED",
+    "newCat": "INSUFFICIENT_EVIDENCE",
+    "failed": [
+     "category",
+     "resultSet"
+    ],
+    "msgChanged": true
+   },
+   {
+    "turn": [
+     "AE2E1-025",
+     4
+    ],
+    "oldExact": false,
+    "newExact": true,
+    "oldCat": "READ_UNAVAILABLE",
+    "newCat": "GROUNDED",
+    "failed": [],
+    "msgChanged": true
+   },
+   {
+    "turn": [
+     "AE2E1-033",
+     2
+    ],
+    "oldExact": false,
+    "newExact": true,
+    "oldCat": "NLU_CLARIFICATION",
+    "newCat": "SELECTION_REQUIRED",
+    "failed": [],
+    "msgChanged": true
+   }
+  ]
+ },
+ "main60-reviewed": {
+  "sealedScenarios": "59/60",
+  "replayScenarios": "59/60",
+  "sealedTurns": "97/98",
+  "replayTurns": "97/98",
+  "sealedPositive": "28/28",
+  "replayPositive": "27/28",
+  "fakeCalls": 150,
+  "loopback": 79,
+  "changes": [
+   {
+    "turn": [
+     "AE2E1-004",
+     1
+    ],
+    "oldExact": true,
+    "newExact": true,
+    "oldCat": "GROUNDED",
+    "newCat": "GROUNDED",
+    "failed": [],
+    "msgChanged": true
+   },
+   {
+    "turn": [
+     "AE2E1-018",
+     2
+    ],
+    "oldExact": true,
+    "newExact": false,
+    "oldCat": "GROUNDED",
+    "newCat": "INSUFFICIENT_EVIDENCE",
+    "failed": [
+     "category",
+     "resultSet"
+    ],
+    "msgChanged": true
+   },
+   {
+    "turn": [
+     "AE2E1-033",
+     2
+    ],
+    "oldExact": false,
+    "newExact": true,
+    "oldCat": "NLU_CLARIFICATION",
+    "newCat": "SELECTION_REQUIRED",
+    "failed": [],
+    "msgChanged": true
+   }
+  ]
+ },
+ "fresh12": {
+  "sealedScenarios": "12/12",
+  "replayScenarios": "12/12",
+  "sealedTurns": "22/22",
+  "replayTurns": "22/22",
+  "sealedPositive": "8/8",
+  "replayPositive": "8/8",
+  "fakeCalls": 34,
+  "loopback": 19,
+  "changes": []
+ },
+ "current-policy": {
+  "sealedScenarios": "7/8",
+  "replayScenarios": "7/8",
+  "sealedTurns": "10/11",
+  "replayTurns": "10/11",
+  "sealedPositive": "3/3",
+  "replayPositive": "3/3",
+  "fakeCalls": 10,
+  "loopback": 8,
+  "changes": []
+ },
+ "current-policy-v2": {
+  "sealedScenarios": "8/8",
+  "replayScenarios": "8/8",
+  "sealedTurns": "11/11",
+  "replayTurns": "11/11",
+  "sealedPositive": "3/3",
+  "replayPositive": "3/3",
+  "fakeCalls": 10,
+  "loopback": 8,
+  "changes": []
+ },
+ "supplemental": {
+  "sealedScenarios": "11/11",
+  "replayScenarios": "11/11",
+  "sealedTurns": "11/11",
+  "replayTurns": "11/11",
+  "sealedPositive": "1/1",
+  "replayPositive": "1/1",
+  "fakeCalls": 22,
+  "loopback": 6,
+  "changes": []
+ },
+ "routes-extra": {
+  "sealedScenarios": "3/3",
+  "replayScenarios": "3/3",
+  "sealedTurns": "9/9",
+  "replayTurns": "9/9",
+  "sealedPositive": "3/3",
+  "replayPositive": "3/3",
+  "fakeCalls": 18,
+  "loopback": 9,
+  "changes": []
+ },
+ "development": {
+  "sealedScenarios": "7/8",
+  "replayScenarios": "8/8",
+  "sealedTurns": "13/14",
+  "replayTurns": "14/14",
+  "sealedPositive": "4/5",
+  "replayPositive": "5/5",
+  "fakeCalls": 21,
+  "loopback": 13,
+  "changes": [
+   {
+    "turn": [
+     "DEV-004",
+     2
+    ],
+    "oldExact": false,
+    "newExact": true,
+    "oldCat": "GROUNDED",
+    "newCat": "GROUNDED",
+    "failed": [],
+    "msgChanged": false
+   }
+  ]
+ }
+}

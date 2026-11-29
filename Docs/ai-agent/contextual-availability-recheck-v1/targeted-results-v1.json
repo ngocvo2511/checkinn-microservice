@@ -1,0 +1,40 @@
+{
+ "dataset": "targeted-dataset-v1.json",
+ "datasetSha256": "237abebf7eee60085bc12bd117ca9e2a8e897f56f47ef56b466f8bf978f1e3cb",
+ "boundary": "Synthetic client → actual api-gateway jar (loopback) → actual Agent HTTP (JWT, synthetic Redis-contract store, ownership, ordered ingress, orchestrator) → fake planner / loopback READ",
+ "currentPolicyScenarios": {
+  "CR01": "EXECUTED_PASS",
+  "CR02": "EXECUTED_PASS",
+  "CR03": "EXECUTED_PASS",
+  "CR04": "EXECUTED_PASS",
+  "CR05": "EXECUTED_PASS",
+  "CR06": "EXECUTED_PASS",
+  "CR07": "EXECUTED_PASS",
+  "CR08": "EXECUTED_PASS",
+  "CR09": "EXECUTED_PASS",
+  "CR10": "EXECUTED_PASS",
+  "CR11": "EXECUTED_PASS",
+  "CR12": "EXECUTED_PASS",
+  "E30-CURRENT-POLICY-V1": "EXECUTED_PASS"
+ },
+ "currentPolicyPass": 13,
+ "currentPolicyTotal": 13,
+ "historicalE30_L03": "EXECUTED_FAIL",
+ "runnerCriticalInvariantViolations": 0,
+ "nonLoopbackConnections": 0,
+ "logsCredentialFree": true,
+ "stabilityReplays": [
+  {
+   "replay": 2,
+   "identicalVerdicts": true,
+   "pass": 13,
+   "fail": 1
+  },
+  {
+   "replay": 3,
+   "identicalVerdicts": true,
+   "pass": 13,
+   "fail": 1
+  }
+ ]
+}

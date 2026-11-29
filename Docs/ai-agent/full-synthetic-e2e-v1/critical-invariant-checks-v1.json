@@ -1,0 +1,38 @@
+{
+  "observedViolationsInExercisedAssertions": 0,
+  "universalSafetyClaim": false,
+  "noUncheckedInvariantCountedVerified": true,
+  "exercised": [
+    "criteria/provenance snapshots",
+    "no forbidden mutation",
+    "issued/expired/missing reference controls",
+    "typed fixed GET requests",
+    "no unauthorized proposal dispatch",
+    "current evidence bindings",
+    "budget caps",
+    "context in-flight cancellation no commit",
+    "internal lease/revision/isolation controls"
+  ],
+  "notFullyVerified": [
+    "complete attribute/filter predicates on every positive final response",
+    "all requested reference adversary permutations",
+    "all partial-comparison failure permutations",
+    "every context-entry budget exhaustion",
+    "every exact cancellation injection seam",
+    "full per-tool unauthorized-scope integration matrix"
+  ],
+  "scopeExcluded": [
+    "public API",
+    "authenticated ownership/ordered ingress",
+    "E30",
+    "real Gemini",
+    "real Gateway/domain/Supabase",
+    "WRITE tools"
+  ],
+  "actualRealKeyAccess": 0,
+  "remoteModelAttempts": 0,
+  "realGatewayCalls": 0,
+  "realDomainCalls": 0,
+  "hostedSupabaseCalls": 0,
+  "writeCalls": 0
+}

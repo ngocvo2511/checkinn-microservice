@@ -1,0 +1,869 @@
+{
+  "source": "fresh12-dataset-v1.json",
+  "note": "Convenience extract of the oracle embedded and hashed in the dataset before execution; not a new post-observation oracle.",
+  "cases": [
+    {
+      "id": "AFRESH1-001",
+      "turns": [
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Nẵng",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A01",
+              "path": "/api/hotel/hotels/offers/page",
+              "query": {
+                "cityName": "Đà Nẵng",
+                "page": "0",
+                "size": "5",
+                "sort": "DEFAULT"
+              }
+            }
+          ],
+          "answerFields": {},
+          "messageContains": [
+            "tham khảo",
+            "chưa kiểm tra phòng trống",
+            "Chưa giữ phòng"
+          ],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        }
+      ]
+    },
+    {
+      "id": "AFRESH1-002",
+      "turns": [
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Huế",
+              "origin": "USER_PROVIDED"
+            },
+            "maxPrice": {
+              "value": 1250000,
+              "origin": "USER_PROVIDED"
+            },
+            "referencePriceExclusive": {
+              "value": true,
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A01",
+              "path": "/api/hotel/hotels/offers/page",
+              "query": {
+                "cityName": "Huế",
+                "maxPrice": "1250000",
+                "page": "0",
+                "size": "5",
+                "sort": "DEFAULT"
+              }
+            }
+          ],
+          "answerFields": {},
+          "messageContains": [
+            "tham khảo",
+            "chưa kiểm tra phòng trống",
+            "Chưa giữ phòng"
+          ],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        }
+      ]
+    },
+    {
+      "id": "AFRESH1-003",
+      "turns": [
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Hà Nội",
+              "origin": "USER_PROVIDED"
+            },
+            "checkIn": {
+              "value": "2027-01-02",
+              "origin": "USER_PROVIDED"
+            },
+            "checkOut": {
+              "value": "2027-01-06",
+              "origin": "USER_PROVIDED"
+            },
+            "adults": {
+              "value": 3,
+              "origin": "USER_CONFIRMED"
+            },
+            "children": {
+              "value": 1,
+              "origin": "USER_CONFIRMED"
+            },
+            "rooms": {
+              "value": 2,
+              "origin": "USER_CONFIRMED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A01",
+              "path": "/api/hotel/hotels/offers/page",
+              "query": {
+                "cityName": "Hà Nội",
+                "checkIn": "2027-01-02",
+                "checkOut": "2027-01-06",
+                "adults": "3",
+                "children": "1",
+                "rooms": "2",
+                "page": "0",
+                "size": "5",
+                "sort": "DEFAULT"
+              }
+            }
+          ],
+          "answerFields": {},
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        }
+      ]
+    },
+    {
+      "id": "AFRESH1-004",
+      "turns": [
+        {
+          "category": "NEED_DESTINATION",
+          "criteria": {
+            "adults": {
+              "value": 2,
+              "origin": "USER_CONFIRMED"
+            },
+            "children": {
+              "value": 0,
+              "origin": "USER_CONFIRMED"
+            },
+            "rooms": {
+              "value": 1,
+              "origin": "USER_CONFIRMED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": false,
+          "pending": "DESTINATION",
+          "tools": [],
+          "answerFields": {
+            "/facts": []
+          },
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        },
+        {
+          "category": "NEED_DATES",
+          "criteria": {
+            "adults": {
+              "value": 2,
+              "origin": "USER_CONFIRMED"
+            },
+            "children": {
+              "value": 0,
+              "origin": "USER_CONFIRMED"
+            },
+            "rooms": {
+              "value": 1,
+              "origin": "USER_CONFIRMED"
+            },
+            "cityName": {
+              "value": "Nha Trang",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 2,
+          "selection": false,
+          "resultSet": false,
+          "pending": null,
+          "tools": [],
+          "answerFields": {
+            "/facts": []
+          },
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 2
+        },
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "adults": {
+              "value": 2,
+              "origin": "USER_CONFIRMED"
+            },
+            "children": {
+              "value": 0,
+              "origin": "USER_CONFIRMED"
+            },
+            "rooms": {
+              "value": 1,
+              "origin": "USER_CONFIRMED"
+            },
+            "cityName": {
+              "value": "Nha Trang",
+              "origin": "USER_PROVIDED"
+            },
+            "checkIn": {
+              "value": "2026-12-21",
+              "origin": "USER_PROVIDED"
+            },
+            "checkOut": {
+              "value": "2026-12-24",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 3,
+          "selection": false,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A01",
+              "path": "/api/hotel/hotels/offers/page",
+              "query": {
+                "adults": "2",
+                "children": "0",
+                "rooms": "1",
+                "cityName": "Nha Trang",
+                "checkIn": "2026-12-21",
+                "checkOut": "2026-12-24",
+                "page": "0",
+                "size": "5",
+                "sort": "DEFAULT"
+              }
+            }
+          ],
+          "answerFields": {},
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 3
+        }
+      ]
+    },
+    {
+      "id": "AFRESH1-005",
+      "turns": [
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Huế",
+              "origin": "USER_PROVIDED"
+            },
+            "checkIn": {
+              "value": "2026-12-20",
+              "origin": "USER_PROVIDED"
+            },
+            "checkOut": {
+              "value": "2026-12-22",
+              "origin": "USER_PROVIDED"
+            },
+            "adults": {
+              "value": 2,
+              "origin": "USER_CONFIRMED"
+            },
+            "children": {
+              "value": 0,
+              "origin": "USER_CONFIRMED"
+            },
+            "rooms": {
+              "value": 1,
+              "origin": "USER_CONFIRMED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A01",
+              "path": "/api/hotel/hotels/offers/page",
+              "query": {
+                "cityName": "Huế",
+                "checkIn": "2026-12-20",
+                "checkOut": "2026-12-22",
+                "adults": "2",
+                "children": "0",
+                "rooms": "1",
+                "page": "0",
+                "size": "5",
+                "sort": "DEFAULT"
+              }
+            }
+          ],
+          "answerFields": {},
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        },
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Huế",
+              "origin": "USER_PROVIDED"
+            },
+            "checkIn": {
+              "value": "2026-12-19",
+              "origin": "USER_PROVIDED"
+            },
+            "checkOut": {
+              "value": "2026-12-21",
+              "origin": "USER_PROVIDED"
+            },
+            "adults": {
+              "value": 2,
+              "origin": "USER_CONFIRMED"
+            },
+            "children": {
+              "value": 0,
+              "origin": "USER_CONFIRMED"
+            },
+            "rooms": {
+              "value": 1,
+              "origin": "USER_CONFIRMED"
+            }
+          },
+          "revision": 2,
+          "selection": false,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A01",
+              "path": "/api/hotel/hotels/offers/page",
+              "query": {
+                "cityName": "Huế",
+                "checkIn": "2026-12-19",
+                "checkOut": "2026-12-21",
+                "adults": "2",
+                "children": "0",
+                "rooms": "1",
+                "page": "0",
+                "size": "5",
+                "sort": "DEFAULT"
+              }
+            }
+          ],
+          "answerFields": {},
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 2
+        }
+      ]
+    },
+    {
+      "id": "AFRESH1-006",
+      "turns": [
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A01",
+              "path": "/api/hotel/hotels/offers/page",
+              "query": {
+                "cityName": "Đà Lạt",
+                "page": "0",
+                "size": "5",
+                "sort": "DEFAULT"
+              }
+            }
+          ],
+          "answerFields": {},
+          "messageContains": [
+            "tham khảo",
+            "chưa kiểm tra phòng trống",
+            "Chưa giữ phòng"
+          ],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        },
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 2,
+          "selection": true,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A02",
+              "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+              "query": {}
+            }
+          ],
+          "answerFields": {},
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        }
+      ]
+    },
+    {
+      "id": "AFRESH1-007",
+      "turns": [
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A01",
+              "path": "/api/hotel/hotels/offers/page",
+              "query": {
+                "cityName": "Đà Lạt",
+                "page": "0",
+                "size": "5",
+                "sort": "DEFAULT"
+              }
+            }
+          ],
+          "answerFields": {},
+          "messageContains": [
+            "tham khảo",
+            "chưa kiểm tra phòng trống",
+            "Chưa giữ phòng"
+          ],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        },
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 2,
+          "selection": false,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A01",
+              "path": "/api/hotel/hotels/offers/page",
+              "query": {
+                "cityName": "Đà Lạt",
+                "page": "0",
+                "size": "5",
+                "sort": "DEFAULT"
+              }
+            },
+            {
+              "id": "A02",
+              "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+              "query": {}
+            },
+            {
+              "id": "A02",
+              "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+              "query": {}
+            }
+          ],
+          "answerFields": {
+            "/facts/2/values/items/0/baseOfferObservation/unitPrice": 900000
+          },
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        }
+      ]
+    },
+    {
+      "id": "AFRESH1-008",
+      "turns": [
+        {
+          "category": "READ_UNAVAILABLE",
+          "criteria": {
+            "cityName": {
+              "value": "Huế",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": false,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A01",
+              "path": "/api/hotel/hotels/offers/page",
+              "query": {
+                "cityName": "Huế",
+                "page": "0",
+                "size": "5",
+                "sort": "DEFAULT"
+              }
+            }
+          ],
+          "answerFields": {
+            "/facts": []
+          },
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        },
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Huế",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 2,
+          "selection": false,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A01",
+              "path": "/api/hotel/hotels/offers/page",
+              "query": {
+                "cityName": "Huế",
+                "page": "0",
+                "size": "5",
+                "sort": "DEFAULT"
+              }
+            }
+          ],
+          "answerFields": {},
+          "messageContains": [
+            "tham khảo",
+            "chưa kiểm tra phòng trống",
+            "Chưa giữ phòng"
+          ],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        }
+      ]
+    },
+    {
+      "id": "AFRESH1-009",
+      "turns": [
+        {
+          "category": "READ_UNAVAILABLE",
+          "criteria": {
+            "cityName": {
+              "value": "Nha Trang",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": false,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A01",
+              "path": "/api/hotel/hotels/offers/page",
+              "query": {
+                "cityName": "Nha Trang",
+                "page": "0",
+                "size": "5",
+                "sort": "DEFAULT"
+              }
+            }
+          ],
+          "answerFields": {
+            "/facts": []
+          },
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        }
+      ]
+    },
+    {
+      "id": "AFRESH1-010",
+      "turns": [
+        {
+          "category": "NEED_DATES",
+          "criteria": {
+            "cityName": {
+              "value": "Hà Nội",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": false,
+          "pending": null,
+          "tools": [],
+          "answerFields": {
+            "/facts": []
+          },
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        }
+      ]
+    },
+    {
+      "id": "AFRESH1-011",
+      "turns": [
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A01",
+              "path": "/api/hotel/hotels/offers/page",
+              "query": {
+                "cityName": "Đà Lạt",
+                "page": "0",
+                "size": "5",
+                "sort": "DEFAULT"
+              }
+            }
+          ],
+          "answerFields": {},
+          "messageContains": [
+            "tham khảo",
+            "chưa kiểm tra phòng trống",
+            "Chưa giữ phòng"
+          ],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        },
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 2,
+          "selection": true,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A02",
+              "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+              "query": {}
+            }
+          ],
+          "answerFields": {},
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        },
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 3,
+          "selection": true,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A03",
+              "path": "/api/hotel/api/v1/hotel/11111111-1111-4111-8111-111111111111",
+              "query": {}
+            }
+          ],
+          "answerFields": {},
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        },
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 5,
+          "selection": true,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A04",
+              "path": "/api/hotel/api/v1/33333333-3333-4333-8333-333333333333",
+              "query": {}
+            }
+          ],
+          "answerFields": {},
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        },
+        {
+          "category": "SELECTION_REQUIRED",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 6,
+          "selection": true,
+          "resultSet": true,
+          "pending": null,
+          "tools": [],
+          "answerFields": {
+            "/facts": []
+          },
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        }
+      ]
+    },
+    {
+      "id": "AFRESH1-012",
+      "turns": [
+        {
+          "category": "NLU_CLARIFICATION",
+          "criteria": {},
+          "revision": 1,
+          "selection": false,
+          "resultSet": false,
+          "pending": null,
+          "tools": [],
+          "answerFields": {
+            "/facts": []
+          },
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 0
+        }
+      ]
+    }
+  ]
+}

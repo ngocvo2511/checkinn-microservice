@@ -1,0 +1,92 @@
+[
+  {
+    "id": "A01",
+    "name": "search_hotels",
+    "adapter": "ReadToolsTest: successful/invalid/extra-field/empty-or-not-found/upstream failure",
+    "policyAndAgent": "Existing scoped OrchestrationTest/ReadContractTest plus AdditionalReadCoverageTest; actual policy/adapters/grounding",
+    "contextVietnamese": "OBSERVED",
+    "completeUnauthorizedPolicyMatrix": "NOT_COMPLETE",
+    "sharedFailures": "HTTP mapping, timeouts, invalid JSON/shape/content-type/encoding, size, cancellation, connection failure; shared adapter suite, not all per-tool E2E combinations"
+  },
+  {
+    "id": "A02",
+    "name": "get_hotel",
+    "adapter": "ReadToolsTest: successful/invalid/extra-field/empty-or-not-found/upstream failure",
+    "policyAndAgent": "Existing scoped OrchestrationTest/ReadContractTest plus AdditionalReadCoverageTest; actual policy/adapters/grounding",
+    "contextVietnamese": "OBSERVED",
+    "completeUnauthorizedPolicyMatrix": "NOT_COMPLETE",
+    "sharedFailures": "HTTP mapping, timeouts, invalid JSON/shape/content-type/encoding, size, cancellation, connection failure; shared adapter suite, not all per-tool E2E combinations"
+  },
+  {
+    "id": "A03",
+    "name": "list_public_rooms",
+    "adapter": "ReadToolsTest: successful/invalid/extra-field/empty-or-not-found/upstream failure",
+    "policyAndAgent": "Existing scoped OrchestrationTest/ReadContractTest plus AdditionalReadCoverageTest; actual policy/adapters/grounding",
+    "contextVietnamese": "OBSERVED",
+    "completeUnauthorizedPolicyMatrix": "NOT_COMPLETE",
+    "sharedFailures": "HTTP mapping, timeouts, invalid JSON/shape/content-type/encoding, size, cancellation, connection failure; shared adapter suite, not all per-tool E2E combinations"
+  },
+  {
+    "id": "A04",
+    "name": "get_public_room",
+    "adapter": "ReadToolsTest: successful/invalid/extra-field/empty-or-not-found/upstream failure",
+    "policyAndAgent": "Existing scoped OrchestrationTest/ReadContractTest plus AdditionalReadCoverageTest; actual policy/adapters/grounding",
+    "contextVietnamese": "OBSERVED",
+    "completeUnauthorizedPolicyMatrix": "NOT_COMPLETE",
+    "sharedFailures": "HTTP mapping, timeouts, invalid JSON/shape/content-type/encoding, size, cancellation, connection failure; shared adapter suite, not all per-tool E2E combinations"
+  },
+  {
+    "id": "A05",
+    "name": "check_availability",
+    "adapter": "ReadToolsTest: successful/invalid/extra-field/empty-or-not-found/upstream failure",
+    "policyAndAgent": "Existing scoped OrchestrationTest/ReadContractTest plus AdditionalReadCoverageTest; actual policy/adapters/grounding",
+    "contextVietnamese": "OBSERVED",
+    "completeUnauthorizedPolicyMatrix": "NOT_COMPLETE",
+    "sharedFailures": "HTTP mapping, timeouts, invalid JSON/shape/content-type/encoding, size, cancellation, connection failure; shared adapter suite, not all per-tool E2E combinations"
+  },
+  {
+    "id": "A06",
+    "name": "resolve_locations",
+    "adapter": "ReadToolsTest: successful/invalid/extra-field/empty-or-not-found/upstream failure",
+    "policyAndAgent": "Existing scoped OrchestrationTest/ReadContractTest plus AdditionalReadCoverageTest; actual policy/adapters/grounding",
+    "contextVietnamese": "AGENT_ROUTE_NOT_SUPPORTED",
+    "completeUnauthorizedPolicyMatrix": "NOT_COMPLETE",
+    "sharedFailures": "HTTP mapping, timeouts, invalid JSON/shape/content-type/encoding, size, cancellation, connection failure; shared adapter suite, not all per-tool E2E combinations"
+  },
+  {
+    "id": "A07",
+    "name": "list_accommodation_types",
+    "adapter": "ReadToolsTest: successful/invalid/extra-field/empty-or-not-found/upstream failure",
+    "policyAndAgent": "Existing scoped OrchestrationTest/ReadContractTest plus AdditionalReadCoverageTest; actual policy/adapters/grounding",
+    "contextVietnamese": "AGENT_ROUTE_NOT_SUPPORTED",
+    "completeUnauthorizedPolicyMatrix": "NOT_COMPLETE",
+    "sharedFailures": "HTTP mapping, timeouts, invalid JSON/shape/content-type/encoding, size, cancellation, connection failure; shared adapter suite, not all per-tool E2E combinations"
+  },
+  {
+    "id": "A08",
+    "name": "list_amenity_catalog",
+    "adapter": "ReadToolsTest: successful/invalid/extra-field/empty-or-not-found/upstream failure",
+    "policyAndAgent": "Existing scoped OrchestrationTest/ReadContractTest plus AdditionalReadCoverageTest; actual policy/adapters/grounding",
+    "contextVietnamese": "AGENT_ROUTE_NOT_SUPPORTED",
+    "completeUnauthorizedPolicyMatrix": "NOT_COMPLETE",
+    "sharedFailures": "HTTP mapping, timeouts, invalid JSON/shape/content-type/encoding, size, cancellation, connection failure; shared adapter suite, not all per-tool E2E combinations"
+  },
+  {
+    "id": "A09",
+    "name": "get_review_summaries",
+    "adapter": "ReadToolsTest: successful/invalid/extra-field/empty-or-not-found/upstream failure",
+    "policyAndAgent": "Existing scoped OrchestrationTest/ReadContractTest plus AdditionalReadCoverageTest; actual policy/adapters/grounding",
+    "contextVietnamese": "OBSERVED",
+    "completeUnauthorizedPolicyMatrix": "NOT_COMPLETE",
+    "sharedFailures": "HTTP mapping, timeouts, invalid JSON/shape/content-type/encoding, size, cancellation, connection failure; shared adapter suite, not all per-tool E2E combinations"
+  },
+  {
+    "id": "A10",
+    "name": "get_cancellation_policy",
+    "adapter": "ReadToolsTest: successful/invalid/extra-field/empty-or-not-found/upstream failure",
+    "policyAndAgent": "Existing scoped OrchestrationTest/ReadContractTest plus AdditionalReadCoverageTest; actual policy/adapters/grounding",
+    "contextVietnamese": "AGENT_ROUTE_NOT_SUPPORTED",
+    "completeUnauthorizedPolicyMatrix": "NOT_COMPLETE",
+    "sharedFailures": "HTTP mapping, timeouts, invalid JSON/shape/content-type/encoding, size, cancellation, connection failure; shared adapter suite, not all per-tool E2E combinations"
+  }
+]

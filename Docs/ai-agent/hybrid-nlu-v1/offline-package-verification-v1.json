@@ -1,0 +1,11 @@
+{
+  "command": "mvn -o -B -ntp -pl ai-agent-service package",
+  "logSha256": "211725db7c319210addec9ee792559b6b33cb954f4966423a12ad7745a48aa2f",
+  "tests": 1313,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "buildSuccess": true,
+  "javaHome": "C:/Users/ACER/.jdks/liberica-21.0.9",
+  "initialJava8Failure": "Initial shell selected Java 8; no tests executed; process-local JAVA_HOME corrected without project changes"
+}

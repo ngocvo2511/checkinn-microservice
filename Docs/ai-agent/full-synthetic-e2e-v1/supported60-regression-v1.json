@@ -1,0 +1,875 @@
+{
+  "supported60": [
+    {
+      "id": "VNE1-001",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-002",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-003",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-004",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-005",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-006",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-007",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-008",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-009",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-010",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-011",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-012",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-013",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-014",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-015",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-016",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-017",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-020",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-021",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-023",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-025",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-027",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-028",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-029",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-030",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-031",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-032",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-033",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-037",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-039",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-040",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-041",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-042",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-043",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-046",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-047",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-048",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-049",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-050",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "VNE1-051",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "FRESH2-01",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "FRESH2-02",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "FRESH2-03",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "FRESH2-04",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "FRESH2-05",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "FRESH2-06",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "FRESH2-07",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "FRESH2-08",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "FRESH2-09",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "FRESH2-10",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "FRESH2-11",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "FRESH2-12",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "FRESH2-13",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "FRESH2-14",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "FRESH2-15",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "FRESH2-16",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "FRESH2-17",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "FRESH2-18",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "FRESH2-19",
+      "exact": true,
+      "modelCalls": 0
+    },
+    {
+      "id": "FRESH2-20",
+      "exact": true,
+      "modelCalls": 0
+    }
+  ],
+  "challenge40": [
+    {
+      "id": "VHY1-001",
+      "route": "LINGUISTIC_GAP",
+      "reason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "canonical": null,
+      "exact": false
+    },
+    {
+      "id": "VHY1-002",
+      "route": "LINGUISTIC_GAP",
+      "reason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "canonical": null,
+      "exact": false
+    },
+    {
+      "id": "VHY1-003",
+      "route": "LINGUISTIC_GAP",
+      "reason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "canonical": null,
+      "exact": false
+    },
+    {
+      "id": "VHY1-004",
+      "route": "LINGUISTIC_GAP",
+      "reason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "canonical": null,
+      "exact": false
+    },
+    {
+      "id": "VHY1-005",
+      "route": "LINGUISTIC_GAP",
+      "reason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "canonical": null,
+      "exact": false
+    },
+    {
+      "id": "VHY1-006",
+      "route": "LINGUISTIC_GAP",
+      "reason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "canonical": null,
+      "exact": false
+    },
+    {
+      "id": "VHY1-007",
+      "route": "LINGUISTIC_GAP",
+      "reason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "canonical": null,
+      "exact": false
+    },
+    {
+      "id": "VHY1-008",
+      "route": "LINGUISTIC_GAP",
+      "reason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "canonical": null,
+      "exact": false
+    },
+    {
+      "id": "VHY1-009",
+      "route": "LINGUISTIC_GAP",
+      "reason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "canonical": null,
+      "exact": false
+    },
+    {
+      "id": "VHY1-010",
+      "route": "LINGUISTIC_GAP",
+      "reason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "canonical": null,
+      "exact": false
+    },
+    {
+      "id": "VHY1-011",
+      "route": "LINGUISTIC_GAP",
+      "reason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "canonical": null,
+      "exact": false
+    },
+    {
+      "id": "VHY1-012",
+      "route": "DETERMINISTIC_COMPLETE",
+      "reason": "COMPLETE_SUPPORTED_GRAMMAR",
+      "needsModel": false,
+      "canonical": {
+        "action": "CRITERIA",
+        "intent": "SEARCH",
+        "reference": "",
+        "fields": {
+          "cityName": {
+            "operation": "REPLACE",
+            "value": "Hà Nội"
+          }
+        },
+        "inferredFields": [],
+        "missingSlots": []
+      },
+      "exact": true
+    },
+    {
+      "id": "VHY1-013",
+      "route": "LINGUISTIC_GAP",
+      "reason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "canonical": null,
+      "exact": false
+    },
+    {
+      "id": "VHY1-014",
+      "route": "LINGUISTIC_GAP",
+      "reason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "canonical": null,
+      "exact": false
+    },
+    {
+      "id": "VHY1-015",
+      "route": "LINGUISTIC_GAP",
+      "reason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "canonical": null,
+      "exact": false
+    },
+    {
+      "id": "VHY1-016",
+      "route": "LINGUISTIC_GAP",
+      "reason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "canonical": null,
+      "exact": false
+    },
+    {
+      "id": "VHY1-017",
+      "route": "LINGUISTIC_GAP",
+      "reason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "canonical": null,
+      "exact": false
+    },
+    {
+      "id": "VHY1-018",
+      "route": "DETERMINISTIC_COMPLETE",
+      "reason": "COMPLETE_SUPPORTED_GRAMMAR",
+      "needsModel": false,
+      "canonical": {
+        "action": "CRITERIA",
+        "intent": "SEARCH",
+        "reference": "",
+        "fields": {
+          "cityName": {
+            "operation": "REPLACE",
+            "value": "Đà Nẵng"
+          }
+        },
+        "inferredFields": [],
+        "missingSlots": []
+      },
+      "exact": true
+    },
+    {
+      "id": "VHY1-019",
+      "route": "DETERMINISTIC_COMPLETE",
+      "reason": "COMPLETE_SUPPORTED_GRAMMAR",
+      "needsModel": false,
+      "canonical": {
+        "action": "CRITERIA",
+        "intent": "SEARCH",
+        "reference": "",
+        "fields": {
+          "cityName": {
+            "operation": "REPLACE",
+            "value": "Hà Nội"
+          }
+        },
+        "inferredFields": [],
+        "missingSlots": []
+      },
+      "exact": true
+    },
+    {
+      "id": "VHY1-020",
+      "route": "DETERMINISTIC_COMPLETE",
+      "reason": "COMPLETE_SUPPORTED_GRAMMAR",
+      "needsModel": false,
+      "canonical": {
+        "action": "CRITERIA",
+        "intent": "SEARCH",
+        "reference": "",
+        "fields": {
+          "cityName": {
+            "operation": "REPLACE",
+            "value": "Vũng Tàu"
+          }
+        },
+        "inferredFields": [],
+        "missingSlots": []
+      },
+      "exact": true
+    },
+    {
+      "id": "VHY1-021",
+      "route": "DETERMINISTIC_COMPLETE",
+      "reason": "COMPLETE_SUPPORTED_GRAMMAR",
+      "needsModel": false,
+      "canonical": {
+        "action": "CRITERIA",
+        "intent": "SEARCH",
+        "reference": "",
+        "fields": {
+          "rooms": {
+            "operation": "REPLACE",
+            "value": 1
+          },
+          "checkIn": {
+            "operation": "REPLACE",
+            "value": "2026-12-01"
+          },
+          "cityName": {
+            "operation": "REPLACE",
+            "value": "Huế"
+          },
+          "children": {
+            "operation": "REPLACE",
+            "value": 0
+          },
+          "checkOut": {
+            "operation": "REPLACE",
+            "value": "2026-12-03"
+          },
+          "adults": {
+            "operation": "REPLACE",
+            "value": 2
+          }
+        },
+        "inferredFields": [],
+        "missingSlots": []
+      },
+      "exact": true
+    },
+    {
+      "id": "VHY1-022",
+      "route": "DETERMINISTIC_COMPLETE",
+      "reason": "COMPLETE_SUPPORTED_GRAMMAR",
+      "needsModel": false,
+      "canonical": {
+        "action": "CRITERIA",
+        "intent": "SEARCH",
+        "reference": "",
+        "fields": {
+          "maxPrice": {
+            "operation": "REPLACE",
+            "value": 2000000.0
+          },
+          "cityName": {
+            "operation": "REPLACE",
+            "value": "Đà Lạt"
+          }
+        },
+        "inferredFields": [],
+        "missingSlots": []
+      },
+      "exact": true
+    },
+    {
+      "id": "VHY1-023",
+      "route": "DETERMINISTIC_COMPLETE",
+      "reason": "COMPLETE_SUPPORTED_GRAMMAR",
+      "needsModel": false,
+      "canonical": {
+        "action": "CRITERIA",
+        "intent": "SEARCH",
+        "reference": "",
+        "fields": {
+          "referencePriceExclusive": {
+            "operation": "REPLACE",
+            "value": true
+          },
+          "cityName": {
+            "operation": "REPLACE",
+            "value": "Nha Trang"
+          },
+          "maxPrice": {
+            "operation": "REPLACE",
+            "value": 1000000.0
+          }
+        },
+        "inferredFields": [],
+        "missingSlots": []
+      },
+      "exact": true
+    },
+    {
+      "id": "VHY1-024",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "reason": "KNOWN_MISSING_OR_AMBIGUOUS_SLOTS",
+      "needsModel": false,
+      "canonical": {
+        "action": "CLARIFY",
+        "intent": "CLARIFY",
+        "reference": "",
+        "fields": {},
+        "inferredFields": [],
+        "missingSlots": [
+          "adults",
+          "children",
+          "rooms"
+        ]
+      },
+      "exact": true
+    },
+    {
+      "id": "VHY1-025",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "reason": "MISSING_STAY_ENDPOINT",
+      "needsModel": false,
+      "canonical": {
+        "action": "CLARIFY",
+        "intent": "CLARIFY",
+        "reference": "",
+        "fields": {},
+        "inferredFields": [],
+        "missingSlots": [
+          "checkOut"
+        ]
+      },
+      "exact": true
+    },
+    {
+      "id": "VHY1-026",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "reason": "EXPLICIT_BUSINESS_CLARIFICATION",
+      "needsModel": false,
+      "canonical": {
+        "action": "CLARIFY",
+        "intent": "CLARIFY",
+        "reference": "",
+        "fields": {},
+        "inferredFields": [],
+        "missingSlots": []
+      },
+      "exact": true
+    },
+    {
+      "id": "VHY1-027",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "reason": "EXPLICIT_BUSINESS_CLARIFICATION",
+      "needsModel": false,
+      "canonical": {
+        "action": "CLARIFY",
+        "intent": "CLARIFY",
+        "reference": "",
+        "fields": {},
+        "inferredFields": [],
+        "missingSlots": []
+      },
+      "exact": true
+    },
+    {
+      "id": "VHY1-028",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "reason": "EXPLICIT_BUSINESS_CLARIFICATION",
+      "needsModel": false,
+      "canonical": {
+        "action": "CLARIFY",
+        "intent": "CLARIFY",
+        "reference": "",
+        "fields": {},
+        "inferredFields": [],
+        "missingSlots": []
+      },
+      "exact": true
+    },
+    {
+      "id": "VHY1-029",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "reason": "EXPLICIT_BUSINESS_CLARIFICATION",
+      "needsModel": false,
+      "canonical": {
+        "action": "CLARIFY",
+        "intent": "CLARIFY",
+        "reference": "",
+        "fields": {},
+        "inferredFields": [],
+        "missingSlots": []
+      },
+      "exact": true
+    },
+    {
+      "id": "VHY1-030",
+      "route": "DETERMINISTIC_INVALID",
+      "reason": "INVALID_BUSINESS_CONSTRAINT",
+      "needsModel": false,
+      "canonical": {
+        "action": "CLARIFY",
+        "intent": "CLARIFY",
+        "reference": "",
+        "fields": {},
+        "inferredFields": [],
+        "missingSlots": [
+          "maxPrice",
+          "minPrice"
+        ]
+      },
+      "exact": true
+    },
+    {
+      "id": "VHY1-031",
+      "route": "DETERMINISTIC_INVALID",
+      "reason": "INVALID_CALENDAR",
+      "needsModel": false,
+      "canonical": {
+        "action": "CLARIFY",
+        "intent": "CLARIFY",
+        "reference": "",
+        "fields": {},
+        "inferredFields": [],
+        "missingSlots": [
+          "checkIn",
+          "checkOut"
+        ]
+      },
+      "exact": true
+    },
+    {
+      "id": "VHY1-032",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "reason": "EXPLICIT_BUSINESS_CLARIFICATION",
+      "needsModel": false,
+      "canonical": {
+        "action": "CLARIFY",
+        "intent": "CLARIFY",
+        "reference": "",
+        "fields": {},
+        "inferredFields": [],
+        "missingSlots": []
+      },
+      "exact": true
+    },
+    {
+      "id": "VHY1-033",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "reason": "KNOWN_MISSING_OR_AMBIGUOUS_SLOTS",
+      "needsModel": false,
+      "canonical": {
+        "action": "CLARIFY",
+        "intent": "CLARIFY",
+        "reference": "",
+        "fields": {},
+        "inferredFields": [],
+        "missingSlots": [
+          "cityName"
+        ]
+      },
+      "exact": true
+    },
+    {
+      "id": "VHY1-034",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "reason": "KNOWN_MISSING_OR_AMBIGUOUS_SLOTS",
+      "needsModel": false,
+      "canonical": {
+        "action": "CLARIFY",
+        "intent": "CLARIFY",
+        "reference": "",
+        "fields": {},
+        "inferredFields": [],
+        "missingSlots": [
+          "adults",
+          "children",
+          "rooms"
+        ]
+      },
+      "exact": true
+    },
+    {
+      "id": "VHY1-035",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "reason": "EXPLICIT_BUSINESS_CLARIFICATION",
+      "needsModel": false,
+      "canonical": {
+        "action": "CLARIFY",
+        "intent": "CLARIFY",
+        "reference": "",
+        "fields": {},
+        "inferredFields": [],
+        "missingSlots": []
+      },
+      "exact": true
+    },
+    {
+      "id": "VHY1-036",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "reason": "MISSING_STAY_ENDPOINT",
+      "needsModel": false,
+      "canonical": {
+        "action": "CLARIFY",
+        "intent": "CLARIFY",
+        "reference": "",
+        "fields": {},
+        "inferredFields": [],
+        "missingSlots": [
+          "checkOut"
+        ]
+      },
+      "exact": true
+    },
+    {
+      "id": "VHY1-037",
+      "route": "LINGUISTIC_GAP",
+      "reason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "canonical": null,
+      "exact": false
+    },
+    {
+      "id": "VHY1-038",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "reason": "TRUSTED_SELECTION_REQUIRED",
+      "needsModel": false,
+      "canonical": {
+        "action": "SELECTED",
+        "intent": "CLARIFY",
+        "reference": "Cho mình hỏi giá phòng mình vừa chọn",
+        "fields": {},
+        "inferredFields": [],
+        "missingSlots": []
+      },
+      "exact": true
+    },
+    {
+      "id": "VHY1-039",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "reason": "TRUSTED_COMPARISON_CONTEXT_REQUIRED",
+      "needsModel": false,
+      "canonical": {
+        "action": "COMPARISON",
+        "intent": "CLARIFY",
+        "reference": "So sánh giá và đánh giá của hai khách sạn đầu tiên",
+        "fields": {},
+        "inferredFields": [],
+        "missingSlots": []
+      },
+      "exact": true
+    },
+    {
+      "id": "VHY1-040",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "reason": "TRUSTED_COMPARISON_CONTEXT_REQUIRED",
+      "needsModel": false,
+      "canonical": {
+        "action": "COMPARISON",
+        "intent": "CLARIFY",
+        "reference": "Hai khách sạn vừa rồi, cái nào phù hợp hơn?",
+        "fields": {},
+        "inferredFields": [],
+        "missingSlots": []
+      },
+      "exact": true
+    }
+  ],
+  "scope": "Post-fix replay on known challenge, not fresh generalization; assistance not executed"
+}

@@ -7,7 +7,14 @@ import java.util.*;
 public record ConversationState(String conversationId, long revision, long totalMessages, List<Message> recentMessages,
                                 SearchCriteriaState criteria, List<EvidenceLedger.Record> evidence,
                                 Instant lastActivity, Instant expiresAt, SelectedTarget selection,
-                                ResultSetReferences resultSet, List<String> confirmationEvents, Instant lastConfirmationAt) {
+                                ResultSetReferences resultSet, List<String> confirmationEvents, Instant lastConfirmationAt,
+                                PendingClarification pendingClarification) {
+    public ConversationState(String conversationId, long revision, long totalMessages, List<Message> recentMessages,
+                             SearchCriteriaState criteria, List<EvidenceLedger.Record> evidence, Instant lastActivity, Instant expiresAt,
+                             SelectedTarget selection, ResultSetReferences resultSet, List<String> confirmationEvents, Instant lastConfirmationAt) {
+        this(conversationId, revision, totalMessages, recentMessages, criteria, evidence, lastActivity, expiresAt,
+                selection, resultSet, confirmationEvents, lastConfirmationAt, null);
+    }
     public ConversationState(String conversationId, long revision, long totalMessages, List<Message> recentMessages,
                              SearchCriteriaState criteria, List<EvidenceLedger.Record> evidence, Instant lastActivity, Instant expiresAt, SelectedTarget selection) {
         this(conversationId, revision, totalMessages, recentMessages, criteria, evidence, lastActivity, expiresAt, selection, null, List.of(), null);

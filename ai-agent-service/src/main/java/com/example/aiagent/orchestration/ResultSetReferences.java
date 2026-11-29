@@ -49,5 +49,16 @@ public final class ResultSetReferences {
         }
         return result.size() == 2 && !result.getFirst().hotelId().equals(result.getLast().hotelId()) ? List.copyOf(result) : List.of();
     }
+    Optional<Identity> resolveOne(ConversationState state, Clock clock, int ordinal) {
+        if (!session.equals(state.conversationId()) || criteriaRevision != state.criteria().revision()
+                || clock.instant().isBefore(expiresAt.minusSeconds(300)) || !clock.instant().isBefore(expiresAt)
+                || !clock.instant().isBefore(state.expiresAt()) || ordinal < 0 || ordinal >= entries.size()) return Optional.empty();
+        return Optional.of(entries.get(ordinal));
+    }
+    /** Package-internal binding inputs for opaque public references; never a resolution path. */
+    long criteriaRevision() { return criteriaRevision; }
+    Instant expiresAt() { return expiresAt; }
+    /** Package-internal inspection of issued identities (evaluation evidence); never a resolution path. */
+    List<Identity> entries() { return entries; }
     @Override public String toString() { return "ResultSetReferences[revision=" + criteriaRevision + ", count=" + entries.size() + "]"; }
 }

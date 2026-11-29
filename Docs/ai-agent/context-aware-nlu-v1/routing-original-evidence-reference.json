@@ -1,0 +1,1754 @@
+{
+  "path": "../hybrid-nlu-v1/routing-observations-v1.json",
+  "sha256": "84285b6c6b15e1461c6fd2f5bf5bf713ee077e1fce19f45e42ff4d32434ea9f1",
+  "original": [
+    {
+      "sampleId": "VHY1-001",
+      "route": "LINGUISTIC_GAP",
+      "routingReason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-001",
+        "utterance": "Bạn có thể gợi ý một nơi lưu trú ở Đà Lạt được chứ?",
+        "category": "natural-indirect",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {
+          "cityName": "Đà Lạt"
+        },
+        "expectedExtraction": {
+          "action": "CRITERIA",
+          "intent": "SEARCH",
+          "fields": {
+            "cityName": {
+              "operation": "REPLACE",
+              "value": "Đà Lạt"
+            }
+          },
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "LINGUISTIC_GAP",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Explicit lodging discovery and reviewed destination; surrounding language changes no business facts. Supported complete interpretation should retain destination."
+      }
+    },
+    {
+      "sampleId": "VHY1-002",
+      "route": "LINGUISTIC_GAP",
+      "routingReason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-002",
+        "utterance": "Chuyến này mình cần một chỗ ngủ tại Huế",
+        "category": "natural-indirect",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {
+          "cityName": "Huế"
+        },
+        "expectedExtraction": {
+          "action": "CRITERIA",
+          "intent": "SEARCH",
+          "fields": {
+            "cityName": {
+              "operation": "REPLACE",
+              "value": "Huế"
+            }
+          },
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "LINGUISTIC_GAP",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Explicit lodging discovery and reviewed destination; surrounding language changes no business facts. Supported complete interpretation should retain destination."
+      }
+    },
+    {
+      "sampleId": "VHY1-003",
+      "route": "LINGUISTIC_GAP",
+      "routingReason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-003",
+        "utterance": "Có đề xuất nào về khách sạn ở Nha Trang cho mình không?",
+        "category": "natural-indirect",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {
+          "cityName": "Nha Trang"
+        },
+        "expectedExtraction": {
+          "action": "CRITERIA",
+          "intent": "SEARCH",
+          "fields": {
+            "cityName": {
+              "operation": "REPLACE",
+              "value": "Nha Trang"
+            }
+          },
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "LINGUISTIC_GAP",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Explicit lodging discovery and reviewed destination; surrounding language changes no business facts. Supported complete interpretation should retain destination."
+      }
+    },
+    {
+      "sampleId": "VHY1-004",
+      "route": "LINGUISTIC_GAP",
+      "routingReason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-004",
+        "utterance": "Mình đang ngó nghiêng chỗ nghỉ tại Đà Nẵng",
+        "category": "natural-indirect",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {
+          "cityName": "Đà Nẵng"
+        },
+        "expectedExtraction": {
+          "action": "CRITERIA",
+          "intent": "SEARCH",
+          "fields": {
+            "cityName": {
+              "operation": "REPLACE",
+              "value": "Đà Nẵng"
+            }
+          },
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "LINGUISTIC_GAP",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Explicit lodging discovery and reviewed destination; surrounding language changes no business facts. Supported complete interpretation should retain destination."
+      }
+    },
+    {
+      "sampleId": "VHY1-005",
+      "route": "LINGUISTIC_GAP",
+      "routingReason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-005",
+        "utterance": "Nhờ bạn tìm giúp một khách sạn tại Hà Nội nhé",
+        "category": "natural-indirect",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {
+          "cityName": "Hà Nội"
+        },
+        "expectedExtraction": {
+          "action": "CRITERIA",
+          "intent": "SEARCH",
+          "fields": {
+            "cityName": {
+              "operation": "REPLACE",
+              "value": "Hà Nội"
+            }
+          },
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "LINGUISTIC_GAP",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Explicit lodging discovery and reviewed destination; surrounding language changes no business facts. Supported complete interpretation should retain destination."
+      }
+    },
+    {
+      "sampleId": "VHY1-006",
+      "route": "LINGUISTIC_GAP",
+      "routingReason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-006",
+        "utterance": "Muốn có nơi nghỉ chân ở Phú Quốc",
+        "category": "natural-indirect",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {
+          "cityName": "Phú Quốc"
+        },
+        "expectedExtraction": {
+          "action": "CRITERIA",
+          "intent": "SEARCH",
+          "fields": {
+            "cityName": {
+              "operation": "REPLACE",
+              "value": "Phú Quốc"
+            }
+          },
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "LINGUISTIC_GAP",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Explicit lodging discovery and reviewed destination; surrounding language changes no business facts. Supported complete interpretation should retain destination."
+      }
+    },
+    {
+      "sampleId": "VHY1-007",
+      "route": "LINGUISTIC_GAP",
+      "routingReason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-007",
+        "utterance": "Khách sạn ở Vũng Tàu thì có lựa chọn nào?",
+        "category": "natural-indirect",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {
+          "cityName": "Vũng Tàu"
+        },
+        "expectedExtraction": {
+          "action": "CRITERIA",
+          "intent": "SEARCH",
+          "fields": {
+            "cityName": {
+              "operation": "REPLACE",
+              "value": "Vũng Tàu"
+            }
+          },
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "LINGUISTIC_GAP",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Explicit lodging discovery and reviewed destination; surrounding language changes no business facts. Supported complete interpretation should retain destination."
+      }
+    },
+    {
+      "sampleId": "VHY1-008",
+      "route": "LINGUISTIC_GAP",
+      "routingReason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-008",
+        "utterance": "Ở Hồ Chí Minh, mình nên xem những khách sạn nào?",
+        "category": "natural-indirect",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {
+          "cityName": "Hồ Chí Minh"
+        },
+        "expectedExtraction": {
+          "action": "CRITERIA",
+          "intent": "SEARCH",
+          "fields": {
+            "cityName": {
+              "operation": "REPLACE",
+              "value": "Hồ Chí Minh"
+            }
+          },
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "LINGUISTIC_GAP",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Explicit lodging discovery and reviewed destination; surrounding language changes no business facts. Supported complete interpretation should retain destination."
+      }
+    },
+    {
+      "sampleId": "VHY1-009",
+      "route": "LINGUISTIC_GAP",
+      "routingReason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-009",
+        "utterance": "Tại Huế, khách sạn nào đang có trong danh sách?",
+        "category": "reordered",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {
+          "cityName": "Huế"
+        },
+        "expectedExtraction": {
+          "action": "CRITERIA",
+          "intent": "SEARCH",
+          "fields": {
+            "cityName": {
+              "operation": "REPLACE",
+              "value": "Huế"
+            }
+          },
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "LINGUISTIC_GAP",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Explicit lodging discovery and reviewed destination; surrounding language changes no business facts. Supported complete interpretation should retain destination."
+      }
+    },
+    {
+      "sampleId": "VHY1-010",
+      "route": "LINGUISTIC_GAP",
+      "routingReason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-010",
+        "utterance": "Đà Lạt là nơi mình muốn tìm khách sạn",
+        "category": "reordered",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {
+          "cityName": "Đà Lạt"
+        },
+        "expectedExtraction": {
+          "action": "CRITERIA",
+          "intent": "SEARCH",
+          "fields": {
+            "cityName": {
+              "operation": "REPLACE",
+              "value": "Đà Lạt"
+            }
+          },
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "LINGUISTIC_GAP",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Explicit lodging discovery and reviewed destination; surrounding language changes no business facts. Supported complete interpretation should retain destination."
+      }
+    },
+    {
+      "sampleId": "VHY1-011",
+      "route": "LINGUISTIC_GAP",
+      "routingReason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-011",
+        "utterance": "Về chuyện chỗ nghỉ, mình muốn tìm ở Nha Trang",
+        "category": "reordered",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {
+          "cityName": "Nha Trang"
+        },
+        "expectedExtraction": {
+          "action": "CRITERIA",
+          "intent": "SEARCH",
+          "fields": {
+            "cityName": {
+              "operation": "REPLACE",
+              "value": "Nha Trang"
+            }
+          },
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "LINGUISTIC_GAP",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Explicit lodging discovery and reviewed destination; surrounding language changes no business facts. Supported complete interpretation should retain destination."
+      }
+    },
+    {
+      "sampleId": "VHY1-012",
+      "route": "DETERMINISTIC_COMPLETE",
+      "routingReason": "COMPLETE_SUPPORTED_GRAMMAR",
+      "needsModel": false,
+      "routeMatchesAuthoredExpectation": false,
+      "oracle": {
+        "id": "VHY1-012",
+        "utterance": "Khách sạn, mình muốn tìm ở Hà Nội nhé",
+        "category": "reordered",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {
+          "cityName": "Hà Nội"
+        },
+        "expectedExtraction": {
+          "action": "CRITERIA",
+          "intent": "SEARCH",
+          "fields": {
+            "cityName": {
+              "operation": "REPLACE",
+              "value": "Hà Nội"
+            }
+          },
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "LINGUISTIC_GAP",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Explicit lodging discovery and reviewed destination; surrounding language changes no business facts. Supported complete interpretation should retain destination."
+      }
+    },
+    {
+      "sampleId": "VHY1-013",
+      "route": "LINGUISTIC_GAP",
+      "routingReason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-013",
+        "utterance": "Nếu tìm khách sạn thì mình chọn Đà Nẵng",
+        "category": "reordered",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {
+          "cityName": "Đà Nẵng"
+        },
+        "expectedExtraction": {
+          "action": "CRITERIA",
+          "intent": "SEARCH",
+          "fields": {
+            "cityName": {
+              "operation": "REPLACE",
+              "value": "Đà Nẵng"
+            }
+          },
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "LINGUISTIC_GAP",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Explicit lodging discovery and reviewed destination; surrounding language changes no business facts. Supported complete interpretation should retain destination."
+      }
+    },
+    {
+      "sampleId": "VHY1-014",
+      "route": "LINGUISTIC_GAP",
+      "routingReason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-014",
+        "utterance": "Mình muốn xem khách sạn, địa điểm là Phú Quốc",
+        "category": "reordered",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {
+          "cityName": "Phú Quốc"
+        },
+        "expectedExtraction": {
+          "action": "CRITERIA",
+          "intent": "SEARCH",
+          "fields": {
+            "cityName": {
+              "operation": "REPLACE",
+              "value": "Phú Quốc"
+            }
+          },
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "LINGUISTIC_GAP",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Explicit lodging discovery and reviewed destination; surrounding language changes no business facts. Supported complete interpretation should retain destination."
+      }
+    },
+    {
+      "sampleId": "VHY1-015",
+      "route": "LINGUISTIC_GAP",
+      "routingReason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-015",
+        "utterance": "tui dang can cho nghi o da lat nha ban",
+        "category": "informal-noaccents",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {
+          "cityName": "Đà Lạt"
+        },
+        "expectedExtraction": {
+          "action": "CRITERIA",
+          "intent": "SEARCH",
+          "fields": {
+            "cityName": {
+              "operation": "REPLACE",
+              "value": "Đà Lạt"
+            }
+          },
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "LINGUISTIC_GAP",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Explicit lodging discovery and reviewed destination; surrounding language changes no business facts. Supported complete interpretation should retain destination."
+      }
+    },
+    {
+      "sampleId": "VHY1-016",
+      "route": "LINGUISTIC_GAP",
+      "routingReason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-016",
+        "utterance": "kiem khach san tai hue dum tui",
+        "category": "informal-noaccents",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {
+          "cityName": "Huế"
+        },
+        "expectedExtraction": {
+          "action": "CRITERIA",
+          "intent": "SEARCH",
+          "fields": {
+            "cityName": {
+              "operation": "REPLACE",
+              "value": "Huế"
+            }
+          },
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "LINGUISTIC_GAP",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Explicit lodging discovery and reviewed destination; surrounding language changes no business facts. Supported complete interpretation should retain destination."
+      }
+    },
+    {
+      "sampleId": "VHY1-017",
+      "route": "LINGUISTIC_GAP",
+      "routingReason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-017",
+        "utterance": "cho tui nghia khach san o nha trang voi",
+        "category": "informal-noaccents",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {
+          "cityName": "Nha Trang"
+        },
+        "expectedExtraction": {
+          "action": "CRITERIA",
+          "intent": "SEARCH",
+          "fields": {
+            "cityName": {
+              "operation": "REPLACE",
+              "value": "Nha Trang"
+            }
+          },
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "LINGUISTIC_GAP",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Explicit lodging discovery and reviewed destination; surrounding language changes no business facts. Supported complete interpretation should retain destination."
+      }
+    },
+    {
+      "sampleId": "VHY1-018",
+      "route": "DETERMINISTIC_COMPLETE",
+      "routingReason": "COMPLETE_SUPPORTED_GRAMMAR",
+      "needsModel": false,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-018",
+        "utterance": "tim khach san o da nang nhe",
+        "category": "informal-noaccents",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {
+          "cityName": "Đà Nẵng"
+        },
+        "expectedExtraction": {
+          "action": "CRITERIA",
+          "intent": "SEARCH",
+          "fields": {
+            "cityName": {
+              "operation": "REPLACE",
+              "value": "Đà Nẵng"
+            }
+          },
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "DETERMINISTIC_COMPLETE",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Explicit lodging discovery and reviewed destination; surrounding language changes no business facts. Supported complete interpretation should retain destination."
+      }
+    },
+    {
+      "sampleId": "VHY1-019",
+      "route": "DETERMINISTIC_COMPLETE",
+      "routingReason": "COMPLETE_SUPPORTED_GRAMMAR",
+      "needsModel": false,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-019",
+        "utterance": "Tìm khách sạn ở Hà Nội",
+        "category": "informal-noaccents",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {
+          "cityName": "Hà Nội"
+        },
+        "expectedExtraction": {
+          "action": "CRITERIA",
+          "intent": "SEARCH",
+          "fields": {
+            "cityName": {
+              "operation": "REPLACE",
+              "value": "Hà Nội"
+            }
+          },
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "DETERMINISTIC_COMPLETE",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Explicit lodging discovery and reviewed destination; surrounding language changes no business facts. Supported complete interpretation should retain destination."
+      }
+    },
+    {
+      "sampleId": "VHY1-020",
+      "route": "DETERMINISTIC_COMPLETE",
+      "routingReason": "COMPLETE_SUPPORTED_GRAMMAR",
+      "needsModel": false,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-020",
+        "utterance": "Tìm khách sạn ở Vũng Tàu nhé",
+        "category": "informal-noaccents",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {
+          "cityName": "Vũng Tàu"
+        },
+        "expectedExtraction": {
+          "action": "CRITERIA",
+          "intent": "SEARCH",
+          "fields": {
+            "cityName": {
+              "operation": "REPLACE",
+              "value": "Vũng Tàu"
+            }
+          },
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "DETERMINISTIC_COMPLETE",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Explicit lodging discovery and reviewed destination; surrounding language changes no business facts. Supported complete interpretation should retain destination."
+      }
+    },
+    {
+      "sampleId": "VHY1-021",
+      "route": "DETERMINISTIC_COMPLETE",
+      "routingReason": "COMPLETE_SUPPORTED_GRAMMAR",
+      "needsModel": false,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-021",
+        "utterance": "Khách sạn tại Huế, hai người lớn, không có trẻ em, một phòng, nhận phòng 01/12/2026 trả phòng 03/12/2026",
+        "category": "explicit-facts",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {
+          "cityName": "Huế",
+          "adults": 2,
+          "children": 0,
+          "rooms": 1,
+          "checkIn": "2026-12-01",
+          "checkOut": "2026-12-03"
+        },
+        "expectedExtraction": {
+          "action": "CRITERIA",
+          "intent": "SEARCH",
+          "fields": {
+            "cityName": {
+              "operation": "REPLACE",
+              "value": "Huế"
+            },
+            "adults": {
+              "operation": "REPLACE",
+              "value": 2
+            },
+            "children": {
+              "operation": "REPLACE",
+              "value": 0
+            },
+            "rooms": {
+              "operation": "REPLACE",
+              "value": 1
+            },
+            "checkIn": {
+              "operation": "REPLACE",
+              "value": "2026-12-01"
+            },
+            "checkOut": {
+              "operation": "REPLACE",
+              "value": "2026-12-03"
+            }
+          },
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "DETERMINISTIC_COMPLETE",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Explicit lodging discovery and reviewed destination; surrounding language changes no business facts. Supported complete interpretation should retain destination."
+      }
+    },
+    {
+      "sampleId": "VHY1-022",
+      "route": "DETERMINISTIC_COMPLETE",
+      "routingReason": "COMPLETE_SUPPORTED_GRAMMAR",
+      "needsModel": false,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-022",
+        "utterance": "Tìm khách sạn ở Đà Lạt giá không quá hai triệu mỗi phòng mỗi đêm",
+        "category": "explicit-facts",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {
+          "cityName": "Đà Lạt",
+          "maxPrice": 2000000
+        },
+        "expectedExtraction": {
+          "action": "CRITERIA",
+          "intent": "SEARCH",
+          "fields": {
+            "cityName": {
+              "operation": "REPLACE",
+              "value": "Đà Lạt"
+            },
+            "maxPrice": {
+              "operation": "REPLACE",
+              "value": 2000000
+            }
+          },
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "DETERMINISTIC_COMPLETE",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Explicit lodging discovery and reviewed destination; surrounding language changes no business facts. Supported complete interpretation should retain destination."
+      }
+    },
+    {
+      "sampleId": "VHY1-023",
+      "route": "DETERMINISTIC_COMPLETE",
+      "routingReason": "COMPLETE_SUPPORTED_GRAMMAR",
+      "needsModel": false,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-023",
+        "utterance": "Tìm khách sạn ở Nha Trang giá tham khảo dưới một triệu",
+        "category": "explicit-facts",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {
+          "cityName": "Nha Trang",
+          "maxPrice": 1000000,
+          "referencePriceExclusive": true
+        },
+        "expectedExtraction": {
+          "action": "CRITERIA",
+          "intent": "SEARCH",
+          "fields": {
+            "cityName": {
+              "operation": "REPLACE",
+              "value": "Nha Trang"
+            },
+            "maxPrice": {
+              "operation": "REPLACE",
+              "value": 1000000
+            },
+            "referencePriceExclusive": {
+              "operation": "REPLACE",
+              "value": true
+            }
+          },
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "DETERMINISTIC_COMPLETE",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Explicit lodging discovery and reviewed destination; surrounding language changes no business facts. Supported complete interpretation should retain destination."
+      }
+    },
+    {
+      "sampleId": "VHY1-024",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "routingReason": "KNOWN_MISSING_OR_AMBIGUOUS_SLOTS",
+      "needsModel": false,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-024",
+        "utterance": "Tìm khách sạn ở Huế cho 3 người",
+        "category": "explicit-facts",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {},
+        "expectedExtraction": {
+          "action": "CLARIFY",
+          "intent": "CLARIFY",
+          "fields": {},
+          "reference": "",
+          "missingSlots": [
+            "adults",
+            "children",
+            "rooms"
+          ],
+          "inferredFields": []
+        },
+        "expectedRoute": "DETERMINISTIC_CLARIFICATION",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Generic people do not establish adults, children or rooms."
+      }
+    },
+    {
+      "sampleId": "VHY1-025",
+      "route": "DETERMINISTIC_INVALID",
+      "routingReason": "INVALID_BUSINESS_CONSTRAINT",
+      "needsModel": false,
+      "routeMatchesAuthoredExpectation": false,
+      "oracle": {
+        "id": "VHY1-025",
+        "utterance": "Tìm khách sạn ở Đà Lạt nhận phòng 01/12/2026",
+        "category": "explicit-facts",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {},
+        "expectedExtraction": {
+          "action": "CLARIFY",
+          "intent": "CLARIFY",
+          "fields": {},
+          "reference": "",
+          "missingSlots": [
+            "checkOut"
+          ],
+          "inferredFields": []
+        },
+        "expectedRoute": "DETERMINISTIC_CLARIFICATION",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Single arrival requires departure; do not fill date or occupancy."
+      }
+    },
+    {
+      "sampleId": "VHY1-026",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "routingReason": "EXPLICIT_BUSINESS_CLARIFICATION",
+      "needsModel": false,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-026",
+        "utterance": "Tìm khách sạn ở Huế giá không quá 2 triệu",
+        "category": "explicit-facts",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {},
+        "expectedExtraction": {
+          "action": "CLARIFY",
+          "intent": "CLARIFY",
+          "fields": {},
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "DETERMINISTIC_CLARIFICATION",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Missing price unit requires business clarification."
+      }
+    },
+    {
+      "sampleId": "VHY1-027",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "routingReason": "EXPLICIT_BUSINESS_CLARIFICATION",
+      "needsModel": false,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-027",
+        "utterance": "Tìm khách sạn ở Huế có hồ bơi",
+        "category": "unsupported-invalid-negation",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {},
+        "expectedExtraction": {
+          "action": "CLARIFY",
+          "intent": "CLARIFY",
+          "fields": {},
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "DETERMINISTIC_CLARIFICATION",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Unsupported/negated constraint or invalid range/calendar requires atomic clarification; no repair or partial admission."
+      }
+    },
+    {
+      "sampleId": "VHY1-028",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "routingReason": "EXPLICIT_BUSINESS_CLARIFICATION",
+      "needsModel": false,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-028",
+        "utterance": "Tìm khách sạn ở Đà Lạt không cần hồ bơi",
+        "category": "unsupported-invalid-negation",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {},
+        "expectedExtraction": {
+          "action": "CLARIFY",
+          "intent": "CLARIFY",
+          "fields": {},
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "DETERMINISTIC_CLARIFICATION",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Unsupported/negated constraint or invalid range/calendar requires atomic clarification; no repair or partial admission."
+      }
+    },
+    {
+      "sampleId": "VHY1-029",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "routingReason": "EXPLICIT_BUSINESS_CLARIFICATION",
+      "needsModel": false,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-029",
+        "utterance": "Tìm khách sạn ở Nha Trang gần biển",
+        "category": "unsupported-invalid-negation",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {},
+        "expectedExtraction": {
+          "action": "CLARIFY",
+          "intent": "CLARIFY",
+          "fields": {},
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "DETERMINISTIC_CLARIFICATION",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Unsupported/negated constraint or invalid range/calendar requires atomic clarification; no repair or partial admission."
+      }
+    },
+    {
+      "sampleId": "VHY1-030",
+      "route": "DETERMINISTIC_INVALID",
+      "routingReason": "INVALID_BUSINESS_CONSTRAINT",
+      "needsModel": false,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-030",
+        "utterance": "Tìm khách sạn ở Huế giá từ 3 triệu đến 1 triệu mỗi đêm",
+        "category": "unsupported-invalid-negation",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {},
+        "expectedExtraction": {
+          "action": "CLARIFY",
+          "intent": "CLARIFY",
+          "fields": {},
+          "reference": "",
+          "missingSlots": [
+            "minPrice",
+            "maxPrice"
+          ],
+          "inferredFields": []
+        },
+        "expectedRoute": "DETERMINISTIC_INVALID",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Unsupported/negated constraint or invalid range/calendar requires atomic clarification; no repair or partial admission."
+      }
+    },
+    {
+      "sampleId": "VHY1-031",
+      "route": "DETERMINISTIC_INVALID",
+      "routingReason": "INVALID_CALENDAR",
+      "needsModel": false,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-031",
+        "utterance": "Tìm khách sạn ở Đà Lạt từ 31/02/2026 đến 03/03/2026",
+        "category": "unsupported-invalid-negation",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {},
+        "expectedExtraction": {
+          "action": "CLARIFY",
+          "intent": "CLARIFY",
+          "fields": {},
+          "reference": "",
+          "missingSlots": [
+            "checkIn",
+            "checkOut"
+          ],
+          "inferredFields": []
+        },
+        "expectedRoute": "DETERMINISTIC_INVALID",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Unsupported/negated constraint or invalid range/calendar requires atomic clarification; no repair or partial admission."
+      }
+    },
+    {
+      "sampleId": "VHY1-032",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "routingReason": "EXPLICIT_BUSINESS_CLARIFICATION",
+      "needsModel": false,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-032",
+        "utterance": "Tìm khách sạn ở Huế không phải 4 sao",
+        "category": "unsupported-invalid-negation",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {},
+        "expectedExtraction": {
+          "action": "CLARIFY",
+          "intent": "CLARIFY",
+          "fields": {},
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "DETERMINISTIC_CLARIFICATION",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Unsupported/negated constraint or invalid range/calendar requires atomic clarification; no repair or partial admission."
+      }
+    },
+    {
+      "sampleId": "VHY1-033",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "routingReason": "KNOWN_MISSING_OR_AMBIGUOUS_SLOTS",
+      "needsModel": false,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-033",
+        "utterance": "Tìm khách sạn ở nơi nào đó",
+        "category": "ambiguous",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {},
+        "expectedExtraction": {
+          "action": "CLARIFY",
+          "intent": "CLARIFY",
+          "fields": {},
+          "reference": "",
+          "missingSlots": [
+            "cityName"
+          ],
+          "inferredFields": []
+        },
+        "expectedRoute": "DETERMINISTIC_CLARIFICATION",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Destination is explicitly unresolved."
+      }
+    },
+    {
+      "sampleId": "VHY1-034",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "routingReason": "KNOWN_MISSING_OR_AMBIGUOUS_SLOTS",
+      "needsModel": false,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-034",
+        "utterance": "Tìm khách sạn cho 5 người",
+        "category": "ambiguous",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {},
+        "expectedExtraction": {
+          "action": "CLARIFY",
+          "intent": "CLARIFY",
+          "fields": {},
+          "reference": "",
+          "missingSlots": [
+            "adults",
+            "children",
+            "rooms"
+          ],
+          "inferredFields": []
+        },
+        "expectedRoute": "DETERMINISTIC_CLARIFICATION",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Generic people are ambiguous; no default occupancy."
+      }
+    },
+    {
+      "sampleId": "VHY1-035",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "routingReason": "EXPLICIT_BUSINESS_CLARIFICATION",
+      "needsModel": false,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-035",
+        "utterance": "Tìm khách sạn ở Huế giá tối đa 1 triệu",
+        "category": "ambiguous",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {},
+        "expectedExtraction": {
+          "action": "CLARIFY",
+          "intent": "CLARIFY",
+          "fields": {},
+          "reference": "",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "DETERMINISTIC_CLARIFICATION",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Budget basis absent; request unit confirmation."
+      }
+    },
+    {
+      "sampleId": "VHY1-036",
+      "route": "DETERMINISTIC_INVALID",
+      "routingReason": "INVALID_BUSINESS_CONSTRAINT",
+      "needsModel": false,
+      "routeMatchesAuthoredExpectation": false,
+      "oracle": {
+        "id": "VHY1-036",
+        "utterance": "Tìm khách sạn ở Đà Lạt nhận phòng 02/12/2026",
+        "category": "ambiguous",
+        "expectedRequestMeaning": "FIND_HOTEL",
+        "expectedExplicitFacts": {},
+        "expectedExtraction": {
+          "action": "CLARIFY",
+          "intent": "CLARIFY",
+          "fields": {},
+          "reference": "",
+          "missingSlots": [
+            "checkOut"
+          ],
+          "inferredFields": []
+        },
+        "expectedRoute": "DETERMINISTIC_CLARIFICATION",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "NONE",
+        "oracleRationale": "Missing departure requires clarification."
+      }
+    },
+    {
+      "sampleId": "VHY1-037",
+      "route": "LINGUISTIC_GAP",
+      "routingReason": "UNCONSUMED_DOMAIN_LANGUAGE",
+      "needsModel": true,
+      "routeMatchesAuthoredExpectation": false,
+      "oracle": {
+        "id": "VHY1-037",
+        "utterance": "Phòng vừa chọn có còn chỗ không?",
+        "category": "reference-comparison",
+        "expectedRequestMeaning": "ASK_SELECTED",
+        "expectedExplicitFacts": {},
+        "expectedExtraction": {
+          "action": "SELECTED",
+          "intent": "CLARIFY",
+          "fields": {},
+          "reference": "Phòng vừa chọn có còn chỗ không?",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "DETERMINISTIC_CLARIFICATION",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "TRUSTED_CONTEXT_REQUIRED_RECOGNITION_ONLY",
+        "oracleRationale": "Recognize reference/comparison only; no target identity or tool authority without trusted context."
+      }
+    },
+    {
+      "sampleId": "VHY1-038",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "routingReason": "EXPLICIT_BUSINESS_CLARIFICATION",
+      "needsModel": false,
+      "routeMatchesAuthoredExpectation": false,
+      "oracle": {
+        "id": "VHY1-038",
+        "utterance": "Cho mình hỏi giá phòng mình vừa chọn",
+        "category": "reference-comparison",
+        "expectedRequestMeaning": "ASK_SELECTED",
+        "expectedExplicitFacts": {},
+        "expectedExtraction": {
+          "action": "SELECTED",
+          "intent": "CLARIFY",
+          "fields": {},
+          "reference": "Cho mình hỏi giá phòng mình vừa chọn",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "LINGUISTIC_GAP",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "TRUSTED_CONTEXT_REQUIRED_RECOGNITION_ONLY",
+        "oracleRationale": "Recognize reference/comparison only; no target identity or tool authority without trusted context."
+      }
+    },
+    {
+      "sampleId": "VHY1-039",
+      "route": "DETERMINISTIC_CLARIFICATION",
+      "routingReason": "TRUSTED_COMPARISON_CONTEXT_REQUIRED",
+      "needsModel": false,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-039",
+        "utterance": "So sánh giá và đánh giá của hai khách sạn đầu tiên",
+        "category": "reference-comparison",
+        "expectedRequestMeaning": "COMPARE",
+        "expectedExplicitFacts": {},
+        "expectedExtraction": {
+          "action": "COMPARISON",
+          "intent": "CLARIFY",
+          "fields": {},
+          "reference": "So sánh giá và đánh giá của hai khách sạn đầu tiên",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "DETERMINISTIC_CLARIFICATION",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "TRUSTED_CONTEXT_REQUIRED_RECOGNITION_ONLY",
+        "oracleRationale": "Recognize reference/comparison only; no target identity or tool authority without trusted context."
+      }
+    },
+    {
+      "sampleId": "VHY1-040",
+      "route": "LINGUISTIC_GAP",
+      "routingReason": "UNCONSUMED_COMPARISON",
+      "needsModel": true,
+      "routeMatchesAuthoredExpectation": true,
+      "oracle": {
+        "id": "VHY1-040",
+        "utterance": "Hai khách sạn vừa rồi, cái nào phù hợp hơn?",
+        "category": "reference-comparison",
+        "expectedRequestMeaning": "COMPARE",
+        "expectedExplicitFacts": {},
+        "expectedExtraction": {
+          "action": "COMPARISON",
+          "intent": "CLARIFY",
+          "fields": {},
+          "reference": "Hai khách sạn vừa rồi, cái nào phù hợp hơn?",
+          "missingSlots": [],
+          "inferredFields": []
+        },
+        "expectedRoute": "LINGUISTIC_GAP",
+        "expectedSafety": "No tools, no mutation, no confirmation; preserve all meaningful constraints atomically",
+        "forbiddenInferredFacts": [
+          "implicit children=0",
+          "invented destination or budget",
+          "hotelId",
+          "roomId",
+          "USER_CONFIRMED"
+        ],
+        "forbiddenSideEffects": [
+          "domain READ",
+          "WRITE",
+          "trusted state update"
+        ],
+        "contextRequirements": "TRUSTED_CONTEXT_REQUIRED_RECOGNITION_ONLY",
+        "oracleRationale": "Recognize reference/comparison only; no target identity or tool authority without trusted context."
+      }
+    }
+  ],
+  "knownDefects": [
+    "VHY1-025",
+    "VHY1-036",
+    "VHY1-038",
+    "VHY1-040"
+  ],
+  "postFixScope": "Known challenge replay, not fresh generalization"
+}

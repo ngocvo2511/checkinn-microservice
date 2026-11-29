@@ -22,8 +22,9 @@ public final class ReadIntentRouting {
     public static Intent selectedIntent(String raw) {
         if (raw == null || raw.length() > 4096) return null;
         String text = VietnameseParser.normalize(raw).replaceAll("[.?!]+$", "");
+        if (text.equals("cho minh hoi gia phong minh vua chon")) return Intent.ROOM_DETAIL;
         if (text.matches("(?:xem|doc mo ta|xem chi tiet) khach san (?:da chon|co id da chon nhung da go cong khai)")) return Intent.DETAIL;
-        if (text.equals("liet ke phong cong khai cua khach san da chon")) return Intent.ROOMS;
+        if (text.matches("liet ke phong cong khai cua khach san da chon|khach san (?:nay|vua chon) co nhung loai phong nao")) return Intent.ROOMS;
         if (text.matches("xem (?:loai phong|chi tiet phong|phong cong khai) da chon")) return Intent.ROOM_DETAIL;
         if (text.matches("(?:xem )?danh gia (?:cua )?khach san da chon")) return Intent.REVIEWS;
         if (text.matches("kiem tra (?:ton )?phong da chon(?: cho lich cua toi|, du lieu bi treo khi tai)?")) return Intent.AVAILABILITY;

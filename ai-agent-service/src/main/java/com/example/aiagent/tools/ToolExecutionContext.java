@@ -31,6 +31,9 @@ public final class ToolExecutionContext {
         this.remainingNanos = Objects.requireNonNull(remainingNanos);
     }
     long remainingNanos() { return remainingNanos.getAsLong(); }
+    private volatile java.util.function.BooleanSupplier turnCancelled = () -> false;
+    /** Application-owned turn cancellation (e.g. request supersession); never model- or client-controlled. */
+    public void bindTurnCancellation(java.util.function.BooleanSupplier cancelled) { this.turnCancelled = Objects.requireNonNull(cancelled); }
 
     public ToolExecutionContext(Long revision, Integer confirmedRooms, Map<String, String> publicRoomHotels,
                                 Set<String> accommodationCodes, Set<String> amenityCodes) {
@@ -62,6 +65,6 @@ public final class ToolExecutionContext {
         ledger.add(new Attempt(attempts.incrementAndGet(), tool, tool.path(), requestId));
     }
     void checkCancelled() {
-        if (cancelled() || Thread.currentThread().isInterrupted()) throw new ToolFailure(ToolError.Category.CANCELLED);
+        if (cancelled() || turnCancelled.getAsBoolean() || Thread.currentThread().isInterrupted()) throw new ToolFailure(ToolError.Category.CANCELLED);
     }
 }

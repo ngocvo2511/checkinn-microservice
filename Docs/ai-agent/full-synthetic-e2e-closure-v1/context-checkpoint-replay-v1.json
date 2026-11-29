@@ -1,0 +1,27 @@
+{
+ "stages": {
+  "strict-original": {
+   "turns": "81/85",
+   "scenarios": "37/40"
+  },
+  "monetary-original-category": {
+   "turns": "84/85",
+   "scenarios": "39/40"
+  },
+  "monetary-reviewed-category": {
+   "turns": "85/85",
+   "scenarios": "40/40"
+  }
+ },
+ "scenarioCategories": {
+  "inheritance": "6/6",
+  "refinement": "5/5",
+  "dates": "6/6",
+  "occupancy": "5/5",
+  "price": "4/4",
+  "pending": "4/4",
+  "references": "6/6",
+  "revision": "4/4"
+ },
+ "changedVsSealedV3": []
+}

@@ -1,0 +1,16 @@
+{
+  "challenge": {
+    "counterfactualMandatoryCalls": 40,
+    "observedLogicalModelCalls": 18,
+    "avoided": 22
+  },
+  "supported60": {
+    "counterfactualMandatoryCalls": 60,
+    "observedCalls": 0,
+    "avoided": 60
+  },
+  "assumption": "One mandatory extraction call per utterance; fallback attempts and separate C/comparison/technical cohorts are excluded. NOT_RUN is not avoidance.",
+  "billedSavings": "NOT_MEASURED",
+  "tokenSavings": "NOT_ESTIMATED",
+  "zeroCostGuarantee": false
+}

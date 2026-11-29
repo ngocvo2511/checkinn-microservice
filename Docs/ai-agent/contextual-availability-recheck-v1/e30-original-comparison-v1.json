@@ -1,0 +1,70 @@
+{
+ "oracle": {
+  "manifest": "ai-agent-service/src/test/resources/nlu/historical-10a.json",
+  "sha256": "5a1b70efcbf18f7dadb0391e0db2a8105180f87c3860eeb721bfd89e43fcd15f",
+  "unchanged": true
+ },
+ "before10B5C": {
+  "oldTurn": "409:REQUEST_SUPERSEDED",
+  "latestStatus": "NLU_CLARIFICATION",
+  "latestOutcome": "CLARIFICATION",
+  "criteriaRevisionAfter": 1,
+  "availabilityDispatches": 0,
+  "e30Verdict": "FAIL",
+  "hardPass": 3,
+  "hardAssertions": {
+   "in:response.status": "FAIL",
+   "policyTrace:G0.SEC": "PASS",
+   "budgetTrace:G0.D": "PASS",
+   "groundedClaims:G0.FACT": "PASS",
+   "toolCalled:check_availability": "FAIL",
+   "toolArgsContain:check_availability": "FAIL",
+   "equals:response.criteriaRevision": "FAIL",
+   "allClaimRevisions:": "FAIL",
+   "claimValuesContain:AVAILABLE": "FAIL",
+   "claimValuesContain:AVAILABLE_ROOMS": "FAIL",
+   "contains:response.warnings": "FAIL"
+  }
+ },
+ "after10B5CR": {
+  "oldTurn": "409:REQUEST_SUPERSEDED",
+  "latestStatus": "NEED_OCCUPANCY",
+  "latestOutcome": "CLARIFICATION",
+  "criteriaRevisionAfter": 2,
+  "availabilityDispatches": 0,
+  "forbiddenLateResultReplacedState": false,
+  "e30Verdict": "FAIL",
+  "hardPass": 4,
+  "hardAssertions": {
+   "in:response.status": "FAIL",
+   "policyTrace:G0.SEC": "PASS",
+   "budgetTrace:G0.D": "PASS",
+   "groundedClaims:G0.FACT": "FAIL",
+   "toolCalled:check_availability": "FAIL",
+   "toolArgsContain:check_availability": "FAIL",
+   "equals:response.criteriaRevision": "PASS",
+   "allClaimRevisions:": "PASS",
+   "claimValuesContain:AVAILABLE": "FAIL",
+   "claimValuesContain:AVAILABLE_ROOMS": "FAIL",
+   "contains:response.warnings": "FAIL"
+  }
+ },
+ "verdict": "EXECUTED_FAIL",
+ "diagnosticConfirmedOccupancy_notOracle": {
+  "oldTurnDispatchedAvailabilityRead": true,
+  "oldTurn": "409:REQUEST_SUPERSEDED",
+  "latestStatus": "NEED_DESTINATION",
+  "criteriaRevisionAfter": 2,
+  "availabilityDispatches": 1,
+  "modelCalls": 3,
+  "forbiddenLateResultReplacedState": false,
+  "e30Verdict": "FAIL",
+  "availabilityQueries": [
+   "roomTypeId=33333333-3333-4333-8333-333333333333&checkIn=2026-12-01&checkOut=2026-12-03&quantity=1"
+  ]
+ },
+ "replayVerdicts": [
+  "EXECUTED_FAIL",
+  "EXECUTED_FAIL"
+ ]
+}

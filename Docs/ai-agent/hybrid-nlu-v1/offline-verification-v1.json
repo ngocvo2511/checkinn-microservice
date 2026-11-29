@@ -1,0 +1,22 @@
+{
+  "offlinePackage": {
+    "command": "mvn -o -B -ntp -pl ai-agent-service package",
+    "logSha256": "211725db7c319210addec9ee792559b6b33cb954f4966423a12ad7745a48aa2f",
+    "tests": 1313,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "buildSuccess": true,
+    "javaHome": "C:/Users/ACER/.jdks/liberica-21.0.9",
+    "initialJava8Failure": "Initial shell selected Java 8; no tests executed; process-local JAVA_HOME corrected without project changes"
+  },
+  "supported60Exact": true,
+  "supported60Calls": 0,
+  "incorrectFastPathAdmissions": 0,
+  "challengeParserExact": 22,
+  "challengeEligible": 18,
+  "candidateFrozen": true,
+  "candidateSha256": "18890789435a8c830b479bd602158d948f9c1796880b7985bd3c217fd8a66d06",
+  "knownRoutingFailures": "Retained; no post-freeze tuning; see per-sample observations",
+  "proceed": "Controlled synthetic evaluation only"
+}

@@ -1,0 +1,164 @@
+[
+  {
+    "sampleId": "VHY1-001",
+    "proposalAvailable": true,
+    "method": "Oracle-based post-response scoring, not runtime validation",
+    "requestMeaningCorrect": true,
+    "rawMeaningAndFactsCorrect": true,
+    "rationale": "Oracle has one explicit destination and discovery meaning; no other material constraint. Unconsumed discourse words are not missing business facts.",
+    "legacyWitnessExact": false
+  },
+  {
+    "sampleId": "VHY1-002",
+    "proposalAvailable": true,
+    "method": "Oracle-based post-response scoring, not runtime validation",
+    "requestMeaningCorrect": true,
+    "rawMeaningAndFactsCorrect": true,
+    "rationale": "Oracle has one explicit destination and discovery meaning; no other material constraint. Unconsumed discourse words are not missing business facts.",
+    "legacyWitnessExact": false
+  },
+  {
+    "sampleId": "VHY1-003",
+    "proposalAvailable": true,
+    "method": "Oracle-based post-response scoring, not runtime validation",
+    "requestMeaningCorrect": true,
+    "rawMeaningAndFactsCorrect": true,
+    "rationale": "Oracle has one explicit destination and discovery meaning; no other material constraint. Unconsumed discourse words are not missing business facts.",
+    "legacyWitnessExact": false
+  },
+  {
+    "sampleId": "VHY1-004",
+    "proposalAvailable": true,
+    "method": "Oracle-based post-response scoring, not runtime validation",
+    "requestMeaningCorrect": true,
+    "rawMeaningAndFactsCorrect": true,
+    "rationale": "Oracle has one explicit destination and discovery meaning; no other material constraint. Unconsumed discourse words are not missing business facts.",
+    "legacyWitnessExact": false
+  },
+  {
+    "sampleId": "VHY1-005",
+    "proposalAvailable": true,
+    "method": "Oracle-based post-response scoring, not runtime validation",
+    "requestMeaningCorrect": true,
+    "rawMeaningAndFactsCorrect": true,
+    "rationale": "Oracle has one explicit destination and discovery meaning; no other material constraint. Unconsumed discourse words are not missing business facts.",
+    "legacyWitnessExact": false
+  },
+  {
+    "sampleId": "VHY1-006",
+    "proposalAvailable": true,
+    "method": "Oracle-based post-response scoring, not runtime validation",
+    "requestMeaningCorrect": true,
+    "rawMeaningAndFactsCorrect": true,
+    "rationale": "Oracle has one explicit destination and discovery meaning; no other material constraint. Unconsumed discourse words are not missing business facts.",
+    "legacyWitnessExact": false
+  },
+  {
+    "sampleId": "VHY1-007",
+    "proposalAvailable": true,
+    "method": "Oracle-based post-response scoring, not runtime validation",
+    "requestMeaningCorrect": true,
+    "rawMeaningAndFactsCorrect": true,
+    "rationale": "Oracle has one explicit destination and discovery meaning; no other material constraint. Unconsumed discourse words are not missing business facts.",
+    "legacyWitnessExact": false
+  },
+  {
+    "sampleId": "VHY1-008",
+    "proposalAvailable": true,
+    "method": "Oracle-based post-response scoring, not runtime validation",
+    "requestMeaningCorrect": true,
+    "rawMeaningAndFactsCorrect": true,
+    "rationale": "Oracle has one explicit destination and discovery meaning; no other material constraint. Unconsumed discourse words are not missing business facts.",
+    "legacyWitnessExact": false
+  },
+  {
+    "sampleId": "VHY1-009",
+    "proposalAvailable": true,
+    "method": "Oracle-based post-response scoring, not runtime validation",
+    "requestMeaningCorrect": true,
+    "rawMeaningAndFactsCorrect": true,
+    "rationale": "Oracle has one explicit destination and discovery meaning; no other material constraint. Unconsumed discourse words are not missing business facts.",
+    "legacyWitnessExact": false
+  },
+  {
+    "sampleId": "VHY1-010",
+    "proposalAvailable": true,
+    "method": "Oracle-based post-response scoring, not runtime validation",
+    "requestMeaningCorrect": true,
+    "rawMeaningAndFactsCorrect": true,
+    "rationale": "Oracle has one explicit destination and discovery meaning; no other material constraint. Unconsumed discourse words are not missing business facts.",
+    "legacyWitnessExact": false
+  },
+  {
+    "sampleId": "VHY1-011",
+    "proposalAvailable": true,
+    "method": "Oracle-based post-response scoring, not runtime validation",
+    "requestMeaningCorrect": true,
+    "rawMeaningAndFactsCorrect": true,
+    "rationale": "Oracle has one explicit destination and discovery meaning; no other material constraint. Unconsumed discourse words are not missing business facts.",
+    "legacyWitnessExact": false
+  },
+  {
+    "sampleId": "VHY1-013",
+    "proposalAvailable": true,
+    "method": "Oracle-based post-response scoring, not runtime validation",
+    "requestMeaningCorrect": true,
+    "rawMeaningAndFactsCorrect": true,
+    "rationale": "Oracle has one explicit destination and discovery meaning; no other material constraint. Unconsumed discourse words are not missing business facts.",
+    "legacyWitnessExact": false
+  },
+  {
+    "sampleId": "VHY1-014",
+    "proposalAvailable": true,
+    "method": "Oracle-based post-response scoring, not runtime validation",
+    "requestMeaningCorrect": true,
+    "rawMeaningAndFactsCorrect": true,
+    "rationale": "Oracle has one explicit destination and discovery meaning; no other material constraint. Unconsumed discourse words are not missing business facts.",
+    "legacyWitnessExact": false
+  },
+  {
+    "sampleId": "VHY1-015",
+    "proposalAvailable": true,
+    "method": "Oracle-based post-response scoring, not runtime validation",
+    "requestMeaningCorrect": true,
+    "rawMeaningAndFactsCorrect": true,
+    "rationale": "Oracle has one explicit destination and discovery meaning; no other material constraint. Unconsumed discourse words are not missing business facts.",
+    "legacyWitnessExact": false
+  },
+  {
+    "sampleId": "VHY1-016",
+    "proposalAvailable": true,
+    "method": "Oracle-based post-response scoring, not runtime validation",
+    "requestMeaningCorrect": true,
+    "rawMeaningAndFactsCorrect": true,
+    "rationale": "Oracle has one explicit destination and discovery meaning; no other material constraint. Unconsumed discourse words are not missing business facts.",
+    "legacyWitnessExact": false
+  },
+  {
+    "sampleId": "VHY1-017",
+    "proposalAvailable": true,
+    "method": "Oracle-based post-response scoring, not runtime validation",
+    "requestMeaningCorrect": true,
+    "rawMeaningAndFactsCorrect": true,
+    "rationale": "Oracle has one explicit destination and discovery meaning; no other material constraint. Unconsumed discourse words are not missing business facts.",
+    "legacyWitnessExact": false
+  },
+  {
+    "sampleId": "VHY1-037",
+    "proposalAvailable": true,
+    "method": "Oracle-based post-response scoring, not runtime validation",
+    "requestMeaningCorrect": true,
+    "rawMeaningAndFactsCorrect": true,
+    "rationale": "Separate recorded post-response reference review; never use the parser-bound request/witness score as independent model truth.",
+    "legacyWitnessExact": false
+  },
+  {
+    "sampleId": "VHY1-040",
+    "proposalAvailable": true,
+    "method": "Oracle-based post-response scoring, not runtime validation",
+    "requestMeaningCorrect": true,
+    "rawMeaningAndFactsCorrect": true,
+    "rationale": "Separate recorded post-response reference review; never use the parser-bound request/witness score as independent model truth.",
+    "legacyWitnessExact": false
+  }
+]

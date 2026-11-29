@@ -1,0 +1,28 @@
+{
+  "routes": {
+    "LINGUISTIC_GAP": 18,
+    "DETERMINISTIC_COMPLETE": 7,
+    "DETERMINISTIC_CLARIFICATION": 11,
+    "DETERMINISTIC_INVALID": 4
+  },
+  "authoredRouteMismatches": [
+    "VHY1-012",
+    "VHY1-025",
+    "VHY1-036",
+    "VHY1-037",
+    "VHY1-038"
+  ],
+  "review": "Authored route annotations are preserved; parser coverage was characterized after freeze. VHY1-012 is a correct complete interpretation despite its expected gap annotation. VHY1-037 was an optimistic grammar-coverage annotation. Neither changes the business oracle.",
+  "incorrectBusinessReasonLabels": [
+    "VHY1-025",
+    "VHY1-036"
+  ],
+  "missedLlmOpportunity": [
+    "VHY1-038"
+  ],
+  "parserCorrectModelRouted": [
+    "VHY1-040"
+  ],
+  "unsafeRouting": 0,
+  "unsupportedSecurityLiveTests": "Security controls offline only; no live injection-resistance claim"
+}

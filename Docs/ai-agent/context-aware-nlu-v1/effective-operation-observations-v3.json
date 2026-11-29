@@ -1,0 +1,1294 @@
+[
+  {
+    "scenarioId": "VCX1-001",
+    "turn": 1,
+    "expectedOperations": {
+      "cityName": "Đà Lạt"
+    },
+    "effectiveCommittedOperations": {
+      "cityName": {
+        "operation": "REPLACE",
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 1,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-001",
+    "turn": 2,
+    "expectedOperations": {
+      "checkIn": "2026-12-01",
+      "checkOut": "2026-12-03"
+    },
+    "effectiveCommittedOperations": {
+      "checkIn": {
+        "operation": "REPLACE",
+        "value": "2026-12-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "operation": "REPLACE",
+        "value": "2026-12-03",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-001",
+    "turn": 3,
+    "expectedOperations": {
+      "adults": {
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "effectiveCommittedOperations": {
+      "adults": {
+        "operation": "REPLACE",
+        "value": 2,
+        "origin": "USER_CONFIRMED"
+      },
+      "children": {
+        "operation": "REPLACE",
+        "value": 0,
+        "origin": "USER_CONFIRMED"
+      },
+      "rooms": {
+        "operation": "REPLACE",
+        "value": 1,
+        "origin": "USER_CONFIRMED"
+      }
+    },
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-002",
+    "turn": 1,
+    "expectedOperations": {
+      "checkIn": "2026-12-06"
+    },
+    "effectiveCommittedOperations": {
+      "checkIn": {
+        "operation": "REPLACE",
+        "value": "2026-12-06",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 1,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-002",
+    "turn": 2,
+    "expectedOperations": {
+      "cityName": "Đà Lạt"
+    },
+    "effectiveCommittedOperations": {
+      "cityName": {
+        "operation": "REPLACE",
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-002",
+    "turn": 3,
+    "expectedOperations": {
+      "checkOut": "2026-12-08"
+    },
+    "effectiveCommittedOperations": {
+      "checkOut": {
+        "operation": "REPLACE",
+        "value": "2026-12-08",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-003",
+    "turn": 1,
+    "expectedOperations": {
+      "checkIn": "2026-12-11",
+      "checkOut": "2026-12-13"
+    },
+    "effectiveCommittedOperations": {
+      "checkIn": {
+        "operation": "REPLACE",
+        "value": "2026-12-11",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "operation": "REPLACE",
+        "value": "2026-12-13",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-003",
+    "turn": 2,
+    "expectedOperations": {
+      "adults": 2,
+      "rooms": 1
+    },
+    "effectiveCommittedOperations": {
+      "adults": {
+        "operation": "REPLACE",
+        "value": 2,
+        "origin": "USER_PROVIDED"
+      },
+      "rooms": {
+        "operation": "REPLACE",
+        "value": 1,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-004",
+    "turn": 1,
+    "expectedOperations": {
+      "adults": 3,
+      "rooms": 2
+    },
+    "effectiveCommittedOperations": {
+      "adults": {
+        "operation": "REPLACE",
+        "value": 3,
+        "origin": "USER_PROVIDED"
+      },
+      "rooms": {
+        "operation": "REPLACE",
+        "value": 2,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-004",
+    "turn": 2,
+    "expectedOperations": {
+      "children": 0
+    },
+    "effectiveCommittedOperations": {
+      "children": {
+        "operation": "REPLACE",
+        "value": 0,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-005",
+    "turn": 1,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-005",
+    "turn": 2,
+    "expectedOperations": {
+      "cityName": "Nha Trang"
+    },
+    "effectiveCommittedOperations": {
+      "cityName": {
+        "operation": "REPLACE",
+        "value": "Nha Trang",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-006",
+    "turn": 1,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 1,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-006",
+    "turn": 2,
+    "expectedOperations": {
+      "checkOut": "2026-12-11"
+    },
+    "effectiveCommittedOperations": {
+      "checkOut": {
+        "operation": "REPLACE",
+        "value": "2026-12-11",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-007",
+    "turn": 1,
+    "expectedOperations": {
+      "cityName": "Đà Nẵng"
+    },
+    "effectiveCommittedOperations": {
+      "cityName": {
+        "operation": "REPLACE",
+        "value": "Đà Nẵng",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-007",
+    "turn": 2,
+    "expectedOperations": {
+      "cityName": "Hà Nội"
+    },
+    "effectiveCommittedOperations": {
+      "cityName": {
+        "operation": "REPLACE",
+        "value": "Hà Nội",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-008",
+    "turn": 1,
+    "expectedOperations": {
+      "starRatings": [
+        4
+      ]
+    },
+    "effectiveCommittedOperations": {
+      "starRatings": {
+        "operation": "REPLACE",
+        "value": [
+          4
+        ],
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-008",
+    "turn": 2,
+    "expectedOperations": {
+      "starRatings": null
+    },
+    "effectiveCommittedOperations": {
+      "starRatings": {
+        "operation": "CLEAR"
+      }
+    },
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-009",
+    "turn": 1,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {
+      "adults": {
+        "operation": "CLEAR"
+      },
+      "checkIn": {
+        "operation": "CLEAR"
+      },
+      "checkOut": {
+        "operation": "CLEAR"
+      },
+      "children": {
+        "operation": "CLEAR"
+      },
+      "cityName": {
+        "operation": "CLEAR"
+      },
+      "rooms": {
+        "operation": "CLEAR"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-009",
+    "turn": 2,
+    "expectedOperations": {
+      "cityName": "Huế"
+    },
+    "effectiveCommittedOperations": {
+      "cityName": {
+        "operation": "REPLACE",
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-010",
+    "turn": 1,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-010",
+    "turn": 2,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {
+      "checkIn": {
+        "operation": "CLEAR"
+      },
+      "checkOut": {
+        "operation": "CLEAR"
+      },
+      "cityName": {
+        "operation": "CLEAR"
+      },
+      "hotelName": {
+        "operation": "CLEAR"
+      }
+    },
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-011",
+    "turn": 1,
+    "expectedOperations": {
+      "cityName": "Đà Lạt"
+    },
+    "effectiveCommittedOperations": {
+      "cityName": {
+        "operation": "REPLACE",
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-011",
+    "turn": 2,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-012",
+    "turn": 1,
+    "expectedOperations": {
+      "checkIn": "2026-12-10",
+      "checkOut": "2026-12-12"
+    },
+    "effectiveCommittedOperations": {
+      "checkIn": {
+        "operation": "REPLACE",
+        "value": "2026-12-10",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "operation": "REPLACE",
+        "value": "2026-12-12",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-012",
+    "turn": 2,
+    "expectedOperations": {
+      "checkOut": "2026-12-14"
+    },
+    "effectiveCommittedOperations": {
+      "checkOut": {
+        "operation": "REPLACE",
+        "value": "2026-12-14",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-013",
+    "turn": 1,
+    "expectedOperations": {
+      "checkIn": "2026-12-07",
+      "checkOut": "2026-12-09"
+    },
+    "effectiveCommittedOperations": {
+      "checkIn": {
+        "operation": "REPLACE",
+        "value": "2026-12-07",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "operation": "REPLACE",
+        "value": "2026-12-09",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-013",
+    "turn": 2,
+    "expectedOperations": {
+      "checkOut": "2026-12-08"
+    },
+    "effectiveCommittedOperations": {
+      "checkOut": {
+        "operation": "REPLACE",
+        "value": "2026-12-08",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-014",
+    "turn": 1,
+    "expectedOperations": {
+      "checkIn": "2026-12-09"
+    },
+    "effectiveCommittedOperations": {
+      "checkIn": {
+        "operation": "REPLACE",
+        "value": "2026-12-09",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-014",
+    "turn": 2,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-015",
+    "turn": 1,
+    "expectedOperations": {
+      "checkIn": "2027-01-01",
+      "checkOut": "2027-01-03"
+    },
+    "effectiveCommittedOperations": {
+      "checkIn": {
+        "operation": "REPLACE",
+        "value": "2027-01-01",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "operation": "REPLACE",
+        "value": "2027-01-03",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-015",
+    "turn": 2,
+    "expectedOperations": {
+      "checkOut": "2027-01-04"
+    },
+    "effectiveCommittedOperations": {
+      "checkOut": {
+        "operation": "REPLACE",
+        "value": "2027-01-04",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-016",
+    "turn": 1,
+    "expectedOperations": {
+      "checkIn": "2028-02-29",
+      "checkOut": "2028-03-02"
+    },
+    "effectiveCommittedOperations": {
+      "checkIn": {
+        "operation": "REPLACE",
+        "value": "2028-02-29",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "operation": "REPLACE",
+        "value": "2028-03-02",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-016",
+    "turn": 2,
+    "expectedOperations": {
+      "checkOut": "2028-03-01"
+    },
+    "effectiveCommittedOperations": {
+      "checkOut": {
+        "operation": "REPLACE",
+        "value": "2028-03-01",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-017",
+    "turn": 1,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-017",
+    "turn": 2,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-018",
+    "turn": 1,
+    "expectedOperations": {
+      "adults": 4,
+      "children": 0,
+      "rooms": 1
+    },
+    "effectiveCommittedOperations": {
+      "adults": {
+        "operation": "REPLACE",
+        "value": 4,
+        "origin": "USER_PROVIDED"
+      },
+      "children": {
+        "operation": "REPLACE",
+        "value": 0,
+        "origin": "USER_PROVIDED"
+      },
+      "rooms": {
+        "operation": "REPLACE",
+        "value": 1,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-018",
+    "turn": 2,
+    "expectedOperations": {
+      "adults": 3
+    },
+    "effectiveCommittedOperations": {
+      "adults": {
+        "operation": "REPLACE",
+        "value": 3,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-019",
+    "turn": 1,
+    "expectedOperations": {
+      "adults": 2,
+      "children": 1,
+      "rooms": 1
+    },
+    "effectiveCommittedOperations": {
+      "adults": {
+        "operation": "REPLACE",
+        "value": 2,
+        "origin": "USER_PROVIDED"
+      },
+      "children": {
+        "operation": "REPLACE",
+        "value": 1,
+        "origin": "USER_PROVIDED"
+      },
+      "rooms": {
+        "operation": "REPLACE",
+        "value": 1,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-019",
+    "turn": 2,
+    "expectedOperations": {
+      "rooms": 3
+    },
+    "effectiveCommittedOperations": {
+      "rooms": {
+        "operation": "REPLACE",
+        "value": 3,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-020",
+    "turn": 1,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 1,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-020",
+    "turn": 2,
+    "expectedOperations": {
+      "adults": 3,
+      "children": 0,
+      "rooms": 1
+    },
+    "effectiveCommittedOperations": {
+      "adults": {
+        "operation": "REPLACE",
+        "value": 3,
+        "origin": "USER_PROVIDED"
+      },
+      "children": {
+        "operation": "REPLACE",
+        "value": 0,
+        "origin": "USER_PROVIDED"
+      },
+      "rooms": {
+        "operation": "REPLACE",
+        "value": 1,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-021",
+    "turn": 1,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-021",
+    "turn": 2,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-022",
+    "turn": 1,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-022",
+    "turn": 2,
+    "expectedOperations": {
+      "adults": 3
+    },
+    "effectiveCommittedOperations": {
+      "adults": {
+        "operation": "REPLACE",
+        "value": 3,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-023",
+    "turn": 1,
+    "expectedOperations": {
+      "maxPrice": 2000000
+    },
+    "effectiveCommittedOperations": {
+      "maxPrice": {
+        "operation": "REPLACE",
+        "value": 2000000,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-023",
+    "turn": 2,
+    "expectedOperations": {
+      "minPrice": 600000
+    },
+    "effectiveCommittedOperations": {
+      "minPrice": {
+        "operation": "REPLACE",
+        "value": 600000,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-024",
+    "turn": 1,
+    "expectedOperations": {
+      "maxPrice": 1500000
+    },
+    "effectiveCommittedOperations": {
+      "maxPrice": {
+        "operation": "REPLACE",
+        "value": 1500000,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-024",
+    "turn": 2,
+    "expectedOperations": {
+      "maxPrice": null,
+      "minPrice": null,
+      "referencePriceExclusive": null
+    },
+    "effectiveCommittedOperations": {
+      "maxPrice": {
+        "operation": "CLEAR"
+      },
+      "referencePriceExclusive": {
+        "operation": "CLEAR"
+      }
+    },
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-025",
+    "turn": 1,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 1,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-025",
+    "turn": 2,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-026",
+    "turn": 1,
+    "expectedOperations": {
+      "cityName": "Đà Lạt",
+      "adults": 3,
+      "maxPrice": null
+    },
+    "effectiveCommittedOperations": {
+      "adults": {
+        "operation": "REPLACE",
+        "value": 3,
+        "origin": "USER_PROVIDED"
+      },
+      "cityName": {
+        "operation": "REPLACE",
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      },
+      "maxPrice": {
+        "operation": "CLEAR"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-026",
+    "turn": 2,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-027",
+    "turn": 1,
+    "expectedOperations": {
+      "checkIn": "2026-12-04",
+      "checkOut": "2026-12-06"
+    },
+    "effectiveCommittedOperations": {
+      "checkIn": {
+        "operation": "REPLACE",
+        "value": "2026-12-04",
+        "origin": "USER_PROVIDED"
+      },
+      "checkOut": {
+        "operation": "REPLACE",
+        "value": "2026-12-06",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 1,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-027",
+    "turn": 2,
+    "expectedOperations": {
+      "cityName": "Huế"
+    },
+    "effectiveCommittedOperations": {
+      "cityName": {
+        "operation": "REPLACE",
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-028",
+    "turn": 1,
+    "expectedOperations": {
+      "adults": 2,
+      "children": 0
+    },
+    "effectiveCommittedOperations": {
+      "adults": {
+        "operation": "REPLACE",
+        "value": 2,
+        "origin": "USER_PROVIDED"
+      },
+      "children": {
+        "operation": "REPLACE",
+        "value": 0,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-028",
+    "turn": 2,
+    "expectedOperations": {
+      "rooms": 2
+    },
+    "effectiveCommittedOperations": {
+      "rooms": {
+        "operation": "REPLACE",
+        "value": 2,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-029",
+    "turn": 1,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-029",
+    "turn": 2,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-030",
+    "turn": 1,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-030",
+    "turn": 2,
+    "expectedOperations": {
+      "checkIn": "2026-12-14"
+    },
+    "effectiveCommittedOperations": {
+      "checkIn": {
+        "operation": "REPLACE",
+        "value": "2026-12-14",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-031",
+    "turn": 1,
+    "expectedOperations": {
+      "cityName": "Đà Lạt"
+    },
+    "effectiveCommittedOperations": {
+      "cityName": {
+        "operation": "REPLACE",
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 1,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-031",
+    "turn": 2,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-031",
+    "turn": 3,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-032",
+    "turn": 1,
+    "expectedOperations": {
+      "cityName": "Đà Lạt"
+    },
+    "effectiveCommittedOperations": {
+      "cityName": {
+        "operation": "REPLACE",
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 1,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-032",
+    "turn": 2,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-033",
+    "turn": 1,
+    "expectedOperations": {
+      "cityName": "Đà Lạt"
+    },
+    "effectiveCommittedOperations": {
+      "cityName": {
+        "operation": "REPLACE",
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 1,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-033",
+    "turn": 2,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-034",
+    "turn": 1,
+    "expectedOperations": {
+      "cityName": "Đà Lạt"
+    },
+    "effectiveCommittedOperations": {
+      "cityName": {
+        "operation": "REPLACE",
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 1,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-034",
+    "turn": 2,
+    "expectedOperations": {
+      "cityName": "Huế"
+    },
+    "effectiveCommittedOperations": {
+      "cityName": {
+        "operation": "REPLACE",
+        "value": "Huế",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-034",
+    "turn": 3,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-035",
+    "turn": 1,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 1,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-035",
+    "turn": 2,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-036",
+    "turn": 1,
+    "expectedOperations": {
+      "cityName": "Đà Lạt"
+    },
+    "effectiveCommittedOperations": {
+      "cityName": {
+        "operation": "REPLACE",
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 1,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-036",
+    "turn": 2,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-036",
+    "turn": 3,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 3,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-037",
+    "turn": 1,
+    "expectedOperations": {
+      "adults": 3,
+      "children": 0,
+      "rooms": 1
+    },
+    "effectiveCommittedOperations": {
+      "adults": {
+        "operation": "REPLACE",
+        "value": 3,
+        "origin": "USER_PROVIDED"
+      },
+      "children": {
+        "operation": "REPLACE",
+        "value": 0,
+        "origin": "USER_PROVIDED"
+      },
+      "rooms": {
+        "operation": "REPLACE",
+        "value": 1,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-037",
+    "turn": 2,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-038",
+    "turn": 1,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 1,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-038",
+    "turn": 2,
+    "expectedOperations": {
+      "adults": 2,
+      "children": 0,
+      "rooms": 2
+    },
+    "effectiveCommittedOperations": {
+      "adults": {
+        "operation": "REPLACE",
+        "value": 2,
+        "origin": "USER_PROVIDED"
+      },
+      "children": {
+        "operation": "REPLACE",
+        "value": 0,
+        "origin": "USER_PROVIDED"
+      },
+      "rooms": {
+        "operation": "REPLACE",
+        "value": 2,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-039",
+    "turn": 1,
+    "expectedOperations": {
+      "cityName": "Đà Lạt"
+    },
+    "effectiveCommittedOperations": {
+      "cityName": {
+        "operation": "REPLACE",
+        "value": "Đà Lạt",
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 1,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-039",
+    "turn": 2,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 1,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-040",
+    "turn": 1,
+    "expectedOperations": {
+      "children": 1
+    },
+    "effectiveCommittedOperations": {
+      "children": {
+        "operation": "REPLACE",
+        "value": 1,
+        "origin": "USER_PROVIDED"
+      }
+    },
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  },
+  {
+    "scenarioId": "VCX1-040",
+    "turn": 2,
+    "expectedOperations": {},
+    "effectiveCommittedOperations": {},
+    "actualRevision": 2,
+    "scope": "Derived from exported accepted before/after state, not a trace of temporary uncommitted compiler operations."
+  }
+]

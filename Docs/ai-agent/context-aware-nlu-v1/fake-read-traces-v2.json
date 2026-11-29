@@ -1,0 +1,816 @@
+{
+  "boundary": "Executed budget counters and rendered fresh projected facts, not a packet capture or real Gateway trace",
+  "turns": [
+    {
+      "id": "VCX1-001",
+      "turn": 1,
+      "budget": {
+        "modelRequests": 2,
+        "toolProposals": 1,
+        "httpAttempts": 1,
+        "toolRounds": 1,
+        "policyDenials": 0,
+        "cancelled": false,
+        "durationNanos": 15777400
+      },
+      "freshFacts": [
+        {
+          "evidenceId": "c8e67a78-94c2-4238-a756-5cc3362f2fad",
+          "toolId": "A01",
+          "criteriaRevision": 1,
+          "values": {
+            "items": [
+              {
+                "hotelId": "11111111-1111-4111-8111-111111111111",
+                "name": "Synthetic A",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "11111111-1111-4111-8111-111111111111",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                  "quantity": 1,
+                  "unitPrice": 800000.0,
+                  "totalPerNight": 800000.0,
+                  "availableRooms": null,
+                  "checkIn": null,
+                  "checkOut": null,
+                  "checkedAt": null
+                }
+              },
+              {
+                "hotelId": "22222222-2222-4222-8222-222222222222",
+                "name": "Synthetic B",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "22222222-2222-4222-8222-222222222222",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                  "quantity": 1,
+                  "unitPrice": 1000000.0,
+                  "totalPerNight": 1000000.0,
+                  "availableRooms": null,
+                  "checkIn": null,
+                  "checkOut": null,
+                  "checkedAt": null
+                }
+              }
+            ],
+            "totalElements": 2,
+            "page": 0,
+            "occupancyBasis": "BACKEND_DEFAULT_BROWSE",
+            "outcome": "OK",
+            "retrievedAt": "2026-11-22T03:00:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VCX1-001",
+      "turn": 3,
+      "budget": {
+        "modelRequests": 2,
+        "toolProposals": 1,
+        "httpAttempts": 1,
+        "toolRounds": 1,
+        "policyDenials": 0,
+        "cancelled": false,
+        "durationNanos": 13474800
+      },
+      "freshFacts": [
+        {
+          "evidenceId": "e3dd2a10-d528-40ec-bca0-ff702e7ba274",
+          "toolId": "A01",
+          "criteriaRevision": 3,
+          "values": {
+            "items": [
+              {
+                "hotelId": "11111111-1111-4111-8111-111111111111",
+                "name": "Synthetic A",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "11111111-1111-4111-8111-111111111111",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                  "quantity": 1,
+                  "unitPrice": 800000.0,
+                  "totalPerNight": 800000.0,
+                  "availableRooms": 2,
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "checkedAt": "2026-11-22T03:00:00Z"
+                }
+              },
+              {
+                "hotelId": "22222222-2222-4222-8222-222222222222",
+                "name": "Synthetic B",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "22222222-2222-4222-8222-222222222222",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                  "quantity": 1,
+                  "unitPrice": 1000000.0,
+                  "totalPerNight": 1000000.0,
+                  "availableRooms": 2,
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "checkedAt": "2026-11-22T03:00:00Z"
+                }
+              }
+            ],
+            "totalElements": 2,
+            "page": 0,
+            "occupancyBasis": "USER_CONFIRMED",
+            "outcome": "OK",
+            "retrievedAt": "2026-11-22T03:00:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VCX1-031",
+      "turn": 1,
+      "budget": {
+        "modelRequests": 2,
+        "toolProposals": 1,
+        "httpAttempts": 1,
+        "toolRounds": 1,
+        "policyDenials": 0,
+        "cancelled": false,
+        "durationNanos": 8522800
+      },
+      "freshFacts": [
+        {
+          "evidenceId": "bd2f2181-64c4-402d-9ff9-619e9b7dd8e8",
+          "toolId": "A01",
+          "criteriaRevision": 1,
+          "values": {
+            "items": [
+              {
+                "hotelId": "11111111-1111-4111-8111-111111111111",
+                "name": "Synthetic A",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "11111111-1111-4111-8111-111111111111",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                  "quantity": 1,
+                  "unitPrice": 800000.0,
+                  "totalPerNight": 800000.0,
+                  "availableRooms": null,
+                  "checkIn": null,
+                  "checkOut": null,
+                  "checkedAt": null
+                }
+              },
+              {
+                "hotelId": "22222222-2222-4222-8222-222222222222",
+                "name": "Synthetic B",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "22222222-2222-4222-8222-222222222222",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                  "quantity": 1,
+                  "unitPrice": 1000000.0,
+                  "totalPerNight": 1000000.0,
+                  "availableRooms": null,
+                  "checkIn": null,
+                  "checkOut": null,
+                  "checkedAt": null
+                }
+              }
+            ],
+            "totalElements": 2,
+            "page": 0,
+            "occupancyBasis": "BACKEND_DEFAULT_BROWSE",
+            "outcome": "OK",
+            "retrievedAt": "2026-11-22T03:00:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VCX1-031",
+      "turn": 2,
+      "budget": {
+        "modelRequests": 2,
+        "toolProposals": 1,
+        "httpAttempts": 1,
+        "toolRounds": 1,
+        "policyDenials": 0,
+        "cancelled": false,
+        "durationNanos": 4498900
+      },
+      "freshFacts": [
+        {
+          "evidenceId": "f332a72d-38e4-4053-bf77-fd94eef45bb2",
+          "toolId": "A02",
+          "criteriaRevision": 1,
+          "values": {
+            "hotelId": "22222222-2222-4222-8222-222222222222",
+            "name": "Synthetic A",
+            "starRating": 3,
+            "lowestBasePrice": 800000,
+            "outcome": "OK",
+            "retrievedAt": "2026-11-22T03:00:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VCX1-031",
+      "turn": 3,
+      "budget": {
+        "modelRequests": 2,
+        "toolProposals": 1,
+        "httpAttempts": 1,
+        "toolRounds": 1,
+        "policyDenials": 0,
+        "cancelled": false,
+        "durationNanos": 5389500
+      },
+      "freshFacts": [
+        {
+          "evidenceId": "f332a72d-38e4-4053-bf77-fd94eef45bb2",
+          "toolId": "A02",
+          "criteriaRevision": 1,
+          "values": {
+            "hotelId": "22222222-2222-4222-8222-222222222222",
+            "name": "Synthetic A",
+            "starRating": 3,
+            "lowestBasePrice": 800000,
+            "outcome": "OK",
+            "retrievedAt": "2026-11-22T03:00:00Z"
+          }
+        },
+        {
+          "evidenceId": "02ede139-dc1b-4994-90e7-e7bdc405d130",
+          "toolId": "A02",
+          "criteriaRevision": 1,
+          "values": {
+            "hotelId": "22222222-2222-4222-8222-222222222222",
+            "name": "Synthetic A",
+            "starRating": 3,
+            "lowestBasePrice": 800000,
+            "outcome": "OK",
+            "retrievedAt": "2026-11-22T03:00:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VCX1-032",
+      "turn": 1,
+      "budget": {
+        "modelRequests": 2,
+        "toolProposals": 1,
+        "httpAttempts": 1,
+        "toolRounds": 1,
+        "policyDenials": 0,
+        "cancelled": false,
+        "durationNanos": 11138500
+      },
+      "freshFacts": [
+        {
+          "evidenceId": "9f403efe-4b72-45bc-9e66-98b519fb118d",
+          "toolId": "A01",
+          "criteriaRevision": 1,
+          "values": {
+            "items": [
+              {
+                "hotelId": "11111111-1111-4111-8111-111111111111",
+                "name": "Synthetic A",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "11111111-1111-4111-8111-111111111111",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                  "quantity": 1,
+                  "unitPrice": 800000.0,
+                  "totalPerNight": 800000.0,
+                  "availableRooms": null,
+                  "checkIn": null,
+                  "checkOut": null,
+                  "checkedAt": null
+                }
+              },
+              {
+                "hotelId": "22222222-2222-4222-8222-222222222222",
+                "name": "Synthetic B",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "22222222-2222-4222-8222-222222222222",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                  "quantity": 1,
+                  "unitPrice": 1000000.0,
+                  "totalPerNight": 1000000.0,
+                  "availableRooms": null,
+                  "checkIn": null,
+                  "checkOut": null,
+                  "checkedAt": null
+                }
+              }
+            ],
+            "totalElements": 2,
+            "page": 0,
+            "occupancyBasis": "BACKEND_DEFAULT_BROWSE",
+            "outcome": "OK",
+            "retrievedAt": "2026-11-22T03:00:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VCX1-032",
+      "turn": 2,
+      "budget": {
+        "modelRequests": 0,
+        "toolProposals": 3,
+        "httpAttempts": 3,
+        "toolRounds": 2,
+        "policyDenials": 0,
+        "cancelled": false,
+        "durationNanos": 17766300
+      },
+      "freshFacts": [
+        {
+          "evidenceId": "a4f71181-eac4-4823-930c-fb849fa7b187",
+          "toolId": "A02",
+          "criteriaRevision": 1,
+          "values": {
+            "hotelId": "11111111-1111-4111-8111-111111111111",
+            "name": "Synthetic A",
+            "starRating": 3,
+            "outcome": "OK",
+            "retrievedAt": "2026-11-22T03:00:31Z",
+            "selectionOrdinal": 1
+          }
+        },
+        {
+          "evidenceId": "d6905237-4e8d-4902-bfc3-227244c8e2bd",
+          "toolId": "A02",
+          "criteriaRevision": 1,
+          "values": {
+            "hotelId": "22222222-2222-4222-8222-222222222222",
+            "name": "Synthetic A",
+            "starRating": 3,
+            "outcome": "OK",
+            "retrievedAt": "2026-11-22T03:00:31Z",
+            "selectionOrdinal": 2
+          }
+        },
+        {
+          "evidenceId": "33185fcf-c54e-490f-a6d5-224447d44d6e",
+          "toolId": "A01",
+          "criteriaRevision": 1,
+          "values": {
+            "items": [
+              {
+                "hotelId": "11111111-1111-4111-8111-111111111111",
+                "name": "Synthetic A",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "11111111-1111-4111-8111-111111111111",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                  "quantity": 1,
+                  "unitPrice": 800000.0,
+                  "totalPerNight": 800000.0,
+                  "availableRooms": null,
+                  "checkIn": null,
+                  "checkOut": null,
+                  "checkedAt": null
+                }
+              },
+              {
+                "hotelId": "22222222-2222-4222-8222-222222222222",
+                "name": "Synthetic B",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "22222222-2222-4222-8222-222222222222",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                  "quantity": 1,
+                  "unitPrice": 1000000.0,
+                  "totalPerNight": 1000000.0,
+                  "availableRooms": null,
+                  "checkIn": null,
+                  "checkOut": null,
+                  "checkedAt": null
+                }
+              }
+            ],
+            "page": 0,
+            "occupancyBasis": "BACKEND_DEFAULT_BROWSE",
+            "outcome": "OK",
+            "retrievedAt": "2026-11-22T03:00:31Z",
+            "comparisonScope": "TWO_SELECTED_HOTELS_ONLY"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VCX1-033",
+      "turn": 1,
+      "budget": {
+        "modelRequests": 2,
+        "toolProposals": 1,
+        "httpAttempts": 1,
+        "toolRounds": 1,
+        "policyDenials": 0,
+        "cancelled": false,
+        "durationNanos": 12919800
+      },
+      "freshFacts": [
+        {
+          "evidenceId": "ebd497d9-2f24-46de-adfc-6a5da12a92d3",
+          "toolId": "A01",
+          "criteriaRevision": 1,
+          "values": {
+            "items": [
+              {
+                "hotelId": "11111111-1111-4111-8111-111111111111",
+                "name": "Synthetic A",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "11111111-1111-4111-8111-111111111111",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                  "quantity": 1,
+                  "unitPrice": 800000.0,
+                  "totalPerNight": 800000.0,
+                  "availableRooms": null,
+                  "checkIn": null,
+                  "checkOut": null,
+                  "checkedAt": null
+                }
+              },
+              {
+                "hotelId": "22222222-2222-4222-8222-222222222222",
+                "name": "Synthetic B",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "22222222-2222-4222-8222-222222222222",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                  "quantity": 1,
+                  "unitPrice": 1000000.0,
+                  "totalPerNight": 1000000.0,
+                  "availableRooms": null,
+                  "checkIn": null,
+                  "checkOut": null,
+                  "checkedAt": null
+                }
+              }
+            ],
+            "totalElements": 2,
+            "page": 0,
+            "occupancyBasis": "BACKEND_DEFAULT_BROWSE",
+            "outcome": "OK",
+            "retrievedAt": "2026-11-22T03:00:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VCX1-034",
+      "turn": 1,
+      "budget": {
+        "modelRequests": 2,
+        "toolProposals": 1,
+        "httpAttempts": 1,
+        "toolRounds": 1,
+        "policyDenials": 0,
+        "cancelled": false,
+        "durationNanos": 11437300
+      },
+      "freshFacts": [
+        {
+          "evidenceId": "eadd7030-49be-4580-89b9-82fe5ae6a7ab",
+          "toolId": "A01",
+          "criteriaRevision": 1,
+          "values": {
+            "items": [
+              {
+                "hotelId": "11111111-1111-4111-8111-111111111111",
+                "name": "Synthetic A",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "11111111-1111-4111-8111-111111111111",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                  "quantity": 1,
+                  "unitPrice": 800000.0,
+                  "totalPerNight": 800000.0,
+                  "availableRooms": null,
+                  "checkIn": null,
+                  "checkOut": null,
+                  "checkedAt": null
+                }
+              },
+              {
+                "hotelId": "22222222-2222-4222-8222-222222222222",
+                "name": "Synthetic B",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "22222222-2222-4222-8222-222222222222",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                  "quantity": 1,
+                  "unitPrice": 1000000.0,
+                  "totalPerNight": 1000000.0,
+                  "availableRooms": null,
+                  "checkIn": null,
+                  "checkOut": null,
+                  "checkedAt": null
+                }
+              }
+            ],
+            "totalElements": 2,
+            "page": 0,
+            "occupancyBasis": "BACKEND_DEFAULT_BROWSE",
+            "outcome": "OK",
+            "retrievedAt": "2026-11-22T03:00:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VCX1-036",
+      "turn": 1,
+      "budget": {
+        "modelRequests": 2,
+        "toolProposals": 1,
+        "httpAttempts": 1,
+        "toolRounds": 1,
+        "policyDenials": 0,
+        "cancelled": false,
+        "durationNanos": 10287500
+      },
+      "freshFacts": [
+        {
+          "evidenceId": "9d861e2e-81aa-4138-baf5-e26040aabc72",
+          "toolId": "A01",
+          "criteriaRevision": 1,
+          "values": {
+            "items": [
+              {
+                "hotelId": "11111111-1111-4111-8111-111111111111",
+                "name": "Synthetic A",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "11111111-1111-4111-8111-111111111111",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                  "quantity": 1,
+                  "unitPrice": 800000.0,
+                  "totalPerNight": 800000.0,
+                  "availableRooms": null,
+                  "checkIn": null,
+                  "checkOut": null,
+                  "checkedAt": null
+                }
+              },
+              {
+                "hotelId": "22222222-2222-4222-8222-222222222222",
+                "name": "Synthetic B",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "22222222-2222-4222-8222-222222222222",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                  "quantity": 1,
+                  "unitPrice": 1000000.0,
+                  "totalPerNight": 1000000.0,
+                  "availableRooms": null,
+                  "checkIn": null,
+                  "checkOut": null,
+                  "checkedAt": null
+                }
+              }
+            ],
+            "totalElements": 2,
+            "page": 0,
+            "occupancyBasis": "BACKEND_DEFAULT_BROWSE",
+            "outcome": "OK",
+            "retrievedAt": "2026-11-22T03:00:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VCX1-036",
+      "turn": 3,
+      "budget": {
+        "modelRequests": 0,
+        "toolProposals": 3,
+        "httpAttempts": 3,
+        "toolRounds": 2,
+        "policyDenials": 0,
+        "cancelled": false,
+        "durationNanos": 10604300
+      },
+      "freshFacts": [
+        {
+          "evidenceId": "3ea9c463-6c2e-4b99-9f00-9435a1f26fd3",
+          "toolId": "A02",
+          "criteriaRevision": 1,
+          "values": {
+            "hotelId": "11111111-1111-4111-8111-111111111111",
+            "name": "Synthetic A",
+            "starRating": 3,
+            "outcome": "OK",
+            "retrievedAt": "2026-11-22T03:00:00Z",
+            "selectionOrdinal": 1
+          }
+        },
+        {
+          "evidenceId": "ee301837-fe46-462f-9feb-9b08bda27deb",
+          "toolId": "A02",
+          "criteriaRevision": 1,
+          "values": {
+            "hotelId": "22222222-2222-4222-8222-222222222222",
+            "name": "Synthetic A",
+            "starRating": 3,
+            "outcome": "OK",
+            "retrievedAt": "2026-11-22T03:00:00Z",
+            "selectionOrdinal": 2
+          }
+        },
+        {
+          "evidenceId": "1575f28f-7317-4a44-81e2-11c9b8e454e0",
+          "toolId": "A01",
+          "criteriaRevision": 1,
+          "values": {
+            "items": [
+              {
+                "hotelId": "11111111-1111-4111-8111-111111111111",
+                "name": "Synthetic A",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "11111111-1111-4111-8111-111111111111",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                  "quantity": 1,
+                  "unitPrice": 800000.0,
+                  "totalPerNight": 800000.0,
+                  "availableRooms": null,
+                  "checkIn": null,
+                  "checkOut": null,
+                  "checkedAt": null
+                }
+              },
+              {
+                "hotelId": "22222222-2222-4222-8222-222222222222",
+                "name": "Synthetic B",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "22222222-2222-4222-8222-222222222222",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                  "quantity": 1,
+                  "unitPrice": 1000000.0,
+                  "totalPerNight": 1000000.0,
+                  "availableRooms": null,
+                  "checkIn": null,
+                  "checkOut": null,
+                  "checkedAt": null
+                }
+              }
+            ],
+            "page": 0,
+            "occupancyBasis": "BACKEND_DEFAULT_BROWSE",
+            "outcome": "OK",
+            "retrievedAt": "2026-11-22T03:00:00Z",
+            "comparisonScope": "TWO_SELECTED_HOTELS_ONLY"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VCX1-039",
+      "turn": 1,
+      "budget": {
+        "modelRequests": 2,
+        "toolProposals": 1,
+        "httpAttempts": 1,
+        "toolRounds": 1,
+        "policyDenials": 0,
+        "cancelled": false,
+        "durationNanos": 11881400
+      },
+      "freshFacts": [
+        {
+          "evidenceId": "dd38dbd1-defc-4a4e-b156-e3950a47c430",
+          "toolId": "A01",
+          "criteriaRevision": 1,
+          "values": {
+            "items": [
+              {
+                "hotelId": "11111111-1111-4111-8111-111111111111",
+                "name": "Synthetic A",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "11111111-1111-4111-8111-111111111111",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                  "quantity": 1,
+                  "unitPrice": 800000.0,
+                  "totalPerNight": 800000.0,
+                  "availableRooms": null,
+                  "checkIn": null,
+                  "checkOut": null,
+                  "checkedAt": null
+                }
+              },
+              {
+                "hotelId": "22222222-2222-4222-8222-222222222222",
+                "name": "Synthetic B",
+                "starRating": 3,
+                "reviews": {
+                  "hotelId": "22222222-2222-4222-8222-222222222222",
+                  "totalReviews": 0,
+                  "averageRating": null
+                },
+                "baseOfferObservation": {
+                  "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                  "quantity": 1,
+                  "unitPrice": 1000000.0,
+                  "totalPerNight": 1000000.0,
+                  "availableRooms": null,
+                  "checkIn": null,
+                  "checkOut": null,
+                  "checkedAt": null
+                }
+              }
+            ],
+            "totalElements": 2,
+            "page": 0,
+            "occupancyBasis": "BACKEND_DEFAULT_BROWSE",
+            "outcome": "OK",
+            "retrievedAt": "2026-11-22T03:00:00Z"
+          }
+        }
+      ]
+    }
+  ]
+}

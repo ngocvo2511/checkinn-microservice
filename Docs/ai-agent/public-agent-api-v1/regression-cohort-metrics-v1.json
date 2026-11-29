@@ -1,0 +1,71 @@
+{
+ "current-policy": {
+  "scenarios": "7/8",
+  "turns": "10/11",
+  "positive": "3/3",
+  "nonExact": [
+   "POLICY1-008"
+  ],
+  "nluModelCalls": 0
+ },
+ "current-policy-v2": {
+  "scenarios": "8/8",
+  "turns": "11/11",
+  "positive": "3/3",
+  "nonExact": [],
+  "nluModelCalls": 0
+ },
+ "development": {
+  "scenarios": "8/8",
+  "turns": "14/14",
+  "positive": "5/5",
+  "nonExact": [],
+  "nluModelCalls": 0
+ },
+ "fresh12": {
+  "scenarios": "12/12",
+  "turns": "22/22",
+  "positive": "8/8",
+  "nonExact": [],
+  "nluModelCalls": 0
+ },
+ "main60": {
+  "scenarios": "59/60",
+  "turns": "97/98",
+  "positive": "27/28",
+  "nonExact": [
+   "AE2E1-018"
+  ],
+  "nluModelCalls": 0
+ },
+ "main60-reviewed": {
+  "scenarios": "59/60",
+  "turns": "97/98",
+  "positive": "27/28",
+  "nonExact": [
+   "AE2E1-018"
+  ],
+  "nluModelCalls": 0
+ },
+ "routes-extra": {
+  "scenarios": "3/3",
+  "turns": "9/9",
+  "positive": "3/3",
+  "nonExact": [],
+  "nluModelCalls": 0
+ },
+ "supplemental": {
+  "scenarios": "11/11",
+  "turns": "11/11",
+  "positive": "1/1",
+  "nonExact": [],
+  "nluModelCalls": 0
+ },
+ "targeted": {
+  "scenarios": "29/29",
+  "turns": "53/53",
+  "positive": "12/12",
+  "nonExact": [],
+  "nluModelCalls": 0
+ }
+}

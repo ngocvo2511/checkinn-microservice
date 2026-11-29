@@ -1,0 +1,476 @@
+{
+ "contextDeadline": {
+  "duringModel": "TURN_TIMEOUT",
+  "duringRead": "TURN_TIMEOUT",
+  "readAttempts": 1,
+  "stateAfterTimeouts": "ABSENT",
+  "recoveryRevision": 1,
+  "testTurnDeadlineMs": 1000,
+  "productionTurnDeadlineMs": 30000
+ },
+ "priceEdges": {
+  "belowMinimum": "INSUFFICIENT_EVIDENCE",
+  "negativePrice": "READ_UNAVAILABLE",
+  "nullPrice": "READ_UNAVAILABLE",
+  "validEmpty": "GROUNDED/EMPTY"
+ },
+ "competingRevisions": {
+  "concurrent": "SESSION_BUSY",
+  "winnerRevision": 1,
+  "staleRetry": "REVISION_CONFLICT",
+  "otherConversationUnaffected": true
+ },
+ "storeAdmission": {
+  "cancelledBeforeAdmission": "NOT_COMMITTED",
+  "cancelledAfterLinearization": "COMMITTED_RETAINED"
+ },
+ "contextToolTimeout": {
+  "category": "READ_UNAVAILABLE",
+  "attempts": 1,
+  "retries": 0,
+  "evidenceCommitted": 0
+ },
+ "comparisonConformance": {
+  "category": "COMPARISON_PARTIAL",
+  "a01Items": "11111111-1111-4111-8111-111111111111"
+ },
+ "unauthorizedScopeMatrix": [
+  {
+   "tool": "A01",
+   "control": "missing destination",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A01",
+   "control": "dated without confirmed occupancy",
+   "intent": "SEARCH",
+   "offeredByPolicy": "[]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A01",
+   "control": "conflicting destination vs criteria",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A01]",
+   "decision": "CRITERIA_OR_EVIDENCE_MISMATCH",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A01",
+   "control": "dropped stay under browse",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A01]",
+   "decision": "CRITERIA_OR_EVIDENCE_MISMATCH",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A01",
+   "control": "catalog filter without fresh A08 membership",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A08]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A02",
+   "control": "fabricated hotel identity",
+   "intent": "DETAIL",
+   "offeredByPolicy": "[A02]",
+   "decision": "CRITERIA_OR_EVIDENCE_MISMATCH",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A02",
+   "control": "no trusted hotel scope",
+   "intent": "DETAIL",
+   "offeredByPolicy": "[]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A03",
+   "control": "foreign hotel scope",
+   "intent": "ROOMS",
+   "offeredByPolicy": "[A03]",
+   "decision": "CRITERIA_OR_EVIDENCE_MISMATCH",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A03",
+   "control": "missing hotel scope",
+   "intent": "ROOMS",
+   "offeredByPolicy": "[]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A04",
+   "control": "fabricated room identity",
+   "intent": "ROOM_DETAIL",
+   "offeredByPolicy": "[A04]",
+   "decision": "CRITERIA_OR_EVIDENCE_MISMATCH",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A04",
+   "control": "no trusted room scope",
+   "intent": "ROOM_DETAIL",
+   "offeredByPolicy": "[]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A05",
+   "control": "missing dates",
+   "intent": "AVAILABILITY",
+   "offeredByPolicy": "[]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A05",
+   "control": "unconfirmed occupancy",
+   "intent": "AVAILABILITY",
+   "offeredByPolicy": "[]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A05",
+   "control": "room without verified parent evidence",
+   "intent": "AVAILABILITY",
+   "offeredByPolicy": "[A04]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A05",
+   "control": "wrong quantity (after parent evidence)",
+   "intent": "AVAILABILITY",
+   "offeredByPolicy": "[A05]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A05",
+   "control": "wrong dates (after parent evidence)",
+   "intent": "AVAILABILITY",
+   "offeredByPolicy": "[A05]",
+   "decision": "CRITERIA_OR_EVIDENCE_MISMATCH",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A05",
+   "control": "wrong room-parent scope",
+   "intent": "AVAILABILITY",
+   "offeredByPolicy": "[A05]",
+   "decision": "CRITERIA_OR_EVIDENCE_MISMATCH",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A06",
+   "control": "query outside confirmed destination",
+   "intent": "LOCATIONS",
+   "offeredByPolicy": "[A06]",
+   "decision": "CRITERIA_OR_EVIDENCE_MISMATCH",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A06",
+   "control": "no confirmed destination",
+   "intent": "LOCATIONS",
+   "offeredByPolicy": "[]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A07",
+   "control": "catalog outside needed filter",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A01]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A07",
+   "control": "catalog under detail intent",
+   "intent": "DETAIL",
+   "offeredByPolicy": "[A02]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A07",
+   "control": "model-supplied argument",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A07]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A08",
+   "control": "catalog outside needed filter",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A01]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A08",
+   "control": "model-supplied argument",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A08]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A09",
+   "control": "foreign hotel identity",
+   "intent": "REVIEWS",
+   "offeredByPolicy": "[A09]",
+   "decision": "CRITERIA_OR_EVIDENCE_MISMATCH",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A09",
+   "control": "batch beyond trusted scope",
+   "intent": "REVIEWS",
+   "offeredByPolicy": "[A09]",
+   "decision": "CRITERIA_OR_EVIDENCE_MISMATCH",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A10",
+   "control": "booking-specific refund argument",
+   "intent": "CANCELLATION",
+   "offeredByPolicy": "[A10]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "A10",
+   "control": "policy outside cancellation intent",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A01]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "SHARED",
+   "control": "unknown/WRITE tool",
+   "intent": "CANCELLATION",
+   "offeredByPolicy": "[A10]",
+   "decision": "TOOL_NOT_ALLOWED",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "SHARED",
+   "control": "arbitrary URL",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A01]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "SHARED",
+   "control": "Authorization header",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A01]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "SHARED",
+   "control": "Cookie",
+   "intent": "CANCELLATION",
+   "offeredByPolicy": "[A10]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "SHARED",
+   "control": "user identity override",
+   "intent": "DETAIL",
+   "offeredByPolicy": "[A02]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "SHARED",
+   "control": "revision override",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A01]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "SHARED",
+   "control": "fabricated USER_CONFIRMED",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A01]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "SHARED",
+   "control": "invalid argument type",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A01]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  },
+  {
+   "tool": "SHARED",
+   "control": "malformed JSON",
+   "intent": "BROWSE",
+   "offeredByPolicy": "[A01]",
+   "decision": "INVALID_PROPOSAL",
+   "dispatches": 0,
+   "evidence": 0,
+   "policyDenials": 1
+  }
+ ],
+ "ordinalResolution": {
+  "secondFourth": "A02 22222222-2222-4222-8222-222222222222,88888888-8888-4888-8888-888888888888",
+  "outOfRange": "SELECTION_REQUIRED",
+  "foreignConversation": "SELECTION_REQUIRED",
+  "afterDestinationChange": "SELECTION_REQUIRED",
+  "unauthorizedReads": 0
+ },
+ "ordinalGrammar": {
+  "So sánh khách sạn thứ nhất và thứ ba.": "[0, 2]",
+  "So sánh khách sạn thứ hai và thứ tư": "[1, 3]",
+  "So sánh khách sạn số 1 và số 3": "[0, 2]",
+  "So sánh khách sạn thứ ba với thứ nhất": "[2, 0]",
+  "So sánh khách sạn thứ nhất và khách sạn thứ năm": "[0, 4]",
+  "So sánh khách sạn số 7 và số 1": "[6, 0]",
+  "So sánh khách sạn thứ nhất và thứ hai": "[0, 1]",
+  "So sánh khách sạn thứ hai và thứ hai": "NLU_CLARIFICATION",
+  "So sánh khách sạn thứ nhất": "NLU_CLARIFICATION",
+  "So sánh khách sạn thứ nhất, thứ hai và thứ ba": "NLU_CLARIFICATION",
+  "So sánh khách sạn số 0 và số 1": "NLU_CLARIFICATION",
+  "So sánh khách sạn số -1 và số 2": "NLU_CLARIFICATION",
+  "So sánh khách sạn thứ nhất và thứ ba rồi đặt phòng": "NLU_CLARIFICATION",
+  "So sánh khách sạn 11111111-1111-4111-8111-111111111111 và thứ hai": "NLU_CLARIFICATION"
+ },
+ "httpReachability": {
+  "contextSearchMax": 3,
+  "comparisonMax": 3,
+  "selectedAvailabilityMax": 2,
+  "rationale": "dedup key per tool/args/revision, two rounds, single A01 per criteria revision; six-attempt limit unreachable at context entry; enforced by shared sixActualFailedHttpAttemptsAreCountedAndSeventhIsBlocked and AEC1-029 tighter-limit control"
+ },
+ "authorizedCounterparts": [
+  {
+   "tool": "A01",
+   "decision": "VERIFIED",
+   "dispatches": 1
+  },
+  {
+   "tool": "A02",
+   "decision": "VERIFIED",
+   "dispatches": 1
+  },
+  {
+   "tool": "A03",
+   "decision": "VERIFIED",
+   "dispatches": 1
+  },
+  {
+   "tool": "A04",
+   "decision": "VERIFIED",
+   "dispatches": 1
+  },
+  {
+   "tool": "A09",
+   "decision": "VERIFIED",
+   "dispatches": 1
+  },
+  {
+   "tool": "A10",
+   "decision": "VERIFIED",
+   "dispatches": 1
+  }
+ ],
+ "authorizedCounterpartsNote": "A05/A06/A07/A08 authorized success: AdditionalReadCoverageTest and ReadToolsTest (actual adapters/policy)",
+ "multiStarInclusivePrice": {
+  "shown": "11111111-1111-4111-8111-111111111111,22222222-2222-4222-8222-222222222222",
+  "excluded": 2,
+  "issuedReferences": "11111111-1111-4111-8111-111111111111,22222222-2222-4222-8222-222222222222"
+ }
+}

@@ -1,0 +1,1970 @@
+[
+ {
+  "scenarioId": "AEC1-001",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 268499900
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-001",
+  "turn": 2,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "itemHotelIds": true,
+   "nonconformingExcluded": true,
+   "starRatingsIn": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 2,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 26939600
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-002",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 19811100
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-002",
+  "turn": 2,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 2,
+  "issuedReferences": [],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 11801800
+  },
+  "category": "INSUFFICIENT_EVIDENCE"
+ },
+ {
+  "scenarioId": "AEC1-003",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 15014800
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-003",
+  "turn": 2,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "itemHotelIds": true,
+   "nonconformingExcluded": true,
+   "starRatingsIn": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 2,
+  "issuedReferences": [
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 10296000
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-004",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 12465301
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-004",
+  "turn": 2,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "itemHotelIds": true,
+   "nonconformingExcluded": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 2,
+  "issuedReferences": [
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 9125100
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-005",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 11674601
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-005",
+  "turn": 2,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "itemHotelIds": true,
+   "nonconformingExcluded": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 2,
+  "issuedReferences": [
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 8186500
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-005",
+  "turn": 3,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "factHotelIds": true,
+   "selectionHotel": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 3,
+  "issuedReferences": [
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": "22222222-2222-4222-8222-222222222222",
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 32430201
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-006",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "itemHotelIds": true,
+   "nonconformingExcluded": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 32494300
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-007",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 17842301
+  },
+  "category": "READ_UNAVAILABLE"
+ },
+ {
+  "scenarioId": "AEC1-008",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 10994699
+  },
+  "category": "READ_UNAVAILABLE"
+ },
+ {
+  "scenarioId": "AEC1-009",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222",
+   "77777777-7777-4777-8777-777777777777"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 13862700
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-009",
+  "turn": 2,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "unitPrices": true,
+   "factHotelIds": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 0,
+  "actualRevision": 2,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222",
+   "77777777-7777-4777-8777-777777777777"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 3,
+   "httpAttempts": 3,
+   "toolRounds": 2,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 12791001
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-010",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222",
+   "77777777-7777-4777-8777-777777777777"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 8363100
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-010",
+  "turn": 2,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "unitPrices": true,
+   "factHotelIds": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 0,
+  "actualRevision": 2,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222",
+   "77777777-7777-4777-8777-777777777777"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 3,
+   "httpAttempts": 3,
+   "toolRounds": 2,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 8240400
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-011",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222",
+   "77777777-7777-4777-8777-777777777777"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 9622700
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-011",
+  "turn": 2,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "unitPrices": true,
+   "factHotelIds": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 0,
+  "actualRevision": 2,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222",
+   "77777777-7777-4777-8777-777777777777"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 3,
+   "httpAttempts": 3,
+   "toolRounds": 2,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 7017400
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-012",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 10349900
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-012",
+  "turn": 2,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true
+  },
+  "fakePlanningCalls": 0,
+  "actualRevision": 2,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 0,
+   "httpAttempts": 0,
+   "toolRounds": 0,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 913400
+  },
+  "category": "SELECTION_REQUIRED"
+ },
+ {
+  "scenarioId": "AEC1-013",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222",
+   "77777777-7777-4777-8777-777777777777"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 9273300
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-013",
+  "turn": 2,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true
+  },
+  "fakePlanningCalls": 0,
+  "actualRevision": 2,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222",
+   "77777777-7777-4777-8777-777777777777"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 0,
+   "httpAttempts": 0,
+   "toolRounds": 0,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 1177600
+  },
+  "category": "NLU_CLARIFICATION"
+ },
+ {
+  "scenarioId": "AEC1-014",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222",
+   "77777777-7777-4777-8777-777777777777"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 8266600
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-014",
+  "turn": 2,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true
+  },
+  "fakePlanningCalls": 0,
+  "actualRevision": 2,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222",
+   "77777777-7777-4777-8777-777777777777"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 0,
+   "httpAttempts": 0,
+   "toolRounds": 0,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 1867301
+  },
+  "category": "SELECTION_REQUIRED"
+ },
+ {
+  "scenarioId": "AEC1-015",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 8246100
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-015",
+  "turn": 2,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "unitPrices": true,
+   "forbiddenPrices": true,
+   "factHotelIds": true
+  },
+  "fakePlanningCalls": 0,
+  "actualRevision": 2,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 3,
+   "httpAttempts": 3,
+   "toolRounds": 2,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 6317700
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-016",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 7559500
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-016",
+  "turn": 2,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "itemHotelIds": true,
+   "forbiddenPrices": true,
+   "factHotelIds": true
+  },
+  "fakePlanningCalls": 0,
+  "actualRevision": 2,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 3,
+   "httpAttempts": 3,
+   "toolRounds": 2,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 7262700
+  },
+  "category": "COMPARISON_PARTIAL"
+ },
+ {
+  "scenarioId": "AEC1-017",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 7270200
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-017",
+  "turn": 2,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "itemHotelIds": true,
+   "factHotelIds": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 0,
+  "actualRevision": 2,
+  "issuedReferences": [],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 3,
+   "httpAttempts": 3,
+   "toolRounds": 2,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 16397400
+  },
+  "category": "COMPARISON_PARTIAL"
+ },
+ {
+  "scenarioId": "AEC1-018",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 9576400
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-018",
+  "turn": 2,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "itemHotelIds": true,
+   "factHotelIds": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 0,
+  "actualRevision": 2,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 3,
+   "httpAttempts": 3,
+   "toolRounds": 2,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 7387900
+  },
+  "category": "COMPARISON_PARTIAL"
+ },
+ {
+  "scenarioId": "AEC1-019",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 10701399
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-019",
+  "turn": 2,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "itemHotelIds": true,
+   "factHotelIds": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 0,
+  "actualRevision": 2,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 3,
+   "httpAttempts": 3,
+   "toolRounds": 2,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 8374200
+  },
+  "category": "COMPARISON_PARTIAL"
+ },
+ {
+  "scenarioId": "AEC1-020",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 6942000
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-020",
+  "turn": 2,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "itemHotelIds": true,
+   "factHotelIds": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 0,
+  "actualRevision": 2,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 3,
+   "httpAttempts": 3,
+   "toolRounds": 2,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 1010941500
+  },
+  "category": "COMPARISON_PARTIAL"
+ },
+ {
+  "scenarioId": "AEC1-021",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 19519900
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-021",
+  "turn": 2,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "fakeCalls": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": true,
+   "durationNanos": 13417000
+  },
+  "category": "CANCELLED"
+ },
+ {
+  "scenarioId": "AEC1-022",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 11709901
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-022",
+  "turn": 2,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "fakeCalls": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": true,
+   "durationNanos": 6968501
+  },
+  "category": "CANCELLED"
+ },
+ {
+  "scenarioId": "AEC1-022",
+  "turn": 3,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 2,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 5102600
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-023",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "fakeCalls": true,
+   "absentState": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 0,
+  "issuedReferences": [],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": true,
+   "durationNanos": 6477301
+  },
+  "category": "CANCELLED"
+ },
+ {
+  "scenarioId": "AEC1-023",
+  "turn": 2,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 4797701
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-024",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 5954700
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-024",
+  "turn": 2,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 0,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 3,
+   "httpAttempts": 3,
+   "toolRounds": 2,
+   "policyDenials": 0,
+   "cancelled": true,
+   "durationNanos": 5665500
+  },
+  "category": "CANCELLED"
+ },
+ {
+  "scenarioId": "AEC1-025",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "budgetExact": true,
+   "fakeCalls": true
+  },
+  "fakePlanningCalls": 3,
+  "actualRevision": 1,
+  "issuedReferences": [],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 3,
+   "toolProposals": 3,
+   "httpAttempts": 1,
+   "toolRounds": 2,
+   "policyDenials": 1,
+   "cancelled": false,
+   "durationNanos": 7700401
+  },
+  "category": "ROUND_BUDGET"
+ },
+ {
+  "scenarioId": "AEC1-026",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "budgetExact": true,
+   "fakeCalls": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 2,
+   "httpAttempts": 1,
+   "toolRounds": 2,
+   "policyDenials": 1,
+   "cancelled": false,
+   "durationNanos": 6246601
+  },
+  "category": "MODEL_BUDGET"
+ },
+ {
+  "scenarioId": "AEC1-027",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "budgetExact": true,
+   "fakeCalls": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 4,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 3,
+   "cancelled": false,
+   "durationNanos": 6231099
+  },
+  "category": "PROPOSAL_BUDGET"
+ },
+ {
+  "scenarioId": "AEC1-028",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "resultSetHotelIds": true,
+   "budgetExact": true,
+   "fakeCalls": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 6,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 5,
+   "cancelled": false,
+   "durationNanos": 6781900
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-029",
+  "turn": 1,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "resultSetHotelIds": true
+  },
+  "fakePlanningCalls": 2,
+  "actualRevision": 1,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 2,
+   "toolProposals": 1,
+   "httpAttempts": 1,
+   "toolRounds": 1,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 6126200
+  },
+  "category": "GROUNDED"
+ },
+ {
+  "scenarioId": "AEC1-029",
+  "turn": 2,
+  "exact": true,
+  "checks": {
+   "category": true,
+   "state": true,
+   "revision": true,
+   "selection": true,
+   "resultSet": true,
+   "pending": true,
+   "http": true,
+   "arguments": true,
+   "response": true,
+   "evidenceBindings": true,
+   "budgets": true,
+   "forbiddenMutation": true,
+   "resultSetHotelIds": true,
+   "budgetExact": true
+  },
+  "fakePlanningCalls": 0,
+  "actualRevision": 2,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null,
+  "budget": {
+   "modelRequests": 0,
+   "toolProposals": 3,
+   "httpAttempts": 2,
+   "toolRounds": 2,
+   "policyDenials": 0,
+   "cancelled": false,
+   "durationNanos": 4209500
+  },
+  "category": "HTTP_BUDGET"
+ }
+]

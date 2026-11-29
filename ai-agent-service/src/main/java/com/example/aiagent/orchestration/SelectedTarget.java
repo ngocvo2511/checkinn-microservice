@@ -8,13 +8,20 @@ import java.util.*;
 public final class SelectedTarget {
     public enum Type { HOTEL, ROOM }
     private final String conversationId, evidenceId, hotelId, roomTypeId;
-    private final long criteriaRevision;
+    /** {@code identityRevision}: criteria revision of the binding evidence; {@code criteriaRevision}: revision it is valid for. */
+    private final long identityRevision, criteriaRevision;
     private final Instant expiresAt;
     private SelectedTarget(String conversationId, EvidenceLedger.Record record, String hotelId, String roomTypeId) {
-        this.conversationId = conversationId; this.evidenceId = record.id(); this.hotelId = hotelId;
-        this.roomTypeId = roomTypeId; this.criteriaRevision = record.criteriaRevision();
-        this.expiresAt = record.retrievedAt().plusSeconds(30);
+        this(conversationId, record.id(), hotelId, roomTypeId, record.criteriaRevision(), record.criteriaRevision(), record.retrievedAt().plusSeconds(30));
     }
+    private SelectedTarget(String conversationId, String evidenceId, String hotelId, String roomTypeId,
+                           long identityRevision, long criteriaRevision, Instant expiresAt) {
+        this.conversationId = conversationId; this.evidenceId = evidenceId; this.hotelId = hotelId; this.roomTypeId = roomTypeId;
+        this.identityRevision = identityRevision; this.criteriaRevision = criteriaRevision; this.expiresAt = expiresAt;
+    }
+    String hotelId() { return hotelId; }
+    String roomTypeId() { return roomTypeId; }
+    long criteriaRevision() { return criteriaRevision; }
     /** Internal selection event: an evidence reference + zero-based public projection ordinal, never a target ID. */
     static SelectedTarget bind(ConversationState state, String evidenceId, Type type, int ordinal, Clock clock) {
         if (type == null || ordinal < 0 || ordinal >= 5) throw new IllegalArgumentException("Invalid selection");
@@ -38,12 +45,28 @@ public final class SelectedTarget {
     public Optional<PolicyExecutor.Scope> scope(ConversationState state, PolicyExecutor.Intent intent, Clock clock) {
         if (!conversationId.equals(state.conversationId()) || criteriaRevision != state.criteria().revision()
                 || !clock.instant().isBefore(expiresAt)) return Optional.empty();
-        var record = new EvidenceLedger(state.evidence(), criteriaRevision, "selection", clock).find(evidenceId);
+        // The identity evidence keeps its own revision and TTL; it is never re-stamped or counted as current-revision facts.
+        var record = new EvidenceLedger(state.evidence(), identityRevision, "selection", clock).find(evidenceId);
         if (record.isEmpty() || !record.get().hotelIds().contains(hotelId)
                 || roomTypeId != null && !Objects.equals(hotelId, record.get().roomHotels().get(roomTypeId))) return Optional.empty();
         if ((intent == PolicyExecutor.Intent.AVAILABILITY || intent == PolicyExecutor.Intent.ROOM_DETAIL) && roomTypeId == null)
             return Optional.empty();
         return Optional.of(new PolicyExecutor.Scope(intent, hotelId, roomTypeId));
+    }
+    /**
+     * Batch 10B.5C-R: a stay-date-only criteria change keeps the selected identity, never its price/availability evidence.
+     * Every other slot (destination, hotel, occupancy value and provenance, filters) must be identical, and identity,
+     * parent relationship, conversation scope and the original TTL are re-checked now. The TTL is never extended.
+     */
+    Optional<SelectedTarget> retainForStayChange(ConversationState previous, SearchCriteriaState next, Clock clock) {
+        var current = previous.criteria();
+        if (!conversationId.equals(previous.conversationId()) || criteriaRevision != current.revision() || next.revision() == current.revision())
+            return Optional.empty();
+        var keys = new HashSet<>(current.slots().keySet()); keys.addAll(next.slots().keySet());
+        for (String key : keys) if (!Set.of("checkIn", "checkOut").contains(key) && !Objects.equals(current.slots().get(key), next.slots().get(key)))
+            return Optional.empty();
+        if (scope(previous, roomTypeId == null ? PolicyExecutor.Intent.DETAIL : PolicyExecutor.Intent.ROOM_DETAIL, clock).isEmpty()) return Optional.empty();
+        return Optional.of(new SelectedTarget(conversationId, evidenceId, hotelId, roomTypeId, identityRevision, next.revision(), expiresAt));
     }
     @Override public String toString() { return "SelectedTarget[revision=" + criteriaRevision + "]"; }
 }

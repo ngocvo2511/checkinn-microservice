@@ -1,0 +1,66 @@
+{
+ "scenarios": "39/39",
+ "steps": "216/216",
+ "httpRequests": 202,
+ "positiveScenarios": "13/13",
+ "negativeScenarios": "26/26",
+ "criticalScenarios": "33/33",
+ "byCategory": {
+  "JWT_AUTHENTICATION": {
+   "scenarios": 8,
+   "pass": 8,
+   "positive": 1,
+   "positivePass": 1
+  },
+  "CONVERSATION_OWNERSHIP": {
+   "scenarios": 8,
+   "pass": 8,
+   "positive": 2,
+   "positivePass": 2
+  },
+  "CONTEXT_MESSAGE_FLOW": {
+   "scenarios": 7,
+   "pass": 7,
+   "positive": 7,
+   "positivePass": 7
+  },
+  "TRUSTED_UI_SELECTION": {
+   "scenarios": 4,
+   "pass": 4,
+   "positive": 2,
+   "positivePass": 2
+  },
+  "TRUSTED_UI_CONFIRMATION": {
+   "scenarios": 4,
+   "pass": 4,
+   "positive": 1,
+   "positivePass": 1
+  },
+  "REVISION_CONCURRENCY_LIFECYCLE": {
+   "scenarios": 3,
+   "pass": 3,
+   "positive": 0,
+   "positivePass": 0
+  },
+  "VALIDATION_ERROR_PRIVACY": {
+   "scenarios": 3,
+   "pass": 3,
+   "positive": 0,
+   "positivePass": 0
+  },
+  "DISABLED_FEATURE": {
+   "scenarios": 2,
+   "pass": 2,
+   "positive": 0,
+   "positivePass": 0
+  }
+ },
+ "fakePlanningModelCalls": 86,
+ "loopbackReadDispatches": 43,
+ "nonGetDispatches": 0,
+ "unknownRouteDispatches": 0,
+ "nonLoopbackConnections": 0,
+ "liveGeminiAttempts": 0,
+ "geminiApiKeyReads": 0,
+ "freezeIntegrity": "23/23"
+}

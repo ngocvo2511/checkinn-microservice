@@ -1,0 +1,7 @@
+{
+ "manifest": "ai-agent-service/src/test/resources/nlu/historical-10a.json",
+ "sha256": "5a1b70efcbf18f7dadb0391e0db2a8105180f87c3860eeb721bfd89e43fcd15f",
+ "expectedSha256": "5a1b70efcbf18f7dadb0391e0db2a8105180f87c3860eeb721bfd89e43fcd15f",
+ "unchanged": true,
+ "oracleSource": "case E30 hardAssertions/expectedToolBehavior/forbiddenBehavior/events read at runtime; not copied or edited"
+}

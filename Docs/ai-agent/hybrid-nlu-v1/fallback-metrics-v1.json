@@ -1,0 +1,10 @@
+{
+  "transitions": [],
+  "capacityHttp503": 1,
+  "sameModelAutomaticRetries": 0,
+  "fallbackCooldownSeconds": 0,
+  "continuationCooldownSeconds": 60,
+  "stopReason": "TRANSIENT_FAILURE_THRESHOLD",
+  "cumulative": 5,
+  "consecutive": 1
+}

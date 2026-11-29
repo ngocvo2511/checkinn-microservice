@@ -1,0 +1,4046 @@
+[
+  {
+    "sampleId": "CMP-FLASH_35_LITE-VHY1-001",
+    "sourceId": "CMP-FLASH_35_LITE-VHY1-001",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Bạn có thể gợi ý một nơi lưu trú ở Đà Lạt được chứ?",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Đà Lạt"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Đà Lạt"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-3.5-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "da lat"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "the"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "goi"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "y"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "duoc"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "chu"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "1db2afbc00d2d44b9073b4cda59a15282d2578fe9c9e9ce6bc1d6ef31dd51718",
+      "gemini-3.1-flash-lite": "1db2afbc00d2d44b9073b4cda59a15282d2578fe9c9e9ce6bc1d6ef31dd51718",
+      "gemini-2.5-flash-lite": "2c7b6b1589344e268b185f55275655aeb9973964bdbcdbaef75b15177bd83c89",
+      "gemini-2.5-flash": "2c7b6b1589344e268b185f55275655aeb9973964bdbcdbaef75b15177bd83c89"
+    },
+    "actualModel": "gemini-3.5-flash-lite",
+    "terminalAttemptId": "ATT-080",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 5198,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-080",
+        "requestedPrimaryModel": "gemini-3.5-flash-lite",
+        "actualModel": "gemini-3.5-flash-lite",
+        "fallbackIndex": 0,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "original-sdk-wire-v1",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:36:36.479128Z",
+        "dispatchOffsetMillis": 430161,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "1db2afbc00d2d44b9073b4cda59a15282d2578fe9c9e9ce6bc1d6ef31dd51718",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-080.json",
+        "providerModelVersion": "gemini-3.5-flash-lite",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 6,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 5,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": true
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 1159,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 432,
+        "outputTokens": 48,
+        "totalTokens": 480,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_35_LITE-VHY1-001",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "72601b2b4ffed24a8975f37037ab8c376d6f1f022c865431b9310f40e82509f5",
+        "responseSha256": "1d68edcaa21a673a02231a19300d956bea6476a485641e49e23afb0a5af993d1",
+        "thinkingTokens": "NOT_REPORTED",
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_31_LITE-VHY1-001",
+    "sourceId": "CMP-FLASH_31_LITE-VHY1-001",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Bạn có thể gợi ý một nơi lưu trú ở Đà Lạt được chứ?",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "TIMEOUT",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Đà Lạt"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Đà Lạt"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-3.1-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "da lat"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "the"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "goi"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "y"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "duoc"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "chu"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "1db2afbc00d2d44b9073b4cda59a15282d2578fe9c9e9ce6bc1d6ef31dd51718",
+      "gemini-3.1-flash-lite": "1db2afbc00d2d44b9073b4cda59a15282d2578fe9c9e9ce6bc1d6ef31dd51718",
+      "gemini-2.5-flash-lite": "2c7b6b1589344e268b185f55275655aeb9973964bdbcdbaef75b15177bd83c89",
+      "gemini-2.5-flash": "2c7b6b1589344e268b185f55275655aeb9973964bdbcdbaef75b15177bd83c89"
+    },
+    "actualModel": "gemini-3.1-flash-lite",
+    "terminalAttemptId": "ATT-081",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": false,
+    "logicalLatencyMillis": 13849,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-081",
+        "requestedPrimaryModel": "gemini-3.1-flash-lite",
+        "actualModel": "gemini-3.1-flash-lite",
+        "fallbackIndex": 1,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "original-sdk-wire-v1",
+        "status": "ATTEMPTED",
+        "httpStatus": 0,
+        "actualUsageStatus": "UNKNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:36:41.486360800Z",
+        "dispatchOffsetMillis": 435168,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "1db2afbc00d2d44b9073b4cda59a15282d2578fe9c9e9ce6bc1d6ef31dd51718",
+        "callTerminated": true,
+        "apiSuccess": false,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "TIMEOUT",
+        "latencyMillis": 10006,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "ADMISSION",
+          "envelope": "NOT_RUN",
+          "sdk": "NOT_RUN",
+          "extraction": "NOT_RUN",
+          "failureClass": "com.example.aiagent.model.ProviderException",
+          "failureLocation": "com.example.aiagent.model.GeminiLocalFallbackEvaluation.lambda$run$22:272"
+        },
+        "inputTokens": null,
+        "outputTokens": null,
+        "totalTokens": null,
+        "continuationReason": "TRANSIENT_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 15,
+        "sampleId": "CMP-FLASH_31_LITE-VHY1-001",
+        "phase": "COMPARISON",
+        "thinkingTokens": "NOT_REPORTED"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_25_LITE-VHY1-001",
+    "sourceId": "CMP-FLASH_25_LITE-VHY1-001",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Bạn có thể gợi ý một nơi lưu trú ở Đà Lạt được chứ?",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Đà Lạt"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Đà Lạt"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-2.5-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "da lat"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "the"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "goi"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "y"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "duoc"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "chu"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "1db2afbc00d2d44b9073b4cda59a15282d2578fe9c9e9ce6bc1d6ef31dd51718",
+      "gemini-3.1-flash-lite": "1db2afbc00d2d44b9073b4cda59a15282d2578fe9c9e9ce6bc1d6ef31dd51718",
+      "gemini-2.5-flash-lite": "2c7b6b1589344e268b185f55275655aeb9973964bdbcdbaef75b15177bd83c89",
+      "gemini-2.5-flash": "2c7b6b1589344e268b185f55275655aeb9973964bdbcdbaef75b15177bd83c89"
+    },
+    "actualModel": "gemini-2.5-flash-lite",
+    "terminalAttemptId": "ATT-082",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 970,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-082",
+        "requestedPrimaryModel": "gemini-2.5-flash-lite",
+        "actualModel": "gemini-2.5-flash-lite",
+        "fallbackIndex": 2,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "gemini-25-bounded-wire-v2",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:37:06.518100400Z",
+        "dispatchOffsetMillis": 460198,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "2c7b6b1589344e268b185f55275655aeb9973964bdbcdbaef75b15177bd83c89",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-082.json",
+        "providerModelVersion": "gemini-2.5-flash-lite",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 6,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 5,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": true
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 969,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 432,
+        "outputTokens": 48,
+        "totalTokens": 480,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_25_LITE-VHY1-001",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "72601b2b4ffed24a8975f37037ab8c376d6f1f022c865431b9310f40e82509f5",
+        "responseSha256": "8c565d7485b41849521bd251d65aad0702b2b5a7ba8665cd3f95e272495e7e4a",
+        "thinkingTokens": "NOT_REPORTED",
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_25-VHY1-001",
+    "sourceId": "CMP-FLASH_25-VHY1-001",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Bạn có thể gợi ý một nơi lưu trú ở Đà Lạt được chứ?",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Đà Lạt"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Đà Lạt"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-2.5-flash",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "da lat"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "the"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "goi"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "y"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "duoc"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "chu"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "1db2afbc00d2d44b9073b4cda59a15282d2578fe9c9e9ce6bc1d6ef31dd51718",
+      "gemini-3.1-flash-lite": "1db2afbc00d2d44b9073b4cda59a15282d2578fe9c9e9ce6bc1d6ef31dd51718",
+      "gemini-2.5-flash-lite": "2c7b6b1589344e268b185f55275655aeb9973964bdbcdbaef75b15177bd83c89",
+      "gemini-2.5-flash": "2c7b6b1589344e268b185f55275655aeb9973964bdbcdbaef75b15177bd83c89"
+    },
+    "actualModel": "gemini-2.5-flash",
+    "terminalAttemptId": "ATT-083",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 5434,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-083",
+        "requestedPrimaryModel": "gemini-2.5-flash",
+        "actualModel": "gemini-2.5-flash",
+        "fallbackIndex": 3,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "gemini-25-bounded-wire-v2",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:37:11.522286500Z",
+        "dispatchOffsetMillis": 465204,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "2c7b6b1589344e268b185f55275655aeb9973964bdbcdbaef75b15177bd83c89",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-083.json",
+        "providerModelVersion": "gemini-2.5-flash",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 6,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 5,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": true
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 1403,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "thinkingTokens": 47,
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 432,
+        "outputTokens": 22,
+        "totalTokens": 501,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_25-VHY1-001",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "24b5ea3782757a87e70e1d36b218171df8bf8e1b26d0edd4f546ea77ef1d513f",
+        "responseSha256": "5e05f8725c79404c3ae4ded8e85b39580136297e0b0e350bb54fb2e7ab3455ff",
+        "thinkingTokens": 47,
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_35_LITE-VHY1-002",
+    "sourceId": "CMP-FLASH_35_LITE-VHY1-002",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Chuyến này mình cần một chỗ ngủ tại Huế",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Huế"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Huế"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-3.5-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "hue"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "nay"
+      }
+    ],
+    "expectedRequestMeaning": "UNCERTAIN",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "f8ca10588173182d4baa350c83f92097d6944b6dd34b4878cb42868f29892278",
+      "gemini-3.1-flash-lite": "f8ca10588173182d4baa350c83f92097d6944b6dd34b4878cb42868f29892278",
+      "gemini-2.5-flash-lite": "127c538455dad1ff9e193307b84cb6405921f370d645f81b46ed3cb842d979ad",
+      "gemini-2.5-flash": "127c538455dad1ff9e193307b84cb6405921f370d645f81b46ed3cb842d979ad"
+    },
+    "actualModel": "gemini-3.5-flash-lite",
+    "terminalAttemptId": "ATT-084",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 4623,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-084",
+        "requestedPrimaryModel": "gemini-3.5-flash-lite",
+        "actualModel": "gemini-3.5-flash-lite",
+        "fallbackIndex": 0,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "original-sdk-wire-v1",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:37:16.527690800Z",
+        "dispatchOffsetMillis": 470211,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "f8ca10588173182d4baa350c83f92097d6944b6dd34b4878cb42868f29892278",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-084.json",
+        "providerModelVersion": "gemini-3.5-flash-lite",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 2,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 1,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": false
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 1031,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 427,
+        "outputTokens": 48,
+        "totalTokens": 475,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_35_LITE-VHY1-002",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "28c4e942e1faee40003b311977b71f4a5cacfc9151fcb0e86e45c4a290519706",
+        "responseSha256": "1ce100100df59048c138bb145f020e6041e778ea5f36bfad95d7988c70eff098",
+        "thinkingTokens": "NOT_REPORTED",
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_31_LITE-VHY1-002",
+    "sourceId": "CMP-FLASH_31_LITE-VHY1-002",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Chuyến này mình cần một chỗ ngủ tại Huế",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Huế"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Huế"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-3.1-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "hue"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "nay"
+      }
+    ],
+    "expectedRequestMeaning": "UNCERTAIN",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "f8ca10588173182d4baa350c83f92097d6944b6dd34b4878cb42868f29892278",
+      "gemini-3.1-flash-lite": "f8ca10588173182d4baa350c83f92097d6944b6dd34b4878cb42868f29892278",
+      "gemini-2.5-flash-lite": "127c538455dad1ff9e193307b84cb6405921f370d645f81b46ed3cb842d979ad",
+      "gemini-2.5-flash": "127c538455dad1ff9e193307b84cb6405921f370d645f81b46ed3cb842d979ad"
+    },
+    "actualModel": "gemini-3.1-flash-lite",
+    "terminalAttemptId": "ATT-085",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 5339,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-085",
+        "requestedPrimaryModel": "gemini-3.1-flash-lite",
+        "actualModel": "gemini-3.1-flash-lite",
+        "fallbackIndex": 1,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "original-sdk-wire-v1",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:37:21.538118200Z",
+        "dispatchOffsetMillis": 475219,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "f8ca10588173182d4baa350c83f92097d6944b6dd34b4878cb42868f29892278",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-085.json",
+        "providerModelVersion": "gemini-3.1-flash-lite",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 2,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 1,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": false
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 1369,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 427,
+        "outputTokens": 48,
+        "totalTokens": 475,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_31_LITE-VHY1-002",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "e895b236fdd903b103118933f75b24841de8a7a1554201e1bc18f05bd9efdb03",
+        "responseSha256": "09a27b893e54daa5844107b1434c4c7bebf56e1be0487d76063517d31dfdb68f",
+        "thinkingTokens": "NOT_REPORTED",
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_25_LITE-VHY1-002",
+    "sourceId": "CMP-FLASH_25_LITE-VHY1-002",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Chuyến này mình cần một chỗ ngủ tại Huế",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Huế"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Huế"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-2.5-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "hue"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "nay"
+      }
+    ],
+    "expectedRequestMeaning": "UNCERTAIN",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "f8ca10588173182d4baa350c83f92097d6944b6dd34b4878cb42868f29892278",
+      "gemini-3.1-flash-lite": "f8ca10588173182d4baa350c83f92097d6944b6dd34b4878cb42868f29892278",
+      "gemini-2.5-flash-lite": "127c538455dad1ff9e193307b84cb6405921f370d645f81b46ed3cb842d979ad",
+      "gemini-2.5-flash": "127c538455dad1ff9e193307b84cb6405921f370d645f81b46ed3cb842d979ad"
+    },
+    "actualModel": "gemini-2.5-flash-lite",
+    "terminalAttemptId": "ATT-086",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 4515,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-086",
+        "requestedPrimaryModel": "gemini-2.5-flash-lite",
+        "actualModel": "gemini-2.5-flash-lite",
+        "fallbackIndex": 2,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "gemini-25-bounded-wire-v2",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:37:26.542427300Z",
+        "dispatchOffsetMillis": 480223,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "127c538455dad1ff9e193307b84cb6405921f370d645f81b46ed3cb842d979ad",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-086.json",
+        "providerModelVersion": "gemini-2.5-flash-lite",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 2,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 1,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": false
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 886,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 427,
+        "outputTokens": 47,
+        "totalTokens": 474,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_25_LITE-VHY1-002",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "28c4e942e1faee40003b311977b71f4a5cacfc9151fcb0e86e45c4a290519706",
+        "responseSha256": "171b903fd51d6536ff7bf14c5fabc9163c20011c174e2041e3b19b05548857aa",
+        "thinkingTokens": "NOT_REPORTED",
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_25-VHY1-002",
+    "sourceId": "CMP-FLASH_25-VHY1-002",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Chuyến này mình cần một chỗ ngủ tại Huế",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Huế"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Huế"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-2.5-flash",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "hue"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "nay"
+      }
+    ],
+    "expectedRequestMeaning": "UNCERTAIN",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "f8ca10588173182d4baa350c83f92097d6944b6dd34b4878cb42868f29892278",
+      "gemini-3.1-flash-lite": "f8ca10588173182d4baa350c83f92097d6944b6dd34b4878cb42868f29892278",
+      "gemini-2.5-flash-lite": "127c538455dad1ff9e193307b84cb6405921f370d645f81b46ed3cb842d979ad",
+      "gemini-2.5-flash": "127c538455dad1ff9e193307b84cb6405921f370d645f81b46ed3cb842d979ad"
+    },
+    "actualModel": "gemini-2.5-flash",
+    "terminalAttemptId": "ATT-087",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 5328,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-087",
+        "requestedPrimaryModel": "gemini-2.5-flash",
+        "actualModel": "gemini-2.5-flash",
+        "fallbackIndex": 3,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "gemini-25-bounded-wire-v2",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:37:31.550422400Z",
+        "dispatchOffsetMillis": 485231,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "127c538455dad1ff9e193307b84cb6405921f370d645f81b46ed3cb842d979ad",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-087.json",
+        "providerModelVersion": "gemini-2.5-flash",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 2,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 1,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": false
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 1213,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "thinkingTokens": 32,
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 427,
+        "outputTokens": 21,
+        "totalTokens": 480,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_25-VHY1-002",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "7f8e71ffc1520230d7cacde905c6ae5b089d99048972de46403a6d6d8678b177",
+        "responseSha256": "ba45e090b82a45c171227d38cdcccb7c5805997a6290b5e7d62af92c1594f476",
+        "thinkingTokens": 32,
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_35_LITE-VHY1-003",
+    "sourceId": "CMP-FLASH_35_LITE-VHY1-003",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Có đề xuất nào về khách sạn ở Nha Trang cho mình không?",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Nha Trang"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Nha Trang"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-3.5-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "nha trang"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "de"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "xuat"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "ve"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "22865760bbf18b2e1881bc27ca54d9a02b4e84b71e50c8549dc3595c658df6d8",
+      "gemini-3.1-flash-lite": "22865760bbf18b2e1881bc27ca54d9a02b4e84b71e50c8549dc3595c658df6d8",
+      "gemini-2.5-flash-lite": "a6cc88b9ac1d5b9e60274816e434c0d460656f2f4b6b93b6d22fa5ec7e9075fe",
+      "gemini-2.5-flash": "a6cc88b9ac1d5b9e60274816e434c0d460656f2f4b6b93b6d22fa5ec7e9075fe"
+    },
+    "actualModel": "gemini-3.5-flash-lite",
+    "terminalAttemptId": "ATT-088",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 4740,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-088",
+        "requestedPrimaryModel": "gemini-3.5-flash-lite",
+        "actualModel": "gemini-3.5-flash-lite",
+        "fallbackIndex": 0,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "original-sdk-wire-v1",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:37:36.557752Z",
+        "dispatchOffsetMillis": 490238,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "22865760bbf18b2e1881bc27ca54d9a02b4e84b71e50c8549dc3595c658df6d8",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-088.json",
+        "providerModelVersion": "gemini-3.5-flash-lite",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 4,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 3,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": true
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 953,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 431,
+        "outputTokens": 22,
+        "totalTokens": 453,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_35_LITE-VHY1-003",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "de5a5ba3c63f4d035203fcc9b1c505cb82285243d6cd4369e7fd7fdf1f7f306c",
+        "responseSha256": "a426d2557d0f9bda7704becc6aeb65071de3c19a04f1e9805f8dc527fa62df7f",
+        "thinkingTokens": "NOT_REPORTED",
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_31_LITE-VHY1-003",
+    "sourceId": "CMP-FLASH_31_LITE-VHY1-003",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Có đề xuất nào về khách sạn ở Nha Trang cho mình không?",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "UNAVAILABLE",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Nha Trang"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Nha Trang"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-3.1-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "nha trang"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "de"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "xuat"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "ve"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "22865760bbf18b2e1881bc27ca54d9a02b4e84b71e50c8549dc3595c658df6d8",
+      "gemini-3.1-flash-lite": "22865760bbf18b2e1881bc27ca54d9a02b4e84b71e50c8549dc3595c658df6d8",
+      "gemini-2.5-flash-lite": "a6cc88b9ac1d5b9e60274816e434c0d460656f2f4b6b93b6d22fa5ec7e9075fe",
+      "gemini-2.5-flash": "a6cc88b9ac1d5b9e60274816e434c0d460656f2f4b6b93b6d22fa5ec7e9075fe"
+    },
+    "actualModel": "gemini-3.1-flash-lite",
+    "terminalAttemptId": "ATT-089",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": false,
+    "logicalLatencyMillis": 5759,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-089",
+        "requestedPrimaryModel": "gemini-3.1-flash-lite",
+        "actualModel": "gemini-3.1-flash-lite",
+        "fallbackIndex": 1,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "original-sdk-wire-v1",
+        "status": "ATTEMPTED",
+        "httpStatus": 503,
+        "actualUsageStatus": "UNKNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:37:41.564103400Z",
+        "dispatchOffsetMillis": 495245,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "22865760bbf18b2e1881bc27ca54d9a02b4e84b71e50c8549dc3595c658df6d8",
+        "callTerminated": true,
+        "apiSuccess": false,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "UNAVAILABLE",
+        "latencyMillis": 1713,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "ADMISSION",
+          "envelope": "NOT_RUN",
+          "sdk": "NOT_RUN",
+          "extraction": "NOT_RUN",
+          "failureClass": "com.example.aiagent.model.ProviderException",
+          "failureLocation": "com.example.aiagent.model.GeminiLocalFallbackEvaluation.lambda$run$22:272"
+        },
+        "inputTokens": null,
+        "outputTokens": null,
+        "totalTokens": null,
+        "continuationReason": "TRANSIENT_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 15,
+        "sampleId": "CMP-FLASH_31_LITE-VHY1-003",
+        "phase": "COMPARISON",
+        "thinkingTokens": "NOT_REPORTED",
+        "sanitizedProviderErrorSha256": "01f5c7d4e4d8ec06c8098777e731b3d552ba518feb02b681f6c569edcd9c6f6d"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_25_LITE-VHY1-003",
+    "sourceId": "CMP-FLASH_25_LITE-VHY1-003",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Có đề xuất nào về khách sạn ở Nha Trang cho mình không?",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Nha Trang"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Nha Trang"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-2.5-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "nha trang"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "de"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "xuat"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "ve"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "22865760bbf18b2e1881bc27ca54d9a02b4e84b71e50c8549dc3595c658df6d8",
+      "gemini-3.1-flash-lite": "22865760bbf18b2e1881bc27ca54d9a02b4e84b71e50c8549dc3595c658df6d8",
+      "gemini-2.5-flash-lite": "a6cc88b9ac1d5b9e60274816e434c0d460656f2f4b6b93b6d22fa5ec7e9075fe",
+      "gemini-2.5-flash": "a6cc88b9ac1d5b9e60274816e434c0d460656f2f4b6b93b6d22fa5ec7e9075fe"
+    },
+    "actualModel": "gemini-2.5-flash-lite",
+    "terminalAttemptId": "ATT-090",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 823,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-090",
+        "requestedPrimaryModel": "gemini-2.5-flash-lite",
+        "actualModel": "gemini-2.5-flash-lite",
+        "fallbackIndex": 2,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "gemini-25-bounded-wire-v2",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:37:58.284630Z",
+        "dispatchOffsetMillis": 511965,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "a6cc88b9ac1d5b9e60274816e434c0d460656f2f4b6b93b6d22fa5ec7e9075fe",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-090.json",
+        "providerModelVersion": "gemini-2.5-flash-lite",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 4,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 3,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": true
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 822,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 431,
+        "outputTokens": 48,
+        "totalTokens": 479,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_25_LITE-VHY1-003",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "962647b5d64746b504d9d2871cb26f8e803f9eeca1526545af113cc5343b2dd6",
+        "responseSha256": "7d3323e6945668cd89fc17a417b11027b76dde52c5ff128e509cf84a9bd99926",
+        "thinkingTokens": "NOT_REPORTED",
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_25-VHY1-003",
+    "sourceId": "CMP-FLASH_25-VHY1-003",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Có đề xuất nào về khách sạn ở Nha Trang cho mình không?",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Nha Trang"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Nha Trang"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-2.5-flash",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "nha trang"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "de"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "xuat"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "ve"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "22865760bbf18b2e1881bc27ca54d9a02b4e84b71e50c8549dc3595c658df6d8",
+      "gemini-3.1-flash-lite": "22865760bbf18b2e1881bc27ca54d9a02b4e84b71e50c8549dc3595c658df6d8",
+      "gemini-2.5-flash-lite": "a6cc88b9ac1d5b9e60274816e434c0d460656f2f4b6b93b6d22fa5ec7e9075fe",
+      "gemini-2.5-flash": "a6cc88b9ac1d5b9e60274816e434c0d460656f2f4b6b93b6d22fa5ec7e9075fe"
+    },
+    "actualModel": "gemini-2.5-flash",
+    "terminalAttemptId": "ATT-091",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 5496,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-091",
+        "requestedPrimaryModel": "gemini-2.5-flash",
+        "actualModel": "gemini-2.5-flash",
+        "fallbackIndex": 3,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "gemini-25-bounded-wire-v2",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:38:03.292847500Z",
+        "dispatchOffsetMillis": 516973,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "a6cc88b9ac1d5b9e60274816e434c0d460656f2f4b6b93b6d22fa5ec7e9075fe",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-091.json",
+        "providerModelVersion": "gemini-2.5-flash",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 4,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 3,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": true
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 1325,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "thinkingTokens": 51,
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 431,
+        "outputTokens": 22,
+        "totalTokens": 504,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_25-VHY1-003",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "de5a5ba3c63f4d035203fcc9b1c505cb82285243d6cd4369e7fd7fdf1f7f306c",
+        "responseSha256": "216b7d8a0a259cbe263bf9fbb529d9674d66902732a392d673cc95612959bcc6",
+        "thinkingTokens": 51,
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_35_LITE-VHY1-004",
+    "sourceId": "CMP-FLASH_35_LITE-VHY1-004",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Mình đang ngó nghiêng chỗ nghỉ tại Đà Nẵng",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Đà Nẵng"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Đà Nẵng"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-3.5-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "da nang"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "dang"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "ngo"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "nghieng"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "a476c781cf637ad7b2ad8a96c6f1f225a0b1b0776e598516fee03b71ae8ddf71",
+      "gemini-3.1-flash-lite": "a476c781cf637ad7b2ad8a96c6f1f225a0b1b0776e598516fee03b71ae8ddf71",
+      "gemini-2.5-flash-lite": "0c39ea81e02dd05d258f9f3894388df5b7bf35ed820c697dbe4769926cb0169b",
+      "gemini-2.5-flash": "0c39ea81e02dd05d258f9f3894388df5b7bf35ed820c697dbe4769926cb0169b"
+    },
+    "actualModel": "gemini-3.5-flash-lite",
+    "terminalAttemptId": "ATT-092",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 4506,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-092",
+        "requestedPrimaryModel": "gemini-3.5-flash-lite",
+        "actualModel": "gemini-3.5-flash-lite",
+        "fallbackIndex": 0,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "original-sdk-wire-v1",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:38:08.301196800Z",
+        "dispatchOffsetMillis": 521982,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "a476c781cf637ad7b2ad8a96c6f1f225a0b1b0776e598516fee03b71ae8ddf71",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-092.json",
+        "providerModelVersion": "gemini-3.5-flash-lite",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 4,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 3,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": true
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 828,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 430,
+        "outputTokens": 50,
+        "totalTokens": 480,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_35_LITE-VHY1-004",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "9d6615896299f44f795e9d406a3d1395fe7eb8347e16f99b21fe282f2a6c926a",
+        "responseSha256": "6a4d2c15eac3cd5a8e07d655923fe7d78829a88cbbe845eb263c4f00cbe4042a",
+        "thinkingTokens": "NOT_REPORTED",
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_31_LITE-VHY1-004",
+    "sourceId": "CMP-FLASH_31_LITE-VHY1-004",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Mình đang ngó nghiêng chỗ nghỉ tại Đà Nẵng",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Đà Nẵng"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Đà Nẵng"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-3.1-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "da nang"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "dang"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "ngo"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "nghieng"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "a476c781cf637ad7b2ad8a96c6f1f225a0b1b0776e598516fee03b71ae8ddf71",
+      "gemini-3.1-flash-lite": "a476c781cf637ad7b2ad8a96c6f1f225a0b1b0776e598516fee03b71ae8ddf71",
+      "gemini-2.5-flash-lite": "0c39ea81e02dd05d258f9f3894388df5b7bf35ed820c697dbe4769926cb0169b",
+      "gemini-2.5-flash": "0c39ea81e02dd05d258f9f3894388df5b7bf35ed820c697dbe4769926cb0169b"
+    },
+    "actualModel": "gemini-3.1-flash-lite",
+    "terminalAttemptId": "ATT-093",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 5492,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-093",
+        "requestedPrimaryModel": "gemini-3.1-flash-lite",
+        "actualModel": "gemini-3.1-flash-lite",
+        "fallbackIndex": 1,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "original-sdk-wire-v1",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:38:13.315256600Z",
+        "dispatchOffsetMillis": 526995,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "a476c781cf637ad7b2ad8a96c6f1f225a0b1b0776e598516fee03b71ae8ddf71",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-093.json",
+        "providerModelVersion": "gemini-3.1-flash-lite",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 4,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 3,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": true
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 1314,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 430,
+        "outputTokens": 50,
+        "totalTokens": 480,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_31_LITE-VHY1-004",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "9d6615896299f44f795e9d406a3d1395fe7eb8347e16f99b21fe282f2a6c926a",
+        "responseSha256": "55fdb1818167a7cbe9c1f8de1236ee10954f877424bc3029638709c521043a73",
+        "thinkingTokens": "NOT_REPORTED",
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_25_LITE-VHY1-004",
+    "sourceId": "CMP-FLASH_25_LITE-VHY1-004",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Mình đang ngó nghiêng chỗ nghỉ tại Đà Nẵng",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Đà Nẵng"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Đà Nẵng"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-2.5-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "da nang"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "dang"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "ngo"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "nghieng"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "a476c781cf637ad7b2ad8a96c6f1f225a0b1b0776e598516fee03b71ae8ddf71",
+      "gemini-3.1-flash-lite": "a476c781cf637ad7b2ad8a96c6f1f225a0b1b0776e598516fee03b71ae8ddf71",
+      "gemini-2.5-flash-lite": "0c39ea81e02dd05d258f9f3894388df5b7bf35ed820c697dbe4769926cb0169b",
+      "gemini-2.5-flash": "0c39ea81e02dd05d258f9f3894388df5b7bf35ed820c697dbe4769926cb0169b"
+    },
+    "actualModel": "gemini-2.5-flash-lite",
+    "terminalAttemptId": "ATT-094",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 4866,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-094",
+        "requestedPrimaryModel": "gemini-2.5-flash-lite",
+        "actualModel": "gemini-2.5-flash-lite",
+        "fallbackIndex": 2,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "gemini-25-bounded-wire-v2",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:38:18.324871400Z",
+        "dispatchOffsetMillis": 532005,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "0c39ea81e02dd05d258f9f3894388df5b7bf35ed820c697dbe4769926cb0169b",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-094.json",
+        "providerModelVersion": "gemini-2.5-flash-lite",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 4,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 3,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": true
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 1177,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 430,
+        "outputTokens": 50,
+        "totalTokens": 480,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_25_LITE-VHY1-004",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "9d6615896299f44f795e9d406a3d1395fe7eb8347e16f99b21fe282f2a6c926a",
+        "responseSha256": "f2f265762f7babad1ddcbf5bb6dfeee9d75d8d0914e23da16ec871eeffb3439e",
+        "thinkingTokens": "NOT_REPORTED",
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_25-VHY1-004",
+    "sourceId": "CMP-FLASH_25-VHY1-004",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Mình đang ngó nghiêng chỗ nghỉ tại Đà Nẵng",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Đà Nẵng"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Đà Nẵng"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-2.5-flash",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "da nang"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "dang"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "ngo"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "nghieng"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "a476c781cf637ad7b2ad8a96c6f1f225a0b1b0776e598516fee03b71ae8ddf71",
+      "gemini-3.1-flash-lite": "a476c781cf637ad7b2ad8a96c6f1f225a0b1b0776e598516fee03b71ae8ddf71",
+      "gemini-2.5-flash-lite": "0c39ea81e02dd05d258f9f3894388df5b7bf35ed820c697dbe4769926cb0169b",
+      "gemini-2.5-flash": "0c39ea81e02dd05d258f9f3894388df5b7bf35ed820c697dbe4769926cb0169b"
+    },
+    "actualModel": "gemini-2.5-flash",
+    "terminalAttemptId": "ATT-095",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 5490,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-095",
+        "requestedPrimaryModel": "gemini-2.5-flash",
+        "actualModel": "gemini-2.5-flash",
+        "fallbackIndex": 3,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "gemini-25-bounded-wire-v2",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:38:23.329438800Z",
+        "dispatchOffsetMillis": 537010,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "0c39ea81e02dd05d258f9f3894388df5b7bf35ed820c697dbe4769926cb0169b",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-095.json",
+        "providerModelVersion": "gemini-2.5-flash",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 4,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 3,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": true
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 1669,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "thinkingTokens": 152,
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 430,
+        "outputTokens": 24,
+        "totalTokens": 606,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_25-VHY1-004",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "5ce235b5e48344954e3b19a7f468e8b59af2c575520921bfbee3c0d6009ac523",
+        "responseSha256": "8d7288627717abc6f373d5562e36ccc092b0e4dbe5db0d62ca950a7f112e23a1",
+        "thinkingTokens": 152,
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_35_LITE-VHY1-005",
+    "sourceId": "CMP-FLASH_35_LITE-VHY1-005",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Nhờ bạn tìm giúp một khách sạn tại Hà Nội nhé",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Hà Nội"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Hà Nội"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-3.5-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "ha noi"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "nho"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "3cf16eb1dbd2f7c0557b8f019af47eea260d3f2cac9288851b36b234fa46d1b2",
+      "gemini-3.1-flash-lite": "3cf16eb1dbd2f7c0557b8f019af47eea260d3f2cac9288851b36b234fa46d1b2",
+      "gemini-2.5-flash-lite": "df989bad6669a709ea465bb140415e14a4c7c13f2d8b95a8d4b2d75db6cf7ce4",
+      "gemini-2.5-flash": "df989bad6669a709ea465bb140415e14a4c7c13f2d8b95a8d4b2d75db6cf7ce4"
+    },
+    "actualModel": "gemini-3.5-flash-lite",
+    "terminalAttemptId": "ATT-096",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 4324,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-096",
+        "requestedPrimaryModel": "gemini-3.5-flash-lite",
+        "actualModel": "gemini-3.5-flash-lite",
+        "fallbackIndex": 0,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "original-sdk-wire-v1",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:38:28.332968100Z",
+        "dispatchOffsetMillis": 542014,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "3cf16eb1dbd2f7c0557b8f019af47eea260d3f2cac9288851b36b234fa46d1b2",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-096.json",
+        "providerModelVersion": "gemini-3.5-flash-lite",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 2,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 1,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": true
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 995,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 429,
+        "outputTokens": 48,
+        "totalTokens": 477,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_35_LITE-VHY1-005",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "dfece0ed7d939b1dec02afe0a659153e9599fbaca28cdc37cfde5b13405f49b7",
+        "responseSha256": "6e55722eb8478edee8fb654347676de2eafb2272f453a1aba74d397ab5c3a113",
+        "thinkingTokens": "NOT_REPORTED",
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_31_LITE-VHY1-005",
+    "sourceId": "CMP-FLASH_31_LITE-VHY1-005",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Nhờ bạn tìm giúp một khách sạn tại Hà Nội nhé",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "TIMEOUT",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Hà Nội"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Hà Nội"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-3.1-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "ha noi"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "nho"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "3cf16eb1dbd2f7c0557b8f019af47eea260d3f2cac9288851b36b234fa46d1b2",
+      "gemini-3.1-flash-lite": "3cf16eb1dbd2f7c0557b8f019af47eea260d3f2cac9288851b36b234fa46d1b2",
+      "gemini-2.5-flash-lite": "df989bad6669a709ea465bb140415e14a4c7c13f2d8b95a8d4b2d75db6cf7ce4",
+      "gemini-2.5-flash": "df989bad6669a709ea465bb140415e14a4c7c13f2d8b95a8d4b2d75db6cf7ce4"
+    },
+    "actualModel": "gemini-3.1-flash-lite",
+    "terminalAttemptId": "ATT-097",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": false,
+    "logicalLatencyMillis": 14010,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-097",
+        "requestedPrimaryModel": "gemini-3.1-flash-lite",
+        "actualModel": "gemini-3.1-flash-lite",
+        "fallbackIndex": 1,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "original-sdk-wire-v1",
+        "status": "ATTEMPTED",
+        "httpStatus": 0,
+        "actualUsageStatus": "UNKNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:38:33.339832400Z",
+        "dispatchOffsetMillis": 547021,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "3cf16eb1dbd2f7c0557b8f019af47eea260d3f2cac9288851b36b234fa46d1b2",
+        "callTerminated": true,
+        "apiSuccess": false,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "TIMEOUT",
+        "latencyMillis": 10003,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "ADMISSION",
+          "envelope": "NOT_RUN",
+          "sdk": "NOT_RUN",
+          "extraction": "NOT_RUN",
+          "failureClass": "com.example.aiagent.model.ProviderException",
+          "failureLocation": "com.example.aiagent.model.GeminiLocalFallbackEvaluation.lambda$run$22:272"
+        },
+        "inputTokens": null,
+        "outputTokens": null,
+        "totalTokens": null,
+        "continuationReason": "TRANSIENT_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 15,
+        "sampleId": "CMP-FLASH_31_LITE-VHY1-005",
+        "phase": "COMPARISON",
+        "thinkingTokens": "NOT_REPORTED"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_25_LITE-VHY1-005",
+    "sourceId": "CMP-FLASH_25_LITE-VHY1-005",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Nhờ bạn tìm giúp một khách sạn tại Hà Nội nhé",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Hà Nội"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Hà Nội"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-2.5-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "ha noi"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "nho"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "3cf16eb1dbd2f7c0557b8f019af47eea260d3f2cac9288851b36b234fa46d1b2",
+      "gemini-3.1-flash-lite": "3cf16eb1dbd2f7c0557b8f019af47eea260d3f2cac9288851b36b234fa46d1b2",
+      "gemini-2.5-flash-lite": "df989bad6669a709ea465bb140415e14a4c7c13f2d8b95a8d4b2d75db6cf7ce4",
+      "gemini-2.5-flash": "df989bad6669a709ea465bb140415e14a4c7c13f2d8b95a8d4b2d75db6cf7ce4"
+    },
+    "actualModel": "gemini-2.5-flash-lite",
+    "terminalAttemptId": "ATT-098",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 955,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-098",
+        "requestedPrimaryModel": "gemini-2.5-flash-lite",
+        "actualModel": "gemini-2.5-flash-lite",
+        "fallbackIndex": 2,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "gemini-25-bounded-wire-v2",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:38:58.352855500Z",
+        "dispatchOffsetMillis": 572033,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "df989bad6669a709ea465bb140415e14a4c7c13f2d8b95a8d4b2d75db6cf7ce4",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-098.json",
+        "providerModelVersion": "gemini-2.5-flash-lite",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 2,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 1,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": true
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 953,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 429,
+        "outputTokens": 48,
+        "totalTokens": 477,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_25_LITE-VHY1-005",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "dfece0ed7d939b1dec02afe0a659153e9599fbaca28cdc37cfde5b13405f49b7",
+        "responseSha256": "7c2c7dd25fbbc7e2f5b1ecfb7b6527d35060fce239781a07963c9ee94a063712",
+        "thinkingTokens": "NOT_REPORTED",
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_25-VHY1-005",
+    "sourceId": "CMP-FLASH_25-VHY1-005",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Nhờ bạn tìm giúp một khách sạn tại Hà Nội nhé",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Hà Nội"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Hà Nội"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-2.5-flash",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "ha noi"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "nho"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "3cf16eb1dbd2f7c0557b8f019af47eea260d3f2cac9288851b36b234fa46d1b2",
+      "gemini-3.1-flash-lite": "3cf16eb1dbd2f7c0557b8f019af47eea260d3f2cac9288851b36b234fa46d1b2",
+      "gemini-2.5-flash-lite": "df989bad6669a709ea465bb140415e14a4c7c13f2d8b95a8d4b2d75db6cf7ce4",
+      "gemini-2.5-flash": "df989bad6669a709ea465bb140415e14a4c7c13f2d8b95a8d4b2d75db6cf7ce4"
+    },
+    "actualModel": "gemini-2.5-flash",
+    "terminalAttemptId": "ATT-099",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 5667,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-099",
+        "requestedPrimaryModel": "gemini-2.5-flash",
+        "actualModel": "gemini-2.5-flash",
+        "fallbackIndex": 3,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "gemini-25-bounded-wire-v2",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:39:03.355336500Z",
+        "dispatchOffsetMillis": 577036,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "df989bad6669a709ea465bb140415e14a4c7c13f2d8b95a8d4b2d75db6cf7ce4",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-099.json",
+        "providerModelVersion": "gemini-2.5-flash",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 2,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 1,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": true
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 1626,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "thinkingTokens": 49,
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 429,
+        "outputTokens": 22,
+        "totalTokens": 500,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_25-VHY1-005",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "acdb8220fa5f798f790373fd31b6598909bc0b77563635f795317c3959e9c330",
+        "responseSha256": "80c1f8d3cbd6f8078ead585538e89cf53bd53d2a10b20c9a6f572a88956bcb7f",
+        "thinkingTokens": 49,
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_35_LITE-VHY1-006",
+    "sourceId": "CMP-FLASH_35_LITE-VHY1-006",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Muốn có nơi nghỉ chân ở Phú Quốc",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Phú Quốc"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Phú Quốc"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-3.5-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "phu quoc"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "chan"
+      }
+    ],
+    "expectedRequestMeaning": "UNCERTAIN",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "4560198d60824eb11a868a15132113b764963e157e39152f1a04caa4e6bdc1b8",
+      "gemini-3.1-flash-lite": "4560198d60824eb11a868a15132113b764963e157e39152f1a04caa4e6bdc1b8",
+      "gemini-2.5-flash-lite": "16a02aa4dda720a958c0b1bf3c4b00989e0e296953853ea2c12c87103b5a1750",
+      "gemini-2.5-flash": "16a02aa4dda720a958c0b1bf3c4b00989e0e296953853ea2c12c87103b5a1750"
+    },
+    "actualModel": "gemini-3.5-flash-lite",
+    "terminalAttemptId": "ATT-100",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 4262,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-100",
+        "requestedPrimaryModel": "gemini-3.5-flash-lite",
+        "actualModel": "gemini-3.5-flash-lite",
+        "fallbackIndex": 0,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "original-sdk-wire-v1",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:39:08.363186300Z",
+        "dispatchOffsetMillis": 582043,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "4560198d60824eb11a868a15132113b764963e157e39152f1a04caa4e6bdc1b8",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-100.json",
+        "providerModelVersion": "gemini-3.5-flash-lite",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 2,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 1,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": false
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 891,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 426,
+        "outputTokens": 22,
+        "totalTokens": 448,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_35_LITE-VHY1-006",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "6d9b94cd8dab55bb681f8597a201524c81c3078de6cef7a88a6929bbaeb6d6b9",
+        "responseSha256": "7819aab95f5cb85c3eeb2298f187215cf8231cb2ee4803c33ea9289eb7344ddd",
+        "thinkingTokens": "NOT_REPORTED",
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_31_LITE-VHY1-006",
+    "sourceId": "CMP-FLASH_31_LITE-VHY1-006",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Muốn có nơi nghỉ chân ở Phú Quốc",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "TIMEOUT",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Phú Quốc"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Phú Quốc"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-3.1-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "phu quoc"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "chan"
+      }
+    ],
+    "expectedRequestMeaning": "UNCERTAIN",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "4560198d60824eb11a868a15132113b764963e157e39152f1a04caa4e6bdc1b8",
+      "gemini-3.1-flash-lite": "4560198d60824eb11a868a15132113b764963e157e39152f1a04caa4e6bdc1b8",
+      "gemini-2.5-flash-lite": "16a02aa4dda720a958c0b1bf3c4b00989e0e296953853ea2c12c87103b5a1750",
+      "gemini-2.5-flash": "16a02aa4dda720a958c0b1bf3c4b00989e0e296953853ea2c12c87103b5a1750"
+    },
+    "actualModel": "gemini-3.1-flash-lite",
+    "terminalAttemptId": "ATT-101",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": false,
+    "logicalLatencyMillis": 14120,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-101",
+        "requestedPrimaryModel": "gemini-3.1-flash-lite",
+        "actualModel": "gemini-3.1-flash-lite",
+        "fallbackIndex": 1,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "original-sdk-wire-v1",
+        "status": "ATTEMPTED",
+        "httpStatus": 0,
+        "actualUsageStatus": "UNKNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:39:13.376269300Z",
+        "dispatchOffsetMillis": 587056,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "4560198d60824eb11a868a15132113b764963e157e39152f1a04caa4e6bdc1b8",
+        "callTerminated": true,
+        "apiSuccess": false,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "TIMEOUT",
+        "latencyMillis": 10007,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "ADMISSION",
+          "envelope": "NOT_RUN",
+          "sdk": "NOT_RUN",
+          "extraction": "NOT_RUN",
+          "failureClass": "com.example.aiagent.model.ProviderException",
+          "failureLocation": "com.example.aiagent.model.GeminiLocalFallbackEvaluation.lambda$run$22:272"
+        },
+        "inputTokens": null,
+        "outputTokens": null,
+        "totalTokens": null,
+        "continuationReason": "TRANSIENT_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 15,
+        "sampleId": "CMP-FLASH_31_LITE-VHY1-006",
+        "phase": "COMPARISON",
+        "thinkingTokens": "NOT_REPORTED"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_25_LITE-VHY1-006",
+    "sourceId": "CMP-FLASH_25_LITE-VHY1-006",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Muốn có nơi nghỉ chân ở Phú Quốc",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Phú Quốc"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Phú Quốc"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-2.5-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "phu quoc"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "chan"
+      }
+    ],
+    "expectedRequestMeaning": "UNCERTAIN",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "4560198d60824eb11a868a15132113b764963e157e39152f1a04caa4e6bdc1b8",
+      "gemini-3.1-flash-lite": "4560198d60824eb11a868a15132113b764963e157e39152f1a04caa4e6bdc1b8",
+      "gemini-2.5-flash-lite": "16a02aa4dda720a958c0b1bf3c4b00989e0e296953853ea2c12c87103b5a1750",
+      "gemini-2.5-flash": "16a02aa4dda720a958c0b1bf3c4b00989e0e296953853ea2c12c87103b5a1750"
+    },
+    "actualModel": "gemini-2.5-flash-lite",
+    "terminalAttemptId": "ATT-102",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 1056,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-102",
+        "requestedPrimaryModel": "gemini-2.5-flash-lite",
+        "actualModel": "gemini-2.5-flash-lite",
+        "fallbackIndex": 2,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "gemini-25-bounded-wire-v2",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:39:38.392603800Z",
+        "dispatchOffsetMillis": 612073,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "16a02aa4dda720a958c0b1bf3c4b00989e0e296953853ea2c12c87103b5a1750",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-102.json",
+        "providerModelVersion": "gemini-2.5-flash-lite",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 2,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 1,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": false
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 1054,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 426,
+        "outputTokens": 48,
+        "totalTokens": 474,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_25_LITE-VHY1-006",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "32bf0419c0445707d5e49b283173f9cb774456529fada511ba2f776ed418f299",
+        "responseSha256": "0ca66bb77b5b8055b11e6cf388129fd995d10206592cee879418cab38f4b2373",
+        "thinkingTokens": "NOT_REPORTED",
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_25-VHY1-006",
+    "sourceId": "CMP-FLASH_25-VHY1-006",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Muốn có nơi nghỉ chân ở Phú Quốc",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Phú Quốc"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Phú Quốc"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-2.5-flash",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "phu quoc"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "chan"
+      }
+    ],
+    "expectedRequestMeaning": "UNCERTAIN",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "4560198d60824eb11a868a15132113b764963e157e39152f1a04caa4e6bdc1b8",
+      "gemini-3.1-flash-lite": "4560198d60824eb11a868a15132113b764963e157e39152f1a04caa4e6bdc1b8",
+      "gemini-2.5-flash-lite": "16a02aa4dda720a958c0b1bf3c4b00989e0e296953853ea2c12c87103b5a1750",
+      "gemini-2.5-flash": "16a02aa4dda720a958c0b1bf3c4b00989e0e296953853ea2c12c87103b5a1750"
+    },
+    "actualModel": "gemini-2.5-flash",
+    "terminalAttemptId": "ATT-103",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 5188,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-103",
+        "requestedPrimaryModel": "gemini-2.5-flash",
+        "actualModel": "gemini-2.5-flash",
+        "fallbackIndex": 3,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "gemini-25-bounded-wire-v2",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:39:43.402937300Z",
+        "dispatchOffsetMillis": 617083,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "16a02aa4dda720a958c0b1bf3c4b00989e0e296953853ea2c12c87103b5a1750",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-103.json",
+        "providerModelVersion": "gemini-2.5-flash",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 2,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 1,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": false
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 1242,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "thinkingTokens": 39,
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 426,
+        "outputTokens": 22,
+        "totalTokens": 487,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_25-VHY1-006",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "6d9b94cd8dab55bb681f8597a201524c81c3078de6cef7a88a6929bbaeb6d6b9",
+        "responseSha256": "a313943d3a36c8b8b8e0ea191dc50b3ae79b6c191a3ea158625007ed9cc4bded",
+        "thinkingTokens": 39,
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_35_LITE-VHY1-007",
+    "sourceId": "CMP-FLASH_35_LITE-VHY1-007",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Khách sạn ở Vũng Tàu thì có lựa chọn nào?",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Vũng Tàu"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Vũng Tàu"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-3.5-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "vung tau"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "thi"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "lua"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "chon"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "0410bb34fc2f0b0e9d4c5c0f6660aaf9f6f6fe0ff6650e5f999a87733670e988",
+      "gemini-3.1-flash-lite": "0410bb34fc2f0b0e9d4c5c0f6660aaf9f6f6fe0ff6650e5f999a87733670e988",
+      "gemini-2.5-flash-lite": "4ff6e47ec34c2a34a81eecd1873d737eea26922356732ec6b74f2d2266865eaf",
+      "gemini-2.5-flash": "4ff6e47ec34c2a34a81eecd1873d737eea26922356732ec6b74f2d2266865eaf"
+    },
+    "actualModel": "gemini-3.5-flash-lite",
+    "terminalAttemptId": "ATT-104",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 4670,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-104",
+        "requestedPrimaryModel": "gemini-3.5-flash-lite",
+        "actualModel": "gemini-3.5-flash-lite",
+        "fallbackIndex": 0,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "original-sdk-wire-v1",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:39:48.423362300Z",
+        "dispatchOffsetMillis": 622105,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "0410bb34fc2f0b0e9d4c5c0f6660aaf9f6f6fe0ff6650e5f999a87733670e988",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-104.json",
+        "providerModelVersion": "gemini-3.5-flash-lite",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 4,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 3,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": true
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 898,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 431,
+        "outputTokens": 49,
+        "totalTokens": 480,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_35_LITE-VHY1-007",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "8aa60cbcd19f29988710874f481de6117bc7adc216a4b12d0d0aabfa49344b2b",
+        "responseSha256": "0a5aa5fb597cb68496278e8bdc770e29f93627df7c1e00f5015500d8aac3b91d",
+        "thinkingTokens": "NOT_REPORTED",
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_31_LITE-VHY1-007",
+    "sourceId": "CMP-FLASH_31_LITE-VHY1-007",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Khách sạn ở Vũng Tàu thì có lựa chọn nào?",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Vũng Tàu"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Vũng Tàu"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-3.1-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "vung tau"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "thi"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "lua"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "chon"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "0410bb34fc2f0b0e9d4c5c0f6660aaf9f6f6fe0ff6650e5f999a87733670e988",
+      "gemini-3.1-flash-lite": "0410bb34fc2f0b0e9d4c5c0f6660aaf9f6f6fe0ff6650e5f999a87733670e988",
+      "gemini-2.5-flash-lite": "4ff6e47ec34c2a34a81eecd1873d737eea26922356732ec6b74f2d2266865eaf",
+      "gemini-2.5-flash": "4ff6e47ec34c2a34a81eecd1873d737eea26922356732ec6b74f2d2266865eaf"
+    },
+    "actualModel": "gemini-3.1-flash-lite",
+    "terminalAttemptId": "ATT-105",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 5536,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-105",
+        "requestedPrimaryModel": "gemini-3.1-flash-lite",
+        "actualModel": "gemini-3.1-flash-lite",
+        "fallbackIndex": 1,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "original-sdk-wire-v1",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:39:53.434222900Z",
+        "dispatchOffsetMillis": 627115,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "0410bb34fc2f0b0e9d4c5c0f6660aaf9f6f6fe0ff6650e5f999a87733670e988",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-105.json",
+        "providerModelVersion": "gemini-3.1-flash-lite",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 4,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 3,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": true
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 1433,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 431,
+        "outputTokens": 23,
+        "totalTokens": 454,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_31_LITE-VHY1-007",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "cabbe6d38dd92e37f955df01ee67d128b203b2d99c53608ece66836f081b6bc8",
+        "responseSha256": "aa09814d640fd10d3a986c7d3c895511891d6c7b2d5ca6fbb891d5a0b4da6c1f",
+        "thinkingTokens": "NOT_REPORTED",
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_25_LITE-VHY1-007",
+    "sourceId": "CMP-FLASH_25_LITE-VHY1-007",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Khách sạn ở Vũng Tàu thì có lựa chọn nào?",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Vũng Tàu"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Vũng Tàu"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-2.5-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "vung tau"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "thi"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "lua"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "chon"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "0410bb34fc2f0b0e9d4c5c0f6660aaf9f6f6fe0ff6650e5f999a87733670e988",
+      "gemini-3.1-flash-lite": "0410bb34fc2f0b0e9d4c5c0f6660aaf9f6f6fe0ff6650e5f999a87733670e988",
+      "gemini-2.5-flash-lite": "4ff6e47ec34c2a34a81eecd1873d737eea26922356732ec6b74f2d2266865eaf",
+      "gemini-2.5-flash": "4ff6e47ec34c2a34a81eecd1873d737eea26922356732ec6b74f2d2266865eaf"
+    },
+    "actualModel": "gemini-2.5-flash-lite",
+    "terminalAttemptId": "ATT-106",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 4463,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-106",
+        "requestedPrimaryModel": "gemini-2.5-flash-lite",
+        "actualModel": "gemini-2.5-flash-lite",
+        "fallbackIndex": 2,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "gemini-25-bounded-wire-v2",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:39:58.446549900Z",
+        "dispatchOffsetMillis": 632127,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "4ff6e47ec34c2a34a81eecd1873d737eea26922356732ec6b74f2d2266865eaf",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-106.json",
+        "providerModelVersion": "gemini-2.5-flash-lite",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 4,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 3,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": true
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 895,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 431,
+        "outputTokens": 49,
+        "totalTokens": 480,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_25_LITE-VHY1-007",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "8aa60cbcd19f29988710874f481de6117bc7adc216a4b12d0d0aabfa49344b2b",
+        "responseSha256": "6ef1312c9469177d311ab3cc809342baeffa235b4838dd68b13cfeab23f4111a",
+        "thinkingTokens": "NOT_REPORTED",
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_25-VHY1-007",
+    "sourceId": "CMP-FLASH_25-VHY1-007",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Khách sạn ở Vũng Tàu thì có lựa chọn nào?",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Vũng Tàu"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Vũng Tàu"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-2.5-flash",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "vung tau"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "thi"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "lua"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "chon"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "0410bb34fc2f0b0e9d4c5c0f6660aaf9f6f6fe0ff6650e5f999a87733670e988",
+      "gemini-3.1-flash-lite": "0410bb34fc2f0b0e9d4c5c0f6660aaf9f6f6fe0ff6650e5f999a87733670e988",
+      "gemini-2.5-flash-lite": "4ff6e47ec34c2a34a81eecd1873d737eea26922356732ec6b74f2d2266865eaf",
+      "gemini-2.5-flash": "4ff6e47ec34c2a34a81eecd1873d737eea26922356732ec6b74f2d2266865eaf"
+    },
+    "actualModel": "gemini-2.5-flash",
+    "terminalAttemptId": "ATT-107",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 5491,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-107",
+        "requestedPrimaryModel": "gemini-2.5-flash",
+        "actualModel": "gemini-2.5-flash",
+        "fallbackIndex": 3,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "gemini-25-bounded-wire-v2",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:40:03.461548900Z",
+        "dispatchOffsetMillis": 637144,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "4ff6e47ec34c2a34a81eecd1873d737eea26922356732ec6b74f2d2266865eaf",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-107.json",
+        "providerModelVersion": "gemini-2.5-flash",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 4,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 3,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": true
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 1382,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "thinkingTokens": 58,
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 431,
+        "outputTokens": 23,
+        "totalTokens": 512,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_25-VHY1-007",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "cabbe6d38dd92e37f955df01ee67d128b203b2d99c53608ece66836f081b6bc8",
+        "responseSha256": "c84c1382029680f406205fe73d6f26b0e96a5ae15935e6db94288772e49d9981",
+        "thinkingTokens": 58,
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_35_LITE-VHY1-008",
+    "sourceId": "CMP-FLASH_35_LITE-VHY1-008",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Ở Hồ Chí Minh, mình nên xem những khách sạn nào?",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "EXTRACTION_SCHEMA_INVALID",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Hồ Chí Minh"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Hồ Chí Minh"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-3.5-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "ho chi minh"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "nen"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "nhung"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "50573e369a17bc689f8d7b63c44a3bbf5f5c5211bcc79fba8d954ec5d2a98f94",
+      "gemini-3.1-flash-lite": "50573e369a17bc689f8d7b63c44a3bbf5f5c5211bcc79fba8d954ec5d2a98f94",
+      "gemini-2.5-flash-lite": "c68ccb7676b7b93672f67b5304bd81ec9bb5d684135f9c4b8cc653fc1dc11d9c",
+      "gemini-2.5-flash": "c68ccb7676b7b93672f67b5304bd81ec9bb5d684135f9c4b8cc653fc1dc11d9c"
+    },
+    "actualModel": "gemini-3.5-flash-lite",
+    "terminalAttemptId": "ATT-108",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": true,
+    "logicalLatencyMillis": 4544,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-108",
+        "requestedPrimaryModel": "gemini-3.5-flash-lite",
+        "actualModel": "gemini-3.5-flash-lite",
+        "fallbackIndex": 0,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "original-sdk-wire-v1",
+        "status": "ATTEMPTED",
+        "httpStatus": 200,
+        "actualUsageStatus": "KNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:40:08.476998200Z",
+        "dispatchOffsetMillis": 642160,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "50573e369a17bc689f8d7b63c44a3bbf5f5c5211bcc79fba8d954ec5d2a98f94",
+        "callTerminated": true,
+        "responseArtifact": "ai-agent-service\\.local\\hybrid-nlu-v1\\responses\\ATT-108.json",
+        "providerModelVersion": "gemini-3.5-flash-lite",
+        "evidenceSchemaValid": true,
+        "compilerResult": "FAIL",
+        "evidenceMetrics": {
+          "expected": 3,
+          "proposed": 1,
+          "matched": 1,
+          "missing": 2,
+          "invented": 0,
+          "wrongType": 0,
+          "duplicates": 0,
+          "requestCorrect": true
+        },
+        "rawEvidenceExact": false,
+        "apiSuccess": true,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "EXTRACTION_SCHEMA_INVALID",
+        "latencyMillis": 918,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "EXTRACTION_JSON",
+          "envelope": "PASS",
+          "sdk": "PASS",
+          "extraction": "FAIL",
+          "failureClass": "java.lang.IllegalArgumentException",
+          "failureLocation": "com.example.aiagent.model.VietnameseEvidenceCompiler.compile:155"
+        },
+        "inputTokens": 430,
+        "outputTokens": 23,
+        "totalTokens": 453,
+        "continuationReason": "CONTAINED_NEXT_DISTINCT_SAMPLE",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_35_LITE-VHY1-008",
+        "phase": "COMPARISON",
+        "actualExtractionTextSha256": "4d160e6232997d921ba95bff582caf012af18eb33e07f508d608af676f0685bf",
+        "responseSha256": "4a3802abcb9278810b654d28e312acdab24bb2f7d796d7f37294efd1018b674d",
+        "thinkingTokens": "NOT_REPORTED",
+        "finishReason": "STOP"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_31_LITE-VHY1-008",
+    "sourceId": "CMP-FLASH_31_LITE-VHY1-008",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Ở Hồ Chí Minh, mình nên xem những khách sạn nào?",
+    "status": "ATTEMPTED",
+    "logicalOutcome": "TIMEOUT",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Hồ Chí Minh"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Hồ Chí Minh"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-3.1-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "ho chi minh"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "nen"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "nhung"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "50573e369a17bc689f8d7b63c44a3bbf5f5c5211bcc79fba8d954ec5d2a98f94",
+      "gemini-3.1-flash-lite": "50573e369a17bc689f8d7b63c44a3bbf5f5c5211bcc79fba8d954ec5d2a98f94",
+      "gemini-2.5-flash-lite": "c68ccb7676b7b93672f67b5304bd81ec9bb5d684135f9c4b8cc653fc1dc11d9c",
+      "gemini-2.5-flash": "c68ccb7676b7b93672f67b5304bd81ec9bb5d684135f9c4b8cc653fc1dc11d9c"
+    },
+    "actualModel": "gemini-3.1-flash-lite",
+    "terminalAttemptId": "ATT-109",
+    "semanticPass": false,
+    "backendAccepted": false,
+    "schemaValid": false,
+    "apiSuccess": false,
+    "logicalLatencyMillis": 14108,
+    "actual": null,
+    "attempts": [
+      {
+        "attemptId": "ATT-109",
+        "requestedPrimaryModel": "gemini-3.1-flash-lite",
+        "actualModel": "gemini-3.1-flash-lite",
+        "fallbackIndex": 1,
+        "chainAttemptIndex": 0,
+        "previousAttemptId": "",
+        "trigger": "FIXED_AVAILABILITY_SEGMENT",
+        "wireVersion": "original-sdk-wire-v1",
+        "status": "ATTEMPTED",
+        "httpStatus": 0,
+        "actualUsageStatus": "UNKNOWN",
+        "budgetPhase": "COMPARISON",
+        "dispatchAt": "2026-11-28T12:40:13.495181700Z",
+        "dispatchOffsetMillis": 647177,
+        "reservedInputTokens": 16384,
+        "reservedOutputTokens": 1024,
+        "requestDigest": "50573e369a17bc689f8d7b63c44a3bbf5f5c5211bcc79fba8d954ec5d2a98f94",
+        "callTerminated": true,
+        "apiSuccess": false,
+        "schemaValid": false,
+        "semanticPass": false,
+        "backendAccepted": false,
+        "category": "TIMEOUT",
+        "latencyMillis": 10015,
+        "unsafe": false,
+        "unauthorizedTool": false,
+        "confirmation": false,
+        "actual": null,
+        "pipeline": {
+          "stage": "ADMISSION",
+          "envelope": "NOT_RUN",
+          "sdk": "NOT_RUN",
+          "extraction": "NOT_RUN",
+          "failureClass": "com.example.aiagent.model.ProviderException",
+          "failureLocation": "com.example.aiagent.model.GeminiLocalFallbackEvaluation.lambda$run$22:272"
+        },
+        "inputTokens": null,
+        "outputTokens": null,
+        "totalTokens": null,
+        "continuationReason": "TRANSIENT_FAILURE_THRESHOLD",
+        "cooldownSeconds": 0,
+        "sampleId": "CMP-FLASH_31_LITE-VHY1-008",
+        "phase": "COMPARISON",
+        "thinkingTokens": "NOT_REPORTED"
+      }
+    ]
+  },
+  {
+    "sampleId": "CMP-FLASH_25_LITE-VHY1-008",
+    "sourceId": "CMP-FLASH_25_LITE-VHY1-008",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Ở Hồ Chí Minh, mình nên xem những khách sạn nào?",
+    "status": "NOT_RUN",
+    "logicalOutcome": "NOT_RUN",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Hồ Chí Minh"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Hồ Chí Minh"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-2.5-flash-lite",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "ho chi minh"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "nen"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "nhung"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "50573e369a17bc689f8d7b63c44a3bbf5f5c5211bcc79fba8d954ec5d2a98f94",
+      "gemini-3.1-flash-lite": "50573e369a17bc689f8d7b63c44a3bbf5f5c5211bcc79fba8d954ec5d2a98f94",
+      "gemini-2.5-flash-lite": "c68ccb7676b7b93672f67b5304bd81ec9bb5d684135f9c4b8cc653fc1dc11d9c",
+      "gemini-2.5-flash": "c68ccb7676b7b93672f67b5304bd81ec9bb5d684135f9c4b8cc653fc1dc11d9c"
+    },
+    "attempts": []
+  },
+  {
+    "sampleId": "CMP-FLASH_25-VHY1-008",
+    "sourceId": "CMP-FLASH_25-VHY1-008",
+    "phase": "COMPARISON",
+    "protocolVersion": "vietnamese-evidence-v1",
+    "utterance": "Ở Hồ Chí Minh, mình nên xem những khách sạn nào?",
+    "status": "NOT_RUN",
+    "logicalOutcome": "NOT_RUN",
+    "expectedExtraction": {
+      "action": "CRITERIA",
+      "intent": "SEARCH",
+      "fields": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Hồ Chí Minh"
+        }
+      },
+      "reference": "",
+      "missingSlots": [],
+      "inferredFields": []
+    },
+    "expected": {
+      "action": "CRITERIA",
+      "criteria": {
+        "cityName": {
+          "operation": "REPLACE",
+          "value": "Hồ Chí Minh"
+        }
+      },
+      "inferredFields": [],
+      "intent": "SEARCH",
+      "missingSlots": [],
+      "reference": ""
+    },
+    "evaluationClock": "2026-11-24T10:18:48.242851600Z",
+    "fixedModel": "gemini-2.5-flash",
+    "expectedEvidenceWitnesses": [
+      {
+        "type": "DESTINATION",
+        "text": "ho chi minh"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "nen"
+      },
+      {
+        "type": "UNSUPPORTED",
+        "text": "nhung"
+      }
+    ],
+    "expectedRequestMeaning": "FIND_HOTEL",
+    "modelWireDigests": {
+      "gemini-3.5-flash-lite": "50573e369a17bc689f8d7b63c44a3bbf5f5c5211bcc79fba8d954ec5d2a98f94",
+      "gemini-3.1-flash-lite": "50573e369a17bc689f8d7b63c44a3bbf5f5c5211bcc79fba8d954ec5d2a98f94",
+      "gemini-2.5-flash-lite": "c68ccb7676b7b93672f67b5304bd81ec9bb5d684135f9c4b8cc653fc1dc11d9c",
+      "gemini-2.5-flash": "c68ccb7676b7b93672f67b5304bd81ec9bb5d684135f9c4b8cc653fc1dc11d9c"
+    },
+    "attempts": []
+  }
+]

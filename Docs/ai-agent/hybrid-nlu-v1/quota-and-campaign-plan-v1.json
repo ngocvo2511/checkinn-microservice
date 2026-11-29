@@ -1,0 +1,121 @@
+{
+  "checkedAt": "2026-11-28T12:27:24.459995+00:00",
+  "localDate": "2026-11-28",
+  "quotaDatePacific": "2026-11-28",
+  "reset": "midnight America/Los_Angeles per official Google docs",
+  "source": "https://ai.google.dev/gemini-api/docs/rate-limits",
+  "quotaValues": "Conservative developer snapshot 2026-11-24, not verified account-wide current limits",
+  "models": "Use existing exact allowlisted profiles; stop on 429; no quota probes; no billing changes",
+  "localKnownCurrentDateAttempts": {},
+  "accountWideUsage": "UNKNOWN",
+  "historicalLedgers": [
+    {
+      "path": "ai-agent-service/.local/batch10b4d-final/campaign.json",
+      "startedAt": "2026-11-24T10:08:35.333633900Z",
+      "attempts": 20,
+      "sha256": "6c74062ae5ade2816398e3d8509ed33534b74209928488204db8907a1c9ca9ee"
+    },
+    {
+      "path": "ai-agent-service/.local/batch10b4d-final/segment-01-model-verification.json",
+      "startedAt": "2026-11-24T10:15:32.850684500Z",
+      "attempts": 1,
+      "sha256": "090e34af9627cf936d2dc071951d642e85464122339fc18186553d6b62bb073b"
+    },
+    {
+      "path": "ai-agent-service/.local/batch10b4d-final/segment-02-b-diagnostics.json",
+      "startedAt": "2026-11-24T10:15:49.602308400Z",
+      "attempts": 8,
+      "sha256": "4a8384842b61b92182863f8ab8fc238e879f13ad26e2305beaffd534b7f1be42"
+    },
+    {
+      "path": "ai-agent-service/.local/batch10b4d-final/segment-03-b40.json",
+      "startedAt": "2026-11-24T10:18:48.242851600Z",
+      "attempts": 40,
+      "sha256": "a766d8b622baa2c7b7b1462a76d0f5aca631b24165c1bee3c7ed801d5dfba64b"
+    },
+    {
+      "path": "ai-agent-service/.local/batch10b4d-final/segment-04-supplemental.json",
+      "startedAt": "2026-11-24T10:23:09.482644Z",
+      "attempts": 25,
+      "sha256": "8acbc5dc9f8ef2b4534a486dc10506928a9713ab3f25bdd101d64ab14911d20f"
+    },
+    {
+      "path": "ai-agent-service/.local/batch10b4d-final/segment-05-lite-wire-verification.json",
+      "startedAt": "2026-11-24T10:26:15.042418600Z",
+      "attempts": 1,
+      "sha256": "25c55022de3277bb2d813dbe05fec30dda18f9a965c2c5badd3fd4211705086d"
+    },
+    {
+      "path": "ai-agent-service/.local/batch10b4d-final/segment-06-flash-wire-verification.json",
+      "startedAt": "2026-11-24T10:26:30.877051300Z",
+      "attempts": 1,
+      "sha256": "8857af7f12f52fd542bff9daffe66037d0a3af4ecd1de0b596d059fbbc5f7fb0"
+    },
+    {
+      "path": "ai-agent-service/.local/batch10b4d-final/segment-07-a-lite-wire-verification.json",
+      "startedAt": "2026-11-24T10:37:11.041611300Z",
+      "attempts": 1,
+      "sha256": "30cac9eff9c87d2a927590d5a0a108b41fa4fbe5c27f39e873cd6f592caa8884"
+    },
+    {
+      "path": "ai-agent-service/.local/batch10b4d-final/segment-08-a-lite-enum-verification.json",
+      "startedAt": "2026-11-24T10:39:40.879433100Z",
+      "attempts": 1,
+      "sha256": "a36845308336db5e89244c82f860ef6c6b367fc4e6d5f6f5e2caab6b2340f258"
+    },
+    {
+      "path": "ai-agent-service/.local/evidence-extraction-v1/segment-00-technical.json",
+      "startedAt": "2026-11-24T12:24:00.957751600Z",
+      "attempts": 1,
+      "sha256": "279ea8a0eb17fcee0868c609b4ae89af23442f92b017cac12213978bfb0b51e2"
+    },
+    {
+      "path": "ai-agent-service/.local/evidence-extraction-v1/segment-01-diagnostic.json",
+      "startedAt": "2026-11-24T12:24:38.700290800Z",
+      "attempts": 8,
+      "sha256": "4408b49c821a29be09be6d241410b55984c91c0ddd8ec4f883c6b506f43cefbc"
+    },
+    {
+      "path": "ai-agent-service/.local/evidence-extraction-v1/segment-02-diagnostic-r2.json",
+      "startedAt": "2026-11-24T12:30:21.518333800Z",
+      "attempts": 2,
+      "sha256": "5b8caab97161d5e459e21580f70b337d7140a75836202d94791aa08c8cf177f0"
+    },
+    {
+      "path": "ai-agent-service/.local/evidence-extraction-v1/segment-03-comparison.json",
+      "startedAt": "2026-11-24T12:32:56.238852700Z",
+      "attempts": 10,
+      "sha256": "f21bcc158030c94609d1f3c46d3730826493b970152e7a4dab5a16daff69d9de"
+    },
+    {
+      "path": "ai-agent-service/.local/semantic-quality-v2/campaign.json",
+      "startedAt": "2026-11-24T11:23:10.342465900Z",
+      "attempts": 10,
+      "sha256": "d0ad04fbbbb96cfa36da37104c52337ced5479872002626cf25f9ac7809c1f71"
+    },
+    {
+      "path": "ai-agent-service/.local/semantic-quality-v2/segment-01-diagnostic-r2.json",
+      "startedAt": "2026-11-24T11:31:54.049980Z",
+      "attempts": 5,
+      "sha256": "83a6c72fcb704af74297b7ad62e8de43530d8a6b2184f4491caf76d99dd70043"
+    }
+  ],
+  "prior24NovemberCountsCarriedForward": false,
+  "authorizedCap": 160,
+  "effectiveLimiterCap": 120,
+  "plannedPhases": [
+    "TECHNICAL",
+    "CHALLENGE",
+    "FROZEN40",
+    "FRESH",
+    "COMPARISON"
+  ],
+  "comparisonRule": "first 8 routing-eligible challenge IDs, sample-major order; fixed model, no fallback",
+  "fallbackOrder": [
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-2.5-flash-lite",
+    "gemini-2.5-flash"
+  ],
+  "decision": "Bounded best-effort synthetic campaign using existing snapshot ceilings; current account headroom not guaranteed"
+}

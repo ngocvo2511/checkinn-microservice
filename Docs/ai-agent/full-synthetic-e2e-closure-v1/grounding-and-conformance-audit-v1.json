@@ -1,0 +1,38 @@
+{
+ "scope": "Structured fields only (no free-text claim extraction); A01 joined by hotelId; conformance uses actual committed criteria",
+ "summary": {
+  "targeted": {
+   "groundedFieldGroups": 118,
+   "conformanceChecks": 72
+  },
+  "main60": {
+   "groundedFieldGroups": 163,
+   "conformanceChecks": 92
+  },
+  "main60-reviewed": {
+   "groundedFieldGroups": 163,
+   "conformanceChecks": 92
+  },
+  "fresh12": {
+   "groundedFieldGroups": 44,
+   "conformanceChecks": 22
+  },
+  "current-policy": {
+   "groundedFieldGroups": 18,
+   "conformanceChecks": 12
+  },
+  "current-policy-v2": {
+   "groundedFieldGroups": 18,
+   "conformanceChecks": 12
+  },
+  "supplemental": {
+   "groundedFieldGroups": 0,
+   "conformanceChecks": 0
+  },
+  "routes-extra": {
+   "groundedFieldGroups": 28,
+   "conformanceChecks": 5
+  }
+ },
+ "failures": []
+}

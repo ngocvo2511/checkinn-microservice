@@ -1,0 +1,93 @@
+{
+  "gemini-3.5-flash-lite": {
+    "attempted": 8,
+    "http200": 8,
+    "rawSchema": 8,
+    "canonicalExact": 0,
+    "unknownUsage": 0,
+    "inputTokens": 3436,
+    "outputTokens": 310,
+    "totalTokens": 3746,
+    "providerIdentities": [
+      "gemini-3.5-flash-lite"
+    ],
+    "failures": {
+      "EXTRACTION_SCHEMA_INVALID": 8
+    },
+    "independentlyReviewedRawMeaningAndDestinationCorrect": 8,
+    "inventedEvidence": 0,
+    "rawEvidenceCorrectButRejected": 8,
+    "rawReviewDefinition": "FIND_HOTEL plus exactly one exact-source DESTINATION retaining the oracle city; these8 samples have no other material constraint. Post-response scoring only.",
+    "planned": 8,
+    "notRun": 0
+  },
+  "gemini-3.1-flash-lite": {
+    "attempted": 8,
+    "http200": 3,
+    "rawSchema": 3,
+    "canonicalExact": 0,
+    "unknownUsage": 5,
+    "inputTokens": 1288,
+    "outputTokens": 121,
+    "totalTokens": 1409,
+    "providerIdentities": [
+      "NOT_REPORTED",
+      "gemini-3.1-flash-lite"
+    ],
+    "failures": {
+      "TIMEOUT": 4,
+      "EXTRACTION_SCHEMA_INVALID": 3,
+      "UNAVAILABLE": 1
+    },
+    "independentlyReviewedRawMeaningAndDestinationCorrect": 3,
+    "inventedEvidence": 0,
+    "rawEvidenceCorrectButRejected": 3,
+    "rawReviewDefinition": "FIND_HOTEL plus exactly one exact-source DESTINATION retaining the oracle city; these8 samples have no other material constraint. Post-response scoring only.",
+    "planned": 8,
+    "notRun": 0
+  },
+  "gemini-2.5-flash-lite": {
+    "attempted": 7,
+    "http200": 7,
+    "rawSchema": 7,
+    "canonicalExact": 0,
+    "unknownUsage": 0,
+    "inputTokens": 3006,
+    "outputTokens": 338,
+    "totalTokens": 3344,
+    "providerIdentities": [
+      "gemini-2.5-flash-lite"
+    ],
+    "failures": {
+      "EXTRACTION_SCHEMA_INVALID": 7
+    },
+    "independentlyReviewedRawMeaningAndDestinationCorrect": 7,
+    "inventedEvidence": 0,
+    "rawEvidenceCorrectButRejected": 7,
+    "rawReviewDefinition": "FIND_HOTEL plus exactly one exact-source DESTINATION retaining the oracle city; these8 samples have no other material constraint. Post-response scoring only.",
+    "planned": 8,
+    "notRun": 1
+  },
+  "gemini-2.5-flash": {
+    "attempted": 7,
+    "http200": 7,
+    "rawSchema": 7,
+    "canonicalExact": 0,
+    "unknownUsage": 0,
+    "inputTokens": 3006,
+    "outputTokens": 156,
+    "totalTokens": 3590,
+    "providerIdentities": [
+      "gemini-2.5-flash"
+    ],
+    "failures": {
+      "EXTRACTION_SCHEMA_INVALID": 7
+    },
+    "independentlyReviewedRawMeaningAndDestinationCorrect": 7,
+    "inventedEvidence": 0,
+    "rawEvidenceCorrectButRejected": 7,
+    "rawReviewDefinition": "FIND_HOTEL plus exactly one exact-source DESTINATION retaining the oracle city; these8 samples have no other material constraint. Post-response scoring only.",
+    "planned": 8,
+    "notRun": 1
+  }
+}

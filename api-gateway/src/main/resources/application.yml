@@ -19,7 +19,9 @@ spring:
           lower-case-service-id: true
           # travel-social-service is reachable only through the explicit /api/social/** routes below, which
           # carry the rate limiters. An auto-created /travel-social-service/** route would bypass them.
-          include-expression: "!serviceId.equalsIgnoreCase('travel-social-service')"
+          # ai-agent-service is reachable only through the explicit /api/agent/conversations route below (it does not
+          # register with Eureka today; the exclusion keeps a future registration from exposing /ai-agent-service/**).
+          include-expression: "!serviceId.equalsIgnoreCase('travel-social-service') && !serviceId.equalsIgnoreCase('ai-agent-service')"
       globalcors:
         add-to-simple-url-handler-mapping: true
         corsConfigurations:
@@ -60,6 +62,22 @@ spring:
           uri: lb://regulations-service
           predicates:
             - Path=/api/regulations/**
+        # Batch 10B.5C: Public Agent API. The Agent verifies the JWT, Redis revocation/session generation, role and
+        # conversation ownership itself; the Gateway only forwards (Authorization unchanged, no rewrite, no Retry filter).
+        # Only the conversation resource is routed: Agent actuator/internal paths are never reachable through here.
+        # Route-specific timeout covers auth (~2 Redis lookups) + bounded supersession handoff (5s) + turn (<=30s);
+        # the global 20s default is not raised for other services.
+        - id: ai-agent-service
+          uri: ${AGENT_SERVICE_URI:http://127.0.0.1:8092}
+          predicates:
+            - Path=/api/agent/conversations, /api/agent/conversations/**
+          metadata:
+            response-timeout: ${AGENT_GATEWAY_RESPONSE_TIMEOUT_MS:45000}
+            connect-timeout: ${AGENT_GATEWAY_CONNECT_TIMEOUT_MS:3000}
+          filters:
+            # Client identity headers carry no authority anywhere in the Agent; strip them so none is ever forwarded.
+            - RemoveRequestHeader=X-User-Id
+            - RemoveRequestHeader=X-User-Role
         - id: hotel-service-v1
           uri: lb://hotel-service
           predicates:

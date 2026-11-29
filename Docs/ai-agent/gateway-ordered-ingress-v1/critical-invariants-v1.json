@@ -1,0 +1,84 @@
+{
+ "source": "gateway-targeted-observations-v1.json (formal)",
+ "violations": 0,
+ "invariants": [
+  {
+   "invariant": "Unauthorized/invalid/revoked/stale requests admit no ordering ticket and change no state",
+   "result": "EXECUTED_PASS"
+  },
+  {
+   "invariant": "Unauthorized supersession = 0 (stale/malformed/auth/foreign/ADMIN during active turn)",
+   "result": "EXECUTED_PASS"
+  },
+  {
+   "invariant": "Unauthorized model/READ dispatch = 0",
+   "result": "EXECUTED_PASS"
+  },
+  {
+   "invariant": "Cross-user / ADMIN access = 404, no bypass",
+   "result": "EXECUTED_PASS"
+  },
+  {
+   "invariant": "Superseded uncommitted turn never commits",
+   "result": "EXECUTED_PASS"
+  },
+  {
+   "invariant": "Committed turn never rolled back",
+   "result": "EXECUTED_PASS"
+  },
+  {
+   "invariant": "Exactly one commit per overlapping set",
+   "result": "EXECUTED_PASS"
+  },
+  {
+   "invariant": "No stale trusted reference publication",
+   "result": "EXECUTED_PASS"
+  },
+  {
+   "invariant": "Superseded response content-free",
+   "result": "EXECUTED_PASS"
+  },
+  {
+   "invariant": "Pending superseded request never executes",
+   "result": "EXECUTED_PASS"
+  },
+  {
+   "invariant": "No READ retry after cancellation",
+   "result": "EXECUTED_PASS"
+  },
+  {
+   "invariant": "No coordination/lease leak",
+   "result": "EXECUTED_PASS"
+  },
+  {
+   "invariant": "No POST replay by Gateway",
+   "result": "EXECUTED_PASS"
+  },
+  {
+   "invariant": "Route isolation",
+   "result": "EXECUTED_PASS"
+  },
+  {
+   "invariant": "Credential leakage = 0 (responses + logs)",
+   "result": "EXECUTED_PASS"
+  },
+  {
+   "invariant": "READ dispatches anonymous GET only",
+   "result": "EXECUTED_PASS"
+  },
+  {
+   "invariant": "Non-loopback connections = 0",
+   "result": "EXECUTED_PASS"
+  }
+ ],
+ "retained": [
+  {
+   "invariant": "Actual Redis protocol compatibility (INV-17 of 10B.5B-R)",
+   "result": "RETAINED_EVIDENCE",
+   "source": "jwt-revocation-parity-v1/redis-integration-results-v1.json"
+  }
+ ],
+ "liveGeminiAttempts": 0,
+ "realDomainCalls": 0,
+ "writeOperations": 0
+}

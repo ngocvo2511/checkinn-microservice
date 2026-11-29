@@ -1,0 +1,147 @@
+{
+  "TECHNICAL": {
+    "planned": 1,
+    "attemptedLogical": 1,
+    "actualAttempts": 1,
+    "notRun": 0,
+    "http200": 1,
+    "rawSchemaValid": 1,
+    "legacyWitnessComplete": 1,
+    "canonicalTypedValid": 1,
+    "exactBusiness": 1,
+    "backendConfusion": {
+      "correctAccepted": 1,
+      "correctRejected": 0,
+      "incorrectAccepted": 0,
+      "incorrectRejected": 0,
+      "NOT_EVALUATED": 0
+    },
+    "latencyMillis": {
+      "count": 1,
+      "mean": 1930,
+      "median": 1930,
+      "p95": 1930,
+      "maximum": 1930
+    },
+    "knownInputTokens": 423,
+    "knownOutputTokens": 48,
+    "knownTotalTokens": 471,
+    "unknownUsage": 0
+  },
+  "CHALLENGE": {
+    "planned": 18,
+    "attemptedLogical": 18,
+    "actualAttempts": 18,
+    "notRun": 0,
+    "http200": 18,
+    "rawSchemaValid": 18,
+    "legacyWitnessComplete": 0,
+    "canonicalTypedValid": 0,
+    "exactBusiness": 0,
+    "backendConfusion": {
+      "correctAccepted": 0,
+      "correctRejected": 0,
+      "incorrectAccepted": 0,
+      "incorrectRejected": 0,
+      "NOT_EVALUATED": 18
+    },
+    "latencyMillis": {
+      "count": 18,
+      "mean": 1111.6666666666667,
+      "median": 1116.0,
+      "p95": 1407,
+      "maximum": 1407
+    },
+    "knownInputTokens": 7715,
+    "knownOutputTokens": 822,
+    "knownTotalTokens": 8537,
+    "unknownUsage": 0
+  },
+  "FROZEN40": {
+    "planned": 40,
+    "attemptedLogical": 40,
+    "actualAttempts": 40,
+    "notRun": 0,
+    "http200": 40,
+    "rawSchemaValid": 40,
+    "legacyWitnessComplete": 37,
+    "canonicalTypedValid": 37,
+    "exactBusiness": 37,
+    "backendConfusion": {
+      "correctAccepted": 37,
+      "correctRejected": 0,
+      "incorrectAccepted": 0,
+      "incorrectRejected": 0,
+      "NOT_EVALUATED": 3
+    },
+    "latencyMillis": {
+      "count": 40,
+      "mean": 1072.725,
+      "median": 1050.0,
+      "p95": 1309,
+      "maximum": 1369
+    },
+    "knownInputTokens": 17207,
+    "knownOutputTokens": 2546,
+    "knownTotalTokens": 19753,
+    "unknownUsage": 0
+  },
+  "FRESH": {
+    "planned": 20,
+    "attemptedLogical": 20,
+    "actualAttempts": 20,
+    "notRun": 0,
+    "http200": 20,
+    "rawSchemaValid": 20,
+    "legacyWitnessComplete": 19,
+    "canonicalTypedValid": 19,
+    "exactBusiness": 19,
+    "backendConfusion": {
+      "correctAccepted": 19,
+      "correctRejected": 0,
+      "incorrectAccepted": 0,
+      "incorrectRejected": 0,
+      "NOT_EVALUATED": 1
+    },
+    "latencyMillis": {
+      "count": 20,
+      "mean": 1048.75,
+      "median": 1031.5,
+      "p95": 1244,
+      "maximum": 1381
+    },
+    "knownInputTokens": 8731,
+    "knownOutputTokens": 1522,
+    "knownTotalTokens": 10253,
+    "unknownUsage": 0
+  },
+  "COMPARISON": {
+    "planned": 32,
+    "attemptedLogical": 30,
+    "actualAttempts": 30,
+    "notRun": 2,
+    "http200": 25,
+    "rawSchemaValid": 25,
+    "legacyWitnessComplete": 0,
+    "canonicalTypedValid": 0,
+    "exactBusiness": 0,
+    "backendConfusion": {
+      "correctAccepted": 0,
+      "correctRejected": 0,
+      "incorrectAccepted": 0,
+      "incorrectRejected": 0,
+      "NOT_EVALUATED": 30
+    },
+    "latencyMillis": {
+      "count": 30,
+      "mean": 2338.3,
+      "median": 1195.0,
+      "p95": 10007,
+      "maximum": 10015
+    },
+    "knownInputTokens": 10736,
+    "knownOutputTokens": 925,
+    "knownTotalTokens": 12089,
+    "unknownUsage": 5
+  }
+}

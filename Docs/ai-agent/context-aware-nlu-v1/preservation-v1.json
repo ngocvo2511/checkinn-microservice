@@ -1,0 +1,67 @@
+{
+  "modifiedPreexistingPaths": [
+    "ai-agent-service/src/test/java/com/example/aiagent/orchestration/HistoricalEvaluationTest.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/model/VietnameseHybridRouting.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/nlu/ComparisonRouting.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/nlu/ReadIntentRouting.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/AgentOrchestrator.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/ConversationState.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/InMemoryConversationStore.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/ResultSetReferences.java"
+  ],
+  "preservedIDE": true,
+  "sealedPriorEvidencePreserved": true,
+  "frozenOriginalCompilerPreserved": true,
+  "knownCorpora": {
+    "7188532021d1c2151ccf0cc611cc49a437bb2dd53a26306bf66eba60cfcc75a3": [
+      {
+        "path": "ai-agent-service/src/test/resources/gemini/vietnamese-extraction-live-candidates.json",
+        "actual": "7188532021d1c2151ccf0cc611cc49a437bb2dd53a26306bf66eba60cfcc75a3",
+        "preserved": true
+      },
+      {
+        "path": "ai-agent-service/src/main/resources/gemini/extraction-candidates-v1.json",
+        "actual": "7188532021d1c2151ccf0cc611cc49a437bb2dd53a26306bf66eba60cfcc75a3",
+        "preserved": true
+      }
+    ],
+    "9771883545b6bbb20739d28c44205d9b7fd108ff26abe4a4ddd4ea656634e950": [
+      {
+        "path": "ai-agent-service/src/test/resources/gemini/vietnamese-nlu-evaluation-candidates-v1.json",
+        "actual": "9771883545b6bbb20739d28c44205d9b7fd108ff26abe4a4ddd4ea656634e950",
+        "preserved": true
+      },
+      {
+        "path": "ai-agent-service/src/main/resources/gemini/vietnamese-nlu-evaluation-candidates-v1.json",
+        "actual": "9771883545b6bbb20739d28c44205d9b7fd108ff26abe4a4ddd4ea656634e950",
+        "preserved": true
+      }
+    ],
+    "c049d90677a652cb6e093c943f639190a6a14bd8f07a6f41f77097c948ff45b3": [
+      {
+        "path": "ai-agent-service/src/main/resources/gemini/local-development-oracle-v1.json",
+        "actual": "c049d90677a652cb6e093c943f639190a6a14bd8f07a6f41f77097c948ff45b3",
+        "preserved": true
+      }
+    ],
+    "6cf41670b74d44f52d27beb8be5519e5911d11fe0ab445801308e59edcf3e42a": [
+      {
+        "path": "Docs/ai-agent/semantic-quality-v2/fresh-dataset-v2.json",
+        "actual": "6cf41670b74d44f52d27beb8be5519e5911d11fe0ab445801308e59edcf3e42a",
+        "preserved": true
+      },
+      {
+        "path": "ai-agent-service/src/main/resources/gemini/semantic-quality-fresh-v2.json",
+        "actual": "6cf41670b74d44f52d27beb8be5519e5911d11fe0ab445801308e59edcf3e42a",
+        "preserved": true
+      }
+    ],
+    "99d07594050a05a967acc851ef425e3066bd3b6a560ae7b6e7485294479b79aa": [
+      {
+        "path": "Docs/ai-agent/hybrid-nlu-v1/challenge40-v1.json",
+        "actual": "99d07594050a05a967acc851ef425e3066bd3b6a560ae7b6e7485294479b79aa",
+        "preserved": true
+      }
+    ]
+  }
+}

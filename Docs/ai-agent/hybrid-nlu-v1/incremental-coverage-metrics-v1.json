@@ -1,0 +1,30 @@
+{
+  "planned": 40,
+  "parserExact": 22,
+  "hybridExact": 21,
+  "notRun": [],
+  "eligibleGaps": 18,
+  "attemptedAssistance": 18,
+  "strictIncrementalSuccesses": 0,
+  "incrementalCoverage": {
+    "numerator": 0,
+    "denominator": 18
+  },
+  "assistedSuccessRate": {
+    "numerator": 0,
+    "denominator": 18
+  },
+  "parserFailHybridPass": [],
+  "parserPassHybridFail": [
+    "VHY1-040"
+  ],
+  "parserCorrectModelRouted": [
+    "VHY1-040"
+  ],
+  "incorrectFastPathAdmissions": [],
+  "modelCallAvoidance": {
+    "numerator": 22,
+    "denominator": 40,
+    "notRunNotCountedAsAvoidance": 0
+  }
+}

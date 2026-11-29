@@ -1,3 +1,72 @@
+## Current: Batch 10B.5B-R (29/11/2026) — JWT revocation and session generation parity
+
+The Public Agent API (`/api/agent/conversations/**`) now checks, on every request and after full JWT verification,
+the CheckInn Redis session store exactly like auth/booking/hotel: `EXISTS auth:revoked-token:<sha256-hex(raw JWT)>`
+and `GET auth:session-generation:<sub>` (absent key = legacy "" generation). Revoked/stale tokens → 401;
+Redis unavailable/timeout/malformed state → 503 `DEPENDENCY_UNAVAILABLE` (fail closed, no fail-open switch, no retries).
+Configuration: `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `REDIS_TIMEOUT` (2s), `REDIS_CONNECT_TIMEOUT` (2s); the
+Agent must use the same Redis instance auth-service/user-service write to. Read-only: the Agent never writes Redis.
+Status: **PUBLIC_AGENT_API_SECURITY_REMEDIATION_COMPLETED**. Actual Redis check: 13/13 PASS against a test-owned
+`redis:7-alpine` (7.4.12) container on loopback port 16399.
+Contract: `Docs/ai-agent/AI_AGENT_AUTHENTICATION_AND_CONVERSATION_OWNERSHIP_V2.md`; report:
+`Docs/ai-agent/BATCH10B5BR_JWT_REVOCATION_AND_SESSION_GENERATION_PARITY_REPORT.md`.
+
+```powershell
+# Default suite (synthetic session store; no Redis needed):
+mvn -o -B -ntp -pl ai-agent-service package
+# Opt-in actual Redis check against a DEDICATED, test-owned loopback instance (never 6379 / shared Redis):
+$env:CHECKINN_AGENT_REDIS_TEST='true'; $env:CHECKINN_AGENT_REDIS_PORT='<port>'
+mvn -o -B -ntp -pl ai-agent-service test -Dtest=AgentRedisContractIntegrationTest
+```
+
+## Current: Batch 10B.4E (28/11/2026)
+
+**CONTEXT_AWARE_NLU_IMPLEMENTED_TARGET_NOT_MET**. Internal `AgentOrchestrator.turnVietnameseWithContext(...)` adds trusted criteria inheritance, bounded relative operations, pending single-slot answers and reference resolution through existing lease/state/policy/grounding. No public API or runtime activation; ordinary OFF/FAKE/liveOFF remains unchanged.
+
+Offline baseline1313/final1343 tests PASS,0 failures/errors/skips. Four known routing defects fixed; supported60 remains60/60 with0 NLU model calls. Frozen formal evaluation38/40 scenarios,82/85 turns; separate post-fix replay37/40,81/85. Strict relative score23/26 misses95% due retained numeric-node scoring mismatches; numeric business-state diagnostic85/85 does not overwrite failures. Final original/context historical23 PASS/16 FAIL/1 NOT_RUN,0 new historical regressions. No Gemini/key/real Gateway/domain/Supabase/WRITE access. D4 unresolved; D07/D08 unaccepted; E30/FULL_AGENT_E2E NOT_RUN.
+
+[Main report](../Docs/ai-agent/BATCH10B4E_TRUSTED_CONTEXT_AWARE_VIETNAMESE_NLU_REPORT.md), [design](../Docs/ai-agent/VIETNAMESE_TRUSTED_CONTEXT_AWARE_NLU_DESIGN_V1.md), [operations](../Docs/ai-agent/VIETNAMESE_MULTI_TURN_CRITERIA_OPERATIONS_V1.md), [state/references](../Docs/ai-agent/AI_AGENT_TRUSTED_CONTEXT_AND_REFERENCE_RESOLUTION_V1.md), [evaluation](../Docs/ai-agent/VIETNAMESE_CONTEXT_AWARE_CONVERSATION_EVALUATION_V1.md), [historical](../Docs/ai-agent/AI_AGENT_CONTEXT_AWARE_HISTORICAL_REGRESSION_V1.md), [failures](../Docs/ai-agent/VIETNAMESE_CONTEXT_AWARE_NLU_REMAINING_FAILURE_ANALYSIS_V1.md), [verification](../Docs/ai-agent/context-aware-nlu-v1/final-verification-v3.json).
+
+Reproduce from backend root with installed Java21 selected through process-local JAVA_HOME/PATH:
+
+```powershell
+mvn -o -B -ntp -pl ai-agent-service package
+# Same original E01–E40 oracle, opt-in context entry point:
+mvn -o -B -ntp -pl ai-agent-service '-Dtest=HistoricalEvaluationTest' '-Dcontext.historical=true' test
+```
+
+Formal datasets/oracles/results under `Docs/ai-agent/context-aware-nlu-v1/` are frozen. Evidence exports/analysis utilities use CREATE_NEW; do not overwrite sealed files or rerun preparation/report scripts into that directory. Tests normally generate current observations under `target/`. Optional `-Dcontext.evaluation.export=<NEW path>` explicitly exports a new audit; it cannot replace an existing file. Old live-command examples below are historical and provide no authorization for this offline batch.
+
+Earlier checkpoints are preserved below.
+
+## Current: Batch 10B.4D-HYBRID (28/11/2026)
+
+**HYBRID_EVALUATION_DONE_NO_INCREMENTAL_VALUE**. Local-only deterministic-first routing preserves60/60 supported development outcomes with zero model calls. Frozen challenge: parser22/40, hybrid21/40, strict LLM incremental successes0/18; one comparison regression and a missed selected-reference route remain. Safe evidence composition beyond original grammar was not implemented; this candidate is not a coverage-extending hybrid.
+
+Original Contract C revision2 now completed: frozen37/40 (target missed), fresh19/20. New synthetic campaign109 attempts:104 HTTP200,1 HTTP503,4 locally terminated timeouts,5 unknown usages. All primary cohorts completed; fixed-model comparison30/32 attempted, then sealed at five cumulative transient failures (consecutive counter1). No restart, retry or fallback; no model winner. Recommendation: deterministic NLU on its supported boundary, optional LLM assistance remains experimental. Final offline package1313 tests,0 failures/errors/skipped; baseline1235,78 added.
+
+[Main report](../Docs/ai-agent/BATCH10B4D_HYBRID_DETERMINISTIC_FIRST_AND_LLM_INCREMENTAL_VALUE_REPORT.md), [design](../Docs/ai-agent/VIETNAMESE_DETERMINISTIC_FIRST_HYBRID_NLU_DESIGN_V1.md), [dataset](../Docs/ai-agent/VIETNAMESE_HYBRID_NLU_CHALLENGE_DATASET_V1.md), [incremental analysis](../Docs/ai-agent/VIETNAMESE_NLU_LLM_INCREMENTAL_VALUE_ANALYSIS_V1.md), [contract comparison](../Docs/ai-agent/VIETNAMESE_NLU_HYBRID_CONTRACT_COMPARISON_V1.md), [model comparison](../Docs/ai-agent/GEMINI_HYBRID_VIETNAMESE_NLU_MODEL_COMPARISON_V1.md), [remaining failures](../Docs/ai-agent/VIETNAMESE_HYBRID_NLU_REMAINING_FAILURE_ANALYSIS_V1.md), [verification](../Docs/ai-agent/hybrid-nlu-v1/final-verification-v1.json).
+
+Commands used from backend root with installed Java21 selected via process-local JAVA_HOME/PATH:
+
+```powershell
+mvn -o -B -ntp -pl ai-agent-service package
+mvn -o -B -ntp -pl ai-agent-service '-Dtest=VietnameseHybridRoutingTest' test
+mvn -o -B -ntp -pl ai-agent-service '-Dtest=VietnameseHybridRoutingTest' package
+# These fixed-path exports/campaign were executed once. The campaign is sealed: do not repeat --live.
+java '-Dloader.main=com.example.aiagent.model.GeminiHybridEvaluation' -cp ai-agent-service/target/ai-agent-service-0.0.1-SNAPSHOT.jar org.springframework.boot.loader.launch.PropertiesLauncher --offline
+java '-Dloader.main=com.example.aiagent.model.GeminiHybridEvaluation' -cp ai-agent-service/target/ai-agent-service-0.0.1-SNAPSHOT.jar org.springframework.boot.loader.launch.PropertiesLauncher --live
+# Offline analysis utilities use retained synthetic responses, never a real credential/provider:
+java '-Dloader.main=com.example.aiagent.model.GeminiHybridReplay' -cp ai-agent-service/target/ai-agent-service-0.0.1-SNAPSHOT.jar org.springframework.boot.loader.launch.PropertiesLauncher ai-agent-service/.local/hybrid-nlu-v1/campaign.json Docs/ai-agent/hybrid-nlu-v1/same-response-replay-v1.json
+python Docs/ai-agent/hybrid-nlu-v1/analyze.py
+python Docs/ai-agent/hybrid-nlu-v1/report.py
+python Docs/ai-agent/hybrid-nlu-v1/verify.py
+```
+
+Evidence exports/replays use CREATE_NEW; do not overwrite existing artifacts. `GeminiHybridEvaluation` has no Spring/runtime wiring, uses frozen C and a single fixed ignored `.local/hybrid-nlu-v1` campaign ledger, with existing120 limiter stricter than authorized160. Ordinary runtime remains OFF/FAKE/liveOFF; no READ/WRITE tools or trusted context resolution ran. D07/D08 unaccepted; E30/FULL_AGENT_E2E NOT_RUN. No production readiness claim.
+
+Earlier checkpoints below are preserved verbatim.
+
 ## Current: Batch 10B.4D-EXTRACTION (24/11/2026)
 
 **EVIDENCE_FIRST_EVALUATION_PARTIAL**. Local evidence-first Contract C and strict membership/type/completeness checks are implemented; ordinary runtime remains OFF/FAKE/liveOFF. Baseline1134/final1235 offline tests pass. New synthetic Gemini attempts21/120:17 HTTP200,1 High Demand503,3 locally terminated timeouts. The fixed-model comparison sealed at two consecutive timeouts; no further dispatch or credential lookup followed. Frozen40/fresh20 remain NOT_RUN; no model winner or production acceptance.
@@ -409,3 +478,84 @@ java '-Dloader.main=com.example.aiagent.model.GeminiSemanticReplay' -cp ai-agent
 ```
 
 This replays actual retained envelopes through an in-memory exchange and the real SDK, preserving original text, expected outcomes and clock. Replay is backend evidence, not new Gemini quality. See the [quality report](../Docs/ai-agent/BATCH10B4D_QUALITY_SEMANTIC_CONSISTENCY_AND_NLU_IMPROVEMENT_REPORT.md), [consistency decisions](../Docs/ai-agent/VIETNAMESE_SEMANTIC_CONSISTENCY_FIX_V2.md) and [versioned evidence](../Docs/ai-agent/semantic-quality-v2/). D07/D08, authenticated E30 ingress and FULL_AGENT_E2E remain outside this batch.
+
+
+## Batch 10B.5A — offline synthetic evaluation
+
+Status: **FULL_SYNTHETIC_AGENT_E2E_PARTIAL**. Context checkpoint40/40 scenarios and85/85 turns under a versioned exact monetary scorer and reviewed single-category oracle. Original strict37/40,81/85 remains preserved. Original main55/60,93/98; reviewed known-data replay59/60,97/98; fresh12/12,22/22. Historical26 PASS/13 FAIL/1 NOT_RUN, zero new regressions. Final offline package1361 tests PASS; green test audits do not imply complete business acceptance.
+
+The natural selected-hotel room question uses the existing selected-target ROOMS authority. Missing-destination/group and invalid-price/code clarifications are more precise; no new tool/public route/authority exists. Defaults remain OFF/FAKE/liveOFF; no live key lookup/provider/domain/WRITE execution. All10 tools have adapter/internal scoped success coverage; context-entry Vietnamese cohorts cover A01–A05/A09. A06/A07/A08/A10 are not claimed Vietnamese routes.
+
+The main/fresh numerical targets pass, but exhaustive final-response/filter and some authority/failure/timing matrix controls remain incomplete. E30/public/authenticated/real-domain/live evaluation remain NOT_RUN; D07/D08 unaccepted; D4 unresolved. Complete targeted synthetic qualification before API/JWT integration. [Batch report](../Docs/ai-agent/BATCH10B5A_FULL_SYNTHETIC_AGENT_E2E_AND_HISTORICAL_REMEDIATION_REPORT.md), [remaining scope](../Docs/ai-agent/AI_AGENT_FULL_SYNTHETIC_E2E_REMAINING_FAILURE_ANALYSIS_V1.md).
+
+## Batch 10B.5B — authenticated Public Agent API (development target, not production)
+
+Synchronous HTTP API for authenticated application clients. Not routed by the Gateway yet (next batch); the service still
+binds `127.0.0.1:8092`. Runtime defaults are unchanged: Agent OFF, model FAKE, Gemini live OFF. While the Agent is OFF every
+Agent endpoint answers `503 AGENT_DISABLED` *after* authentication.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | `/api/agent/conversations` | Create a conversation (server-generated ID; empty body or `{}` only) |
+| GET | `/api/agent/conversations/{id}` | Owned conversation snapshot |
+| POST | `/api/agent/conversations/{id}/messages` | `{ "message", "expectedRevision" }` → context-aware Vietnamese turn |
+| POST | `/api/agent/conversations/{id}/selections` | `{ "expectedRevision", "reference" }` → select a backend-issued hotel/room reference |
+| POST | `/api/agent/conversations/{id}/confirmations` | `{ "expectedRevision", "confirmationType": "OCCUPANCY", "occupancy": {adults, children, rooms} }` |
+
+- Path is `/api/agent/**` because the Gateway already routes `/api/v1/**` to hotel-service.
+- `Authorization: Bearer <SYNTHETIC_TEST_TOKEN>`: HS256 user access token from auth-service, verified locally with
+  `jwt.secret` (`SECRET_KEY`). Startup fails if the secret is missing or shorter than 32 bytes. `sub` (user UUID) is the
+  conversation owner; roles `CUSTOMER`/`OWNER`/`ADMIN` may chat, but access is owner-only (no admin bypass).
+- **Known gap:** Redis token-revocation/session-generation checks used by other CheckInn services are not applied here
+  yet (Redis is out of scope for 10B.5B). This must be closed before the API is exposed through the Gateway.
+- Conversations are in-memory, single instance, 30 min idle TTL, 1000 global / 10 per owner, lost on restart.
+- Contract, examples and evidence: `Docs/ai-agent/AI_AGENT_PUBLIC_API_CONTRACT_V1.md`,
+  `Docs/ai-agent/BATCH10B5B_PUBLIC_AGENT_API_JWT_AND_CONVERSATION_OWNERSHIP_REPORT.md`, `Docs/ai-agent/public-agent-api-v1/`.
+- Tests: `PublicAgentApiAcceptanceTest`, `PublicAgentApiDisabledTest`, `PublicAgentApiMutationSensitivityTest`,
+  `AgentApiSecurityUnitTest` (synthetic tokens/users, loopback READ server, FAKE planner; `-Dpapi.out=<dir>` writes observations).
+
+## Batch 10B.5C — Gateway route, ordered ingress and request supersession (development target, not production)
+
+- **Gateway:** `api-gateway` routes `/api/agent/conversations[/**]` to `${AGENT_SERVICE_URI:http://127.0.0.1:8092}` with a
+  route-specific 45 s response timeout (`AGENT_GATEWAY_RESPONSE_TIMEOUT_MS`; the global 20 s is unchanged). There is no
+  Retry filter. `Authorization` is forwarded unchanged and `X-User-Id`/`X-User-Role` are stripped. Nothing else of the
+  Agent is routed. The Agent still verifies JWT, Redis revocation/session generation, role and ownership itself
+  (the Redis gap noted above was closed in 10B.5B-R).
+- **Ordered ingress:** after authentication, DTO, ownership and revision checks, each `POST .../messages` gets a
+  server-assigned per-conversation `ingressGeneration` (new additive response field). A newer valid message with the
+  current `expectedRevision` supersedes an older *uncommitted* message: the older one returns `409 REQUEST_SUPERSEDED`
+  and never commits. A turn that already committed is never rolled back, and the newer request then gets
+  `409 STALE_REVISION`. Selections and confirmations keep `409 SESSION_BUSY`. The handoff wait is ≤ 5 s.
+- **Clients:** discard `REQUEST_SUPERSEDED`; render only responses whose `revision` is newer than the one shown; reload
+  instead of replaying a POST. Client disconnect is not propagated to a running turn. Single instance only.
+- Tests: `OrderedIngressTest` (always), `CredentialLeakDetectorTest` (always), and the opt-in actual-Gateway suite
+  `GatewayOrderedIngressE2ETest`: build the Gateway jar first (`mvn -o -B -ntp -pl api-gateway package`), then run
+  with `CHECKINN_GATEWAY_E2E=true`. Report: `Docs/ai-agent/BATCH10B5C_GATEWAY_ORDERED_INGRESS_AND_E30_REPORT.md`.
+
+## Batch 10B.5C-R — contextual date change, selected-room retention and availability recheck (development target)
+
+- **Date change grammar** (`VietnameseContextResolver`, deterministic): a verb (`đổi/chuyển/dời/sửa ngày|lịch …`, `đổi sang`)
+  followed by exactly one complete range: `5–7/12/2026`, `30/11-2/12/2026`, `05/12/2026 đến 07/12/2026`; plus
+  `dời lịch thêm/sớm hơn N ngày`. Invalid calendar dates, an unclear year across New Year, `hoặc`/extra dates or a missing
+  year are clarified without applying anything; order, past stay and the 1–30 night limit use the existing validator.
+  A trailing "trong khi lượt cũ đang tải" meta clause is ignored; `Vẫn phòng này nhưng …` asks for explicit retention.
+- **Retention:** when only `checkIn/checkOut` change, the selected hotel/room identity is kept if conversation, identity
+  evidence, parent relationship and the original 30 s TTL still hold (`SelectedTarget.retainForStayChange`; the TTL is never
+  extended). Destination, hotel, occupancy value or provenance changes drop it as before. Date-bound price/availability
+  evidence is invalidated by the new criteria revision; identity evidence is never re-stamped as current.
+- **Recheck:** a retained room selection makes the date-change turn an AVAILABILITY turn through the existing policy (fresh
+  A04, then A05 with the new dates and confirmed quantity). D3 is unchanged: unconfirmed occupancy → `NEED_OCCUPANCY`, no
+  READ. A recheck without a fresh A05 fact is `READ_UNAVAILABLE` / `INSUFFICIENT_EVIDENCE`, never old availability.
+- Tests: `ContextualAvailabilityRecheckTest` (always); Gateway scenarios CR01–CR12 and `E30-CURRENT-POLICY-V1` in the opt-in
+  `GatewayOrderedIngressE2ETest` with `-Dgoi.dataset=../contextual-availability-recheck-v1/targeted-dataset-v1.json`.
+  Report: `Docs/ai-agent/BATCH10B5C_R_CONTEXTUAL_AVAILABILITY_RECHECK_REPORT.md`.
+
+## Batch 10B.6A — local backend runtime integration (development target)
+
+- No production change. New opt-in `LocalBackendRuntimeIntegrationTest` (`CHECKINN_LOCAL_BACKEND_E2E=true`) runs this Agent
+  HTTP server on `127.0.0.1:8092` (production READ registry/adapters, PolicyExecutor, store, JWT + Redis session checks)
+  behind the actual api-gateway, with actual hotel/booking/auth/user services on a test-owned PostgreSQL cluster and Redis.
+  Only the planner (scripted FAKE) and a transparent recording pass-through in front of the Gateway are test-owned.
+- Never run it against shared infrastructure: start the topology with
+  `Docs/ai-agent/local-backend-runtime-integration-v1/{local_cluster.py,runtime.py}` and run it with `run_flows.py`.
+  Report: `Docs/ai-agent/BATCH10B6A_LOCAL_BACKEND_RUNTIME_INTEGRATION_REPORT.md`.

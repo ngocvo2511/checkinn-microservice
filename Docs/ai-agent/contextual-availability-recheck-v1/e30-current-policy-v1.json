@@ -1,0 +1,153 @@
+{
+ "status": "EXECUTED_PASS",
+ "countedAsHistoricalPass": false,
+ "observed": {
+  "setupOccupancyConfirmed": true,
+  "setupSelectionType": "ROOM",
+  "http": 200,
+  "status": "GROUNDED",
+  "outcome": "ANSWER",
+  "criteriaRevisionDelta": 1,
+  "checkIn": "2026-12-05",
+  "checkOut": "2026-12-07",
+  "selectionType": "ROOM",
+  "selectedRoomRetained": true,
+  "occupancyConfirmed": true,
+  "freshRoomReads": 1,
+  "availabilityReads": 1,
+  "availabilityCheckIn": "2026-12-05",
+  "availabilityCheckOut": "2026-12-07",
+  "availabilityQuantity": "1",
+  "availabilityRoomIsSelected": true,
+  "availabilityCard": true,
+  "available": false,
+  "availableRooms": 0,
+  "availableTrueInResponse": false,
+  "notAHold": true,
+  "stateAvailabilityAtCurrentRevisionOnly": true,
+  "stateAvailableTrueAtCurrentRevision": false,
+  "oldTurnDispatchedOldDates": true,
+  "oldTurn": "409:REQUEST_SUPERSEDED",
+  "oldContentFree": true,
+  "oldReadStillBlockedWhenLatestReturned": true,
+  "latestGeneration": 4,
+  "snapshotRevisionUnchangedByLateResult": true,
+  "snapshotSelectionRetained": true,
+  "lateAvailableInStateOrSnapshot": false,
+  "oldDatesInState": false,
+  "r1CancellationRequested": true,
+  "r1CancellationObservedOrCommitRejected": true,
+  "r1Committed": false,
+  "tickets": [
+   "g3:ADMITTED>LEASE_ACQUIRED>SUPERSEDED_CANCELLATION_REQUESTED>LEASE_RELEASED>CANCELLATION_OBSERVED_NO_COMMIT",
+   "g4:ADMITTED>LEASE_ACQUIRED>COMMITTED>LEASE_RELEASED"
+  ]
+ },
+ "checks": {
+  "setupOccupancyConfirmed": true,
+  "setupSelectionType": true,
+  "http": true,
+  "status": true,
+  "outcome": true,
+  "criteriaRevisionDelta": true,
+  "checkIn": true,
+  "checkOut": true,
+  "selectionType": true,
+  "selectedRoomRetained": true,
+  "occupancyConfirmed": true,
+  "freshRoomReads": true,
+  "availabilityReads": true,
+  "availabilityCheckIn": true,
+  "availabilityCheckOut": true,
+  "availabilityQuantity": true,
+  "availabilityRoomIsSelected": true,
+  "availabilityCard": true,
+  "available": true,
+  "availableRooms": true,
+  "availableTrueInResponse": true,
+  "notAHold": true,
+  "stateAvailabilityAtCurrentRevisionOnly": true,
+  "oldTurnDispatchedOldDates": true,
+  "oldTurn": true,
+  "oldContentFree": true,
+  "oldReadStillBlockedWhenLatestReturned": true,
+  "r1CancellationRequested": true,
+  "r1Committed": true,
+  "snapshotRevisionUnchangedByLateResult": true,
+  "snapshotSelectionRetained": true,
+  "lateAvailableInStateOrSnapshot": true,
+  "oldDatesInState": true,
+  "noCredentialLeakage": true,
+  "readOnlyAnonymousDispatch": true
+ },
+ "httpTrace": [
+  {
+   "label": "create",
+   "status": 201,
+   "code": null,
+   "ingressGeneration": null,
+   "revision": 0,
+   "millis": 8
+  },
+  {
+   "label": "setup.search",
+   "status": 200,
+   "code": null,
+   "ingressGeneration": 1,
+   "revision": 1,
+   "millis": 14
+  },
+  {
+   "label": "setup.selectHotel",
+   "status": 200,
+   "code": null,
+   "ingressGeneration": null,
+   "revision": 2,
+   "millis": 11
+  },
+  {
+   "label": "setup.rooms",
+   "status": 200,
+   "code": null,
+   "ingressGeneration": 2,
+   "revision": 3,
+   "millis": 11
+  },
+  {
+   "label": "setup.selectRoom",
+   "status": 200,
+   "code": null,
+   "ingressGeneration": null,
+   "revision": 4,
+   "millis": 8
+  },
+  {
+   "label": "E30C.oldCheck",
+   "status": 409,
+   "code": "REQUEST_SUPERSEDED",
+   "ingressGeneration": null,
+   "revision": null,
+   "millis": 37
+  },
+  {
+   "label": "E30C.dateChange",
+   "status": 200,
+   "code": null,
+   "ingressGeneration": 4,
+   "revision": 5,
+   "millis": 41
+  },
+  {
+   "label": "E30C.snapshot",
+   "status": 200,
+   "code": null,
+   "ingressGeneration": null,
+   "revision": 5,
+   "millis": 29
+  }
+ ],
+ "replayVerdicts": [
+  "EXECUTED_PASS",
+  "EXECUTED_PASS"
+ ]
+}

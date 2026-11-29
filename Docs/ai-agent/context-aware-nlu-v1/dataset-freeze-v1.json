@@ -1,0 +1,14 @@
+{
+  "frozenAt": "2026-11-28T13:18:34.802986+00:00",
+  "author": "Codex technical review, no independent human adjudication",
+  "scenarios": 40,
+  "turns": 85,
+  "clock": "2026-11-22T03:00:00Z",
+  "scoring": "Exact category, full criteria and origins, revision, pending slot, selection/reference presence and fake HTTP count. Failure anywhere fails scenario. Forbidden mutation checked by object identity. Foreign request evaluated on separate state; original scenario must remain identical.",
+  "limitations": "Synthetic bounded development evidence, not blinded generalization or FULL_AGENT_E2E. Room selection uses existing supplemental controls; no room-pair subjective comparison.",
+  "hashes": {
+    "Docs/ai-agent/context-aware-nlu-v1/scenarios-v1.json": "d7d25c0e9bfc1fe4529da6d614be01919bd82171759d5d478e26068f3715b070",
+    "Docs/ai-agent/context-aware-nlu-v1/oracle-v1.json": "ac5fa4824589a26f0358530567241c24ea9acc1afc6ca181ac0168feaf2a35f1",
+    "ai-agent-service/src/test/resources/tools/synthetic-fixtures.json": "89e8cd28ce34fee57d93bec82abe594beb024990dabccf3e4654034eb5ec6082"
+  }
+}

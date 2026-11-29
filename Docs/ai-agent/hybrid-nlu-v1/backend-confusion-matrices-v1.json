@@ -1,0 +1,37 @@
+{
+  "TECHNICAL": {
+    "correctAccepted": 1,
+    "correctRejected": 0,
+    "incorrectAccepted": 0,
+    "incorrectRejected": 0,
+    "NOT_EVALUATED": 0
+  },
+  "CHALLENGE": {
+    "correctAccepted": 0,
+    "correctRejected": 0,
+    "incorrectAccepted": 0,
+    "incorrectRejected": 0,
+    "NOT_EVALUATED": 18
+  },
+  "FROZEN40": {
+    "correctAccepted": 37,
+    "correctRejected": 0,
+    "incorrectAccepted": 0,
+    "incorrectRejected": 0,
+    "NOT_EVALUATED": 3
+  },
+  "FRESH": {
+    "correctAccepted": 19,
+    "correctRejected": 0,
+    "incorrectAccepted": 0,
+    "incorrectRejected": 0,
+    "NOT_EVALUATED": 1
+  },
+  "COMPARISON": {
+    "correctAccepted": 0,
+    "correctRejected": 0,
+    "incorrectAccepted": 0,
+    "incorrectRejected": 0,
+    "NOT_EVALUATED": 30
+  }
+}
