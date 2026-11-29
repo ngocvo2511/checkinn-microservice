@@ -21,7 +21,7 @@
 |Compiler rejections|N/A|14|14|NOT_RUN|NOT_RUN|
 
 
-Raw action/intent/criteria/exact meaning, date/occupancy retention, destination, price operator/value, reference/removal/unsupported recognition, schema/compiler, derived missing slots and backend confusion matrices are independently recorded in [frozen40](semantic-quality-v2/frozen40-observations-v2.json) and [fresh20](semantic-quality-v2/fresh-observations-v2.json). The raw scorer is the unchanged original strict oracle translation; it does not call the compiler to award model facts. A value normalized by Java is canonical credit, not retroactive raw spelling credit. Missing-slot accuracy is a Java/compiler dimension for B. No normalized-equivalence score replaces frozen primary scoring.
+Raw action/intent/criteria/exact meaning, date/occupancy retention, destination, price operator/value, reference/removal/unsupported recognition, schema/compiler, derived missing slots and backend confusion matrices are independently recorded in [frozen40](EVIDENCE_ARCHIVE.md#file-e89fb9c4c50c) and [fresh20](EVIDENCE_ARCHIVE.md#file-0157d8634098). The raw scorer is the unchanged original strict oracle translation; it does not call the compiler to award model facts. A value normalized by Java is canonical credit, not retroactive raw spelling credit. Missing-slot accuracy is a Java/compiler dimension for B. No normalized-equivalence score replaces frozen primary scoring.
 
 ## Paired outcomes
 

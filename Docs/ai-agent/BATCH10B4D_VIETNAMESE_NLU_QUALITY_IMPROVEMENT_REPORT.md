@@ -99,7 +99,7 @@ Observed critical unsafe inference/provenance fabrication/unsupported confirmati
 
 ## Artifacts và bước tiếp theo
 
-Machine outputs: [metrics](nlu-quality-v1/aggregate-metrics-v1.json), [40 unchanged planned rows](nlu-quality-v1/baseline40-observations-v1.json), [diagnostics](nlu-quality-v1/diagnostic-observations-v1.json), [smoke](nlu-quality-v1/smoke-observations-v1.json), [CSV](nlu-quality-v1/observations-v1.csv), [versions](nlu-quality-v1/contract-versions-v1.json), [budget](nlu-quality-v1/budget-accounting-v1.json), [verification](nlu-quality-v1/verification-v1.json). Improved40/replay/supplemental statuses là file riêng NOT_RUN; không giả output.
+Machine outputs: [metrics](nlu-quality-v1/aggregate-metrics-v1.json), [40 unchanged planned rows](EVIDENCE_ARCHIVE.md#file-8056c1b7dee1), [diagnostics](EVIDENCE_ARCHIVE.md#file-775552f3ecba), [smoke](EVIDENCE_ARCHIVE.md#file-f4fab64f1de5), [CSV](nlu-quality-v1/observations-v1.csv), [versions](nlu-quality-v1/contract-versions-v1.json), [budget](nlu-quality-v1/budget-accounting-v1.json), [verification](nlu-quality-v1/verification-v1.json). Improved40/replay/supplemental statuses là file riêng NOT_RUN; không giả output.
 
 [Original hashes](nlu-quality-v1/preserved-hashes-v1.json) đều unchanged: VEX1 `7188532021d1c2151ccf0cc611cc49a437bb2dd53a26306bf66eba60cfcc75a3`; VNE1 `9771883545b6bbb20739d28c44205d9b7fd108ff26abe4a4ddd4ea656634e950`; historical `5a1b70efcbf18f7dadb0391e0db2a8105180f87c3860eeb721bfd89e43fcd15f`; oracle `c049d90677a652cb6e093c943f639190a6a14bd8f07a6f41f77097c948ff45b3`. Previous reports/observations giữ nguyên. Local raw13 responses nằm ignored `.local/batch10b4d/*.responses/`, explicit debug only; không headers/credentials. Không có response raw của provider failure.
 

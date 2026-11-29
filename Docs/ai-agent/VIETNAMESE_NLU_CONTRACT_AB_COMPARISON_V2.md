@@ -37,7 +37,7 @@ Provider/schema/compiler failures stay in attempted denominators. Raw B schema v
 
 B raw model action/intent are each32/40 (80%), direct raw criteria meaning25/40 (62.5%), exact raw meaning22/40 (55%). Canonical action/intent24/40 are lower because strict compilation rejects contradictory raw proposals. Raw schema100% therefore does **not** mean semantic success100%, canonical validity100% or target achievement. Fourteen compiler FAIL records contain issues with SEARCH/criteria, criteria with CLARIFY, forbidden references on ordinary search or unsupported price semantics. They are observed rejected model-contract violations; no compiler implementation defect was established and no output was silently repaired.
 
-Original A business accuracy is unchanged by backend replay. Its historical admission matrix alone changes5/2/3/10→7/0/0/13; new A contributes2 correct accepted/3 correct rejected/0 incorrect accepted/7 incorrect rejected among12 typed-valid proposals. [Final historical replay](semantic-corroboration-final-v1/replay-after-final-v1.json), [new A replay](semantic-corroboration-final-v1/remaining-a-backend-replay-v1.json).
+Original A business accuracy is unchanged by backend replay. Its historical admission matrix alone changes5/2/3/10→7/0/0/13; new A contributes2 correct accepted/3 correct rejected/0 incorrect accepted/7 incorrect rejected among12 typed-valid proposals. [Final historical replay](EVIDENCE_ARCHIVE.md#file-6a616a81e6a9), [new A replay](EVIDENCE_ARCHIVE.md#file-348cfe917e36).
 
 ## Paired outcomes
 
@@ -52,7 +52,7 @@ Same actual model, sample, business oracle and final corroborator: **37 comparab
 
 The predeclared supplemental A subset uses first12 original selected identities, before observing results. Against B40 on the same model:4 FAIL→PASS,2 PASS→FAIL,6 FAIL→FAIL. These are12 overlapping identities, not12 extra distinct primary samples or24 pairs. Supplemental A itself is2/12 exact.029/030 deliberate A retests are separately1/2 exact, bothHTTP200; old503 remain unchanged. Ten generalized B paraphrases are6/10 exact (primary6/9;2.5 Lite0/1 after an actual primary503). Those9/1 model cohorts must not be pooled as primary10-sample quality.
 
-Machine evidence: [all pairs](semantic-corroboration-final-v1/paired-comparisons-v1.json), [original40 A](semantic-corroboration-final-v1/combined-a-original40-v1.json), [B40](semantic-corroboration-final-v1/b40-v1.json), [supplemental](semantic-corroboration-final-v1/generalization-and-retests-v1.json), [model-specific metrics](semantic-corroboration-final-v1/model-specific-metrics-v1.json).
+Machine evidence: [all pairs](semantic-corroboration-final-v1/paired-comparisons-v1.json), [original40 A](EVIDENCE_ARCHIVE.md#file-3e9095672b56), [B40](EVIDENCE_ARCHIVE.md#file-5590e8cd4c19), [supplemental](EVIDENCE_ARCHIVE.md#file-53851e4371b9), [model-specific metrics](semantic-corroboration-final-v1/model-specific-metrics-v1.json).
 
 ## Remaining failures and recommendation
 

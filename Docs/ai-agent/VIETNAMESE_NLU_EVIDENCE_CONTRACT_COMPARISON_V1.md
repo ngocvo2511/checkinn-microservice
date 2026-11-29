@@ -15,7 +15,7 @@
 |Compiler rejections|N/A|14|14|NOT_RUN|NOT_RUN|
 |Backend NOT_EVALUATED|8|14|14|NOT_RUN|NOT_RUN|
 
-The four B1 admission repairs016/041/042/048 are preserved. Raw22 and typed26 did not improve in replay; only backend acceptance changed. No replay is called Gemini improvement. [Current actual-response replay](evidence-extraction-v1/b1-actual-response-replay-v1.json).
+The four B1 admission repairs016/041/042/048 are preserved. Raw22 and typed26 did not improve in replay; only backend acceptance changed. No replay is called Gemini improvement. [Current actual-response replay](EVIDENCE_ARCHIVE.md#file-8a1d692eaeb6).
 
 ## Diagnostic revisions are not primary cohorts
 
@@ -39,6 +39,6 @@ FAIL→PASS0, PASS→FAIL0, PASS→PASS0, FAIL→FAIL0, **NOT_COMPARABLE40**. Al
 
 ## Parser-only comparison and targets
 
-Offline deterministic comparator: **40/40 frozen and20/20 fresh canonical exact**,0 HTTP/key reads. It reuses supported parser/corroboration and local business derivation; this is not model accuracy or live full-stack acceptance. These development cases demonstrate no incremental case coverage from an LLM. [Per-case comparator](evidence-extraction-v1/parser-only-comparator-v1.json).
+Offline deterministic comparator: **40/40 frozen and20/20 fresh canonical exact**,0 HTTP/key reads. It reuses supported parser/corroboration and local business derivation; this is not model accuracy or live full-stack acceptance. These development cases demonstrate no incremental case coverage from an LLM. [Per-case comparator](EVIDENCE_ARCHIVE.md#file-6eb2cfb67886).
 
 Frozen40 required≥38 exact, raw schema40/40; fresh20 required≥19 exact. Evidence completeness/request/canonical dimensions≥95%, reference-price100%, incorrect/unsafe/invented-evidence acceptance0 were development targets. Primary/fresh targets are **NOT_ASSESSED** because0/40 and0/20 dispatched. No production readiness or broad generalization claim follows from diagnostics or offline tests. Architecture decision **MORE_EVIDENCE_REQUIRED**; deterministic-first/hybrid responsibility review is a bounded future proposal, with incremental LLM value still to demonstrate. Do not start context-aware runtime migration here.

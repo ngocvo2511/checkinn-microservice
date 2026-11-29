@@ -36,7 +36,7 @@ The compiler deliberately gates the existing deterministic original-utterance pa
 
 Revision1 diagnostics:8/8 HTTP200 and raw-schema valid;7/8 complete/exact/correctly admitted. Precision19/21 evidence facts; recall19/20 independently expected witnesses; request meaning8/8. VNE1-003/004/007 retained all dates/explicit occupancy;004 invented no destination or budget. One selected-room proposal split “phòng này” into ROOMS “phòng” and REFERENCE “này”; it was correctly rejected before canonical admission. The compatibility category EXTRACTION_SCHEMA_INVALID here denotes the extraction boundary, **not invalid raw JSON schema**.
 
-Revision2 added only a target-noun/reference clarification and explicit numeric ROOMS requirement to the prompt. The validator was not relaxed. Two separately labeled checks passed, including “phòng đã chọn”. Revision1's failure remains in its own cohort; it was not replaced. Revision2 source/prompt/schema/wires and primary development model were frozen before comparison. No candidate tuning occurred afterward. [Revision1](evidence-extraction-v1/diagnostic-r1-observations-v1.json), [revision2](evidence-extraction-v1/diagnostic-r2-observations-v1.json), [frozen candidate](evidence-extraction-v1/frozen-candidate-v1.json).
+Revision2 added only a target-noun/reference clarification and explicit numeric ROOMS requirement to the prompt. The validator was not relaxed. Two separately labeled checks passed, including “phòng đã chọn”. Revision1's failure remains in its own cohort; it was not replaced. Revision2 source/prompt/schema/wires and primary development model were frozen before comparison. No candidate tuning occurred afterward. [Revision1](EVIDENCE_ARCHIVE.md#file-e16e54d4062e), [revision2](EVIDENCE_ARCHIVE.md#file-66d097fe8c53), [frozen candidate](evidence-extraction-v1/frozen-candidate-v1.json).
 
 ## Offline replay and comparator
 
@@ -45,13 +45,13 @@ Revision2 added only a target-noun/reference clarification and explicit numeric 
 - B v2 diagnostic revision1 recorded-response regression:8 exact/8 correct admissions,0 wrong admissions. Prior revision2 remains a separate5-attempt diagnostic cohort, not a frozen score.
 - Parser-only offline comparison:40/40 frozen and20/20 fresh exact canonical outcomes using the existing supported grammar. This is **not Gemini or Contract C model accuracy**. The present data demonstrates no additional case coverage from adding the LLM to that deterministic path.
 
-[Historical replay](evidence-extraction-v1/historical-actual-response-replay-v1.json), [B1 replay](evidence-extraction-v1/b1-actual-response-replay-v1.json), [parser comparator](evidence-extraction-v1/parser-only-comparator-v1.json).
+[Historical replay](EVIDENCE_ARCHIVE.md#file-2944af860c55), [B1 replay](EVIDENCE_ARCHIVE.md#file-8a1d692eaeb6), [parser comparator](EVIDENCE_ARCHIVE.md#file-6eb2cfb67886).
 
 ## Controlled model comparison and unavailable cohorts
 
 Balanced plan:8 shared identities ×4 exact model profiles, fixed-model/no fallback. Actual comparison:10/32 attempts. Gemini3.5 Lite:6 exact/correct admissions from8 attempts; the other2 were503/timeout, with semantic correctness NOT_EVALUATED. All6 received proposals were correct; that conditional observation does not replace the6/8 overall attempted result. Gemini3.1 Lite:2 timeouts,0 usable responses,6 NOT_RUN; intrinsic model quality cannot be scored. Both2.5 models:8 NOT_RUN each. No model winner, model change or statistical superiority is established. [Model report](GEMINI_VIETNAMESE_NLU_MODEL_QUALITY_COMPARISON_V1.md).
 
-Frozen40 and fresh20 have complete immutable plans and machine-readable NOT_RUN observations, including original utterances/oracles/exclusions/clock. All40 B1/C pairs are NOT_COMPARABLE. Applicable95%/98%/reference-price targets remain **NOT_ASSESSED**, not zero-quality estimates or passes. [Frozen40](evidence-extraction-v1/frozen40-observations-v1.json), [fresh20](evidence-extraction-v1/fresh20-observations-v1.json), [comparison](VIETNAMESE_NLU_EVIDENCE_CONTRACT_COMPARISON_V1.md).
+Frozen40 and fresh20 have complete immutable plans and machine-readable NOT_RUN observations, including original utterances/oracles/exclusions/clock. All40 B1/C pairs are NOT_COMPARABLE. Applicable95%/98%/reference-price targets remain **NOT_ASSESSED**, not zero-quality estimates or passes. [Frozen40](EVIDENCE_ARCHIVE.md#file-d985031b0ca2), [fresh20](EVIDENCE_ARCHIVE.md#file-ec4a3ad11665), [comparison](VIETNAMESE_NLU_EVIDENCE_CONTRACT_COMPARISON_V1.md).
 
 ## Budget, performance and safety
 

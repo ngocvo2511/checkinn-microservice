@@ -16,4 +16,4 @@ Actual browse output includes “Danh sách và giá cơ bản (giá cơ sở/th
 
 Remaining: not every single-identity-absent/missing-price/per-path404/timeout/policy-denial partial-comparison permutation is independently frozen at context entry. Some reference/final-filter predicates remain absent; shared controls are reported at their actual boundary. No exhaustive final factual-claim acceptance is declared.
 
-[Original field audit](full-synthetic-e2e-v1/grounding-field-checks-v1.json), [reviewed audit](full-synthetic-e2e-v1/grounding-field-checks-v2.json), [boundary controls](full-synthetic-e2e-v1/reference-boundary-controls.json), [parent control](full-synthetic-e2e-v1/room-parent-control.json), [actual outputs](full-synthetic-e2e-v1/final-response-observations-v1.json).
+[Original field audit](EVIDENCE_ARCHIVE.md#file-f36c0f3cbd95), [reviewed audit](full-synthetic-e2e-v1/grounding-field-checks-v2.json), [boundary controls](full-synthetic-e2e-v1/reference-boundary-controls.json), [parent control](full-synthetic-e2e-v1/room-parent-control.json), [actual outputs](EVIDENCE_ARCHIVE.md#file-67d3bdee80af).
