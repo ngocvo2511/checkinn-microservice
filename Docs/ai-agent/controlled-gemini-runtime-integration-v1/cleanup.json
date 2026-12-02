@@ -1,0 +1,15 @@
+{
+  "observedAtUtc": "2026-12-01T04:44:06.8143355Z",
+  "runtimeListeners": [],
+  "javaProcesses": [],
+  "liveOverridesActivatedThenStopped": true,
+  "campaignSeal": "STOP|42",
+  "databaseFixture": "STOPPED_RETAINED",
+  "redisContainer": "STOPPED_RETAINED",
+  "physicalDeletion": "BLOCKED_BY_AUTOMATIC_APPROVAL_REVIEW",
+  "rejectionReason": "blocked by policy",
+  "retainedSyntheticCredentials": ".local/evidence/batch-10b6a/",
+  "retainedRawSyntheticDiagnostics": ".local/evidence/batch-10b6b/",
+  "userInfrastructureStoppedOrDeleted": false,
+  "hostedDatabaseAccessExecuted": false
+}

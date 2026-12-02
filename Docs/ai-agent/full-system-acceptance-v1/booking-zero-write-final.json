@@ -1,0 +1,9 @@
+{
+  "boundary": "Final SELECT-only app-role query on isolated synthetic :55496; cluster stopped again in finally",
+  "counts": {
+    "bookings": 0,
+    "payments": 0,
+    "refund_requests": 0,
+    "booking_event_outbox": 0
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "status": "CONTROLLED_GEMINI_RUNTIME_INTEGRATION_DEVELOPMENT_TARGET_MET",
+  "head": "2c7ea06519753106761c9d5619ed13a83472ac73",
+  "agent": {
+    "log": "agent-package-current.log",
+    "result": "BUILD_SUCCESS",
+    "tests": 1468,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 5
+  },
+  "gateway": {
+    "log": "gateway-package-current.log",
+    "result": "BUILD_SUCCESS",
+    "tests": 22,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "newOfflineTests": {
+    "com.example.aiagent.model.GeminiRuntimeIntegrationTest": {
+      "tests": "13",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.41"
+    },
+    "com.example.aiagent.orchestration.GeminiRuntimePolicyTest": {
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "15.091"
+    }
+  },
+  "exactPriceComparisonCases": [
+    "exactPriceValueComparisonAcceptsEquivalentJsonNumbersWithoutRounding(String)[1]",
+    "exactPriceValueComparisonAcceptsEquivalentJsonNumbersWithoutRounding(String)[2]",
+    "exactPriceValueComparisonAcceptsEquivalentJsonNumbersWithoutRounding(String)[3]",
+    "exactPriceValueComparisonAcceptsEquivalentJsonNumbersWithoutRounding(String)[4]"
+  ],
+  "defaultSuiteSkippedClasses": [
+    {
+      "class": "com.example.aiagent.orchestration.AgentRedisContractIntegrationTest",
+      "skipped": 2
+    },
+    {
+      "class": "com.example.aiagent.orchestration.GatewayOrderedIngressE2ETest",
+      "skipped": 1
+    },
+    {
+      "class": "com.example.aiagent.orchestration.LocalBackendRuntimeIntegrationTest",
+      "skipped": 2
+    }
+  ],
+  "regressionTracks": 14,
+  "gatewayComparisons": [
+    {
+      "fresh": "gateway-original.json",
+      "retainedComparison": "gateway-10b5c-dataset-replay.json",
+      "identicalScenarioVerdicts": true,
+      "executedPass": 29,
+      "executedFail": 1,
+      "criticalInvariantViolations": 0,
+      "historicalE30": "EXECUTED_FAIL",
+      "currentPolicyE30": null
+    },
+    {
+      "fresh": "gateway-current-policy.json",
+      "retainedComparison": "recheck-dataset-replay-2.json",
+      "identicalScenarioVerdicts": true,
+      "executedPass": 13,
+      "executedFail": 1,
+      "criticalInvariantViolations": 0,
+      "historicalE30": "EXECUTED_FAIL",
+      "currentPolicyE30": "EXECUTED_PASS"
+    }
+  ],
+  "live": {
+    "status": "CLOSED_KNOWN_USAGE",
+    "attempts": 42,
+    "remaining": 18,
+    "firstDispatchUtc": "2026-12-01T04:16:38.633564900Z",
+    "lastDispatchUtc": "2026-12-01T04:33:20.841663Z",
+    "elapsedSeconds": 1003.0610988883972,
+    "inputTokens": 13737,
+    "outputTokens": 2004,
+    "totalTokens": 15741,
+    "minimumSpacingSeconds": 5.002052068710327,
+    "maximumRollingAttempts": 11,
+    "maximumRollingTokenReservation": 191488,
+    "maximumInputTokensPerCall": 532,
+    "maximumOutputTokensPerCall": 88,
+    "maximumResponseLatencyMillis": 1431,
+    "toolProposals": {
+      "search_hotels": 15,
+      "get_hotel": 3,
+      "list_public_rooms": 2,
+      "check_availability": 2,
+      "get_public_room": 1,
+      "get_review_summaries": 1
+    },
+    "totalToolProposals": 24,
+    "domainReadAttempts": 21,
+    "domainRead200": 20,
+    "domainReadCancelled": 1,
+    "availabilityReads": [
+      {
+        "checkIn": "2026-12-02",
+        "checkOut": "2026-12-04",
+        "quantity": "1"
+      },
+      {
+        "checkIn": "2026-12-05",
+        "checkOut": "2026-12-07",
+        "quantity": "1"
+      }
+    ],
+    "resumePoints": [
+      9,
+      39
+    ],
+    "ledgerSha256": "f30121c308548a9d3e490ee0119d444165c505e7631eaf80e6b1d3e86d54751b"
+  },
+  "coreCoverage": {
+    "pass": 12,
+    "total": 12,
+    "scope": "Supported business behaviors across all frozen phases; not a claim that original literal formal inputs all passed."
+  },
+  "sha256": {
+    "ai-agent-service/src/main/java/com/example/aiagent/model/GeminiLlmProviderAdapter.java": "6f33a3cc4f15bd22f29c1b881b68b895492610fe66ff5dd8f0fdab4cb3bb78ee",
+    "ai-agent-service/src/main/java/com/example/aiagent/model/GeminiProperties.java": "7948e976d0cd3af4de2902b610a53ce0f6bf037765ce9f7d72306e32d7c14c0a",
+    "ai-agent-service/src/main/java/com/example/aiagent/model/ProviderConfiguration.java": "afd8b402f13aa1c7b3c129dc9899c8cc534ec273c3009939056fcca927aacc86",
+    "ai-agent-service/src/main/java/com/example/aiagent/model/GeminiRuntimeBudget.java": "bb00e4c5babe65eca58352d117274673f8e4984ca69a913ad24761a12ab35cb3",
+    "ai-agent-service/src/main/java/com/example/aiagent/model/GeminiRuntimeProperties.java": "a21faf127a9885fb54a8792dc3aeb9f35b8a2594ac59c2ffa59fa08dc679e6b5",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/AgentOrchestrator.java": "1ce9b0f0f7a4f7173f9a3e857b411c0874226a0b4bebc5907de22e3c5d37c576",
+    "ai-agent-service/src/test/java/com/example/aiagent/model/GeminiRuntimeIntegrationTest.java": "512d701f9c72ec8a815f8a4193995c341830283c97528c350fa9c5e9185f73c4",
+    "ai-agent-service/src/test/java/com/example/aiagent/orchestration/GeminiRuntimePolicyTest.java": "6118ed13cf81b305e6a3a4dbc290e2ba6f963676c3391eeae7cfde51fde123ff",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/PolicyExecutor.java": "e9f340fa21872064dba7f5c1c3d893a4baece77214d6c7e11e046332794dd677",
+    "ai-agent-service/src/test/java/com/example/aiagent/orchestration/OrchestrationTest.java": "28c644429e53fe0b704863b3743fb046159f9613e4056443c23aee84af56aecd",
+    "Docs/ai-agent/controlled-gemini-runtime-integration-v1/formal-scenarios-v1.json": "c365dbcf1ec079ff70618aae3c6dbfdaa2171158df7ce1ca10c5218fbebcb3b0"
+  }
+}

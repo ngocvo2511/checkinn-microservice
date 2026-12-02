@@ -1,0 +1,8 @@
+{
+  "formalJourneysPass": 1,
+  "formalJourneysFail": 1,
+  "failedBoundary": "Header account menu interaction with widget still open; test timed out after business/foreign-owner assertions passed",
+  "subsequentAuthOnly": "PASS with explicit widget minimize before menu; no additional Gemini attempts",
+  "businessFactsCrossCheckedAgainstFixture": true,
+  "initialVerdictPreserved": true
+}
