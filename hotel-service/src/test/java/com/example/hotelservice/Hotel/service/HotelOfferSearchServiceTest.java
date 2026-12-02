@@ -25,7 +25,8 @@ class HotelOfferSearchServiceTest {
             return result;
         });
     }
-    final LocalDate in = LocalDate.of(2026,12,1), out = in.plusDays(2);
+    // Relative to the business-zone civil date so dated searches never become past check-ins.
+    final LocalDate in = com.example.hotelservice.validation.StayLimits.today().plusDays(30), out = in.plusDays(2);
     @Test void unapprovedPositiveStockNeverProducesDatedOrUndatedOffer() {
         var r=room(100,2,0,10,true);
         when(availability.approvedRoomIds(List.of(r.id()))).thenReturn(java.util.Set.of());
