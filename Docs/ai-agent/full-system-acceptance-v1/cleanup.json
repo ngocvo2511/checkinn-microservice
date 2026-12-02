@@ -1,0 +1,12 @@
+{
+  "checkedAtUTC": "2026-12-01T08:50:19.866517+00:00",
+  "testOwnedProcesses": "STOPPED",
+  "pidRegistry": {},
+  "testPortsListening": [],
+  "redisContainer": "exited",
+  "postgresCluster": "stopped after final SELECT-only zero-write verification",
+  "campaign": "STOP|35",
+  "physicalStorageDeleted": false,
+  "retainedStorage": "Synthetic cluster, Redis storage, private credentials/logs and sealed raw diagnostics retained; previous automatic approval restriction respected, no deletion attempted",
+  "finalOfflineTypegenSmokeServer": "STOPPED; final test-port listener check empty"
+}

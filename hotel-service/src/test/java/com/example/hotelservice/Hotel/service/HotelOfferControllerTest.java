@@ -126,8 +126,10 @@ class HotelOfferControllerTest {
     @Test void dateAndIntegerParametersBindAndValidationIsHttp400() throws Exception {
         var mvc=MockMvcBuilders.standaloneSetup(controller).setControllerAdvice(new GlobalExceptionHandler()).build();
         when(hotels.searchByName("Fixture")).thenReturn(List.of());
-        mvc.perform(get("/hotels/offers").param("hotelName","Fixture").param("checkIn","2026-12-01").param("checkOut","2026-12-02").param("rooms","2")).andExpect(status().isOk());
-        mvc.perform(get("/hotels/offers").param("hotelName","Fixture").param("checkIn","2026-12-01")).andExpect(status().isBadRequest());
+        // Relative future dates: a fixed calendar date turns into a rejected past check-in over time.
+        var checkIn=com.example.hotelservice.validation.StayLimits.today().plusDays(30);
+        mvc.perform(get("/hotels/offers").param("hotelName","Fixture").param("checkIn",checkIn.toString()).param("checkOut",checkIn.plusDays(1).toString()).param("rooms","2")).andExpect(status().isOk());
+        mvc.perform(get("/hotels/offers").param("hotelName","Fixture").param("checkIn",checkIn.toString())).andExpect(status().isBadRequest());
         mvc.perform(get("/hotels/offers").param("hotelName","Fixture").param("rooms","0")).andExpect(status().isBadRequest());
         mvc.perform(get("/hotels/offers").param("hotelName","Fixture").param("minPrice","300").param("maxPrice","100")).andExpect(status().isBadRequest());
     }

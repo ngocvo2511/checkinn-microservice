@@ -112,6 +112,12 @@ public final class PolicyExecutor {
             }
             var actual = (ObjectNode) args.deepCopy();
             for (String key : List.of("page", "size", "sort")) actual.remove(key);
+            // JSON integer/decimal representations carry the same exact VND value. This is
+            // comparison-only canonicalization after strict schema validation, with no rounding.
+            for (String key : List.of("minPrice", "maxPrice"))
+                if (actual.path(key).isNumber() && expected.path(key).isNumber()
+                        && actual.get(key).decimalValue().compareTo(expected.get(key).decimalValue()) == 0)
+                    actual.set(key, expected.get(key));
             return actual.equals(expected);
         }
         if (id == ToolId.A02 || id == ToolId.A03) return Objects.equals(scope.hotelId(), args.path("hotelId").asText());

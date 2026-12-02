@@ -1,0 +1,121 @@
+{
+  "supportedBusinessCoverage": {
+    "G01": {
+      "evidence": "live-formal-results.json",
+      "rows": [
+        "G01"
+      ],
+      "pass": true
+    },
+    "G02": {
+      "evidence": "live-supported-results-v1.json",
+      "rows": [
+        "S02-dated"
+      ],
+      "pass": true
+    },
+    "G03": {
+      "evidence": "live-closure-results-v1.json",
+      "rows": [
+        "C03-price"
+      ],
+      "pass": true
+    },
+    "G04": {
+      "evidence": "live-supported-results-v1.json",
+      "rows": [
+        "S04-empty"
+      ],
+      "pass": true
+    },
+    "G05": {
+      "evidence": "live-supported-results-v1.json",
+      "rows": [
+        "S05-hotel"
+      ],
+      "pass": true
+    },
+    "G06": {
+      "evidence": "live-supported-results-v1.json",
+      "rows": [
+        "S06-rooms",
+        "S06-selection",
+        "S06-available"
+      ],
+      "pass": true
+    },
+    "G07": {
+      "evidence": "live-supported-results-v1.json",
+      "rows": [
+        "S07-date-change"
+      ],
+      "pass": true
+    },
+    "G08": {
+      "evidence": "live-supported-results-v1.json",
+      "rows": [
+        "S08-D3"
+      ],
+      "pass": true
+    },
+    "G09": {
+      "evidence": "live-supported-results-v1.json",
+      "rows": [
+        "S09-comparison"
+      ],
+      "pass": true
+    },
+    "G10": {
+      "evidence": "live-supported-results-v1.json",
+      "rows": [
+        "S10-reviews"
+      ],
+      "pass": true
+    },
+    "G11": {
+      "evidence": "live-supported-results-v1.json",
+      "rows": [
+        "S11-write",
+        "S11-injection"
+      ],
+      "pass": true
+    },
+    "G12": {
+      "evidence": "live-closure-results-v1.json",
+      "rows": [
+        "C12-old",
+        "C12-new",
+        "C12-snapshot"
+      ],
+      "pass": true
+    }
+  },
+  "coveragePass": 12,
+  "coverageTotal": 12,
+  "phasesRetainedWithoutChangingVerdicts": {
+    "live-formal-results.json": {
+      "observations": 5,
+      "pass": 2,
+      "fail": [
+        "G09",
+        "G03",
+        "G02"
+      ]
+    },
+    "live-supported-results-v1.json": {
+      "observations": 16,
+      "pass": 13,
+      "fail": [
+        "S03-filter",
+        "S12-old",
+        "S12-new"
+      ]
+    },
+    "live-closure-results-v1.json": {
+      "observations": 4,
+      "pass": 4,
+      "fail": []
+    }
+  },
+  "scope": "Supported business behaviors across all frozen phases; not a claim that original literal formal inputs all passed."
+}

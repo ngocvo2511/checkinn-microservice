@@ -12,7 +12,9 @@ import static com.example.aiagent.model.GeminiExtractionProtocol.*;
 /** Offline operator tooling ONLY. No execute command, credential lookup or transport construction. */
 public final class GeminiEvaluationPreflight {
     private GeminiEvaluationPreflight() { }
-    public static void main(String[] args) throws Exception {
+    public static void main(String[] args) throws Exception { run(args, Clock.systemUTC()); }
+    /** Same commands as {@link #main}; the clock is injectable so fixture dates are evaluated deterministically in tests. */
+    static void run(String[] args, Clock clock) throws Exception {
         try {
             if (args.length == 3 && args[0].equals("template")) {
                 writeNew(Path.of(args[2]), GeminiOperatorApproval.JSON.writeValueAsBytes(template(args[1])));
@@ -29,7 +31,7 @@ public final class GeminiEvaluationPreflight {
                 writeNew(Path.of(args[3]), bytes); System.out.println("ENVELOPE_PREPARED_REQUIRES_VERIFICATION_NO_EXECUTION");
             } else if (args.length == 6 && args[0].equals("bind-scope")) {
                 JsonNode scope = GeminiOperatorApproval.JSON.readTree(read(Path.of(args[2]), 65536));
-                var dataset = new GeminiEvaluationDataset(read(Path.of(args[3]), 131072), Clock.systemUTC());
+                var dataset = new GeminiEvaluationDataset(read(Path.of(args[3]), 131072), clock);
                 ObjectNode payload = (ObjectNode) template(args[1]).path("payload");
                 if (!scope.isArray() || scope.isEmpty() || scope.size() > 200) throw denied();
                 var samples = payload.putArray("samples"); var sessions = new HashSet<String>(); var ids = new HashSet<String>();
@@ -50,18 +52,18 @@ public final class GeminiEvaluationPreflight {
                 writeNew(Path.of(args[5]), GeminiOperatorApproval.JSON.writeValueAsBytes(payload));
                 System.out.println("BOUND_UNSIGNED_PAYLOAD_STILL_DRAFT_NOT_EXECUTABLE");
             } else if (args.length == 9 && args[0].equals("verify")) {
-                var verifier = loadVerifier(Path.of(args[1]), args[2], args[3], Path.of(args[4]), Clock.systemUTC());
+                var verifier = loadVerifier(Path.of(args[1]), args[2], args[3], Path.of(args[4]), clock);
                 byte[] artifact = read(Path.of(args[5]), 262144); Path directory = Path.of(args[7]);
                 if (!args[8].equals("OFFLINE_ONLY")) throw denied();
                 // Version peek only selects a closed verifier; it grants no trust or execution authority.
                 var version = GeminiOperatorApproval.JSON.readTree(artifact).path("payload").path("version").asText();
                 if (version.equals("operator-extraction-sequence-v2")) {
                     var sequence = verifier.sequence(artifact);
-                    GeminiExtractionSession.validate(sequence.approval().review(), Clock.systemUTC());
+                    GeminiExtractionSession.validate(sequence.approval().review(), clock);
                     GeminiSharedAllocation.directory(sequence.approval().review().journalDirectory(), directory);
                     System.out.println("SIGNED_SMOKE_PREFLIGHT_PASS_NO_EXECUTION");
                 } else {
-                    var result = GeminiEvaluationRunner.preflight(artifact, read(Path.of(args[6]), 131072), verifier, directory, Clock.systemUTC());
+                    var result = GeminiEvaluationRunner.preflight(artifact, read(Path.of(args[6]), 131072), verifier, directory, clock);
                     System.out.println(GeminiOperatorApproval.JSON.writeValueAsString(result));
                     System.out.println("SIGNED_CAMPAIGN_PREFLIGHT_PASS_NO_EXECUTION");
                 }

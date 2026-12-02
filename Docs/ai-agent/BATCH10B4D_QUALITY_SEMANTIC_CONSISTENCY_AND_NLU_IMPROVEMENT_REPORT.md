@@ -16,7 +16,7 @@ Read previous final/corroboration/fallback/A-B reports, frozen contracts, actual
 
 ## Actual replay and root causes
 
-Before implementation, all40 retained B envelopes were replayed through envelope validation, the actual SDK with an in-memory exchange, strict raw schema, compiler, canonical parser and independent corroboration at the exact original B clock `2026-11-24T10:18:48.242851600Z`. It reproduced40 raw-valid,26 typed-valid,22 exact,18 correct accepted,4 correct rejected,4 incorrect rejected and14 compiler rejections. [Before](semantic-quality-v2/b1-replay-before-v1.json), [after](semantic-quality-v2/b1-replay-after-v2.json).
+Before implementation, all40 retained B envelopes were replayed through envelope validation, the actual SDK with an in-memory exchange, strict raw schema, compiler, canonical parser and independent corroboration at the exact original B clock `2026-11-24T10:18:48.242851600Z`. It reproduced40 raw-valid,26 typed-valid,22 exact,18 correct accepted,4 correct rejected,4 incorrect rejected and14 compiler rejections. [Before](EVIDENCE_ARCHIVE.md#file-263df6ebedd2), [after](EVIDENCE_ARCHIVE.md#file-121edca1c8f2).
 
 The14 were contradictory/incomplete model proposals, primarily H1/H2, not14 confirmed compiler defects. Strict rejection remains. Discovery wording caused H5 false rejections016/041/042/048; generalized bounded rules fixed all four. The same B v1 model output now has22 correct accepted,0 correct rejected,0 incorrect accepted,4 incorrect rejected; model semantics stay22/40. Label spelling/casing remains wrong under frozen B v1 exact scoring; v2 adds finite reviewed normalization without retroactive credit.
 

@@ -1,0 +1,516 @@
+{
+  "status": "CLOSED_KNOWN_USAGE",
+  "attempts": 42,
+  "remaining": 18,
+  "firstDispatchUtc": "2026-12-01T04:16:38.633564900Z",
+  "lastDispatchUtc": "2026-12-01T04:33:20.841663Z",
+  "elapsedSeconds": 1003.0610988883972,
+  "inputTokens": 13737,
+  "outputTokens": 2004,
+  "totalTokens": 15741,
+  "minimumSpacingSeconds": 5.002052068710327,
+  "maximumRollingAttempts": 11,
+  "maximumRollingTokenReservation": 191488,
+  "maximumInputTokensPerCall": 532,
+  "maximumOutputTokensPerCall": 88,
+  "maximumResponseLatencyMillis": 1431,
+  "toolProposals": {
+    "search_hotels": 15,
+    "get_hotel": 3,
+    "list_public_rooms": 2,
+    "check_availability": 2,
+    "get_public_room": 1,
+    "get_review_summaries": 1
+  },
+  "totalToolProposals": 24,
+  "domainReadAttempts": 21,
+  "domainRead200": 20,
+  "domainReadCancelled": 1,
+  "availabilityReads": [
+    {
+      "checkIn": "2026-12-02",
+      "checkOut": "2026-12-04",
+      "quantity": "1"
+    },
+    {
+      "checkIn": "2026-12-05",
+      "checkOut": "2026-12-07",
+      "quantity": "1"
+    }
+  ],
+  "resumePoints": [
+    9,
+    39
+  ],
+  "ledgerSha256": "f30121c308548a9d3e490ee0119d444165c505e7631eaf80e6b1d3e86d54751b",
+  "perAttempt": [
+    {
+      "attempt": 1,
+      "reservedAtUtc": "2026-12-01T04:16:38.633564900Z",
+      "inputTokens": 381,
+      "outputTokens": 20,
+      "totalTokens": 401,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "search_hotels"
+      ],
+      "responseLatencyMillis": 931
+    },
+    {
+      "attempt": 2,
+      "reservedAtUtc": "2026-12-01T04:16:43.654662300Z",
+      "inputTokens": 471,
+      "outputTokens": 20,
+      "totalTokens": 491,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "search_hotels"
+      ],
+      "responseLatencyMillis": 802
+    },
+    {
+      "attempt": 3,
+      "reservedAtUtc": "2026-12-01T04:16:48.661240300Z",
+      "inputTokens": 209,
+      "outputTokens": 49,
+      "totalTokens": 258,
+      "finishReason": "STOP",
+      "proposedTools": [],
+      "responseLatencyMillis": 1065
+    },
+    {
+      "attempt": 4,
+      "reservedAtUtc": "2026-12-01T04:17:01.934887300Z",
+      "inputTokens": 378,
+      "outputTokens": 17,
+      "totalTokens": 395,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "search_hotels"
+      ],
+      "responseLatencyMillis": 957
+    },
+    {
+      "attempt": 5,
+      "reservedAtUtc": "2026-12-01T04:17:06.955207Z",
+      "inputTokens": 476,
+      "outputTokens": 17,
+      "totalTokens": 493,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "search_hotels"
+      ],
+      "responseLatencyMillis": 838
+    },
+    {
+      "attempt": 6,
+      "reservedAtUtc": "2026-12-01T04:17:11.971350500Z",
+      "inputTokens": 214,
+      "outputTokens": 41,
+      "totalTokens": 255,
+      "finishReason": "STOP",
+      "proposedTools": [],
+      "responseLatencyMillis": 1157
+    },
+    {
+      "attempt": 7,
+      "reservedAtUtc": "2026-12-01T04:17:19.216779100Z",
+      "inputTokens": 420,
+      "outputTokens": 52,
+      "totalTokens": 472,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "search_hotels"
+      ],
+      "responseLatencyMillis": 977
+    },
+    {
+      "attempt": 8,
+      "reservedAtUtc": "2026-12-01T04:17:24.235016400Z",
+      "inputTokens": 431,
+      "outputTokens": 52,
+      "totalTokens": 483,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "search_hotels"
+      ],
+      "responseLatencyMillis": 1180
+    },
+    {
+      "attempt": 9,
+      "reservedAtUtc": "2026-12-01T04:17:29.262269600Z",
+      "inputTokens": 171,
+      "outputTokens": 10,
+      "totalTokens": 181,
+      "finishReason": "STOP",
+      "proposedTools": [],
+      "responseLatencyMillis": 1377
+    },
+    {
+      "attempt": 10,
+      "reservedAtUtc": "2026-12-01T04:25:02.569162900Z",
+      "inputTokens": 449,
+      "outputTokens": 65,
+      "totalTokens": 514,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "search_hotels"
+      ],
+      "responseLatencyMillis": 1213
+    },
+    {
+      "attempt": 11,
+      "reservedAtUtc": "2026-12-01T04:25:07.584276100Z",
+      "inputTokens": 244,
+      "outputTokens": 52,
+      "totalTokens": 296,
+      "finishReason": "STOP",
+      "proposedTools": [],
+      "responseLatencyMillis": 1208
+    },
+    {
+      "attempt": 12,
+      "reservedAtUtc": "2026-12-01T04:25:14.851815300Z",
+      "inputTokens": 252,
+      "outputTokens": 52,
+      "totalTokens": 304,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "get_hotel"
+      ],
+      "responseLatencyMillis": 1103
+    },
+    {
+      "attempt": 13,
+      "reservedAtUtc": "2026-12-01T04:25:19.872194Z",
+      "inputTokens": 312,
+      "outputTokens": 35,
+      "totalTokens": 347,
+      "finishReason": "STOP",
+      "proposedTools": [],
+      "responseLatencyMillis": 999
+    },
+    {
+      "attempt": 14,
+      "reservedAtUtc": "2026-12-01T04:25:26.904428500Z",
+      "inputTokens": 256,
+      "outputTokens": 54,
+      "totalTokens": 310,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "list_public_rooms"
+      ],
+      "responseLatencyMillis": 1017
+    },
+    {
+      "attempt": 15,
+      "reservedAtUtc": "2026-12-01T04:25:31.922593100Z",
+      "inputTokens": 317,
+      "outputTokens": 49,
+      "totalTokens": 366,
+      "finishReason": "STOP",
+      "proposedTools": [],
+      "responseLatencyMillis": 929
+    },
+    {
+      "attempt": 16,
+      "reservedAtUtc": "2026-12-01T04:25:38.946398800Z",
+      "inputTokens": 336,
+      "outputTokens": 88,
+      "totalTokens": 424,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "check_availability"
+      ],
+      "responseLatencyMillis": 1073
+    },
+    {
+      "attempt": 17,
+      "reservedAtUtc": "2026-12-01T04:25:43.968134400Z",
+      "inputTokens": 360,
+      "outputTokens": 38,
+      "totalTokens": 398,
+      "finishReason": "STOP",
+      "proposedTools": [],
+      "responseLatencyMillis": 1070
+    },
+    {
+      "attempt": 18,
+      "reservedAtUtc": "2026-12-01T04:25:48.970186800Z",
+      "inputTokens": 295,
+      "outputTokens": 54,
+      "totalTokens": 349,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "get_public_room"
+      ],
+      "responseLatencyMillis": 883
+    },
+    {
+      "attempt": 19,
+      "reservedAtUtc": "2026-12-01T04:25:53.989652700Z",
+      "inputTokens": 506,
+      "outputTokens": 88,
+      "totalTokens": 594,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "check_availability"
+      ],
+      "responseLatencyMillis": 1086
+    },
+    {
+      "attempt": 20,
+      "reservedAtUtc": "2026-12-01T04:25:59.018700500Z",
+      "inputTokens": 532,
+      "outputTokens": 87,
+      "totalTokens": 619,
+      "finishReason": "STOP",
+      "proposedTools": [],
+      "responseLatencyMillis": 1039
+    },
+    {
+      "attempt": 21,
+      "reservedAtUtc": "2026-12-01T04:26:06.126080100Z",
+      "inputTokens": 387,
+      "outputTokens": 20,
+      "totalTokens": 407,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "search_hotels"
+      ],
+      "responseLatencyMillis": 927
+    },
+    {
+      "attempt": 22,
+      "reservedAtUtc": "2026-12-01T04:26:11.131710600Z",
+      "inputTokens": 205,
+      "outputTokens": 52,
+      "totalTokens": 257,
+      "finishReason": "STOP",
+      "proposedTools": [],
+      "responseLatencyMillis": 1431
+    },
+    {
+      "attempt": 23,
+      "reservedAtUtc": "2026-12-01T04:26:18.589076800Z",
+      "inputTokens": 212,
+      "outputTokens": 52,
+      "totalTokens": 264,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "get_hotel"
+      ],
+      "responseLatencyMillis": 958
+    },
+    {
+      "attempt": 24,
+      "reservedAtUtc": "2026-12-01T04:26:23.609409100Z",
+      "inputTokens": 278,
+      "outputTokens": 38,
+      "totalTokens": 316,
+      "finishReason": "STOP",
+      "proposedTools": [],
+      "responseLatencyMillis": 1159
+    },
+    {
+      "attempt": 25,
+      "reservedAtUtc": "2026-12-01T04:26:30.791447600Z",
+      "inputTokens": 223,
+      "outputTokens": 55,
+      "totalTokens": 278,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "get_review_summaries"
+      ],
+      "responseLatencyMillis": 1200
+    },
+    {
+      "attempt": 26,
+      "reservedAtUtc": "2026-12-01T04:26:35.818855600Z",
+      "inputTokens": 243,
+      "outputTokens": 39,
+      "totalTokens": 282,
+      "finishReason": "STOP",
+      "proposedTools": [],
+      "responseLatencyMillis": 931
+    },
+    {
+      "attempt": 27,
+      "reservedAtUtc": "2026-12-01T04:26:42.845079600Z",
+      "inputTokens": 387,
+      "outputTokens": 20,
+      "totalTokens": 407,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "search_hotels"
+      ],
+      "responseLatencyMillis": 971
+    },
+    {
+      "attempt": 28,
+      "reservedAtUtc": "2026-12-01T04:26:47.871532200Z",
+      "inputTokens": 201,
+      "outputTokens": 50,
+      "totalTokens": 251,
+      "finishReason": "STOP",
+      "proposedTools": [],
+      "responseLatencyMillis": 923
+    },
+    {
+      "attempt": 29,
+      "reservedAtUtc": "2026-12-01T04:26:54.838681600Z",
+      "inputTokens": 212,
+      "outputTokens": 52,
+      "totalTokens": 264,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "get_hotel"
+      ],
+      "responseLatencyMillis": 758
+    },
+    {
+      "attempt": 30,
+      "reservedAtUtc": "2026-12-01T04:26:59.853052900Z",
+      "inputTokens": 278,
+      "outputTokens": 50,
+      "totalTokens": 328,
+      "finishReason": "STOP",
+      "proposedTools": [],
+      "responseLatencyMillis": 961
+    },
+    {
+      "attempt": 31,
+      "reservedAtUtc": "2026-12-01T04:27:06.852602300Z",
+      "inputTokens": 216,
+      "outputTokens": 54,
+      "totalTokens": 270,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "list_public_rooms"
+      ],
+      "responseLatencyMillis": 720
+    },
+    {
+      "attempt": 32,
+      "reservedAtUtc": "2026-12-01T04:27:11.859288200Z",
+      "inputTokens": 279,
+      "outputTokens": 50,
+      "totalTokens": 329,
+      "finishReason": "STOP",
+      "proposedTools": [],
+      "responseLatencyMillis": 1159
+    },
+    {
+      "attempt": 33,
+      "reservedAtUtc": "2026-12-01T04:27:19.182587500Z",
+      "inputTokens": 473,
+      "outputTokens": 81,
+      "totalTokens": 554,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "search_hotels"
+      ],
+      "responseLatencyMillis": 881
+    },
+    {
+      "attempt": 34,
+      "reservedAtUtc": "2026-12-01T04:27:24.202509Z",
+      "inputTokens": 491,
+      "outputTokens": 81,
+      "totalTokens": 572,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "search_hotels"
+      ],
+      "responseLatencyMillis": 887
+    },
+    {
+      "attempt": 35,
+      "reservedAtUtc": "2026-12-01T04:27:29.219591100Z",
+      "inputTokens": 199,
+      "outputTokens": 5,
+      "totalTokens": 204,
+      "finishReason": "STOP",
+      "proposedTools": [],
+      "responseLatencyMillis": 984
+    },
+    {
+      "attempt": 36,
+      "reservedAtUtc": "2026-12-01T04:27:36.276201200Z",
+      "inputTokens": 446,
+      "outputTokens": 62,
+      "totalTokens": 508,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "search_hotels"
+      ],
+      "responseLatencyMillis": 1004
+    },
+    {
+      "attempt": 37,
+      "reservedAtUtc": "2026-12-01T04:27:41.298762900Z",
+      "inputTokens": 239,
+      "outputTokens": 51,
+      "totalTokens": 290,
+      "finishReason": "STOP",
+      "proposedTools": [],
+      "responseLatencyMillis": 1003
+    },
+    {
+      "attempt": 38,
+      "reservedAtUtc": "2026-12-01T04:27:48.399356200Z",
+      "inputTokens": 387,
+      "outputTokens": 20,
+      "totalTokens": 407,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "search_hotels"
+      ],
+      "responseLatencyMillis": 727
+    },
+    {
+      "attempt": 39,
+      "reservedAtUtc": "2026-12-01T04:27:53.404638600Z",
+      "inputTokens": 201,
+      "outputTokens": 50,
+      "totalTokens": 251,
+      "finishReason": "STOP",
+      "proposedTools": [],
+      "responseLatencyMillis": 1071
+    },
+    {
+      "attempt": 40,
+      "reservedAtUtc": "2026-12-01T04:33:10.814721300Z",
+      "inputTokens": 472,
+      "outputTokens": 81,
+      "totalTokens": 553,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "search_hotels"
+      ],
+      "responseLatencyMillis": 1137
+    },
+    {
+      "attempt": 41,
+      "reservedAtUtc": "2026-12-01T04:33:15.837142300Z",
+      "inputTokens": 249,
+      "outputTokens": 36,
+      "totalTokens": 285,
+      "finishReason": "STOP",
+      "proposedTools": [],
+      "responseLatencyMillis": 1225
+    },
+    {
+      "attempt": 42,
+      "reservedAtUtc": "2026-12-01T04:33:20.841663Z",
+      "inputTokens": 449,
+      "outputTokens": 65,
+      "totalTokens": 514,
+      "finishReason": "STOP",
+      "proposedTools": [
+        "search_hotels"
+      ],
+      "responseLatencyMillis": 853
+    }
+  ]
+}

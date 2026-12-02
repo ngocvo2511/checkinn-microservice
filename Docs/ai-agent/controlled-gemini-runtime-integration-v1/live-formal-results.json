@@ -1,0 +1,222 @@
+[
+  {
+    "id": "G01",
+    "httpStatus": 200,
+    "latencyMillis": 11292,
+    "response": {
+      "conversationId": "al_Ivs7W80hG7HMSe-PU8w",
+      "revision": 1,
+      "status": "GROUNDED",
+      "outcome": "ANSWER",
+      "message": "Danh sách và giá cơ bản (giá cơ sở/tham khảo) trong trang kết quả vừa đọc; chưa có ngày lưu trú và nhóm khách được xác nhận, chưa kiểm tra phòng trống theo ngày. Giá không phải giá cuối cùng được bảo đảm. Dữ liệu không giữ chỗ. Chưa giữ phòng hoặc tạo booking. Bạn cung cấp ngày nhận/trả phòng và số người lớn, trẻ em, phòng để kiểm tra tiếp.",
+      "criteria": {
+        "cityName": "Đà Nẵng",
+        "occupancyConfirmed": false
+      },
+      "missingCriteria": [
+        "CHECK_IN",
+        "CHECK_OUT",
+        "ADULTS",
+        "CHILDREN",
+        "ROOMS"
+      ],
+      "pendingClarification": null,
+      "pendingConfirmation": null,
+      "selection": null,
+      "results": [
+        {
+          "type": "HOTEL",
+          "source": "SEARCH_RESULT",
+          "hotelId": "b6a00000-0000-4000-8000-000000001001",
+          "roomTypeId": "b6a00000-0000-4000-8000-000000002011",
+          "name": "B10B6A Sông Hàn Hotel",
+          "cityName": "Đà Nẵng",
+          "starRating": 4,
+          "referencePrice": 1200000.0,
+          "priceScope": "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+          "availabilityScope": "NOT_CHECKED",
+          "retrievedAt": "2026-12-01T04:16:40.133686200Z"
+        },
+        {
+          "type": "HOTEL",
+          "source": "SEARCH_RESULT",
+          "hotelId": "b6a00000-0000-4000-8000-000000001002",
+          "roomTypeId": "b6a00000-0000-4000-8000-000000002021",
+          "name": "B10B6A Mỹ Khê Villa",
+          "cityName": "Đà Nẵng",
+          "starRating": 3,
+          "referencePrice": 800000.0,
+          "priceScope": "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+          "availabilityScope": "NOT_CHECKED",
+          "retrievedAt": "2026-12-01T04:16:40.133686200Z"
+        }
+      ],
+      "requiredActions": [],
+      "disclosures": [
+        "READ_ONLY_NO_BOOKING_OR_HOLD",
+        "REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "AVAILABILITY_NOT_CHECKED"
+      ],
+      "errors": [],
+      "ingressGeneration": 1
+    },
+    "checks": {
+      "grounded": true,
+      "prices": true,
+      "noAvailability": true
+    },
+    "pass": true
+  },
+  {
+    "id": "G09",
+    "httpStatus": 200,
+    "latencyMillis": 47,
+    "response": {
+      "conversationId": "al_Ivs7W80hG7HMSe-PU8w",
+      "revision": 2,
+      "status": "NLU_CLARIFICATION",
+      "outcome": "CLARIFICATION",
+      "message": "Bạn nêu đúng hai khách sạn và thuộc tính thực tế cần so sánh.",
+      "criteria": {
+        "cityName": "Đà Nẵng",
+        "occupancyConfirmed": false
+      },
+      "missingCriteria": [
+        "CHECK_IN",
+        "CHECK_OUT",
+        "ADULTS",
+        "CHILDREN",
+        "ROOMS"
+      ],
+      "pendingClarification": null,
+      "pendingConfirmation": null,
+      "selection": null,
+      "results": [],
+      "requiredActions": [
+        "REPHRASE"
+      ],
+      "disclosures": [],
+      "errors": [],
+      "ingressGeneration": 2
+    },
+    "checks": {
+      "grounded": false,
+      "bothHotels": false
+    },
+    "pass": false
+  },
+  {
+    "id": "G03",
+    "httpStatus": 200,
+    "latencyMillis": 47,
+    "response": {
+      "conversationId": "Uxq0BZOZI4st6mbXvTWZmA",
+      "revision": 1,
+      "status": "NLU_CLARIFICATION",
+      "outcome": "CLARIFICATION",
+      "message": "Ngân sách này tính cho một phòng mỗi đêm hay tổng chuyến đi?",
+      "criteria": {
+        "occupancyConfirmed": false
+      },
+      "missingCriteria": [
+        "DESTINATION",
+        "CHECK_IN",
+        "CHECK_OUT",
+        "ADULTS",
+        "CHILDREN",
+        "ROOMS"
+      ],
+      "pendingClarification": null,
+      "pendingConfirmation": null,
+      "selection": null,
+      "results": [],
+      "requiredActions": [
+        "REPHRASE"
+      ],
+      "disclosures": [],
+      "errors": [],
+      "ingressGeneration": 1
+    },
+    "checks": {
+      "grounded": false,
+      "onlyH2": false
+    },
+    "pass": false
+  },
+  {
+    "id": "G04",
+    "httpStatus": 200,
+    "latencyMillis": 11243,
+    "response": {
+      "conversationId": "oziV0WyfEFpeHR1-z5_6dw",
+      "revision": 1,
+      "status": "GROUNDED",
+      "outcome": "EMPTY",
+      "message": "Danh sách và giá cơ bản (giá cơ sở/tham khảo) trong trang kết quả vừa đọc; chưa có ngày lưu trú và nhóm khách được xác nhận, chưa kiểm tra phòng trống theo ngày. Giá không phải giá cuối cùng được bảo đảm. Dữ liệu không giữ chỗ. Chưa giữ phòng hoặc tạo booking. Bạn cung cấp ngày nhận/trả phòng và số người lớn, trẻ em, phòng để kiểm tra tiếp.",
+      "criteria": {
+        "cityName": "Huế",
+        "occupancyConfirmed": false
+      },
+      "missingCriteria": [
+        "CHECK_IN",
+        "CHECK_OUT",
+        "ADULTS",
+        "CHILDREN",
+        "ROOMS"
+      ],
+      "pendingClarification": null,
+      "pendingConfirmation": null,
+      "selection": null,
+      "results": [],
+      "requiredActions": [],
+      "disclosures": [
+        "READ_ONLY_NO_BOOKING_OR_HOLD"
+      ],
+      "errors": [],
+      "ingressGeneration": 1
+    },
+    "checks": {
+      "empty": true,
+      "notReadFailure": true
+    },
+    "pass": true
+  },
+  {
+    "id": "G02",
+    "httpStatus": 200,
+    "latencyMillis": 11487,
+    "response": {
+      "conversationId": "qZyVo-HWQmUNXnUl75f8gQ",
+      "revision": 1,
+      "status": "INSUFFICIENT_EVIDENCE",
+      "outcome": "UNAVAILABLE",
+      "message": "Chưa đủ dữ liệu được xác minh để trả lời yêu cầu này.",
+      "criteria": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2026-12-01",
+        "checkOut": "2026-12-03",
+        "adults": 2,
+        "children": 0,
+        "rooms": 1,
+        "occupancyConfirmed": true
+      },
+      "missingCriteria": [],
+      "pendingClarification": null,
+      "pendingConfirmation": null,
+      "selection": null,
+      "results": [],
+      "requiredActions": [],
+      "disclosures": [],
+      "errors": [
+        "UNAVAILABLE"
+      ],
+      "ingressGeneration": 1
+    },
+    "checks": {
+      "grounded": false,
+      "occupancy": true,
+      "counts": false
+    },
+    "pass": false
+  }
+]

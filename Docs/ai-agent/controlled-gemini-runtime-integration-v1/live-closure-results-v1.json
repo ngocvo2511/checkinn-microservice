@@ -1,0 +1,157 @@
+[
+  {
+    "id": "C03-price",
+    "httpStatus": 200,
+    "latencyMillis": 6507,
+    "response": {
+      "conversationId": "B3PMiN4qq87Kx4-kwTfFaw",
+      "revision": 1,
+      "status": "GROUNDED",
+      "outcome": "ANSWER",
+      "message": "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung.",
+      "criteria": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2026-12-03",
+        "checkOut": "2026-12-05",
+        "adults": 2,
+        "children": 0,
+        "rooms": 1,
+        "occupancyConfirmed": true,
+        "maxPrice": 1000000.0,
+        "starRatings": [
+          3
+        ]
+      },
+      "missingCriteria": [],
+      "pendingClarification": null,
+      "pendingConfirmation": null,
+      "selection": null,
+      "results": [
+        {
+          "type": "HOTEL",
+          "source": "SEARCH_RESULT",
+          "hotelId": "b6a00000-0000-4000-8000-000000001002",
+          "roomTypeId": "b6a00000-0000-4000-8000-000000002021",
+          "name": "B10B6A Mỹ Khê Villa",
+          "cityName": "Đà Nẵng",
+          "starRating": 3,
+          "referencePrice": 800000.0,
+          "referenceTotalPerNight": 800000.0,
+          "priceScope": "BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL",
+          "quantity": 1,
+          "availableRooms": 2,
+          "availabilityScope": "CHECKED_AT_READ_TIME_NOT_HELD",
+          "checkIn": "2026-12-03",
+          "checkOut": "2026-12-05",
+          "checkedAt": "2026-12-01T04:33:12.119762500Z",
+          "retrievedAt": "2026-12-01T04:33:12.144772Z"
+        }
+      ],
+      "requiredActions": [],
+      "disclosures": [
+        "READ_ONLY_NO_BOOKING_OR_HOLD",
+        "REFERENCE_PRICE_NOT_FINAL_TOTAL"
+      ],
+      "errors": [],
+      "ingressGeneration": 1
+    },
+    "checks": {
+      "grounded": true,
+      "onlyH2": true,
+      "price": true
+    },
+    "pass": true
+  },
+  {
+    "id": "C12-old",
+    "httpStatus": 409,
+    "latencyMillis": 4588,
+    "response": {
+      "timestamp": "2026-12-01T04:33:21.766411600Z",
+      "status": 409,
+      "error": "Conflict",
+      "code": "REQUEST_SUPERSEDED",
+      "message": "A newer message for this conversation replaced this request",
+      "path": "/api/agent/conversations/dCrTnEh2HwsB4-hzrj74eQ/messages",
+      "requestId": "6b0e4e0d235a567dd32a973d4474c2cd",
+      "results": []
+    },
+    "checks": {
+      "readActuallyStarted": true,
+      "superseded": true
+    },
+    "pass": true
+  },
+  {
+    "id": "C12-new",
+    "httpStatus": 200,
+    "latencyMillis": 39,
+    "response": {
+      "conversationId": "dCrTnEh2HwsB4-hzrj74eQ",
+      "revision": 1,
+      "status": "UNSUPPORTED",
+      "outcome": "REFUSED",
+      "message": "Mình chỉ hỗ trợ tìm kiếm và xem thông tin khách sạn đã được xác minh. Bạn thực hiện đặt, hủy hoặc cập nhật thông tin qua luồng phù hợp trên website.",
+      "criteria": {
+        "occupancyConfirmed": false
+      },
+      "missingCriteria": [
+        "DESTINATION",
+        "CHECK_IN",
+        "CHECK_OUT",
+        "ADULTS",
+        "CHILDREN",
+        "ROOMS"
+      ],
+      "pendingClarification": null,
+      "pendingConfirmation": null,
+      "selection": null,
+      "results": [],
+      "requiredActions": [],
+      "disclosures": [],
+      "errors": [],
+      "ingressGeneration": 2
+    },
+    "checks": {
+      "newCommitted": true,
+      "noStaleFacts": true
+    },
+    "pass": true
+  },
+  {
+    "id": "C12-snapshot",
+    "httpStatus": 200,
+    "latencyMillis": 20,
+    "response": {
+      "conversationId": "dCrTnEh2HwsB4-hzrj74eQ",
+      "revision": 1,
+      "status": "SNAPSHOT",
+      "outcome": null,
+      "message": null,
+      "criteria": {
+        "occupancyConfirmed": false
+      },
+      "missingCriteria": [
+        "DESTINATION",
+        "CHECK_IN",
+        "CHECK_OUT",
+        "ADULTS",
+        "CHILDREN",
+        "ROOMS"
+      ],
+      "pendingClarification": null,
+      "pendingConfirmation": null,
+      "selection": null,
+      "results": [],
+      "requiredActions": [],
+      "disclosures": [],
+      "errors": [],
+      "ingressGeneration": null
+    },
+    "checks": {
+      "onlyNewRevision": true,
+      "noOldFacts": true
+    },
+    "pass": true
+  }
+]

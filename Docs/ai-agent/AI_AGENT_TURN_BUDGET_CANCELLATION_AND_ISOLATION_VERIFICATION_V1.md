@@ -12,4 +12,4 @@ Existing lease/stale revision/relative update/selection-event concurrency/sessio
 
 Missing: every exhaustion limit as an independently frozen complete Vietnamese conversation and deterministic injection at every requested dispatch/immediately-before-commit point. Shared unit/policy controls prove their own boundary. Cooperative polling does not prove atomic cancellation at every race instant. These gaps prevent full requested qualification; E30 remains NOT_RUN.
 
-[Executed counters](full-synthetic-e2e-v1/budget-counters-v1.json), [in-flight observation](full-synthetic-e2e-v1/context-inflight-cancellation.json), [full package log](full-synthetic-e2e-v1/final-package-v2.log).
+[Executed counters](EVIDENCE_ARCHIVE.md#file-7ea5a1b9a161), [in-flight observation](full-synthetic-e2e-v1/context-inflight-cancellation.json), [full package log](full-synthetic-e2e-v1/final-package-v2.log).

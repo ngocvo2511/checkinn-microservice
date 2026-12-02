@@ -489,24 +489,39 @@ class OrchestrationTest {
         return new AgentProperties(true, AgentProperties.Provider.GEMINI, "gemini-offline-fixture", "GEMINI_API_KEY",
                 Duration.ofSeconds(2), Duration.ofSeconds(2), Duration.ofSeconds(10), 6, 6, requests, 2, 0, false);
     }
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"1000000", "1000000.000", "1000000.001", "1000001"})
+    void exactPriceValueComparisonAcceptsEquivalentJsonNumbersWithoutRounding(String price) {
+        var criteria = new HashMap<>(full());
+        criteria.put("maxPrice", new SearchCriteriaState.Slot(JSON.getNodeFactory().numberNode(new java.math.BigDecimal("1E+6")), SearchCriteriaState.Origin.USER_CONFIRMED));
+        ObjectNode args;
+        try { args = (ObjectNode) JSON.readTree(searchArgs()); args.set("maxPrice", JSON.readTree(price)); }
+        catch (Exception failure) { throw new AssertionError(failure); }
+        String proposalArgs = args.toString();
+        var agent = agent(List.of(r -> tools(proposal("search_hotels", proposalArgs)), OrchestrationTest::grounded));
+        var result = agent.turn(request("price-representation", 0, PolicyExecutor.Intent.SEARCH, criteria));
+        boolean equivalent = new java.math.BigDecimal(price).compareTo(new java.math.BigDecimal("1000000")) == 0;
+        assertThat(result.budget().httpAttempts()).isEqualTo(equivalent ? 1 : 0);
+        assertThat(http).hasValue(equivalent ? 1 : 0);
+        assertThat(result.budget().policyDenials()).isEqualTo(equivalent ? 0 : 1);
+    }
     @Test void geminiProtocolKeepsTwoProposalRoundsAndFinalStrictGroundingWithinThreeRequests() {
         var scripted = new FakeLlmProviderAdapter(List.of(
-                r -> { assertThat(r.responseFormat()).isNull(); return tools(proposal("search_hotels", searchArgs())); },
-                r -> { assertThat(r.responseFormat()).isNull(); return tools(proposal("search_hotels", searchArgs())); },
+                r -> { assertThat(r.responseFormat()).isNull(); return tools(proposal("get_public_room", "{\"roomTypeId\":\"" + R + "\"}")); },
+                r -> { assertThat(r.responseFormat()).isNull(); return tools(proposal("check_availability", "{\"roomTypeId\":\"" + R + "\",\"checkIn\":\"2026-12-01\",\"checkOut\":\"2026-12-03\",\"quantity\":1}")); },
                 r -> { assertThat(r.toolSpecifications()).isNullOrEmpty(); assertThat(r.responseFormat().jsonSchema()).isNotNull(); return grounded(r); }));
         var agent = agent(scripted, geminiLimits(3));
-        var result = agent.turn(request("gemini-phases", 0, PolicyExecutor.Intent.SEARCH, full()));
+        var result = agent.turn(request("gemini-phases", 0, PolicyExecutor.Intent.AVAILABILITY, full()));
         assertThat(result.answer().category()).isEqualTo("GROUNDED"); assertThat(result.budget().modelRequests()).isEqualTo(3);
-        assertThat(result.budget().toolRounds()).isEqualTo(2); assertThat(http).hasValue(1); // Duplicate remains policy denied.
+        assertThat(result.budget().toolRounds()).isEqualTo(2); assertThat(http).hasValue(2);
     }
     @Test void geminiProposalProseRequiresSeparateEvidencePhaseAndCannotBypassGrounding() {
         var agent = agent(new FakeLlmProviderAdapter(List.of(
                 r -> tools(proposal("search_hotels", searchArgs())),
-                r -> text("invented factual prose must never render"),
-                r -> { assertThat(r.toolSpecifications()).isNullOrEmpty(); return text("{\"evidenceIds\":[\"unknown-evidence\"]}"); })), geminiLimits(3));
+                r -> { assertThat(r.toolSpecifications()).isNullOrEmpty(); return text("invented factual prose must never render"); })), geminiLimits(3));
         var result = agent.turn(request("gemini-prose", 0, PolicyExecutor.Intent.SEARCH, full()));
         assertThat(result.answer().category()).isEqualTo("GROUNDING_REJECTED"); assertThat(result.answer().facts()).isEmpty();
-        assertThat(result.budget().modelRequests()).isEqualTo(3); assertThat(http).hasValue(1);
+        assertThat(result.budget().modelRequests()).isEqualTo(2); assertThat(http).hasValue(1);
     }
     @Test void geminiFinalEvidencePhaseCannotExecuteLateToolProposalsOrRequestFourthCall() {
         var agent = agent(new FakeLlmProviderAdapter(List.of(

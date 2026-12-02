@@ -31,7 +31,7 @@ Paired5 common inputs: FAIL→PASS0, PASS→FAIL1, PASS→PASS1, FAIL→FAIL3. R
 |Backend acceptance/false acceptance/false rejection/parser exceptions|NOT_RUN|NOT_RUN|NOT_COMPARABLE|
 |Latency/tokens|N/A|N/A|NOT_COMPARABLE|
 
-Forty sample identities/expected outcomes remain in [baseline40 plan](nlu-quality-v1/baseline40-observations-v1.json). All40 pairs NOT_COMPARABLE; none silently excluded. No offline replay campaign because backend/parser unchanged; recorded compatibility tests remain OFFLINE_REGRESSION, not new live Gemini or replay improvement evidence.
+Forty sample identities/expected outcomes remain in [baseline40 plan](EVIDENCE_ARCHIVE.md#file-8056c1b7dee1). All40 pairs NOT_COMPARABLE; none silently excluded. No offline replay campaign because backend/parser unchanged; recorded compatibility tests remain OFFLINE_REGRESSION, not new live Gemini or replay improvement evidence.
 
 ## Model versus backend
 

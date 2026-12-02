@@ -1,3 +1,14 @@
+## Current: Batch 10B.8 (01/12/2026) — local live chatbot
+
+Production Gemini runtime and production frontend start/stop instructions:
+[`full-system-acceptance-v1/README.md`](../Docs/ai-agent/full-system-acceptance-v1/README.md).
+One process-local opt-in and durable journal cover all messages in an authorized
+session; no scripted FAKE bridge or per-message approval campaign is needed.
+Defaults remain OFF/FAKE/live OFF. Keep room identity/evidence at 30s, original
+scope/parent validation and fresh READs. Frontend 50s surrounds Gateway 45s without
+increasing Agent/model/tool budgets. Dedicated single-connection Gemini transport
+avoids a pooled connection cancellation/cleanup race; provider retry stays zero.
+
 ## Current: Batch 10B.5B-R (29/11/2026) — JWT revocation and session generation parity
 
 The Public Agent API (`/api/agent/conversations/**`) now checks, on every request and after full JWT verification,
@@ -175,7 +186,7 @@ Offline recorded-response regression (no key/network to Gemini):
 mvn -o -B -ntp -pl ai-agent-service '-Dtest=GeminiCompatibilityTest,GeminiNluQualityTest,GeminiLocalEvaluationTest' test
 ```
 
-This replays recorded compatibility responses and fake proposals through existing validators; it is not a new live evaluation or a before/after backend improvement campaign. No batch replay campaign was run because parser/backend semantics did not change. [Machine evidence](../Docs/ai-agent/nlu-quality-v1/aggregate-metrics-v1.json), [offline replay status](../Docs/ai-agent/nlu-quality-v1/offline-replay-v1.json). Raw synthetic bodies remain in ignored `.local/batch10b4d/*.json.responses/`; contract snapshots preserve exact instruction/schema bytes and digests.
+This replays recorded compatibility responses and fake proposals through existing validators; it is not a new live evaluation or a before/after backend improvement campaign. No batch replay campaign was run because parser/backend semantics did not change. [Machine evidence](../Docs/ai-agent/nlu-quality-v1/aggregate-metrics-v1.json), [offline replay status](../Docs/ai-agent/EVIDENCE_ARCHIVE.md#file-822cade9942d). Raw synthetic bodies remain in ignored `.local/batch10b4d/*.json.responses/`; contract snapshots preserve exact instruction/schema bytes and digests.
 
 ---
 
@@ -559,3 +570,26 @@ Agent endpoint answers `503 AGENT_DISABLED` *after* authentication.
 - Never run it against shared infrastructure: start the topology with
   `Docs/ai-agent/local-backend-runtime-integration-v1/{local_cluster.py,runtime.py}` and run it with `run_flows.py`.
   Report: `Docs/ai-agent/BATCH10B6A_LOCAL_BACKEND_RUNTIME_INTEGRATION_REPORT.md`.
+
+## Batch 10B.6B — controlled Gemini runtime integration (development target met)
+
+The existing Gemini adapter now supports the public runtime through explicit process-local
+`checkinn.gemini-runtime.enabled=true` and a durable `checkinn.gemini-runtime.journal` under `.local/`.
+All existing model/privacy/quota verification gates remain required. Defaults stay OFF/FAKE/live OFF.
+The deterministic NLU resolves criteria; Gemini receives only intent/criteria, scoped targets and minimal
+evidence identity. PolicyExecutor admits proposals and GroundingGate renders backend facts.
+The batch budget enforces at most 60 attempts, one in flight, 5s spacing, a 200000-token rolling reservation
+ceiling (conservatively 11 full-cap calls/60s), and an aggregate 60-minute deadline. Known-usage journal
+resume preserves counters and the original deadline; STOP/unknown outcomes cannot resume. No automatic retry or fallback is added.
+
+Actual production Agent/Gemini/Gateway/synthetic-domain runtime was executed after operator verification:
+42/60 attempts, 15741 tokens, supported core behavior coverage 12/12 across retained frozen phases.
+Initial failed observations remain recorded. Agent 1468 invocations (0 F/E, 5 opt-in skips), Gateway 22/22;
+E30-CURRENT-POLICY-V1 remains PASS. Runtime stopped and campaign sealed. Physical test fixture deletion
+was blocked by automatic approval review; private stopped fixtures remain retained.
+See [the Batch 10B.6B report](../Docs/ai-agent/BATCH10B6B_CONTROLLED_GEMINI_RUNTIME_INTEGRATION_REPORT.md)
+and [runtime/evidence notes](../Docs/ai-agent/controlled-gemini-runtime-integration-v1/README.md).
+
+## Historical evaluation evidence
+
+Large raw run outputs are kept in a checksum-verified release archive; normal Maven tests use the inputs retained in Git and need no archive download. See [evidence storage, download and restoration](../Docs/ai-agent/EVIDENCE_ARCHIVE.md). New output belongs in `.local/agent-evidence/<run-id>/` or `target/`. Historical analysis scripts retain their original paths and must only be run after reviewing their prerequisites.

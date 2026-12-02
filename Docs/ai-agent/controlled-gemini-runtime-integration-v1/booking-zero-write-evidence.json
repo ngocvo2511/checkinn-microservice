@@ -1,0 +1,6 @@
+{
+  "bookings": 0,
+  "payments": 0,
+  "refund_requests": 0,
+  "booking_event_outbox": 0
+}

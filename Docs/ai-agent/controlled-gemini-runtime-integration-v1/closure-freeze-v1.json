@@ -1,0 +1,17 @@
+{
+  "phase": "CLOSURE_FROZEN_BEFORE_DISPATCH",
+  "sameCampaign": true,
+  "consumed": 39,
+  "remaining": 21,
+  "deadlineUtc": "2026-12-01T05:16:38.633564900Z",
+  "expected": {
+    "C03-price": "New Dec03-Dec05 stay, exact maxPrice 1000000 VND/night + 3 stars, H2 only at 800000",
+    "C12": "Actual domain READ observed pending; old409 REQUEST_SUPERSEDED, new200 revision1 unsupported, snapshot revision1 no stale facts"
+  },
+  "journalSha256": "a43e64c195bc8932d9e26a2afd60a4f1e9d62ab08116e3167cbda5ceffdd4a93",
+  "sha256": {
+    "Docs/ai-agent/controlled-gemini-runtime-integration-v1/run_closure.py": "9ef485484b684df7415f92131d0f94ee8f29cfcdab51fad22cb71aa5350ace76",
+    "Docs/ai-agent/controlled-gemini-runtime-integration-v1/read_proxy.py": "ac4fa0d5a24a0ef2eb3bfa5108e2468d9893606c52e5f14a874fbb7f85da30bb",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/PolicyExecutor.java": "e9f340fa21872064dba7f5c1c3d893a4baece77214d6c7e11e046332794dd677"
+  }
+}

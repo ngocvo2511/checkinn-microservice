@@ -4,7 +4,7 @@
 
 ## Actual response replay
 
-Original source: [immutable baseline observations](semantic-extraction-fix-v1/baseline40-observations-v1.json), backed by retained synthetic provider envelopes in `ai-agent-service/.local/batch10b4d-fix/baseline40-v1.json.responses/`. The new replay command reads only retained response text, original utterance and original evaluation clock (`2026-11-24T08:20:13.585702100Z`). Original expected extraction and model correctness classification remain frozen. No provider, credential, domain or database calls.
+Original source: [immutable baseline observations](EVIDENCE_ARCHIVE.md#file-76ebe3e55e2b), backed by retained synthetic provider envelopes in `ai-agent-service/.local/batch10b4d-fix/baseline40-v1.json.responses/`. The new replay command reads only retained response text, original utterance and original evaluation clock (`2026-11-24T08:20:13.585702100Z`). Original expected extraction and model correctness classification remain frozen. No provider, credential, domain or database calls.
 
 All20 schema-valid responses were replayed before and after the fix. Three retained invalid extractions were also replayed and remain strictly rejected. Two historical provider503 failures have no extraction text and remain REPLAY_NOT_AVAILABLE; they are not fabricated. `GeminiHistoricalReplay` labels actual response text versus structured-response fallback and records source/response hashes. Historical files were not edited.
 
@@ -18,7 +18,7 @@ All20 schema-valid responses were replayed before and after the fix. Three retai
 |False rejection / correct|2/7 (28.57%)|0/7 (0%)|
 |Backend classification accuracy|15/20 (75%)|20/20 (100%)|
 
-Evidence: [before](semantic-corroboration-final-v1/replay-before-v1.json), [after](semantic-corroboration-final-v1/replay-after-v1.json), [machine matrix](semantic-corroboration-final-v1/backend-before-after-matrix-v1.json). These finite replay results do not establish zero error on arbitrary Vietnamese requests.
+Evidence: [before](EVIDENCE_ARCHIVE.md#file-289b01cd51d4), [after](EVIDENCE_ARCHIVE.md#file-702ccc2b4d86), [machine matrix](semantic-corroboration-final-v1/backend-before-after-matrix-v1.json). These finite replay results do not establish zero error on arbitrary Vietnamese requests.
 
 ## Changed decisions and independent rules
 

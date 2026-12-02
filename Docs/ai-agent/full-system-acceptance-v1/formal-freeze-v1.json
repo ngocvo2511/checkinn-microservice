@@ -1,0 +1,47 @@
+{
+  "createdAt": "2026-12-01T08:22:19.631096+00:00",
+  "authorization": "User confirmed 40 HTTP attempts and current project eligibility/quota in this chat",
+  "budget": {
+    "attempts": 40,
+    "model": "gemini-3.5-flash-lite",
+    "concurrency": 1,
+    "rpm": 12,
+    "minimumSpacingSeconds": 5,
+    "rollingReservationTokens": 200000,
+    "inputCap": 16384,
+    "outputCap": 1024,
+    "deadlineSeconds": 3600,
+    "retry": 0,
+    "fallback": false
+  },
+  "ttlDecision": "Keep 30s; selection and references require EvidenceLedger.current(), no safe independent identity storage currently exists. Improve original-read TTL warning and explicit recovery.",
+  "frontendDeadlineMs": 50000,
+  "journeys": [
+    "J1 login/browse reference prices; dated 02-04 Dec occupancy 2/0/1; hotel detail/reviews/rooms; availability; 05-07 Dec sold out; desktop/mobile; 31s room reference expiry and explicit fresh-list recovery",
+    "J2 dated search/comparison; new dates 03-05 Dec max 1000000 VND per room night and 3 stars; occupancy 3/0/1 pending + exact confirmation; Hue empty; unsupported WRITE/injection; ownership",
+    "J3 offline mock browser and regression faults: supersession, timeout GET recovery, no POST replay, logout/account switch, auth/grounding races"
+  ],
+  "expected": {
+    "browseHotels": 2,
+    "browsePrices": [
+      1200000,
+      800000
+    ],
+    "reviews": {
+      "totalReviews": 2,
+      "averageRating": 8.5
+    },
+    "rooms": [
+      "B10B6A Deluxe Double",
+      "B10B6A Family Suite"
+    ],
+    "unapprovedRoomAbsent": true,
+    "availableRooms": 3,
+    "soldOutRooms": 0,
+    "filteredHotels": 1,
+    "filteredPrice": 800000,
+    "foreignConversationStatus": 404,
+    "expiredRoomReferenceStatus": 409
+  },
+  "execution": "NOT_STARTED"
+}

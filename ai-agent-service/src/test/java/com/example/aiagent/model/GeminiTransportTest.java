@@ -64,6 +64,10 @@ class GeminiTransportTest {
     void cancellationClosesUnderlyingSocketWhileWaitingForHeadersOrBody(boolean bodyStarted) throws Exception {
         socketAbort(bodyStarted, true);
     }
+    @org.junit.jupiter.api.RepeatedTest(10)
+    void cancellationRacingResponseCleanupStillAbortsSocket() throws Exception {
+        socketAbort(true, true);
+    }
     @ParameterizedTest @ValueSource(ints = {400,401,403,429,500,502,503,504})
     void localErrorsCaptureSanitizedEvidenceWithoutRetries(int status) throws Exception {
         var calls = new AtomicInteger();

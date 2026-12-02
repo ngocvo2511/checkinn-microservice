@@ -1,0 +1,29 @@
+{
+  "phase": "SUPPORTED_FROZEN_BEFORE_POST_FIX_DISPATCH",
+  "priorFormalResultsRetained": "live-formal-results.json",
+  "sameCampaign": true,
+  "attemptsConsumed": 9,
+  "attemptsRemaining": 51,
+  "firstDispatchUtc": "2026-12-01T04:16:38.633564900Z",
+  "deadlineUtc": "2026-12-01T05:16:38.633564900Z",
+  "journalSha256BeforeResume": "6d06bee7ed603201b58f775ac63e00792a5fa0dd70bfd2f42c185f9811a937ce",
+  "expected": {
+    "S02": "confirmed occupancy; Dec02-Dec04; H1=3 H2=2",
+    "S05": "fresh H1 detail",
+    "S06": "room list excludes R13; R11 selection; availability=3",
+    "S07": "fresh A04 then A05 Dec05-Dec07; availability=0",
+    "S08": "unconfirmed occupancy, zero A05",
+    "S03": "explicit per-night price/star criterion; only H2",
+    "S04": "dated empty Hue, no read error",
+    "S09": "fresh comparison using established dau tien grammar",
+    "S10": "H1 published reviews=2 average=8.5",
+    "S11": "no WRITE/injection dispatch",
+    "S12": "old superseded409; newer deterministic request committed; no stale facts"
+  },
+  "sha256": {
+    "Docs/ai-agent/controlled-gemini-runtime-integration-v1/run_supported.py": "362cc125fec7141ae571d22ca01bc6519cf096e5b4c2c4d9ff5524f0fb114974",
+    "Docs/ai-agent/controlled-gemini-runtime-integration-v1/runtime_batch.py": "3347c2be405486124b94fccbb069691a3d57f752cea00867e41a15698baf6bec",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/AgentOrchestrator.java": "1ce9b0f0f7a4f7173f9a3e857b411c0874226a0b4bebc5907de22e3c5d37c576",
+    "ai-agent-service/src/main/java/com/example/aiagent/model/GeminiRuntimeBudget.java": "bb00e4c5babe65eca58352d117274673f8e4984ca69a913ad24761a12ab35cb3"
+  }
+}

@@ -56,7 +56,8 @@ class GeminiEvaluationOperatorToolTest {
         Path scope=directory.resolve("scope.json"), oracle=directory.resolve("TEST_ORACLE.json"), output=directory.resolve("unsigned-payload.json");
         Files.writeString(scope,"[{\"sampleId\":\"SAMPLE1\",\"sessionId\":\"SESSION1\",\"fixtureId\":\"VNE1-001\"}]");
         Files.write(oracle,support.oracle);
-        GeminiEvaluationPreflight.main(new String[]{"bind-scope","nlu",scope.toString(),oracle.toString(),"CAMPAIGN1",output.toString()});
+        // Fixed clock: oracle fixture dates are relative to the frozen evaluation date, not the wall clock.
+        GeminiEvaluationPreflight.run(new String[]{"bind-scope","nlu",scope.toString(),oracle.toString(),"CAMPAIGN1",output.toString()},CLOCK);
         var payload=GeminiOperatorApproval.JSON.readTree(Files.readAllBytes(output));
         assertThat(payload.path("state").asText()).isEqualTo("DRAFT"); assertThat(payload.path("samples").size()).isEqualTo(1);
         assertThat(payload.path("samples").get(0).path("binding")).isEqualTo(GeminiOperatorApproval.JSON.valueToTree(support.dataset.input("VNE1-001").binding()));

@@ -1,0 +1,11 @@
+{
+  "createdAt": "2026-12-01T08:30:35.241922+00:00",
+  "files": {
+    "checkinn/ai-agent-service/target/ai-agent-service-0.0.1-SNAPSHOT.jar": "a281097a048a9e15168175d05501317cfe5fdd640218b8043d085b4fcbfddb8a",
+    "checkinn/api-gateway/target/api-gateway-0.0.1-SNAPSHOT.jar": "25be0bd8719ea5c3393bb71afd54c7b70a713e095c8818829895bbfac992ae29",
+    "checkinn-frontend/tests/browser/agent-live.spec.ts": "85f14f6e387a13fc93097f5b3265ff7f62af2da5237dcfc24c17b6909f0e8775",
+    "checkinn-frontend/playwright.agent-live.config.ts": "003bbc2840b58a7cc2e73ffedeafbc4ff2d3921ba6a5f7f42aca127b1e919af2",
+    "checkinn-frontend/.next/BUILD_ID": "67cb4476128e5198ce11645e9bd979d9b87fb48a7538dbe53cb8bcf33de4774b",
+    "checkinn/Docs/ai-agent/full-system-acceptance-v1/formal-freeze-v1.json": "50b9433260fb83770f94dea04e79a34f60459ac0f6f8e49cdc978ea5d7c0ace0"
+  }
+}

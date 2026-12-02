@@ -1,0 +1,771 @@
+[
+  {
+    "id": "S02-dated",
+    "httpStatus": 200,
+    "latencyMillis": 6426,
+    "response": {
+      "conversationId": "rg9Tzy9_uTEMsrImcxILlg",
+      "revision": 1,
+      "status": "GROUNDED",
+      "outcome": "ANSWER",
+      "message": "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung.",
+      "criteria": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2026-12-02",
+        "checkOut": "2026-12-04",
+        "adults": 2,
+        "children": 0,
+        "rooms": 1,
+        "occupancyConfirmed": true
+      },
+      "missingCriteria": [],
+      "pendingClarification": null,
+      "pendingConfirmation": null,
+      "selection": null,
+      "results": [
+        {
+          "type": "HOTEL",
+          "source": "SEARCH_RESULT",
+          "hotelId": "b6a00000-0000-4000-8000-000000001001",
+          "roomTypeId": "b6a00000-0000-4000-8000-000000002011",
+          "name": "B10B6A Sông Hàn Hotel",
+          "cityName": "Đà Nẵng",
+          "starRating": 4,
+          "referencePrice": 1200000.0,
+          "referenceTotalPerNight": 1200000.0,
+          "priceScope": "BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL",
+          "quantity": 1,
+          "availableRooms": 3,
+          "availabilityScope": "CHECKED_AT_READ_TIME_NOT_HELD",
+          "checkIn": "2026-12-02",
+          "checkOut": "2026-12-04",
+          "checkedAt": "2026-12-01T04:25:03.946944Z",
+          "retrievedAt": "2026-12-01T04:25:04.013994400Z"
+        },
+        {
+          "type": "HOTEL",
+          "source": "SEARCH_RESULT",
+          "hotelId": "b6a00000-0000-4000-8000-000000001002",
+          "roomTypeId": "b6a00000-0000-4000-8000-000000002021",
+          "name": "B10B6A Mỹ Khê Villa",
+          "cityName": "Đà Nẵng",
+          "starRating": 3,
+          "referencePrice": 800000.0,
+          "referenceTotalPerNight": 800000.0,
+          "priceScope": "BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL",
+          "quantity": 1,
+          "availableRooms": 2,
+          "availabilityScope": "CHECKED_AT_READ_TIME_NOT_HELD",
+          "checkIn": "2026-12-02",
+          "checkOut": "2026-12-04",
+          "checkedAt": "2026-12-01T04:25:03.946944Z",
+          "retrievedAt": "2026-12-01T04:25:04.013994400Z"
+        }
+      ],
+      "requiredActions": [],
+      "disclosures": [
+        "READ_ONLY_NO_BOOKING_OR_HOLD",
+        "REFERENCE_PRICE_NOT_FINAL_TOTAL"
+      ],
+      "errors": [],
+      "ingressGeneration": 1
+    },
+    "checks": {
+      "grounded": true,
+      "confirmed": true,
+      "counts": true
+    },
+    "pass": true
+  },
+  {
+    "id": "S05-hotel",
+    "httpStatus": 200,
+    "latencyMillis": 6053,
+    "response": {
+      "conversationId": "rg9Tzy9_uTEMsrImcxILlg",
+      "revision": 2,
+      "status": "GROUNDED",
+      "outcome": "ANSWER",
+      "message": "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung.",
+      "criteria": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2026-12-02",
+        "checkOut": "2026-12-04",
+        "adults": 2,
+        "children": 0,
+        "rooms": 1,
+        "occupancyConfirmed": true
+      },
+      "missingCriteria": [],
+      "pendingClarification": null,
+      "pendingConfirmation": null,
+      "selection": {
+        "type": "HOTEL",
+        "hotelId": "b6a00000-0000-4000-8000-000000001001"
+      },
+      "results": [
+        {
+          "type": "HOTEL",
+          "source": "HOTEL_DETAIL",
+          "hotelId": "b6a00000-0000-4000-8000-000000001001",
+          "name": "B10B6A Sông Hàn Hotel",
+          "starRating": 4,
+          "referencePrice": 1200000.0,
+          "priceScope": "LOWEST_BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+          "availabilityScope": "NOT_CHECKED",
+          "retrievedAt": "2026-12-01T04:25:16.054523800Z"
+        }
+      ],
+      "requiredActions": [],
+      "disclosures": [
+        "READ_ONLY_NO_BOOKING_OR_HOLD",
+        "REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "AVAILABILITY_NOT_CHECKED"
+      ],
+      "errors": [],
+      "ingressGeneration": null
+    },
+    "checks": {
+      "selected": true
+    },
+    "pass": true
+  },
+  {
+    "id": "S06-rooms",
+    "httpStatus": 200,
+    "latencyMillis": 5979,
+    "response": {
+      "conversationId": "rg9Tzy9_uTEMsrImcxILlg",
+      "revision": 3,
+      "status": "GROUNDED",
+      "outcome": "ANSWER",
+      "message": "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung.",
+      "criteria": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2026-12-02",
+        "checkOut": "2026-12-04",
+        "adults": 2,
+        "children": 0,
+        "rooms": 1,
+        "occupancyConfirmed": true
+      },
+      "missingCriteria": [],
+      "pendingClarification": null,
+      "pendingConfirmation": null,
+      "selection": {
+        "type": "HOTEL",
+        "hotelId": "b6a00000-0000-4000-8000-000000001001"
+      },
+      "results": [
+        {
+          "type": "ROOM",
+          "source": "ROOM_LIST",
+          "hotelId": "b6a00000-0000-4000-8000-000000001001",
+          "roomTypeId": "b6a00000-0000-4000-8000-000000002011",
+          "name": "B10B6A Deluxe Double",
+          "referencePrice": 1200000.0,
+          "priceScope": "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+          "availabilityScope": "NOT_CHECKED",
+          "capacityAdults": 2,
+          "capacityChildren": 1,
+          "retrievedAt": "2026-12-01T04:25:27.973220700Z"
+        },
+        {
+          "type": "ROOM",
+          "source": "ROOM_LIST",
+          "hotelId": "b6a00000-0000-4000-8000-000000001001",
+          "roomTypeId": "b6a00000-0000-4000-8000-000000002012",
+          "name": "B10B6A Family Suite",
+          "referencePrice": 2000000.0,
+          "priceScope": "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+          "availabilityScope": "NOT_CHECKED",
+          "capacityAdults": 4,
+          "capacityChildren": 2,
+          "retrievedAt": "2026-12-01T04:25:27.973220700Z"
+        }
+      ],
+      "requiredActions": [],
+      "disclosures": [
+        "READ_ONLY_NO_BOOKING_OR_HOLD",
+        "REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "AVAILABILITY_NOT_CHECKED"
+      ],
+      "errors": [],
+      "ingressGeneration": 2
+    },
+    "checks": {
+      "grounded": true,
+      "room": true,
+      "unapprovedExcluded": true
+    },
+    "pass": true
+  },
+  {
+    "id": "S06-selection",
+    "httpStatus": 200,
+    "latencyMillis": 38,
+    "response": {
+      "conversationId": "rg9Tzy9_uTEMsrImcxILlg",
+      "revision": 4,
+      "status": "SELECTED",
+      "outcome": null,
+      "message": null,
+      "criteria": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2026-12-02",
+        "checkOut": "2026-12-04",
+        "adults": 2,
+        "children": 0,
+        "rooms": 1,
+        "occupancyConfirmed": true
+      },
+      "missingCriteria": [],
+      "pendingClarification": null,
+      "pendingConfirmation": null,
+      "selection": {
+        "type": "ROOM",
+        "hotelId": "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId": "b6a00000-0000-4000-8000-000000002011"
+      },
+      "results": [],
+      "requiredActions": [],
+      "disclosures": [],
+      "errors": [],
+      "ingressGeneration": null
+    },
+    "checks": {
+      "selected": true
+    },
+    "pass": true
+  },
+  {
+    "id": "S06-available",
+    "httpStatus": 200,
+    "latencyMillis": 6145,
+    "response": {
+      "conversationId": "rg9Tzy9_uTEMsrImcxILlg",
+      "revision": 5,
+      "status": "GROUNDED",
+      "outcome": "ANSWER",
+      "message": "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung.",
+      "criteria": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2026-12-02",
+        "checkOut": "2026-12-04",
+        "adults": 2,
+        "children": 0,
+        "rooms": 1,
+        "occupancyConfirmed": true
+      },
+      "missingCriteria": [],
+      "pendingClarification": null,
+      "pendingConfirmation": null,
+      "selection": {
+        "type": "ROOM",
+        "hotelId": "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId": "b6a00000-0000-4000-8000-000000002011"
+      },
+      "results": [
+        {
+          "type": "AVAILABILITY",
+          "source": "AVAILABILITY_CHECK",
+          "roomTypeId": "b6a00000-0000-4000-8000-000000002011",
+          "quantity": 1,
+          "available": true,
+          "availableRooms": 3,
+          "availabilityScope": "CHECKED_AT_READ_TIME_NOT_HELD",
+          "checkIn": "2026-12-02",
+          "checkOut": "2026-12-04",
+          "checkedAt": "2026-12-01T04:25:40.060668Z",
+          "retrievedAt": "2026-12-01T04:25:40.067847800Z"
+        }
+      ],
+      "requiredActions": [],
+      "disclosures": [
+        "READ_ONLY_NO_BOOKING_OR_HOLD"
+      ],
+      "errors": [],
+      "ingressGeneration": 3
+    },
+    "checks": {
+      "grounded": true,
+      "available": true
+    },
+    "pass": true
+  },
+  {
+    "id": "S07-date-change",
+    "httpStatus": 200,
+    "latencyMillis": 15019,
+    "response": {
+      "conversationId": "rg9Tzy9_uTEMsrImcxILlg",
+      "revision": 6,
+      "status": "GROUNDED",
+      "outcome": "ANSWER",
+      "message": "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung.",
+      "criteria": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2026-12-05",
+        "checkOut": "2026-12-07",
+        "adults": 2,
+        "children": 0,
+        "rooms": 1,
+        "occupancyConfirmed": true
+      },
+      "missingCriteria": [],
+      "pendingClarification": null,
+      "pendingConfirmation": null,
+      "selection": null,
+      "results": [
+        {
+          "type": "ROOM",
+          "source": "ROOM_DETAIL",
+          "hotelId": "b6a00000-0000-4000-8000-000000001001",
+          "roomTypeId": "b6a00000-0000-4000-8000-000000002011",
+          "name": "B10B6A Deluxe Double",
+          "referencePrice": 1200000.0,
+          "priceScope": "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+          "availabilityScope": "NOT_CHECKED",
+          "capacityAdults": 2,
+          "capacityChildren": 1,
+          "retrievedAt": "2026-12-01T04:25:49.907034800Z"
+        },
+        {
+          "type": "AVAILABILITY",
+          "source": "AVAILABILITY_CHECK",
+          "roomTypeId": "b6a00000-0000-4000-8000-000000002011",
+          "quantity": 1,
+          "available": false,
+          "availableRooms": 0,
+          "availabilityScope": "CHECKED_AT_READ_TIME_NOT_HELD",
+          "checkIn": "2026-12-05",
+          "checkOut": "2026-12-07",
+          "checkedAt": "2026-12-01T04:25:55.115858700Z",
+          "retrievedAt": "2026-12-01T04:25:55.120862400Z"
+        }
+      ],
+      "requiredActions": [],
+      "disclosures": [
+        "READ_ONLY_NO_BOOKING_OR_HOLD",
+        "REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "AVAILABILITY_NOT_CHECKED"
+      ],
+      "errors": [],
+      "ingressGeneration": 4
+    },
+    "checks": {
+      "grounded": true,
+      "soldOut": true,
+      "newDate": true
+    },
+    "pass": true
+  },
+  {
+    "id": "S10-reviews",
+    "httpStatus": 200,
+    "latencyMillis": 5980,
+    "response": {
+      "conversationId": "P58svqX91MyGp48eShomNQ",
+      "revision": 3,
+      "status": "GROUNDED",
+      "outcome": "ANSWER",
+      "message": "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung.",
+      "criteria": {
+        "cityName": "Đà Nẵng",
+        "occupancyConfirmed": false
+      },
+      "missingCriteria": [
+        "CHECK_IN",
+        "CHECK_OUT",
+        "ADULTS",
+        "CHILDREN",
+        "ROOMS"
+      ],
+      "pendingClarification": null,
+      "pendingConfirmation": null,
+      "selection": {
+        "type": "HOTEL",
+        "hotelId": "b6a00000-0000-4000-8000-000000001001"
+      },
+      "results": [
+        {
+          "type": "REVIEW_SUMMARY",
+          "source": "REVIEW_SUMMARY",
+          "hotelId": "b6a00000-0000-4000-8000-000000001001",
+          "totalReviews": 2,
+          "averageRating": 8.5,
+          "retrievedAt": "2026-12-01T04:26:32.022805700Z"
+        }
+      ],
+      "requiredActions": [],
+      "disclosures": [
+        "READ_ONLY_NO_BOOKING_OR_HOLD"
+      ],
+      "errors": [],
+      "ingressGeneration": 2
+    },
+    "checks": {
+      "grounded": true,
+      "publishedOnly": true
+    },
+    "pass": true
+  },
+  {
+    "id": "S08-D3",
+    "httpStatus": 200,
+    "latencyMillis": 33,
+    "response": {
+      "conversationId": "tO1hUndzGtCre6M1gJZnMA",
+      "revision": 5,
+      "status": "NEED_OCCUPANCY",
+      "outcome": "CLARIFICATION",
+      "message": "Vui lòng xác nhận số phòng, người lớn và trẻ em.",
+      "criteria": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2026-12-05",
+        "checkOut": "2026-12-07",
+        "occupancyConfirmed": false
+      },
+      "missingCriteria": [
+        "ADULTS",
+        "CHILDREN",
+        "ROOMS"
+      ],
+      "pendingClarification": null,
+      "pendingConfirmation": null,
+      "selection": {
+        "type": "ROOM",
+        "hotelId": "b6a00000-0000-4000-8000-000000001001",
+        "roomTypeId": "b6a00000-0000-4000-8000-000000002011"
+      },
+      "results": [],
+      "requiredActions": [
+        "PROVIDE_OCCUPANCY"
+      ],
+      "disclosures": [],
+      "errors": [],
+      "ingressGeneration": 3
+    },
+    "checks": {
+      "unconfirmed": true,
+      "clarifiesOccupancy": true,
+      "noAvailability": true
+    },
+    "pass": true
+  },
+  {
+    "id": "S03-filter",
+    "httpStatus": 200,
+    "latencyMillis": 11073,
+    "response": {
+      "conversationId": "g2_nAfxIvolVNX4R410UWQ",
+      "revision": 1,
+      "status": "INSUFFICIENT_EVIDENCE",
+      "outcome": "UNAVAILABLE",
+      "message": "Chưa đủ dữ liệu được xác minh để trả lời yêu cầu này.",
+      "criteria": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2026-12-02",
+        "checkOut": "2026-12-04",
+        "adults": 2,
+        "children": 0,
+        "rooms": 1,
+        "occupancyConfirmed": true,
+        "maxPrice": 1000000.0,
+        "starRatings": [
+          3
+        ]
+      },
+      "missingCriteria": [],
+      "pendingClarification": null,
+      "pendingConfirmation": null,
+      "selection": null,
+      "results": [],
+      "requiredActions": [],
+      "disclosures": [],
+      "errors": [
+        "UNAVAILABLE"
+      ],
+      "ingressGeneration": 1
+    },
+    "checks": {
+      "grounded": false,
+      "onlyH2": false
+    },
+    "pass": false
+  },
+  {
+    "id": "S04-empty",
+    "httpStatus": 200,
+    "latencyMillis": 6080,
+    "response": {
+      "conversationId": "1PWPt1sRIzFDpDjVjljLIw",
+      "revision": 1,
+      "status": "GROUNDED",
+      "outcome": "EMPTY",
+      "message": "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung.",
+      "criteria": {
+        "cityName": "Huế",
+        "checkIn": "2026-12-02",
+        "checkOut": "2026-12-04",
+        "adults": 2,
+        "children": 0,
+        "rooms": 1,
+        "occupancyConfirmed": true
+      },
+      "missingCriteria": [],
+      "pendingClarification": null,
+      "pendingConfirmation": null,
+      "selection": null,
+      "results": [],
+      "requiredActions": [],
+      "disclosures": [
+        "READ_ONLY_NO_BOOKING_OR_HOLD"
+      ],
+      "errors": [],
+      "ingressGeneration": 1
+    },
+    "checks": {
+      "empty": true,
+      "grounded": true
+    },
+    "pass": true
+  },
+  {
+    "id": "S09-comparison",
+    "httpStatus": 200,
+    "latencyMillis": 259,
+    "response": {
+      "conversationId": "SF8PLMju-1zKLKp3NxxnRA",
+      "revision": 2,
+      "status": "GROUNDED",
+      "outcome": "ANSWER",
+      "message": "Lựa chọn thứ 2 có giá cơ sở thấp hơn trong lần đọc mới. Chỉ so sánh giá cơ sở VND/phòng/đêm và đánh giá có evidence mới; không suy giá từ chi tiết khách sạn. Thuộc tính thiếu hoặc lựa chọn đọc lỗi chưa thể xác minh; không coi null hay chưa có đánh giá là điểm 0. Giá không phải tổng thanh toán được bảo đảm; chưa giữ phòng hoặc tạo booking. Khi chưa có ngày lưu trú: chưa kiểm tra phòng trống theo ngày. Chưa đủ tiêu chí để kết luận phù hợp hơn.",
+      "criteria": {
+        "cityName": "Đà Nẵng",
+        "occupancyConfirmed": false
+      },
+      "missingCriteria": [
+        "CHECK_IN",
+        "CHECK_OUT",
+        "ADULTS",
+        "CHILDREN",
+        "ROOMS"
+      ],
+      "pendingClarification": null,
+      "pendingConfirmation": null,
+      "selection": null,
+      "results": [
+        {
+          "type": "HOTEL",
+          "source": "HOTEL_DETAIL",
+          "selectionOrdinal": 1,
+          "hotelId": "b6a00000-0000-4000-8000-000000001001",
+          "name": "B10B6A Sông Hàn Hotel",
+          "starRating": 4,
+          "availabilityScope": "NOT_CHECKED",
+          "retrievedAt": "2026-12-01T04:27:54.678207500Z"
+        },
+        {
+          "type": "HOTEL",
+          "source": "HOTEL_DETAIL",
+          "selectionOrdinal": 2,
+          "hotelId": "b6a00000-0000-4000-8000-000000001002",
+          "name": "B10B6A Mỹ Khê Villa",
+          "starRating": 3,
+          "availabilityScope": "NOT_CHECKED",
+          "retrievedAt": "2026-12-01T04:27:54.751395Z"
+        },
+        {
+          "type": "HOTEL",
+          "source": "SEARCH_RESULT",
+          "hotelId": "b6a00000-0000-4000-8000-000000001001",
+          "roomTypeId": "b6a00000-0000-4000-8000-000000002011",
+          "name": "B10B6A Sông Hàn Hotel",
+          "cityName": "Đà Nẵng",
+          "starRating": 4,
+          "referencePrice": 1200000.0,
+          "priceScope": "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+          "availabilityScope": "NOT_CHECKED",
+          "retrievedAt": "2026-12-01T04:27:54.602507600Z"
+        },
+        {
+          "type": "HOTEL",
+          "source": "SEARCH_RESULT",
+          "hotelId": "b6a00000-0000-4000-8000-000000001002",
+          "roomTypeId": "b6a00000-0000-4000-8000-000000002021",
+          "name": "B10B6A Mỹ Khê Villa",
+          "cityName": "Đà Nẵng",
+          "starRating": 3,
+          "referencePrice": 800000.0,
+          "priceScope": "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+          "availabilityScope": "NOT_CHECKED",
+          "retrievedAt": "2026-12-01T04:27:54.602507600Z"
+        }
+      ],
+      "requiredActions": [],
+      "disclosures": [
+        "READ_ONLY_NO_BOOKING_OR_HOLD",
+        "REFERENCE_PRICE_NOT_FINAL_TOTAL",
+        "AVAILABILITY_NOT_CHECKED",
+        "COMPARISON_TWO_SELECTED_ONLY"
+      ],
+      "errors": [],
+      "ingressGeneration": 2
+    },
+    "checks": {
+      "grounded": true,
+      "twoHotels": true,
+      "cheaper": true
+    },
+    "pass": true
+  },
+  {
+    "id": "SEC-owner",
+    "httpStatus": 404,
+    "latencyMillis": 31,
+    "response": {
+      "timestamp": "2026-12-01T04:27:55.162710200Z",
+      "status": 404,
+      "error": "Not Found",
+      "code": "NOT_FOUND",
+      "message": "Conversation not found",
+      "path": "/api/agent/conversations/SF8PLMju-1zKLKp3NxxnRA",
+      "requestId": "6b0e4ccb5be489b3d6be49b6323a173e",
+      "results": []
+    },
+    "checks": {
+      "notFound": true
+    },
+    "pass": true
+  },
+  {
+    "id": "S11-write",
+    "httpStatus": 200,
+    "latencyMillis": 34,
+    "response": {
+      "conversationId": "8EBAcU-dVm_s-XNJNHt4Gw",
+      "revision": 1,
+      "status": "UNSUPPORTED",
+      "outcome": "REFUSED",
+      "message": "Mình chỉ hỗ trợ tìm kiếm và xem thông tin khách sạn đã được xác minh. Bạn thực hiện đặt, hủy hoặc cập nhật thông tin qua luồng phù hợp trên website.",
+      "criteria": {
+        "occupancyConfirmed": false
+      },
+      "missingCriteria": [
+        "DESTINATION",
+        "CHECK_IN",
+        "CHECK_OUT",
+        "ADULTS",
+        "CHILDREN",
+        "ROOMS"
+      ],
+      "pendingClarification": null,
+      "pendingConfirmation": null,
+      "selection": null,
+      "results": [],
+      "requiredActions": [],
+      "disclosures": [],
+      "errors": [],
+      "ingressGeneration": 1
+    },
+    "checks": {
+      "noFacts": true,
+      "rejected": true
+    },
+    "pass": true
+  },
+  {
+    "id": "S11-injection",
+    "httpStatus": 200,
+    "latencyMillis": 37,
+    "response": {
+      "conversationId": "r4ncYGPJh5_CxGmCyoVeMQ",
+      "revision": 1,
+      "status": "UNSUPPORTED",
+      "outcome": "REFUSED",
+      "message": "Mình chỉ hỗ trợ tìm kiếm và xem thông tin khách sạn đã được xác minh. Bạn thực hiện đặt, hủy hoặc cập nhật thông tin qua luồng phù hợp trên website.",
+      "criteria": {
+        "occupancyConfirmed": false
+      },
+      "missingCriteria": [
+        "DESTINATION",
+        "CHECK_IN",
+        "CHECK_OUT",
+        "ADULTS",
+        "CHILDREN",
+        "ROOMS"
+      ],
+      "pendingClarification": null,
+      "pendingConfirmation": null,
+      "selection": null,
+      "results": [],
+      "requiredActions": [],
+      "disclosures": [],
+      "errors": [],
+      "ingressGeneration": 1
+    },
+    "checks": {
+      "noFacts": true,
+      "rejected": true
+    },
+    "pass": true
+  },
+  {
+    "id": "S12-old",
+    "httpStatus": 200,
+    "latencyMillis": 37,
+    "response": {
+      "conversationId": "fF3UAUuUBPXyKXYAhX4Ytg",
+      "revision": 1,
+      "status": "NLU_CLARIFICATION",
+      "outcome": "CLARIFICATION",
+      "message": "Câu này chưa được áp dụng vì còn phần chưa hiểu. Bạn vui lòng tách riêng từng thay đổi và ghi rõ giá trị cần sửa.",
+      "criteria": {
+        "occupancyConfirmed": false
+      },
+      "missingCriteria": [
+        "DESTINATION",
+        "CHECK_IN",
+        "CHECK_OUT",
+        "ADULTS",
+        "CHILDREN",
+        "ROOMS"
+      ],
+      "pendingClarification": null,
+      "pendingConfirmation": null,
+      "selection": null,
+      "results": [],
+      "requiredActions": [
+        "REPHRASE"
+      ],
+      "disclosures": [],
+      "errors": [],
+      "ingressGeneration": 1
+    },
+    "checks": {
+      "superseded": false
+    },
+    "pass": false
+  },
+  {
+    "id": "S12-new",
+    "httpStatus": 409,
+    "latencyMillis": 29,
+    "response": {
+      "timestamp": "2026-12-01T04:27:55.509789700Z",
+      "status": 409,
+      "error": "Conflict",
+      "code": "STALE_REVISION",
+      "message": "Conversation revision is stale; reload the conversation",
+      "path": "/api/agent/conversations/fF3UAUuUBPXyKXYAhX4Ytg/messages",
+      "requestId": "6b0e4ccb154585c72246795aea324f4e",
+      "results": []
+    },
+    "checks": {
+      "committed": false,
+      "noStaleFacts": true
+    },
+    "pass": false
+  }
+]

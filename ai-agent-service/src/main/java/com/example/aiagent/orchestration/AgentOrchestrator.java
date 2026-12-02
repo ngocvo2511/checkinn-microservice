@@ -357,6 +357,12 @@ public final class AgentOrchestrator implements AutoCloseable {
                     // Gemini protocol is explicitly phased: at most two proposal requests, then JSON-only evidence selection.
                     // A shorter configured model budget reserves its final request for strict evidence selection too.
                     boolean gemini = properties.provider() == AgentProperties.Provider.GEMINI;
+                    var stepTools = offered;
+                    // Once this turn verified the currently offered READ, ask only for evidence selection.
+                    // A04 -> A05 and catalog -> A01 remain separate policy-controlled proposal rounds.
+                    if (gemini && !offered.isEmpty() && observations.stream().anyMatch(o -> "VERIFIED".equals(o.category())
+                            && evidence.current().stream().anyMatch(e -> Objects.equals(e.id(), o.evidenceId())
+                            && stepTools.contains(e.toolId())))) selectEvidence = true;
                     if (gemini && (selectEvidence || budget.snapshot().modelRequests() == properties.modelRequests())) offered = Set.of();
                     boolean proposalPhase = gemini && !offered.isEmpty();
                     var response = generate(modelRequest(history, criteria, evidence, observations, offered, request.scope()), budget);
@@ -446,14 +452,26 @@ public final class AgentOrchestrator implements AutoCloseable {
     private ChatRequest modelRequest(List<ConversationState.Message> recent, SearchCriteriaState criteria, EvidenceLedger ledger,
                                      List<PolicyExecutor.Outcome> observations, Set<com.example.aiagent.tools.ToolId> offered, PolicyExecutor.Scope scope) {
         var messages = new ArrayList<ChatMessage>(); messages.add(SystemMessage.from(POLICY));
-        for (var message : recent) messages.add(message.user() ? UserMessage.from(message.text()) : AiMessage.from(message.text()));
+        // Deterministic NLU has already resolved intent/criteria. Never export raw customer chat/identity to Gemini.
+        if (properties.provider() != AgentProperties.Provider.GEMINI)
+            for (var message : recent) messages.add(message.user() ? UserMessage.from(message.text()) : AiMessage.from(message.text()));
         var mapper = new ObjectMapper(); var context = mapper.createObjectNode();
         context.put("criteriaRevision", criteria.revision()); context.set("confirmedCriteria", criteria.searchArguments());
+        if (properties.provider() == AgentProperties.Provider.GEMINI) {
+            context.put("intent", scope.intent().name());
+            if (scope.hotelId() != null) context.put("hotelId", scope.hotelId());
+            if (scope.roomTypeId() != null) context.put("roomTypeId", scope.roomTypeId());
+        }
         var records = context.putArray("untrustedEvidence");
         for (var evidence : ledger.current()) {
             if (!grounding.relevant(evidence, scope)) continue;
             var record = records.addObject().put("evidenceId", evidence.id()).put("toolId", evidence.toolId().name());
-            record.set("projectedFacts", evidence.facts());
+            if (properties.provider() == AgentProperties.Provider.GEMINI) {
+                // Planning needs evidence identity/type, not domain prose, addresses or review text.
+                var facts = record.putObject("projectedFacts");
+                for (String key : List.of("hotelId", "roomTypeId"))
+                    if (evidence.facts().has(key)) facts.set(key, evidence.facts().get(key));
+            } else record.set("projectedFacts", evidence.facts());
         }
         var outcomes = context.putArray("toolOutcomes"); observations.forEach(o -> outcomes.addObject().put("category", o.category()).put("evidenceId", o.evidenceId()));
         // This is application-generated data, never promoted to system/developer role.
@@ -461,7 +479,21 @@ public final class AgentOrchestrator implements AutoCloseable {
         var answerSchema = JsonObjectSchema.builder().additionalProperties(false)
                 .addProperty("evidenceIds", JsonRawSchema.from("{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"maxItems\":6}"))
                 .required("evidenceIds").build();
-        var builder = ChatRequest.builder().messages(messages).toolSpecifications(policy.specifications(offered));
+        var specifications = policy.specifications(offered);
+        if (properties.provider() == AgentProperties.Provider.GEMINI) {
+            specifications = specifications.stream().map(spec -> {
+                if (!spec.name().equals(com.example.aiagent.tools.ToolId.A01.toolName())) return spec;
+                var parameters = spec.parameters();
+                var required = new LinkedHashSet<String>();
+                if (parameters.required() != null) required.addAll(parameters.required());
+                criteria.searchArguments().fieldNames().forEachRemaining(required::add);
+                var schema = JsonObjectSchema.builder().additionalProperties(false).required(new ArrayList<>(required));
+                parameters.properties().forEach(schema::addProperty);
+                return dev.langchain4j.agent.tool.ToolSpecification.builder().name(spec.name()).description(spec.description())
+                        .parameters(schema.build()).build();
+            }).toList();
+        }
+        var builder = ChatRequest.builder().messages(messages).toolSpecifications(specifications);
         if (properties.provider() != AgentProperties.Provider.GEMINI || offered.isEmpty())
             builder.responseFormat(ResponseFormat.builder().type(ResponseFormatType.JSON)
                     .jsonSchema(JsonSchema.builder().name("grounded_evidence_selection").rootElement(answerSchema).build()).build());

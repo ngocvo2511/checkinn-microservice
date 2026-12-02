@@ -1,0 +1,24 @@
+{
+  "phase": "initial formal browser",
+  "journeysPass": 0,
+  "journeysFail": 1,
+  "journeysNotRun": 1,
+  "completedBoundaries": [
+    "Tìm khách sạn ở Đà Nẵng",
+    "Tìm khách sạn ở Đà Nẵng từ 02/12/2026 đến 04/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.",
+    "Chọn khách sạn",
+    "Xem đánh giá khách sạn đã chọn",
+    "Khách sạn này có những loại phòng nào?",
+    "Chọn phòng",
+    "Kiểm tra phòng đã chọn cho lịch của tôi",
+    "Đổi ngày về 5–7/12/2026"
+  ],
+  "failure": {
+    "boundary": "Human reference/recovery setup",
+    "observedStatus": "SELECTION_REQUIRED",
+    "cause": "Original selected identity expired after actual live-model multi-turn journey; fresh rooms request requires fresh hotel selection first"
+  },
+  "providerRawResponses": 15,
+  "oracleChanged": false,
+  "screenshots": "screenshots/{desktop,mobile}-live.png"
+}

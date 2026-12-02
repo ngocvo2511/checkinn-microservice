@@ -1,0 +1,14 @@
+{
+  "createdAt": "2026-12-01T08:41:38.206971+00:00",
+  "purpose": "Isolate actual logout/account switch from menu interaction behind open widget; minimize widget before header actions",
+  "expected": {
+    "providerCalls": 0,
+    "domainReads": 0,
+    "revokedTokenStatus": 401,
+    "foreignOwnerStatus": 404,
+    "oldTranscriptVisible": false,
+    "newConversation": true
+  },
+  "sameCampaign": true,
+  "sourceSha256": "524ef9e427ec039d0aee1ffa36766f48c7bbb0a7fc23c21526a8971302319a96"
+}
