@@ -6,11 +6,27 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration(proxyBeanMethods = false)
-@org.springframework.boot.context.properties.EnableConfigurationProperties(GeminiProperties.class)
+@org.springframework.boot.context.properties.EnableConfigurationProperties({GeminiProperties.class, GeminiRuntimeProperties.class})
 public class ProviderConfiguration {
+    private final GeminiRuntimeProperties runtime;
+    public ProviderConfiguration() { this(new GeminiRuntimeProperties(false, "", false)); }
+    @org.springframework.beans.factory.annotation.Autowired
+    public ProviderConfiguration(GeminiRuntimeProperties runtime) { this.runtime = runtime; }
     @Bean
     public LlmProviderAdapter llmProviderAdapter(AgentProperties properties, GeminiProperties gemini, MeterRegistry meters) {
+        if (runtime.enabled() && properties.provider() != AgentProperties.Provider.GEMINI)
+            throw new ProviderException(ProviderException.Category.CONFIGURATION);
         if (properties.provider() == AgentProperties.Provider.GEMINI) {
+            if (runtime.enabled()) {
+                gemini.validateRuntime(properties);
+                var accounting = new GeminiRuntimeBudget(runtime.journal(), Math.min(gemini.maxProcessRequests(),
+                        gemini.maxExposureUsd().divideToIntegralValue(gemini.reservation()).intValueExact()),
+                        java.time.Clock.systemUTC(), runtime.syntheticDiagnostics());
+                try {
+                    return new GeminiLlmProviderAdapter(properties, gemini, meters, System.getenv(properties.apiKeyEnvironmentVariable()),
+                            new GeminiHttpTransport(), GeminiBudget.PROCESS, null, new GeminiSmokeDiagnostics(), accounting);
+                } catch (RuntimeException failure) { accounting.close(); throw failure; }
+            }
             gemini.validate(properties); // Missing gates fail initialization BEFORE secret lookup/transport construction.
             return new GeminiLlmProviderAdapter(properties, gemini, meters, System.getenv(properties.apiKeyEnvironmentVariable()));
         }

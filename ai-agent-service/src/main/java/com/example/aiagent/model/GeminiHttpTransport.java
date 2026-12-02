@@ -12,7 +12,7 @@ import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.config.ConnectionConfig;
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
-import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
+import org.apache.hc.client5.http.impl.io.BasicHttpClientConnectionManager;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.io.entity.StringEntity;
 import org.apache.hc.core5.util.Timeout;
@@ -61,10 +61,12 @@ final class GeminiHttpTransport implements GeminiLlmProviderAdapter.Exchange {
         post.setEntity(new StringEntity(source.body(), ContentType.APPLICATION_JSON));
         var expired = new AtomicBoolean();
         var timer = DEADLINES.schedule(() -> { expired.set(true); post.cancel(); }, nanos, TimeUnit.NANOSECONDS);
+        // Each exchange owns exactly one connection. A shared lease pool adds a cancellation/close race.
+        var connection = new BasicHttpClientConnectionManager();
+        connection.setConnectionConfig(ConnectionConfig.custom().setConnectTimeout(Timeout.ofMilliseconds(millis))
+                .setSocketTimeout(Timeout.ofMilliseconds(millis)).build());
         try (var cancellation = control.onCancel(post::cancel);
-             var pool = PoolingHttpClientConnectionManagerBuilder.create().setMaxConnTotal(1).setMaxConnPerRoute(1)
-                     .setDefaultConnectionConfig(ConnectionConfig.custom().setConnectTimeout(Timeout.ofMilliseconds(millis))
-                             .setSocketTimeout(Timeout.ofMilliseconds(millis)).build()).build();
+             var pool = connection;
              var client = HttpClients.custom().setConnectionManager(pool).disableAutomaticRetries().disableRedirectHandling()
                      .disableCookieManagement().disableAuthCaching().disableContentCompression().build()) {
             control.check();

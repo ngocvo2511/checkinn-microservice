@@ -57,6 +57,17 @@ public record GeminiProperties(
                 && inputUsdPerMillionUpperBound.compareTo(new BigDecimal("1000")) <= 0
                 && outputUsdPerMillionUpperBound.compareTo(new BigDecimal("1000")) <= 0;
     }
+    void validateRuntime(AgentProperties agent) {
+        // Retain all existing verification/privacy gates; only the batch-wide request ceiling differs.
+        new GeminiProperties(liveEnabled, syntheticOnly, reviewedModelId, modelVerification,
+                accountRegionFreeTierVerification, dataTermsVerification, quotaBillingVerification, transportAcceptance,
+                maxInputTokens, maxOutputTokens, maxRunRequests, Math.min(maxProcessRequests, 9), maxConcurrentRequests,
+                maxExposureUsd, inputUsdPerMillionUpperBound, outputUsdPerMillionUpperBound).validate(agent);
+        if (!GeminiSmokeApproval.MODEL.equals(agent.modelId()) || maxInputTokens != 16384 || maxOutputTokens != 1024
+                || maxProcessRequests < maxRunRequests || maxProcessRequests > 60
+                || agent.modelTimeout().compareTo(java.time.Duration.ofSeconds(10)) > 0)
+            throw new ProviderException(ProviderException.Category.CONFIGURATION);
+    }
     BigDecimal reservation() {
         return inputUsdPerMillionUpperBound.multiply(BigDecimal.valueOf(maxInputTokens))
                 .add(outputUsdPerMillionUpperBound.multiply(BigDecimal.valueOf(maxOutputTokens)))

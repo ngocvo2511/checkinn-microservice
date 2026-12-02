@@ -13,8 +13,8 @@ import java.time.Duration;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
-/** One real SDK exchange; only identity-bound compile-time fixtures can cross this boundary. */
-public final class GeminiLlmProviderAdapter implements LlmProviderAdapter {
+/** One real SDK exchange; fixture grants by default, explicit controlled runtime opt-in otherwise. */
+public final class GeminiLlmProviderAdapter implements LlmProviderAdapter, AutoCloseable {
     @FunctionalInterface interface Exchange {
         SuccessfulHttpResponse execute(HttpRequest request, CallControl control, Duration timeout);
     }
@@ -29,6 +29,7 @@ public final class GeminiLlmProviderAdapter implements LlmProviderAdapter {
     private final GeminiBudget budget;
     private final GeminiSyntheticSmoke.FirstCallPermit firstCall;
     private final GeminiSmokeDiagnostics diagnostics;
+    private final GeminiRuntimeBudget runtime;
     private final ThreadLocal<Grant> grant = new ThreadLocal<>();
     private static final class Grant {
         final ChatRequest request;
@@ -49,12 +50,19 @@ public final class GeminiLlmProviderAdapter implements LlmProviderAdapter {
     }
     GeminiLlmProviderAdapter(AgentProperties agent, GeminiProperties limits, MeterRegistry meters, String apiKey,
                              Exchange exchange, GeminiBudget budget, GeminiSyntheticSmoke.FirstCallPermit firstCall, GeminiSmokeDiagnostics diagnostics) {
-        if (firstCall == null) limits.validate(agent); else firstCall.validate(agent, limits);
+        this(agent, limits, meters, apiKey, exchange, budget, firstCall, diagnostics, null);
+    }
+    GeminiLlmProviderAdapter(AgentProperties agent, GeminiProperties limits, MeterRegistry meters, String apiKey,
+                             Exchange exchange, GeminiBudget budget, GeminiSyntheticSmoke.FirstCallPermit firstCall,
+                             GeminiSmokeDiagnostics diagnostics, GeminiRuntimeBudget runtime) {
+        if (runtime != null) limits.validateRuntime(agent);
+        else if (firstCall == null) limits.validate(agent); else firstCall.validate(agent, limits);
         if (apiKey == null || apiKey.isBlank() || apiKey.length() > 256 || apiKey.chars().anyMatch(Character::isWhitespace)
                 || apiKey.chars().anyMatch(Character::isISOControl)) throw new ProviderException(ProviderException.Category.CONFIGURATION);
         this.agent = agent; this.limits = limits; this.meters = meters; this.apiKey = apiKey;
         this.exchange = Objects.requireNonNull(exchange); this.budget = budget; this.firstCall = firstCall;
         this.diagnostics = diagnostics;
+        this.runtime = runtime;
     }
     /** Only harness can create a grant; one fixed scenario/request per run, no arbitrary prompt argument. */
     ChatResponse fixture(String id, CallControl control) {
@@ -71,18 +79,19 @@ public final class GeminiLlmProviderAdapter implements LlmProviderAdapter {
     }
     @Override public ChatResponse generate(ChatRequest request, CallControl control) {
         if (!agent.enabled()) throw new ProviderException(ProviderException.Category.DISABLED);
-        if (firstCall == null) limits.validate(agent); else firstCall.validate(agent, limits);
+        if (runtime != null) limits.validateRuntime(agent);
+        else if (firstCall == null) limits.validate(agent); else firstCall.validate(agent, limits);
         control.check();
         var admitted = grant.get();
-        if (admitted == null || admitted.request != request || admitted.consumed) {
+        if (runtime == null && (admitted == null || admitted.request != request || admitted.consumed)) {
             meters.counter("agent.gemini.synthetic.denials").increment();
             throw new ProviderException(ProviderException.Category.SYNTHETIC_BOUNDARY);
         }
-        admitted.consumed = true;
+        if (admitted != null) admitted.consumed = true;
         if (firstCall != null) firstCall.consume(request);
         if (request.responseFormat() != null && request.toolSpecifications() != null && !request.toolSpecifications().isEmpty())
             throw new ProviderException(ProviderException.Category.UNSUPPORTED_PROTOCOL);
-        try { budget.reserve(limits); }
+        try { if (runtime == null) budget.reserve(limits); }
         catch (ProviderException denied) { meters.counter("agent.gemini.budget.denials").increment(); throw denied; }
         var sample = io.micrometer.core.instrument.Timer.start(meters);
         var transport = new GuardedSdkTransport(control);
@@ -103,18 +112,20 @@ public final class GeminiLlmProviderAdapter implements LlmProviderAdapter {
                 throw new ProviderException(ProviderException.Category.UNKNOWN_USAGE);
             meters.counter("agent.gemini.tokens", "kind", "input").increment(usage.inputTokenCount());
             meters.counter("agent.gemini.tokens", "kind", "output").increment(usage.outputTokenCount());
+            if (runtime != null) runtime.complete(usage.inputTokenCount(), usage.outputTokenCount(), usage.totalTokenCount());
             return response;
         } catch (RuntimeException failure) {
             ProviderException safe = transport.failure != null ? transport.failure
                     : failure instanceof ProviderException typed ? typed : new ProviderException(ProviderException.Category.MALFORMED_RESPONSE);
             diagnostics.fail(safe.category().name());
+            if (runtime != null) runtime.stop(); // Any unaccounted/error outcome closes this campaign, no retry.
             // Do not retain SDK causes/bodies/URLs; never retry or fallback.
-            if (safe.category() == ProviderException.Category.UNKNOWN_USAGE || safe.category() == ProviderException.Category.QUOTA_EXCEEDED
-                    || safe.category() == ProviderException.Category.BUDGET_EXCEEDED) budget.stop();
+            if (runtime == null && (safe.category() == ProviderException.Category.UNKNOWN_USAGE || safe.category() == ProviderException.Category.QUOTA_EXCEEDED
+                    || safe.category() == ProviderException.Category.BUDGET_EXCEEDED)) budget.stop();
             meters.counter("agent.gemini.errors", "category", safe.category().name()).increment();
             if (safe.category() == ProviderException.Category.UNKNOWN_USAGE) meters.counter("agent.gemini.usage.unknown").increment();
             throw safe;
-        } finally { budget.release(); sample.stop(meters.timer("agent.gemini.duration")); }
+        } finally { if (runtime == null) budget.release(); sample.stop(meters.timer("agent.gemini.duration")); }
     }
     private final class GuardedSdkTransport implements HttpClientBuilder, HttpClient {
         private Duration connect, read;
@@ -134,20 +145,25 @@ public final class GeminiLlmProviderAdapter implements LlmProviderAdapter {
                 if (attempted || !request.url().equals("https://generativelanguage.googleapis.com/v1beta/models/" + agent.modelId() + ":generateContent")
                         || request.method() != HttpMethod.POST)
                     throw new ProviderException(ProviderException.Category.CONFIGURATION);
-                request = GeminiSmokeWire.prepare(request, agent.modelId(), limits.maxOutputTokens());
+                request = runtime == null ? GeminiSmokeWire.prepare(request, agent.modelId(), limits.maxOutputTokens())
+                        : runtimeWire(request);
                 // Conservative ESTIMATE, not usage: 2 tokens/UTF-8 byte + 1024 framing allowance.
-                // Fixed text-only fixtures only. CountTokens would be an extra provider request; never called implicitly.
+                // Text/schema only. CountTokens would be an extra provider request; never called implicitly.
                 long estimatedUpperBound = 2L * request.body().getBytes(StandardCharsets.UTF_8).length + 1024;
                 if (estimatedUpperBound > limits.maxInputTokens()) {
                     meters.counter("agent.gemini.budget.denials").increment();
                     throw new ProviderException(ProviderException.Category.BUDGET_EXCEEDED);
                 }
+                if (runtime != null) runtime.reserve(control);
                 attempted = true; meters.counter("agent.gemini.requests").increment();
                 diagnostics.stage(GeminiSmokeDiagnostics.Stage.TRANSPORT);
-                var result = exchange.execute(request, control, min(agent.modelTimeout(), control.remaining()));
+                Duration timeout = min(agent.modelTimeout(), control.remaining());
+                if (runtime != null) timeout = min(timeout, runtime.remaining());
+                var result = exchange.execute(request, control, timeout);
                 control.check();
                 if (result.statusCode() == 429) throw new ProviderException(ProviderException.Category.QUOTA_EXCEEDED);
                 if (result.statusCode() != 200) throw new ProviderException(ProviderException.Category.UNAVAILABLE);
+                if (runtime != null) runtime.response(result.body());
                 validateRaw(result.body());
                 diagnostics.stage(GeminiSmokeDiagnostics.Stage.SDK_DESERIALIZATION);
                 return result;
@@ -217,4 +233,16 @@ public final class GeminiLlmProviderAdapter implements LlmProviderAdapter {
         catch (Exception ignored) { throw new ProviderException(ProviderException.Category.MALFORMED_RESPONSE); }
     }
     private static Duration min(Duration first, Duration second) { return first.compareTo(second) < 0 ? first : second; }
+    private HttpRequest runtimeWire(HttpRequest source) {
+        try {
+            var root = JSON.readTree(source.body());
+            if (!root.isObject() || !root.path("generationConfig").isObject()) throw new IllegalArgumentException();
+            // Same pinned-model compatibility adjustment already used by the extraction/smoke bridges.
+            ((com.fasterxml.jackson.databind.node.ObjectNode) root.path("generationConfig")).remove("candidateCount");
+            var builder = HttpRequest.builder().url(source.url()).method(source.method()).body(root.toString());
+            source.headers().forEach((name, values) -> values.forEach(value -> builder.addHeader(name, value)));
+            return builder.build();
+        } catch (Exception failure) { throw new ProviderException(ProviderException.Category.UNSUPPORTED_PROTOCOL); }
+    }
+    @Override public void close() { if (runtime != null) runtime.close(); }
 }
