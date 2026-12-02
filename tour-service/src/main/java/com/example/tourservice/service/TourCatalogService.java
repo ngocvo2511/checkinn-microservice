@@ -172,6 +172,7 @@ public class TourCatalogService {
         actor.requireOwnerOrAdmin(tour.getOperatorId());
         if (tour.getStatus() != TourStatus.APPROVED)
             throw ApiException.conflict("TOUR_NOT_APPROVED", "Departures can only be added to approved tours");
+        if (!tour.isActive()) throw ApiException.conflict("TOUR_INACTIVE", "Departures cannot be added to an inactive tour");
         if (departures.existsByTourIdAndStartDate(tour.getId(), request.startDate()))
             throw ApiException.conflict("DEPARTURE_EXISTS", "This tour already has a departure on that date");
         Instant now = Instant.now(clock);

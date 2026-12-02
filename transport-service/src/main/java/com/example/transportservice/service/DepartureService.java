@@ -58,6 +58,7 @@ public class DepartureService {
         actor.requireOwnerOrAdmin(route.getOperatorId());
         if (route.getStatus() != RouteStatus.APPROVED)
             throw ApiException.conflict("ROUTE_NOT_APPROVED", "Departures can only be added to approved routes");
+        if (!route.isActive()) throw ApiException.conflict("ROUTE_INACTIVE", "Departures cannot be added to an inactive route");
         // Locking the vehicle serializes concurrent departure creation, so the overlap check cannot race.
         Vehicle vehicle = vehicles.findForUpdate(request.vehicleId()).orElseThrow(ApiException::notFound);
         if (!vehicle.getOperatorId().equals(route.getOperatorId()))

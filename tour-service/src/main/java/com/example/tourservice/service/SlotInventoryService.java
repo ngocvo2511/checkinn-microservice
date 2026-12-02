@@ -213,6 +213,10 @@ public class SlotInventoryService {
     /**
      * Decides every open departure whose cutoff day has passed: guaranteed when enough slots are sold, otherwise
      * cancelled with a full refund for each booking. SKIP LOCKED plus the status change keep it once-only.
+     *
+     * <p>A departure that still has an unexpired hold is decided on a later run: that hold may already be paid,
+     * and its confirmation can lift the departure over the minimum. No hold can start after the cutoff day, so
+     * the delay is at most one hold lifetime.
      */
     @Transactional
     public Finalized finalizeDue(int limit) {
@@ -220,8 +224,10 @@ public class SlotInventoryService {
         LocalDate today = today();
         List<LockedDeparture> due = jdbc.query(SELECT_DEPARTURE + """
                  WHERE d.status = 'OPEN' AND d.cutoff_date < ?
+                   AND NOT EXISTS (SELECT 1 FROM tour_holds h
+                                   WHERE h.departure_id = d.id AND h.status = 'HELD' AND h.expires_at > ?)
                  ORDER BY d.cutoff_date LIMIT ? FOR UPDATE OF d SKIP LOCKED
-                """, DEPARTURE, Date.valueOf(today), limit);
+                """, DEPARTURE, Date.valueOf(today), Timestamp.from(now), limit);
         int guaranteed = 0, cancelled = 0;
         for (LockedDeparture departure : due) {
             if (departure.sold() >= departure.minGroupSize()) {

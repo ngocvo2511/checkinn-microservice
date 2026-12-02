@@ -31,6 +31,20 @@ class OperatorRoleChangeTest {
         verify(users).save(user);
     }
 
+    @Test void rotatesAgainAfterCommit() {
+        var user = stored(Role.CUSTOMER);
+        org.springframework.transaction.support.TransactionSynchronizationManager.initSynchronization();
+        try {
+            service.changeOperatorRole(user.getId(), "TRANSPORT_OPERATOR");
+            verify(sessions, times(1)).rotateUserSessions(user.getId());
+            org.springframework.transaction.support.TransactionSynchronizationManager.getSynchronizations()
+                    .forEach(org.springframework.transaction.support.TransactionSynchronization::afterCommit);
+            verify(sessions, times(2)).rotateUserSessions(user.getId());
+        } finally {
+            org.springframework.transaction.support.TransactionSynchronizationManager.clearSynchronization();
+        }
+    }
+
     @Test void revokesOperatorRoleBackToCustomer() {
         var user = stored(Role.TRANSPORT_OPERATOR);
         service.changeOperatorRole(user.getId(), "CUSTOMER");

@@ -174,6 +174,25 @@ class SlotInventoryIntegrationTest {
     }
 
     @Test
+    void cutoffWaitsForALiveHoldWhoseConfirmationCanMeetTheMinimum() {
+        HoldResult a = hold(1), b = hold(1), late = hold(1);
+        db.inTx(() -> inventory.confirm(a.holdRef()));
+        db.inTx(() -> inventory.confirm(b.holdRef()));
+        db.clock.advance(Duration.ofDays(11));
+        // Stands for a hold placed just before midnight on the cutoff day, still unexpired after it.
+        db.jdbc.update("UPDATE tour_holds SET expires_at = ? WHERE id = ?",
+                java.sql.Timestamp.from(db.clock.instant().plus(Duration.ofMinutes(10))), late.holdRef());
+
+        var deferred = db.inTx(() -> inventory.finalizeDue(100));
+        assertThat(deferred.guaranteed() + deferred.cancelled()).isZero();
+        assertThat(db.inTx(() -> inventory.confirm(late.holdRef()))).isEqualTo(ConfirmOutcome.CONFIRMED);
+
+        var decided = db.inTx(() -> inventory.finalizeDue(100));
+        assertThat(decided.guaranteed()).isEqualTo(1);
+        assertThat(db.jdbc.queryForObject("SELECT status FROM tour_departures WHERE id = ?", String.class, tour.departureId())).isEqualTo("GUARANTEED");
+    }
+
+    @Test
     void operatorCancelsAGuaranteedDepartureAndOnlyTheOwnerMay() {
         HoldResult a = hold(3);
         db.inTx(() -> inventory.confirm(a.holdRef()));

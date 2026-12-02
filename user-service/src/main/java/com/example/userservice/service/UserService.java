@@ -355,12 +355,29 @@ public class UserService {
         User user = userRepository.findByIdForUpdate(userId).orElseThrow(() -> new com.example.userservice.exception.UserBusinessException("Không tìm thấy người dùng"));
         if (!OPERATOR_ASSIGNABLE.contains(user.getRole())) throw new com.example.userservice.exception.UserBusinessException("Không thể đổi vai trò của tài khoản này");
         if (user.getRole() != target) {
-            // Existing tokens still carry the old role; rotating sessions makes the change take effect now.
+            // Rotating before the write fails closed when Redis is down. A login between that rotation and the
+            // commit still reads the old role, so a second rotation after commit revokes that token too.
             sessions.rotateUserSessions(user.getId());
             user.setRole(target);
             userRepository.save(user);
+            rotateAgainAfterCommit(user.getId());
         }
         return toUserResponse(user);
+    }
+
+    private void rotateAgainAfterCommit(UUID userId) {
+        if (!org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) return;
+        org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                new org.springframework.transaction.support.TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        try {
+                            sessions.rotateUserSessions(userId);
+                        } catch (RuntimeException e) {
+                            logger.warn("[USER_ROLE_CHANGE] Post-commit session rotation failed: {}", e.getClass().getSimpleName());
+                        }
+                    }
+                });
     }
 
     /**
