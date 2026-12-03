@@ -1,0 +1,1292 @@
+[
+ {
+  "scenarioId": "AEC1-001",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "checkIn=2026-12-01&rooms=1&adults=2&checkOut=2026-12-03&children=0&cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "checkIn": "2026-12-01",
+     "rooms": "1",
+     "adults": "2",
+     "checkOut": "2026-12-03",
+     "children": "0",
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-001",
+  "turn": 2,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "starRatings=4&checkOut=2026-12-03&rooms=1&children=0&adults=2&cityName=%C4%90%C3%A0+L%E1%BA%A1t&checkIn=2026-12-01&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "starRatings": "4",
+     "checkOut": "2026-12-03",
+     "rooms": "1",
+     "children": "0",
+     "adults": "2",
+     "cityName": "Đà Lạt",
+     "checkIn": "2026-12-01",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-002",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "checkIn=2026-12-01&rooms=1&adults=2&checkOut=2026-12-03&children=0&cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "checkIn": "2026-12-01",
+     "rooms": "1",
+     "adults": "2",
+     "checkOut": "2026-12-03",
+     "children": "0",
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-002",
+  "turn": 2,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "starRatings=4&checkOut=2026-12-03&rooms=1&children=0&adults=2&cityName=%C4%90%C3%A0+L%E1%BA%A1t&checkIn=2026-12-01&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "starRatings": "4",
+     "checkOut": "2026-12-03",
+     "rooms": "1",
+     "children": "0",
+     "adults": "2",
+     "cityName": "Đà Lạt",
+     "checkIn": "2026-12-01",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-003",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "checkIn=2026-12-01&rooms=1&adults=2&checkOut=2026-12-03&children=0&cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "checkIn": "2026-12-01",
+     "rooms": "1",
+     "adults": "2",
+     "checkOut": "2026-12-03",
+     "children": "0",
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-003",
+  "turn": 2,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "starRatings=4&checkOut=2026-12-03&rooms=1&children=0&adults=2&cityName=%C4%90%C3%A0+L%E1%BA%A1t&checkIn=2026-12-01&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "starRatings": "4",
+     "checkOut": "2026-12-03",
+     "rooms": "1",
+     "children": "0",
+     "adults": "2",
+     "cityName": "Đà Lạt",
+     "checkIn": "2026-12-01",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-004",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "checkIn=2026-12-01&rooms=1&adults=2&checkOut=2026-12-03&children=0&cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "checkIn": "2026-12-01",
+     "rooms": "1",
+     "adults": "2",
+     "checkOut": "2026-12-03",
+     "children": "0",
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-004",
+  "turn": 2,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "starRatings=4&checkOut=2026-12-03&rooms=1&children=0&adults=2&cityName=%C4%90%C3%A0+L%E1%BA%A1t&checkIn=2026-12-01&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "starRatings": "4",
+     "checkOut": "2026-12-03",
+     "rooms": "1",
+     "children": "0",
+     "adults": "2",
+     "cityName": "Đà Lạt",
+     "checkIn": "2026-12-01",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-005",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "checkIn=2026-12-01&rooms=1&adults=2&checkOut=2026-12-03&children=0&cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "checkIn": "2026-12-01",
+     "rooms": "1",
+     "adults": "2",
+     "checkOut": "2026-12-03",
+     "children": "0",
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-005",
+  "turn": 2,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "starRatings=4&checkOut=2026-12-03&rooms=1&children=0&adults=2&cityName=%C4%90%C3%A0+L%E1%BA%A1t&checkIn=2026-12-01&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "starRatings": "4",
+     "checkOut": "2026-12-03",
+     "rooms": "1",
+     "children": "0",
+     "adults": "2",
+     "cityName": "Đà Lạt",
+     "checkIn": "2026-12-01",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-005",
+  "turn": 3,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+    "rawQuery": null,
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {},
+    "toolId": "A02"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-006",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "maxPrice=1E%2B6&cityName=Nha+Trang&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "maxPrice": "1E+6",
+     "cityName": "Nha Trang",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-007",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "checkIn=2026-12-01&rooms=1&adults=2&checkOut=2026-12-03&children=0&cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "checkIn": "2026-12-01",
+     "rooms": "1",
+     "adults": "2",
+     "checkOut": "2026-12-03",
+     "children": "0",
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-008",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "checkIn=2026-12-01&rooms=1&adults=2&checkOut=2026-12-03&children=0&cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "checkIn": "2026-12-01",
+     "rooms": "1",
+     "adults": "2",
+     "checkOut": "2026-12-03",
+     "children": "0",
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-009",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-009",
+  "turn": 2,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   },
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+    "rawQuery": null,
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {},
+    "toolId": "A02"
+   },
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/77777777-7777-4777-8777-777777777777",
+    "rawQuery": null,
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {},
+    "toolId": "A02"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-010",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-010",
+  "turn": 2,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   },
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/77777777-7777-4777-8777-777777777777",
+    "rawQuery": null,
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {},
+    "toolId": "A02"
+   },
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+    "rawQuery": null,
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {},
+    "toolId": "A02"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-011",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-011",
+  "turn": 2,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   },
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+    "rawQuery": null,
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {},
+    "toolId": "A02"
+   },
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/77777777-7777-4777-8777-777777777777",
+    "rawQuery": null,
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {},
+    "toolId": "A02"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-012",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-012",
+  "turn": 2,
+  "requests": []
+ },
+ {
+  "scenarioId": "AEC1-013",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-013",
+  "turn": 2,
+  "requests": []
+ },
+ {
+  "scenarioId": "AEC1-014",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-014",
+  "turn": 2,
+  "requests": []
+ },
+ {
+  "scenarioId": "AEC1-015",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-015",
+  "turn": 2,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   },
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+    "rawQuery": null,
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {},
+    "toolId": "A02"
+   },
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+    "rawQuery": null,
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {},
+    "toolId": "A02"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-016",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-016",
+  "turn": 2,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   },
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+    "rawQuery": null,
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {},
+    "toolId": "A02"
+   },
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+    "rawQuery": null,
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {},
+    "toolId": "A02"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-017",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-017",
+  "turn": 2,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   },
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+    "rawQuery": null,
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {},
+    "toolId": "A02"
+   },
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+    "rawQuery": null,
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {},
+    "toolId": "A02"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-018",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-018",
+  "turn": 2,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   },
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+    "rawQuery": null,
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {},
+    "toolId": "A02"
+   },
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+    "rawQuery": null,
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {},
+    "toolId": "A02"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-019",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-019",
+  "turn": 2,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   },
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+    "rawQuery": null,
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {},
+    "toolId": "A02"
+   },
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+    "rawQuery": null,
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {},
+    "toolId": "A02"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-020",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-020",
+  "turn": 2,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   },
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+    "rawQuery": null,
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {},
+    "toolId": "A02"
+   },
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+    "rawQuery": null,
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {},
+    "toolId": "A02"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-021",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "checkIn=2026-12-01&rooms=1&adults=2&checkOut=2026-12-03&children=0&cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "checkIn": "2026-12-01",
+     "rooms": "1",
+     "adults": "2",
+     "checkOut": "2026-12-03",
+     "children": "0",
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-021",
+  "turn": 2,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "checkIn=2026-12-01&rooms=1&adults=2&children=0&cityName=Hu%E1%BA%BF&checkOut=2026-12-03&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "checkIn": "2026-12-01",
+     "rooms": "1",
+     "adults": "2",
+     "children": "0",
+     "cityName": "Huế",
+     "checkOut": "2026-12-03",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-022",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "checkIn=2026-12-01&rooms=1&adults=2&checkOut=2026-12-03&children=0&cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "checkIn": "2026-12-01",
+     "rooms": "1",
+     "adults": "2",
+     "checkOut": "2026-12-03",
+     "children": "0",
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-022",
+  "turn": 2,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "checkIn=2026-12-01&rooms=1&adults=2&children=0&cityName=Hu%E1%BA%BF&checkOut=2026-12-03&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "checkIn": "2026-12-01",
+     "rooms": "1",
+     "adults": "2",
+     "children": "0",
+     "cityName": "Huế",
+     "checkOut": "2026-12-03",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-022",
+  "turn": 3,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "checkIn=2026-12-01&rooms=1&adults=2&children=0&cityName=Hu%E1%BA%BF&checkOut=2026-12-03&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "checkIn": "2026-12-01",
+     "rooms": "1",
+     "adults": "2",
+     "children": "0",
+     "cityName": "Huế",
+     "checkOut": "2026-12-03",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-023",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-023",
+  "turn": 2,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-024",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-024",
+  "turn": 2,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   },
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+    "rawQuery": null,
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {},
+    "toolId": "A02"
+   },
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+    "rawQuery": null,
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {},
+    "toolId": "A02"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-025",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-026",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-027",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-028",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-029",
+  "turn": 1,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   }
+  ]
+ },
+ {
+  "scenarioId": "AEC1-029",
+  "turn": 2,
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/offers/page",
+    "rawQuery": "cityName=%C4%90%C3%A0+L%E1%BA%A1t&page=0&size=5&sort=DEFAULT",
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {
+     "cityName": "Đà Lạt",
+     "page": "0",
+     "size": "5",
+     "sort": "DEFAULT"
+    },
+    "toolId": "A01"
+   },
+   {
+    "method": "GET",
+    "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+    "rawQuery": null,
+    "authorizationPresent": false,
+    "cookiePresent": false,
+    "query": {},
+    "toolId": "A02"
+   }
+  ]
+ }
+]

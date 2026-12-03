@@ -9,9 +9,14 @@ import org.springframework.context.annotation.*;
 
 @Configuration(proxyBeanMethods = false)
 class OrchestrationConfiguration {
-    @Bean ConversationStore conversationStore() { return new InMemoryConversationStore(Clock.systemUTC()); }
+    @Bean Clock agentClock() { return Clock.systemUTC(); }
+    @Bean ConversationStore conversationStore(Clock clock) { return new InMemoryConversationStore(clock); }
     @Bean(destroyMethod = "close") AgentOrchestrator agentOrchestrator(AgentProperties properties, LlmProviderAdapter provider,
-            ToolRegistry registry, ConversationStore store, MeterRegistry meters, io.micrometer.tracing.Tracer tracer) {
-        return new AgentOrchestrator(properties, provider, registry, store, Clock.systemUTC(), meters, tracer);
+            ToolRegistry registry, ConversationStore store, MeterRegistry meters, io.micrometer.tracing.Tracer tracer, Clock clock) {
+        return new AgentOrchestrator(properties, provider, registry, store, clock, meters, tracer);
+    }
+    @Bean PublicAgentApplication publicAgentApplication(AgentProperties properties, AgentOrchestrator orchestrator,
+            ConversationStore store, Clock clock) {
+        return new PublicAgentApplication(properties, orchestrator, store, clock);
     }
 }

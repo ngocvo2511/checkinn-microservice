@@ -8,6 +8,21 @@ server:
 spring:
   application:
     name: ai-agent-service
+  # Batch 10B.5B-R: CheckInn session store, read-only (revocation + session generation). Same variables and 2s
+  # command timeout as auth/booking/hotel/user; connect timeout is bounded too (Lettuce default would be 10s).
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: ${REDIS_TIMEOUT:2s}
+      connect-timeout: ${REDIS_CONNECT_TIMEOUT:2s}
+app:
+  token-revocation:
+    key-prefix: "auth:revoked-token:"
+    user-generation-prefix: "auth:session-generation:"
+jwt:
+  secret: ${SECRET_KEY:}
 checkinn:
   read-tools:
     gateway-origin: ${AGENT_GATEWAY_ORIGIN:http://127.0.0.1:8080}
@@ -33,7 +48,17 @@ checkinn:
     max-exposure-usd: ${AGENT_GEMINI_MAX_EXPOSURE_USD:0}
     input-usd-per-million-upper-bound: ${AGENT_GEMINI_INPUT_USD_PER_MILLION_UPPER_BOUND:0}
     output-usd-per-million-upper-bound: ${AGENT_GEMINI_OUTPUT_USD_PER_MILLION_UPPER_BOUND:0}
+  # Only the standalone smoke configuration binds this section; normal application never obtains a permit.
+  gemini-smoke:
+    offline-transport-safety: ${AGENT_GEMINI_SMOKE_OFFLINE_TRANSPORT_SAFETY:NOT_VERIFIED}
+    first-call: ${AGENT_GEMINI_SMOKE_FIRST_CALL:NOT_VERIFIED}
+    no-paid-billing: ${AGENT_GEMINI_SMOKE_NO_PAID_BILLING:NOT_VERIFIED}
+    exclusive-quota: ${AGENT_GEMINI_SMOKE_EXCLUSIVE_QUOTA:NOT_VERIFIED}
 management:
+  health:
+    redis:
+      # Health stays liveness-only (unchanged public probe); Redis outage is surfaced as 503 on authenticated requests.
+      enabled: false
   endpoints:
     web:
       exposure:

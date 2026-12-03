@@ -1,0 +1,855 @@
+{
+  "version": 1,
+  "sourceCommit": "347efc1dd346d8384dbd2a47ac453f9540360d12",
+  "archivedAt": "2026-11-29",
+  "scope": "Historical Agent evaluation output; no change to recorded results or approval status",
+  "byteFormat": "Reviewed worktree bytes, preserving original CRLF/LF. sourceGitBlob identifies the EOL-normalized Git content.",
+  "archive": {
+    "name": "agent-evidence-2026-11-29.zip",
+    "url": "https://github.com/ngocvo2511/checkinn-microservice/releases/download/docs-agent-evidence-2026-11-29/agent-evidence-2026-11-29.zip",
+    "bytes": 1482469,
+    "sha256": "510f5a6688ed7cb0effc298de1a6ce2da01f4f885099b2353ef7ad2ee6ab644d"
+  },
+  "files": [
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/effective-operation-observations-v3.json",
+      "bytes": 36928,
+      "sha256": "cffbe0eab4cd4bfdf3fd0712bfa8784e894c25da92d30e138a39eabd390ab080",
+      "sourceGitBlob": "41021eafb8bcc8e5aca97d1bf9a6370bfb03a2ae"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/final-observations-v3.json",
+      "bytes": 225461,
+      "sha256": "a0076fee0e0354791869a7c8846e795c25f33068d3884d81040b077123e418f9",
+      "sourceGitBlob": "2c1500383aa8b1b15fa5efdfe3f1d4f2790890f8"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/formal-observations-v1.json",
+      "bytes": 225397,
+      "sha256": "651b0be2ec5cfb1603fa4fa172269e57c9f4e987b29d61b2d9b7b0cd89615738",
+      "sourceGitBlob": "2777f45c615badf1f578f1b6c031b491dd507faf"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/historical-a-replay-v1.json",
+      "bytes": 20375,
+      "sha256": "35c60ea4a7236ecd27363aa50c3cc29cbaad5af49b59bb0ad861920f7085a91a",
+      "sourceGitBlob": "ba3f806aa28795247bdedbf9e6a3a2b9f0ef4e79"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/historical-b-replay-v1.json",
+      "bytes": 205003,
+      "sha256": "2d854bb796733a084a3886a46582baa393be59003bf58de385e0d9b05d78bfb7",
+      "sourceGitBlob": "5ebc4a74bb26fcc3bd03d3f8f986360bae84f0da"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/per-turn-observations-v1.json",
+      "bytes": 217183,
+      "sha256": "0f8a0abe540f25eebb7d53b22cffee45f7e28474ccc22d337c01d296af42f762",
+      "sourceGitBlob": "5249bc17e0f8b3d3e6eef5f0dae60204c8964146"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/post-fix-observations-v2.json",
+      "bytes": 225412,
+      "sha256": "8cad9ea1f79648159d4fa400b94f1101d713bf3c4348b0e87456487413b77a85",
+      "sourceGitBlob": "8bdaf77e29e72c78e15ba146db41c76f46f75712"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/post-fix-state-transitions-v2.json",
+      "bytes": 153367,
+      "sha256": "178cd0af57efa7016a982a57c216ec514129835ced79a9082618f5a2d0d67108",
+      "sourceGitBlob": "3b66db2e8890686fdd65e4a34cfd40f1ff608fed"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/reference-observations-v2.json",
+      "bytes": 39815,
+      "sha256": "3df371ea0a4b0fd988e182f76e3f1d486ff07f9f895126212478562749aa4280",
+      "sourceGitBlob": "7bd9b77b9daf1d0467ab984495654e2fa5f2a894"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/retained-c-response-replay-v1.json",
+      "bytes": 55570,
+      "sha256": "1b4371d4a8c234400a3eba4ea8db09ea1e817ec80a74a4790e585b5cb8fb80ff",
+      "sourceGitBlob": "7e841e93798ff2ccf9fe4592a15f4dc50a5a7949"
+    },
+    {
+      "path": "Docs/ai-agent/context-aware-nlu-v1/revision-conflict-observations-v2.json",
+      "bytes": 23444,
+      "sha256": "974f484ea0711fa807dbaff63e789c75c65c44669e2bc689413eb81c2648f7b2",
+      "sourceGitBlob": "44b93027a68e5221145dd2cebd81c50fc6b2bf26"
+    },
+    {
+      "path": "Docs/ai-agent/contextual-availability-recheck-v1/recheck-targeted-replay-2.json",
+      "bytes": 45556,
+      "sha256": "687eaf4917f714f54da8f226e10e4ecdaaf6ad07972c2db610878138e370581d",
+      "sourceGitBlob": "b17bf3da3cdf366f072ee05a104d828850ca91cf"
+    },
+    {
+      "path": "Docs/ai-agent/contextual-availability-recheck-v1/recheck-targeted-replay-3.json",
+      "bytes": 45559,
+      "sha256": "24a78d2f0b34e1254f2194b44c58a824307fedcad6c2f6759caccd3804cbfc03",
+      "sourceGitBlob": "53833f0c4a671760d611ff261eae6962a8d64c64"
+    },
+    {
+      "path": "Docs/ai-agent/evidence-extraction-v1/actual-attempts-v1.json",
+      "bytes": 69370,
+      "sha256": "78df5a2e2b8cf79e5ac749f5da41b551df4979a2319c9d6fd5f50d01cc739745",
+      "sourceGitBlob": "054575ef6ccdc0a16130e84840ab5639e35603d3"
+    },
+    {
+      "path": "Docs/ai-agent/evidence-extraction-v1/b1-actual-response-replay-v1.json",
+      "bytes": 205003,
+      "sha256": "2d854bb796733a084a3886a46582baa393be59003bf58de385e0d9b05d78bfb7",
+      "sourceGitBlob": "5ebc4a74bb26fcc3bd03d3f8f986360bae84f0da"
+    },
+    {
+      "path": "Docs/ai-agent/evidence-extraction-v1/candidate-r2/source-snapshot-r2.json",
+      "bytes": 170170,
+      "sha256": "f9b6f345f8156efaf432a911e30143e0cd837dbb22ece7e02b1632d83917de74",
+      "sourceGitBlob": "bddaa24563350e3c920378d678cc371e8f0df8f2"
+    },
+    {
+      "path": "Docs/ai-agent/evidence-extraction-v1/diagnostic-r1-observations-v1.json",
+      "bytes": 65569,
+      "sha256": "65a38ed58ff1f29ca834db8229fc90acac2b6aba91e5fc7d3f21412b19f0090c",
+      "sourceGitBlob": "510b06457bffaad60e0163148d5806b9e4aba7f0"
+    },
+    {
+      "path": "Docs/ai-agent/evidence-extraction-v1/diagnostic-r2-observations-v1.json",
+      "bytes": 14675,
+      "sha256": "57470422f8f2374f5f467906d0c1b36b765f428be6e145911c586a016801ff5d",
+      "sourceGitBlob": "fc0b613ceba0156747bd626d24067d9ff0887463"
+    },
+    {
+      "path": "Docs/ai-agent/evidence-extraction-v1/fresh20-observations-v1.json",
+      "bytes": 39490,
+      "sha256": "dd5b6d9b63a4ab17255ef47449bb63702c977a7162bcdac837595c04f7eaaa9f",
+      "sourceGitBlob": "dd6e2bc1b4fdd3272878497cdb9474751befb229"
+    },
+    {
+      "path": "Docs/ai-agent/evidence-extraction-v1/frozen40-observations-v1.json",
+      "bytes": 67353,
+      "sha256": "46643834bc27b237b767044ee008b58704ab94330a031d9e70a5ecb206124f3e",
+      "sourceGitBlob": "4999042a35cf836ae95ac97042a3137af2b0cbfb"
+    },
+    {
+      "path": "Docs/ai-agent/evidence-extraction-v1/historical-actual-response-replay-v1.json",
+      "bytes": 20375,
+      "sha256": "35c60ea4a7236ecd27363aa50c3cc29cbaad5af49b59bb0ad861920f7085a91a",
+      "sourceGitBlob": "ba3f806aa28795247bdedbf9e6a3a2b9f0ef4e79"
+    },
+    {
+      "path": "Docs/ai-agent/evidence-extraction-v1/model-comparison-observations-v1.json",
+      "bytes": 141116,
+      "sha256": "9eac5335a18be75396c704f4b19464d1bcd80b4df034ae9e87fc3e262c7a3111",
+      "sourceGitBlob": "46e7d01911bccf1ef3ab28eca3461883078ab6ea"
+    },
+    {
+      "path": "Docs/ai-agent/evidence-extraction-v1/parser-only-comparator-v1.json",
+      "bytes": 63136,
+      "sha256": "a7c311e96901e5fcc8b7b22090e6e8d0ee8af2dcb5ab4ebcace835a9257e7364",
+      "sourceGitBlob": "7f37ef1035f9cac1542ad95fc8705b8b6c071981"
+    },
+    {
+      "path": "Docs/ai-agent/evidence-extraction-v1/prior-known-daily-attempts.json",
+      "bytes": 295503,
+      "sha256": "09d3b6878a3ea2c20b5fea4b833ec21c3a3aadb6b92f0c1d4df09b893a454fd2",
+      "sourceGitBlob": "e6d859ea47ad7d78be88e2ec8781bd945b3829c7"
+    },
+    {
+      "path": "Docs/ai-agent/evidence-extraction-v1/segments-v1.json",
+      "bytes": 209299,
+      "sha256": "91ebf20f48a8b9bc87c71db759f01167c28fd153c82fa0fb5da65eab12c75d85",
+      "sourceGitBlob": "ca5104e281eec9854fc949101b41b6dacb512d9c"
+    },
+    {
+      "path": "Docs/ai-agent/evidence-extraction-v1/source-snapshot-prelive-v1.json",
+      "bytes": 168878,
+      "sha256": "6f09a184e7f6c336cdd4ae255eeacd391d79617b902082548b8b23aa77c6362e",
+      "sourceGitBlob": "bf7c72dfcc026ed4c824ed5049dfc08deeeb3541"
+    },
+    {
+      "path": "Docs/ai-agent/evidence-extraction-v1/technical-observations-v1.json",
+      "bytes": 9260,
+      "sha256": "99ce8580f6a3dccd0aa652cb90f01f1d497cb73e0a74b78a27794d604faffdcd",
+      "sourceGitBlob": "11d2ceaa0efd72f379cdb6e38034d8a7fea9a628"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-closure-v1/context-checkpoint-replay-v1.json",
+      "bytes": 508,
+      "sha256": "991c0abcfdfa931755f9705d6dda71deb69afdf53041e6c5685f0630fb506956",
+      "sourceGitBlob": "a8b9ecc940f87e03d4fa54395ccb1ea6d2e91568"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-closure-v1/development-mutation-sensitivity-observations.json",
+      "bytes": 522545,
+      "sha256": "614011ea8f83b846738f44b3f1f833a8bb68cc894bfd55ed553de4703a281997",
+      "sourceGitBlob": "cc537b648a82e55ead93ddc2db6ee0222b7334bd"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-closure-v1/historical-replay-v1.json",
+      "bytes": 349,
+      "sha256": "664a9c3b112c7a37519d374a8ade5fb41683950235a9313ea1f8df5472f1dac5",
+      "sourceGitBlob": "92c1f10a4841dc62e759a965c52b49da5e74192d"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-closure-v1/replay-current-policy-candidate-v1.json",
+      "bytes": 64083,
+      "sha256": "6820a1dc9c17cd0ae072c66fed595dab0379a8098dfb6d3d8db7aa173752c747",
+      "sourceGitBlob": "9ab32a288ceebf652870fefd74939752c96eb849"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-closure-v1/replay-current-policy-v2-candidate-v1.json",
+      "bytes": 64097,
+      "sha256": "c9e9d581d0ecaec5c298be412c4e04764bfdaa6691a03ef4e9f4710e3ed2c2f4",
+      "sourceGitBlob": "786e1b868bc5ff9a85632641f10cabe12e20264e"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-closure-v1/replay-development-candidate-v1.json",
+      "bytes": 86788,
+      "sha256": "8e871b03012f61d355fe2e5c3ebe2bd246e4f278036ee40c7a877cef67ce0aff",
+      "sourceGitBlob": "9b2f257cb89d80683f6eca6870c6758bd648bc82"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-closure-v1/replay-fresh12-candidate-v1.json",
+      "bytes": 133984,
+      "sha256": "367a60f47aa379d7ec53ff8fb6ffdea36e2cf03cef770690926a9045bec5c413",
+      "sourceGitBlob": "89384b521772cfa978b1a124f56409fb19f0d636"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-closure-v1/replay-main60-candidate-v1.json",
+      "bytes": 576556,
+      "sha256": "52f93209c7f2faf944c7f6d1783a738220900aac959735fbe7c562252a2b64a4",
+      "sourceGitBlob": "c5e39e20cc0851906e65184e10cbe04e66b685ad"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-closure-v1/replay-main60-reviewed-candidate-v1.json",
+      "bytes": 583137,
+      "sha256": "442f3c27ee4ce51db17d1cddc580459b81921c657a421617aa279475dfa17b00",
+      "sourceGitBlob": "0fae9d2af202e03e01ca1e16450c84d81162501a"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-closure-v1/replay-routes-extra-candidate-v1.json",
+      "bytes": 64092,
+      "sha256": "c46efb33aabce96bdf1a2055dd52de4120cbaadd37320d04679036a5a253205e",
+      "sourceGitBlob": "f5f5bf8ec4ce2e3eaa10882649a9d60ad6c244d5"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-closure-v1/replay-supplemental-candidate-v1.json",
+      "bytes": 292471,
+      "sha256": "c868cfd9048bb09e39d2a1c8d226784287321f7db820d85623c6cace0b5979db",
+      "sourceGitBlob": "f67b1cfcaa05ea628fdc949e8a0e91508448a5e6"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-closure-v1/supported60-replay-v1.json",
+      "bytes": 48,
+      "sha256": "ecd5a41ca01e099ddd0b873ed909652f5f671e1324d2b4e70196a1929ea08ae9",
+      "sourceGitBlob": "053a5cf45ad5db75eb8657418d8821ce3d0227b9"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-closure-v1/targeted-final-responses-v1.json",
+      "bytes": 92548,
+      "sha256": "1f801077648a142f92573ab16e910cc5cc4e738f81728a77e5c4b87944172acc",
+      "sourceGitBlob": "608fd956dda2bc34e877ed0751f7ebb1ba4cfa75"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-closure-v1/targeted-observations-v1.json",
+      "bytes": 498456,
+      "sha256": "e83d652b60c7c5e4d57172e6e35b5338eddf25426f4814189c81dd6c0a966eac",
+      "sourceGitBlob": "5b2d22405885373a1c66b22567bc1d0cc1d68f43"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-closure-v1/targeted-per-turn-v1.json",
+      "bytes": 43040,
+      "sha256": "cbd0367c97b8cc90102260176238143ab42d6cc842487b8156b20e41ca876138",
+      "sourceGitBlob": "2f846078148f99b59f185b6a8ecea23f4073fcb8"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-v1/budget-counters-v1.json",
+      "bytes": 69077,
+      "sha256": "5c3f6e9c66814371282a34db990e5ab7a420fb87b1d9374a06065e0c66ce3519",
+      "sourceGitBlob": "c4b9bafe696bfca4428410320bac7cb954e964ee"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-v1/candidate-production-source-final-v2.json",
+      "bytes": 629237,
+      "sha256": "9649384dbb80e5184dd028a7339f903e3ffb0e64db7656e294b0f77823dfe4c8",
+      "sourceGitBlob": "0f89e62a43802c36a6b29952dae206456a368bb8"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-v1/candidate-production-source-main-v1.json",
+      "bytes": 633651,
+      "sha256": "c73e646b235ce39e230f6255b7830e5afd50dd412cc509711ec09da9c2ffadab",
+      "sourceGitBlob": "33266eb6dd6e54de87a09cd650f1ad81565ceb17"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-v1/context-checkpoint-final-v3.json",
+      "bytes": 274428,
+      "sha256": "2a386cf72f4b5d2d0b3e3fa2613f70f6cfd11716cf5d26d29150fe374714afb8",
+      "sourceGitBlob": "999f61cc8e31c48a12238258cf7921328ac15f02"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-v1/context-checkpoint-metrics-v2.json",
+      "bytes": 514,
+      "sha256": "fe4e42479fa834ffa71d599a4582cd238e34253838f7b93394a0dd76a20b2621",
+      "sourceGitBlob": "c19670e56774cfb40ec368bc80016059325d3e18"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-v1/context-checkpoint-observations-v2.json",
+      "bytes": 266511,
+      "sha256": "04e3209d34a6c414d097ccd77d032389254c680765ad610b584bd89c385003a2",
+      "sourceGitBlob": "7233fca916fba7354ae9d7b26978cc96d5137520"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-v1/current-policy-observations-v1.json",
+      "bytes": 62870,
+      "sha256": "588e740508de0fd5bb3094700ce30e92466f6c96f307df6db9dc04808b501369",
+      "sourceGitBlob": "bac63038cd08157c24717d1c6ed803e3fd639203"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-v1/current-policy-v2-observations-v1.json",
+      "bytes": 62885,
+      "sha256": "ee9f51cd521368886d908a0ff1ce8257f117b68f8154d3a57758d21bc085542e",
+      "sourceGitBlob": "9e0a97e3d47229f664b0e81f866c92140b0c1861"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-v1/development-observations-v1.json",
+      "bytes": 55571,
+      "sha256": "f31be6158ed85af5f3cf4e090b32cb7b79ba14e2ed62465b851a74bb0c291f2c",
+      "sourceGitBlob": "f316b24dd88158a4d765b95f0be9983880f9ace6"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-v1/development-post-remediation-v2.json",
+      "bytes": 55564,
+      "sha256": "fe1db313332d69b73a04a79e163952a0d2381509f6768752b10935b6b9df2871",
+      "sourceGitBlob": "06bd07f32c83c60b3079b1a028a99c76b8ef8d46"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-v1/expected-actual-state-transitions-v1.json",
+      "bytes": 173146,
+      "sha256": "3a3d187b5c813a890e845c5592dcca8ba9c7f8f168ce8154866c9b2c045375d3",
+      "sourceGitBlob": "c7bee28c52d9443de58e5036ccf13c8d42396590"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-v1/final-response-observations-v1.json",
+      "bytes": 399427,
+      "sha256": "70276e1bb646d82dee5180fdc6a19b790b2a00d119aee0c2c19a9795fadd68f2",
+      "sourceGitBlob": "570bf840554918dfeb3b07f2803bef5cdcb56cb3"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-v1/fresh12-observations-v1.json",
+      "bytes": 131268,
+      "sha256": "880b9d9c2367cfa8f7c36955894fb56a93abf190642bf77748e0518261f1e370",
+      "sourceGitBlob": "f693745b25447294849a48f1c068c0a5ce94f197"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-v1/grounding-field-checks-v1.json",
+      "bytes": 38935,
+      "sha256": "ed88df0457e4e7d5984bba1e7abe110b42e8392eebe034038b1b2bae0f34b4c0",
+      "sourceGitBlob": "e09ac1953af34e8c76a4ceaf21c2e691764c7eb4"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-v1/historical-a-replay-v1.json",
+      "bytes": 20375,
+      "sha256": "35c60ea4a7236ecd27363aa50c3cc29cbaad5af49b59bb0ad861920f7085a91a",
+      "sourceGitBlob": "ba3f806aa28795247bdedbf9e6a3a2b9f0ef4e79"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-v1/historical-b-replay-v1.json",
+      "bytes": 205003,
+      "sha256": "7156a81cad13e619483fb770e644ebdc3def6da696eaee4e4534a94f0cf597e5",
+      "sourceGitBlob": "850abb38f205c99bac1e7614db8e9d0e73fb35d6"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-v1/main60-observations-v1.json",
+      "bytes": 384267,
+      "sha256": "c4b89d9574e06db0265cf9d7ace1f7c8c3d17f2e27c86e5bc161816e7e94d3ac",
+      "sourceGitBlob": "b2b23a8013e5260f12e7a88f3995b170866445f1"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-v1/main60-reviewed-observations-v1.json",
+      "bytes": 573211,
+      "sha256": "f2869e50c57be8ef6848da93140eaf751f570e71b3a7b5dd22229e7e7f73f517",
+      "sourceGitBlob": "08fe4f45bd16c24f2fb1b808ac4d3797ae608436"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-v1/per-turn-request-traces-v1.json",
+      "bytes": 119316,
+      "sha256": "54cd54d72705c1f448e0d134b9771407244fdfbfce2bbdc88aac0d7a18400777",
+      "sourceGitBlob": "106238f7ee7181a8698ab6853d102f5c92db1300"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-v1/retained-c-replay-v1.json",
+      "bytes": 55570,
+      "sha256": "44776c5c70a829defe0bf713ff63df167f9a285a18c90ae7b99a518116fc90e7",
+      "sourceGitBlob": "f604416bf33394db1dd6f1340f49ad0fb8a6abc3"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-v1/routes-extra-observations-v1.json",
+      "bytes": 62721,
+      "sha256": "b2e36802eee83ae335d0ba7fdf2383f0a08dc3b1285465812f2451cde01b4a6a",
+      "sourceGitBlob": "cb7c817388f4dc8c59e88caa6c7b107641fc7628"
+    },
+    {
+      "path": "Docs/ai-agent/full-synthetic-e2e-v1/supplemental-observations-v1.json",
+      "bytes": 291813,
+      "sha256": "055d21d127ee09ea98ed0d26f49787ec3b8536f6ab1a00f1cf1b05b30984c2b8",
+      "sourceGitBlob": "f5481e9d9a8307766542c7b9bfd69cfbc7cd72fb"
+    },
+    {
+      "path": "Docs/ai-agent/gateway-ordered-ingress-v1/cohort-current-policy-observations-replay.json",
+      "bytes": 64082,
+      "sha256": "4954879002bd7ceacb5c50ca7713aa4f8477baec812311728601e6ed6e260c14",
+      "sourceGitBlob": "696e0f818023c5d13c450ff0c6a0976817187ca1"
+    },
+    {
+      "path": "Docs/ai-agent/gateway-ordered-ingress-v1/cohort-current-policy-v2-observations-replay.json",
+      "bytes": 64097,
+      "sha256": "5e1d0e84359c42b308bca51527d99b79f7e44d76ce079347920bb3fd9e391b0e",
+      "sourceGitBlob": "dfa0fea391713ea4939d6482e277ba22308b1abf"
+    },
+    {
+      "path": "Docs/ai-agent/gateway-ordered-ingress-v1/cohort-development-observations-replay.json",
+      "bytes": 86787,
+      "sha256": "fc8f9396f640e2f5055cb00bd4c9a4cedd680ee8d57ffeca149a522922ad70d2",
+      "sourceGitBlob": "64aef554ef39df685ad83d4470b02dfc8659e891"
+    },
+    {
+      "path": "Docs/ai-agent/gateway-ordered-ingress-v1/cohort-fresh12-observations-replay.json",
+      "bytes": 133983,
+      "sha256": "049a91e1920fc94de3562279b4261c94dd6ac0155a3584f38c924da299a64a39",
+      "sourceGitBlob": "2089d91455d4d2e2a4711944deb0d037b2e541ff"
+    },
+    {
+      "path": "Docs/ai-agent/gateway-ordered-ingress-v1/cohort-main60-observations-replay.json",
+      "bytes": 576564,
+      "sha256": "d4a8e762a86d63825a140c4d7a2c4f57272313f593ade12cf4a50d13d9aa8ce7",
+      "sourceGitBlob": "3577705c2ce2d3749fb12ac2129d758422e79103"
+    },
+    {
+      "path": "Docs/ai-agent/gateway-ordered-ingress-v1/cohort-main60-reviewed-observations-replay.json",
+      "bytes": 583134,
+      "sha256": "1c1430b849b851ac2ccb1664294f8c747c49a9b8e1a831aaadc617ec3a00a78a",
+      "sourceGitBlob": "5c787d3c16bf438cd7e1d90ff46f76c4ad6cc74c"
+    },
+    {
+      "path": "Docs/ai-agent/gateway-ordered-ingress-v1/cohort-routes-extra-observations-replay.json",
+      "bytes": 64092,
+      "sha256": "ccda6f5e8c4e7c9607399a8b4b3cbc7af5d9ffac32ed06dcbe88e32d48f1ec89",
+      "sourceGitBlob": "37534358c2499bb85cd67bf45e43885ab2a0234c"
+    },
+    {
+      "path": "Docs/ai-agent/gateway-ordered-ingress-v1/cohort-supplemental-observations-replay.json",
+      "bytes": 292471,
+      "sha256": "3d0417128b5b7501d62f1604b7b66069e21ccefc90178ce6fbf7d8f3807f3b36",
+      "sourceGitBlob": "f15075381e995254284cef30484047b44cb88b58"
+    },
+    {
+      "path": "Docs/ai-agent/gateway-ordered-ingress-v1/cohort-targeted-observations-replay.json",
+      "bytes": 498451,
+      "sha256": "0612131c086e583f7e3c919f378a4822686c6aae8c1f5cf0a2e5956220aa37b3",
+      "sourceGitBlob": "2e860522f7012b592e0705b98acb92873d498fd9"
+    },
+    {
+      "path": "Docs/ai-agent/gateway-ordered-ingress-v1/e30-execution-observations-v1.json",
+      "bytes": 4545,
+      "sha256": "2d27a0c52476acc07516833b06c0eda848368fd104736a19329d4d7fc28f2286",
+      "sourceGitBlob": "f3737a61e40ec1763b87574c407d286c18cca043"
+    },
+    {
+      "path": "Docs/ai-agent/gateway-ordered-ingress-v1/gateway-targeted-replay-2.json",
+      "bytes": 57611,
+      "sha256": "18ac188723d0cbdbcde6f7e84adfe5fc19985aaa8ea211490366e1377b5d9fef",
+      "sourceGitBlob": "6670cf113c93a02e617a5c7153b8db477295c725"
+    },
+    {
+      "path": "Docs/ai-agent/gateway-ordered-ingress-v1/gateway-targeted-replay-3.json",
+      "bytes": 57633,
+      "sha256": "a49f9c74674b63c50122cc267e798504717de7a286e716d2627efa3c9bdbdf08",
+      "sourceGitBlob": "02707935f4d289fea1fccffb67d180c9b5606ec8"
+    },
+    {
+      "path": "Docs/ai-agent/gateway-ordered-ingress-v1/historical-context-replay.json",
+      "bytes": 26822,
+      "sha256": "90726611e7c60850ca5fb93d4080ac016d7db90ee0df3d90fcf392dc16679c0f",
+      "sourceGitBlob": "9ad923fe02b99b97c40c25e57bc7eb91ee724175"
+    },
+    {
+      "path": "Docs/ai-agent/gateway-ordered-ingress-v1/historical-noncontext-replay.json",
+      "bytes": 26744,
+      "sha256": "224b28cb82e003151caf9bd509b107137e83f87b80bba5eb11d6c8e8f1ae3a02",
+      "sourceGitBlob": "23731c5b23d139660900b06469f33fe57d25e077"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/actual-attempts-v1.json",
+      "bytes": 269264,
+      "sha256": "8a257a23e3a52d507f28dce217a5a409efe68cbafb4338743aed5d146491304e",
+      "sourceGitBlob": "85465a30b7d7e1087a1b3878176ee7ef07e6a040"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/b1-actual-response-replay-v1.json",
+      "bytes": 206292,
+      "sha256": "5f7e82ebd62923437784a7b147cf12c7b81b2697bd4640b6476e76479e5f4204",
+      "sourceGitBlob": "c8c719a98149b515b1045d10ef74e6ede86e91a6"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/historical-actual-response-replay-v1.json",
+      "bytes": 23001,
+      "sha256": "922ba5196ec411b14e45ad67e40c2ac13ab03681a11e1203458e25843d7936e3",
+      "sourceGitBlob": "11888421d57ad5a5f2abc52fbad3fea1315d8cf2"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/hybrid-challenge-observations-v1.json",
+      "bytes": 109571,
+      "sha256": "34e646db0ca90b39014ed7a63d2d83245e3463aac100bcea2c81382be06fc22c",
+      "sourceGitBlob": "42e7072aae5cfb416ac55d7c23dcafd8fab09498"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/model-comparison-observations-v1.json",
+      "bytes": 137968,
+      "sha256": "07b2ad7aac13e2af6df7e8d2607e7e75b4bf4398d47528f3adc2e4849a12eb2b",
+      "sourceGitBlob": "701549cd330027403148f1da8f1a448f20cbd4b8"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/original-c-fresh20-observations-v1.json",
+      "bytes": 113368,
+      "sha256": "88b4de50eecd2d60c49441282ee68cffb8a79357f25dbdff57a680a10c6c828b",
+      "sourceGitBlob": "ec8bf50447e7df71693919ec0672ed5353faa352"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/original-c-frozen40-observations-v1.json",
+      "bytes": 208632,
+      "sha256": "d821d810de1f5d15c416c9c8ffb4e754fdf9f6229f37accb4378e0656d6d46a3",
+      "sourceGitBlob": "70a3cfc17671ec982df2bda1dbdc90c88228f1f2"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/parser-only-observations-v1.json",
+      "bytes": 27818,
+      "sha256": "ea5b98ef2b00ea47e719cc298a8da3f3404a0fee5aaec646ce6d216d6d1b1181",
+      "sourceGitBlob": "119fe2b00db1f7c5a227318aa9a61572d134c3bf"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/routing-observations-v1.json",
+      "bytes": 58369,
+      "sha256": "84285b6c6b15e1461c6fd2f5bf5bf713ee077e1fce19f45e42ff4d32434ea9f1",
+      "sourceGitBlob": "63948fd91e520bf39d0ab3e86dfa481806cb4f25"
+    },
+    {
+      "path": "Docs/ai-agent/hybrid-nlu-v1/same-response-replay-v1.json",
+      "bytes": 55570,
+      "sha256": "fff1ced8bee6d68d79188d74856831b4f1107863b4fcb678d6559fe3d9c8461e",
+      "sourceGitBlob": "142605eda5aef0a7101b24eb1fadc4b4bded6bd6"
+    },
+    {
+      "path": "Docs/ai-agent/jwt-revocation-parity-v1/papi/run1-formal-observations-disabled-v1.json",
+      "bytes": 3569,
+      "sha256": "21a39047652f98e46dbfa47f5dc4f21c8c10b67299e7707975019056490a558d",
+      "sourceGitBlob": "f3b73e0a14cc4a1419b50eeb12d6235388b9ea2b"
+    },
+    {
+      "path": "Docs/ai-agent/jwt-revocation-parity-v1/papi/run2-formal-observations-disabled-v1.json",
+      "bytes": 3569,
+      "sha256": "21a39047652f98e46dbfa47f5dc4f21c8c10b67299e7707975019056490a558d",
+      "sourceGitBlob": "f3b73e0a14cc4a1419b50eeb12d6235388b9ea2b"
+    },
+    {
+      "path": "Docs/ai-agent/jwt-revocation-parity-v1/papi/run2-formal-observations-enabled-v1.json",
+      "bytes": 274286,
+      "sha256": "a585e17b7264dd3a677ae0a02ee0578b4dcb5056bda09a0b66591a0146753890",
+      "sourceGitBlob": "d3b753ad2cc29e4aa16039db62fc36a27c497092"
+    },
+    {
+      "path": "Docs/ai-agent/jwt-revocation-parity-v1/papi/run3-formal-observations-disabled-v1.json",
+      "bytes": 3569,
+      "sha256": "21a39047652f98e46dbfa47f5dc4f21c8c10b67299e7707975019056490a558d",
+      "sourceGitBlob": "f3b73e0a14cc4a1419b50eeb12d6235388b9ea2b"
+    },
+    {
+      "path": "Docs/ai-agent/jwt-revocation-parity-v1/papi/run3-formal-observations-enabled-v1.json",
+      "bytes": 274286,
+      "sha256": "77752e7258bdf4ff406bb6f51f51c85426e22000d5fbcb6d0e775a6d6f69af16",
+      "sourceGitBlob": "f357dcfc45ce6ce808ec6fae9f6c00d410b08adf"
+    },
+    {
+      "path": "Docs/ai-agent/live-compatibility-v1/observations-v1.json",
+      "bytes": 103083,
+      "sha256": "9b6a9c7634a073b5de73999a3441b1e5a6e48961f03bac4f4a05571f7786dbca",
+      "sourceGitBlob": "c3aea2966560ce70893ec77fbae0ad752171b171"
+    },
+    {
+      "path": "Docs/ai-agent/local-backend-runtime-integration-v1/business-flow-formal-v1.json",
+      "bytes": 109821,
+      "sha256": "64076fd24494c930e830043aa3b558f9e24018ab80723038cad8e400e2ce3bda",
+      "sourceGitBlob": "13d7ce3223b04ddaa8f82a806980789dcad819ec"
+    },
+    {
+      "path": "Docs/ai-agent/local-backend-runtime-integration-v1/business-flow-replay-2.json",
+      "bytes": 109831,
+      "sha256": "a175be5cf217a5eaa91f506c49dcc86cd41c423959a5927263b406643a736d06",
+      "sourceGitBlob": "5ef48f6119de562084ad17e21f887c711c30d495"
+    },
+    {
+      "path": "Docs/ai-agent/local-backend-runtime-integration-v1/read-contract-replay-2.json",
+      "bytes": 40309,
+      "sha256": "9b22a9d8dcebdb46d02b2c741a3988f66d80ddbebe17b5e5b175118485d2bec4",
+      "sourceGitBlob": "34edf7bc711f6d8251664f96fb7e9d994c32981f"
+    },
+    {
+      "path": "Docs/ai-agent/nlu-quality-v1/baseline40-observations-v1.json",
+      "bytes": 30058,
+      "sha256": "171d40df1755c4e5203ab25b8ffc4532c8088a6ed6a3477cb76c1ee48bbef557",
+      "sourceGitBlob": "a134947af04b0a5674268da9fe93d7aa72f3f27e"
+    },
+    {
+      "path": "Docs/ai-agent/nlu-quality-v1/diagnostic-observations-v1.json",
+      "bytes": 36766,
+      "sha256": "06208f18864dd00085a69e29180372baafd0a31c2e604b461250336718588a6c",
+      "sourceGitBlob": "a4142b5e6bdcc0c8bfff00f552830841e4c74ad9"
+    },
+    {
+      "path": "Docs/ai-agent/nlu-quality-v1/diagnostic-partial-v2.json",
+      "bytes": 57912,
+      "sha256": "f42b44d5fdb131292150569e6b1a4251b90ca425158c331bbfb39c84c87a7076",
+      "sourceGitBlob": "543a84d8c75890c114a690921c1ed55275d30f62"
+    },
+    {
+      "path": "Docs/ai-agent/nlu-quality-v1/improved40-observations-v1.json",
+      "bytes": 854,
+      "sha256": "75e74d78209f1ecdd93d66bdc09ad19e775fc56e37a5014a7c26e1f8fb745759",
+      "sourceGitBlob": "83d94808f76a826bd9da14a79372040689bb903b"
+    },
+    {
+      "path": "Docs/ai-agent/nlu-quality-v1/offline-replay-v1.json",
+      "bytes": 155,
+      "sha256": "4fcbe223e8120ac53a4a17f77219599db4ee20e082b3c3e35782e526bc6af427",
+      "sourceGitBlob": "8e91b37ec3cf09c9d639bc90a6ce595ea9c05ec8"
+    },
+    {
+      "path": "Docs/ai-agent/nlu-quality-v1/smoke-and-primary-v3.json",
+      "bytes": 41219,
+      "sha256": "88eafae4717f7a2d8d5475a2f9909887886ef1ef682f65a4543af3159e16ffb0",
+      "sourceGitBlob": "715b547da11d5c80f9ac438ba8bc904b339025a3"
+    },
+    {
+      "path": "Docs/ai-agent/nlu-quality-v1/smoke-observations-v1.json",
+      "bytes": 5876,
+      "sha256": "0c2898bc6879d63bc02e0d3f2aafde94e4c7d50fd52d90980711bbb5aab86c37",
+      "sourceGitBlob": "02915a0cb9e2f4941abc4d76d8be57d8c21365cd"
+    },
+    {
+      "path": "Docs/ai-agent/nlu-quality-v1/supplemental-observations-v1.json",
+      "bytes": 65,
+      "sha256": "afd13bbab29c11e90da77a8ef9a0a2a7b5cc9095a12468f046d9cbdbe4eba748",
+      "sourceGitBlob": "108afd4ccb17d258d411a03bd2e9ca238df157c1"
+    },
+    {
+      "path": "Docs/ai-agent/public-agent-api-v1/dispatch-traces-and-budget-counters-v1.json",
+      "bytes": 31148,
+      "sha256": "4747545bcb3333b6bb2785c90bad825c10f6759d2d2aa57b725b95943f3657cd",
+      "sourceGitBlob": "bd458b3f5b9c617b8fce718f31914973bc2abe2a"
+    },
+    {
+      "path": "Docs/ai-agent/public-agent-api-v1/state-transitions-v1.json",
+      "bytes": 39451,
+      "sha256": "a44e55b29185f9255c64fee7642e96318d02992056d9153b32e0f32c91928f64",
+      "sourceGitBlob": "0ff17fc7939443cad2f244621ed1966673f64fb6"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-corroboration-final-v1/actual-attempts-v1.json",
+      "bytes": 317670,
+      "sha256": "c7e17a3d84f20adb84f5f74958a91cd36ff2d153eb3db12ac1dc32198ad9bcf1",
+      "sourceGitBlob": "cc543eb7e35788d34c93dfec7980ba2a7cdf78cd"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-corroboration-final-v1/b-diagnostics-v1.json",
+      "bytes": 61322,
+      "sha256": "7fae5cb9d4f4911bba16394935c330787c744485797a3c4f5e5d67203515ca5c",
+      "sourceGitBlob": "15594578b33f9dfeba60ec8d28a2a961d932e65f"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-corroboration-final-v1/b40-v1.json",
+      "bytes": 273129,
+      "sha256": "bf9af2bbf6e4b02b2236a405da645695ad19827ead8fd9c41a9cc2f16ef3feca",
+      "sourceGitBlob": "b2148fc5ae0b4cbcf15ca59514f297df00c91522"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-corroboration-final-v1/campaign-observations-v1.json",
+      "bytes": 1200774,
+      "sha256": "a1fb19d1292740c8b8217973dc0698cb45c9a69034f694b706e1d15cae353870",
+      "sourceGitBlob": "3f353d6c2e31835b2f1ba892e3ce0bc31fb295c2"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-corroboration-final-v1/combined-a-original40-v1.json",
+      "bytes": 205377,
+      "sha256": "8f215125999a4903816b81f67bd6d529fca7f8de4493baa6c471316ccc4c8136",
+      "sourceGitBlob": "2fa28c2c9e450eede27583a52f318aab90dcfd16"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-corroboration-final-v1/generalization-and-retests-v1.json",
+      "bytes": 164275,
+      "sha256": "95775e585892dee92545f95551c510d9fae2f526ad1a644fb65c2b6aada56283",
+      "sourceGitBlob": "5d9ee4776877f492017f840dae08a847e4d1a0e5"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-corroboration-final-v1/logical-sample-outcomes-v1.json",
+      "bytes": 606895,
+      "sha256": "2190cbb0f06a645a6bf8598f478d5e8773b98d205c0131d0eb2f284e6556ccf4",
+      "sourceGitBlob": "419aedfe910705869492b504399bb12c704489ba"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-corroboration-final-v1/remaining-a-backend-replay-v1.json",
+      "bytes": 11466,
+      "sha256": "81f3beebbead76c86ca4590d2ffdd70f7102e6597afb70c4e0b9295cf21a1067",
+      "sourceGitBlob": "afa5a63778f6d73a989bb1d65cb7703a19c1026f"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-corroboration-final-v1/remaining-a-replay-source-v1.json",
+      "bytes": 12695,
+      "sha256": "cbc21625eb533e78dbb9e2c8ffcb57921bc431e308c93f48890f888a9353f2ed",
+      "sourceGitBlob": "03e491b252f93b99aaaa05ec2d3ef8d600f3a0c5"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-corroboration-final-v1/remaining-a-v1.json",
+      "bytes": 94266,
+      "sha256": "067f164a33215e1317f8fbd1b45674d247b083aa32adec8b174b20b489925970",
+      "sourceGitBlob": "c7a326aa959a808e1d2c390438167859cba52c5c"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-corroboration-final-v1/replay-after-final-v1.json",
+      "bytes": 20375,
+      "sha256": "35c60ea4a7236ecd27363aa50c3cc29cbaad5af49b59bb0ad861920f7085a91a",
+      "sourceGitBlob": "ba3f806aa28795247bdedbf9e6a3a2b9f0ef4e79"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-corroboration-final-v1/replay-after-v1.json",
+      "bytes": 20375,
+      "sha256": "35c60ea4a7236ecd27363aa50c3cc29cbaad5af49b59bb0ad861920f7085a91a",
+      "sourceGitBlob": "ba3f806aa28795247bdedbf9e6a3a2b9f0ef4e79"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-corroboration-final-v1/replay-before-v1.json",
+      "bytes": 20266,
+      "sha256": "faa7e81121c37250a0c3c041a3fc2d1448ad12db41a669bea7cd7aa1a2cd21e6",
+      "sourceGitBlob": "3df7a8b54d27acb162a53f45ef46a52663f7b96a"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-extraction-fix-v1/baseline40-observations-v1.json",
+      "bytes": 127187,
+      "sha256": "eae2a1454e7eed92a8f1f1dd1c1c945194be832f47d3c8b059d3674976035d34",
+      "sourceGitBlob": "f334d77a41773f4cfbe7732b637b88300954c5ce"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-extraction-fix-v1/simplified40-observations-v1.json",
+      "bytes": 22454,
+      "sha256": "cf2e01d52db237825d667a72797b10f9c5501d78009e68c78cb0a94b15b431b0",
+      "sourceGitBlob": "3f9bb49b8eb5773018ec57dc620f2cfcd32d7138"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/actual-attempts-v2.json",
+      "bytes": 104737,
+      "sha256": "619d91228982460e63acc860b55abcf9333a898a53f7285ab22d82ff5aa16ba5",
+      "sourceGitBlob": "df254d9977ca8b2002fab915feeba21966974770"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/b1-replay-after-v2.json",
+      "bytes": 205003,
+      "sha256": "8291dd14e79ca66f5e4d1c2f2e798e8c64de0bbeed531a542d4ce118cc819ae7",
+      "sourceGitBlob": "aa56a5bf66f96e9b945ffcb30dac10417af20888"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/b1-replay-before-v1.json",
+      "bytes": 205275,
+      "sha256": "e4233b77fcabf399e04c5dbf8f94f6aeabfb0abb4fba9a9cf199517b0b4747ef",
+      "sourceGitBlob": "ff23784951c25737b1126755b2d7ec9b06bced53"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/b1-scored-replay-after-v2.json",
+      "bytes": 232297,
+      "sha256": "af81ff7884e0a6b88a9ec3835024d82c529f45e955ee9a396c9184aea9f83f83",
+      "sourceGitBlob": "0e821e859823ae9f36e51b14e89f00faffe52e11"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/b1-scored-replay-before-v2.json",
+      "bytes": 232604,
+      "sha256": "671607995cd3e19a59ad7fe5a21d829d426e02ab4f89fb8917ae20676a3cb461",
+      "sourceGitBlob": "e0d4a15c7ccaae913e04b28b5ab5bdc9ddd23870"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/diagnostic-observations-v2.json",
+      "bytes": 122646,
+      "sha256": "41d2ac32097aaddc41d7c15ff5cfa8f3bde45e5c7dd8ff0c3030f15e601ec0a9",
+      "sourceGitBlob": "e6dd1600da83e834054021813c6850be15199cbc"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/fresh-observations-v2.json",
+      "bytes": 38487,
+      "sha256": "f88bf4ba5a004642bbe3a5e4a463881cb2dbc670b52a0a12d0fa30bcf33b60dc",
+      "sourceGitBlob": "5febbea3ef65ecdc09d74a5fbfeb759c0616b785"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/frozen40-observations-v2.json",
+      "bytes": 66113,
+      "sha256": "62da046bcf51dd0b80e814b5c1d8ad2e988f736e7577b81d0d2d16106019d668",
+      "sourceGitBlob": "ad52f30648c6c97b8e3ad5a0d3f2a1a33505d930"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/historical-preservation-check-v1.json",
+      "bytes": 35470,
+      "sha256": "76ebc30ba5e59495ab17ba3b52a7d3bed6814d773023a022ddd644544b37d5ca",
+      "sourceGitBlob": "0c51fde43b591a63c1dd0957974e5f76d9af1d83"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/historical-replay-after-v2.json",
+      "bytes": 20375,
+      "sha256": "35c60ea4a7236ecd27363aa50c3cc29cbaad5af49b59bb0ad861920f7085a91a",
+      "sourceGitBlob": "ba3f806aa28795247bdedbf9e6a3a2b9f0ef4e79"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/replay-campaign-v2.json",
+      "bytes": 92520,
+      "sha256": "f05afe8867ba47f1bf3b53dbb5f32e6f97b1c759bbdfe035cc0dff639d8eba10",
+      "sourceGitBlob": "25197029882c1c3ce1397d1fef198bbe798c89bc"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/replay-segment-02-b-diagnostics-v2.json",
+      "bytes": 46289,
+      "sha256": "9dd456903cee3b0d5f3a17e1a18c8d2c56c93b8dd88f052721c205745094b52f",
+      "sourceGitBlob": "4d35c680cdba3e8c7b3ddb8418f955d3b014aaa4"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/replay-segment-04-supplemental-v2.json",
+      "bytes": 127862,
+      "sha256": "ca8f132bd92abec95330ab47f969f2d6706030c6d6519f700ab67927d14f2030",
+      "sourceGitBlob": "9924a0b2ff171301f12054c03a40f4f5c1023586"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/replay-segment-05-lite-wire-verification-v2.json",
+      "bytes": 5829,
+      "sha256": "165f5f2d811a4949bb3f6947cd55f0af0a0e240e6553e924a33cd2a6f00c10f1",
+      "sourceGitBlob": "80e816217d75a70c118a2160b32b4bbf01dafc6d"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/replay-segment-06-flash-wire-verification-v2.json",
+      "bytes": 5847,
+      "sha256": "62692df9cc3bd1b5c76b78e9e070370c6cea4b9ceb0da01fbe241396e5468597",
+      "sourceGitBlob": "40b9d3260ba9ca87eaf3521164d2d08dfdeef6ca"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/replay-segment-07-a-lite-wire-verification-v2.json",
+      "bytes": 5033,
+      "sha256": "45d0d426946aef8c21db785944a3c796fe74438843b20a7795390855cb4c6bcd",
+      "sourceGitBlob": "d4e00822c19909be005c05c69289dc9c3c1a0f7b"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/replay-segment-08-a-lite-enum-verification-v2.json",
+      "bytes": 5102,
+      "sha256": "964dd3ca610f990990696c64ff116023d0b42154cb164a55b054a542e5c9b036",
+      "sourceGitBlob": "3e4d494c09803de533052e6527a29616d78fec91"
+    },
+    {
+      "path": "Docs/ai-agent/semantic-quality-v2/segments-v2.json",
+      "bytes": 105265,
+      "sha256": "dc0cd9bc28182a550ad85df955e369e9fa351353f10e9e9f7037f26e7bd3d942",
+      "sourceGitBlob": "5ad45c55d2eb5dc82dc38afee8499ef6ba7d6951"
+    }
+  ]
+}

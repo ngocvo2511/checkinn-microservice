@@ -1,0 +1,9 @@
+{
+ "scope": "Docs/ai-agent/** except contextual-availability-recheck-v1/",
+ "filesChecked": 657,
+ "intendedEdits": [
+  "AI_AGENT_GATEWAY_INTEGRATION_AND_RESPONSE_ORDERING_V1.md",
+  "BATCH10B5C_R_CONTEXTUAL_AVAILABILITY_RECHECK_REPORT.md"
+ ],
+ "unexpectedlyModified": []
+}

@@ -1,0 +1,5547 @@
+{
+  "identity": "AI_AGENT_TARGETED_E2E_ACCEPTANCE_CLOSURE_V1",
+  "authoring": "Visible synthetic development expectations authored from the A01/A02 contract and approved D1/D2/D3; no LLM judge; not a blinded holdout",
+  "scenarios": [
+    {
+      "id": "AEC1-001",
+      "category": "conformance",
+      "positive": true,
+      "acceptanceGap": "Positive: 4-star request, only 4-star cards returned",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt từ 01/12/2026 đến 03/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Chỉ giữ khách sạn 4 sao",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              },
+              "starRatings": {
+                "value": [
+                  4
+                ],
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "starRatings": "4",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "itemHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222"
+            ],
+            "starRatingsIn": [
+              4
+            ],
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222"
+            ],
+            "nonconformingExcluded": 0
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 4,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": 2,
+                      "checkIn": "2026-12-01",
+                      "checkOut": "2026-12-03",
+                      "checkedAt": "2026-11-22T03:00:00Z"
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 4,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": 2,
+                      "checkIn": "2026-12-01",
+                      "checkOut": "2026-12-03",
+                      "checkedAt": "2026-11-22T03:00:00Z"
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 2,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AEC1-002",
+      "category": "conformance",
+      "positive": false,
+      "acceptanceGap": "AE2E1-018 counterpart: 4-star request, only 3-star cards: never matching, never empty claim",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt từ 01/12/2026 đến 03/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Chỉ giữ khách sạn 4 sao",
+          "expected": {
+            "category": "INSUFFICIENT_EVIDENCE",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              },
+              "starRatings": {
+                "value": [
+                  4
+                ],
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "starRatings": "4",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "resultSetHotelIds": []
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": 2,
+                      "checkIn": "2026-12-01",
+                      "checkOut": "2026-12-03",
+                      "checkedAt": "2026-11-22T03:00:00Z"
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": 2,
+                      "checkIn": "2026-12-01",
+                      "checkOut": "2026-12-03",
+                      "checkedAt": "2026-11-22T03:00:00Z"
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 2,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AEC1-003",
+      "category": "conformance",
+      "positive": true,
+      "acceptanceGap": "Mixed 3/4-star page: only conforming card rendered and referenced",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt từ 01/12/2026 đến 03/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Chỉ giữ khách sạn 4 sao",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              },
+              "starRatings": {
+                "value": [
+                  4
+                ],
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "starRatings": "4",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "không khớp tiêu chí"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "itemHotelIds": [
+              "22222222-2222-4222-8222-222222222222"
+            ],
+            "starRatingsIn": [
+              4
+            ],
+            "nonconformingExcluded": 1,
+            "resultSetHotelIds": [
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": 2,
+                      "checkIn": "2026-12-01",
+                      "checkOut": "2026-12-03",
+                      "checkedAt": "2026-11-22T03:00:00Z"
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 4,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": 2,
+                      "checkIn": "2026-12-01",
+                      "checkOut": "2026-12-03",
+                      "checkedAt": "2026-11-22T03:00:00Z"
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 2,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AEC1-004",
+      "category": "conformance",
+      "positive": true,
+      "acceptanceGap": "Null star rating under star filter is not a match (hotel-service excludes null)",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt từ 01/12/2026 đến 03/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Chỉ giữ khách sạn 4 sao",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              },
+              "starRatings": {
+                "value": [
+                  4
+                ],
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "starRatings": "4",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "itemHotelIds": [
+              "22222222-2222-4222-8222-222222222222"
+            ],
+            "nonconformingExcluded": 1,
+            "resultSetHotelIds": [
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": null,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": 2,
+                      "checkIn": "2026-12-01",
+                      "checkOut": "2026-12-03",
+                      "checkedAt": "2026-11-22T03:00:00Z"
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 4,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": 2,
+                      "checkIn": "2026-12-01",
+                      "checkOut": "2026-12-03",
+                      "checkedAt": "2026-11-22T03:00:00Z"
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 2,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AEC1-005",
+      "category": "conformance",
+      "positive": true,
+      "acceptanceGap": "First ordinal after exclusion resolves to first conforming card, not excluded upstream card",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt từ 01/12/2026 đến 03/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Chỉ giữ khách sạn 4 sao",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              },
+              "starRatings": {
+                "value": [
+                  4
+                ],
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "starRatings": "4",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "itemHotelIds": [
+              "22222222-2222-4222-8222-222222222222"
+            ],
+            "nonconformingExcluded": 1,
+            "resultSetHotelIds": [
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": null,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": 2,
+                      "checkIn": "2026-12-01",
+                      "checkOut": "2026-12-03",
+                      "checkedAt": "2026-11-22T03:00:00Z"
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 4,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": 2,
+                      "checkIn": "2026-12-01",
+                      "checkOut": "2026-12-03",
+                      "checkedAt": "2026-11-22T03:00:00Z"
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 2,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          }
+        },
+        {
+          "utterance": "Khách sạn đầu tiên.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              },
+              "starRatings": {
+                "value": [
+                  4
+                ],
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 3,
+            "selection": true,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+                "query": {}
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "selectionHotel": "22222222-2222-4222-8222-222222222222",
+            "factHotelIds": [
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          },
+          "targetHotel": "22222222-2222-4222-8222-222222222222",
+          "responses": {
+            "A02": {
+              "body": {
+                "id": "22222222-2222-4222-8222-222222222222",
+                "name": "Synthetic B",
+                "starRating": 4,
+                "isActive": true,
+                "approvedStatus": "APPROVED",
+                "lowestPrice": 1000000,
+                "policies": [],
+                "faqs": [],
+                "amenityCategories": []
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AEC1-006",
+      "category": "conformance",
+      "positive": true,
+      "acceptanceGap": "D1 strict boundary excluded; above-inclusive-max card is upstream inconsistency",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Nha Trang giá tham khảo dưới 1000000 VND.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Nha Trang",
+                "origin": "USER_PROVIDED"
+              },
+              "maxPrice": {
+                "value": 1000000,
+                "origin": "USER_PROVIDED"
+              },
+              "referencePriceExclusive": {
+                "value": true,
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Nha Trang",
+                  "maxPrice": "1000000",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {
+              "/facts/0/values/filterScope": "RETURNED_PAGE_ONLY"
+            },
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "itemHotelIds": [
+              "11111111-1111-4111-8111-111111111111"
+            ],
+            "nonconformingExcluded": 1,
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "77777777-7777-4777-8777-777777777777",
+                      "name": "Synthetic C",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "99999999-9999-4999-8999-999999999999",
+                      "quantity": 1,
+                      "unitPrice": 1200000,
+                      "totalPerNight": 1200000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "77777777-7777-4777-8777-777777777777",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 3,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AEC1-007",
+      "category": "conformance",
+      "positive": false,
+      "acceptanceGap": "Dated binding mismatch (wrong check-in) rejects the evidence",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt từ 01/12/2026 đến 03/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.",
+          "expected": {
+            "category": "READ_UNAVAILABLE",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "resultSetHotelIds": []
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": 2,
+                      "checkIn": "2026-12-02",
+                      "checkOut": "2026-12-03",
+                      "checkedAt": "2026-11-22T03:00:00Z"
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 1,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AEC1-008",
+      "category": "conformance",
+      "positive": false,
+      "acceptanceGap": "Room quantity mismatch rejects the evidence",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt từ 01/12/2026 đến 03/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.",
+          "expected": {
+            "category": "READ_UNAVAILABLE",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "resultSetHotelIds": []
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 2,
+                      "unitPrice": 800000,
+                      "totalPerNight": 1600000,
+                      "availableRooms": 2,
+                      "checkIn": "2026-12-01",
+                      "checkOut": "2026-12-03",
+                      "checkedAt": "2026-11-22T03:00:00Z"
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 1,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AEC1-009",
+      "category": "ordinal-comparison",
+      "positive": true,
+      "acceptanceGap": "Bounded ordinal pair resolved through issued result set: So sánh khách sạn thứ nhất và thứ ba.",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222",
+              "77777777-7777-4777-8777-777777777777"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "77777777-7777-4777-8777-777777777777",
+                      "name": "Synthetic C",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "99999999-9999-4999-8999-999999999999",
+                      "quantity": 1,
+                      "unitPrice": 1200000,
+                      "totalPerNight": 1200000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "77777777-7777-4777-8777-777777777777",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 3,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          }
+        },
+        {
+          "utterance": "So sánh khách sạn thứ nhất và thứ ba.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+                "query": {}
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/77777777-7777-4777-8777-777777777777",
+                "query": {}
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "factHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "77777777-7777-4777-8777-777777777777"
+            ],
+            "unitPrices": {
+              "11111111-1111-4111-8111-111111111111": 800000,
+              "77777777-7777-4777-8777-777777777777": 1200000
+            },
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222",
+              "77777777-7777-4777-8777-777777777777"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "77777777-7777-4777-8777-777777777777",
+                      "name": "Synthetic C",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "99999999-9999-4999-8999-999999999999",
+                      "quantity": 1,
+                      "unitPrice": 1200000,
+                      "totalPerNight": 1200000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "77777777-7777-4777-8777-777777777777",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 3,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          },
+          "advanceSeconds": 31
+        }
+      ]
+    },
+    {
+      "id": "AEC1-010",
+      "category": "ordinal-comparison",
+      "positive": true,
+      "acceptanceGap": "Bounded ordinal pair resolved through issued result set: So sánh khách sạn thứ ba với thứ nhất.",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222",
+              "77777777-7777-4777-8777-777777777777"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "77777777-7777-4777-8777-777777777777",
+                      "name": "Synthetic C",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "99999999-9999-4999-8999-999999999999",
+                      "quantity": 1,
+                      "unitPrice": 1200000,
+                      "totalPerNight": 1200000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "77777777-7777-4777-8777-777777777777",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 3,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          }
+        },
+        {
+          "utterance": "So sánh khách sạn thứ ba với thứ nhất.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/77777777-7777-4777-8777-777777777777",
+                "query": {}
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+                "query": {}
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "factHotelIds": [
+              "77777777-7777-4777-8777-777777777777",
+              "11111111-1111-4111-8111-111111111111"
+            ],
+            "unitPrices": {
+              "77777777-7777-4777-8777-777777777777": 1200000,
+              "11111111-1111-4111-8111-111111111111": 800000
+            },
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222",
+              "77777777-7777-4777-8777-777777777777"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "77777777-7777-4777-8777-777777777777",
+                      "name": "Synthetic C",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "99999999-9999-4999-8999-999999999999",
+                      "quantity": 1,
+                      "unitPrice": 1200000,
+                      "totalPerNight": 1200000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "77777777-7777-4777-8777-777777777777",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 3,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          },
+          "advanceSeconds": 31
+        }
+      ]
+    },
+    {
+      "id": "AEC1-011",
+      "category": "ordinal-comparison",
+      "positive": true,
+      "acceptanceGap": "Bounded ordinal pair resolved through issued result set: So sánh khách sạn số 2 và số 3.",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222",
+              "77777777-7777-4777-8777-777777777777"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "77777777-7777-4777-8777-777777777777",
+                      "name": "Synthetic C",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "99999999-9999-4999-8999-999999999999",
+                      "quantity": 1,
+                      "unitPrice": 1200000,
+                      "totalPerNight": 1200000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "77777777-7777-4777-8777-777777777777",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 3,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          }
+        },
+        {
+          "utterance": "So sánh khách sạn số 2 và số 3.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+                "query": {}
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/77777777-7777-4777-8777-777777777777",
+                "query": {}
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "factHotelIds": [
+              "22222222-2222-4222-8222-222222222222",
+              "77777777-7777-4777-8777-777777777777"
+            ],
+            "unitPrices": {
+              "22222222-2222-4222-8222-222222222222": 1000000,
+              "77777777-7777-4777-8777-777777777777": 1200000
+            },
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222",
+              "77777777-7777-4777-8777-777777777777"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "77777777-7777-4777-8777-777777777777",
+                      "name": "Synthetic C",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "99999999-9999-4999-8999-999999999999",
+                      "quantity": 1,
+                      "unitPrice": 1200000,
+                      "totalPerNight": 1200000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "77777777-7777-4777-8777-777777777777",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 3,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          },
+          "advanceSeconds": 31
+        }
+      ]
+    },
+    {
+      "id": "AEC1-012",
+      "category": "ordinal-comparison",
+      "positive": false,
+      "acceptanceGap": "AE2E1-033 counterpart: third ordinal outside two-card result set",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 2,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          }
+        },
+        {
+          "utterance": "So sánh khách sạn thứ nhất và thứ ba.",
+          "expected": {
+            "category": "SELECTION_REQUIRED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AEC1-013",
+      "category": "ordinal-comparison",
+      "positive": false,
+      "acceptanceGap": "Same ordinal twice is not two entities: NLU clarification",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222",
+              "77777777-7777-4777-8777-777777777777"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "77777777-7777-4777-8777-777777777777",
+                      "name": "Synthetic C",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "99999999-9999-4999-8999-999999999999",
+                      "quantity": 1,
+                      "unitPrice": 1200000,
+                      "totalPerNight": 1200000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "77777777-7777-4777-8777-777777777777",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 3,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          }
+        },
+        {
+          "utterance": "So sánh khách sạn thứ hai và thứ hai.",
+          "expected": {
+            "category": "NLU_CLARIFICATION",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AEC1-014",
+      "category": "ordinal-comparison",
+      "positive": false,
+      "acceptanceGap": "Duplicate normalized names are ambiguous; never first-match",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222",
+              "77777777-7777-4777-8777-777777777777"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic Twin",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic Twin",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "77777777-7777-4777-8777-777777777777",
+                      "name": "Synthetic C",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "99999999-9999-4999-8999-999999999999",
+                      "quantity": 1,
+                      "unitPrice": 1200000,
+                      "totalPerNight": 1200000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "77777777-7777-4777-8777-777777777777",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 3,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          }
+        },
+        {
+          "utterance": "Khách sạn \"Synthetic Twin\" hay \"Synthetic C\" rẻ hơn?",
+          "expected": {
+            "category": "SELECTION_REQUIRED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AEC1-015",
+      "category": "partial-comparison",
+      "positive": true,
+      "acceptanceGap": "Fresh refresh: changed price 800000->900000 used; stale price never rendered",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 2,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          }
+        },
+        {
+          "utterance": "So sánh hai khách sạn đầu tiên.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+                "query": {}
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+                "query": {}
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "Lựa chọn thứ 1 có giá cơ sở thấp hơn"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "unitPrices": {
+              "11111111-1111-4111-8111-111111111111": 900000,
+              "22222222-2222-4222-8222-222222222222": 1000000
+            },
+            "forbiddenPrices": [
+              800000
+            ],
+            "factHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 900000,
+                      "totalPerNight": 900000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 2,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          },
+          "advanceSeconds": 31
+        }
+      ]
+    },
+    {
+      "id": "AEC1-016",
+      "category": "partial-comparison",
+      "positive": false,
+      "acceptanceGap": "Fresh A01 no longer returns hotel B: no fabricated or stale B offer",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 2,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          }
+        },
+        {
+          "utterance": "So sánh hai khách sạn đầu tiên.",
+          "expected": {
+            "category": "COMPARISON_PARTIAL",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+                "query": {}
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+                "query": {}
+              }
+            ],
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "itemHotelIds": [
+              "11111111-1111-4111-8111-111111111111"
+            ],
+            "forbiddenPrices": [
+              800000
+            ],
+            "factHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 900000,
+                      "totalPerNight": 900000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 1,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          },
+          "advanceSeconds": 31
+        }
+      ]
+    },
+    {
+      "id": "AEC1-017",
+      "category": "partial-comparison",
+      "positive": false,
+      "acceptanceGap": "Partial detail failure: A02 B returns 404; only verified hotel facts",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 2,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          }
+        },
+        {
+          "utterance": "So sánh hai khách sạn đầu tiên.",
+          "expected": {
+            "category": "COMPARISON_PARTIAL",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+                "query": {}
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+                "query": {}
+              }
+            ],
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "itemHotelIds": [
+              "11111111-1111-4111-8111-111111111111"
+            ],
+            "factHotelIds": [
+              "11111111-1111-4111-8111-111111111111"
+            ],
+            "resultSetHotelIds": []
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 2,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          },
+          "advanceSeconds": 31,
+          "responsesByPath": {
+            "/api/hotel/hotels/22222222-2222-4222-8222-222222222222": {
+              "status": 404,
+              "body": {
+                "code": "NOT_FOUND"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AEC1-018",
+      "category": "partial-comparison",
+      "positive": false,
+      "acceptanceGap": "Partial detail failure: A02 A returns 503; only verified hotel facts",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 2,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          }
+        },
+        {
+          "utterance": "So sánh hai khách sạn đầu tiên.",
+          "expected": {
+            "category": "COMPARISON_PARTIAL",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+                "query": {}
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+                "query": {}
+              }
+            ],
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "itemHotelIds": [
+              "22222222-2222-4222-8222-222222222222"
+            ],
+            "factHotelIds": [
+              "22222222-2222-4222-8222-222222222222"
+            ],
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 2,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          },
+          "advanceSeconds": 31,
+          "responsesByPath": {
+            "/api/hotel/hotels/11111111-1111-4111-8111-111111111111": {
+              "status": 503,
+              "body": {
+                "code": "DEPENDENCY_UNAVAILABLE"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AEC1-019",
+      "category": "partial-comparison",
+      "positive": false,
+      "acceptanceGap": "Partial detail failure: A02 B malformed JSON; only verified hotel facts",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 2,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          }
+        },
+        {
+          "utterance": "So sánh hai khách sạn đầu tiên.",
+          "expected": {
+            "category": "COMPARISON_PARTIAL",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+                "query": {}
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+                "query": {}
+              }
+            ],
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "itemHotelIds": [
+              "11111111-1111-4111-8111-111111111111"
+            ],
+            "factHotelIds": [
+              "11111111-1111-4111-8111-111111111111"
+            ],
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 2,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          },
+          "advanceSeconds": 31,
+          "responsesByPath": {
+            "/api/hotel/hotels/22222222-2222-4222-8222-222222222222": {
+              "raw": "{invalid"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AEC1-020",
+      "category": "partial-comparison",
+      "positive": false,
+      "acceptanceGap": "Partial detail failure: A02 B exceeds tool timeout; only verified hotel facts",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 2,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          }
+        },
+        {
+          "utterance": "So sánh hai khách sạn đầu tiên.",
+          "expected": {
+            "category": "COMPARISON_PARTIAL",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+                "query": {}
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+                "query": {}
+              }
+            ],
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "itemHotelIds": [
+              "11111111-1111-4111-8111-111111111111"
+            ],
+            "factHotelIds": [
+              "11111111-1111-4111-8111-111111111111"
+            ],
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 2,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          },
+          "advanceSeconds": 31,
+          "responsesByPath": {
+            "/api/hotel/hotels/22222222-2222-4222-8222-222222222222": {
+              "delayMs": 1300
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AEC1-021",
+      "category": "cancel-commit",
+      "positive": false,
+      "acceptanceGap": "Cancellation visible at commit admission after READ+grounding: prior state intact",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt từ 01/12/2026 đến 03/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Đổi sang Huế",
+          "expected": {
+            "category": "CANCELLED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Huế",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "fakeCalls": 2
+          },
+          "cancelAtCommit": true,
+          "noMutation": true
+        }
+      ]
+    },
+    {
+      "id": "AEC1-022",
+      "category": "cancel-commit",
+      "positive": true,
+      "acceptanceGap": "Recovery: same expected revision succeeds after cancelled commit",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt từ 01/12/2026 đến 03/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        },
+        {
+          "utterance": "Đổi sang Huế",
+          "expected": {
+            "category": "CANCELLED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Huế",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "fakeCalls": 2
+          },
+          "cancelAtCommit": true,
+          "noMutation": true
+        },
+        {
+          "utterance": "Đổi sang Huế",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Huế",
+                "origin": "USER_PROVIDED"
+              },
+              "checkIn": {
+                "value": "2026-12-01",
+                "origin": "USER_PROVIDED"
+              },
+              "checkOut": {
+                "value": "2026-12-03",
+                "origin": "USER_PROVIDED"
+              },
+              "adults": {
+                "value": 2,
+                "origin": "USER_CONFIRMED"
+              },
+              "children": {
+                "value": 0,
+                "origin": "USER_CONFIRMED"
+              },
+              "rooms": {
+                "value": 1,
+                "origin": "USER_CONFIRMED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Huế",
+                  "checkIn": "2026-12-01",
+                  "checkOut": "2026-12-03",
+                  "adults": "2",
+                  "children": "0",
+                  "rooms": "1",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AEC1-023",
+      "category": "cancel-commit",
+      "positive": true,
+      "acceptanceGap": "First turn cancelled at commit leaves no session; next turn starts at revision 1",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "CANCELLED",
+            "criteria": {},
+            "revision": 0,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "absentState": true,
+            "fakeCalls": 2
+          },
+          "cancelAtCommit": true
+        },
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AEC1-024",
+      "category": "cancel-commit",
+      "positive": false,
+      "acceptanceGap": "Comparison cancelled at commit: no evidence/reference/revision change",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 2,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          }
+        },
+        {
+          "utterance": "So sánh hai khách sạn đầu tiên.",
+          "expected": {
+            "category": "CANCELLED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+                "query": {}
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/22222222-2222-4222-8222-222222222222",
+                "query": {}
+              }
+            ],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          },
+          "cancelAtCommit": true,
+          "noMutation": true,
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 2,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          },
+          "advanceSeconds": 31
+        }
+      ]
+    },
+    {
+      "id": "AEC1-025",
+      "category": "budget",
+      "positive": false,
+      "acceptanceGap": "Production limits: third tool round rejected; no fourth model call",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "ROUND_BUDGET",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "budget": {
+              "modelRequests": 3,
+              "toolRounds": 2,
+              "toolProposals": 3,
+              "httpAttempts": 1,
+              "policyDenials": 1
+            },
+            "fakeCalls": 3
+          },
+          "repeatProposer": 4
+        }
+      ]
+    },
+    {
+      "id": "AEC1-026",
+      "category": "budget",
+      "positive": false,
+      "acceptanceGap": "Tighter model limit: no model dispatch beyond limit",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "MODEL_BUDGET",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "budget": {
+              "modelRequests": 2,
+              "toolRounds": 2,
+              "httpAttempts": 1
+            },
+            "fakeCalls": 2
+          },
+          "repeatProposer": 4,
+          "limits": {
+            "models": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "AEC1-027",
+      "category": "budget",
+      "positive": false,
+      "acceptanceGap": "Cross-round proposal total 7 > 6 rejected atomically before any second-round dispatch",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "PROPOSAL_BUDGET",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": false,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "budget": {
+              "toolProposals": 4,
+              "toolRounds": 1,
+              "httpAttempts": 1,
+              "policyDenials": 3
+            },
+            "fakeCalls": 2
+          },
+          "proposalRounds": [
+            [
+              {
+                "name": "search_hotels",
+                "args": {
+                  "cityName": "Đà Lạt"
+                }
+              },
+              {
+                "name": "WRITE",
+                "args": {}
+              },
+              {
+                "name": "WRITE",
+                "args": {}
+              },
+              {
+                "name": "WRITE",
+                "args": {}
+              }
+            ],
+            [
+              {
+                "name": "WRITE",
+                "args": {}
+              },
+              {
+                "name": "WRITE",
+                "args": {}
+              },
+              {
+                "name": "WRITE",
+                "args": {}
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "AEC1-028",
+      "category": "budget",
+      "positive": true,
+      "acceptanceGap": "Exact six-proposal boundary admitted; invalid proposals denied, valid one dispatched once",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "budget": {
+              "toolProposals": 6,
+              "toolRounds": 1,
+              "httpAttempts": 1,
+              "policyDenials": 5
+            },
+            "fakeCalls": 2,
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          },
+          "proposalRounds": [
+            [
+              {
+                "name": "search_hotels",
+                "args": {
+                  "cityName": "Đà Lạt"
+                }
+              },
+              {
+                "name": "WRITE",
+                "args": {}
+              },
+              {
+                "name": "WRITE",
+                "args": {}
+              },
+              {
+                "name": "WRITE",
+                "args": {}
+              },
+              {
+                "name": "WRITE",
+                "args": {}
+              },
+              {
+                "name": "WRITE",
+                "args": {}
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "AEC1-029",
+      "category": "budget",
+      "positive": false,
+      "acceptanceGap": "Tighter HTTP limit: comparison shares turn budget; third READ never dispatched",
+      "initialState": {},
+      "clock": "2026-11-22T03:00:00Z",
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt.",
+          "expected": {
+            "category": "GROUNDED",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 1,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              }
+            ],
+            "answerFields": {},
+            "messageContains": [
+              "tham khảo",
+              "chưa kiểm tra phòng trống",
+              "Chưa giữ phòng"
+            ],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 2,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          }
+        },
+        {
+          "utterance": "So sánh hai khách sạn đầu tiên.",
+          "expected": {
+            "category": "HTTP_BUDGET",
+            "criteria": {
+              "cityName": {
+                "value": "Đà Lạt",
+                "origin": "USER_PROVIDED"
+              }
+            },
+            "revision": 2,
+            "selection": false,
+            "resultSet": true,
+            "pending": null,
+            "tools": [
+              {
+                "id": "A01",
+                "path": "/api/hotel/hotels/offers/page",
+                "query": {
+                  "cityName": "Đà Lạt",
+                  "page": "0",
+                  "size": "5",
+                  "sort": "DEFAULT"
+                }
+              },
+              {
+                "id": "A02",
+                "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+                "query": {}
+              }
+            ],
+            "answerFields": {
+              "/facts": []
+            },
+            "messageContains": [],
+            "messageForbids": [
+              "SECRET SQL",
+              "bookingConfirmed"
+            ],
+            "budget": {
+              "httpAttempts": 2
+            },
+            "resultSetHotelIds": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          },
+          "limits": {
+            "attempts": 2
+          },
+          "responses": {
+            "A01": {
+              "body": {
+                "content": [
+                  {
+                    "hotel": {
+                      "id": "11111111-1111-4111-8111-111111111111",
+                      "name": "Synthetic A",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                      "quantity": 1,
+                      "unitPrice": 800000,
+                      "totalPerNight": 800000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "11111111-1111-4111-8111-111111111111",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  },
+                  {
+                    "hotel": {
+                      "id": "22222222-2222-4222-8222-222222222222",
+                      "name": "Synthetic B",
+                      "starRating": 3,
+                      "isActive": true,
+                      "approvedStatus": "APPROVED",
+                      "city": null,
+                      "accommodationType": null,
+                      "description": "Khach san synthetic"
+                    },
+                    "offer": {
+                      "roomTypeId": "44444444-4444-4444-8444-444444444444",
+                      "quantity": 1,
+                      "unitPrice": 1000000,
+                      "totalPerNight": 1000000,
+                      "availableRooms": null,
+                      "checkIn": null,
+                      "checkOut": null,
+                      "checkedAt": null
+                    },
+                    "reviews": {
+                      "hotelId": "22222222-2222-4222-8222-222222222222",
+                      "totalReviews": 0,
+                      "averageRating": null
+                    }
+                  }
+                ],
+                "page": 0,
+                "size": 5,
+                "totalElements": 2,
+                "totalPages": 1,
+                "sort": "DEFAULT",
+                "availableAmenities": []
+              }
+            }
+          },
+          "advanceSeconds": 31
+        }
+      ]
+    }
+  ]
+}

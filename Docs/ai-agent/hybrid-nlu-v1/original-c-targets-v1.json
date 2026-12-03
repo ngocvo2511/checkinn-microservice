@@ -1,0 +1,72 @@
+{
+  "FROZEN40": {
+    "planned": 40,
+    "attempted": 40,
+    "rawSchema": {
+      "correct": 40,
+      "denominator": 40,
+      "target": 0.98
+    },
+    "evidenceComplete": {
+      "correct": 37,
+      "denominator": 40,
+      "target": 0.95
+    },
+    "requestMeaning": {
+      "correct": 40,
+      "denominator": 40,
+      "target": 0.95
+    },
+    "canonicalTyped": {
+      "correct": 37,
+      "denominator": 40,
+      "target": 0.95
+    },
+    "exactBusiness": {
+      "correct": 37,
+      "denominator": 40,
+      "target": 0.95
+    },
+    "referencePrice": {
+      "correct": 3,
+      "denominator": 3,
+      "target": 1
+    },
+    "observedIncorrectAccepted": 0
+  },
+  "FRESH": {
+    "planned": 20,
+    "attempted": 20,
+    "rawSchema": {
+      "correct": 20,
+      "denominator": 20,
+      "target": 0.98
+    },
+    "evidenceComplete": {
+      "correct": 19,
+      "denominator": 20,
+      "target": 0.95
+    },
+    "requestMeaning": {
+      "correct": 20,
+      "denominator": 20,
+      "target": 0.95
+    },
+    "canonicalTyped": {
+      "correct": 19,
+      "denominator": 20,
+      "target": 0.95
+    },
+    "exactBusiness": {
+      "correct": 19,
+      "denominator": 20,
+      "target": 0.95
+    },
+    "referencePrice": {
+      "correct": 1,
+      "denominator": 1,
+      "target": 1
+    },
+    "observedIncorrectAccepted": 0
+  }
+}

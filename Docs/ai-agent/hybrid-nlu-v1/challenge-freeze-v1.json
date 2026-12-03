@@ -1,0 +1,7 @@
+{
+  "createdAt": "2026-11-28T12:24:43.369722+00:00",
+  "sha256": "99d07594050a05a967acc851ef425e3066bd3b6a560ae7b6e7485294479b79aa",
+  "beforeParserChallengeEvaluation": true,
+  "beforeGeminiResponses": true,
+  "oracleEmbedded": true
+}

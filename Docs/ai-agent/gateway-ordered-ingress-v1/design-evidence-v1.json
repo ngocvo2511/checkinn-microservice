@@ -1,0 +1,78 @@
+{
+ "batch": "10B.5C",
+ "kind": "SOURCE_REVIEW_AND_DESIGN (not an execution result)",
+ "gatewayContractReview": {
+  "module": "api-gateway (Spring Boot 3.3.4, Spring Cloud 2023.0.2, Spring Cloud Gateway reactive/WebFlux + Reactor Netty)",
+  "security": "SecurityConfig permitAll + CSRF disabled; the Gateway authenticates nothing (RateLimitKeyConfig only decodes the JWT subject for social rate-limit keys)",
+  "routing": "Explicit routes with lb:// (Eureka) URIs; discovery locator enabled with include-expression; /api/v1/** → hotel-service (route hotel-service-v1)",
+  "globalFilters": ["GatewayAccessLogFilter (method, path, status, duration; no headers/query/body)", "DedupeResponseHeader for CORS headers (default filter)"],
+  "errors": "GatewayErrorHandler: own failures use the CheckInn envelope (503 DEPENDENCY_UNAVAILABLE, 504 DEPENDENCY_TIMEOUT); downstream error bodies are proxied unchanged",
+  "timeouts": "httpclient connect 3000 ms (GATEWAY_CONNECT_TIMEOUT_MS), response 20 s (GATEWAY_RESPONSE_TIMEOUT); no Retry filter anywhere",
+  "requestSize": "spring.codec.max-in-memory-size 50MB (Gateway); Agent enforces its own 16 KiB body / 4096-byte message bounds",
+  "cors": "globalcors /** for localhost:3000 and 127.0.0.1:3000",
+  "requestId": "X-Request-ID / traceparent (Micrometer Brave) on Gateway errors; Agent RequestCorrelationFilter sets X-Request-ID and Cache-Control: no-store",
+  "agentDiscovery": "ai-agent-service has no Eureka client dependency → no lb:// instance and no locator route; it binds 127.0.0.1:8092 by default",
+  "collisions": "No existing route matches /api/agent/**; /api/v1/** stays with hotel-service (verified at runtime in AgentRouteContractTest and G07)"
+ },
+ "gatewayChange": {
+  "route": "id ai-agent-service, uri ${AGENT_SERVICE_URI:http://127.0.0.1:8092}, Path=/api/agent/conversations, /api/agent/conversations/**",
+  "metadata": "response-timeout ${AGENT_GATEWAY_RESPONSE_TIMEOUT_MS:45000}, connect-timeout ${AGENT_GATEWAY_CONNECT_TIMEOUT_MS:3000} (route-specific; global 20 s unchanged)",
+  "filters": "RemoveRequestHeader X-User-Id, X-User-Role. No RewritePath/StripPrefix/Retry/SetRequestHeader; Authorization forwarded unchanged",
+  "locator": "include-expression additionally excludes ai-agent-service",
+  "timeoutBudget": "Not a hard bound: 2 Redis lookups (2 s connect + 2 s command each, worst case unmeasured) + 5 s supersession handoff + ≤30 s turn + serialization ≈ 41 s; 45 s chosen with margin"
+ },
+ "existingRequestLifecycle": {
+  "admission": "AgentApiController → PublicAgentApplication (enabled, owned, current revision) → AgentOrchestrator.turnOwnedVietnameseWithContext → store.beginOwned (owner, busy, revision) under the store monitor",
+  "lease": "Acquired in AgentOrchestrator.runTurn try-with-resources; released by Lease.close (busy set)",
+  "cancellation": "AtomicBoolean in TurnBudget.check (NLU boundaries, model reserve/poll every 20 ms, policy rounds/proposals, HTTP admission, pre-commit); PublicAgentApplication passed a fresh never-set flag",
+  "commitLinearization": "Lease.commit(next, cancelled) checks the flag and expected revision inside the store monitor",
+  "busyBehaviour": "A second request on a busy conversation: 409 SESSION_BUSY (any operation)",
+  "revisionChangers": ["POST messages (every completed turn, clarifications included)", "POST selections", "POST confirmations"],
+  "correlation": "X-Request-ID response header (server-generated); no client request id",
+  "gap": "READ polling (ToolRegistry.execute every 20 ms) checked only the tool context's own flag, so a turn cancellation was observed only after the in-flight READ finished (≤10 s)"
+ },
+ "orderingSemantics": {
+  "authority": "Ordering starts only after JWT (HS256, exp, UUID sub) → Redis revocation → Redis session generation → role → body/DTO bounds → ownership → current expectedRevision; all of these run before MessageIngress is created",
+  "requestIdentity": "One MessageIngress ticket per admitted POST /messages (server object, single-use); clients get no handle to it",
+  "ingressGeneration": "Per-conversation server counter incremented under the store monitor at admission; monotonic; never client-supplied; gaps possible (a ticket that later loses a revision race keeps its number); Long.MAX_VALUE fails closed (unreachable in practice)",
+  "conversationRevision": "Version of committed business state (unchanged semantics); response field revision",
+  "activeLease": "Exclusive execution/commit right; one lease per conversation; only the holding lease can release its busy token",
+  "order": "Server admission order, not client typing order. Network reordering before admission is not corrected; client sequence numbers are not accepted",
+  "sameRevisionOverlap": "A valid message with the current expectedRevision admitted while an earlier message is uncommitted supersedes it (latest admissible wins)",
+  "staleExpectedRevision": "409 STALE_REVISION before admission; no generation, no supersession",
+  "duplicates": "No idempotency key exists; an identical duplicate is a new request and supersedes the uncommitted original; clients must not auto-replay",
+  "requestIdCollision": "Not applicable: no client request id is read; X-Request-ID is server-generated",
+  "expiry": "Coordination is removed with its conversation (TTL 30 min); an ordered message commit after TTL is rejected under the monitor; the orchestrator's pre-commit expiry check maps to 409 STALE_REVISION; the conversation then reads 404",
+  "cleanup": "Coordination map entry per live conversation only (≤ 1000 global, ≤ 10 per owner); at most one active and one pending ticket per conversation"
+ },
+ "supersession": {
+  "trigger": "store.beginOwnedMessage after owner/revision re-check: pending ticket superseded (wakes and exits 409 REQUEST_SUPERSEDED without executing), active ticket superseded (cancellation flag set)",
+  "committedTurn": "MessageIngress.supersede() is a no-op once the commit linearized; a committed turn is never rolled back and later same-revision requests get STALE_REVISION",
+  "handoff": "The new ticket waits on the store monitor (timedWait, releases the monitor) for at most 5 s (MessageIngress.MAX_HANDOFF 10 s cap); timeout → 409 SESSION_BUSY; a lease is never force-released",
+  "nonMessageOperations": "Selections and confirmations keep 409 SESSION_BUSY while any lease is held and are refused while a message is pending; GET never cancels or waits",
+  "authorityScope": "Only the conversation owner's valid, current-revision message can supersede; no cross-user, cross-conversation, ADMIN, stale, malformed or revoked supersession (no code path exists before admission)"
+ },
+ "cancellationPropagation": [
+  "Pending wait (SUPERSEDED_BEFORE_LEASE)",
+  "TurnBudget.check at NLU/context boundaries",
+  "Model reserve and 20 ms polling in generate(); provider future cancelled + CallControl.cancel",
+  "Policy round/proposal reservation and HTTP admission (attempt counted at admission, never retried)",
+  "NEW: ToolExecutionContext.checkCancelled sees the turn flag (TurnBudget.attach) → READ polling aborts the local exchange within ~20 ms",
+  "Pre-commit budget check and the store commit check under the monitor (COMMIT_REJECTED_CANCELLED)"
+ ],
+ "operationCompatibilityMatrix": [
+  {"operation": "GET /{id}", "whileMessageActive": "200 committed snapshot; never cancels, waits or reveals ingress state", "ingressGeneration": null},
+  {"operation": "POST /messages (valid, current revision)", "whileMessageActive": "supersedes the uncommitted active/pending message; waits ≤5 s for the lease", "ingressGeneration": "assigned"},
+  {"operation": "POST /messages (stale revision)", "whileMessageActive": "409 STALE_REVISION; no supersession", "ingressGeneration": "not assigned"},
+  {"operation": "POST /messages (invalid body / auth / foreign)", "whileMessageActive": "400/413/415, 401/403/503, 404; no supersession", "ingressGeneration": "not assigned"},
+  {"operation": "POST /selections", "whileMessageActive": "409 SESSION_BUSY (unchanged); refused while a message is pending", "ingressGeneration": null},
+  {"operation": "POST /confirmations", "whileMessageActive": "409 SESSION_BUSY (unchanged); refused while a message is pending", "ingressGeneration": null},
+  {"operation": "POST / (create)", "whileMessageActive": "independent new conversation", "ingressGeneration": null}
+ ],
+ "httpLimitations": [
+  "A response already sent cannot be recalled; HTTP delivery can reorder responses",
+  "Client/Gateway disconnect is not propagated into the synchronous servlet turn (observed X01: the turn committed after the client closed the socket)",
+  "A remote model inference or domain READ already dispatched may still complete remotely after local cancellation",
+  "Single-instance only: coordination is in memory beside the in-memory store; no multi-instance ordering"
+ ]
+}

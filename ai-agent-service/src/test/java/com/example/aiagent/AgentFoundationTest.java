@@ -39,7 +39,7 @@ import static org.assertj.core.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest(classes = AiAgentApplication.class)
+@SpringBootTest(classes = AiAgentApplication.class, properties = "jwt.secret=synthetic-test-only-hs256-secret-0123456789abcdef")
 @org.springframework.boot.test.autoconfigure.actuate.observability.AutoConfigureObservability
 @AutoConfigureMockMvc
 @ExtendWith(OutputCaptureExtension.class)
@@ -84,6 +84,7 @@ class AgentFoundationTest {
         error(() -> provider.generate(REQUEST, control()), ProviderException.Category.DISABLED);
         assertThat(meters.find("agent.model.calls").counter()).isNull();
         assertThat(context.getBeansOfType(ChatModel.class)).isEmpty();
+        assertThat(context.getBeanDefinitionNames()).noneMatch(name -> name.contains("gemini-smoke"));
         for (String forbidden : new String[]{"javax.sql.DataSource", "jakarta.persistence.EntityManager",
                 "org.flywaydb.core.Flyway", "org.springframework.amqp.rabbit.core.RabbitTemplate",
                 "io.grpc.ManagedChannel", "dev.langchain4j.service.AiServices"}) {
@@ -97,9 +98,12 @@ class AgentFoundationTest {
                 .andExpect(jsonPath("$.status").value("UP"))
                 .andExpect(header().exists("X-Request-ID"));
         mvc.perform(get("/actuator/health/readiness")).andExpect(status().isOk());
+        // Batch 10B.5B: every path outside health and the authenticated Agent API is denied before routing
+        // (secure default), so an unauthenticated legacy chat path or unexposed actuator endpoint gets 401, not 404.
         mvc.perform(post("/api/ai/read/chat").contentType("application/json").content("{}"))
-                .andExpect(status().isNotFound());
-        mvc.perform(get("/actuator/env")).andExpect(status().isNotFound());
+                .andExpect(status().isUnauthorized());
+        mvc.perform(get("/actuator/env")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/agent/conversations")).andExpect(status().isUnauthorized());
     }
 
 

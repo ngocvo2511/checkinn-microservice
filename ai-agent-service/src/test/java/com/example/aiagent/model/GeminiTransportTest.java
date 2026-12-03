@@ -55,6 +55,7 @@ class GeminiTransportTest {
             Runnable call = () -> transport.execute(request(), new LlmProviderAdapter.CallControl(Duration.ofSeconds(2)), Duration.ofSeconds(1));
             if (status == 200) call.run(); else GeminiProviderTest.error(call, status == 429 ? QUOTA_EXCEEDED : UNAVAILABLE);
             assertThat(calls).hasValue(1);
+            assertThat(transport.observedStatus()).isEqualTo(status);
             assertThat(captured.get().getFirst("x-goog-api-key")).isEqualTo("synthetic-noncredential");
             for (String forbidden : List.of("Authorization", "Cookie", "X-User-Id", "traceparent")) assertThat(captured.get().getFirst(forbidden)).isNull();
         } finally { server.stop(0); }
@@ -62,6 +63,32 @@ class GeminiTransportTest {
     @ParameterizedTest @ValueSource(booleans = {false, true})
     void cancellationClosesUnderlyingSocketWhileWaitingForHeadersOrBody(boolean bodyStarted) throws Exception {
         socketAbort(bodyStarted, true);
+    }
+    @org.junit.jupiter.api.RepeatedTest(10)
+    void cancellationRacingResponseCleanupStillAbortsSocket() throws Exception {
+        socketAbort(true, true);
+    }
+    @ParameterizedTest @ValueSource(ints = {400,401,403,429,500,502,503,504})
+    void localErrorsCaptureSanitizedEvidenceWithoutRetries(int status) throws Exception {
+        var calls = new AtomicInteger();
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
+        server.createContext("/", exchange -> {
+            calls.incrementAndGet(); exchange.getRequestBody().readAllBytes();
+            byte[] body = "{\"error\":{\"message\":\"synthetic-noncredential\",\"code\":503}}".getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type","application/json");
+            exchange.getResponseHeaders().set("Retry-After","17");
+            exchange.sendResponseHeaders(status,body.length);
+            try { exchange.getResponseBody().write(body); } finally { exchange.close(); }
+        }); server.start();
+        try {
+            var transport = new GeminiHttpTransport(URI.create("http://127.0.0.1:"+server.getAddress().getPort()+"/")).localDiagnostics();
+            assertThatThrownBy(() -> transport.execute(request(),new LlmProviderAdapter.CallControl(Duration.ofSeconds(2)),Duration.ofSeconds(1)))
+                    .isInstanceOf(ProviderException.class);
+            assertThat(transport.observedStatus()).isEqualTo(status);
+            assertThat(transport.errorBody()).contains("REDACTED","503").doesNotContain("synthetic-noncredential");
+            assertThat(transport.retryAfter()).isEqualTo("17"); assertThat(transport.terminated()).isTrue();
+            assertThat(calls).hasValue(1);
+        } finally { server.stop(0); }
     }
     @ParameterizedTest @ValueSource(booleans = {false, true})
     void providerTimeoutClosesUnderlyingSocketWhileWaitingForHeadersOrBody(boolean bodyStarted) throws Exception {
@@ -148,5 +175,29 @@ class GeminiTransportTest {
             var result = adapter.fixture(SyntheticGeminiFixtures.SMOKE, new LlmProviderAdapter.CallControl(Duration.ofSeconds(2)));
             assertThat(result.aiMessage().text()).isEqualTo("{\"evidenceIds\":[]}"); assertThat(calls).hasValue(1);
         } finally { server.stop(0); meters.close(); }
+    }
+    @Test void firstCallSendsAdaptedSdkWireThroughApacheOnceToSyntheticLoopback() throws Exception {
+        var calls = new AtomicInteger(); var body = new AtomicReference<String>(); var key = new AtomicReference<String>();
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/", exchange -> {
+            calls.incrementAndGet(); body.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            key.set(exchange.getRequestHeaders().getFirst("x-goog-api-key"));
+            var bytes = GeminiProviderTest.text().getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "application/json"); exchange.sendResponseHeaders(200, bytes.length);
+            try { exchange.getResponseBody().write(bytes); } finally { exchange.close(); }
+        }); server.start();
+        try {
+            var result = GeminiSyntheticSmoke.runFixed(GeminiFirstCallTest.agent(GeminiSmokeApproval.MODEL), GeminiFirstCallTest.limits(),
+                    GeminiFirstCallTest.approvals(), "synthetic-noncredential",
+                    new GeminiHttpTransport(URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/")),
+                    new GeminiBudget(), new GeminiSmokeDiagnostics());
+            assertThat(result.category()).isEqualTo("SUCCESS"); assertThat(calls).hasValue(1);
+            var sent = GeminiLlmProviderAdapter.JSON.readTree(body.get());
+            assertThat(sent.path("generationConfig").has("candidateCount")).isFalse();
+            assertThat(sent.path("generationConfig").path("maxOutputTokens").intValue()).isEqualTo(128);
+            assertThat(sent.path("generationConfig").path("responseJsonSchema").path("additionalProperties").booleanValue()).isFalse();
+            assertThat(sent.has("tools")).isFalse(); assertThat(body.get()).doesNotContain("synthetic-noncredential");
+            assertThat(key.get()).isEqualTo("synthetic-noncredential");
+        } finally { server.stop(0); }
     }
 }

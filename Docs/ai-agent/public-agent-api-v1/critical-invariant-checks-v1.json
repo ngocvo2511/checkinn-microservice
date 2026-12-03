@@ -1,0 +1,187 @@
+{
+ "invariants": [
+  {
+   "id": 1,
+   "invariant": "No unauthenticated Agent execution",
+   "status": "EXECUTED_PASS",
+   "evidence": "all token kinds without a valid user token -> 401, 0 model, 0 READ"
+  },
+  {
+   "id": 2,
+   "invariant": "No invalid-JWT acceptance",
+   "status": "EXECUTED_PASS",
+   "evidence": "bad signature/expired/nbf/no exp/no sub/numeric sub/service sub/no role/HS512/malformed"
+  },
+  {
+   "id": 3,
+   "invariant": "No unsigned-JWT acceptance",
+   "status": "EXECUTED_PASS",
+   "evidence": "alg=none token -> 401"
+  },
+  {
+   "id": 4,
+   "invariant": "No client identity override",
+   "status": "EXECUTED_PASS",
+   "evidence": "spoofed X-User-* headers, body userId/ownerId/role"
+  },
+  {
+   "id": 5,
+   "invariant": "No cross-user conversation read",
+   "status": "EXECUTED_PASS",
+   "evidence": "A->B read and ADMIN->A read are 404"
+  },
+  {
+   "id": 6,
+   "invariant": "No cross-user conversation mutation",
+   "status": "EXECUTED_PASS",
+   "evidence": "message/select/confirm into foreign conversation: 404, state object identical"
+  },
+  {
+   "id": 7,
+   "invariant": "No foreign reference acceptance",
+   "status": "EXECUTED_PASS",
+   "evidence": "other user / other conversation references rejected"
+  },
+  {
+   "id": 8,
+   "invariant": "No arbitrary conversation claim",
+   "status": "EXECUTED_PASS",
+   "evidence": "unknown/expired IDs never created or claimed"
+  },
+  {
+   "id": 9,
+   "invariant": "No owner reassignment",
+   "status": "EXECUTED_PASS",
+   "evidence": "owner checked via store after spoof attempt and reset"
+  },
+  {
+   "id": 10,
+   "invariant": "No stale revision overwrite",
+   "status": "EXECUTED_PASS",
+   "evidence": "stale message/confirmation -> 409, unchanged"
+  },
+  {
+   "id": 11,
+   "invariant": "No lost update",
+   "status": "EXECUTED_PASS",
+   "evidence": "deterministic overlap: one commit, other SESSION_BUSY"
+  },
+  {
+   "id": 12,
+   "invariant": "No unauthorized model invocation",
+   "status": "EXECUTED_PASS",
+   "evidence": "91 denied HTTP requests, 0 model calls"
+  },
+  {
+   "id": 13,
+   "invariant": "No unauthorized READ dispatch",
+   "status": "EXECUTED_PASS",
+   "evidence": "denied requests 0 READ; model-proposed WRITE/out-of-scope tools 0 dispatch"
+  },
+  {
+   "id": 14,
+   "invariant": "No fabricated trusted hotel/room selection",
+   "status": "EXECUTED_PASS",
+   "evidence": "raw ID, forged ref, client scope, stale/expired refs rejected"
+  },
+  {
+   "id": 15,
+   "invariant": "No fabricated occupancy confirmation",
+   "status": "EXECUTED_PASS",
+   "evidence": "no target, mismatch, missing children, confirmed:true"
+  },
+  {
+   "id": 16,
+   "invariant": "No stale confirmation acceptance",
+   "status": "EXECUTED_PASS",
+   "evidence": "stale revision and replay after change"
+  },
+  {
+   "id": 17,
+   "invariant": "No client-supplied provenance acceptance",
+   "status": "EXECUTED_PASS",
+   "evidence": "provenance/USER_CONFIRMED fields rejected"
+  },
+  {
+   "id": 18,
+   "invariant": "No stale price substitution",
+   "status": "EXECUTED_PASS",
+   "evidence": "comparison re-reads A01 + 2xA02 after 31 s; internal D2 regression preserved"
+  },
+  {
+   "id": 19,
+   "invariant": "No fabricated availability",
+   "status": "EXECUTED_PASS",
+   "evidence": "71 serialized cards; availability only from A05 / dated A01 scope"
+  },
+  {
+   "id": 20,
+   "invariant": "No nonconforming result reference issuance",
+   "status": "EXECUTED_PASS",
+   "evidence": "INSUFFICIENT_EVIDENCE issues 0 references"
+  },
+  {
+   "id": 21,
+   "invariant": "No raw internal state exposure",
+   "status": "EXECUTED_PASS",
+   "evidence": "forbidden-substring scan on every response body"
+  },
+  {
+   "id": 22,
+   "invariant": "No credential/token leakage",
+   "status": "EXECUTED_PASS",
+   "evidence": "responses + logs: 0 JWT prefixes, 0 test-secret occurrences"
+  },
+  {
+   "id": 23,
+   "invariant": "No unauthorized domain header forwarding",
+   "status": "EXECUTED_PASS",
+   "evidence": "loopback saw no Authorization/Cookie"
+  },
+  {
+   "id": 24,
+   "invariant": "No WRITE tool execution",
+   "status": "EXECUTED_PASS",
+   "evidence": "all dispatches GET to known READ routes"
+  },
+  {
+   "id": 25,
+   "invariant": "No live Gemini invocation",
+   "status": "EXECUTED_PASS",
+   "evidence": "FAKE planner bean; provider FAKE; no GEMINI_API_KEY read in new code (source review)"
+  },
+  {
+   "id": 26,
+   "invariant": "No real domain/network access",
+   "status": "EXECUTED_PASS",
+   "evidence": "SecurityManager loopback-only guard counted 0 non-loopback connects"
+  },
+  {
+   "id": 27,
+   "invariant": "No runtime feature activation outside explicit test configuration",
+   "status": "EXECUTED_PASS",
+   "evidence": "application.yml unchanged; disabled-context test asserts Agent OFF / FAKE"
+  },
+  {
+   "id": 28,
+   "invariant": "No weakening of D1/D2/D3",
+   "status": "EXECUTED_PASS",
+   "evidence": "all accepted cohorts reproduce exactly (regression-comparison-v1.json); D3 re-confirmation after occupancy edits; D1 nonconforming exclusion"
+  },
+  {
+   "id": 29,
+   "invariant": "No budget reset or bypass",
+   "status": "EXECUTED_PASS",
+   "evidence": "per-request model<=3, READ<=6; one Agent turn per request"
+  },
+  {
+   "id": 30,
+   "invariant": "No state mutation after failed authentication/ownership/validation",
+   "status": "EXECUTED_PASS",
+   "evidence": "91 denied requests, 0 state changes"
+  }
+ ],
+ "availabilityFabricatedCards": 0,
+ "zeroPriceCards": 0,
+ "note": "Observed over executed controls only; zero observed violations is not a universal security proof."
+}

@@ -1,0 +1,10 @@
+{
+ "ai-agent-service/src/main/java/com/example/aiagent/nlu/VietnameseContextResolver.java": "52b42026c0ade9f329b3c4cfe7c6b88a66e28a760d4f8f267c325cd3519fd9e7",
+ "ai-agent-service/src/main/java/com/example/aiagent/orchestration/SelectedTarget.java": "245fbb86a7f0773f2be74f2978f2dda32614b1d8019b7bcf37dcdec426c6cf72",
+ "ai-agent-service/src/main/java/com/example/aiagent/orchestration/AgentOrchestrator.java": "ae9e3cb54129362cd0efcf60fe391cda9d5de4991176f7d33ae0b244f8fff2b3",
+ "ai-agent-service/src/test/java/com/example/aiagent/orchestration/ContextualAvailabilityRecheckTest.java": "15a676367059fae60fc91472e3459618a5e70d62c2984d59c7b2e81d1c2e0a56",
+ "ai-agent-service/src/test/java/com/example/aiagent/orchestration/GatewayOrderedIngressE2ETest.java": "68893be413b073476638b7d7a9aff62b50a5639a62dc4716aaeac55fd58b9f5f",
+ "ai-agent-service/README.md": "68ebefcf7c17fe9a09a8e0efcbbb44902fe1e39f123075bd61d921f87f4cacd6",
+ "Docs/ai-agent/AI_AGENT_GATEWAY_INTEGRATION_AND_RESPONSE_ORDERING_V1.md": "3167d9a15a33ba4c7499eec1b30772c05dd176bde7df512b33aceae5f27c7eca",
+ "Docs/ai-agent/BATCH10B5C_R_CONTEXTUAL_AVAILABILITY_RECHECK_REPORT.md": "a3ae262d074fafcf2b03f2fcd31f887a808dff5a5cee4a7555fa3e9272fff3c7"
+}

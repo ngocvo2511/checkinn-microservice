@@ -1,0 +1,252 @@
+package com.example.aiagent.orchestration;
+
+import com.example.aiagent.tools.ToolId;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.databind.JsonNode;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.Clock;
+import java.util.*;
+
+/**
+ * Public HTTP projection with an explicit field allowlist. Built only from committed owned state and the grounded answer
+ * the GroundingGate produced; never from raw upstream payloads, evidence records, prompts, model output or owner identity.
+ */
+public final class PublicAgentView {
+    private PublicAgentView() {}
+
+    public record Conversation(String conversationId, long revision, String status, String outcome, String message,
+                               Criteria criteria, List<String> missingCriteria, String pendingClarification,
+                               PendingConfirmation pendingConfirmation, Selection selection, List<Card> results,
+                               List<String> requiredActions, List<String> disclosures, List<String> errors,
+                               Long ingressGeneration) {}
+    /**
+     * Batch 10B.5C latest-response metadata: server-assigned message ingress generation (admission order within the
+     * conversation). {@code null} for create/snapshot/selection/confirmation responses. Committed-state order is {@code revision}.
+     */
+    static Conversation withIngress(Conversation c, long generation) {
+        return new Conversation(c.conversationId(), c.revision(), c.status(), c.outcome(), c.message(), c.criteria(), c.missingCriteria(),
+                c.pendingClarification(), c.pendingConfirmation(), c.selection(), c.results(), c.requiredActions(), c.disclosures(), c.errors(),
+                generation);
+    }
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record Criteria(String cityName, String cityId, String provinceId, String hotelName, String checkIn, String checkOut,
+                           Integer adults, Integer children, Integer rooms, boolean occupancyConfirmed,
+                           BigDecimal minPrice, BigDecimal maxPrice, Boolean referencePriceExclusive,
+                           List<Integer> starRatings, List<BigDecimal> guestRatings, List<String> accommodationTypes, List<String> amenityCodes) {}
+    /** Backend-issued confirmation target: the exact server-side tuple a UI confirmation must repeat. */
+    public record PendingConfirmation(String confirmationType, int adults, int children, int rooms) {}
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record Selection(String type, String hotelId, String roomTypeId) {}
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record Card(String type, String source, String reference, Integer selectionOrdinal, String hotelId, String roomTypeId,
+                       String name, String cityName, Integer starRating, BigDecimal referencePrice, BigDecimal referenceTotalPerNight,
+                       String priceScope, Integer quantity, Boolean available, Integer availableRooms, String availabilityScope,
+                       String checkIn, String checkOut, String checkedAt, Integer capacityAdults, Integer capacityChildren,
+                       Integer totalReviews, BigDecimal averageRating, String checkInTime, String timeZone, Integer freeCancellationHours,
+                       String policyScope, String retrievedAt) {}
+
+    /** Server-side selectable reference candidate. The public value is an opaque binding of all identity inputs. */
+    record Candidate(String reference, boolean resultSet, int ordinal, String hotelId, String roomTypeId,
+                     String evidenceId, SelectedTarget.Type type) {}
+
+    static final String REFERENCE_PATTERN = "ref_[A-Za-z0-9_-]{32}";
+
+    static String reference(String... parts) {
+        try {
+            var digest = MessageDigest.getInstance("SHA-256").digest(String.join("\u001f", parts).getBytes(StandardCharsets.UTF_8));
+            return "ref_" + Base64.getUrlEncoder().withoutPadding().encodeToString(Arrays.copyOf(digest, 24));
+        } catch (java.security.NoSuchAlgorithmException ex) { throw new IllegalStateException("SHA-256 unavailable"); }
+    }
+
+    /** Currently admissible references: live result-set entries and current hotel/room evidence of this conversation. */
+    static List<Candidate> candidates(ConversationState state, Clock clock) {
+        var result = new ArrayList<Candidate>();
+        var set = state.resultSet();
+        if (set != null) for (var entry : set.entries()) {
+            if (set.resolveOne(state, clock, entry.ordinal()).isEmpty()) continue;
+            result.add(new Candidate(reference("RESULT_HOTEL", state.conversationId(), Long.toString(set.criteriaRevision()),
+                    set.expiresAt().toString(), Integer.toString(entry.ordinal()), entry.hotelId()),
+                    true, entry.ordinal(), entry.hotelId(), null, null, SelectedTarget.Type.HOTEL));
+        }
+        var ledger = new EvidenceLedger(state.evidence(), state.criteria().revision(), "selection", clock);
+        for (var record : ledger.current()) {
+            var facts = record.facts();
+            if (record.toolId() == ToolId.A02) add(result, state, record, SelectedTarget.Type.HOTEL, 0, facts.path("hotelId").asText(), null);
+            if (record.toolId() == ToolId.A04) add(result, state, record, SelectedTarget.Type.ROOM, 0, facts.path("hotelId").asText(), facts.path("roomTypeId").asText());
+            if (record.toolId() == ToolId.A03) for (int i = 0; i < Math.min(5, facts.path("rooms").size()); i++) {
+                var room = facts.path("rooms").get(i);
+                add(result, state, record, SelectedTarget.Type.ROOM, i, room.path("hotelId").asText(), room.path("roomTypeId").asText());
+            }
+        }
+        return List.copyOf(result);
+    }
+    private static void add(List<Candidate> out, ConversationState state, EvidenceLedger.Record record, SelectedTarget.Type type,
+                            int ordinal, String hotel, String room) {
+        // Same relationship predicate as SelectedTarget.bind; bind re-checks under the lease.
+        if (!record.hotelIds().contains(hotel) || room != null && !Objects.equals(hotel, record.roomHotels().get(room))) return;
+        out.add(new Candidate(reference("EVIDENCE", state.conversationId(), Long.toString(record.criteriaRevision()), record.id(),
+                type.name(), Integer.toString(ordinal), hotel, Objects.toString(room, "")), false, ordinal, hotel, room, record.id(), type));
+    }
+
+    static Conversation snapshot(ConversationState state, String status, Clock clock) {
+        return build(state, status, null, null, List.of(), clock);
+    }
+
+    static Conversation turn(ConversationState state, long revision, AgentOrchestrator.Result result, Clock clock) {
+        // Criteria/selection/references come from the committed state only when it is the revision this turn produced.
+        var committed = state != null && state.revision() == revision ? state : null;
+        var candidates = committed == null ? List.<Candidate>of() : candidates(committed, clock);
+        var cards = new ArrayList<Card>();
+        for (var fact : result.answer().facts()) cards.addAll(cards(fact, candidates));
+        var answer = result.answer();
+        if (committed == null) return new Conversation(state == null ? null : state.conversationId(), revision, answer.category(),
+                result.semantics().status().name(), answer.message(), null, List.of(), null, null, null, List.copyOf(cards),
+                List.of(), disclosures(answer, cards), errors(result), null);
+        return build(committed, answer.category(), result, answer.message(), cards, clock);
+    }
+
+    private static Conversation build(ConversationState state, String status, AgentOrchestrator.Result result, String message,
+                                      List<Card> cards, Clock clock) {
+        var criteria = state.criteria();
+        var pending = pendingOccupancy(criteria);
+        var missing = new ArrayList<String>();
+        if (!criteria.hasDestination()) missing.add("DESTINATION");
+        for (String key : List.of("checkIn", "checkOut")) if (criteria.confirmed(key) == null) missing.add(key.equals("checkIn") ? "CHECK_IN" : "CHECK_OUT");
+        for (String key : List.of("adults", "children", "rooms")) if (criteria.occupancy(key) == null) missing.add(key.toUpperCase(Locale.ROOT));
+        var actions = new ArrayList<String>();
+        switch (status) {
+            case "NEED_DESTINATION" -> actions.add("PROVIDE_DESTINATION");
+            case "NEED_DATES" -> actions.add("PROVIDE_DATES");
+            case "NEED_OCCUPANCY" -> { if (pending == null) actions.add("PROVIDE_OCCUPANCY"); }
+            case "SELECTION_REQUIRED" -> actions.add("SELECT_FROM_RESULTS");
+            case "NLU_CLARIFICATION", "INVALID_CRITERIA", "INVALID_NLU" -> actions.add("REPHRASE");
+            default -> { }
+        }
+        if (pending != null) actions.add("CONFIRM_OCCUPANCY");
+        var pendingSlot = state.pendingClarification() != null && state.pendingClarification().matches(state)
+                ? state.pendingClarification().slot().name() : null;
+        return new Conversation(state.conversationId(), state.revision(), status,
+                result == null ? null : result.semantics().status().name(), message, criteria(criteria), List.copyOf(missing),
+                pendingSlot, pending, selection(state, clock), List.copyOf(cards), List.copyOf(actions),
+                result == null ? List.of() : disclosures(result.answer(), cards), result == null ? List.of() : errors(result), null);
+    }
+
+    /** Complete server-side tuple not yet USER_CONFIRMED and never model-proposed. */
+    static PendingConfirmation pendingOccupancy(SearchCriteriaState criteria) {
+        var slots = criteria.slots();
+        var keys = List.of("adults", "children", "rooms");
+        if (!keys.stream().allMatch(slots::containsKey) || criteria.hasOccupancy()) return null;
+        for (String key : keys) {
+            var slot = slots.get(key);
+            if (slot.origin() == SearchCriteriaState.Origin.MODEL_PROPOSED || !slot.value().isIntegralNumber() || !slot.value().canConvertToInt()) return null;
+        }
+        return new PendingConfirmation("OCCUPANCY", slots.get("adults").value().intValue(), slots.get("children").value().intValue(),
+                slots.get("rooms").value().intValue());
+    }
+
+    private static Criteria criteria(SearchCriteriaState c) {
+        return new Criteria(text(c.confirmed("cityName")), text(c.confirmed("cityId")), text(c.confirmed("provinceId")),
+                text(c.confirmed("hotelName")), text(c.confirmed("checkIn")), text(c.confirmed("checkOut")),
+                integer(c.slots().containsKey("adults") ? c.slots().get("adults").value() : null),
+                integer(c.slots().containsKey("children") ? c.slots().get("children").value() : null),
+                integer(c.slots().containsKey("rooms") ? c.slots().get("rooms").value() : null), c.hasOccupancy(),
+                decimal(c.confirmed("minPrice")), decimal(c.confirmed("maxPrice")),
+                c.confirmed("referencePriceExclusive") != null && c.confirmed("referencePriceExclusive").isBoolean() ? c.confirmed("referencePriceExclusive").booleanValue() : null,
+                list(c.confirmed("starRatings"), PublicAgentView::integer), list(c.confirmed("guestRatings"), PublicAgentView::decimal),
+                list(c.confirmed("accommodationTypes"), PublicAgentView::text), list(c.confirmed("amenityCodes"), PublicAgentView::text));
+    }
+
+    private static Selection selection(ConversationState state, Clock clock) {
+        if (state.selection() == null) return null;
+        var room = state.selection().scope(state, PolicyExecutor.Intent.ROOM_DETAIL, clock);
+        if (room.isPresent()) return new Selection("ROOM", room.get().hotelId(), room.get().roomTypeId());
+        return state.selection().scope(state, PolicyExecutor.Intent.DETAIL, clock).map(s -> new Selection("HOTEL", s.hotelId(), null)).orElse(null);
+    }
+
+    private static String referenceFor(List<Candidate> candidates, java.util.function.Predicate<Candidate> match) {
+        var found = candidates.stream().filter(match).toList();
+        return found.size() == 1 ? found.getFirst().reference() : null; // ambiguous or absent → not selectable
+    }
+
+    private static List<Card> cards(GroundingGate.Fact fact, List<Candidate> candidates) {
+        var v = fact.values(); var out = new ArrayList<Card>();
+        String retrieved = text(v.get("retrievedAt"));
+        switch (fact.toolId()) {
+            case A01 -> {
+                for (var item : v.path("items")) {
+                    var offer = item.path("baseOfferObservation");
+                    String hotel = text(item.get("hotelId"));
+                    boolean dated = text(offer.get("checkIn")) != null;
+                    out.add(new Card("HOTEL", "SEARCH_RESULT", referenceFor(candidates, c -> c.resultSet() && c.hotelId().equals(hotel)),
+                            null, hotel, text(offer.get("roomTypeId")), text(item.get("name")), text(item.get("cityName")), integer(item.get("starRating")),
+                            decimal(offer.get("unitPrice")), dated ? decimal(offer.get("totalPerNight")) : null,
+                            dated ? "BASE_PRICE_PER_ROOM_NIGHT_NOT_FINAL_TOTAL" : "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL",
+                            dated ? integer(offer.get("quantity")) : null, null, dated ? integer(offer.get("availableRooms")) : null,
+                            dated ? "CHECKED_AT_READ_TIME_NOT_HELD" : "NOT_CHECKED", text(offer.get("checkIn")), text(offer.get("checkOut")),
+                            text(offer.get("checkedAt")), null, null, null, null, null, null, null, null, retrieved));
+                }
+            }
+            case A02 -> out.add(new Card("HOTEL", "HOTEL_DETAIL",
+                    referenceFor(candidates, c -> fact.evidenceId().equals(c.evidenceId()) && c.type() == SelectedTarget.Type.HOTEL),
+                    integer(v.get("selectionOrdinal")), text(v.get("hotelId")), null, text(v.get("name")), null, integer(v.get("starRating")),
+                    decimal(v.get("lowestBasePrice")), null, v.has("lowestBasePrice") ? "LOWEST_BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL" : null,
+                    null, null, null, "NOT_CHECKED", null, null, null, null, null, null, null, null, null, null, null, retrieved));
+            case A03 -> {
+                int i = 0;
+                for (var room : v.path("rooms")) {
+                    final int ordinal = i++;
+                    out.add(room(room, "ROOM_LIST", referenceFor(candidates, c -> fact.evidenceId().equals(c.evidenceId()) && c.ordinal() == ordinal), retrieved));
+                }
+            }
+            case A04 -> out.add(room(v, "ROOM_DETAIL", referenceFor(candidates, c -> fact.evidenceId().equals(c.evidenceId())), retrieved));
+            case A05 -> out.add(new Card("AVAILABILITY", "AVAILABILITY_CHECK", null, null, null, text(v.get("roomTypeId")), null, null, null,
+                    null, null, null, integer(v.get("quantity")), v.path("available").isBoolean() ? v.get("available").booleanValue() : null,
+                    integer(v.get("availableRooms")), "CHECKED_AT_READ_TIME_NOT_HELD", text(v.get("checkIn")), text(v.get("checkOut")),
+                    text(v.get("checkedAt")), null, null, null, null, null, null, null, null, retrieved));
+            case A09 -> {
+                for (var summary : v.path("summaries")) out.add(new Card("REVIEW_SUMMARY", "REVIEW_SUMMARY", null, null, text(summary.get("hotelId")),
+                        null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+                        integer(summary.get("totalReviews")), decimal(summary.get("averageRating")), null, null, null, null, retrieved));
+            }
+            case A10 -> out.add(new Card("CANCELLATION_POLICY", "GENERAL_POLICY", null, null, null, null, null, null, null, null, null, null,
+                    null, null, null, null, null, null, null, null, null, null, null, text(v.get("checkInTime")), text(v.get("timeZone")),
+                    integer(v.get("freeCancellationHours")), "GENERAL_ONLY", retrieved));
+            default -> { } // A06/A07/A08 lookups are not projected in public API v1.
+        }
+        return out;
+    }
+    private static Card room(JsonNode room, String source, String reference, String retrieved) {
+        var capacity = room.path("capacity");
+        return new Card("ROOM", source, reference, null, text(room.get("hotelId")), text(room.get("roomTypeId")), text(room.get("name")),
+                null, null, decimal(room.get("basePrice")), null, room.has("basePrice") ? "BASE_REFERENCE_PRICE_NOT_FINAL_TOTAL" : null,
+                null, null, null, "NOT_CHECKED", null, null, null, integer(capacity.get("adults")), integer(capacity.get("children")),
+                null, null, null, null, null, null, retrieved);
+    }
+    private static List<String> disclosures(GroundingGate.Answer answer, List<Card> cards) {
+        var out = new LinkedHashSet<String>();
+        if (!answer.facts().isEmpty()) out.add("READ_ONLY_NO_BOOKING_OR_HOLD");
+        if (cards.stream().anyMatch(c -> c.referencePrice() != null)) out.add("REFERENCE_PRICE_NOT_FINAL_TOTAL");
+        if (cards.stream().anyMatch(c -> "NOT_CHECKED".equals(c.availabilityScope()))) out.add("AVAILABILITY_NOT_CHECKED");
+        for (var fact : answer.facts()) {
+            var values = fact.values();
+            if (values.has("filterScope")) out.add("RETURNED_PAGE_ONLY");
+            if (values.path("nonconformingExcluded").asInt() > 0) out.add("NONCONFORMING_RESULTS_EXCLUDED");
+            if (values.has("comparisonScope")) out.add("COMPARISON_TWO_SELECTED_ONLY");
+            if (fact.toolId() == ToolId.A10) out.add("GENERAL_POLICY_ONLY");
+        }
+        return List.copyOf(out);
+    }
+    private static List<String> errors(AgentOrchestrator.Result result) {
+        return result.semantics().errors().stream().map(Enum::name).toList();
+    }
+    private static String text(JsonNode node) { return node != null && node.isTextual() ? node.textValue() : null; }
+    private static Integer integer(JsonNode node) { return node != null && node.isIntegralNumber() && node.canConvertToInt() ? node.intValue() : null; }
+    private static BigDecimal decimal(JsonNode node) { return node != null && node.isNumber() ? node.decimalValue() : null; }
+    private static <T> List<T> list(JsonNode node, java.util.function.Function<JsonNode, T> map) {
+        if (node == null || !node.isArray()) return null;
+        var out = new ArrayList<T>(); for (var item : node) { var value = map.apply(item); if (value != null) out.add(value); }
+        return List.copyOf(out);
+    }
+}

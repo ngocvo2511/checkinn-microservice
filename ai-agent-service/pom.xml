@@ -30,6 +30,17 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
+        <!-- Public Agent API: HS256 bearer JWT verification (Boot 3.3.4 BOM-managed, same as other CheckInn services). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+        </dependency>
+        <!-- Batch 10B.5B-R: read-only Redis lookups for CheckInn token revocation / session generation parity
+             (Boot 3.3.4 BOM-managed Spring Data Redis + Lettuce, same starter as auth/booking/hotel/user). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
         <dependency>
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-tracing-bridge-brave</artifactId>

@@ -1,0 +1,1637 @@
+[
+ {
+  "scenarioId": "AEC1-001",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-001",
+  "turn": 2,
+  "beforeCriteria": {
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualCriteria": {
+   "starRatings": {
+    "origin": "USER_PROVIDED",
+    "value": [
+     4
+    ]
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   },
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   }
+  },
+  "actualRevision": 2,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-002",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-002",
+  "turn": 2,
+  "beforeCriteria": {
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualCriteria": {
+   "starRatings": {
+    "origin": "USER_PROVIDED",
+    "value": [
+     4
+    ]
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   },
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   }
+  },
+  "actualRevision": 2,
+  "pending": null,
+  "issuedReferences": [],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-003",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-003",
+  "turn": 2,
+  "beforeCriteria": {
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualCriteria": {
+   "starRatings": {
+    "origin": "USER_PROVIDED",
+    "value": [
+     4
+    ]
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   },
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   }
+  },
+  "actualRevision": 2,
+  "pending": null,
+  "issuedReferences": [
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-004",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-004",
+  "turn": 2,
+  "beforeCriteria": {
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualCriteria": {
+   "starRatings": {
+    "origin": "USER_PROVIDED",
+    "value": [
+     4
+    ]
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   },
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   }
+  },
+  "actualRevision": 2,
+  "pending": null,
+  "issuedReferences": [
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-005",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-005",
+  "turn": 2,
+  "beforeCriteria": {
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualCriteria": {
+   "starRatings": {
+    "origin": "USER_PROVIDED",
+    "value": [
+     4
+    ]
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   },
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   }
+  },
+  "actualRevision": 2,
+  "pending": null,
+  "issuedReferences": [
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-005",
+  "turn": 3,
+  "beforeCriteria": {
+   "starRatings": {
+    "origin": "USER_PROVIDED",
+    "value": [
+     4
+    ]
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   },
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   }
+  },
+  "actualCriteria": {
+   "starRatings": {
+    "origin": "USER_PROVIDED",
+    "value": [
+     4
+    ]
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   },
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   }
+  },
+  "actualRevision": 3,
+  "pending": null,
+  "issuedReferences": [
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": "22222222-2222-4222-8222-222222222222"
+ },
+ {
+  "scenarioId": "AEC1-006",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "referencePriceExclusive": {
+    "origin": "USER_PROVIDED",
+    "value": true
+   },
+   "maxPrice": {
+    "origin": "USER_PROVIDED",
+    "value": 1000000.0
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Nha Trang"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-007",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-008",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-009",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222",
+   "77777777-7777-4777-8777-777777777777"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-009",
+  "turn": 2,
+  "beforeCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 2,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222",
+   "77777777-7777-4777-8777-777777777777"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-010",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222",
+   "77777777-7777-4777-8777-777777777777"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-010",
+  "turn": 2,
+  "beforeCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 2,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222",
+   "77777777-7777-4777-8777-777777777777"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-011",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222",
+   "77777777-7777-4777-8777-777777777777"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-011",
+  "turn": 2,
+  "beforeCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 2,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222",
+   "77777777-7777-4777-8777-777777777777"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-012",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-012",
+  "turn": 2,
+  "beforeCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 2,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-013",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222",
+   "77777777-7777-4777-8777-777777777777"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-013",
+  "turn": 2,
+  "beforeCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 2,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222",
+   "77777777-7777-4777-8777-777777777777"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-014",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222",
+   "77777777-7777-4777-8777-777777777777"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-014",
+  "turn": 2,
+  "beforeCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 2,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222",
+   "77777777-7777-4777-8777-777777777777"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-015",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-015",
+  "turn": 2,
+  "beforeCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 2,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-016",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-016",
+  "turn": 2,
+  "beforeCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 2,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-017",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-017",
+  "turn": 2,
+  "beforeCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 2,
+  "pending": null,
+  "issuedReferences": [],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-018",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-018",
+  "turn": 2,
+  "beforeCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 2,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-019",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-019",
+  "turn": 2,
+  "beforeCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 2,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-020",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-020",
+  "turn": 2,
+  "beforeCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 2,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-021",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-021",
+  "turn": 2,
+  "beforeCriteria": {
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualCriteria": {
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-022",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-022",
+  "turn": 2,
+  "beforeCriteria": {
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualCriteria": {
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-022",
+  "turn": 3,
+  "beforeCriteria": {
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualCriteria": {
+   "checkIn": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-01"
+   },
+   "rooms": {
+    "origin": "USER_CONFIRMED",
+    "value": 1
+   },
+   "adults": {
+    "origin": "USER_CONFIRMED",
+    "value": 2
+   },
+   "children": {
+    "origin": "USER_CONFIRMED",
+    "value": 0
+   },
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Huế"
+   },
+   "checkOut": {
+    "origin": "USER_PROVIDED",
+    "value": "2026-12-03"
+   }
+  },
+  "actualRevision": 2,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-023",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {},
+  "actualRevision": 0,
+  "pending": null,
+  "issuedReferences": [],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-023",
+  "turn": 2,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-024",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-024",
+  "turn": 2,
+  "beforeCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-025",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-026",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-027",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-028",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-029",
+  "turn": 1,
+  "beforeCriteria": {},
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 1,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ },
+ {
+  "scenarioId": "AEC1-029",
+  "turn": 2,
+  "beforeCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualCriteria": {
+   "cityName": {
+    "origin": "USER_PROVIDED",
+    "value": "Đà Lạt"
+   }
+  },
+  "actualRevision": 2,
+  "pending": null,
+  "issuedReferences": [
+   "11111111-1111-4111-8111-111111111111",
+   "22222222-2222-4222-8222-222222222222"
+  ],
+  "selectedHotel": null
+ }
+]

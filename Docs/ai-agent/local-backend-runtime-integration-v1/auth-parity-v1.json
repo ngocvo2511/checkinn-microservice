@@ -1,0 +1,161 @@
+{
+  "batch": "10B.6A",
+  "track": "actual-redis-auth-parity",
+  "gateway": "http://127.0.0.1:8080",
+  "agent": "ai-agent-service jar (production wiring, AGENT_ENABLED=true process-local, FAKE, live Gemini OFF)",
+  "tokenSource": "actual local auth-service /api/auth/login",
+  "results": [
+    {
+      "id": "AP01",
+      "description": "no Authorization header -> Agent 401 through Gateway",
+      "expectedStatus": 401,
+      "status": 401,
+      "code": "UNAUTHORIZED",
+      "verdict": "EXECUTED_PASS"
+    },
+    {
+      "id": "AP02",
+      "description": "malformed token -> 401",
+      "expectedStatus": 401,
+      "status": 401,
+      "code": "UNAUTHORIZED",
+      "verdict": "EXECUTED_PASS"
+    },
+    {
+      "id": "AP03",
+      "description": "auth-service-issued CUSTOMER token -> create conversation 201",
+      "expectedStatus": 201,
+      "status": 201,
+      "code": null,
+      "verdict": "EXECUTED_PASS"
+    },
+    {
+      "id": "AP04",
+      "description": "owner reads own conversation",
+      "expectedStatus": 200,
+      "status": 200,
+      "code": null,
+      "verdict": "EXECUTED_PASS"
+    },
+    {
+      "id": "AP05",
+      "description": "other user reads foreign conversation -> 404 (no existence leak)",
+      "expectedStatus": 404,
+      "status": 404,
+      "code": "NOT_FOUND",
+      "verdict": "EXECUTED_PASS"
+    },
+    {
+      "id": "AP06",
+      "description": "other user posts to foreign conversation -> 404, no READ",
+      "expectedStatus": 404,
+      "status": 404,
+      "code": "NOT_FOUND",
+      "verdict": "EXECUTED_PASS"
+    },
+    {
+      "id": "AP07",
+      "description": "token revoked by actual logout -> 401",
+      "expectedStatus": 401,
+      "status": 401,
+      "code": "UNAUTHORIZED",
+      "verdict": "EXECUTED_PASS"
+    },
+    {
+      "id": "AP08",
+      "description": "fresh login after logout, same owner -> 200",
+      "expectedStatus": 200,
+      "status": 200,
+      "code": null,
+      "verdict": "EXECUTED_PASS"
+    },
+    {
+      "id": "AP09-setup",
+      "description": "actual change-password (session rotation)",
+      "status": 200
+    },
+    {
+      "id": "AP09a",
+      "description": "after actual change-password (no rotation in source) Agent accepts token like user-service",
+      "expectedStatus": 200,
+      "status": 200,
+      "code": null,
+      "verdict": "EXECUTED_PASS",
+      "userServiceStatus": 200,
+      "parity": true
+    },
+    {
+      "id": "AP09b",
+      "description": "generation rotated in actual Redis (user-service key contract) -> Agent 401, user-service 401",
+      "expectedStatus": 401,
+      "status": 401,
+      "code": "UNAUTHORIZED",
+      "verdict": "EXECUTED_PASS",
+      "userServiceStatus": 401,
+      "parity": true
+    },
+    {
+      "id": "AP09c",
+      "description": "actual OTP reset-password rotation",
+      "verdict": "NOT_RUN",
+      "reason": "requires OTP delivery through notification-service/RabbitMQ, not available locally"
+    },
+    {
+      "id": "AP10",
+      "description": "token of the new generation -> 200 (ownership by subject kept)",
+      "expectedStatus": 200,
+      "status": 200,
+      "code": null,
+      "verdict": "EXECUTED_PASS"
+    },
+    {
+      "id": "AP11",
+      "description": "user B token unaffected by A rotation, still 404 on A conversation",
+      "expectedStatus": 404,
+      "status": 404,
+      "code": "NOT_FOUND",
+      "verdict": "EXECUTED_PASS"
+    },
+    {
+      "id": "AP12",
+      "description": "actual Redis unavailable -> fail closed 503 (not 200/401)",
+      "expectedStatus": 503,
+      "status": 503,
+      "code": "DEPENDENCY_UNAVAILABLE",
+      "verdict": "EXECUTED_PASS",
+      "elapsedMs": 2035
+    },
+    {
+      "id": "AP13",
+      "description": "Redis restored -> 200",
+      "expectedStatus": 200,
+      "status": 200,
+      "code": null,
+      "verdict": "EXECUTED_PASS"
+    },
+    {
+      "id": "AP14-characterization",
+      "description": "production FAKE adapter (no tool proposals) message turn",
+      "status": 200,
+      "answerCategory": "GROUNDING_REJECTED",
+      "responseKeys": [
+        "conversationId",
+        "criteria",
+        "disclosures",
+        "errors",
+        "ingressGeneration",
+        "message",
+        "missingCriteria",
+        "outcome",
+        "pendingClarification",
+        "pendingConfirmation",
+        "requiredActions",
+        "results",
+        "revision",
+        "selection",
+        "status"
+      ],
+      "note": "Production FAKE returns fixed text and never proposes a READ; scripted planner is test-owned (see flows)."
+    }
+  ]
+}

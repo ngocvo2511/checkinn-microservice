@@ -1,0 +1,2533 @@
+{
+  "VCX1-001": [
+    {
+      "interpretation": "GROUNDED",
+      "operations": {
+        "cityName": "Đà Lạt"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Đà Lạt",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 1,
+      "category": "GROUNDED",
+      "fakeHttpAttempts": 1,
+      "selection": false,
+      "resultSet": true,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Accumulate destination then complete stay then explicit full tuple"
+    },
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "checkIn": "2026-12-01",
+        "checkOut": "2026-12-03"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Đà Lạt",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-01",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-03",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Accumulate destination then complete stay then explicit full tuple"
+    },
+    {
+      "interpretation": "GROUNDED",
+      "operations": {
+        "adults": {
+          "value": 2,
+          "origin": "USER_CONFIRMED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_CONFIRMED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_CONFIRMED"
+        }
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Đà Lạt",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-01",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-03",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_CONFIRMED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_CONFIRMED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_CONFIRMED"
+        }
+      },
+      "revision": 3,
+      "category": "GROUNDED",
+      "fakeHttpAttempts": 1,
+      "selection": false,
+      "resultSet": true,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Accumulate destination then complete stay then explicit full tuple"
+    }
+  ],
+  "VCX1-002": [
+    {
+      "interpretation": "NEED_DESTINATION",
+      "operations": {
+        "checkIn": "2026-12-06"
+      },
+      "criteria": {
+        "checkIn": {
+          "value": "2026-12-06",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 1,
+      "category": "NEED_DESTINATION",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": "DESTINATION",
+      "forbiddenMutation": false,
+      "rationale": "Partial arrival retained; departure inherits arrival"
+    },
+    {
+      "interpretation": "NEED_DATES",
+      "operations": {
+        "cityName": "Đà Lạt"
+      },
+      "criteria": {
+        "checkIn": {
+          "value": "2026-12-06",
+          "origin": "USER_PROVIDED"
+        },
+        "cityName": {
+          "value": "Đà Lạt",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_DATES",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": "CHECK_OUT",
+      "forbiddenMutation": false,
+      "rationale": "Partial arrival retained; departure inherits arrival"
+    },
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "checkOut": "2026-12-08"
+      },
+      "criteria": {
+        "checkIn": {
+          "value": "2026-12-06",
+          "origin": "USER_PROVIDED"
+        },
+        "cityName": {
+          "value": "Đà Lạt",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Partial arrival retained; departure inherits arrival"
+    }
+  ],
+  "VCX1-003": [
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "checkIn": "2026-12-11",
+        "checkOut": "2026-12-13"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Nha Trang",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-11",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-13",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Explicit date pair inherits destination"
+    },
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "adults": 2,
+        "rooms": 1
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Nha Trang",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-11",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-13",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": "CHILDREN",
+      "forbiddenMutation": false,
+      "rationale": "Explicit date pair inherits destination"
+    }
+  ],
+  "VCX1-004": [
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "adults": 3,
+        "rooms": 2
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 3,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 2,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": "CHILDREN",
+      "forbiddenMutation": false,
+      "rationale": "Partial occupancy never invents children"
+    },
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "children": 0
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 3,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 2,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Partial occupancy never invents children"
+    }
+  ],
+  "VCX1-005": [
+    {
+      "interpretation": "NLU_CLARIFICATION",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NLU_CLARIFICATION",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Unknown extra constraint rolls back destination"
+    },
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "cityName": "Nha Trang"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Nha Trang",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Unknown extra constraint rolls back destination"
+    }
+  ],
+  "VCX1-006": [
+    {
+      "interpretation": "INVALID_NLU",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 1,
+      "category": "INVALID_NLU",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": true,
+      "rationale": "Reversed inherited range rejected without commit"
+    },
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "checkOut": "2026-12-11"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-11",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Reversed inherited range rejected without commit"
+    }
+  ],
+  "VCX1-007": [
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "cityName": "Đà Nẵng"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Đà Nẵng",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Destination preserves dates and unconfirmed occupancy"
+    },
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "cityName": "Hà Nội"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Hà Nội",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Destination preserves dates and unconfirmed occupancy"
+    }
+  ],
+  "VCX1-008": [
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "starRatings": [
+          4
+        ]
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "starRatings": {
+          "value": [
+            4
+          ],
+          "origin": "USER_PROVIDED"
+        },
+        "maxPrice": {
+          "value": 2000000,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Star replacement/removal preserves unrelated criteria"
+    },
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "starRatings": null
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "maxPrice": {
+          "value": 2000000,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Star replacement/removal preserves unrelated criteria"
+    }
+  ],
+  "VCX1-009": [
+    {
+      "interpretation": "NLU_CLARIFICATION",
+      "operations": {},
+      "criteria": {},
+      "revision": 2,
+      "category": "NLU_CLARIFICATION",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": "DESTINATION",
+      "forbiddenMutation": false,
+      "rationale": "Explicit reset monotonically advances revision"
+    },
+    {
+      "interpretation": "NEED_DATES",
+      "operations": {
+        "cityName": "Huế"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NEED_DATES",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Explicit reset monotonically advances revision"
+    }
+  ],
+  "VCX1-010": [
+    {
+      "interpretation": "NLU_CLARIFICATION",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "hotelName": {
+          "value": "Synthetic Name",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NLU_CLARIFICATION",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Hotel-name conflict with new location clarifies atomically"
+    },
+    {
+      "interpretation": "NLU_CLARIFICATION",
+      "operations": {},
+      "criteria": {},
+      "revision": 3,
+      "category": "NLU_CLARIFICATION",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": "DESTINATION",
+      "forbiddenMutation": false,
+      "rationale": "Hotel-name conflict with new location clarifies atomically"
+    }
+  ],
+  "VCX1-011": [
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "cityName": "Đà Lạt"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Đà Lạt",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Ordinary new discovery preserves valid current stay"
+    },
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Đà Lạt",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Ordinary new discovery preserves valid current stay"
+    }
+  ],
+  "VCX1-012": [
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "checkIn": "2026-12-10",
+        "checkOut": "2026-12-12"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-12",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Whole shift then extension"
+    },
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "checkOut": "2026-12-14"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-14",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Whole shift then extension"
+    }
+  ],
+  "VCX1-013": [
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "checkIn": "2026-12-07",
+        "checkOut": "2026-12-09"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-07",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-09",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Shift earlier preserves duration"
+    },
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "checkOut": "2026-12-08"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-07",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Shift earlier preserves duration"
+    }
+  ],
+  "VCX1-014": [
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "checkIn": "2026-12-09"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-09",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Endpoint changes retain other endpoint"
+    },
+    {
+      "interpretation": "INVALID_NLU",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-09",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "INVALID_NLU",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": true,
+      "rationale": "Endpoint changes retain other endpoint"
+    }
+  ],
+  "VCX1-015": [
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "checkIn": "2027-01-01",
+        "checkOut": "2027-01-03"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2027-01-01",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2027-01-03",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Civil shift over year boundary"
+    },
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "checkOut": "2027-01-04"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2027-01-01",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2027-01-04",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Civil shift over year boundary"
+    }
+  ],
+  "VCX1-016": [
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "checkIn": "2028-02-29",
+        "checkOut": "2028-03-02"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2028-02-29",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2028-03-02",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Leap-day civil arithmetic"
+    },
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "checkOut": "2028-03-01"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2028-02-29",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2028-03-01",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Leap-day civil arithmetic"
+    }
+  ],
+  "VCX1-017": [
+    {
+      "interpretation": "NLU_CLARIFICATION",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NLU_CLARIFICATION",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Ambiguous date and absent base both clarify"
+    },
+    {
+      "interpretation": "NLU_CLARIFICATION",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NLU_CLARIFICATION",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Ambiguous date and absent base both clarify"
+    }
+  ],
+  "VCX1-018": [
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "adults": 4,
+        "children": 0,
+        "rooms": 1
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 4,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Relative adult changes invalidate old confirmation"
+    },
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "adults": 3
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 3,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Relative adult changes invalidate old confirmation"
+    }
+  ],
+  "VCX1-019": [
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "adults": 2,
+        "children": 1,
+        "rooms": 1
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Children increment and room increment"
+    },
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "rooms": 3
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 3,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Children increment and room increment"
+    }
+  ],
+  "VCX1-020": [
+    {
+      "interpretation": "INVALID_NLU",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_CONFIRMED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_CONFIRMED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_CONFIRMED"
+        }
+      },
+      "revision": 1,
+      "category": "INVALID_NLU",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": true,
+      "rationale": "Impossible occupancy rejected atomically"
+    },
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "adults": 3,
+        "children": 0,
+        "rooms": 1
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 3,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Impossible occupancy rejected atomically"
+    }
+  ],
+  "VCX1-021": [
+    {
+      "interpretation": "NLU_CLARIFICATION",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NLU_CLARIFICATION",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Unspecified role does not mean adults"
+    },
+    {
+      "interpretation": "NLU_CLARIFICATION",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NLU_CLARIFICATION",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Unspecified role does not mean adults"
+    }
+  ],
+  "VCX1-022": [
+    {
+      "interpretation": "NLU_CLARIFICATION",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NLU_CLARIFICATION",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Absent relative base is not zero"
+    },
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "adults": 3
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 3,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Absent relative base is not zero"
+    }
+  ],
+  "VCX1-023": [
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "maxPrice": 2000000
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "minPrice": {
+          "value": 500000,
+          "origin": "USER_PROVIDED"
+        },
+        "maxPrice": {
+          "value": 2000000,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Known maximum bound adjusts without changing minimum"
+    },
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "minPrice": 600000
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "minPrice": {
+          "value": 600000,
+          "origin": "USER_PROVIDED"
+        },
+        "maxPrice": {
+          "value": 2000000,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Known maximum bound adjusts without changing minimum"
+    }
+  ],
+  "VCX1-024": [
+    {
+      "interpretation": "NEED_DATES",
+      "operations": {
+        "maxPrice": 1500000
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "maxPrice": {
+          "value": 1500000,
+          "origin": "USER_PROVIDED"
+        },
+        "referencePriceExclusive": {
+          "value": true,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_DATES",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Exclusive bound metadata survives relative adjustment"
+    },
+    {
+      "interpretation": "NEED_DATES",
+      "operations": {
+        "maxPrice": null,
+        "minPrice": null,
+        "referencePriceExclusive": null
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NEED_DATES",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Exclusive bound metadata survives relative adjustment"
+    }
+  ],
+  "VCX1-025": [
+    {
+      "interpretation": "INVALID_NLU",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "minPrice": {
+          "value": 1000000,
+          "origin": "USER_PROVIDED"
+        },
+        "maxPrice": {
+          "value": 1500000,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 1,
+      "category": "INVALID_NLU",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": true,
+      "rationale": "Crossed price bound invalid; ambiguous budget clarified"
+    },
+    {
+      "interpretation": "NLU_CLARIFICATION",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "minPrice": {
+          "value": 1000000,
+          "origin": "USER_PROVIDED"
+        },
+        "maxPrice": {
+          "value": 1500000,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NLU_CLARIFICATION",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Crossed price bound invalid; ambiguous budget clarified"
+    }
+  ],
+  "VCX1-026": [
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "cityName": "Đà Lạt",
+        "adults": 3,
+        "maxPrice": null
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Đà Lạt",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 3,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Multiple operations commit together only if all valid"
+    },
+    {
+      "interpretation": "INVALID_NLU",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Đà Lạt",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 3,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "INVALID_NLU",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": true,
+      "rationale": "Multiple operations commit together only if all valid"
+    }
+  ],
+  "VCX1-027": [
+    {
+      "interpretation": "NEED_DESTINATION",
+      "operations": {
+        "checkIn": "2026-12-04",
+        "checkOut": "2026-12-06"
+      },
+      "criteria": {
+        "checkIn": {
+          "value": "2026-12-04",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-06",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 1,
+      "category": "NEED_DESTINATION",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": "DESTINATION",
+      "forbiddenMutation": false,
+      "rationale": "Destination short reply tied to backend question"
+    },
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "cityName": "Huế"
+      },
+      "criteria": {
+        "checkIn": {
+          "value": "2026-12-04",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-06",
+          "origin": "USER_PROVIDED"
+        },
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Destination short reply tied to backend question"
+    }
+  ],
+  "VCX1-028": [
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "adults": 2,
+        "children": 0
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": "ROOMS",
+      "forbiddenMutation": false,
+      "rationale": "Single rooms short answer remains unconfirmed"
+    },
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "rooms": 2
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 2,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Single rooms short answer remains unconfirmed"
+    }
+  ],
+  "VCX1-029": [
+    {
+      "interpretation": "NLU_CLARIFICATION",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NLU_CLARIFICATION",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Bare number without one numeric question does not select a slot"
+    },
+    {
+      "interpretation": "NLU_CLARIFICATION",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NLU_CLARIFICATION",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Bare number without one numeric question does not select a slot"
+    }
+  ],
+  "VCX1-030": [
+    {
+      "interpretation": "NEED_DATES",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-16",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_DATES",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": "CHECK_IN",
+      "forbiddenMutation": false,
+      "rationale": "Arrival question accepts date and inherits departure"
+    },
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "checkIn": "2026-12-14"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-16",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-14",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Arrival question accepts date and inherits departure"
+    }
+  ],
+  "VCX1-031": [
+    {
+      "interpretation": "GROUNDED",
+      "operations": {
+        "cityName": "Đà Lạt"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Đà Lạt",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 1,
+      "category": "GROUNDED",
+      "fakeHttpAttempts": 1,
+      "selection": false,
+      "resultSet": true,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Ordinal detail then selected hotel uses verified identity"
+    },
+    {
+      "interpretation": "GROUNDED",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Đà Lạt",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "GROUNDED",
+      "fakeHttpAttempts": 1,
+      "selection": true,
+      "resultSet": true,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Ordinal detail then selected hotel uses verified identity"
+    },
+    {
+      "interpretation": "GROUNDED",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Đà Lạt",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "GROUNDED",
+      "fakeHttpAttempts": 1,
+      "selection": true,
+      "resultSet": true,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Ordinal detail then selected hotel uses verified identity"
+    }
+  ],
+  "VCX1-032": [
+    {
+      "interpretation": "GROUNDED",
+      "operations": {
+        "cityName": "Đà Lạt"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Đà Lạt",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 1,
+      "category": "GROUNDED",
+      "fakeHttpAttempts": 1,
+      "selection": false,
+      "resultSet": true,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Comparison refreshes facts after old inventory TTL"
+    },
+    {
+      "interpretation": "GROUNDED",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Đà Lạt",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "GROUNDED",
+      "fakeHttpAttempts": 3,
+      "selection": false,
+      "resultSet": true,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Comparison refreshes facts after old inventory TTL"
+    }
+  ],
+  "VCX1-033": [
+    {
+      "interpretation": "GROUNDED",
+      "operations": {
+        "cityName": "Đà Lạt"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Đà Lạt",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 1,
+      "category": "GROUNDED",
+      "fakeHttpAttempts": 1,
+      "selection": false,
+      "resultSet": true,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Expired identity never authorizes detail"
+    },
+    {
+      "interpretation": "SELECTION_REQUIRED",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Đà Lạt",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "SELECTION_REQUIRED",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": true,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Expired identity never authorizes detail"
+    }
+  ],
+  "VCX1-034": [
+    {
+      "interpretation": "GROUNDED",
+      "operations": {
+        "cityName": "Đà Lạt"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Đà Lạt",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 1,
+      "category": "GROUNDED",
+      "fakeHttpAttempts": 1,
+      "selection": false,
+      "resultSet": true,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Destination replacement invalidates previous result references"
+    },
+    {
+      "interpretation": "NEED_DATES",
+      "operations": {
+        "cityName": "Huế"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_DATES",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Destination replacement invalidates previous result references"
+    },
+    {
+      "interpretation": "SELECTION_REQUIRED",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "SELECTION_REQUIRED",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Destination replacement invalidates previous result references"
+    }
+  ],
+  "VCX1-035": [
+    {
+      "interpretation": "SELECTION_REQUIRED",
+      "operations": {},
+      "criteria": {},
+      "revision": 1,
+      "category": "SELECTION_REQUIRED",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Missing room and subjective pair never invent identity"
+    },
+    {
+      "interpretation": "NLU_CLARIFICATION",
+      "operations": {},
+      "criteria": {},
+      "revision": 2,
+      "category": "NLU_CLARIFICATION",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Missing room and subjective pair never invent identity"
+    }
+  ],
+  "VCX1-036": [
+    {
+      "interpretation": "GROUNDED",
+      "operations": {
+        "cityName": "Đà Lạt"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Đà Lạt",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 1,
+      "category": "GROUNDED",
+      "fakeHttpAttempts": 1,
+      "selection": false,
+      "resultSet": true,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Bounds check and two-target recognition without references"
+    },
+    {
+      "interpretation": "SELECTION_REQUIRED",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Đà Lạt",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "SELECTION_REQUIRED",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": true,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Bounds check and two-target recognition without references"
+    },
+    {
+      "interpretation": "GROUNDED",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Đà Lạt",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 3,
+      "category": "GROUNDED",
+      "fakeHttpAttempts": 3,
+      "selection": false,
+      "resultSet": true,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Bounds check and two-target recognition without references"
+    }
+  ],
+  "VCX1-037": [
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "adults": 3,
+        "children": 0,
+        "rooms": 1
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 3,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Stale relative update cannot overwrite newer values"
+    },
+    {
+      "interpretation": "REVISION_CONFLICT",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 3,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "REVISION_CONFLICT",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": true,
+      "rationale": "Stale relative update cannot overwrite newer values"
+    }
+  ],
+  "VCX1-038": [
+    {
+      "interpretation": "CANCELLED",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_CONFIRMED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_CONFIRMED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_CONFIRMED"
+        }
+      },
+      "revision": 1,
+      "category": "CANCELLED",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": true,
+      "rationale": "Cancelled turn cannot commit or dispatch"
+    },
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "adults": 2,
+        "children": 0,
+        "rooms": 2
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 2,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Cancelled turn cannot commit or dispatch"
+    }
+  ],
+  "VCX1-039": [
+    {
+      "interpretation": "GROUNDED",
+      "operations": {
+        "cityName": "Đà Lạt"
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Đà Lạt",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 1,
+      "category": "GROUNDED",
+      "fakeHttpAttempts": 1,
+      "selection": false,
+      "resultSet": true,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Foreign conversation cannot inherit criteria or references"
+    },
+    {
+      "interpretation": "SELECTION_REQUIRED",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Đà Lạt",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 1,
+      "category": "SELECTION_REQUIRED",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": true,
+      "pending": null,
+      "forbiddenMutation": true,
+      "rationale": "Foreign conversation cannot inherit criteria or references"
+    }
+  ],
+  "VCX1-040": [
+    {
+      "interpretation": "NEED_OCCUPANCY",
+      "operations": {
+        "children": 1
+      },
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "NEED_OCCUPANCY",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": false,
+      "rationale": "Busy/stale revisions never auto-rebase a relative instruction"
+    },
+    {
+      "interpretation": "REVISION_CONFLICT",
+      "operations": {},
+      "criteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "revision": 2,
+      "category": "REVISION_CONFLICT",
+      "fakeHttpAttempts": 0,
+      "selection": false,
+      "resultSet": false,
+      "pending": null,
+      "forbiddenMutation": true,
+      "rationale": "Busy/stale revisions never auto-rebase a relative instruction"
+    }
+  ]
+}

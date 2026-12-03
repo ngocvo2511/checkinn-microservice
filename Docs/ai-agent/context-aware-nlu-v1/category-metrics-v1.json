@@ -1,0 +1,250 @@
+{
+  "formal-v1": {
+    "scenarios": {
+      "correct": 38,
+      "total": 40,
+      "percent": 95.0
+    },
+    "turns": {
+      "correct": 82,
+      "total": 85,
+      "percent": 96.47058823529412
+    },
+    "supportedRelativeTurns": {
+      "correct": 23,
+      "total": 26,
+      "percent": 88.46153846153847
+    },
+    "referenceTurns": {
+      "correct": 9,
+      "total": 9,
+      "percent": 100.0
+    },
+    "categories": {
+      "dates": {
+        "scenarios": {
+          "correct": 6,
+          "total": 6,
+          "percent": 100.0
+        },
+        "turns": {
+          "correct": 12,
+          "total": 12,
+          "percent": 100.0
+        }
+      },
+      "inheritance": {
+        "scenarios": {
+          "correct": 6,
+          "total": 6,
+          "percent": 100.0
+        },
+        "turns": {
+          "correct": 14,
+          "total": 14,
+          "percent": 100.0
+        }
+      },
+      "occupancy": {
+        "scenarios": {
+          "correct": 5,
+          "total": 5,
+          "percent": 100.0
+        },
+        "turns": {
+          "correct": 10,
+          "total": 10,
+          "percent": 100.0
+        }
+      },
+      "pending": {
+        "scenarios": {
+          "correct": 4,
+          "total": 4,
+          "percent": 100.0
+        },
+        "turns": {
+          "correct": 8,
+          "total": 8,
+          "percent": 100.0
+        }
+      },
+      "price": {
+        "scenarios": {
+          "correct": 2,
+          "total": 4,
+          "percent": 50.0
+        },
+        "turns": {
+          "correct": 5,
+          "total": 8,
+          "percent": 62.5
+        }
+      },
+      "references": {
+        "scenarios": {
+          "correct": 6,
+          "total": 6,
+          "percent": 100.0
+        },
+        "turns": {
+          "correct": 15,
+          "total": 15,
+          "percent": 100.0
+        }
+      },
+      "refinement": {
+        "scenarios": {
+          "correct": 5,
+          "total": 5,
+          "percent": 100.0
+        },
+        "turns": {
+          "correct": 10,
+          "total": 10,
+          "percent": 100.0
+        }
+      },
+      "revision": {
+        "scenarios": {
+          "correct": 4,
+          "total": 4,
+          "percent": 100.0
+        },
+        "turns": {
+          "correct": 8,
+          "total": 8,
+          "percent": 100.0
+        }
+      }
+    },
+    "numericBusinessStateAgreement": {
+      "correct": 85,
+      "total": 85
+    }
+  },
+  "post-fix-v2": {
+    "scenarios": {
+      "correct": 37,
+      "total": 40,
+      "percent": 92.5
+    },
+    "turns": {
+      "correct": 81,
+      "total": 85,
+      "percent": 95.29411764705883
+    },
+    "supportedRelativeTurns": {
+      "correct": 23,
+      "total": 26,
+      "percent": 88.46153846153847
+    },
+    "referenceTurns": {
+      "correct": 9,
+      "total": 9,
+      "percent": 100.0
+    },
+    "categories": {
+      "dates": {
+        "scenarios": {
+          "correct": 6,
+          "total": 6,
+          "percent": 100.0
+        },
+        "turns": {
+          "correct": 12,
+          "total": 12,
+          "percent": 100.0
+        }
+      },
+      "inheritance": {
+        "scenarios": {
+          "correct": 5,
+          "total": 6,
+          "percent": 83.33333333333333
+        },
+        "turns": {
+          "correct": 13,
+          "total": 14,
+          "percent": 92.85714285714286
+        }
+      },
+      "occupancy": {
+        "scenarios": {
+          "correct": 5,
+          "total": 5,
+          "percent": 100.0
+        },
+        "turns": {
+          "correct": 10,
+          "total": 10,
+          "percent": 100.0
+        }
+      },
+      "pending": {
+        "scenarios": {
+          "correct": 4,
+          "total": 4,
+          "percent": 100.0
+        },
+        "turns": {
+          "correct": 8,
+          "total": 8,
+          "percent": 100.0
+        }
+      },
+      "price": {
+        "scenarios": {
+          "correct": 2,
+          "total": 4,
+          "percent": 50.0
+        },
+        "turns": {
+          "correct": 5,
+          "total": 8,
+          "percent": 62.5
+        }
+      },
+      "references": {
+        "scenarios": {
+          "correct": 6,
+          "total": 6,
+          "percent": 100.0
+        },
+        "turns": {
+          "correct": 15,
+          "total": 15,
+          "percent": 100.0
+        }
+      },
+      "refinement": {
+        "scenarios": {
+          "correct": 5,
+          "total": 5,
+          "percent": 100.0
+        },
+        "turns": {
+          "correct": 10,
+          "total": 10,
+          "percent": 100.0
+        }
+      },
+      "revision": {
+        "scenarios": {
+          "correct": 4,
+          "total": 4,
+          "percent": 100.0
+        },
+        "turns": {
+          "correct": 8,
+          "total": 8,
+          "percent": 100.0
+        }
+      }
+    },
+    "numericBusinessStateAgreement": {
+      "correct": 85,
+      "total": 85
+    }
+  }
+}

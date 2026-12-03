@@ -1,0 +1,49 @@
+{
+ "batch": "10B.5C",
+ "finalStatus": "GATEWAY_ORDERED_INGRESS_PARTIAL",
+ "verifiedAt": "2026-11-29T10:00:17+00:00",
+ "maven": {
+  "agent": "1420 tests, 0 F, 0 E, 3 skipped, BUILD SUCCESS",
+  "gateway": "22 tests, 0 F/E/S, BUILD SUCCESS",
+  "combinedReactor": "BUILD SUCCESS (22 + 1420/3 skipped)",
+  "optInGatewayE2E": "formal-run-v1.log BUILD SUCCESS (29 EXECUTED_PASS / 1 EXECUTED_FAIL = E30)",
+  "optInActualRedis": "RETAINED_EVIDENCE (not re-run)"
+ },
+ "candidateFreezeUnchanged": true,
+ "credentialScanHits": {
+  "Docs\\ai-agent\\gateway-ordered-ingress-v1\\cohort-supplemental-observations-replay.json": 1
+ },
+ "sealedDocsModifiedOutsideBatchDir": [],
+ "sealedManifestMismatchesNotThisBatch": [
+  "ai-agent-service/src/main/java/com/example/aiagent/orchestration/OrchestrationConfiguration.java",
+  "ai-agent-service/src/main/java/com/example/aiagent/orchestration/ResultSetReferences.java",
+  "ai-agent-service/pom.xml",
+  "ai-agent-service/src/main/resources/application.yml",
+  "ai-agent-service/src/main/java/com/example/aiagent/api/AgentApiSecurityConfiguration.java"
+ ],
+ "note": "mismatchesNotThisBatch are files changed by 10B.5B/10B.5B-R and untouched here",
+ "tracks": {
+  "GATEWAY_INTEGRATION": "EXECUTED_PASS",
+  "AUTHENTICATED_ORDERED_INGRESS": "EXECUTED_PASS",
+  "REQUEST_SUPERSESSION": "EXECUTED_PASS",
+  "LATEST_RESPONSE_BACKEND_AND_SYNTHETIC_CLIENT": "EXECUTED_PASS",
+  "HISTORICAL_E30": "EXECUTED_FAIL",
+  "DISCONNECT_CANCELLATION": "NOT_IMPLEMENTED (limitation observed)",
+  "FRONTEND_LATEST_RESPONSE_RENDERING": "NOT_RUN",
+  "REAL_DOMAIN_INTEGRATION": "NOT_RUN",
+  "RUNTIME_GEMINI_INTEGRATION": "NOT_RUN",
+  "DISTRIBUTED_CONVERSATION_COORDINATION": "NOT_RUN",
+  "D07/D08": "UNACCEPTED",
+  "D4": "UNRESOLVED",
+  "PRODUCTION_ACCEPTANCE": "NOT_ACCEPTED"
+ },
+ "liveGeminiAttempts": 0,
+ "realDomainCalls": 0,
+ "sharedRedisAccess": 0,
+ "writeOperations": 0,
+ "gitOperations": "none",
+ "credentialScanClassification": {
+  "cohort-supplemental-observations-replay.json": "NOT_A_LEAK: deliberate injected model-proposal argument \"authentication\":\"Bearer synthetic\" (supplemental cohort attack input that the Agent rejects); identical text in sealed full-synthetic-e2e-v1 supplemental observations"
+ },
+ "credentialLeakage": 0
+}

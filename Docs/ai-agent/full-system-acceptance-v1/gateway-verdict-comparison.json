@@ -1,0 +1,16 @@
+[
+  {
+    "track": "gateway-original.json",
+    "sameVerdicts": true,
+    "executedPass": 29,
+    "executedFail": 1,
+    "criticalInvariantViolations": 0
+  },
+  {
+    "track": "gateway-current-policy.json",
+    "sameVerdicts": true,
+    "executedPass": 13,
+    "executedFail": 1,
+    "criticalInvariantViolations": 0
+  }
+]

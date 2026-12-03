@@ -93,6 +93,65 @@ class OrchestrationTest {
     AgentOrchestrator.Request request(String id, long revision, PolicyExecutor.Intent intent, Map<String, SearchCriteriaState.Slot> patch) {
         return new AgentOrchestrator.Request(id, revision, "synthetic-user-message", scope(intent), patch, new AtomicBoolean());
     }
+    @Test void vietnameseMultiTurnUsesExistingLeasePolicyAndGrounding() {
+        AtomicReference<String> oldEvidence = new AtomicReference<>();
+        var agent = agent(List.of(r -> {
+            assertThat(context(r).path("confirmedCriteria").path("cityName").asText()).isEqualTo("Đà Lạt");
+            return tools(proposal("search_hotels", searchArgs().replace("Synthetic", "Đà Lạt")));
+        }, r -> { oldEvidence.set(context(r).at("/untrustedEvidence/0/evidenceId").asText()); return grounded(r); },
+                r -> {
+                    assertThat(context(r).path("untrustedEvidence")).isEmpty();
+                    return text("{\"evidenceIds\":[\"" + oldEvidence.get() + "\"]}");
+                }));
+        var one = agent.turnVietnamese("vi", 0, "Tìm khách sạn ở Đà Lạt ngày 01/12/2026", new AtomicBoolean());
+        assertThat(one.answer().category()).isEqualTo("NEED_DATES");
+        var two = agent.turnVietnamese("vi", 1, "từ 01/12/2026 đến 03/12/2026", new AtomicBoolean());
+        assertThat(two.answer().category()).isEqualTo("NEED_OCCUPANCY");
+        assertThat(model).hasValue(0); assertThat(http).hasValue(0);
+        var three = agent.turnVietnamese("vi", 2, "2 người lớn 0 trẻ em 1 phòng", new AtomicBoolean());
+        assertThat(three.answer().category()).isEqualTo("GROUNDED");
+        assertThat(three.budget().modelRequests()).isEqualTo(2); assertThat(http).hasValue(1);
+        assertThat(store.findById("vi").orElseThrow().criteria().hasOccupancy()).isTrue();
+        var four = agent.turnVietnamese("vi", 3, "không phải Đà Lạt, đổi sang Nha Trang", new AtomicBoolean());
+        assertThat(four.answer().category()).isEqualTo("GROUNDING_REJECTED");
+        assertThat(four.answer().facts()).isEmpty();
+        assertThat(store.findById("vi").orElseThrow().criteria().confirmed("cityName").asText()).isEqualTo("Nha Trang");
+        assertThat(four.evidenceCount()).isZero();
+    }
+    @Test void vietnameseAmbiguityDoesNotInventOccupancyAndFailedExtractionPreservesState() {
+        var agent = agent(List.of());
+        agent.turnVietnamese("vi-invalid", 0, "Tìm khách sạn Đà Lạt ngày 01/12/2026", new AtomicBoolean());
+        var before = store.findById("vi-invalid").orElseThrow();
+        var invalid = agent.turnVietnamese("vi-invalid", 1, "31/02/2027", new AtomicBoolean());
+        assertThat(invalid.answer().category()).isEqualTo("INVALID_NLU");
+        assertThat(store.findById("vi-invalid").orElseThrow()).isEqualTo(before);
+        var ambiguous = agent.turnVietnamese("vi-invalid", 1, "Tìm phòng cho 2 người", new AtomicBoolean());
+        assertThat(ambiguous.answer().category()).isEqualTo("NLU_CLARIFICATION");
+        assertThat(store.findById("vi-invalid").orElseThrow().criteria().hasOccupancy()).isFalse();
+        assertThat(model).hasValue(0); assertThat(http).hasValue(0);
+    }
+    @Test void vietnameseRevisionLeaseCancellationAndUnsupportedStayOffline() {
+        var agent = agent(List.of());
+        agent.turnVietnamese("vi-lock", 0, "Đà Lạt", new AtomicBoolean());
+        assertThat(agent.turnVietnamese("vi-lock", 0, "Nha Trang", new AtomicBoolean()).answer().category()).isEqualTo("REVISION_CONFLICT");
+        try (var lease = store.begin("vi-lock", 1)) {
+            assertThat(agent.turnVietnamese("vi-lock", 1, "Nha Trang", new AtomicBoolean()).answer().category()).isEqualTo("SESSION_BUSY");
+        }
+        assertThat(agent.turnVietnamese("vi-lock", 1, "Đà Lạt", new AtomicBoolean(true)).answer().category()).isEqualTo("CANCELLED");
+        assertThat(agent.turnVietnamese("vi-lock", 1, "Đặt luôn phòng này", new AtomicBoolean()).answer().category()).isEqualTo("UNSUPPORTED");
+        assertThat(model).hasValue(0); assertThat(http).hasValue(0);
+    }
+    @Test void vietnameseOccupancyEditReplacesWholeConfirmedGroupAndClearRetainsOtherFacts() {
+        var agent = agent(List.of());
+        agent.turnVietnamese("vi-edit", 0, "Đà Lạt 2 người lớn 0 trẻ em 1 phòng giá tối đa 1 triệu một đêm", new AtomicBoolean());
+        agent.turnVietnamese("vi-edit", 1, "3 người lớn", new AtomicBoolean());
+        var state = store.findById("vi-edit").orElseThrow().criteria();
+        assertThat(state.occupancy("adults")).isEqualTo(3); assertThat(state.occupancy("rooms")).isNull();
+        agent.turnVietnamese("vi-edit", 2, "bỏ bộ lọc giá", new AtomicBoolean());
+        state = store.findById("vi-edit").orElseThrow().criteria();
+        assertThat(state.confirmed("maxPrice")).isNull(); assertThat(state.occupancy("adults")).isEqualTo(3);
+        assertThat(model).hasValue(0); assertThat(http).hasValue(0);
+    }
     @Test void searchRunsThroughPolicyHttpEvidenceAndGroundedFinal() {
         var agent = agent(List.of(r -> tools(proposal("search_hotels", searchArgs())), OrchestrationTest::grounded));
         var result = agent.turn(request("search", 0, PolicyExecutor.Intent.SEARCH, full()));
@@ -430,24 +489,39 @@ class OrchestrationTest {
         return new AgentProperties(true, AgentProperties.Provider.GEMINI, "gemini-offline-fixture", "GEMINI_API_KEY",
                 Duration.ofSeconds(2), Duration.ofSeconds(2), Duration.ofSeconds(10), 6, 6, requests, 2, 0, false);
     }
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"1000000", "1000000.000", "1000000.001", "1000001"})
+    void exactPriceValueComparisonAcceptsEquivalentJsonNumbersWithoutRounding(String price) {
+        var criteria = new HashMap<>(full());
+        criteria.put("maxPrice", new SearchCriteriaState.Slot(JSON.getNodeFactory().numberNode(new java.math.BigDecimal("1E+6")), SearchCriteriaState.Origin.USER_CONFIRMED));
+        ObjectNode args;
+        try { args = (ObjectNode) JSON.readTree(searchArgs()); args.set("maxPrice", JSON.readTree(price)); }
+        catch (Exception failure) { throw new AssertionError(failure); }
+        String proposalArgs = args.toString();
+        var agent = agent(List.of(r -> tools(proposal("search_hotels", proposalArgs)), OrchestrationTest::grounded));
+        var result = agent.turn(request("price-representation", 0, PolicyExecutor.Intent.SEARCH, criteria));
+        boolean equivalent = new java.math.BigDecimal(price).compareTo(new java.math.BigDecimal("1000000")) == 0;
+        assertThat(result.budget().httpAttempts()).isEqualTo(equivalent ? 1 : 0);
+        assertThat(http).hasValue(equivalent ? 1 : 0);
+        assertThat(result.budget().policyDenials()).isEqualTo(equivalent ? 0 : 1);
+    }
     @Test void geminiProtocolKeepsTwoProposalRoundsAndFinalStrictGroundingWithinThreeRequests() {
         var scripted = new FakeLlmProviderAdapter(List.of(
-                r -> { assertThat(r.responseFormat()).isNull(); return tools(proposal("search_hotels", searchArgs())); },
-                r -> { assertThat(r.responseFormat()).isNull(); return tools(proposal("search_hotels", searchArgs())); },
+                r -> { assertThat(r.responseFormat()).isNull(); return tools(proposal("get_public_room", "{\"roomTypeId\":\"" + R + "\"}")); },
+                r -> { assertThat(r.responseFormat()).isNull(); return tools(proposal("check_availability", "{\"roomTypeId\":\"" + R + "\",\"checkIn\":\"2026-12-01\",\"checkOut\":\"2026-12-03\",\"quantity\":1}")); },
                 r -> { assertThat(r.toolSpecifications()).isNullOrEmpty(); assertThat(r.responseFormat().jsonSchema()).isNotNull(); return grounded(r); }));
         var agent = agent(scripted, geminiLimits(3));
-        var result = agent.turn(request("gemini-phases", 0, PolicyExecutor.Intent.SEARCH, full()));
+        var result = agent.turn(request("gemini-phases", 0, PolicyExecutor.Intent.AVAILABILITY, full()));
         assertThat(result.answer().category()).isEqualTo("GROUNDED"); assertThat(result.budget().modelRequests()).isEqualTo(3);
-        assertThat(result.budget().toolRounds()).isEqualTo(2); assertThat(http).hasValue(1); // Duplicate remains policy denied.
+        assertThat(result.budget().toolRounds()).isEqualTo(2); assertThat(http).hasValue(2);
     }
     @Test void geminiProposalProseRequiresSeparateEvidencePhaseAndCannotBypassGrounding() {
         var agent = agent(new FakeLlmProviderAdapter(List.of(
                 r -> tools(proposal("search_hotels", searchArgs())),
-                r -> text("invented factual prose must never render"),
-                r -> { assertThat(r.toolSpecifications()).isNullOrEmpty(); return text("{\"evidenceIds\":[\"unknown-evidence\"]}"); })), geminiLimits(3));
+                r -> { assertThat(r.toolSpecifications()).isNullOrEmpty(); return text("invented factual prose must never render"); })), geminiLimits(3));
         var result = agent.turn(request("gemini-prose", 0, PolicyExecutor.Intent.SEARCH, full()));
         assertThat(result.answer().category()).isEqualTo("GROUNDING_REJECTED"); assertThat(result.answer().facts()).isEmpty();
-        assertThat(result.budget().modelRequests()).isEqualTo(3); assertThat(http).hasValue(1);
+        assertThat(result.budget().modelRequests()).isEqualTo(2); assertThat(http).hasValue(1);
     }
     @Test void geminiFinalEvidencePhaseCannotExecuteLateToolProposalsOrRequestFourthCall() {
         var agent = agent(new FakeLlmProviderAdapter(List.of(

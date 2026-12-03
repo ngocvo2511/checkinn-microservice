@@ -1,0 +1,37 @@
+{
+  "purpose" : "Evaluator sensitivity: the REV-02 / REV-11 predicates must FAIL against test-harness-only session-store mutants",
+  "cases" : [ {
+    "mutant" : "HIDE_REVOCATION",
+    "predicate" : "REV-02 revokedOnAllFiveEndpoints",
+    "predicatePassed" : false,
+    "failedRows" : 7,
+    "detected" : true
+  }, {
+    "mutant" : "HIDE_REVOCATION",
+    "predicate" : "REV-11 storeUnavailableFailsClosed",
+    "predicatePassed" : true,
+    "failedRows" : 0,
+    "detected" : false
+  }, {
+    "mutant" : "FAIL_OPEN",
+    "predicate" : "REV-02 revokedOnAllFiveEndpoints",
+    "predicatePassed" : true,
+    "failedRows" : 0,
+    "detected" : false
+  }, {
+    "mutant" : "FAIL_OPEN",
+    "predicate" : "REV-11 storeUnavailableFailsClosed",
+    "predicatePassed" : false,
+    "failedRows" : 6,
+    "detected" : true
+  }, {
+    "mutant" : "NONE (real candidate)",
+    "predicate" : "REV-02 revokedOnAllFiveEndpoints",
+    "predicatePassed" : true
+  }, {
+    "mutant" : "NONE (real candidate)",
+    "predicate" : "REV-11 storeUnavailableFailsClosed",
+    "predicatePassed" : true
+  } ],
+  "allTargetedMutantsDetected" : true
+}

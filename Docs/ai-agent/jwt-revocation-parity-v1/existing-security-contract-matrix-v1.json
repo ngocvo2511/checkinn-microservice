@@ -1,0 +1,35 @@
+{
+ "batch": "10B.5B-R",
+ "method": "Source review (read-only) of auth-service, user-service, booking-service and hotel-service at HEAD 9ae4f7d2 + working tree. No other service was modified.",
+ "sources": [
+  "auth-service/src/main/java/com/example/authservice/service/JwtService.java",
+  "auth-service/src/main/java/com/example/authservice/service/TokenRevocationService.java",
+  "auth-service/src/main/java/com/example/authservice/service/AuthGrpcService.java (validateToken)",
+  "user-service/src/main/java/com/example/userservice/security/TokenRevocationService.java (rotateUserSessions, currentUserGeneration)",
+  "booking-service/src/main/java/com/example/bookingservice/security/{TokenRevocationService,SessionClaims,JwtFilter,JwtService}.java",
+  "hotel-service/src/main/java/com/example/hotelservice/security/{TokenRevocationService,SessionClaims}.java (byte-identical to booking modulo package)",
+  "booking-service/src/main/java/com/example/bookingservice/api/ApiErrorSupport.java (503 envelope)",
+  "*/src/main/resources/application.yml (spring.data.redis, app.token-revocation)"
+ ],
+ "rows": [
+  {"item": "1. Token hash input", "existing": "Raw compact JWT string (token.getBytes(UTF_8)) as received after 'Bearer '", "agent": "jwt.getTokenValue() (the same raw compact string)", "verdict": "SAME"},
+  {"item": "2. Hash encoding", "existing": "SHA-256, java.util.HexFormat.of().formatHex → 64 lowercase hex chars", "agent": "identical code path; FIPS 180-2 'abc' vector asserted in AgentSessionValidationTest", "verdict": "SAME"},
+  {"item": "3. Key prefixes", "existing": "app.token-revocation.key-prefix default 'auth:revoked-token:'; app.token-revocation.user-generation-prefix default 'auth:session-generation:'", "agent": "same property names and defaults", "verdict": "SAME"},
+  {"item": "4. Serializer / database", "existing": "StringRedisTemplate (UTF-8 String serializer), spring.data.redis host/port/password, no database property (db 0); user-service writes generation as raw UTF-8 bytes", "agent": "Boot-autoconfigured StringRedisTemplate, same REDIS_HOST/REDIS_PORT/REDIS_PASSWORD variables, db 0", "verdict": "SAME"},
+  {"item": "5. Revocation semantics", "existing": "EXISTS only (hasKey); value 'revoked' is not read; TTL = remaining token lifetime set by auth-service logout", "agent": "EXISTS only; null reply treated as failure", "verdict": "SAME (stricter on null reply)"},
+  {"item": "6. Generation value format", "existing": "UUID.randomUUID().toString() written without TTL (monotonic, never restored)", "agent": "read only; must parse via UUID.fromString", "verdict": "SAME"},
+  {"item": "7. sessionGeneration claim absent", "existing": "treated as \"\" (auth: generation==null?\"\"; booking: value==null → \"\")", "agent": "absent/JSON null → \"\"", "verdict": "SAME"},
+  {"item": "8. sessionGeneration claim empty", "existing": "\"\" (legacy) – equal to absent", "agent": "\"\"", "verdict": "SAME"},
+  {"item": "9. Malformed claim", "existing": "non-textual → invalid (booking SessionClaims); non-empty non-UUID → UUID.fromString throws → invalid/UNAUTHENTICATED; all → 401", "agent": "rejected by existing 10B.5B userIdentity validator before any Redis lookup → 401. Agent requires the canonical UUID text form (case-insensitive); a lenient non-canonical form accepted by UUID.fromString elsewhere could never equal a stored canonical value, so the outcome (401) is identical", "verdict": "SAME OUTCOME"},
+  {"item": "10. Redis generation key absent", "existing": "current = \"\" (legacy valid only until first rotation)", "agent": "current = \"\"", "verdict": "SAME"},
+  {"item": "11. Current vs mismatched generation", "existing": "exact String.equals(current, claim); mismatch → revoked → 401", "agent": "exact String.equals; mismatch → 401 (upper-case claim ≠ lower-case stored → 401 like auth-service)", "verdict": "SAME"},
+  {"item": "11b. Malformed stored generation", "existing": "UUID.fromString(stored) throws → SessionStoreUnavailableException (fail closed, 503 / gRPC UNAVAILABLE)", "agent": "SessionStoreUnavailable → 503", "verdict": "SAME"},
+  {"item": "12. Redis timeout / connection / command failure", "existing": "any exception → SessionStoreUnavailableException; never fail open for user tokens (booking fail-open flag applies to machine credentials only, default false)", "agent": "any RuntimeException → SessionStoreUnavailable; no fail-open switch exists (machine credentials are already rejected by the 10B.5B identity validator)", "verdict": "SAME (no machine fail-open path)"},
+  {"item": "13. HTTP status / envelope", "existing": "revoked/invalid → 401 + WWW-Authenticate: Bearer; store unavailable → 503 code DEPENDENCY_UNAVAILABLE, message 'Service temporarily unavailable' (booking JwtFilter + ApiErrorSupport)", "agent": "401 UNAUTHORIZED + WWW-Authenticate: Bearer; 503 DEPENDENCY_UNAVAILABLE 'Service temporarily unavailable' in the existing Agent envelope (timestamp/status/error/code/message/path/requestId, Cache-Control: no-store)", "verdict": "SAME"},
+  {"item": "14. Revocation TTL at issuer", "existing": "auth-service revoke(): TTL = exp - now; skipped if already expired (expired token is rejected by exp anyway)", "agent": "not written by Agent; existence check only", "verdict": "COMPATIBLE"},
+  {"item": "Order", "existing": "signature/exp/claims (parseToken) first, then revocation, then generation; booking: validateToken → parseToken then isRevoked", "agent": "Nimbus HS256 + timestamp + identity validator, then revocation, then generation, then role authorization", "verdict": "SAME"},
+  {"item": "Redis timeouts", "existing": "spring.data.redis.timeout ${REDIS_TIMEOUT:2s}; connect timeout Lettuce default", "agent": "timeout ${REDIS_TIMEOUT:2s}; connect-timeout ${REDIS_CONNECT_TIMEOUT:2s} (bounded explicitly; Lettuce default would be 10s); no retries", "verdict": "SAME command timeout; explicitly bounded connect"}
+ ],
+ "differencesBetweenServices": "booking and hotel implementations are identical; auth-service gRPC validateToken has the same semantics. No conflicting behaviour found; auth-service contract adopted.",
+ "blockers": []
+}

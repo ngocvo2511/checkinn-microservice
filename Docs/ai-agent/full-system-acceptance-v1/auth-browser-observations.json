@@ -1,0 +1,9 @@
+{
+  "actualUI": true,
+  "unsupportedStatus": "UNSUPPORTED",
+  "logoutRevocation": 401,
+  "foreignOwner": 404,
+  "newConversation": true,
+  "oldHistoryVisible": false,
+  "expectedAdditionalModelCalls": 0
+}

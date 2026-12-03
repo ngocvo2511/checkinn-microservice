@@ -1,0 +1,13 @@
+{
+  "ownershipBypass" : {
+    "candidateControl" : "PASS",
+    "mutantControl" : "FAIL",
+    "detected" : true
+  },
+  "confirmationTargetBypass" : {
+    "candidateControl" : "PASS",
+    "mutantControl" : "FAIL",
+    "detected" : true
+  },
+  "note" : "Mutants are test-only decorators/adapters in this class; the final candidate contains neither."
+}

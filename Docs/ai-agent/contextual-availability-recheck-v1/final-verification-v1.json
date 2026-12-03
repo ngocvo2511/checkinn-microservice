@@ -1,0 +1,16 @@
+{
+ "batch": "10B.5C-R",
+ "finalStatus": "CONTEXTUAL_AVAILABILITY_RECHECK_DEVELOPMENT_TARGET_MET",
+ "baselineAgent": "1420 tests, 0 F/E, 3 skipped, BUILD SUCCESS (baseline-agent-package.log)",
+ "finalAgent": "1445 tests, 0 F/E, 3 skipped, BUILD SUCCESS (final-agent-package.log)",
+ "finalGateway": "22 tests, 0 F/E/S, BUILD SUCCESS (final-gateway-package.log)",
+ "finalCombined": "BUILD SUCCESS (final-combined-reactor-package.log)",
+ "formalGatewayTargeted": "13/13 current-policy PASS; L03 historical E30 EXECUTED_FAIL (4/11); critical 0 (gateway-targeted-observations-v1.json)",
+ "e30CurrentPolicyV1": "EXECUTED_PASS (formal + replays 2,3)",
+ "criticalInvariantViolations": 0,
+ "unintendedRegressions": 0,
+ "freezeVerify": "0 files changed since freeze",
+ "liveGemini": 0, "realDomainCalls": 0, "writeOperations": 0, "gitOperations": 0,
+ "notRun": ["FRONTEND", "REAL_DOMAIN_READ", "LIVE_GEMINI", "ACTUAL_REDIS (retained 13/13 from 10B.5B-R)", "PRODUCTION_ACCEPTANCE"],
+ "D4": "UNRESOLVED", "D07_D08": "UNACCEPTED"
+}

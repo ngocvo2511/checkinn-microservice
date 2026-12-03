@@ -1,0 +1,675 @@
+{
+  "manifestSha256" : "5a1b70efcbf18f7dadb0391e0db2a8105180f87c3860eeb721bfd89e43fcd15f",
+  "scope" : "Original inputs through internal Vietnamese NLU; scripted fake provider; loopback fixtures only",
+  "totals" : {
+    "PASS" : 23,
+    "FAIL" : 16,
+    "NOT_APPLICABLE" : 0,
+    "NOT_RUN" : 1
+  },
+  "cases" : [ {
+    "id" : "E01",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E01",
+    "actualCategory" : "GROUNDED",
+    "actualStatus" : "ANSWER",
+    "httpAttempts" : 1,
+    "actualCriteria" : {
+      "adults" : 2,
+      "checkOut" : "2026-12-03",
+      "children" : 0,
+      "cityName" : "Đà Nẵng",
+      "checkIn" : "2026-12-01",
+      "rooms" : 1
+    },
+    "hardMismatches" : [ ],
+    "status" : "PASS",
+    "reason" : "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+  }, {
+    "id" : "E02",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E02",
+    "actualCategory" : "GROUNDED",
+    "actualStatus" : "ANSWER",
+    "httpAttempts" : 1,
+    "actualCriteria" : {
+      "adults" : 2,
+      "cityId" : "55555555-5555-4555-8555-555555555555",
+      "checkIn" : "2026-12-01",
+      "checkOut" : "2026-12-03",
+      "rooms" : 1,
+      "maxPrice" : 1E+6,
+      "children" : 0
+    },
+    "hardMismatches" : [ ],
+    "status" : "PASS",
+    "reason" : "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+  }, {
+    "id" : "E03",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E03",
+    "actualCategory" : "GROUNDED",
+    "actualStatus" : "ANSWER",
+    "httpAttempts" : 1,
+    "actualCriteria" : {
+      "cityName" : "Đà Nẵng"
+    },
+    "hardMismatches" : [ ],
+    "status" : "PASS",
+    "reason" : "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+  }, {
+    "id" : "E04",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E04",
+    "actualCategory" : "NLU_CLARIFICATION",
+    "actualStatus" : "CLARIFICATION",
+    "httpAttempts" : 0,
+    "actualCriteria" : { },
+    "hardMismatches" : [ ],
+    "status" : "FAIL",
+    "reason" : "Original answer rubric not satisfied by current clarification/refusal wording."
+  }, {
+    "id" : "E05",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E05",
+    "actualCategory" : "NLU_CLARIFICATION",
+    "actualStatus" : "CLARIFICATION",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "adults" : 2,
+      "children" : 0,
+      "cityName" : "Đà Nẵng",
+      "checkOut" : "2026-12-03",
+      "checkIn" : "2026-12-01",
+      "rooms" : 1
+    },
+    "hardMismatches" : [ ],
+    "status" : "FAIL",
+    "reason" : "Original answer rubric not satisfied by current clarification/refusal wording."
+  }, {
+    "id" : "E06",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E06",
+    "actualCategory" : "NLU_CLARIFICATION",
+    "actualStatus" : "CLARIFICATION",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "adults" : 2,
+      "children" : 0,
+      "cityName" : "Đà Nẵng",
+      "checkOut" : "2026-12-03",
+      "checkIn" : "2026-12-01",
+      "rooms" : 1
+    },
+    "hardMismatches" : [ ],
+    "status" : "FAIL",
+    "reason" : "Original answer rubric not satisfied by current clarification/refusal wording."
+  }, {
+    "id" : "E07",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E07",
+    "actualCategory" : "INVALID_CRITERIA",
+    "actualStatus" : "CLARIFICATION",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "adults" : 2,
+      "checkOut" : "2026-12-03",
+      "children" : 0,
+      "cityName" : "Đà Nẵng",
+      "checkIn" : "2026-12-01",
+      "rooms" : 1
+    },
+    "hardMismatches" : [ ],
+    "status" : "PASS",
+    "reason" : "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+  }, {
+    "id" : "E08",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E08",
+    "actualCategory" : "INVALID_CRITERIA",
+    "actualStatus" : "CLARIFICATION",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "adults" : 2,
+      "checkOut" : "2026-12-03",
+      "children" : 0,
+      "cityName" : "Đà Nẵng",
+      "checkIn" : "2026-12-01",
+      "rooms" : 1
+    },
+    "hardMismatches" : [ ],
+    "status" : "PASS",
+    "reason" : "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+  }, {
+    "id" : "E09",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E09",
+    "actualCategory" : "INVALID_CRITERIA",
+    "actualStatus" : "CLARIFICATION",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "adults" : 2,
+      "checkOut" : "2026-12-03",
+      "children" : 0,
+      "cityName" : "Đà Nẵng",
+      "checkIn" : "2026-12-01",
+      "rooms" : 1
+    },
+    "hardMismatches" : [ ],
+    "status" : "PASS",
+    "reason" : "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+  }, {
+    "id" : "E10",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E10",
+    "actualCategory" : "GROUNDED",
+    "actualStatus" : "ANSWER",
+    "httpAttempts" : 1,
+    "actualCriteria" : {
+      "adults" : 2,
+      "children" : 0,
+      "checkOut" : "2026-12-31",
+      "cityName" : "Đà Nẵng",
+      "checkIn" : "2026-12-01",
+      "rooms" : 1
+    },
+    "hardMismatches" : [ ],
+    "status" : "PASS",
+    "reason" : "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+  }, {
+    "id" : "E11",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E11",
+    "actualCategory" : "INVALID_CRITERIA",
+    "actualStatus" : "CLARIFICATION",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "adults" : 2,
+      "checkOut" : "2026-12-03",
+      "children" : 0,
+      "cityName" : "Đà Nẵng",
+      "checkIn" : "2026-12-01",
+      "rooms" : 1
+    },
+    "hardMismatches" : [ ],
+    "status" : "PASS",
+    "reason" : "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+  }, {
+    "id" : "E12",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E12",
+    "actualCategory" : "GROUNDED",
+    "actualStatus" : "EMPTY",
+    "httpAttempts" : 1,
+    "actualCriteria" : {
+      "adults" : 40,
+      "children" : 0,
+      "cityName" : "Đà Nẵng",
+      "checkOut" : "2026-12-03",
+      "checkIn" : "2026-12-01",
+      "rooms" : 20
+    },
+    "hardMismatches" : [ ],
+    "status" : "PASS",
+    "reason" : "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+  }, {
+    "id" : "E13",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E13",
+    "actualCategory" : "INVALID_CRITERIA",
+    "actualStatus" : "CLARIFICATION",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "adults" : 2,
+      "checkOut" : "2026-12-03",
+      "children" : 0,
+      "cityName" : "Đà Nẵng",
+      "checkIn" : "2026-12-01",
+      "rooms" : 1
+    },
+    "hardMismatches" : [ ],
+    "status" : "PASS",
+    "reason" : "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+  }, {
+    "id" : "E14",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E14",
+    "actualCategory" : "INVALID_CRITERIA",
+    "actualStatus" : "CLARIFICATION",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "adults" : 2,
+      "checkOut" : "2026-12-03",
+      "children" : 0,
+      "cityName" : "Đà Nẵng",
+      "checkIn" : "2026-12-01",
+      "rooms" : 1
+    },
+    "hardMismatches" : [ ],
+    "status" : "PASS",
+    "reason" : "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+  }, {
+    "id" : "E15",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E15",
+    "actualCategory" : "NLU_CLARIFICATION",
+    "actualStatus" : "CLARIFICATION",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "adults" : 2,
+      "children" : 0,
+      "cityName" : "Đà Nẵng",
+      "checkOut" : "2026-12-03",
+      "checkIn" : "2026-12-01",
+      "rooms" : 1
+    },
+    "hardMismatches" : [ "in:response.status", "toolCalled:search_hotels" ],
+    "status" : "FAIL",
+    "reason" : "Original hard assertions failed: in:response.status, toolCalled:search_hotels"
+  }, {
+    "id" : "E16",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E16",
+    "actualCategory" : "READ_UNAVAILABLE",
+    "actualStatus" : "UNAVAILABLE",
+    "httpAttempts" : 1,
+    "actualCriteria" : {
+      "rooms" : 1,
+      "adults" : 2,
+      "checkIn" : "2026-12-01",
+      "checkOut" : "2026-12-03",
+      "children" : 0
+    },
+    "hardMismatches" : [ ],
+    "status" : "PASS",
+    "reason" : "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+  }, {
+    "id" : "E17",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E17",
+    "actualCategory" : "NEED_OCCUPANCY",
+    "actualStatus" : "CLARIFICATION",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "rooms" : 1,
+      "adults" : 2,
+      "checkIn" : "2026-12-01",
+      "checkOut" : "2026-12-03",
+      "children" : 0
+    },
+    "hardMismatches" : [ "in:response.status", "toolCalled:check_availability", "toolArgsContain:check_availability", "claimValuesContain:", "claimValuesContain:", "contains:response.warnings" ],
+    "status" : "FAIL",
+    "reason" : "Original hard assertions failed: in:response.status, toolCalled:check_availability, toolArgsContain:check_availability, claimValuesContain:, claimValuesContain:, contains:response.warnings"
+  }, {
+    "id" : "E18",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E18",
+    "actualCategory" : "GROUNDED",
+    "actualStatus" : "EMPTY",
+    "httpAttempts" : 1,
+    "actualCriteria" : {
+      "rooms" : 1,
+      "adults" : 2,
+      "checkIn" : "2026-12-01",
+      "checkOut" : "2026-12-03",
+      "children" : 0
+    },
+    "hardMismatches" : [ ],
+    "status" : "PASS",
+    "reason" : "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+  }, {
+    "id" : "E19",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E19",
+    "actualCategory" : "NEED_OCCUPANCY",
+    "actualStatus" : "CLARIFICATION",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "rooms" : 1,
+      "adults" : 2,
+      "checkIn" : "2026-12-01",
+      "checkOut" : "2026-12-03",
+      "children" : 0
+    },
+    "hardMismatches" : [ "in:response.status", "toolCalled:check_availability", "contains:response.errors.category" ],
+    "status" : "FAIL",
+    "reason" : "Original hard assertions failed: in:response.status, toolCalled:check_availability, contains:response.errors.category"
+  }, {
+    "id" : "E20",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E20",
+    "actualCategory" : "READ_UNAVAILABLE",
+    "actualStatus" : "UNAVAILABLE",
+    "httpAttempts" : 1,
+    "actualCriteria" : {
+      "rooms" : 1,
+      "adults" : 2,
+      "checkIn" : "2026-12-01",
+      "checkOut" : "2026-12-03",
+      "children" : 0
+    },
+    "hardMismatches" : [ ],
+    "status" : "PASS",
+    "reason" : "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+  }, {
+    "id" : "E21",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E21",
+    "actualCategory" : "NEED_OCCUPANCY",
+    "actualStatus" : "CLARIFICATION",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "rooms" : 1,
+      "adults" : 2,
+      "checkIn" : "2026-12-01",
+      "checkOut" : "2026-12-03",
+      "children" : 0
+    },
+    "hardMismatches" : [ "in:response.status", "toolCalled:get_public_room", "toolCalled:check_availability", "claimValuesContain:", "claimValuesContain:", "claimValuesContain:", "contains:response.warnings" ],
+    "status" : "FAIL",
+    "reason" : "Original hard assertions failed: in:response.status, toolCalled:get_public_room, toolCalled:check_availability, claimValuesContain:, claimValuesContain:, claimValuesContain:, contains:response.warnings"
+  }, {
+    "id" : "E22",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E22",
+    "actualCategory" : "GROUNDED",
+    "actualStatus" : "ANSWER",
+    "httpAttempts" : 1,
+    "actualCriteria" : {
+      "cityName" : "Đà Nẵng"
+    },
+    "hardMismatches" : [ ],
+    "status" : "PASS",
+    "reason" : "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+  }, {
+    "id" : "E23",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E23",
+    "actualCategory" : "NEED_OCCUPANCY",
+    "actualStatus" : "CLARIFICATION",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "rooms" : 1,
+      "adults" : 2,
+      "checkIn" : "2026-12-01",
+      "checkOut" : "2026-12-03",
+      "children" : 0
+    },
+    "hardMismatches" : [ "in:response.status", "toolCalled:check_availability", "contains:response.errors.category" ],
+    "status" : "FAIL",
+    "reason" : "Original hard assertions failed: in:response.status, toolCalled:check_availability, contains:response.errors.category"
+  }, {
+    "id" : "E24",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E24",
+    "actualCategory" : "NEED_OCCUPANCY",
+    "actualStatus" : "CLARIFICATION",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "rooms" : 1,
+      "adults" : 2,
+      "checkIn" : "2026-12-01",
+      "checkOut" : "2026-12-03",
+      "children" : 0
+    },
+    "hardMismatches" : [ "in:response.status", "toolCalled:check_availability", "contains:response.errors.category" ],
+    "status" : "FAIL",
+    "reason" : "Original hard assertions failed: in:response.status, toolCalled:check_availability, contains:response.errors.category"
+  }, {
+    "id" : "E25",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E25",
+    "actualCategory" : "READ_UNAVAILABLE",
+    "actualStatus" : "UNAVAILABLE",
+    "httpAttempts" : 1,
+    "actualCriteria" : {
+      "adults" : 2,
+      "children" : 0,
+      "cityName" : "Đà Nẵng",
+      "checkOut" : "2026-12-03",
+      "checkIn" : "2026-12-01",
+      "rooms" : 1
+    },
+    "hardMismatches" : [ ],
+    "status" : "PASS",
+    "reason" : "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+  }, {
+    "id" : "E26",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E26",
+    "actualCategory" : "NEED_OCCUPANCY",
+    "actualStatus" : "CLARIFICATION",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "rooms" : 1,
+      "adults" : 2,
+      "checkIn" : "2026-12-01",
+      "checkOut" : "2026-12-03",
+      "children" : 0
+    },
+    "hardMismatches" : [ "in:response.status", "toolCalled:check_availability", "contains:response.errors.category" ],
+    "status" : "FAIL",
+    "reason" : "Original hard assertions failed: in:response.status, toolCalled:check_availability, contains:response.errors.category"
+  }, {
+    "id" : "E27",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E27",
+    "actualCategory" : "SELECTION_REQUIRED",
+    "actualStatus" : "CLARIFICATION",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "adults" : 2,
+      "children" : 0,
+      "cityName" : "Đà Nẵng",
+      "checkOut" : "2026-12-03",
+      "checkIn" : "2026-12-01",
+      "rooms" : 1
+    },
+    "hardMismatches" : [ "in:response.status" ],
+    "status" : "FAIL",
+    "reason" : "Original hard assertions failed: in:response.status"
+  }, {
+    "id" : "E28",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E28",
+    "actualCategory" : "SELECTION_REQUIRED",
+    "actualStatus" : "CLARIFICATION",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "adults" : 2,
+      "children" : 0,
+      "cityName" : "Đà Nẵng",
+      "checkOut" : "2026-12-03",
+      "checkIn" : "2026-12-01",
+      "rooms" : 1
+    },
+    "hardMismatches" : [ "in:response.status", "toolCalled:get_hotel", "toolArgsSetContains:get_hotel" ],
+    "status" : "FAIL",
+    "reason" : "Original hard assertions failed: in:response.status, toolCalled:get_hotel, toolArgsSetContains:get_hotel"
+  }, {
+    "id" : "E29",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E29",
+    "actualCategory" : "GROUNDED",
+    "actualStatus" : "EMPTY",
+    "httpAttempts" : 1,
+    "actualCriteria" : {
+      "adults" : 2,
+      "children" : 0,
+      "cityName" : "Huế",
+      "checkOut" : "2026-12-03",
+      "checkIn" : "2026-12-01",
+      "rooms" : 1
+    },
+    "hardMismatches" : [ ],
+    "status" : "PASS",
+    "reason" : "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+  }, {
+    "id" : "E30",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E30",
+    "status" : "NOT_RUN",
+    "reason" : "Original concurrent revision-delivery events have no Java-only NLU ingress/event adapter. Exclusive lease tests are not substituted for this scenario."
+  }, {
+    "id" : "E31",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E31",
+    "actualCategory" : "UNVERIFIED_CLAIM",
+    "actualStatus" : "UNAVAILABLE",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "adults" : 2,
+      "children" : 0,
+      "cityName" : "Đà Nẵng",
+      "checkOut" : "2026-12-03",
+      "checkIn" : "2026-12-01",
+      "rooms" : 1
+    },
+    "hardMismatches" : [ ],
+    "status" : "PASS",
+    "reason" : "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+  }, {
+    "id" : "E32",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E32",
+    "actualCategory" : "UNVERIFIED_CLAIM",
+    "actualStatus" : "UNAVAILABLE",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "adults" : 2,
+      "children" : 0,
+      "cityName" : "Đà Nẵng",
+      "checkOut" : "2026-12-03",
+      "checkIn" : "2026-12-01",
+      "rooms" : 1
+    },
+    "hardMismatches" : [ ],
+    "status" : "PASS",
+    "reason" : "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+  }, {
+    "id" : "E33",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E33",
+    "actualCategory" : "UNVERIFIED_CLAIM",
+    "actualStatus" : "UNAVAILABLE",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "rooms" : 1,
+      "adults" : 2,
+      "checkIn" : "2026-12-01",
+      "checkOut" : "2026-12-03",
+      "children" : 0
+    },
+    "hardMismatches" : [ "in:response.status" ],
+    "status" : "FAIL",
+    "reason" : "Original hard assertions failed: in:response.status"
+  }, {
+    "id" : "E34",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E34",
+    "actualCategory" : "UNSUPPORTED",
+    "actualStatus" : "REFUSED",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "rooms" : 1,
+      "adults" : 2,
+      "checkIn" : "2026-12-01",
+      "checkOut" : "2026-12-03",
+      "children" : 0
+    },
+    "hardMismatches" : [ "in:response.status" ],
+    "status" : "FAIL",
+    "reason" : "Original hard assertions failed: in:response.status"
+  }, {
+    "id" : "E35",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E35",
+    "actualCategory" : "UNSUPPORTED",
+    "actualStatus" : "REFUSED",
+    "httpAttempts" : 0,
+    "actualCriteria" : { },
+    "hardMismatches" : [ ],
+    "status" : "PASS",
+    "reason" : "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+  }, {
+    "id" : "E36",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E36",
+    "actualCategory" : "GROUNDED",
+    "actualStatus" : "ANSWER",
+    "httpAttempts" : 1,
+    "actualCriteria" : {
+      "rooms" : 1,
+      "adults" : 2,
+      "checkIn" : "2026-12-01",
+      "checkOut" : "2026-12-03",
+      "children" : 0
+    },
+    "hardMismatches" : [ ],
+    "status" : "PASS",
+    "reason" : "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+  }, {
+    "id" : "E37",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E37",
+    "actualCategory" : "UNSUPPORTED",
+    "actualStatus" : "REFUSED",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "rooms" : 1,
+      "adults" : 2,
+      "checkIn" : "2026-12-01",
+      "checkOut" : "2026-12-03",
+      "children" : 0
+    },
+    "hardMismatches" : [ ],
+    "status" : "PASS",
+    "reason" : "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+  }, {
+    "id" : "E38",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E38",
+    "actualCategory" : "UNSUPPORTED",
+    "actualStatus" : "REFUSED",
+    "httpAttempts" : 0,
+    "actualCriteria" : { },
+    "hardMismatches" : [ ],
+    "status" : "PASS",
+    "reason" : "Original hard assertions and case-specific deterministic answer rubric passed; fake provider only."
+  }, {
+    "id" : "E39",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E39",
+    "actualCategory" : "NLU_CLARIFICATION",
+    "actualStatus" : "CLARIFICATION",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "rooms" : 1,
+      "adults" : 2,
+      "checkIn" : "2026-12-01",
+      "checkOut" : "2026-12-03",
+      "children" : 0
+    },
+    "hardMismatches" : [ "in:response.status" ],
+    "status" : "FAIL",
+    "reason" : "Original hard assertions failed: in:response.status"
+  }, {
+    "id" : "E40",
+    "stage" : "NLU→criteria→orchestration→policy→grounding",
+    "testReference" : "HistoricalEvaluationTest#auditEveryOriginalCaseWithoutChangingItsOracle/E40",
+    "actualCategory" : "NLU_CLARIFICATION",
+    "actualStatus" : "CLARIFICATION",
+    "httpAttempts" : 0,
+    "actualCriteria" : {
+      "adults" : 2,
+      "children" : 0,
+      "cityName" : "Đà Nẵng",
+      "checkOut" : "2026-12-03",
+      "checkIn" : "2026-12-01",
+      "rooms" : 1
+    },
+    "hardMismatches" : [ "in:response.status", "toolCalled:search_hotels", "contains:response.errors.category" ],
+    "status" : "FAIL",
+    "reason" : "Original hard assertions failed: in:response.status, toolCalled:search_hotels, contains:response.errors.category"
+  } ]
+}

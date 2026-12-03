@@ -1,0 +1,108 @@
+{
+  "transport" : "actual Redis (test-owned loopback instance) via production adapter",
+  "rows" : [ {
+    "subcase" : "legacy_empty_claim_no_key",
+    "http" : 201,
+    "code" : null,
+    "elapsedMillis" : 1538,
+    "expectHttp" : 201,
+    "leakFree" : true,
+    "result" : "PASS"
+  }, {
+    "subcase" : "legacy_absent_claim_no_key",
+    "http" : 201,
+    "code" : null,
+    "elapsedMillis" : 23,
+    "expectHttp" : 201,
+    "leakFree" : true,
+    "result" : "PASS"
+  }, {
+    "subcase" : "uuid_claim_no_key",
+    "http" : 401,
+    "code" : "UNAUTHORIZED",
+    "elapsedMillis" : 23,
+    "expectHttp" : 401,
+    "leakFree" : true,
+    "result" : "PASS"
+  }, {
+    "subcase" : "legacy_token_after_first_rotation",
+    "http" : 401,
+    "code" : "UNAUTHORIZED",
+    "elapsedMillis" : 10,
+    "expectHttp" : 401,
+    "leakFree" : true,
+    "result" : "PASS"
+  }, {
+    "subcase" : "current_generation",
+    "http" : 201,
+    "code" : null,
+    "elapsedMillis" : 17,
+    "expectHttp" : 201,
+    "leakFree" : true,
+    "result" : "PASS"
+  }, {
+    "subcase" : "revoked_current_token",
+    "http" : 401,
+    "code" : "UNAUTHORIZED",
+    "elapsedMillis" : 9,
+    "expectHttp" : 401,
+    "leakFree" : true,
+    "result" : "PASS"
+  }, {
+    "subcase" : "other_token_same_generation",
+    "http" : 201,
+    "code" : null,
+    "elapsedMillis" : 17,
+    "expectHttp" : 201,
+    "leakFree" : true,
+    "result" : "PASS"
+  }, {
+    "subcase" : "old_generation_after_rotation",
+    "http" : 401,
+    "code" : "UNAUTHORIZED",
+    "elapsedMillis" : 12,
+    "expectHttp" : 401,
+    "leakFree" : true,
+    "result" : "PASS"
+  }, {
+    "subcase" : "new_generation_after_rotation",
+    "http" : 201,
+    "code" : null,
+    "elapsedMillis" : 17,
+    "expectHttp" : 201,
+    "leakFree" : true,
+    "result" : "PASS"
+  }, {
+    "subcase" : "malformed_stored_generation",
+    "http" : 503,
+    "code" : "DEPENDENCY_UNAVAILABLE",
+    "elapsedMillis" : 14,
+    "expectHttp" : 503,
+    "leakFree" : true,
+    "result" : "PASS"
+  }, {
+    "subcase" : "before_pause",
+    "http" : 201,
+    "code" : null,
+    "elapsedMillis" : 14,
+    "expectHttp" : 201,
+    "leakFree" : true,
+    "result" : "PASS"
+  }, {
+    "subcase" : "during_client_pause_500ms_timeout",
+    "http" : 503,
+    "code" : "DEPENDENCY_UNAVAILABLE",
+    "elapsedMillis" : 519,
+    "expectHttp" : 503,
+    "leakFree" : true,
+    "result" : "PASS"
+  }, {
+    "subcase" : "after_pause_recovery",
+    "http" : 201,
+    "code" : null,
+    "elapsedMillis" : 18,
+    "expectHttp" : 201,
+    "leakFree" : true,
+    "result" : "PASS"
+  } ]
+}

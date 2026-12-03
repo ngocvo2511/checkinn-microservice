@@ -1,0 +1,18 @@
+cleanup 2026-11-29T13:34:00Z
+hotel: stopped pid=33332
+gateway: stopped pid=28380
+booking: stopped pid=6192
+auth: stopped pid=29656
+user: stopped pid=17012
+eureka: stopped pid=28728
+server stopped
+destroyed test-owned cluster data directory
+removed container b10b6a-redis (test-owned)
+removed private dir .local/evidence/batch-10b6a (credentials, cluster data, process logs)
+remaining test listeners:
+  none
+remaining b10b6a containers:
+  none
+user PostgreSQL service on 5432 untouched:
+2
+no application.yml default changed; process-local env only

@@ -1,0 +1,84 @@
+{
+ "batch": "10B.5B-R",
+ "results": [
+  {
+   "manifest": "Docs/ai-agent/full-synthetic-e2e-v1/artifact-hashes-final-v1.json",
+   "matched": 88,
+   "expectedSourceChange": [],
+   "unexpectedMismatch": [],
+   "missing": [],
+   "total": 88
+  },
+  {
+   "manifest": "Docs/ai-agent/full-synthetic-e2e-closure-v1/targeted-freeze-v1.json",
+   "matched": 94,
+   "expectedSourceChange": [],
+   "unexpectedMismatch": [],
+   "missing": [],
+   "changedBy10B5B_unchangedSince": [
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/AgentOrchestrator.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/ConversationStore.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/InMemoryConversationStore.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/OrchestrationConfiguration.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/orchestration/ResultSetReferences.java"
+   ],
+   "total": 99
+  },
+  {
+   "manifest": "Docs/ai-agent/public-agent-api-v1/freeze-v1.json",
+   "matched": 18,
+   "expectedSourceChange": [
+    "ai-agent-service/pom.xml",
+    "ai-agent-service/src/main/resources/application.yml",
+    "ai-agent-service/src/main/java/com/example/aiagent/api/AgentApiErrors.java",
+    "ai-agent-service/src/main/java/com/example/aiagent/api/AgentApiSecurityConfiguration.java",
+    "ai-agent-service/src/test/java/com/example/aiagent/orchestration/PublicApiHarness.java"
+   ],
+   "unexpectedMismatch": [],
+   "missing": [],
+   "total": 23
+  },
+  {
+   "manifest": "Docs/ai-agent/full-synthetic-e2e-closure-v1/preserved-hashes-v1.json (dataset records)",
+   "matched": 9,
+   "expectedSourceChange": [],
+   "unexpectedMismatch": [],
+   "missing": [],
+   "total": 9
+  }
+ ],
+ "unexpectedMismatchTotal": 0,
+ "missingTotal": 0,
+ "note": "Java/config hashes in earlier freezes that differ are this batch's expected source changes; earlier manifests are not edited. A formal replay keyed on the 10B.5B candidate hash would correctly refuse the new candidate; behavioural equivalence is shown by non-formal replays.",
+ "publicAgentApiV1EvidenceSnapshot": {
+  "Docs/ai-agent/public-agent-api-v1/analyze_public_api.py": "fa959e73204cba3c2b4787d9be8266d99e35b38c7636d7a074a2b09036462a86",
+  "Docs/ai-agent/public-agent-api-v1/authentication-matrix-v1.json": "98b72cd61525aae1704ce01438f66a2979ba7352953b3aa447d7296a675e6789",
+  "Docs/ai-agent/public-agent-api-v1/author_dataset.py": "98e9a602f5115b76cc48c100ddc157b2edc161fb4f309381e48c9c89c53d3393",
+  "Docs/ai-agent/public-agent-api-v1/baseline-package.log": "235d3df53affa339fa3b7282eb407e49d79eb577bfc99d9e9588c0207f7d86c9",
+  "Docs/ai-agent/public-agent-api-v1/changed-file-inventory-v1.json": "1889f6be3b68ce0dfd3e20a7807af135b51aa496dbeb1ed32224444c1340c6c8",
+  "Docs/ai-agent/public-agent-api-v1/critical-invariant-checks-v1.json": "19c24b0970e2d1ca244a35b4ff35947507beedfcdac35ae10f3c8b7861fce8f1",
+  "Docs/ai-agent/public-agent-api-v1/dataset-v1.json": "25977dc89a39e7d5b976ce72cdbf310670b87c235ccbc90affbdbdf37f2e83e1",
+  "Docs/ai-agent/public-agent-api-v1/dispatch-traces-and-budget-counters-v1.json": "4747545bcb3333b6bb2785c90bad825c10f6759d2d2aa57b725b95943f3657cd",
+  "Docs/ai-agent/public-agent-api-v1/final-package.log": "a61be155cab4a5b75db4cbb3ae7a5ca489d32a1b7d638962cbd7378bfa488f63",
+  "Docs/ai-agent/public-agent-api-v1/final-verification-v1.json": "d43a91ec00692ad79ee7e301fb463d7e4a0d143467a7ad8a6d2f7db0108edc2c",
+  "Docs/ai-agent/public-agent-api-v1/formal-metrics-v1.json": "5dc2084b0b3fe5f44bb5df44bb6cb29e04904649bf732557c3ff6413fe551f52",
+  "Docs/ai-agent/public-agent-api-v1/formal-observations-disabled-v1.json": "21a39047652f98e46dbfa47f5dc4f21c8c10b67299e7707975019056490a558d",
+  "Docs/ai-agent/public-agent-api-v1/formal-observations-enabled-v1.json": "95e9742a069d29320576eaeab4f0ae9289d142de4d6a2672f747940baa4a49ce",
+  "Docs/ai-agent/public-agent-api-v1/formal-run-v1.log": "eb9117cbcfb5c95c77c3d8a91f8bc6bf01e8bf5abcb0423728bae6127dac5718",
+  "Docs/ai-agent/public-agent-api-v1/freeze-v1.json": "33ddb4ab07a7facc2eaf9947c81bbc2a6ae56c69f1b6c629bdb739592796b932",
+  "Docs/ai-agent/public-agent-api-v1/mutation-sensitivity-v1.json": "bed6d31afb8114bd0550dc997014435f5a32b1d7c1f7c8e54b96bf7185afb97c",
+  "Docs/ai-agent/public-agent-api-v1/ownership-matrix-v1.json": "d3473c4cddbb3d5d689e23ba8772aeb9a4134d5a6f3533b98f7f4cd4e10651ae",
+  "Docs/ai-agent/public-agent-api-v1/per-scenario-results-v1.json": "87d8d620ba635c7173dbfdd5dcabe9602240fb3baadd4cb443226fad358f4fd9",
+  "Docs/ai-agent/public-agent-api-v1/preflight-git-status.txt": "34a8836a3176c017a2add7f41a5a4706b0ed4ec36beae8d647e8ce86479599c5",
+  "Docs/ai-agent/public-agent-api-v1/preserved-hash-verification-v1.json": "ee1a71137c75baf5a1e3e3d92fa2ba41a3a84bb3bd0e2b52cd72eb2395a26009",
+  "Docs/ai-agent/public-agent-api-v1/regression-cohort-metrics-v1.json": "09090477c0c94355f3bdd23ea70eccfebfbf73f8fda518fd4ca8c9b197a617d2",
+  "Docs/ai-agent/public-agent-api-v1/regression-comparison-v1.json": "15935942cf3bc297af18946396375e0d42da7935858c10fca83339fea25c83f5",
+  "Docs/ai-agent/public-agent-api-v1/regression-replay-v1.log": "8c976d9a0bc4e99e6e65d7ef3b1e08db261642fc324abd6079cb407f01db907e",
+  "Docs/ai-agent/public-agent-api-v1/request-validation-matrix-v1.json": "08776311470b6334e631a05d618bbf9defae523bed160b697b3afbb63990e183",
+  "Docs/ai-agent/public-agent-api-v1/response-leakage-checks-v1.json": "9cb6e6d91d8a682765efafe02a96528494f7c221e7f8eb0c042d01c045a110bb",
+  "Docs/ai-agent/public-agent-api-v1/revision-concurrency-matrix-v1.json": "955613e1f3abde889e17d423c92d36b1a78593f686d7be46fc8a25130d147a86",
+  "Docs/ai-agent/public-agent-api-v1/state-transitions-v1.json": "a44e55b29185f9255c64fee7642e96318d02992056d9153b32e0f32c91928f64",
+  "Docs/ai-agent/public-agent-api-v1/trusted-confirmation-matrix-v1.json": "957673b8bdf60f0b0ecc8c8f932f128ca15391565228c1230f3f3e4504b94f46",
+  "Docs/ai-agent/public-agent-api-v1/trusted-selection-matrix-v1.json": "11344d2cd2513a3f7ac5946a64307ed195281a1e9d9b29bd50c74c384b44c6d6"
+ }
+}

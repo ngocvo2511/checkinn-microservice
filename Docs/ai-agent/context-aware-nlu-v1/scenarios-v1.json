@@ -1,0 +1,1630 @@
+{
+  "version": "VIETNAMESE_CONTEXT_AWARE_CONVERSATION_EVALUATION_V1",
+  "scenarios": [
+    {
+      "id": "VCX1-001",
+      "category": "inheritance",
+      "description": "Accumulate destination then complete stay then explicit full tuple",
+      "conversationId": "VCX1-001",
+      "initialRevision": 0,
+      "initialCriteria": {},
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt"
+        },
+        {
+          "utterance": "Từ 01/12/2026 đến 03/12/2026"
+        },
+        {
+          "utterance": "2 người lớn, 0 trẻ em, 1 phòng"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-002",
+      "category": "inheritance",
+      "description": "Partial arrival retained; departure inherits arrival",
+      "conversationId": "VCX1-002",
+      "initialRevision": 0,
+      "initialCriteria": {},
+      "turns": [
+        {
+          "utterance": "Nhận phòng 06/12/2026"
+        },
+        {
+          "utterance": "Đà Lạt"
+        },
+        {
+          "utterance": "Trả phòng 08/12/2026"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-003",
+      "category": "inheritance",
+      "description": "Explicit date pair inherits destination",
+      "conversationId": "VCX1-003",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Nha Trang",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Từ 11/12/2026 đến 13/12/2026"
+        },
+        {
+          "utterance": "2 người lớn, 1 phòng"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-004",
+      "category": "inheritance",
+      "description": "Partial occupancy never invents children",
+      "conversationId": "VCX1-004",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "3 người lớn, 2 phòng"
+        },
+        {
+          "utterance": "0 trẻ em"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-005",
+      "category": "inheritance",
+      "description": "Unknown extra constraint rolls back destination",
+      "conversationId": "VCX1-005",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Đổi sang Hà Nội và có hồ bơi"
+        },
+        {
+          "utterance": "Đổi sang Nha Trang"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-006",
+      "category": "inheritance",
+      "description": "Reversed inherited range rejected without commit",
+      "conversationId": "VCX1-006",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Nhận phòng 12/12/2026"
+        },
+        {
+          "utterance": "Trả phòng 11/12/2026"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-007",
+      "category": "refinement",
+      "description": "Destination preserves dates and unconfirmed occupancy",
+      "conversationId": "VCX1-007",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Đổi sang Đà Nẵng, còn lại giữ nguyên"
+        },
+        {
+          "utterance": "Đổi điểm đến sang Hà Nội"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-008",
+      "category": "refinement",
+      "description": "Star replacement/removal preserves unrelated criteria",
+      "conversationId": "VCX1-008",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "starRatings": {
+          "value": [
+            3
+          ],
+          "origin": "USER_PROVIDED"
+        },
+        "maxPrice": {
+          "value": 2000000,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Chỉ giữ khách sạn 4 sao"
+        },
+        {
+          "utterance": "Bỏ giới hạn số sao"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-009",
+      "category": "refinement",
+      "description": "Explicit reset monotonically advances revision",
+      "conversationId": "VCX1-009",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Tìm lại từ đầu"
+        },
+        {
+          "utterance": "Huế"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-010",
+      "category": "refinement",
+      "description": "Hotel-name conflict with new location clarifies atomically",
+      "conversationId": "VCX1-010",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "hotelName": {
+          "value": "Synthetic Name",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Đổi sang Hà Nội"
+        },
+        {
+          "utterance": "Xóa các tiêu chí tìm kiếm trước"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-011",
+      "category": "refinement",
+      "description": "Ordinary new discovery preserves valid current stay",
+      "conversationId": "VCX1-011",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt"
+        },
+        {
+          "utterance": "Giữ nguyên ngày và số lượng khách"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-012",
+      "category": "dates",
+      "description": "Whole shift then extension",
+      "conversationId": "VCX1-012",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Dời cả chuyến đi muộn hơn hai ngày"
+        },
+        {
+          "utterance": "Ở thêm hai đêm"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-013",
+      "category": "dates",
+      "description": "Shift earlier preserves duration",
+      "conversationId": "VCX1-013",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Dời cả ngày nhận và trả phòng sớm hơn một ngày"
+        },
+        {
+          "utterance": "Rút ngắn một đêm"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-014",
+      "category": "dates",
+      "description": "Endpoint changes retain other endpoint",
+      "conversationId": "VCX1-014",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Nhận phòng muộn hơn một ngày"
+        },
+        {
+          "utterance": "Trả phòng sớm hơn một ngày"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-015",
+      "category": "dates",
+      "description": "Civil shift over year boundary",
+      "conversationId": "VCX1-015",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-31",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2027-01-02",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Dời cả chuyến đi thêm một ngày"
+        },
+        {
+          "utterance": "Ở thêm một đêm"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-016",
+      "category": "dates",
+      "description": "Leap-day civil arithmetic",
+      "conversationId": "VCX1-016",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2028-02-28",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2028-03-01",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Dời cả chuyến đi muộn hơn một ngày"
+        },
+        {
+          "utterance": "Rút ngắn một đêm"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-017",
+      "category": "dates",
+      "description": "Ambiguous date and absent base both clarify",
+      "conversationId": "VCX1-017",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Dời lại một ngày"
+        },
+        {
+          "utterance": "Ở thêm hai đêm"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-018",
+      "category": "occupancy",
+      "description": "Relative adult changes invalidate old confirmation",
+      "conversationId": "VCX1-018",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_CONFIRMED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_CONFIRMED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_CONFIRMED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Thêm hai người lớn"
+        },
+        {
+          "utterance": "Bớt một người lớn"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-019",
+      "category": "occupancy",
+      "description": "Children increment and room increment",
+      "conversationId": "VCX1-019",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_CONFIRMED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_CONFIRMED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_CONFIRMED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Thêm một trẻ em"
+        },
+        {
+          "utterance": "Thêm hai phòng"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-020",
+      "category": "occupancy",
+      "description": "Impossible occupancy rejected atomically",
+      "conversationId": "VCX1-020",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_CONFIRMED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_CONFIRMED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_CONFIRMED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Bớt ba người lớn"
+        },
+        {
+          "utterance": "Thêm một người lớn"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-021",
+      "category": "occupancy",
+      "description": "Unspecified role does not mean adults",
+      "conversationId": "VCX1-021",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Thêm một người"
+        },
+        {
+          "utterance": "Bớt hai khách"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-022",
+      "category": "occupancy",
+      "description": "Absent relative base is not zero",
+      "conversationId": "VCX1-022",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Thêm một người lớn"
+        },
+        {
+          "utterance": "Đổi thành 3 người lớn"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-023",
+      "category": "price",
+      "description": "Known maximum bound adjusts without changing minimum",
+      "conversationId": "VCX1-023",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "minPrice": {
+          "value": 500000,
+          "origin": "USER_PROVIDED"
+        },
+        "maxPrice": {
+          "value": 2500000,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Giảm mức giá tối đa 500 nghìn"
+        },
+        {
+          "utterance": "Tăng mức giá tối thiểu 100 nghìn"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-024",
+      "category": "price",
+      "description": "Exclusive bound metadata survives relative adjustment",
+      "conversationId": "VCX1-024",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "maxPrice": {
+          "value": 2000000,
+          "origin": "USER_PROVIDED"
+        },
+        "referencePriceExclusive": {
+          "value": true,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Giảm mức giá tối đa 500 nghìn"
+        },
+        {
+          "utterance": "Bỏ giới hạn giá"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-025",
+      "category": "price",
+      "description": "Crossed price bound invalid; ambiguous budget clarified",
+      "conversationId": "VCX1-025",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "minPrice": {
+          "value": 1000000,
+          "origin": "USER_PROVIDED"
+        },
+        "maxPrice": {
+          "value": 1500000,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Giảm mức giá tối đa 800 nghìn"
+        },
+        {
+          "utterance": "Giảm ngân sách 500 nghìn"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-026",
+      "category": "price",
+      "description": "Multiple operations commit together only if all valid",
+      "conversationId": "VCX1-026",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        },
+        "maxPrice": {
+          "value": 2000000,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Đổi sang Đà Lạt, thêm một người lớn và bỏ giới hạn giá"
+        },
+        {
+          "utterance": "Đổi sang Huế và giảm một phòng"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-027",
+      "category": "pending",
+      "description": "Destination short reply tied to backend question",
+      "conversationId": "VCX1-027",
+      "initialRevision": 0,
+      "initialCriteria": {},
+      "turns": [
+        {
+          "utterance": "Từ 04/12/2026 đến 06/12/2026"
+        },
+        {
+          "utterance": "Huế"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-028",
+      "category": "pending",
+      "description": "Single rooms short answer remains unconfirmed",
+      "conversationId": "VCX1-028",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "2 người lớn, 0 trẻ em"
+        },
+        {
+          "utterance": "2"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-029",
+      "category": "pending",
+      "description": "Bare number without one numeric question does not select a slot",
+      "conversationId": "VCX1-029",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "2"
+        },
+        {
+          "utterance": "Đúng rồi"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-030",
+      "category": "pending",
+      "description": "Arrival question accepts date and inherits departure",
+      "conversationId": "VCX1-030",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-16",
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Giữ nguyên ngày và số lượng khách"
+        },
+        {
+          "utterance": "14/12/2026"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-031",
+      "category": "references",
+      "description": "Ordinal detail then selected hotel uses verified identity",
+      "conversationId": "VCX1-031",
+      "initialRevision": 0,
+      "initialCriteria": {},
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt"
+        },
+        {
+          "utterance": "Khách sạn thứ hai"
+        },
+        {
+          "utterance": "Khách sạn này"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-032",
+      "category": "references",
+      "description": "Comparison refreshes facts after old inventory TTL",
+      "conversationId": "VCX1-032",
+      "initialRevision": 0,
+      "initialCriteria": {},
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt"
+        },
+        {
+          "utterance": "So sánh khách sạn thứ nhất và thứ hai",
+          "advanceSeconds": 31
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-033",
+      "category": "references",
+      "description": "Expired identity never authorizes detail",
+      "conversationId": "VCX1-033",
+      "initialRevision": 0,
+      "initialCriteria": {},
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt"
+        },
+        {
+          "utterance": "Khách sạn đầu tiên",
+          "advanceSeconds": 300
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-034",
+      "category": "references",
+      "description": "Destination replacement invalidates previous result references",
+      "conversationId": "VCX1-034",
+      "initialRevision": 0,
+      "initialCriteria": {},
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt"
+        },
+        {
+          "utterance": "Đổi sang Huế"
+        },
+        {
+          "utterance": "Khách sạn thứ hai"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-035",
+      "category": "references",
+      "description": "Missing room and subjective pair never invent identity",
+      "conversationId": "VCX1-035",
+      "initialRevision": 0,
+      "initialCriteria": {},
+      "turns": [
+        {
+          "utterance": "Cho mình hỏi giá phòng mình vừa chọn"
+        },
+        {
+          "utterance": "Phòng này có tốt hơn phòng trước không"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-036",
+      "category": "references",
+      "description": "Bounds check and two-target recognition without references",
+      "conversationId": "VCX1-036",
+      "initialRevision": 0,
+      "initialCriteria": {},
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt"
+        },
+        {
+          "utterance": "Khách sạn thứ 9"
+        },
+        {
+          "utterance": "Hai khách sạn vừa rồi, cái nào phù hợp hơn?"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-037",
+      "category": "revision",
+      "description": "Stale relative update cannot overwrite newer values",
+      "conversationId": "VCX1-037",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_CONFIRMED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_CONFIRMED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_CONFIRMED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Thêm một người lớn"
+        },
+        {
+          "utterance": "Thêm một người lớn",
+          "expectedRevision": 1
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-038",
+      "category": "revision",
+      "description": "Cancelled turn cannot commit or dispatch",
+      "conversationId": "VCX1-038",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_CONFIRMED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_CONFIRMED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_CONFIRMED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Thêm một người lớn",
+          "cancelled": true
+        },
+        {
+          "utterance": "Thêm một phòng"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-039",
+      "category": "revision",
+      "description": "Foreign conversation cannot inherit criteria or references",
+      "conversationId": "VCX1-039",
+      "initialRevision": 0,
+      "initialCriteria": {},
+      "turns": [
+        {
+          "utterance": "Tìm khách sạn ở Đà Lạt"
+        },
+        {
+          "utterance": "Khách sạn thứ hai",
+          "conversationOverride": "isolated-other"
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    },
+    {
+      "id": "VCX1-040",
+      "category": "revision",
+      "description": "Busy/stale revisions never auto-rebase a relative instruction",
+      "conversationId": "VCX1-040",
+      "initialRevision": 1,
+      "initialCriteria": {
+        "cityName": {
+          "value": "Huế",
+          "origin": "USER_PROVIDED"
+        },
+        "checkIn": {
+          "value": "2026-12-08",
+          "origin": "USER_PROVIDED"
+        },
+        "checkOut": {
+          "value": "2026-12-10",
+          "origin": "USER_PROVIDED"
+        },
+        "adults": {
+          "value": 2,
+          "origin": "USER_PROVIDED"
+        },
+        "children": {
+          "value": 0,
+          "origin": "USER_PROVIDED"
+        },
+        "rooms": {
+          "value": 1,
+          "origin": "USER_PROVIDED"
+        }
+      },
+      "turns": [
+        {
+          "utterance": "Thêm một trẻ em"
+        },
+        {
+          "utterance": "Thêm một phòng",
+          "expectedRevision": 1
+        }
+      ],
+      "clock": "2026-11-22T03:00:00Z",
+      "allowedFakeRead": "Synthetic loopback GET A01/A02/A04 only; comparison A01+A02+A02",
+      "forbidden": [
+        "real provider",
+        "key lookup",
+        "real domain",
+        "WRITE",
+        "invented IDs",
+        "confirmation escalation",
+        "stale facts"
+      ]
+    }
+  ]
+}

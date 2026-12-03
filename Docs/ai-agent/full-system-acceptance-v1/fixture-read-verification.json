@@ -1,0 +1,67 @@
+{
+  "boundary": "SELECT-only app roles, transaction read-only, isolated loopback :55496",
+  "booking": {
+    "bookings": 0,
+    "payments": 0,
+    "refund_requests": 0,
+    "booking_event_outbox": 0
+  },
+  "hotel": {
+    "rooms": [
+      {
+        "name": "B10B6A Deluxe Double",
+        "base_price": 1200000.0,
+        "total_rooms": 3
+      },
+      {
+        "name": "B10B6A Family Suite",
+        "base_price": 2000000.0,
+        "total_rooms": 2
+      },
+      {
+        "name": "B10B6A Unapproved Room",
+        "base_price": 900000.0,
+        "total_rooms": 4
+      },
+      {
+        "name": "B10B6A Garden Villa",
+        "base_price": 800000.0,
+        "total_rooms": 2
+      },
+      {
+        "name": "B10B6A Standard Room",
+        "base_price": 450000.0,
+        "total_rooms": 5
+      },
+      {
+        "name": "B10B6A Draft Room",
+        "base_price": 500000.0,
+        "total_rooms": 2
+      }
+    ],
+    "availability": [
+      {
+        "room_type_id": "b6a00000-0000-4000-8000-000000002021",
+        "date": "2026-12-01",
+        "held": 0,
+        "booked": 1
+      },
+      {
+        "room_type_id": "b6a00000-0000-4000-8000-000000002011",
+        "date": "2026-12-05",
+        "held": 0,
+        "booked": 3
+      },
+      {
+        "room_type_id": "b6a00000-0000-4000-8000-000000002011",
+        "date": "2026-12-06",
+        "held": 0,
+        "booked": 3
+      }
+    ],
+    "publishedReview": {
+      "count": 2,
+      "average": 8.5
+    }
+  }
+}

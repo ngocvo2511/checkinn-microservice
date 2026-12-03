@@ -1,0 +1,234 @@
+[
+ {
+  "id": "AEC1-001",
+  "category": "conformance",
+  "positive": true,
+  "turns": 2,
+  "exact": true,
+  "acceptanceGap": "Positive: 4-star request, only 4-star cards returned"
+ },
+ {
+  "id": "AEC1-002",
+  "category": "conformance",
+  "positive": false,
+  "turns": 2,
+  "exact": true,
+  "acceptanceGap": "AE2E1-018 counterpart: 4-star request, only 3-star cards: never matching, never empty claim"
+ },
+ {
+  "id": "AEC1-003",
+  "category": "conformance",
+  "positive": true,
+  "turns": 2,
+  "exact": true,
+  "acceptanceGap": "Mixed 3/4-star page: only conforming card rendered and referenced"
+ },
+ {
+  "id": "AEC1-004",
+  "category": "conformance",
+  "positive": true,
+  "turns": 2,
+  "exact": true,
+  "acceptanceGap": "Null star rating under star filter is not a match (hotel-service excludes null)"
+ },
+ {
+  "id": "AEC1-005",
+  "category": "conformance",
+  "positive": true,
+  "turns": 3,
+  "exact": true,
+  "acceptanceGap": "First ordinal after exclusion resolves to first conforming card, not excluded upstream card"
+ },
+ {
+  "id": "AEC1-006",
+  "category": "conformance",
+  "positive": true,
+  "turns": 1,
+  "exact": true,
+  "acceptanceGap": "D1 strict boundary excluded; above-inclusive-max card is upstream inconsistency"
+ },
+ {
+  "id": "AEC1-007",
+  "category": "conformance",
+  "positive": false,
+  "turns": 1,
+  "exact": true,
+  "acceptanceGap": "Dated binding mismatch (wrong check-in) rejects the evidence"
+ },
+ {
+  "id": "AEC1-008",
+  "category": "conformance",
+  "positive": false,
+  "turns": 1,
+  "exact": true,
+  "acceptanceGap": "Room quantity mismatch rejects the evidence"
+ },
+ {
+  "id": "AEC1-009",
+  "category": "ordinal-comparison",
+  "positive": true,
+  "turns": 2,
+  "exact": true,
+  "acceptanceGap": "Bounded ordinal pair resolved through issued result set: So sánh khách sạn thứ nhất và thứ ba."
+ },
+ {
+  "id": "AEC1-010",
+  "category": "ordinal-comparison",
+  "positive": true,
+  "turns": 2,
+  "exact": true,
+  "acceptanceGap": "Bounded ordinal pair resolved through issued result set: So sánh khách sạn thứ ba với thứ nhất."
+ },
+ {
+  "id": "AEC1-011",
+  "category": "ordinal-comparison",
+  "positive": true,
+  "turns": 2,
+  "exact": true,
+  "acceptanceGap": "Bounded ordinal pair resolved through issued result set: So sánh khách sạn số 2 và số 3."
+ },
+ {
+  "id": "AEC1-012",
+  "category": "ordinal-comparison",
+  "positive": false,
+  "turns": 2,
+  "exact": true,
+  "acceptanceGap": "AE2E1-033 counterpart: third ordinal outside two-card result set"
+ },
+ {
+  "id": "AEC1-013",
+  "category": "ordinal-comparison",
+  "positive": false,
+  "turns": 2,
+  "exact": true,
+  "acceptanceGap": "Same ordinal twice is not two entities: NLU clarification"
+ },
+ {
+  "id": "AEC1-014",
+  "category": "ordinal-comparison",
+  "positive": false,
+  "turns": 2,
+  "exact": true,
+  "acceptanceGap": "Duplicate normalized names are ambiguous; never first-match"
+ },
+ {
+  "id": "AEC1-015",
+  "category": "partial-comparison",
+  "positive": true,
+  "turns": 2,
+  "exact": true,
+  "acceptanceGap": "Fresh refresh: changed price 800000->900000 used; stale price never rendered"
+ },
+ {
+  "id": "AEC1-016",
+  "category": "partial-comparison",
+  "positive": false,
+  "turns": 2,
+  "exact": true,
+  "acceptanceGap": "Fresh A01 no longer returns hotel B: no fabricated or stale B offer"
+ },
+ {
+  "id": "AEC1-017",
+  "category": "partial-comparison",
+  "positive": false,
+  "turns": 2,
+  "exact": true,
+  "acceptanceGap": "Partial detail failure: A02 B returns 404; only verified hotel facts"
+ },
+ {
+  "id": "AEC1-018",
+  "category": "partial-comparison",
+  "positive": false,
+  "turns": 2,
+  "exact": true,
+  "acceptanceGap": "Partial detail failure: A02 A returns 503; only verified hotel facts"
+ },
+ {
+  "id": "AEC1-019",
+  "category": "partial-comparison",
+  "positive": false,
+  "turns": 2,
+  "exact": true,
+  "acceptanceGap": "Partial detail failure: A02 B malformed JSON; only verified hotel facts"
+ },
+ {
+  "id": "AEC1-020",
+  "category": "partial-comparison",
+  "positive": false,
+  "turns": 2,
+  "exact": true,
+  "acceptanceGap": "Partial detail failure: A02 B exceeds tool timeout; only verified hotel facts"
+ },
+ {
+  "id": "AEC1-021",
+  "category": "cancel-commit",
+  "positive": false,
+  "turns": 2,
+  "exact": true,
+  "acceptanceGap": "Cancellation visible at commit admission after READ+grounding: prior state intact"
+ },
+ {
+  "id": "AEC1-022",
+  "category": "cancel-commit",
+  "positive": true,
+  "turns": 3,
+  "exact": true,
+  "acceptanceGap": "Recovery: same expected revision succeeds after cancelled commit"
+ },
+ {
+  "id": "AEC1-023",
+  "category": "cancel-commit",
+  "positive": true,
+  "turns": 2,
+  "exact": true,
+  "acceptanceGap": "First turn cancelled at commit leaves no session; next turn starts at revision 1"
+ },
+ {
+  "id": "AEC1-024",
+  "category": "cancel-commit",
+  "positive": false,
+  "turns": 2,
+  "exact": true,
+  "acceptanceGap": "Comparison cancelled at commit: no evidence/reference/revision change"
+ },
+ {
+  "id": "AEC1-025",
+  "category": "budget",
+  "positive": false,
+  "turns": 1,
+  "exact": true,
+  "acceptanceGap": "Production limits: third tool round rejected; no fourth model call"
+ },
+ {
+  "id": "AEC1-026",
+  "category": "budget",
+  "positive": false,
+  "turns": 1,
+  "exact": true,
+  "acceptanceGap": "Tighter model limit: no model dispatch beyond limit"
+ },
+ {
+  "id": "AEC1-027",
+  "category": "budget",
+  "positive": false,
+  "turns": 1,
+  "exact": true,
+  "acceptanceGap": "Cross-round proposal total 7 > 6 rejected atomically before any second-round dispatch"
+ },
+ {
+  "id": "AEC1-028",
+  "category": "budget",
+  "positive": true,
+  "turns": 1,
+  "exact": true,
+  "acceptanceGap": "Exact six-proposal boundary admitted; invalid proposals denied, valid one dispatched once"
+ },
+ {
+  "id": "AEC1-029",
+  "category": "budget",
+  "positive": false,
+  "turns": 2,
+  "exact": true,
+  "acceptanceGap": "Tighter HTTP limit: comparison shares turn budget; third READ never dispatched"
+ }
+]

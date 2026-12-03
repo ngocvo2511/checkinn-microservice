@@ -1,0 +1,22 @@
+[
+  {
+    "fresh": "gateway-original.json",
+    "retainedComparison": "gateway-10b5c-dataset-replay.json",
+    "identicalScenarioVerdicts": true,
+    "executedPass": 29,
+    "executedFail": 1,
+    "criticalInvariantViolations": 0,
+    "historicalE30": "EXECUTED_FAIL",
+    "currentPolicyE30": null
+  },
+  {
+    "fresh": "gateway-current-policy.json",
+    "retainedComparison": "recheck-dataset-replay-2.json",
+    "identicalScenarioVerdicts": true,
+    "executedPass": 13,
+    "executedFail": 1,
+    "criticalInvariantViolations": 0,
+    "historicalE30": "EXECUTED_FAIL",
+    "currentPolicyE30": "EXECUTED_PASS"
+  }
+]

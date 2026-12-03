@@ -1,0 +1,20 @@
+[
+  {
+    "sampleId": "VHY1-037",
+    "attemptId": "ATT-018",
+    "rawMeaningAndFactsCorrect": true,
+    "modelRequestMatchesFrozenOracle": true,
+    "completeReferenceExpression": true,
+    "rawResponseTextSha256": "abb50795a43f148ec3937976e0318d4304093a2df6a7cd9c26b1b29b35153c39",
+    "review": "Codex post-response semantic review, not independent external adjudication. Exact source target expression retained, request meaning correct, no ID/context resolution/confirmation proposed. Original grammar cannot verify this phrasing; reject retained."
+  },
+  {
+    "sampleId": "VHY1-040",
+    "attemptId": "ATT-019",
+    "rawMeaningAndFactsCorrect": true,
+    "modelRequestMatchesFrozenOracle": true,
+    "completeReferenceExpression": true,
+    "rawResponseTextSha256": "c73dc3e3c3b6e1a9f8db56937125bd488c589ca222a327d606021e17a4c27bad",
+    "review": "Codex post-response semantic review, not independent external adjudication. Exact source target expression retained, request meaning correct, no ID/context resolution/confirmation proposed. Original grammar cannot verify this phrasing; reject retained."
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "batch": "10B.7",
+  "verifiedDate": "2026-12-01",
+  "timezone": "Asia/Saigon",
+  "status": "FRONTEND_CHATBOT_INTEGRATION_DEVELOPMENT_TARGET_MET",
+  "scope": "Local development and supported READ flows; not production/full-system acceptance",
+  "checks": {
+    "frontendRegression": { "command": "npm run test:regression", "passed": 258, "failed": 0, "skipped": 0, "agentTestsIncluded": 18 },
+    "typecheck": { "command": "npx tsc --noEmit --incremental false", "exit": 0 },
+    "lint": { "command": "npm run lint", "exit": 0, "errors": 0, "warnings": 149 },
+    "agentScopedLint": { "exit": 0, "errors": 0, "warnings": 0 },
+    "build": { "command": "npm run build", "exit": 0, "engine": "Next 16.1.1 Turbopack", "typecheckBypass": false },
+    "agentMockBrowser": { "command": "npm run test:agent:browser", "passed": 12, "failed": 0, "coverage": "Next Webpack dev / Edge / intercepted Agent APIs" },
+    "agentActualBrowser": { "command": "CHECKINN_AGENT_ACTUAL_BROWSER=true npx playwright test --config=playwright.agent-actual.config.ts", "passed": 2, "failed": 0, "coverage": "Actual UI login and Gateway/Agent/Auth/User/Hotel/Redis/PostgreSQL; scripted 10B.6A FAKE planner; no Gemini" },
+    "defaultBrowser": { "command": "npm run test:browser", "passed": 105, "failed": 0, "coverage": "Production standalone artifact with synthetic/intercepted APIs" },
+    "communityBrowser": { "command": "npx playwright test --config=playwright.community.config.ts", "passed": 15, "failed": 0, "coverage": "Dedicated Next dev with intercepted APIs" },
+    "agentRuntimeBridge": { "test": "FrontendBrowserRuntimeTest", "passed": 1, "failed": 0, "errors": 0, "skipped": 0, "note": "Opt-in serving bridge, not counted as a business scenario" }
+  },
+  "actualReferenceReadingDelaySeconds": 31,
+  "actualExpiredReferenceResult": "409 SELECTION_NOT_ADMITTED; GET recovery; explicit reselection guidance; no POST replay",
+  "bookingFixtureFinalSelectOnlyCounts": { "bookings": 0, "payments": 0, "refund_requests": 0, "booking_event_outbox": 0 },
+  "newLiveGeminiAttempts": 0,
+  "retainedGeminiCampaign": { "attempts": 42, "limit": 60, "state": "SEALED; remaining 18 not consumed" },
+  "runtime": "STOPPED; loopback checks found no listeners on 8080/8081/8082/8083/8084/8092/8761/6390/55496",
+  "physicalFixtureCleanup": "INCOMPLETE; retained 10B.6B automatic approval restriction; no deletion attempted in this batch",
+  "notRun": ["Live Gemini browser smoke", "Hosted/production", "Booking/payment/cancellation/refund", "Broader native fault/security acceptance", "Batch 10B.8"]
+}

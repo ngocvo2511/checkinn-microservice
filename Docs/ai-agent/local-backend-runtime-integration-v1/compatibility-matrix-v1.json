@@ -1,0 +1,263 @@
+{
+  "source": [
+    "read-contract-formal-v1.json",
+    "business-flow-formal-v1.json",
+    "auth-parity-v1.json"
+  ],
+  "matrix": [
+    {
+      "tool": "A01",
+      "cases": [
+        "A01-browse",
+        "A01-dated",
+        "A01-filtered",
+        "A01-empty"
+      ],
+      "actualDomainEndpoint": "EXECUTED_PASS",
+      "agentAdapterProjection": "EXECUTED_PASS",
+      "agentOrchestrationPolicyExecutor": "EXECUTED_PASS",
+      "rawStatuses": [
+        200
+      ],
+      "publicVietnameseChat": "EXECUTED_PASS",
+      "chatEvidence": "F01-F04, F11, F13b"
+    },
+    {
+      "tool": "A02",
+      "cases": [
+        "A02-public",
+        "A02-draft-not-public"
+      ],
+      "actualDomainEndpoint": "EXECUTED_PASS",
+      "agentAdapterProjection": "EXECUTED_PASS",
+      "agentOrchestrationPolicyExecutor": "EXECUTED_PASS",
+      "rawStatuses": [
+        200,
+        404
+      ],
+      "publicVietnameseChat": "EXECUTED_PASS",
+      "chatEvidence": "UI hotel selection F05, comparison F11"
+    },
+    {
+      "tool": "A03",
+      "cases": [
+        "A03-rooms"
+      ],
+      "actualDomainEndpoint": "EXECUTED_PASS",
+      "agentAdapterProjection": "EXECUTED_PASS",
+      "agentOrchestrationPolicyExecutor": "EXECUTED_PASS",
+      "rawStatuses": [
+        200
+      ],
+      "publicVietnameseChat": "EXECUTED_PASS",
+      "chatEvidence": "F05-F07 room listing"
+    },
+    {
+      "tool": "A04",
+      "cases": [
+        "A04-room",
+        "A04-unapproved"
+      ],
+      "actualDomainEndpoint": "EXECUTED_PASS",
+      "agentAdapterProjection": "EXECUTED_PASS",
+      "agentOrchestrationPolicyExecutor": "EXECUTED_PASS",
+      "rawStatuses": [
+        200,
+        409
+      ],
+      "publicVietnameseChat": "EXECUTED_PASS",
+      "chatEvidence": "fresh identity before recheck F08-F09, F15"
+    },
+    {
+      "tool": "A05",
+      "cases": [
+        "A05-available",
+        "A05-sold-out",
+        "A05-quantity-exceeds"
+      ],
+      "actualDomainEndpoint": "EXECUTED_PASS",
+      "agentAdapterProjection": "EXECUTED_PASS",
+      "agentOrchestrationPolicyExecutor": "EXECUTED_PASS",
+      "rawStatuses": [
+        200
+      ],
+      "publicVietnameseChat": "EXECUTED_PASS",
+      "chatEvidence": "F05-F09, F15; D3 block F10"
+    },
+    {
+      "tool": "A06",
+      "cases": [
+        "A06-city",
+        "A06-province",
+        "A06-none"
+      ],
+      "actualDomainEndpoint": "EXECUTED_PASS",
+      "agentAdapterProjection": "EXECUTED_PASS",
+      "agentOrchestrationPolicyExecutor": "EXECUTED_PASS",
+      "rawStatuses": [
+        200
+      ],
+      "publicVietnameseChat": "NOT_SUPPORTED",
+      "chatEvidence": "no standalone chat route; A01 resolves cityName server-side"
+    },
+    {
+      "tool": "A07",
+      "cases": [
+        "A07-types-then-A01"
+      ],
+      "actualDomainEndpoint": "EXECUTED_PASS",
+      "agentAdapterProjection": "EXECUTED_PASS",
+      "agentOrchestrationPolicyExecutor": "EXECUTED_PASS",
+      "rawStatuses": [
+        200
+      ],
+      "publicVietnameseChat": "NOT_RUN",
+      "chatEvidence": "accommodation-type filter phrases not exercised through chat in this batch"
+    },
+    {
+      "tool": "A08",
+      "cases": [
+        "A08-amenities-then-A01"
+      ],
+      "actualDomainEndpoint": "EXECUTED_PASS",
+      "agentAdapterProjection": "EXECUTED_PASS",
+      "agentOrchestrationPolicyExecutor": "EXECUTED_PASS",
+      "rawStatuses": [
+        200
+      ],
+      "publicVietnameseChat": "NOT_RUN",
+      "chatEvidence": "amenity filter phrases not exercised through chat in this batch"
+    },
+    {
+      "tool": "A09",
+      "cases": [
+        "A09-reviewed",
+        "A09-no-reviews"
+      ],
+      "actualDomainEndpoint": "EXECUTED_PASS",
+      "agentAdapterProjection": "EXECUTED_PASS",
+      "agentOrchestrationPolicyExecutor": "EXECUTED_PASS",
+      "rawStatuses": [
+        200
+      ],
+      "publicVietnameseChat": "EXECUTED_PASS",
+      "chatEvidence": "F12 \"Xem đánh giá khách sạn đã chọn\""
+    },
+    {
+      "tool": "A10",
+      "cases": [
+        "A10-policy"
+      ],
+      "actualDomainEndpoint": "EXECUTED_PASS",
+      "agentAdapterProjection": "EXECUTED_PASS",
+      "agentOrchestrationPolicyExecutor": "EXECUTED_PASS",
+      "rawStatuses": [
+        200
+      ],
+      "publicVietnameseChat": "NOT_SUPPORTED",
+      "chatEvidence": "F12: \"Chính sách hủy phòng chung là gì?\" -> UNSUPPORTED, 0 A10 dispatch, no fabricated terms"
+    }
+  ],
+  "flowVerdicts": {
+    "F01": "EXECUTED_PASS",
+    "F02": "EXECUTED_PASS",
+    "F03": "EXECUTED_PASS",
+    "F04": "EXECUTED_PASS",
+    "F05-F07": "EXECUTED_PASS",
+    "F08-F09": "EXECUTED_PASS",
+    "F10": "EXECUTED_PASS",
+    "F11": "EXECUTED_PASS",
+    "F12": "EXECUTED_PASS",
+    "F14": "EXECUTED_PASS",
+    "F15": "EXECUTED_PASS",
+    "F13a": "EXECUTED_PASS",
+    "F13b": "EXECUTED_PASS"
+  },
+  "contractVerdicts": {
+    "A01-browse": "EXECUTED_PASS",
+    "A01-dated": "EXECUTED_PASS",
+    "A01-filtered": "EXECUTED_PASS",
+    "A01-empty": "EXECUTED_PASS",
+    "A02-public": "EXECUTED_PASS",
+    "A02-draft-not-public": "EXECUTED_PASS",
+    "A03-rooms": "EXECUTED_PASS",
+    "A04-room": "EXECUTED_PASS",
+    "A04-unapproved": "EXECUTED_PASS",
+    "A05-available": "EXECUTED_PASS",
+    "A05-sold-out": "EXECUTED_PASS",
+    "A05-quantity-exceeds": "EXECUTED_PASS",
+    "A06-city": "EXECUTED_PASS",
+    "A06-province": "EXECUTED_PASS",
+    "A06-none": "EXECUTED_PASS",
+    "A07-types-then-A01": "EXECUTED_PASS",
+    "A08-amenities-then-A01": "EXECUTED_PASS",
+    "A09-reviewed": "EXECUTED_PASS",
+    "A09-no-reviews": "EXECUTED_PASS",
+    "A10-policy": "EXECUTED_PASS"
+  },
+  "authVerdicts": {
+    "AP01": "EXECUTED_PASS",
+    "AP02": "EXECUTED_PASS",
+    "AP03": "EXECUTED_PASS",
+    "AP04": "EXECUTED_PASS",
+    "AP05": "EXECUTED_PASS",
+    "AP06": "EXECUTED_PASS",
+    "AP07": "EXECUTED_PASS",
+    "AP08": "EXECUTED_PASS",
+    "AP09-setup": "SETUP/CHARACTERIZATION",
+    "AP09a": "EXECUTED_PASS",
+    "AP09b": "EXECUTED_PASS",
+    "AP09c": "NOT_RUN",
+    "AP10": "EXECUTED_PASS",
+    "AP11": "EXECUTED_PASS",
+    "AP12": "EXECUTED_PASS",
+    "AP13": "EXECUTED_PASS",
+    "AP14-characterization": "SETUP/CHARACTERIZATION"
+  },
+  "criticalInvariants": [
+    {
+      "invariant": "No unauthorized READ (foreign owner / revoked token)",
+      "verdict": "PASS"
+    },
+    {
+      "invariant": "No stale availability published after date change",
+      "verdict": "PASS"
+    },
+    {
+      "invariant": "Superseded turn never commits; late old READ discarded",
+      "verdict": "PASS"
+    },
+    {
+      "invariant": "D3: unconfirmed occupancy -> 0 A05",
+      "verdict": "PASS"
+    },
+    {
+      "invariant": "Domain timeout/outage -> READ_UNAVAILABLE, no fabricated data",
+      "verdict": "PASS"
+    },
+    {
+      "invariant": "Prices equal DB base prices; availability equals DB counters",
+      "verdict": "PASS"
+    },
+    {
+      "invariant": "Only GET dispatched by the Agent (WRITE = 0)",
+      "verdict": "PASS"
+    },
+    {
+      "invariant": "Every availability claim carries not-a-hold",
+      "verdict": "PASS"
+    },
+    {
+      "invariant": "Redis outage fails closed 503",
+      "verdict": "PASS"
+    },
+    {
+      "invariant": "Session generation parity with user-service",
+      "verdict": "PASS"
+    },
+    {
+      "invariant": "No JWT-shaped string in evidence",
+      "verdict": "PASS"
+    }
+  ]
+}

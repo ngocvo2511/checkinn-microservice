@@ -1,0 +1,12 @@
+{
+ "turnCaps": "unchanged: 30 s, 3 model calls, 2 tool rounds, 6 proposals, 6 HTTP attempts, 10 s per tool, 0 retries (AgentProperties.isWithinApprovedLimits)",
+ "maxModelCallsPerScenario": 6,
+ "maxReadDispatchesPerScenario": 3,
+ "supersessionHandoffBound": "5 s (PublicAgentApplication.MESSAGE_HANDOFF), cap 10 s; OrderedIngressTest#handoffWaitIsBounded... measured 4.5–9 s window",
+ "c06NextMessageUnder2s": true,
+ "conversationCaps": "TTL 30 min, 10 per owner, 1000 global (unchanged constructor bounds)",
+ "coordination": "≤1 entry per live conversation, ≤1 active + ≤1 pending ticket, removed with conversation",
+ "threads": "no new executor; waiting uses the request thread (monitor released)",
+ "testOwnedProcesses": "2 Gateway child processes per E2E run, destroyed in @AfterAll; 1 extra in-JVM Agent-OFF context closed",
+ "redis": "none started; Gateway pointed at a closed loopback port; Agent sessions = synthetic in-memory store"
+}

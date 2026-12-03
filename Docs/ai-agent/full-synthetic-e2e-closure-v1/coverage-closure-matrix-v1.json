@@ -1,0 +1,128 @@
+[
+ {
+  "gap": "AE2E1-018 final-response star conformance",
+  "boundary": "GroundingGate.render(A01, criteria) before facts/references/comparison",
+  "evidence": "AEC1-001..005; multipleStars...; nonconformingCardsCannotBecomeComparisonFacts; audit 307 A01 conformance checks + 552 grounded field groups, 0 failures",
+  "status": "CLOSED_BY_EXECUTED_EVIDENCE",
+  "remainingLimitation": "Only star/min/max price have response witnesses"
+ },
+ {
+  "gap": "Price conformance (inclusive min/max, D1 strict, precision, negative/null)",
+  "boundary": "GroundingGate + ToolProjection",
+  "evidence": "AEC1-006; multipleStars...; belowMinimum...; strictReferenceBoundary (existing)",
+  "status": "CLOSED_BY_EXECUTED_EVIDENCE",
+  "remainingLimitation": "Returned page only; no catalog-completeness claim"
+ },
+ {
+  "gap": "Dated binding / quantity conformance",
+  "boundary": "ToolProjection.search (pre-existing)",
+  "evidence": "AEC1-007, AEC1-008",
+  "status": "CLOSED_BY_EXECUTED_EVIDENCE",
+  "remainingLimitation": "Availability only from dated offer witness"
+ },
+ {
+  "gap": "Destination / adults / children / amenity / type / guest-rating conformance",
+  "boundary": "Request binding in PolicyExecutor.matches",
+  "evidence": "Existing arguments checks in all cohorts",
+  "status": "NOT_APPLICABLE_WITH_RATIONALE",
+  "remainingLimitation": "REQUEST_BOUND_ONLY: no sufficient response witness or matching semantics in A01 contract"
+ },
+ {
+  "gap": "AE2E1-033 bounded ordinal comparison",
+  "boundary": "ComparisonRouting.parse + ResultSetReferences.resolve",
+  "evidence": "AEC1-009..013; boundedOrdinalPairGrammar; ordinalPairResolution...; main60 replay",
+  "status": "CLOSED_BY_EXECUTED_EVIDENCE",
+  "remainingLimitation": "Ordinal words up to fifth; digits 1-9 syntax, range from issued set"
+ },
+ {
+  "gap": "Reference edge cases (larger set, duplicate names, foreign, stale revision, expired, wrong type, raw IDs, no-reference fallback)",
+  "boundary": "ResultSetReferences / SelectedTarget / VietnameseContextResolver",
+  "evidence": "AEC1-014; ordinalPairResolution...; VietnameseContextDevelopmentTest.selectedRoom...; main60 AE2E1-034/035; fresh12 AFRESH1-011; scope matrix fabricated IDs",
+  "status": "CLOSED_BY_EXECUTED_EVIDENCE",
+  "remainingLimitation": "Duplicate-name control uses the quoted-name comparison path"
+ },
+ {
+  "gap": "Partial comparison failures (refresh price, missing identity, 404, 503, malformed, timeout)",
+  "boundary": "freshComparison + GroundingGate.comparison",
+  "evidence": "AEC1-015..020",
+  "status": "CLOSED_BY_EXECUTED_EVIDENCE",
+  "remainingLimitation": "Policy denial inside deterministic comparison not injectable at context entry; tested at PolicyExecutor (A02 fabricated identity)"
+ },
+ {
+  "gap": "Comparison ordering joined by identity",
+  "boundary": "GroundingGate.comparison / audit",
+  "evidence": "AEC1-010 reversed; audit joins by hotelId",
+  "status": "CLOSED_BY_EXECUTED_EVIDENCE",
+  "remainingLimitation": ""
+ },
+ {
+  "gap": "Immediately-before-commit cancellation",
+  "boundary": "Lease.commit(state, cancelled) under store monitor",
+  "evidence": "AEC1-021..024; storeCommitAdmission...; mutation run 20/29 without guard",
+  "status": "CLOSED_BY_EXECUTED_EVIDENCE",
+  "remainingLimitation": "Cooperative flag; no undo after linearization; no ingress supersession"
+ },
+ {
+  "gap": "Recovery and competing revisions",
+  "boundary": "InMemoryConversationStore lease/revision",
+  "evidence": "AEC1-022/023; competingTurns...; existing lease tests",
+  "status": "CLOSED_BY_EXECUTED_EVIDENCE",
+  "remainingLimitation": "Single-process store only"
+ },
+ {
+  "gap": "Model-call limit at context entry",
+  "boundary": "TurnBudget.reserveModel",
+  "evidence": "AEC1-026 (models=2); AEC1-025 shows max 3 at production limits",
+  "status": "CLOSED_BY_EXECUTED_EVIDENCE",
+  "remainingLimitation": "Fourth call unreachable at production limits (2 rounds + FAKE protocol)"
+ },
+ {
+  "gap": "Tool-round limit",
+  "boundary": "TurnBudget.reserveRound",
+  "evidence": "AEC1-025",
+  "status": "CLOSED_BY_EXECUTED_EVIDENCE",
+  "remainingLimitation": ""
+ },
+ {
+  "gap": "Tool-proposal limit (boundary, cross-round, mixed)",
+  "boundary": "TurnBudget.reserveProposals",
+  "evidence": "AEC1-027, AEC1-028; main60 seven-proposal",
+  "status": "CLOSED_BY_EXECUTED_EVIDENCE",
+  "remainingLimitation": ""
+ },
+ {
+  "gap": "HTTP-attempt limit",
+  "boundary": "TurnBudget.checkHttpAdmission",
+  "evidence": "AEC1-029 (attempts=2); shared sixActualFailedHttpAttempts...; httpReachability",
+  "status": "PROVEN_UNREACHABLE_UNDER_CURRENT_POLICY",
+  "remainingLimitation": "Context entry max 3 dispatches/turn; six not reachable without new authority"
+ },
+ {
+  "gap": "Turn deadline before model/READ/commit",
+  "boundary": "TurnBudget.check + pre-commit check",
+  "evidence": "contextTurnDeadline... (1s test configuration)",
+  "status": "CLOSED_BY_EXECUTED_EVIDENCE",
+  "remainingLimitation": "Production 30s unchanged; no injected ticker in orchestrator, real monotonic clock"
+ },
+ {
+  "gap": "Tool timeout, no retry",
+  "boundary": "ToolRegistry deadline",
+  "evidence": "contextToolTimeout...; AEC1-020; fresh12 AFRESH1-009",
+  "status": "CLOSED_BY_EXECUTED_EVIDENCE",
+  "remainingLimitation": "Test timeout 1s; production <=10s"
+ },
+ {
+  "gap": "A01-A10 unauthorized-scope matrix",
+  "boundary": "PolicyExecutor.executeRound (actual registry/loopback)",
+  "evidence": "unauthorizedScopeMatrix 37 cases, 0 dispatch; authorizedCounterparts 6 + existing A05-A08 success",
+  "status": "CLOSED_BY_EXECUTED_EVIDENCE",
+  "remainingLimitation": "A06/A07/A08/A10 boundary is scoped policy, not Vietnamese route"
+ },
+ {
+  "gap": "Public API / authenticated ingress / E30 / live Gemini / real domain",
+  "boundary": "n/a",
+  "evidence": "n/a",
+  "status": "NOT_RUN",
+  "remainingLimitation": "Out of batch scope"
+ }
+]

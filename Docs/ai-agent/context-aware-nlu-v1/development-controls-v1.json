@@ -1,0 +1,21 @@
+{
+  "fixture": "VietnameseContextDevelopmentTest",
+  "formalDatasetUsedForImplementation": false,
+  "controls": [
+    "civil date arithmetic",
+    "invalid/conflicting atomic operations",
+    "role-based occupancy with group demotion",
+    "single-slot short reply",
+    "exclusive concurrent commits",
+    "cancellation during provider dispatch",
+    "exact BigDecimal arithmetic beyond binary-double integer precision",
+    "positive selected-room A04",
+    "local processing timings"
+  ],
+  "originalControls": 21,
+  "finalControls": 24,
+  "separateSuites": [
+    "VietnameseContextRoutingRegressionTest: 5",
+    "VietnameseContextEvaluationTest: 1 audit, not 85 green business tests"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "belowCount" : 1,
+  "equalBoundaryExcluded" : true,
+  "aboveBoundaryExcluded" : true,
+  "missingPriceOutcome" : "READ_UNAVAILABLE",
+  "contract" : "A01 offer.unitPrice is required; null invalidates response, never zero"
+}

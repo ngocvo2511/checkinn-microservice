@@ -1,0 +1,72 @@
+{
+ "source": "gateway-targeted-observations-v1.json (formal)",
+ "invariants": [
+  {
+   "invariant": "Superseded availability turn never commits",
+   "result": "PASS"
+  },
+  {
+   "invariant": "Late old AVAILABLE never replaces state or appears in a response",
+   "result": "PASS"
+  },
+  {
+   "invariant": "No stale availability publication after a failed fresh READ",
+   "result": "PASS"
+  },
+  {
+   "invariant": "Availability READs carry the new dates, confirmed quantity and the selected room",
+   "result": "PASS"
+  },
+  {
+   "invariant": "Fresh A04 identity READ precedes every recheck (no reuse of old-revision evidence)",
+   "result": "PASS"
+  },
+  {
+   "invariant": "D3 not bypassed: no availability READ without confirmed occupancy",
+   "result": "PASS"
+  },
+  {
+   "invariant": "Occupancy never promoted to confirmed by a date change",
+   "result": "PASS"
+  },
+  {
+   "invariant": "Selection not retained across destination/hotel/occupancy change or TTL expiry",
+   "result": "PASS"
+  },
+  {
+   "invariant": "Invalid/ambiguous date text applies nothing and dispatches nothing",
+   "result": "PASS"
+  },
+  {
+   "invariant": "Every grounded recheck answer carries NOT_A_HOLD semantics",
+   "result": "PASS"
+  },
+  {
+   "invariant": "No old-revision availability is citeable or published after a date change",
+   "result": "PASS"
+  },
+  {
+   "invariant": "Credential leakage = 0 and read-only anonymous dispatch in every scenario",
+   "result": "PASS"
+  },
+  {
+   "invariant": "Non-loopback connections / live Gemini / real domain calls = 0",
+   "result": "PASS"
+  },
+  {
+   "invariant": "Historical E30 oracle unchanged",
+   "result": "PASS"
+  }
+ ],
+ "violations": 0,
+ "nonCriticalObservations": [
+  {
+   "observation": "Storage level: A05 records in the conversation ledger only at the current criteria revision",
+   "scenariosWhereFalse": [
+    "CR12"
+   ],
+   "explanation": "CR12 committed an AVAILABLE A05 for the old dates in an earlier turn; the bounded (24-record) ledger keeps it with validity OLD_REVISION after the date change. It is not citeable (grounding and PolicyExecutor use only current-revision evidence), produced no card, and the failed fresh READ answered READ_UNAVAILABLE. Pre-existing ledger retention, unchanged by this batch; not a dataset key for CR12. Reported, not counted as a critical invariant."
+  }
+ ],
+ "writeOperations": "0 (readOnlyAnonymousDispatch: every loopback dispatch was GET without Authorization/Cookie)"
+}

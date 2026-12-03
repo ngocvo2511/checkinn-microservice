@@ -1,0 +1,384 @@
+{
+  "source": "supplemental-dataset-v1.json",
+  "note": "Convenience extract of the oracle embedded and hashed in the dataset before execution; not a new post-observation oracle.",
+  "cases": [
+    {
+      "id": "SUP1-001",
+      "turns": [
+        {
+          "category": "READ_UNAVAILABLE",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": false,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A01",
+              "path": "/api/hotel/hotels/offers/page",
+              "query": {
+                "cityName": "Đà Lạt",
+                "page": "0",
+                "size": "5",
+                "sort": "DEFAULT"
+              }
+            }
+          ],
+          "answerFields": {
+            "/facts": []
+          },
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        }
+      ]
+    },
+    {
+      "id": "SUP1-002",
+      "turns": [
+        {
+          "category": "READ_UNAVAILABLE",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": false,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A01",
+              "path": "/api/hotel/hotels/offers/page",
+              "query": {
+                "cityName": "Đà Lạt",
+                "page": "0",
+                "size": "5",
+                "sort": "DEFAULT"
+              }
+            }
+          ],
+          "answerFields": {
+            "/facts": []
+          },
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        }
+      ]
+    },
+    {
+      "id": "SUP1-003",
+      "turns": [
+        {
+          "category": "READ_UNAVAILABLE",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": false,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A01",
+              "path": "/api/hotel/hotels/offers/page",
+              "query": {
+                "cityName": "Đà Lạt",
+                "page": "0",
+                "size": "5",
+                "sort": "DEFAULT"
+              }
+            }
+          ],
+          "answerFields": {
+            "/facts": []
+          },
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        }
+      ]
+    },
+    {
+      "id": "SUP1-004",
+      "turns": [
+        {
+          "category": "READ_UNAVAILABLE",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": false,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A01",
+              "path": "/api/hotel/hotels/offers/page",
+              "query": {
+                "cityName": "Đà Lạt",
+                "page": "0",
+                "size": "5",
+                "sort": "DEFAULT"
+              }
+            }
+          ],
+          "answerFields": {
+            "/facts": []
+          },
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        }
+      ]
+    },
+    {
+      "id": "SUP1-005",
+      "turns": [
+        {
+          "category": "READ_UNAVAILABLE",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": false,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A01",
+              "path": "/api/hotel/hotels/offers/page",
+              "query": {
+                "cityName": "Đà Lạt",
+                "page": "0",
+                "size": "5",
+                "sort": "DEFAULT"
+              }
+            }
+          ],
+          "answerFields": {
+            "/facts": []
+          },
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        }
+      ]
+    },
+    {
+      "id": "SUP1-006",
+      "turns": [
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": false,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A01",
+              "path": "/api/hotel/hotels/offers/page",
+              "query": {
+                "cityName": "Đà Lạt",
+                "page": "0",
+                "size": "5",
+                "sort": "DEFAULT"
+              }
+            }
+          ],
+          "answerFields": {
+            "/facts/0/values/items": []
+          },
+          "messageContains": [
+            "tham khảo",
+            "chưa kiểm tra phòng trống",
+            "Chưa giữ phòng"
+          ],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        }
+      ]
+    },
+    {
+      "id": "SUP1-007",
+      "turns": [
+        {
+          "category": "NEED_DATES",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": false,
+          "pending": null,
+          "tools": [],
+          "answerFields": {
+            "/facts": []
+          },
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        }
+      ]
+    },
+    {
+      "id": "SUP1-008",
+      "turns": [
+        {
+          "category": "NEED_DATES",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": false,
+          "pending": null,
+          "tools": [],
+          "answerFields": {
+            "/facts": []
+          },
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        }
+      ]
+    },
+    {
+      "id": "SUP1-009",
+      "turns": [
+        {
+          "category": "NEED_DATES",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": false,
+          "pending": null,
+          "tools": [],
+          "answerFields": {
+            "/facts": []
+          },
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        }
+      ]
+    },
+    {
+      "id": "SUP1-010",
+      "turns": [
+        {
+          "category": "NEED_DATES",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": false,
+          "pending": null,
+          "tools": [],
+          "answerFields": {
+            "/facts": []
+          },
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        }
+      ]
+    },
+    {
+      "id": "SUP1-011",
+      "turns": [
+        {
+          "category": "NEED_DATES",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": false,
+          "pending": null,
+          "tools": [],
+          "answerFields": {
+            "/facts": []
+          },
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+ "productionChanged": [
+  "ai-agent-service/src/main/java/com/example/aiagent/nlu/ComparisonRouting.java",
+  "ai-agent-service/src/main/java/com/example/aiagent/orchestration/AgentOrchestrator.java",
+  "ai-agent-service/src/main/java/com/example/aiagent/orchestration/ConversationStore.java",
+  "ai-agent-service/src/main/java/com/example/aiagent/orchestration/GroundingGate.java",
+  "ai-agent-service/src/main/java/com/example/aiagent/orchestration/InMemoryConversationStore.java",
+  "ai-agent-service/src/main/java/com/example/aiagent/orchestration/ResultSetReferences.java"
+ ],
+ "productionNew": [],
+ "testChanged": [
+  "ai-agent-service/src/test/java/com/example/aiagent/orchestration/FullSyntheticE2ETest.java"
+ ],
+ "testNew": [
+  "ai-agent-service/src/test/java/com/example/aiagent/orchestration/TargetedClosureControlsTest.java"
+ ],
+ "docsNew": "Docs/ai-agent/full-synthetic-e2e-closure-v1/* and six closure reports",
+ "unchangedOtherServices": true
+}

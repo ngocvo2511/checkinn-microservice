@@ -1,0 +1,37 @@
+{
+ "batch": "10B.5C",
+ "candidate": "v1",
+ "frozenAt": "2026-11-29T09:42:11+00:00",
+ "note": "Development runs (target/ only) preceded this freeze; formal observations are written only after it. E30 expectations are the original manifest oracle (historical-10a.json, unchanged).",
+ "hashes": {
+  "production": {
+   "ai-agent-service/src/main/java/com/example/aiagent/orchestration/MessageIngress.java": "65e8e11210baff2cdfb782d0f6a1f598e15a079f8e011ee259feec40aac7ff22",
+   "ai-agent-service/src/main/java/com/example/aiagent/orchestration/ConversationStore.java": "a104d5dc1b50aa1f5b1ff4fb35caabd62b452fa523be9ba4dfe8a03d6c0986f6",
+   "ai-agent-service/src/main/java/com/example/aiagent/orchestration/InMemoryConversationStore.java": "22e9c88918d2944ea4b16d5746976412100b74f1644c962638511a381b796349",
+   "ai-agent-service/src/main/java/com/example/aiagent/orchestration/AgentOrchestrator.java": "3c72b446a3a471f36246dce5f70a545cafc6c79f9959be7f795ad04ecffbdbdb",
+   "ai-agent-service/src/main/java/com/example/aiagent/orchestration/PublicAgentApplication.java": "da6b699f1a8bba0bd27a94a7af5174e17720395ab14869a326c074c61a80b909",
+   "ai-agent-service/src/main/java/com/example/aiagent/orchestration/PublicAgentView.java": "4a04ca73937292066bec2bd2d0b5af52d294206bfef7691ca4713ed73e3f1997",
+   "ai-agent-service/src/main/java/com/example/aiagent/orchestration/TurnBudget.java": "5869462c4fb4fcf8900f6b9aaaa1ee5e84efd2ce4147c7dc138d93c2185651cc",
+   "ai-agent-service/src/main/java/com/example/aiagent/tools/ToolExecutionContext.java": "fac05b07bb358e91cc210fccba4182e28c30b92118ffd778e059eefd398f62be",
+   "ai-agent-service/src/main/java/com/example/aiagent/api/AgentApiErrors.java": "88fd03167b08b220d0b14e8756b903450e8fd41485452f22adbf92f5ae567598",
+   "api-gateway/src/main/resources/application.yml": "8ea056ce12b716f4558279549ebf6f8b500b28e3f3373229ad411f672bc16848"
+  },
+  "tests": {
+   "ai-agent-service/src/test/java/com/example/aiagent/orchestration/OrderedIngressTest.java": "ee5655a02941383ab8148afdb1d0114f874e3772486a43feb1db0f9fd29845b8",
+   "ai-agent-service/src/test/java/com/example/aiagent/orchestration/HookedConversationStore.java": "573034033d5455cf9f5e267f8d68f80930de0602c2a0139a6c324b11f7867924",
+   "ai-agent-service/src/test/java/com/example/aiagent/orchestration/GatewayOrderedIngressE2ETest.java": "b8ebebf7cea2b536be9eea861c2a70fadd4f27f099e2e0ba613f99215abfafd8",
+   "ai-agent-service/src/test/java/com/example/aiagent/orchestration/CredentialLeakDetector.java": "ffde1e53c9456529610be4a0c48944779308fc94a6836d23e5dc3434cb5c8294",
+   "ai-agent-service/src/test/java/com/example/aiagent/orchestration/CredentialLeakDetectorTest.java": "488823d9133add39d46e29550b39c5715badc1bb1e91c92334657a1eaab2f591",
+   "ai-agent-service/src/test/java/com/example/aiagent/orchestration/PublicApiHarness.java": "b8920608250c8b29eea2f3d98c6b011e55b8bdbf70927b139af7b8532264b0a2",
+   "ai-agent-service/src/test/java/com/example/aiagent/orchestration/PublicApiScenarioRunner.java": "11b93b2d4dc6b16b26fc389642f11dfcd6dd9a2e149b859f81881f87fefab28a",
+   "ai-agent-service/src/test/java/com/example/aiagent/orchestration/AgentApiSessionRevocationTest.java": "221c0302d57d54c488851c31d2ec68f86b01fb449512b5602b14001dd66c031d",
+   "ai-agent-service/src/test/java/com/example/aiagent/orchestration/PublicAgentApiAcceptanceTest.java": "80c0526a29fd91d132b836284346af3e98d7c70eb165ff13406b066d591e1cd6",
+   "api-gateway/src/test/java/com/example/apigateway/config/AgentRouteContractTest.java": "6cacce6e4ce0d4d90d8182b0951113e9a776a4b79f78f348732eaafc4a90da94"
+  },
+  "datasets": {
+   "Docs/ai-agent/gateway-ordered-ingress-v1/targeted-dataset-v1.json": "5425f50a61d953bcc6ba1d6a3a7831748d571c900b843d5c7abee6818117d94c",
+   "Docs/ai-agent/gateway-ordered-ingress-v1/public-api-dataset-v2.json": "b37518c2dd5bf2972450be2cad2f40028a68ad6710453c27ecccf812df94e891",
+   "ai-agent-service/src/test/resources/nlu/historical-10a.json": "5a1b70efcbf18f7dadb0391e0db2a8105180f87c3860eeb721bfd89e43fcd15f"
+  }
+ }
+}

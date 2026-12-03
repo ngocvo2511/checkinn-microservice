@@ -1,0 +1,136 @@
+{
+  "boundary": "Production Agent GET-only transparent recorder -> actual Gateway -> actual hotel-service / isolated synthetic PostgreSQL",
+  "attempts": 21,
+  "success200": 21,
+  "methods": [
+    "GET"
+  ],
+  "reads": [
+    {
+      "method": "GET",
+      "path": "/api/hotel/hotels/offers/page?cityName=%C4%90%C3%A0+N%E1%BA%B5ng&page=0&size=5&sort=DEFAULT",
+      "at": 1796113860.7283814,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/hotel/hotels/offers/page?children=0&adults=2&checkOut=2026-12-04&rooms=1&checkIn=2026-12-02&cityName=%C4%90%C3%A0+N%E1%BA%B5ng&page=0&size=5&sort=DEFAULT",
+      "at": 1796113872.4579864,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/hotel/hotels/b6a00000-0000-4000-8000-000000001001",
+      "at": 1796113882.5008552,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/hotel/api/v1/reviews/summaries?hotelIds=b6a00000-0000-4000-8000-000000001001",
+      "at": 1796113894.8797586,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/hotel/api/v1/hotel/b6a00000-0000-4000-8000-000000001001",
+      "at": 1796113906.5004559,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/hotel/api/v1/availability/check?quantity=1&roomTypeId=b6a00000-0000-4000-8000-000000002011&checkIn=2026-12-02&checkOut=2026-12-04",
+      "at": 1796113918.9013186,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/hotel/api/v1/b6a00000-0000-4000-8000-000000002011",
+      "at": 1796113930.6316397,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/hotel/api/v1/availability/check?checkIn=2026-12-05&checkOut=2026-12-07&quantity=1&roomTypeId=b6a00000-0000-4000-8000-000000002011",
+      "at": 1796113935.7896223,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/hotel/hotels/offers/page?adults=2&rooms=1&cityName=%C4%90%C3%A0+N%E1%BA%B5ng&checkOut=2026-12-04&children=0&checkIn=2026-12-02&page=0&size=5&sort=DEFAULT",
+      "at": 1796114175.3670888,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/hotel/hotels/b6a00000-0000-4000-8000-000000001001",
+      "at": 1796114183.8666625,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/hotel/api/v1/hotel/b6a00000-0000-4000-8000-000000001001",
+      "at": 1796114195.7473526,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/hotel/hotels/offers/page?checkOut=2026-12-04&rooms=1&children=0&adults=2&checkIn=2026-12-02&cityName=%C4%90%C3%A0+N%E1%BA%B5ng&page=0&size=5&sort=DEFAULT",
+      "at": 1796114239.0791023,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/hotel/hotels/b6a00000-0000-4000-8000-000000001001",
+      "at": 1796114249.0976417,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/hotel/api/v1/hotel/b6a00000-0000-4000-8000-000000001001",
+      "at": 1796114262.4015799,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/hotel/api/v1/availability/check?checkOut=2026-12-04&checkIn=2026-12-02&roomTypeId=b6a00000-0000-4000-8000-000000002011&quantity=1",
+      "at": 1796114274.620388,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/hotel/hotels/offers/page?cityName=%C4%90%C3%A0+N%E1%BA%B5ng&checkOut=2026-12-04&rooms=1&children=0&checkIn=2026-12-02&adults=2&page=0&size=5&sort=DEFAULT",
+      "at": 1796114288.5849793,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/hotel/hotels/offers/page?cityName=%C4%90%C3%A0+N%E1%BA%B5ng&checkIn=2026-12-02&rooms=1&adults=2&children=0&checkOut=2026-12-04&page=0&size=5&sort=DEFAULT",
+      "at": 1796114299.8659115,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/hotel/hotels/b6a00000-0000-4000-8000-000000001001",
+      "at": 1796114299.936626,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/hotel/hotels/b6a00000-0000-4000-8000-000000001002",
+      "at": 1796114299.99084,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/hotel/hotels/offers/page?adults=2&children=0&starRatings=3&cityName=%C4%90%C3%A0+N%E1%BA%B5ng&checkIn=2026-12-03&checkOut=2026-12-05&maxPrice=1000000&rooms=1&page=0&size=5&sort=DEFAULT",
+      "at": 1796114307.210226,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/hotel/hotels/offers/page?children=0&starRatings=3&checkIn=2026-12-03&maxPrice=1000000&rooms=1&checkOut=2026-12-05&adults=3&cityName=Hu%E1%BA%BF&page=0&size=5&sort=DEFAULT",
+      "at": 1796114325.172965,
+      "status": 200
+    }
+  ]
+}

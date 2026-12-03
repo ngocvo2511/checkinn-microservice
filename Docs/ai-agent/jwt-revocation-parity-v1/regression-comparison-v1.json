@@ -1,0 +1,83 @@
+{
+ "source": "regression-replay-v1.log (non-formal replays; outputs under target/ only) + papi/run*-formal-observations-*.json",
+ "turnCountsNote": "Computed from target/<cohort>-observations.json of the non-formal replays.",
+ "tracks": {
+  "Public API": {
+   "accepted": "39/39 scenarios, 216/216 steps",
+   "final": "run1 38/39 (215/216: PAPI-SEL-002 evaluator false positive, random reference contained \"eyJ\"); runs 2 and 3: 39/39, 216/216; final package run: PASS"
+  },
+  "Targeted synthetic E2E": {
+   "accepted": "29/29",
+   "final": "29/29"
+  },
+  "Reviewed main60": {
+   "accepted": "59/60 (AE2E1-018)",
+   "final": "59/60"
+  },
+  "main60": {
+   "accepted": "59/60",
+   "final": "59/60"
+  },
+  "Fresh12": {
+   "accepted": "12/12",
+   "final": "12/12"
+  },
+  "Current-policy v1": {
+   "accepted": "7/8",
+   "final": "7/8"
+  },
+  "Current-policy v2": {
+   "accepted": "8/8",
+   "final": "8/8"
+  },
+  "Supplemental": {
+   "accepted": "11/11",
+   "final": "11/11"
+  },
+  "Routes-extra": {
+   "accepted": "3/3",
+   "final": "3/3"
+  },
+  "Development": {
+   "accepted": "8/8",
+   "final": "8/8"
+  },
+  "Context reviewed": {
+   "accepted": "40/40, 85/85",
+   "final": "40/40, 85/85"
+  },
+  "Context strict": {
+   "accepted": "37/40, 81/85",
+   "final": "37/40, 81/85"
+  },
+  "Supported Vietnamese NLU": {
+   "accepted": "60/60, 0 NLU model calls",
+   "final": "VietnameseNluTest PASS (asserted inside suite; context/supported run 66 tests 0 failures)"
+  },
+  "Historical context": {
+   "accepted": "26/13/0/1",
+   "final": "26 PASS / 13 FAIL / 0 NA / 1 NOT_RUN"
+  },
+  "Historical non-context": {
+   "accepted": "25/14/0/1",
+   "final": "25 PASS / 14 FAIL / 0 NA / 1 NOT_RUN"
+  }
+ },
+ "unintendedRegressions": 0,
+ "evaluatorFlake": {
+  "scenario": "PAPI-SEL-002",
+  "cause": "Pre-existing leakFree oracle forbids the substring \"eyJ\"; a random 128-bit base64url selection reference contained it. Not caused by this batch (reference generation untouched). Oracle not edited.",
+  "recommendation": "Future batch: restrict the JWT-prefix check to token-shaped matches (e.g. eyJ followed by a dot-separated segment) via a versioned evaluator change."
+ },
+ "syntheticCohortTurnCounts": {
+  "current-policy": "7/8, turns 10/11",
+  "current-policy-v2": "8/8, turns 11/11",
+  "development": "8/8, turns 14/14",
+  "fresh12": "12/12, turns 22/22",
+  "main60": "59/60, turns 97/98",
+  "main60-reviewed": "59/60, turns 97/98",
+  "routes-extra": "3/3, turns 9/9",
+  "supplemental": "11/11, turns 11/11",
+  "targeted": "29/29, turns 53/53"
+ }
+}

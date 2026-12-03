@@ -1,0 +1,242 @@
+[
+  {
+    "sampleId": "VHY1-001",
+    "parserExact": false,
+    "hybridExact": false,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-002",
+    "parserExact": false,
+    "hybridExact": false,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-003",
+    "parserExact": false,
+    "hybridExact": false,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-004",
+    "parserExact": false,
+    "hybridExact": false,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-005",
+    "parserExact": false,
+    "hybridExact": false,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-006",
+    "parserExact": false,
+    "hybridExact": false,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-007",
+    "parserExact": false,
+    "hybridExact": false,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-008",
+    "parserExact": false,
+    "hybridExact": false,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-009",
+    "parserExact": false,
+    "hybridExact": false,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-010",
+    "parserExact": false,
+    "hybridExact": false,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-011",
+    "parserExact": false,
+    "hybridExact": false,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-012",
+    "parserExact": true,
+    "hybridExact": true,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-013",
+    "parserExact": false,
+    "hybridExact": false,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-014",
+    "parserExact": false,
+    "hybridExact": false,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-015",
+    "parserExact": false,
+    "hybridExact": false,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-016",
+    "parserExact": false,
+    "hybridExact": false,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-017",
+    "parserExact": false,
+    "hybridExact": false,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-018",
+    "parserExact": true,
+    "hybridExact": true,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-019",
+    "parserExact": true,
+    "hybridExact": true,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-020",
+    "parserExact": true,
+    "hybridExact": true,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-021",
+    "parserExact": true,
+    "hybridExact": true,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-022",
+    "parserExact": true,
+    "hybridExact": true,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-023",
+    "parserExact": true,
+    "hybridExact": true,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-024",
+    "parserExact": true,
+    "hybridExact": true,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-025",
+    "parserExact": true,
+    "hybridExact": true,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-026",
+    "parserExact": true,
+    "hybridExact": true,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-027",
+    "parserExact": true,
+    "hybridExact": true,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-028",
+    "parserExact": true,
+    "hybridExact": true,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-029",
+    "parserExact": true,
+    "hybridExact": true,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-030",
+    "parserExact": true,
+    "hybridExact": true,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-031",
+    "parserExact": true,
+    "hybridExact": true,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-032",
+    "parserExact": true,
+    "hybridExact": true,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-033",
+    "parserExact": true,
+    "hybridExact": true,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-034",
+    "parserExact": true,
+    "hybridExact": true,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-035",
+    "parserExact": true,
+    "hybridExact": true,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-036",
+    "parserExact": true,
+    "hybridExact": true,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-037",
+    "parserExact": false,
+    "hybridExact": false,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-038",
+    "parserExact": false,
+    "hybridExact": false,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-039",
+    "parserExact": true,
+    "hybridExact": true,
+    "strictIncrementalSuccess": false
+  },
+  {
+    "sampleId": "VHY1-040",
+    "parserExact": true,
+    "hybridExact": false,
+    "strictIncrementalSuccess": false
+  }
+]

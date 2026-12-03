@@ -1,0 +1,117 @@
+[
+  {
+    "scenarioId": "VCX1-008",
+    "turn": 1,
+    "monetaryNodeTypes": {
+      "maxPrice": {
+        "expected": "IntNode",
+        "actual": "IntNode",
+        "exactDecimal": "2000000",
+        "scale": 0
+      }
+    },
+    "originalStrictCriteria": true
+  },
+  {
+    "scenarioId": "VCX1-008",
+    "turn": 2,
+    "monetaryNodeTypes": {
+      "maxPrice": {
+        "expected": "IntNode",
+        "actual": "IntNode",
+        "exactDecimal": "2000000",
+        "scale": 0
+      }
+    },
+    "originalStrictCriteria": true
+  },
+  {
+    "scenarioId": "VCX1-023",
+    "turn": 1,
+    "monetaryNodeTypes": {
+      "minPrice": {
+        "expected": "IntNode",
+        "actual": "IntNode",
+        "exactDecimal": "500000",
+        "scale": 0
+      },
+      "maxPrice": {
+        "expected": "IntNode",
+        "actual": "DecimalNode",
+        "exactDecimal": "2000000",
+        "scale": 0
+      }
+    },
+    "originalStrictCriteria": false
+  },
+  {
+    "scenarioId": "VCX1-023",
+    "turn": 2,
+    "monetaryNodeTypes": {
+      "minPrice": {
+        "expected": "IntNode",
+        "actual": "DecimalNode",
+        "exactDecimal": "600000",
+        "scale": 0
+      },
+      "maxPrice": {
+        "expected": "IntNode",
+        "actual": "DecimalNode",
+        "exactDecimal": "2000000",
+        "scale": 0
+      }
+    },
+    "originalStrictCriteria": false
+  },
+  {
+    "scenarioId": "VCX1-024",
+    "turn": 1,
+    "monetaryNodeTypes": {
+      "maxPrice": {
+        "expected": "IntNode",
+        "actual": "DecimalNode",
+        "exactDecimal": "1500000",
+        "scale": 0
+      }
+    },
+    "originalStrictCriteria": false
+  },
+  {
+    "scenarioId": "VCX1-025",
+    "turn": 1,
+    "monetaryNodeTypes": {
+      "minPrice": {
+        "expected": "IntNode",
+        "actual": "IntNode",
+        "exactDecimal": "1000000",
+        "scale": 0
+      },
+      "maxPrice": {
+        "expected": "IntNode",
+        "actual": "IntNode",
+        "exactDecimal": "1500000",
+        "scale": 0
+      }
+    },
+    "originalStrictCriteria": true
+  },
+  {
+    "scenarioId": "VCX1-025",
+    "turn": 2,
+    "monetaryNodeTypes": {
+      "minPrice": {
+        "expected": "IntNode",
+        "actual": "IntNode",
+        "exactDecimal": "1000000",
+        "scale": 0
+      },
+      "maxPrice": {
+        "expected": "IntNode",
+        "actual": "IntNode",
+        "exactDecimal": "1500000",
+        "scale": 0
+      }
+    },
+    "originalStrictCriteria": true
+  }
+]

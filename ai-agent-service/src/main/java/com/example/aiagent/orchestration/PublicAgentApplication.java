@@ -1,0 +1,126 @@
+package com.example.aiagent.orchestration;
+
+import com.example.aiagent.config.AgentProperties;
+import java.time.Clock;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/**
+ * Thin authenticated application boundary over the accepted internal Agent. The owner is always the verified JWT subject
+ * supplied by the HTTP adapter. Ownership is checked before any conversation-specific work and again at lease admission;
+ * it never invokes a model or tool itself and never duplicates NLU, policy, grounding or commit logic.
+ */
+public final class PublicAgentApplication {
+    public enum Reason { AGENT_DISABLED, NOT_FOUND, STALE_REVISION, SESSION_BUSY, CONVERSATION_LIMIT, CAPACITY_EXHAUSTED,
+        SELECTION_NOT_ADMITTED, CONFIRMATION_NOT_ADMITTED, INVALID_REQUEST, UNAVAILABLE, REQUEST_SUPERSEDED }
+    /** Bounded wait for the superseded turn of the same conversation to release its lease (cooperative, never forced). */
+    static final java.time.Duration MESSAGE_HANDOFF = java.time.Duration.ofSeconds(5);
+    /** Safe, typed rejection. Carries no state, owner, revision or exception text. */
+    public static final class Rejected extends RuntimeException {
+        private final Reason reason;
+        Rejected(Reason reason) { super(reason.name(), null, false, false); this.reason = reason; }
+        public Reason reason() { return reason; }
+    }
+    /** Malformed IDs are indistinguishable from missing and foreign conversations. */
+    public static Rejected notFound() { return new Rejected(Reason.NOT_FOUND); }
+    private final AgentProperties properties;
+    private final AgentOrchestrator agent;
+    private final ConversationStore store;
+    private final Clock clock;
+    PublicAgentApplication(AgentProperties properties, AgentOrchestrator agent, ConversationStore store, Clock clock) {
+        this.properties = properties; this.agent = agent; this.store = store; this.clock = clock;
+    }
+
+    public PublicAgentView.Conversation create(String owner) {
+        enabled(owner);
+        try { return PublicAgentView.snapshot(store.create(owner), "CREATED", clock); }
+        catch (TurnBudget.Stop stop) { throw new Rejected(stop.category().equals("OWNER_CAPACITY") ? Reason.CONVERSATION_LIMIT : Reason.CAPACITY_EXHAUSTED); }
+    }
+
+    public PublicAgentView.Conversation read(String owner, String id) {
+        enabled(owner);
+        return PublicAgentView.snapshot(owned(owner, id), "SNAPSHOT", clock);
+    }
+
+    public PublicAgentView.Conversation message(String owner, String id, long expectedRevision, String message) {
+        enabled(owner);
+        current(owned(owner, id), expectedRevision);
+        // Ordered ingress only after authentication, DTO validation, ownership and revision admission (10B.5C).
+        var ingress = new MessageIngress(MESSAGE_HANDOFF);
+        var result = agent.turnOwnedMessage(owner, id, expectedRevision, message, ingress);
+        // An uncommitted turn that a newer admitted message superseded gets a terminal outcome carrying no turn content.
+        if (ingress.superseded() && !ingress.committed()) throw new Rejected(Reason.REQUEST_SUPERSEDED);
+        return PublicAgentView.withIngress(turnView(owner, id, expectedRevision, result), ingress.generation());
+    }
+
+    public PublicAgentView.Conversation select(String owner, String id, long expectedRevision, String reference) {
+        enabled(owner);
+        var state = current(owned(owner, id), expectedRevision);
+        if (reference == null || !reference.matches(PublicAgentView.REFERENCE_PATTERN)) throw new Rejected(Reason.INVALID_REQUEST);
+        var matches = PublicAgentView.candidates(state, clock).stream().filter(c -> c.reference().equals(reference)).toList();
+        if (matches.size() != 1) throw new Rejected(Reason.SELECTION_NOT_ADMITTED); // unknown, foreign, stale, expired or ambiguous
+        var candidate = matches.getFirst();
+        if (candidate.resultSet()) {
+            var result = agent.selectResultHotelOwned(owner, id, expectedRevision, candidate.ordinal(), candidate.hotelId(), new AtomicBoolean());
+            return turnView(owner, id, expectedRevision, result);
+        }
+        try {
+            agent.selectTargetOwned(owner, id, expectedRevision, candidate.evidenceId(), candidate.type(), candidate.ordinal());
+        } catch (TurnBudget.Stop stop) { throw rejection(stop.category()); }
+        catch (IllegalArgumentException invalid) { throw new Rejected(Reason.SELECTION_NOT_ADMITTED); }
+        return PublicAgentView.snapshot(owned(owner, id), "SELECTED", clock);
+    }
+
+    public PublicAgentView.Conversation confirmOccupancy(String owner, String id, long expectedRevision, int adults, int children, int rooms) {
+        enabled(owner);
+        var state = current(owned(owner, id), expectedRevision);
+        var target = PublicAgentView.pendingOccupancy(state.criteria());
+        // Confirms only the exact server-side tuple; a different tuple needs an explicit criteria update first.
+        if (target == null || target.adults() != adults || target.children() != children || target.rooms() != rooms)
+            throw new Rejected(Reason.CONFIRMATION_NOT_ADMITTED);
+        var fields = new HashMap<String, SearchCriteriaState.Slot>();
+        for (String key : List.of("adults", "children", "rooms")) fields.put(key, state.criteria().slots().get(key));
+        var event = TrustedCriteriaConfirmation.explicitInternalAction(state, state.revision(), state.criteria().revision(),
+                UUID.randomUUID().toString(), "ui-occupancy-confirmation", clock.instant(), fields);
+        try { agent.confirmCriteriaOwned(owner, event); }
+        catch (TurnBudget.Stop stop) { throw rejection(stop.category()); }
+        catch (IllegalArgumentException invalid) { throw new Rejected(Reason.CONFIRMATION_NOT_ADMITTED); }
+        return PublicAgentView.snapshot(owned(owner, id), "OCCUPANCY_CONFIRMED", clock);
+    }
+
+    private PublicAgentView.Conversation turnView(String owner, String id, long expectedRevision, AgentOrchestrator.Result result) {
+        // A turn that did not commit is an HTTP-level rejection; a committed turn is a business outcome (even clarification).
+        if (result.stateRevision() == expectedRevision) {
+            var rejection = switch (result.answer().category()) {
+                case "NOT_FOUND", "REVISION_CONFLICT", "SESSION_BUSY", "DISABLED", "INVALID_REQUEST", "SESSION_CAPACITY", "CANCELLED",
+                     "SUPERSEDED", "EXPIRED" -> rejection(result.answer().category());
+                default -> null;
+            };
+            if (rejection != null) throw rejection;
+        }
+        return PublicAgentView.turn(store.findOwned(id, owner).orElse(null), result.stateRevision(), result, clock);
+    }
+    private static Rejected rejection(String category) {
+        return new Rejected(switch (category) {
+            case "NOT_FOUND", "EXPIRED" -> Reason.NOT_FOUND;
+            case "SUPERSEDED" -> Reason.REQUEST_SUPERSEDED;
+            case "REVISION_CONFLICT" -> Reason.STALE_REVISION;
+            case "SESSION_BUSY" -> Reason.SESSION_BUSY;
+            case "DISABLED" -> Reason.AGENT_DISABLED;
+            case "INVALID_REQUEST" -> Reason.INVALID_REQUEST;
+            case "SESSION_CAPACITY" -> Reason.CAPACITY_EXHAUSTED;
+            default -> Reason.UNAVAILABLE;
+        });
+    }
+    private void enabled(String owner) {
+        if (owner == null || owner.isBlank()) throw new Rejected(Reason.NOT_FOUND);
+        if (!properties.enabled()) throw new Rejected(Reason.AGENT_DISABLED);
+    }
+    private ConversationState owned(String owner, String id) {
+        return store.findOwned(id, owner).orElseThrow(() -> new Rejected(Reason.NOT_FOUND));
+    }
+    private static ConversationState current(ConversationState state, long expectedRevision) {
+        if (state.revision() != expectedRevision) throw new Rejected(Reason.STALE_REVISION);
+        return state;
+    }
+}

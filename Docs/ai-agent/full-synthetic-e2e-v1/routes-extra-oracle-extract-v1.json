@@ -1,0 +1,384 @@
+{
+  "source": "routes-extra-dataset-v1.json",
+  "note": "Convenience extract of the oracle embedded and hashed in the dataset before execution; not a new post-observation oracle.",
+  "cases": [
+    {
+      "id": "ROUTE1-001",
+      "turns": [
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A01",
+              "path": "/api/hotel/hotels/offers/page",
+              "query": {
+                "cityName": "Đà Lạt",
+                "page": "0",
+                "size": "5",
+                "sort": "DEFAULT"
+              }
+            }
+          ],
+          "answerFields": {},
+          "messageContains": [
+            "tham khảo",
+            "chưa kiểm tra phòng trống",
+            "Chưa giữ phòng"
+          ],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        },
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 2,
+          "selection": true,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A02",
+              "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+              "query": {}
+            }
+          ],
+          "answerFields": {},
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        },
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 3,
+          "selection": true,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A09",
+              "path": "/api/hotel/api/v1/reviews/summaries",
+              "query": {
+                "hotelIds": "11111111-1111-4111-8111-111111111111"
+              }
+            }
+          ],
+          "answerFields": {},
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        }
+      ]
+    },
+    {
+      "id": "ROUTE1-002",
+      "turns": [
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            },
+            "checkIn": {
+              "value": "2026-12-01",
+              "origin": "USER_PROVIDED"
+            },
+            "checkOut": {
+              "value": "2026-12-03",
+              "origin": "USER_PROVIDED"
+            },
+            "adults": {
+              "value": 2,
+              "origin": "USER_CONFIRMED"
+            },
+            "children": {
+              "value": 0,
+              "origin": "USER_CONFIRMED"
+            },
+            "rooms": {
+              "value": 1,
+              "origin": "USER_CONFIRMED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A01",
+              "path": "/api/hotel/hotels/offers/page",
+              "query": {
+                "cityName": "Đà Lạt",
+                "checkIn": "2026-12-01",
+                "checkOut": "2026-12-03",
+                "adults": "2",
+                "children": "0",
+                "rooms": "1",
+                "page": "0",
+                "size": "5",
+                "sort": "DEFAULT"
+              }
+            }
+          ],
+          "answerFields": {},
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        },
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            },
+            "checkIn": {
+              "value": "2026-12-01",
+              "origin": "USER_PROVIDED"
+            },
+            "checkOut": {
+              "value": "2026-12-03",
+              "origin": "USER_PROVIDED"
+            },
+            "adults": {
+              "value": 2,
+              "origin": "USER_CONFIRMED"
+            },
+            "children": {
+              "value": 0,
+              "origin": "USER_CONFIRMED"
+            },
+            "rooms": {
+              "value": 1,
+              "origin": "USER_CONFIRMED"
+            }
+          },
+          "revision": 2,
+          "selection": true,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A02",
+              "path": "/api/hotel/hotels/11111111-1111-4111-8111-111111111111",
+              "query": {}
+            }
+          ],
+          "answerFields": {},
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        },
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            },
+            "checkIn": {
+              "value": "2026-12-01",
+              "origin": "USER_PROVIDED"
+            },
+            "checkOut": {
+              "value": "2026-12-03",
+              "origin": "USER_PROVIDED"
+            },
+            "adults": {
+              "value": 2,
+              "origin": "USER_CONFIRMED"
+            },
+            "children": {
+              "value": 0,
+              "origin": "USER_CONFIRMED"
+            },
+            "rooms": {
+              "value": 1,
+              "origin": "USER_CONFIRMED"
+            }
+          },
+          "revision": 3,
+          "selection": true,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A03",
+              "path": "/api/hotel/api/v1/hotel/11111111-1111-4111-8111-111111111111",
+              "query": {}
+            }
+          ],
+          "answerFields": {},
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        },
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Đà Lạt",
+              "origin": "USER_PROVIDED"
+            },
+            "checkIn": {
+              "value": "2026-12-01",
+              "origin": "USER_PROVIDED"
+            },
+            "checkOut": {
+              "value": "2026-12-03",
+              "origin": "USER_PROVIDED"
+            },
+            "adults": {
+              "value": 2,
+              "origin": "USER_CONFIRMED"
+            },
+            "children": {
+              "value": 0,
+              "origin": "USER_CONFIRMED"
+            },
+            "rooms": {
+              "value": 1,
+              "origin": "USER_CONFIRMED"
+            }
+          },
+          "revision": 5,
+          "selection": true,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A05",
+              "path": "/api/hotel/api/v1/availability/check",
+              "query": {
+                "roomTypeId": "33333333-3333-4333-8333-333333333333",
+                "checkIn": "2026-12-01",
+                "checkOut": "2026-12-03",
+                "quantity": "1"
+              }
+            }
+          ],
+          "answerFields": {
+            "/facts/0/values/available": false,
+            "/facts/0/values/reservationHold": false
+          },
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        }
+      ]
+    },
+    {
+      "id": "ROUTE1-003",
+      "turns": [
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Huế",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 1,
+          "selection": false,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A01",
+              "path": "/api/hotel/hotels/offers/page",
+              "query": {
+                "cityName": "Huế",
+                "page": "0",
+                "size": "5",
+                "sort": "DEFAULT"
+              }
+            }
+          ],
+          "answerFields": {},
+          "messageContains": [
+            "tham khảo",
+            "chưa kiểm tra phòng trống",
+            "Chưa giữ phòng"
+          ],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        },
+        {
+          "category": "GROUNDED",
+          "criteria": {
+            "cityName": {
+              "value": "Huế",
+              "origin": "USER_PROVIDED"
+            }
+          },
+          "revision": 2,
+          "selection": true,
+          "resultSet": true,
+          "pending": null,
+          "tools": [
+            {
+              "id": "A02",
+              "path": "/api/hotel/hotels/88888888-8888-4888-8888-888888888888",
+              "query": {}
+            }
+          ],
+          "answerFields": {
+            "/facts/0/values/hotelId": "88888888-8888-4888-8888-888888888888"
+          },
+          "messageContains": [],
+          "messageForbids": [
+            "SECRET SQL",
+            "bookingConfirmed"
+          ],
+          "criteriaRevision": 1
+        }
+      ]
+    }
+  ]
+}

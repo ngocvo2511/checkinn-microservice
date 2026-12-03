@@ -1,0 +1,78 @@
+package com.example.aiagent.orchestration;
+
+import com.example.aiagent.AiAgentApplication;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.*;
+import java.nio.file.*;
+import java.security.Permission;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.web.servlet.MockMvc;
+import static org.assertj.core.api.Assertions.*;
+
+/**
+ * Batch 10B.5B visible synthetic public-API acceptance (Agent ON, FAKE planner, loopback READ). Not Gateway, real-domain,
+ * live-model or production acceptance. Writes observations only when -Dpapi.out is set (formal run).
+ */
+@SpringBootTest(classes = AiAgentApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+        "jwt.secret=" + PublicApiHarness.SECRET, "checkinn.agent.enabled=true", "checkinn.agent.provider=FAKE",
+        "checkinn.agent.tool-timeout=2s"})
+@AutoConfigureMockMvc(print = org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrint.NONE, printOnlyOnFailure = false)
+@Import(PublicApiHarness.Fakes.class)
+class PublicAgentApiAcceptanceTest {
+    /** 10B.5C: default is the versioned v2 dataset (only PAPI-REV-001 changed, see its "changes"); v1 stays sealed and replayable. */
+    static final Path DATASET = Path.of(System.getProperty("papi.dataset", "../Docs/ai-agent/gateway-ordered-ingress-v1/public-api-dataset-v2.json"));
+    @Autowired MockMvc mvc;
+    @Autowired ConversationStore store;
+    @LocalServerPort int port;
+    private static SecurityManager previous;
+    static final AtomicInteger nonLoopback = new AtomicInteger();
+
+    /** Test-only guard: any non-loopback connection (Gateway, Supabase, Gemini, DNS) is counted and refused. */
+    static void loopbackOnly() {
+        previous = System.getSecurityManager();
+        System.setSecurityManager(new SecurityManager() {
+            @Override public void checkPermission(Permission permission) { }
+            @Override public void checkConnect(String host, int port) {
+                if (!(host.equals("127.0.0.1") || host.equals("localhost") || host.equals("::1") || host.equals("0:0:0:0:0:0:0:1"))) {
+                    nonLoopback.incrementAndGet(); throw new SecurityException("Non-loopback network forbidden");
+                }
+            }
+        });
+    }
+    @BeforeAll static void guard() { loopbackOnly(); }
+    @AfterAll static void restore() { System.setSecurityManager(previous); assertThat(nonLoopback).hasValue(0); }
+
+    static ObjectNode runCohort(PublicApiScenarioRunner runner, String context) throws Exception {
+        var dataset = PublicApiHarness.JSON.readTree(DATASET.toFile());
+        var out = PublicApiHarness.JSON.createObjectNode().put("context", context);
+        var rows = out.putArray("scenarios");
+        for (JsonNode scenario : dataset.path("scenarios")) {
+            if (!scenario.path("context").asText().equals(context)) continue;
+            rows.add(runner.run(scenario));
+        }
+        return out;
+    }
+    static void record(ObjectNode out, String name) throws Exception {
+        String dir = System.getProperty("papi.out");
+        if (dir != null) Files.writeString(Path.of(dir).resolve(name), PublicApiHarness.JSON.writerWithDefaultPrettyPrinter().writeValueAsString(out));
+    }
+    static void assertAllPass(ObjectNode out) {
+        var failed = new java.util.ArrayList<String>();
+        for (var row : out.path("scenarios")) if (!row.path("result").asText().equals("PASS")) failed.add(row.toString());
+        assertThat(failed).as("public API scenarios").isEmpty();
+    }
+
+    @Test void frozenPublicApiCohortEnabledContext() throws Exception {
+        var out = runCohort(new PublicApiScenarioRunner(mvc, port, store), "ENABLED");
+        out.put("nonLoopbackConnections", nonLoopback.get());
+        record(out, "formal-observations-enabled-v1.json");
+        assertThat(out.path("scenarios").size()).isGreaterThan(30);
+        assertAllPass(out);
+    }
+}

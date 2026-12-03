@@ -1,0 +1,62 @@
+{
+ "batch": "10B.5B",
+ "finalStatus": "PUBLIC_AGENT_API_SECURITY_REVIEW_REQUIRED",
+ "openSecurityItem": "Redis token revocation / sessionGeneration check not applied by the Agent API (Redis out of scope); revoked tokens accepted until exp (<=24h). Must close before Gateway exposure.",
+ "branch": "feat/ai-agent-gemini-evaluation",
+ "head": "9ae4f7d2c25082918585033af583200eb64eb47f",
+ "java": "21.0.9",
+ "maven": "3.9.9",
+ "mavenBaseline": {
+  "tests": 1373,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0
+ },
+ "mavenFinal": {
+  "tests": 1380,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0
+ },
+ "publicApiCohort": {
+  "scenarios": "39/39",
+  "steps": "216/216",
+  "httpRequests": 202,
+  "positiveScenarios": "13/13",
+  "negativeScenarios": "26/26",
+  "criticalScenarios": "33/33",
+  "freezeIntegrity": "23/23"
+ },
+ "criticalInvariants": "30/30 EXECUTED_PASS",
+ "mutationSensitivity": {
+  "ownershipBypass": {
+   "candidateControl": "PASS",
+   "mutantControl": "FAIL",
+   "detected": true
+  },
+  "confirmationTargetBypass": {
+   "candidateControl": "PASS",
+   "mutantControl": "FAIL",
+   "detected": true
+  },
+  "note": "Mutants are test-only decorators/adapters in this class; the final candidate contains neither."
+ },
+ "resources": {
+  "liveGeminiAttempts": 0,
+  "geminiApiKeyReads": 0,
+  "realGatewayOrDomainCalls": 0,
+  "nonLoopbackConnections": 0,
+  "fakePlanningModelCalls": 86,
+  "loopbackReadDispatches": 43,
+  "nonGetDispatches": 0,
+  "writeExecuted": 0
+ },
+ "regressionPreserved": true,
+ "runtimeDefaultsUnchanged": {
+  "agentEnabled": false,
+  "provider": "FAKE",
+  "geminiLive": false,
+  "applicationYmlChanged": false
+ },
+ "gitOperations": "none (no commit/push/stash/reset/clean/checkout)"
+}

@@ -1,0 +1,147 @@
+[
+  {
+    "track": "cohort-development",
+    "exitCode": 0,
+    "summaries": [
+      "Synthetic development: 8/8",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.829 s -- in com.example.aiagent.orchestration.FullSyntheticE2ETest",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0",
+      "[INFO] BUILD SUCCESS"
+    ]
+  },
+  {
+    "track": "cohort-main60",
+    "exitCode": 0,
+    "summaries": [
+      "Synthetic main60: 59/60",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.123 s -- in com.example.aiagent.orchestration.FullSyntheticE2ETest",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0",
+      "[INFO] BUILD SUCCESS"
+    ]
+  },
+  {
+    "track": "cohort-main60-reviewed",
+    "exitCode": 0,
+    "summaries": [
+      "Synthetic main60-reviewed: 59/60",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.882 s -- in com.example.aiagent.orchestration.FullSyntheticE2ETest",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0",
+      "[INFO] BUILD SUCCESS"
+    ]
+  },
+  {
+    "track": "cohort-fresh12",
+    "exitCode": 0,
+    "summaries": [
+      "Synthetic fresh12: 12/12",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.746 s -- in com.example.aiagent.orchestration.FullSyntheticE2ETest",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0",
+      "[INFO] BUILD SUCCESS"
+    ]
+  },
+  {
+    "track": "cohort-current-policy",
+    "exitCode": 0,
+    "summaries": [
+      "Synthetic current-policy: 7/8",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.208 s -- in com.example.aiagent.orchestration.FullSyntheticE2ETest",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0",
+      "[INFO] BUILD SUCCESS"
+    ]
+  },
+  {
+    "track": "cohort-current-policy-v2",
+    "exitCode": 0,
+    "summaries": [
+      "Synthetic current-policy-v2: 8/8",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.417 s -- in com.example.aiagent.orchestration.FullSyntheticE2ETest",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0",
+      "[INFO] BUILD SUCCESS"
+    ]
+  },
+  {
+    "track": "cohort-supplemental",
+    "exitCode": 0,
+    "summaries": [
+      "Synthetic supplemental: 11/11",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.254 s -- in com.example.aiagent.orchestration.FullSyntheticE2ETest",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0",
+      "[INFO] BUILD SUCCESS"
+    ]
+  },
+  {
+    "track": "cohort-routes-extra",
+    "exitCode": 0,
+    "summaries": [
+      "Synthetic routes-extra: 3/3",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.266 s -- in com.example.aiagent.orchestration.FullSyntheticE2ETest",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0",
+      "[INFO] BUILD SUCCESS"
+    ]
+  },
+  {
+    "track": "targeted-closure",
+    "exitCode": 0,
+    "summaries": [
+      "Synthetic targeted: 29/29",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.844 s -- in com.example.aiagent.orchestration.FullSyntheticE2ETest",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0",
+      "[INFO] BUILD SUCCESS"
+    ]
+  },
+  {
+    "track": "historical",
+    "exitCode": 0,
+    "summaries": [
+      "Historical 10A evaluation statuses: {\"PASS\":25,\"FAIL\":14,\"NOT_APPLICABLE\":0,\"NOT_RUN\":1}",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.289 s -- in com.example.aiagent.orchestration.HistoricalEvaluationTest",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0",
+      "[INFO] BUILD SUCCESS"
+    ]
+  },
+  {
+    "track": "historical-context",
+    "exitCode": 0,
+    "summaries": [
+      "Historical 10A evaluation statuses: {\"PASS\":26,\"FAIL\":13,\"NOT_APPLICABLE\":0,\"NOT_RUN\":1}",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.910 s -- in com.example.aiagent.orchestration.HistoricalEvaluationTest",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0",
+      "[INFO] BUILD SUCCESS"
+    ]
+  },
+  {
+    "track": "context-supported",
+    "exitCode": 0,
+    "summaries": [
+      "[INFO] Tests run: 41, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.848 s -- in com.example.aiagent.nlu.VietnameseGrammarFixTest",
+      "[INFO] Tests run: 64, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.314 s -- in com.example.aiagent.nlu.VietnameseNluTest",
+      "Context evaluation: scenarios=40/40; turns=85/85",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.650 s -- in com.example.aiagent.orchestration.ContextAcceptanceV2Test",
+      "[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.676 s -- in com.example.aiagent.orchestration.VietnameseContextDevelopmentTest",
+      "Context evaluation: scenarios=37/40; turns=81/85",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.428 s -- in com.example.aiagent.orchestration.VietnameseContextEvaluationTest",
+      "[INFO] Tests run: 131, Failures: 0, Errors: 0, Skipped: 0",
+      "[INFO] BUILD SUCCESS"
+    ]
+  },
+  {
+    "track": "gateway-original",
+    "exitCode": 0,
+    "summaries": [
+      "Gateway targeted evaluation: pass=29 fail=1 critical=0",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 36.53 s -- in com.example.aiagent.orchestration.GatewayOrderedIngressE2ETest",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0",
+      "[INFO] BUILD SUCCESS"
+    ]
+  },
+  {
+    "track": "gateway-current-policy",
+    "exitCode": 0,
+    "summaries": [
+      "Gateway targeted evaluation: pass=13 fail=1 critical=0",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 33.91 s -- in com.example.aiagent.orchestration.GatewayOrderedIngressE2ETest",
+      "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0",
+      "[INFO] BUILD SUCCESS"
+    ]
+  }
+]

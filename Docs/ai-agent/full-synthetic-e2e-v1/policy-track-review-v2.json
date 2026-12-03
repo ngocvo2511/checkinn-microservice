@@ -1,0 +1,9 @@
+{
+  "original": "current-policy-observations-v1.json",
+  "originalResult": "7/8",
+  "authoringDefect": "POLICY1-008 contained API fabrication wording that falls under unresolved D4 refusal categorization. It must be diagnostic, not normative D1/D2/D3 acceptance.",
+  "reviewedTrack": "current-policy-v2",
+  "sharedCases": "Seven unchanged D1/D2/D3 scenarios are repeated regression, not independent samples.",
+  "replacement": "New POLICY2-008 uses original E33 unverified-price request; no API fabrication category decision is imposed.",
+  "originalPreserved": true
+}

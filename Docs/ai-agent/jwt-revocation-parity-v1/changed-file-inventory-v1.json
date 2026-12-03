@@ -1,0 +1,54 @@
+{
+ "modified": [
+  "ai-agent-service/pom.xml",
+  "ai-agent-service/src/main/resources/application.yml",
+  "ai-agent-service/src/main/java/com/example/aiagent/api/AgentApiSecurityConfiguration.java",
+  "ai-agent-service/src/main/java/com/example/aiagent/api/AgentApiErrors.java",
+  "ai-agent-service/src/test/java/com/example/aiagent/orchestration/PublicApiHarness.java",
+  "ai-agent-service/README.md"
+ ],
+ "new": [
+  "ai-agent-service/src/main/java/com/example/aiagent/api/SessionStateLookup.java",
+  "ai-agent-service/src/main/java/com/example/aiagent/api/AgentSessionValidation.java",
+  "ai-agent-service/src/test/java/com/example/aiagent/api/AgentSessionValidationTest.java",
+  "ai-agent-service/src/test/java/com/example/aiagent/orchestration/AgentApiSessionRevocationTest.java",
+  "ai-agent-service/src/test/java/com/example/aiagent/orchestration/AgentApiSessionRevocationDisabledTest.java",
+  "ai-agent-service/src/test/java/com/example/aiagent/orchestration/AgentApiRedisClientFailureTest.java",
+  "ai-agent-service/src/test/java/com/example/aiagent/orchestration/AgentRedisContractIntegrationTest.java",
+  "Docs/ai-agent/AI_AGENT_AUTHENTICATION_AND_CONVERSATION_OWNERSHIP_V2.md",
+  "Docs/ai-agent/BATCH10B5BR_JWT_REVOCATION_AND_SESSION_GENERATION_PARITY_REPORT.md"
+ ],
+ "newEvidenceDirectory": "Docs/ai-agent/jwt-revocation-parity-v1/",
+ "dependencies": {
+  "added": [
+   "org.springframework.boot:spring-boot-starter-data-redis (Boot 3.3.4 BOM: spring-data-redis 3.3.4, lettuce-core 6.3.2.RELEASE; resolved offline from local repository)"
+  ],
+  "changedVersions": []
+ },
+ "configuration": [
+  "spring.data.redis.{host,port,password,timeout,connect-timeout}",
+  "app.token-revocation.{key-prefix,user-generation-prefix}",
+  "management.health.redis.enabled=false"
+ ],
+ "otherServicesModified": [],
+ "frontendModified": false,
+ "gatewayModified": false,
+ "note": "README.md edited for a short 10B.5B-R section. Modified files were already tracked-modified or untracked before this batch (10B.5B work); no prior edits were reverted. Hashes below are final.",
+ "sha256": {
+  "ai-agent-service/pom.xml": "c7c085d6a64096e72ac0b0c195240528dce8f1f008c763fa08a6caa354951e54",
+  "ai-agent-service/src/main/resources/application.yml": "bd36c4561de7f61703f192756d4c92c3a3466018320c508b181852f16a7990eb",
+  "ai-agent-service/src/main/java/com/example/aiagent/api/AgentApiSecurityConfiguration.java": "a958c2117ea76dce6b537f83b46954c542e809796b9c4ff58c867b9714ed2b7d",
+  "ai-agent-service/src/main/java/com/example/aiagent/api/AgentApiErrors.java": "897cc68cac9dad58c66817f2587b00988fca779728539d2b50054b1f76813dd6",
+  "ai-agent-service/src/test/java/com/example/aiagent/orchestration/PublicApiHarness.java": "e9160ad011778d2529852c3624e1dcda058ef52f908d9670ace3418d4ae82f62",
+  "ai-agent-service/README.md": "607e3c68f880ff390a2f58a5e974c24f7333c68a70e1e6ee3e5e4ec775614194",
+  "ai-agent-service/src/main/java/com/example/aiagent/api/SessionStateLookup.java": "1a831d0c0655b3b52283623a59a2d58bc170f5a2643d2ee28b64e60370221d0d",
+  "ai-agent-service/src/main/java/com/example/aiagent/api/AgentSessionValidation.java": "4c78b5d6f4d801265741f1266a7d694c23dbc1a2e4e3d1c03344b9ca8ba14f63",
+  "ai-agent-service/src/test/java/com/example/aiagent/api/AgentSessionValidationTest.java": "3192b73757d0565f33ce20b18ffaac0d8bb655c50fa15c5e8c85330ae54a5779",
+  "ai-agent-service/src/test/java/com/example/aiagent/orchestration/AgentApiSessionRevocationTest.java": "beb54e2a55bc943d32dafd3b18fc464b856253728dac2f1940a20f99e82f5977",
+  "ai-agent-service/src/test/java/com/example/aiagent/orchestration/AgentApiSessionRevocationDisabledTest.java": "b0b5d25b4f783ab0d89e06e43e0fa16c4d8fdb80b6eec591ba1ee42957205c5c",
+  "ai-agent-service/src/test/java/com/example/aiagent/orchestration/AgentApiRedisClientFailureTest.java": "6529c0f7c31d71af85267d67c34d2163bd83f0c97c861f19144b739c8cd2824a",
+  "ai-agent-service/src/test/java/com/example/aiagent/orchestration/AgentRedisContractIntegrationTest.java": "d80bc7da4edf146bc1035180d37d2505ece6a640fb8f4b5ca6a881a1c4c8aa40",
+  "Docs/ai-agent/AI_AGENT_AUTHENTICATION_AND_CONVERSATION_OWNERSHIP_V2.md": "27591d8b4c17a547e033fb637a689cb3c94c093019f756a9826963a58927aea0",
+  "Docs/ai-agent/BATCH10B5BR_JWT_REVOCATION_AND_SESSION_GENERATION_PARITY_REPORT.md": "f2bff98f8bf114fa5a1f317222152aaefb30e4173c59e9f34904cc1705d106c3"
+ }
+}

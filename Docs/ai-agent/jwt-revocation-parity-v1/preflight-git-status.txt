@@ -1,0 +1,120 @@
+captured: 2026-11-29T06:59:50Z
+branch: feat/ai-agent-gemini-evaluation
+head: 9ae4f7d2c25082918585033af583200eb64eb47f
+openjdk version "21.0.9" 2025-10-21 LTS
+OpenJDK Runtime Environment (build 21.0.9+11-LTS)
+OpenJDK 64-Bit Server VM (build 21.0.9+11-LTS, mixed mode, sharing)
+Apache Maven 3.9.9 (8e8579a9e76f7d015ee5ec7bfcdc97d260186937)
+
+ M .idea/compiler.xml
+ M .idea/encodings.xml
+ M ai-agent-service/README.md
+ M ai-agent-service/pom.xml
+ M ai-agent-service/src/main/java/com/example/aiagent/model/GeminiLocalFallbackEvaluation.java
+ M ai-agent-service/src/main/java/com/example/aiagent/nlu/ComparisonRouting.java
+ M ai-agent-service/src/main/java/com/example/aiagent/nlu/ReadIntentRouting.java
+ M ai-agent-service/src/main/java/com/example/aiagent/nlu/VietnameseParser.java
+ M ai-agent-service/src/main/java/com/example/aiagent/orchestration/AgentOrchestrator.java
+ M ai-agent-service/src/main/java/com/example/aiagent/orchestration/ConversationState.java
+ M ai-agent-service/src/main/java/com/example/aiagent/orchestration/ConversationStore.java
+ M ai-agent-service/src/main/java/com/example/aiagent/orchestration/GroundingGate.java
+ M ai-agent-service/src/main/java/com/example/aiagent/orchestration/InMemoryConversationStore.java
+ M ai-agent-service/src/main/java/com/example/aiagent/orchestration/OrchestrationConfiguration.java
+ M ai-agent-service/src/main/java/com/example/aiagent/orchestration/ResultSetReferences.java
+ M ai-agent-service/src/test/java/com/example/aiagent/AgentFoundationTest.java
+ M ai-agent-service/src/test/java/com/example/aiagent/orchestration/HistoricalEvaluationTest.java
+?? Docs/ai-agent/AI_AGENT_AUTHENTICATION_AND_CONVERSATION_OWNERSHIP_V1.md
+?? Docs/ai-agent/AI_AGENT_COMMIT_CANCELLATION_AND_CONTEXT_BUDGET_CLOSURE_V1.md
+?? Docs/ai-agent/AI_AGENT_CONTEXT_AWARE_HISTORICAL_REGRESSION_V1.md
+?? Docs/ai-agent/AI_AGENT_CURRENT_POLICY_EVALUATION_V1.md
+?? Docs/ai-agent/AI_AGENT_EXISTING_SECURITY_ARCHITECTURE_REVIEW_V1.md
+?? Docs/ai-agent/AI_AGENT_FINAL_RESPONSE_CRITERIA_CONFORMANCE_V1.md
+?? Docs/ai-agent/AI_AGENT_FULL_SYNTHETIC_E2E_EVALUATION_V1.md
+?? Docs/ai-agent/AI_AGENT_FULL_SYNTHETIC_E2E_REMAINING_FAILURE_ANALYSIS_V1.md
+?? Docs/ai-agent/AI_AGENT_GROUNDING_AND_FAILURE_HANDLING_EVALUATION_V1.md
+?? Docs/ai-agent/AI_AGENT_HISTORICAL_REMEDIATION_V2.md
+?? Docs/ai-agent/AI_AGENT_ORDINAL_REFERENCE_AND_PARTIAL_COMPARISON_CLOSURE_V1.md
+?? Docs/ai-agent/AI_AGENT_PUBLIC_API_CONTRACT_V1.md
+?? Docs/ai-agent/AI_AGENT_PUBLIC_API_REGRESSION_AND_COMPATIBILITY_V1.md
+?? Docs/ai-agent/AI_AGENT_PUBLIC_API_SECURITY_AND_SYNTHETIC_E2E_EVALUATION_V1.md
+?? Docs/ai-agent/AI_AGENT_PUBLIC_API_VALIDATION_AND_ERROR_HANDLING_V1.md
+?? Docs/ai-agent/AI_AGENT_READ_TOOL_END_TO_END_COVERAGE_V1.md
+?? Docs/ai-agent/AI_AGENT_READ_TOOL_UNAUTHORIZED_SCOPE_MATRIX_V1.md
+?? Docs/ai-agent/AI_AGENT_SYNTHETIC_E2E_FINAL_ACCEPTANCE_AND_REGRESSION_V1.md
+?? Docs/ai-agent/AI_AGENT_TRUSTED_CONTEXT_AND_REFERENCE_RESOLUTION_V1.md
+?? Docs/ai-agent/AI_AGENT_TRUSTED_UI_SELECTION_AND_CONFIRMATION_V1.md
+?? Docs/ai-agent/AI_AGENT_TURN_BUDGET_CANCELLATION_AND_ISOLATION_VERIFICATION_V1.md
+?? Docs/ai-agent/BATCH10B4D_HYBRID_DETERMINISTIC_FIRST_AND_LLM_INCREMENTAL_VALUE_REPORT.md
+?? Docs/ai-agent/BATCH10B4E_TRUSTED_CONTEXT_AWARE_VIETNAMESE_NLU_REPORT.md
+?? Docs/ai-agent/BATCH10B5A_FINAL_TARGETED_SYNTHETIC_E2E_ACCEPTANCE_REPORT.md
+?? Docs/ai-agent/BATCH10B5A_FULL_SYNTHETIC_AGENT_E2E_AND_HISTORICAL_REMEDIATION_REPORT.md
+?? Docs/ai-agent/BATCH10B5B_PUBLIC_AGENT_API_JWT_AND_CONVERSATION_OWNERSHIP_REPORT.md
+?? Docs/ai-agent/GEMINI_HYBRID_VIETNAMESE_NLU_MODEL_COMPARISON_V1.md
+?? Docs/ai-agent/VIETNAMESE_CONTEXT_AWARE_ACCEPTANCE_CHECKPOINT_V2.md
+?? Docs/ai-agent/VIETNAMESE_CONTEXT_AWARE_CONVERSATION_EVALUATION_V1.md
+?? Docs/ai-agent/VIETNAMESE_CONTEXT_AWARE_NLU_REMAINING_FAILURE_ANALYSIS_V1.md
+?? Docs/ai-agent/VIETNAMESE_DETERMINISTIC_FIRST_HYBRID_NLU_DESIGN_V1.md
+?? Docs/ai-agent/VIETNAMESE_HYBRID_NLU_CHALLENGE_DATASET_V1.md
+?? Docs/ai-agent/VIETNAMESE_HYBRID_NLU_REMAINING_FAILURE_ANALYSIS_V1.md
+?? Docs/ai-agent/VIETNAMESE_MULTI_TURN_CRITERIA_OPERATIONS_V1.md
+?? Docs/ai-agent/VIETNAMESE_NLU_HYBRID_CONTRACT_COMPARISON_V1.md
+?? Docs/ai-agent/VIETNAMESE_NLU_LLM_INCREMENTAL_VALUE_ANALYSIS_V1.md
+?? Docs/ai-agent/VIETNAMESE_TRUSTED_CONTEXT_AWARE_NLU_DESIGN_V1.md
+?? Docs/ai-agent/context-aware-nlu-v1/
+?? Docs/ai-agent/full-synthetic-e2e-closure-v1/
+?? Docs/ai-agent/full-synthetic-e2e-v1/
+?? Docs/ai-agent/hybrid-nlu-v1/
+?? Docs/ai-agent/jwt-revocation-parity-v1/
+?? Docs/ai-agent/public-agent-api-v1/
+?? Docs/ai-agent/semantic-quality-v2/source-before-v1.json
+?? Docs/ai-agent/semantic-quality-v2/source-diagnostic-r2-v2.json
+?? Docs/ai-agent/semantic-quality-v2/source-diagnostic-v2.json
+?? Docs/ai-agent/semantic-quality-v2/source-final-v2.json
+?? Docs/ai-agent/semantic-quality-v2/source-final-v3.json
+?? Docs/ai-agent/semantic-quality-v2/source-frozen-final-v3.json
+?? Docs/ai-agent/semantic-quality-v2/source-frozen-v2.json
+?? ai-agent-service/src/main/java/com/example/aiagent/api/
+?? ai-agent-service/src/main/java/com/example/aiagent/model/GeminiHybridEvaluation.java
+?? ai-agent-service/src/main/java/com/example/aiagent/model/GeminiHybridReplay.java
+?? ai-agent-service/src/main/java/com/example/aiagent/model/VietnameseHybridRouting.java
+?? ai-agent-service/src/main/java/com/example/aiagent/nlu/VietnameseContextResolver.java
+?? ai-agent-service/src/main/java/com/example/aiagent/orchestration/PendingClarification.java
+?? ai-agent-service/src/main/java/com/example/aiagent/orchestration/PublicAgentApplication.java
+?? ai-agent-service/src/main/java/com/example/aiagent/orchestration/PublicAgentView.java
+?? ai-agent-service/src/test/java/com/example/aiagent/api/
+?? ai-agent-service/src/test/java/com/example/aiagent/model/VietnameseContextRoutingRegressionTest.java
+?? ai-agent-service/src/test/java/com/example/aiagent/model/VietnameseHybridRoutingTest.java
+?? ai-agent-service/src/test/java/com/example/aiagent/orchestration/AdditionalReadCoverageTest.java
+?? ai-agent-service/src/test/java/com/example/aiagent/orchestration/ContextAcceptanceV2Test.java
+?? ai-agent-service/src/test/java/com/example/aiagent/orchestration/DeepSyntheticControlsTest.java
+?? ai-agent-service/src/test/java/com/example/aiagent/orchestration/FullSyntheticE2ETest.java
+?? ai-agent-service/src/test/java/com/example/aiagent/orchestration/MonetaryScorerV2.java
+?? ai-agent-service/src/test/java/com/example/aiagent/orchestration/MonetaryScorerV2Test.java
+?? ai-agent-service/src/test/java/com/example/aiagent/orchestration/PublicAgentApiAcceptanceTest.java
+?? ai-agent-service/src/test/java/com/example/aiagent/orchestration/PublicAgentApiDisabledTest.java
+?? ai-agent-service/src/test/java/com/example/aiagent/orchestration/PublicAgentApiMutationSensitivityTest.java
+?? ai-agent-service/src/test/java/com/example/aiagent/orchestration/PublicApiHarness.java
+?? ai-agent-service/src/test/java/com/example/aiagent/orchestration/PublicApiScenarioRunner.java
+?? ai-agent-service/src/test/java/com/example/aiagent/orchestration/SyntheticDevelopmentControlsTest.java
+?? ai-agent-service/src/test/java/com/example/aiagent/orchestration/TargetedClosureControlsTest.java
+?? ai-agent-service/src/test/java/com/example/aiagent/orchestration/VietnameseContextDevelopmentTest.java
+?? ai-agent-service/src/test/java/com/example/aiagent/orchestration/VietnameseContextEvaluationTest.java
+
+ .idea/compiler.xml                                 |  14 ++-
+ .idea/encodings.xml                                |   3 +
+ ai-agent-service/README.md                         |  83 +++++++++++++
+ ai-agent-service/pom.xml                           |   5 +
+ .../model/GeminiLocalFallbackEvaluation.java       |  18 ++-
+ .../com/example/aiagent/nlu/ComparisonRouting.java |  19 +++
+ .../com/example/aiagent/nlu/ReadIntentRouting.java |   3 +-
+ .../com/example/aiagent/nlu/VietnameseParser.java  |   5 +-
+ .../aiagent/orchestration/AgentOrchestrator.java   | 133 ++++++++++++++++++---
+ .../aiagent/orchestration/ConversationState.java   |   9 +-
+ .../aiagent/orchestration/ConversationStore.java   |  17 +++
+ .../aiagent/orchestration/GroundingGate.java       |  46 +++++--
+ .../orchestration/InMemoryConversationStore.java   |  64 ++++++++--
+ .../orchestration/OrchestrationConfiguration.java  |  11 +-
+ .../aiagent/orchestration/ResultSetReferences.java |  11 ++
+ .../com/example/aiagent/AgentFoundationTest.java   |   9 +-
+ .../orchestration/HistoricalEvaluationTest.java    |   6 +-
+ 17 files changed, 400 insertions(+), 56 deletions(-)

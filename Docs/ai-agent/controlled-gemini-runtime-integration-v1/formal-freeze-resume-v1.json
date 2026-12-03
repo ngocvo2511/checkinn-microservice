@@ -1,0 +1,12 @@
+{
+  "phase": "FORMAL_FROZEN_BEFORE_FIRST_LIVE_DISPATCH",
+  "confirmation": "User confirmed existing 60 attempts and current eligibility/quota/free-tier/synthetic data terms in this chat on 2026-12-01",
+  "sha256": {
+    "Docs/ai-agent/controlled-gemini-runtime-integration-v1/formal-scenarios-v1.json": "c365dbcf1ec079ff70618aae3c6dbfdaa2171158df7ce1ca10c5218fbebcb3b0",
+    "Docs/ai-agent/controlled-gemini-runtime-integration-v1/run_live.py": "08c0f12192098659b462f497b004c97006aff21ea875a926bc7939658e6925de",
+    "Docs/ai-agent/controlled-gemini-runtime-integration-v1/runtime_batch.py": "31e6bcb35a9c458fc1d3f90cb7b46c7a385fefa152bdca1962f4aca4f5be48b0",
+    "Docs/ai-agent/controlled-gemini-runtime-integration-v1/read_proxy.py": "d85192e03e99837466ec4231340fcfae38457c8ff29a08e0fa70af5eeaf76e35"
+  },
+  "scenarioG12": "Supersede the old message with a deterministic unsupported request while the model call is pending; last in run, no replay",
+  "retries": 0
+}

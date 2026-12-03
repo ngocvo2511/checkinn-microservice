@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-01",
+  "status": "CHATBOT_FULL_SYSTEM_DEVELOPMENT_ACCEPTANCE_MET",
+  "scope": "Supported READ-only local development; cross-phase business coverage, not all formal literal journeys PASS",
+  "browserPhases": {
+    "initial": {
+      "pass": 0,
+      "fail": 1,
+      "notRun": 1
+    },
+    "closure": {
+      "pass": 1,
+      "fail": 1,
+      "businessAssertionsBeforeMenuTimeout": "PASS"
+    },
+    "authOnly": {
+      "pass": 1,
+      "fail": 0,
+      "modelCalls": 0
+    }
+  },
+  "checks": {
+    "agentPackage": {
+      "invocations": 1479,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 6
+    },
+    "gatewayPackage": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0
+    },
+    "transport": {
+      "tests": 35,
+      "failures": 0,
+      "errors": 0
+    },
+    "frontendNode": 258,
+    "mockBrowser": 12,
+    "finalMockRecovery": 3,
+    "defaultBrowser": 105,
+    "communityBrowser": 15,
+    "frontendBuild": "PASS",
+    "typecheck": "PASS",
+    "lint": {
+      "errors": 0,
+      "existingWarnings": 149
+    }
+  },
+  "sourceAndArtifactHashes": {
+    "checkinn/ai-agent-service/src/main/java/com/example/aiagent/model/GeminiHttpTransport.java": "da43adb9008cad1ce90c960d005bdf02cc03ae62cc2e406fbc6699b7ff1a9718",
+    "checkinn/ai-agent-service/src/test/java/com/example/aiagent/model/GeminiTransportTest.java": "98440f55e8855e4c5c1fe6d056086ca22ef9f9ba7f57f28f8481a0443869113d",
+    "checkinn-frontend/components/AgentChat.tsx": "0178f06af2d6a42cd640cbd1baca6af09b87ab282094924ad3176ae1e5c6a1da",
+    "checkinn-frontend/lib/api/agent.ts": "fba21d6c669785d3b1affb20598ab0ac064d384a4601ea1c2f00d9c4191f8f28",
+    "checkinn-frontend/lib/agent-session.ts": "e3e0f0757d096e970c970284d2d0d7e90df37b20a11dc0fa0cb227eeeb9b60e9",
+    "checkinn/ai-agent-service/target/ai-agent-service-0.0.1-SNAPSHOT.jar": "a281097a048a9e15168175d05501317cfe5fdd640218b8043d085b4fcbfddb8a",
+    "checkinn/api-gateway/target/api-gateway-0.0.1-SNAPSHOT.jar": "25be0bd8719ea5c3393bb71afd54c7b70a713e095c8818829895bbfac992ae29",
+    "checkinn-frontend/.next/BUILD_ID": "b0e6e2c1eacfb4db26882fde84e80170b0bd807afea3e96627b7fd959f43e49d"
+  },
+  "closureHashNormalization": "UTF-8 text with LF, matching freeze construction",
+  "closureRawSourceSha256": "16aaf8cfeed4ea377b0912763bdf9b1deb65f67129076c3e509c5b5625b5490f",
+  "handoverTypecheck": {
+    "initial": "FAIL in malformed generated .next/dev/types/routes.d.ts after test-server runs",
+    "recovery": "Framework regenerated types via isolated mock UI smoke; no generated file hand-edit or validation bypass",
+    "uiSmoke": "1/1 PASS",
+    "final": "PASS"
+  }
+}

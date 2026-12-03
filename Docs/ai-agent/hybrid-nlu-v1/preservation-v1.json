@@ -1,0 +1,139 @@
+{
+  "frozenSources": {
+    "ai-agent-service/src/main/java/com/example/aiagent/model/VietnameseEvidenceCompiler.java": {
+      "expected": "67d9af12b6be81eb2deb153b0fd6f7722d8c88ca8b86d375ce4114f3e9b9cb8f",
+      "actual": "67d9af12b6be81eb2deb153b0fd6f7722d8c88ca8b86d375ce4114f3e9b9cb8f",
+      "preserved": true
+    },
+    "ai-agent-service/src/main/java/com/example/aiagent/model/GeminiEvidenceEvaluation.java": {
+      "expected": "2fd540ce1717bbb196d35ce0ff056610ac8b548f74d0493261b9eb727496aca5",
+      "actual": "2fd540ce1717bbb196d35ce0ff056610ac8b548f74d0493261b9eb727496aca5",
+      "preserved": true
+    },
+    "ai-agent-service/src/main/java/com/example/aiagent/model/GeminiLocalFallbackEvaluation.java": {
+      "expected": "e4e72adccda9f95a6277a6e484b2d50d2a44bd8967243f75b995542cbaf89605",
+      "actual": "e4e72adccda9f95a6277a6e484b2d50d2a44bd8967243f75b995542cbaf89605",
+      "preserved": true
+    },
+    "ai-agent-service/src/main/java/com/example/aiagent/model/GeminiHttpTransport.java": {
+      "expected": "670c9fdb175813fea9e97a41786d68ba244db695169334b9aba9a4dc43b8125e",
+      "actual": "670c9fdb175813fea9e97a41786d68ba244db695169334b9aba9a4dc43b8125e",
+      "preserved": true
+    },
+    "ai-agent-service/src/main/java/com/example/aiagent/model/GeminiExtractionSmoke.java": {
+      "expected": "14f8608004288b5cfaa4375686526ba91921b1d00342196bed6a04699044c3ac",
+      "actual": "14f8608004288b5cfaa4375686526ba91921b1d00342196bed6a04699044c3ac",
+      "preserved": true
+    },
+    "ai-agent-service/src/main/java/com/example/aiagent/model/GeminiExtractionProtocol.java": {
+      "expected": "e93852d99c70ff0faa24e9fd4e67a21930536f6029788a0818873d76975afe19",
+      "actual": "e93852d99c70ff0faa24e9fd4e67a21930536f6029788a0818873d76975afe19",
+      "preserved": true
+    },
+    "ai-agent-service/src/main/java/com/example/aiagent/model/GeminiLocalExtractionContract.java": {
+      "expected": "225b991159860d989f67da01927943fde5d338c0efe20dd1c4217b2ff03f7f81",
+      "actual": "225b991159860d989f67da01927943fde5d338c0efe20dd1c4217b2ff03f7f81",
+      "preserved": true
+    },
+    "ai-agent-service/src/main/java/com/example/aiagent/model/GeminiLocalFailurePolicy.java": {
+      "expected": "275c5df162f500c16892769df81908ed7674c8ace9628406582cb704cf712b29",
+      "actual": "275c5df162f500c16892769df81908ed7674c8ace9628406582cb704cf712b29",
+      "preserved": true
+    },
+    "ai-agent-service/src/main/java/com/example/aiagent/model/GeminiLocalModelFallback.java": {
+      "expected": "ecaa9a73d07ddf5d2ab6d0049d5a80628f9eaf9281df82d6bc832a27d15095b6",
+      "actual": "ecaa9a73d07ddf5d2ab6d0049d5a80628f9eaf9281df82d6bc832a27d15095b6",
+      "preserved": true
+    },
+    "ai-agent-service/src/main/java/com/example/aiagent/model/GeminiLocalModelProfile.java": {
+      "expected": "4ff8c1af42c3794519b592e92e4514838d58b3c9f2ec46214754a08936ae89d4",
+      "actual": "4ff8c1af42c3794519b592e92e4514838d58b3c9f2ec46214754a08936ae89d4",
+      "preserved": true
+    },
+    "ai-agent-service/src/main/java/com/example/aiagent/nlu/VietnameseParser.java": {
+      "expected": "000ae1477b664dd4705e173f44774bcb0c6c253dd6aece43fe460c5f82b20f56",
+      "actual": "000ae1477b664dd4705e173f44774bcb0c6c253dd6aece43fe460c5f82b20f56",
+      "preserved": true
+    },
+    "ai-agent-service/src/main/java/com/example/aiagent/nlu/VietnameseExtraction.java": {
+      "expected": "515a46903679df06f7601d161e69b925bc20db4e08140ad8d5539825df967231",
+      "actual": "515a46903679df06f7601d161e69b925bc20db4e08140ad8d5539825df967231",
+      "preserved": true
+    },
+    "ai-agent-service/src/main/java/com/example/aiagent/nlu/DestinationLabels.java": {
+      "expected": "63c9acfe90de5e617686f8b6f17475eda157ad528605d2da448ad3350753cc1b",
+      "actual": "63c9acfe90de5e617686f8b6f17475eda157ad528605d2da448ad3350753cc1b",
+      "preserved": true
+    },
+    "ai-agent-service/src/main/java/com/example/aiagent/nlu/VietnameseNumbers.java": {
+      "expected": "96f2f9fea951c76c4b28a8efd6828f0fd2221c69b64efb5a35ad686c3a84efc4",
+      "actual": "96f2f9fea951c76c4b28a8efd6828f0fd2221c69b64efb5a35ad686c3a84efc4",
+      "preserved": true
+    },
+    "ai-agent-service/src/main/java/com/example/aiagent/nlu/ReadIntentRouting.java": {
+      "expected": "c8a793ddcab0ee2c7f31dc599e7d0533b7e3c7bcdf5485287eb2c58e290ade25",
+      "actual": "c8a793ddcab0ee2c7f31dc599e7d0533b7e3c7bcdf5485287eb2c58e290ade25",
+      "preserved": true
+    },
+    "ai-agent-service/src/main/java/com/example/aiagent/nlu/ComparisonRouting.java": {
+      "expected": "45ab0eabba3c89e5e639e2f64b07525e0a2e138fbc3795318dcc5d57c78cc5f7",
+      "actual": "45ab0eabba3c89e5e639e2f64b07525e0a2e138fbc3795318dcc5d57c78cc5f7",
+      "preserved": true
+    },
+    "ai-agent-service/src/main/java/com/example/aiagent/model/VietnameseHybridRouting.java": {
+      "expected": "4ebe59fd1b5d9ce240bfa36fc392e96285717d3017aa001c50195650634cd134",
+      "actual": "4ebe59fd1b5d9ce240bfa36fc392e96285717d3017aa001c50195650634cd134",
+      "preserved": true
+    },
+    "ai-agent-service/src/main/java/com/example/aiagent/model/GeminiHybridEvaluation.java": {
+      "expected": "34fdd793ff9df37423af5161dacc0f688aad9bd5d491a37671c281de913edc84",
+      "actual": "34fdd793ff9df37423af5161dacc0f688aad9bd5d491a37671c281de913edc84",
+      "preserved": true
+    }
+  },
+  "originalDatasets": {
+    "Docs/ai-agent/semantic-quality-v2/fresh-dataset-v2.json": {
+      "expected": "6cf41670b74d44f52d27beb8be5519e5911d11fe0ab445801308e59edcf3e42a",
+      "actual": "6cf41670b74d44f52d27beb8be5519e5911d11fe0ab445801308e59edcf3e42a",
+      "preserved": true
+    },
+    "ai-agent-service/src/main/resources/gemini/local-development-oracle-v1.json": {
+      "expected": "c049d90677a652cb6e093c943f639190a6a14bd8f07a6f41f77097c948ff45b3",
+      "actual": "c049d90677a652cb6e093c943f639190a6a14bd8f07a6f41f77097c948ff45b3",
+      "preserved": true
+    },
+    "ai-agent-service/src/main/resources/gemini/semantic-quality-fresh-v2.json": {
+      "expected": "6cf41670b74d44f52d27beb8be5519e5911d11fe0ab445801308e59edcf3e42a",
+      "actual": "6cf41670b74d44f52d27beb8be5519e5911d11fe0ab445801308e59edcf3e42a",
+      "preserved": true
+    },
+    "ai-agent-service/src/main/resources/gemini/vietnamese-nlu-evaluation-candidates-v1.json": {
+      "expected": "9771883545b6bbb20739d28c44205d9b7fd108ff26abe4a4ddd4ea656634e950",
+      "actual": "9771883545b6bbb20739d28c44205d9b7fd108ff26abe4a4ddd4ea656634e950",
+      "preserved": true
+    },
+    "ai-agent-service/src/test/resources/gemini/vietnamese-nlu-evaluation-candidates-v1.json": {
+      "expected": "9771883545b6bbb20739d28c44205d9b7fd108ff26abe4a4ddd4ea656634e950",
+      "actual": "9771883545b6bbb20739d28c44205d9b7fd108ff26abe4a4ddd4ea656634e950",
+      "preserved": true
+    },
+    "ai-agent-service/src/main/resources/gemini/extraction-candidates-v1.json": {
+      "expected": "7188532021d1c2151ccf0cc611cc49a437bb2dd53a26306bf66eba60cfcc75a3",
+      "actual": "7188532021d1c2151ccf0cc611cc49a437bb2dd53a26306bf66eba60cfcc75a3",
+      "preserved": true
+    },
+    "ai-agent-service/src/test/resources/gemini/vietnamese-extraction-live-candidates.json": {
+      "expected": "7188532021d1c2151ccf0cc611cc49a437bb2dd53a26306bf66eba60cfcc75a3",
+      "actual": "7188532021d1c2151ccf0cc611cc49a437bb2dd53a26306bf66eba60cfcc75a3",
+      "preserved": true
+    },
+    "ai-agent-service/src/test/resources/nlu/historical-10a.json": {
+      "expected": "5a1b70efcbf18f7dadb0391e0db2a8105180f87c3860eeb721bfd89e43fcd15f",
+      "actual": "5a1b70efcbf18f7dadb0391e0db2a8105180f87c3860eeb721bfd89e43fcd15f",
+      "preserved": true
+    }
+  },
+  "unexpectedPreexistingChanges": [],
+  "preexistingIDEUnchanged": true,
+  "preflightNote": "Hash snapshot was captured after the first local router prototype was added; that new file is explicitly excluded from preexisting-change preservation, not treated as historical work. Initial chat preflight had only two IDE modifications and seven untracked source snapshots."
+}

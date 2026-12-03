@@ -1,0 +1,7 @@
+{
+  "activeLiveEvaluationProcesses": 0,
+  "method": "Get-CimInstance java process command filter; count only, no commandlines or credentials exposed",
+  "gitDiffCheck": "PASS",
+  "preexistingUnexpectedChanges": [],
+  "scope": "No real Gemini/API key/Gateway/domain/Supabase/WRITE execution; synthetic loopback and SDK in-memory replay only"
+}

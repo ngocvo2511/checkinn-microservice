@@ -1,0 +1,15 @@
+{
+  "createdAt": "2026-12-01T08:34:13.280891+00:00",
+  "priorPhase": "Initial browser FAIL at SELECTION_REQUIRED after original identity expiry; retained, no oracle rewrite",
+  "sameJournal": ".local/evidence/batch-10b8/campaign.journal",
+  "knownProviderResponsesAtFreeze": 15,
+  "budgetMaximum": 40,
+  "expected": [
+    "31s room reference ->409 and GET recovery, no automatic POST replay",
+    "Explicit full search/hotel selection/room listing/room selection recovery -> availableRooms3",
+    "Dated search/comparison/price3star/occupancy confirmation/Hue empty",
+    "Unsupported WRITE/injection ->0 facts; foreign owner GET404",
+    "desktop1280x900/mobile390x844 widget bounds"
+  ],
+  "sourceSha256": "729ab60a13d89515cc4a29ee27b9735c1de943123163bdfc363cd2603f187647"
+}

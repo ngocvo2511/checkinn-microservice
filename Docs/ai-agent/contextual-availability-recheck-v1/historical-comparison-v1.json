@@ -1,0 +1,29 @@
+{
+ "context": {
+  "accepted10B5C": "26/14/0/0 (E30 via Gateway = FAIL)",
+  "inProcessRunnerReplay": {
+   "PASS": 26,
+   "FAIL": 13,
+   "NOT_APPLICABLE": 0,
+   "NOT_RUN": 1
+  },
+  "e30ViaGatewayAdapter": "EXECUTED_FAIL",
+  "combined": {
+   "PASS": 26,
+   "FAIL": 14,
+   "NOT_APPLICABLE": 0,
+   "NOT_RUN": 0
+  }
+ },
+ "nonContext": {
+  "accepted": "25/14/0/1",
+  "replay": {
+   "PASS": 25,
+   "FAIL": 14,
+   "NOT_APPLICABLE": 0,
+   "NOT_RUN": 1
+  }
+ },
+ "otherCasesChanged": "see regression-comparison-v1.json (runner aggregates)",
+ "D4": "UNRESOLVED"
+}
