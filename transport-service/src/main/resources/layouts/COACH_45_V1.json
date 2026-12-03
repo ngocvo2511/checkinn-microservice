@@ -1,0 +1,279 @@
+{
+ "code": "COACH_45_V1",
+ "name": "Ghế ngồi 45 chỗ",
+ "decks": 1,
+ "rows": 11,
+ "columns": 5,
+ "seats": [
+  {
+   "code": "01",
+   "deck": 1,
+   "row": 1,
+   "column": 1
+  },
+  {
+   "code": "02",
+   "deck": 1,
+   "row": 1,
+   "column": 2
+  },
+  {
+   "code": "03",
+   "deck": 1,
+   "row": 1,
+   "column": 4
+  },
+  {
+   "code": "04",
+   "deck": 1,
+   "row": 1,
+   "column": 5
+  },
+  {
+   "code": "05",
+   "deck": 1,
+   "row": 2,
+   "column": 1
+  },
+  {
+   "code": "06",
+   "deck": 1,
+   "row": 2,
+   "column": 2
+  },
+  {
+   "code": "07",
+   "deck": 1,
+   "row": 2,
+   "column": 4
+  },
+  {
+   "code": "08",
+   "deck": 1,
+   "row": 2,
+   "column": 5
+  },
+  {
+   "code": "09",
+   "deck": 1,
+   "row": 3,
+   "column": 1
+  },
+  {
+   "code": "10",
+   "deck": 1,
+   "row": 3,
+   "column": 2
+  },
+  {
+   "code": "11",
+   "deck": 1,
+   "row": 3,
+   "column": 4
+  },
+  {
+   "code": "12",
+   "deck": 1,
+   "row": 3,
+   "column": 5
+  },
+  {
+   "code": "13",
+   "deck": 1,
+   "row": 4,
+   "column": 1
+  },
+  {
+   "code": "14",
+   "deck": 1,
+   "row": 4,
+   "column": 2
+  },
+  {
+   "code": "15",
+   "deck": 1,
+   "row": 4,
+   "column": 4
+  },
+  {
+   "code": "16",
+   "deck": 1,
+   "row": 4,
+   "column": 5
+  },
+  {
+   "code": "17",
+   "deck": 1,
+   "row": 5,
+   "column": 1
+  },
+  {
+   "code": "18",
+   "deck": 1,
+   "row": 5,
+   "column": 2
+  },
+  {
+   "code": "19",
+   "deck": 1,
+   "row": 5,
+   "column": 4
+  },
+  {
+   "code": "20",
+   "deck": 1,
+   "row": 5,
+   "column": 5
+  },
+  {
+   "code": "21",
+   "deck": 1,
+   "row": 6,
+   "column": 1
+  },
+  {
+   "code": "22",
+   "deck": 1,
+   "row": 6,
+   "column": 2
+  },
+  {
+   "code": "23",
+   "deck": 1,
+   "row": 6,
+   "column": 4
+  },
+  {
+   "code": "24",
+   "deck": 1,
+   "row": 6,
+   "column": 5
+  },
+  {
+   "code": "25",
+   "deck": 1,
+   "row": 7,
+   "column": 1
+  },
+  {
+   "code": "26",
+   "deck": 1,
+   "row": 7,
+   "column": 2
+  },
+  {
+   "code": "27",
+   "deck": 1,
+   "row": 7,
+   "column": 4
+  },
+  {
+   "code": "28",
+   "deck": 1,
+   "row": 7,
+   "column": 5
+  },
+  {
+   "code": "29",
+   "deck": 1,
+   "row": 8,
+   "column": 1
+  },
+  {
+   "code": "30",
+   "deck": 1,
+   "row": 8,
+   "column": 2
+  },
+  {
+   "code": "31",
+   "deck": 1,
+   "row": 8,
+   "column": 4
+  },
+  {
+   "code": "32",
+   "deck": 1,
+   "row": 8,
+   "column": 5
+  },
+  {
+   "code": "33",
+   "deck": 1,
+   "row": 9,
+   "column": 1
+  },
+  {
+   "code": "34",
+   "deck": 1,
+   "row": 9,
+   "column": 2
+  },
+  {
+   "code": "35",
+   "deck": 1,
+   "row": 9,
+   "column": 4
+  },
+  {
+   "code": "36",
+   "deck": 1,
+   "row": 9,
+   "column": 5
+  },
+  {
+   "code": "37",
+   "deck": 1,
+   "row": 10,
+   "column": 1
+  },
+  {
+   "code": "38",
+   "deck": 1,
+   "row": 10,
+   "column": 2
+  },
+  {
+   "code": "39",
+   "deck": 1,
+   "row": 10,
+   "column": 4
+  },
+  {
+   "code": "40",
+   "deck": 1,
+   "row": 10,
+   "column": 5
+  },
+  {
+   "code": "41",
+   "deck": 1,
+   "row": 11,
+   "column": 1
+  },
+  {
+   "code": "42",
+   "deck": 1,
+   "row": 11,
+   "column": 2
+  },
+  {
+   "code": "43",
+   "deck": 1,
+   "row": 11,
+   "column": 3
+  },
+  {
+   "code": "44",
+   "deck": 1,
+   "row": 11,
+   "column": 4
+  },
+  {
+   "code": "45",
+   "deck": 1,
+   "row": 11,
+   "column": 5
+  }
+ ]
+}

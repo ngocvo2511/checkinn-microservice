@@ -86,6 +86,12 @@ class AuthGrpcRevocationTest {
     @Test void signedUnknownRoleIsNotAnAuthenticatedUserContract() {
         rejected(jwt.generateToken(user,"UNKNOWN_ROLE",""),Status.Code.UNAUTHENTICATED);
     }
+    @Test void operatorRolesAreAuthenticatedUserContracts() {
+        for(String role:new String[]{"TRANSPORT_OPERATOR","TOUR_OPERATOR"}) {
+            var result=validate(jwt.generateToken(user,role,""));
+            assertThat(result.error).isNull();assertThat(result.value.getRole()).isEqualTo(role);
+        }
+    }
     @Test void tokenWithoutExpiryCannotValidate() {
         rejected(legacy(false),Status.Code.UNAUTHENTICATED);
     }

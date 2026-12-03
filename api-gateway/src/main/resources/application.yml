@@ -131,6 +131,12 @@ spring:
         - id: travel-social-read
           uri: lb://travel-social-service
           predicates: [Path=/api/social/**]
+        - id: transport-service
+          uri: lb://transport-service
+          predicates: [Path=/api/transport/**]
+        - id: tour-service
+          uri: lb://tour-service
+          predicates: [Path=/api/tours/**]
       default-filters:
         - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
   boot:

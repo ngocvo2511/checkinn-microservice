@@ -152,6 +152,24 @@ public class UserController {
         }
     }
 
+    @PutMapping("/admin/users/{userId}/role")
+    public ResponseEntity<?> changeOperatorRole(
+            @RequestHeader("Authorization") String authHeader,
+            @PathVariable UUID userId,
+            @RequestBody com.example.userservice.dto.ChangeOperatorRoleRequest request) {
+        try {
+            extractUserIdFromToken(authHeader);
+            String role = extractRoleFromToken(authHeader);
+            if (!"ADMIN".equalsIgnoreCase(role)) {
+                return fail(HttpStatus.FORBIDDEN, "Access denied", "Only admins can change roles");
+            }
+            return ResponseEntity.ok(userService.changeOperatorRole(userId, request == null ? null : request.role()));
+        } catch (com.example.userservice.exception.UserBusinessException e) {
+            log.warn("[USER_ROLE_CHANGE_REJECTED] changeOperatorRole rejected");
+            return fail(HttpStatus.BAD_REQUEST, "Error", e.getMessage());
+        }
+    }
+
     private UUID extractUserIdFromToken(String authHeader) {
         log.debug("[USER_TOKEN_EXTRACT] Extracting userId from authorization header");
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {

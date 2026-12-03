@@ -4,5 +4,7 @@ public enum Role {
     ADMIN,
     STAFF,
     CUSTOMER,
-    OWNER
+    OWNER,
+    TRANSPORT_OPERATOR,
+    TOUR_OPERATOR
 }
