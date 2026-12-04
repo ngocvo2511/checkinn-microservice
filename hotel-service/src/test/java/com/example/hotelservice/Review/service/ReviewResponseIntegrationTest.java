@@ -46,7 +46,7 @@ class ReviewResponseIntegrationTest {
     try{return call.getMethod().invoke(replies,call.getArguments());}
     catch(java.lang.reflect.InvocationTargetException failure){throw failure.getCause();}
    });
-   return new ReviewService(reviews,slow,feedback,new ReviewMapper(),mock(UserGrpcClient.class),hotels,mock(ReviewEligibilityClient.class));
+   return new ReviewService(reviews,slow,feedback,new ReviewMapper(),mock(UserGrpcClient.class),hotels,mock(ReviewEligibilityClient.class),mock(com.example.hotelservice.Review.reward.ReviewRewardTaskRepository.class));
   }
  }
  static class Fixture implements AutoCloseable {
