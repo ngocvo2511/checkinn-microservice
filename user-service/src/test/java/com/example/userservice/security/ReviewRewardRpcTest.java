@@ -27,7 +27,7 @@ import static org.mockito.Mockito.*;
 
 class ReviewRewardRpcTest {
     private final String secret = "unit-only-review-reward-rpc-signing-key-not-production-0123456789";
-    private final LoyaltyPointsService loyalty = mock(LoyaltyPointsService.class);
+    private final ReviewRewardService loyalty = mock(ReviewRewardService.class);
     private final SimpleMeterRegistry meters = new SimpleMeterRegistry();
     private final UUID guest = UUID.randomUUID(), booking = UUID.randomUUID(), review = UUID.randomUUID();
     private final Logger logger = (Logger) LoggerFactory.getLogger(UserGrpcService.class);

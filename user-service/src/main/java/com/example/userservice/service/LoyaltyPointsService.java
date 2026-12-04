@@ -4,6 +4,7 @@ import com.example.userservice.dto.*;
 import com.example.userservice.model.*;
 import com.example.userservice.repository.*;
 import com.example.userservice.regulations.RegulationClient;
+import com.example.userservice.regulations.RegulationUnavailableException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -227,18 +228,25 @@ public class LoyaltyPointsService {
         cancelReservation(userId, bookingId);
     }
 
+    /** Whether a grant is already decided for this booking, so the caller can skip reading the amount. */
+    @Transactional(readOnly = true)
+    public boolean reviewRewardDecided(UUID bookingId) {
+        if (bookingId == null) throw new IllegalArgumentException("Booking UUID required");
+        return commands.existsById(key(bookingId, REVIEW_REVOKE)) || commands.existsById(key(bookingId, REVIEW));
+    }
+
     /**
-     * The amount is read before the locks so a slow regulations-service never holds the account lock;
-     * receipts are immutable, so the decision is re-made under the lock and a stale read is simply discarded.
+     * The amount is read by the caller before this transaction so a slow regulations-service never holds a connection
+     * or the account lock. Receipts are immutable, so the decision is re-made here and a stale read is discarded.
      */
     @Transactional
-    public ReviewRewardOutcome grantReviewReward(UUID userId, UUID bookingId) {
+    public ReviewRewardOutcome grantReviewReward(UUID userId, UUID bookingId, Long amount) {
         validateCommand(userId, bookingId);
-        Long amount = null;
-        if (commands.findById(key(bookingId, REVIEW_REVOKE)).isEmpty() && commands.findById(key(bookingId, REVIEW)).isEmpty()) {
-            amount = regulationClient.getReviewRewardPoints();
-        }
+        if (amount != null && amount < 0) throw new IllegalArgumentException("Reward amount must be nonnegative");
         commandLock.acquire(bookingId, userId);
+        for (String bookingCommand : List.of("EARN", "USE", "CANCEL")) {
+            commands.findById(key(bookingId, bookingCommand)).ifPresent(previous -> requireOwner(previous, userId));
+        }
         var revoked = commands.findById(key(bookingId, REVIEW_REVOKE));
         if (revoked.isPresent()) {
             requireOwner(revoked.get(), userId);
@@ -249,6 +257,7 @@ public class LoyaltyPointsService {
             requireOwner(granted.get(), userId);
             return new ReviewRewardOutcome(ReviewRewardOutcome.Kind.ALREADY_GRANTED, granted.get().getResultPoints());
         }
+        if (amount == null) throw new RegulationUnavailableException("Review reward amount was not read");
         if (amount > 0) {
             requireUnambiguousAccount(userId);
             var account = account(userId);
@@ -383,7 +392,7 @@ public class LoyaltyPointsService {
     }
 
     private void requireOwner(LoyaltyCommand previous, UUID userId) {
-        if (!userId.equals(previous.getUserId())) throw conflict("Review reward key belongs to another user");
+        if (!userId.equals(previous.getUserId())) throw conflict("Booking key belongs to another user");
     }
 
     private String key(UUID bookingId, String type) { return bookingId + "|" + type; }

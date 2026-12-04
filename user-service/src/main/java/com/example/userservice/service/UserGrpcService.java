@@ -31,7 +31,7 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
     private static final Logger logger = LoggerFactory.getLogger(UserGrpcService.class);
 
     private final UserService userService;
-    private final LoyaltyPointsService loyaltyPointsService;
+    private final ReviewRewardService reviewRewardService;
     private final io.micrometer.core.instrument.MeterRegistry meterRegistry;
 
     @Override
@@ -182,12 +182,12 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
 
     @Override
     public void grantReviewReward(ReviewRewardRequest request, StreamObserver<ReviewRewardResult> responseObserver) {
-        reviewReward("GRANT", request, responseObserver, loyaltyPointsService::grantReviewReward);
+        reviewReward("GRANT", request, responseObserver, reviewRewardService::grantReviewReward);
     }
 
     @Override
     public void revokeReviewReward(ReviewRewardRequest request, StreamObserver<ReviewRewardResult> responseObserver) {
-        reviewReward("REVOKE", request, responseObserver, loyaltyPointsService::revokeReviewReward);
+        reviewReward("REVOKE", request, responseObserver, reviewRewardService::revokeReviewReward);
     }
 
     private void reviewReward(String action, ReviewRewardRequest request, StreamObserver<ReviewRewardResult> responseObserver,

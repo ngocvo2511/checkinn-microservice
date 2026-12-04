@@ -37,7 +37,7 @@ class UserRpcFailureBoundaryTest {
     }
     @ParameterizedTest @MethodSource("failures")
     void dependencyFaultsAreUnavailableWithoutLeakingIdentityOrExceptionPayload(String action,String kind) {
-        var users=mock(UserService.class);var rpc=new UserGrpcService(users,mock(LoyaltyPointsService.class),new io.micrometer.core.instrument.simple.SimpleMeterRegistry());
+        var users=mock(UserService.class);var rpc=new UserGrpcService(users,mock(ReviewRewardService.class),new io.micrometer.core.instrument.simple.SimpleMeterRegistry());
         RuntimeException fault=switch(kind) {
             case "database" -> new org.springframework.dao.DataAccessResourceFailureException(detail);
             case "transaction" -> new org.springframework.transaction.TransactionSystemException(detail);
@@ -68,7 +68,7 @@ class UserRpcFailureBoundaryTest {
         user.setId(id);user.setUsername("synthetic-user");user.setEmail(email);user.setRole(com.example.userservice.model.Role.CUSTOMER);
         if(profilePresent)user.setProfile(new com.example.userservice.model.UserProfile());
         when(users.getUserById(id)).thenReturn(user);Recorder<UserResponse> response=new Recorder<>();
-        Context.current().withValue(UserRpcAccess.ACTOR,new UserRpcAccess.Actor(id.toString(),"CUSTOMER")).run(()->new UserGrpcService(users,mock(LoyaltyPointsService.class),new io.micrometer.core.instrument.simple.SimpleMeterRegistry()).getUserById(GetUserRequest.newBuilder().setId(id.toString()).build(),response));
+        Context.current().withValue(UserRpcAccess.ACTOR,new UserRpcAccess.Actor(id.toString(),"CUSTOMER")).run(()->new UserGrpcService(users,mock(ReviewRewardService.class),new io.micrometer.core.instrument.simple.SimpleMeterRegistry()).getUserById(GetUserRequest.newBuilder().setId(id.toString()).build(),response));
         assertThat(response.error).isNull();assertThat(response.complete).isTrue();assertThat(response.value.getId()).isEqualTo(id.toString());assertThat(response.value.getFullName()).isEmpty();
     }
     static class Recorder<T> implements StreamObserver<T> {

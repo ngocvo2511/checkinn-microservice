@@ -1,14 +1,17 @@
 -- Review reward receipts share the per-booking key with booking commands. No existing row is rewritten.
--- The V3 constraint is named loyalty_commands_type, but canonical schemas carry a generated name, so drop by definition.
+-- V3 names the type check loyalty_commands_type, but a table created outside V3 can carry a generated name,
+-- so drop the command-type IN-list check by definition. Other checks on the table are left alone.
 DO $$
 DECLARE c record;
 BEGIN
     FOR c IN
         SELECT con.conname
         FROM pg_constraint con
-        JOIN pg_class rel ON rel.oid = con.conrelid
-        WHERE rel.relname = 'loyalty_commands' AND con.contype = 'c'
-          AND pg_get_constraintdef(con.oid) ILIKE '%command_type%'
+        WHERE con.conrelid = to_regclass('loyalty_commands') AND con.contype = 'c'
+          AND pg_get_constraintdef(con.oid) LIKE '%command_type%'
+          AND pg_get_constraintdef(con.oid) LIKE '%''EARN''%'
+          AND pg_get_constraintdef(con.oid) LIKE '%''USE''%'
+          AND pg_get_constraintdef(con.oid) LIKE '%''CANCEL''%'
     LOOP
         EXECUTE format('ALTER TABLE loyalty_commands DROP CONSTRAINT %I', c.conname);
     END LOOP;
