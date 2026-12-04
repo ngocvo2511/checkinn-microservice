@@ -1,0 +1,15 @@
+package com.example.userservice.dto.order;
+
+import com.example.userservice.contract.UuidContract;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import java.util.UUID;
+
+/**
+ * POST /api/loyalty-points/orders/legs/{legId}/earn. {@code netAmount} is the leg's net allocation in whole VND;
+ * the leg ID is the correlation key, so a leg earns at most once.
+ */
+public record OrderPointsEarnRequest(
+        @JsonDeserialize(using = UuidContract.Deserializer.class) UUID commandId,
+        @JsonDeserialize(using = UuidContract.Deserializer.class) UUID userId,
+        @JsonDeserialize(using = UuidContract.Deserializer.class) UUID orderId,
+        Long netAmount) {}

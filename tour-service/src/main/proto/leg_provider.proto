@@ -79,12 +79,23 @@ enum HoldOutcome {
   HOLD_OUTCOME_PRICE_CHANGED = 4;
 }
 
+// Guest contact from the order's checkout form, for providers that show it to the seller (hotel bookings).
+// It is display data only and never grants authority; identity comes from the ORDER_SERVICE token and
+// owner_user_id.
+message GuestContact {
+  string full_name = 1;
+  string email = 2;
+  string phone = 3;
+}
+
 message HoldRequest {
   string command_id = 1;
   string order_leg_id = 2;
   string owner_user_id = 3;
   LegItem item = 4;
   LegQuote quote = 5;
+  string order_id = 6;
+  GuestContact contact = 7;
 }
 
 message HoldResponse {
@@ -104,6 +115,8 @@ enum ConfirmOutcome {
 message ConfirmRequest {
   string command_id = 1;
   string hold_ref = 2;
+  // The leg's net allocation in whole VND, frozen at payment; 0 when the caller does not send it.
+  int64 paid_amount = 3;
 }
 
 message ConfirmResponse {
