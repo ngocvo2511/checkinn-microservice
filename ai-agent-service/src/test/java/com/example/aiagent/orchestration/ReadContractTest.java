@@ -81,7 +81,7 @@ class ReadContractTest {
     }
     @Test void selectedRoomDetailFlowsThroughPolicyAndGrounding() throws Exception {
         var id = seed("detail", ToolId.A04);
-        var agent = f.agent(List.of(r -> tools(proposal("get_public_room", "{\"roomTypeId\":\"" + R + "\"}")), OrchestrationTest::grounded));
+        var agent = f.agent();
         agent.selectTarget("detail", 1, id, SelectedTarget.Type.ROOM, 0);
         var result = agent.turnVietnamese("detail", 2, "Xem loại phòng đã chọn", new AtomicBoolean());
         assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.ANSWER);
@@ -92,7 +92,7 @@ class ReadContractTest {
     void errorsAreTypedAndNeverBecomeEvidence(int status, String code, ResponseSemantics.ErrorCode expected) throws Exception {
         var id = seed("error", ToolId.A04);
         f.status = status; f.body = path -> "{\"code\":\"" + code + "\",\"message\":\"SECRET SQL http://internal token\"}";
-        var agent = f.agent(List.of(r -> tools(proposal("get_hotel", "{\"hotelId\":\"" + H + "\"}")), OrchestrationTest::grounded));
+        var agent = f.agent();
         agent.selectTarget("error", 1, id, SelectedTarget.Type.HOTEL, 0);
         var result = agent.turnVietnamese("error", 2, "Xem khách sạn đã chọn", new AtomicBoolean());
         assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.UNAVAILABLE);
@@ -108,10 +108,11 @@ class ReadContractTest {
         assertThat(result.errors()).containsExactly(ResponseSemantics.ErrorCode.TOOL_TIMEOUT);
     }
     @Test void approvalInvalidationSurvivesSubsequentProviderFailure() throws Exception {
+        // Phase 3: no provider exchange follows a READ any more; the selected room is READ afresh by the message and
+        // the 409 on that READ must still remove the earlier success end to end.
         var id = seed("invalidate", ToolId.A04);
         f.status = 409; f.body = path -> "{\"code\":\"INVENTORY_APPROVAL_REQUIRED\"}";
-        // Script exhaustion fails the final provider exchange after the fresh read has failed.
-        var agent = f.agent(List.of(r -> tools(proposal("get_public_room", "{\"roomTypeId\":\"" + R + "\"}"))));
+        var agent = f.agent();
         agent.selectTarget("invalidate", 1, id, SelectedTarget.Type.ROOM, 0);
         var result = agent.turnVietnamese("invalidate", 2, "Xem loại phòng đã chọn", new AtomicBoolean());
         assertThat(result.semantics().errors()).containsExactly(ResponseSemantics.ErrorCode.APPROVAL_REQUIRED);
@@ -121,21 +122,27 @@ class ReadContractTest {
         assertThat(state.selection().scope(state, PolicyExecutor.Intent.AVAILABILITY, f.clock)).isEmpty();
     }
     @Test void oversizedProposalBatchStopsBeforeAnyDispatch() throws Exception {
+        // Phase 3b: proposal batches are application-built (one per offered tool); an oversized batch is asserted directly.
         var id = seed("loop", ToolId.A04);
-        var agent = f.agent(List.of(r -> tools(java.util.stream.IntStream.range(0, 7)
-                .mapToObj(i -> proposal("check_availability", "{\"roomTypeId\":\"" + R + "\",\"checkIn\":\"2026-12-01\",\"checkOut\":\"2026-12-03\",\"quantity\":1}"))
-                .toArray(dev.langchain4j.agent.tool.ToolExecutionRequest[]::new))));
-        agent.selectTarget("loop", 1, id, SelectedTarget.Type.ROOM, 0);
-        var result = agent.turnVietnamese("loop", 2, "Kiểm tra phòng đã chọn", new AtomicBoolean());
-        assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.POLICY_STOP);
-        assertThat(result.semantics().errors()).containsExactly(ResponseSemantics.ErrorCode.POLICY_LOOP_STOP);
-        assertThat(result.answer().facts()).isEmpty(); assertThat(result.budget().httpAttempts()).isZero();
+        f.agent().selectTarget("loop", 1, id, SelectedTarget.Type.ROOM, 0);
+        var state = f.store.findById("loop").orElseThrow();
+        var ledger = new EvidenceLedger(state.evidence(), state.criteria().revision(), "loop-turn", f.clock);
+        var budget = new TurnBudget(limits(), new AtomicBoolean()); var scope = new PolicyExecutor.Scope(PolicyExecutor.Intent.AVAILABILITY, H, R);
+        var seven = java.util.stream.IntStream.range(0, 7)
+                .mapToObj(i -> proposal("check_availability", "{\"roomTypeId\":\"" + R + "\",\"checkIn\":\"2026-12-01\",\"checkOut\":\"2026-12-03\",\"quantity\":1}")).toList();
+        var policy = new PolicyExecutor(f.registry);
+        var stop = catchThrowableOfType(() -> policy.executeRound(seven, Set.of(ToolId.A05), scope, state.criteria(), ledger, budget, new HashSet<>()), TurnBudget.Stop.class);
+        assertThat(stop.category()).isEqualTo("PROPOSAL_BUDGET");
+        var semantics = ResponseSemantics.from(new GroundingGate().safe(stop.category()), List.of());
+        assertThat(semantics.status()).isEqualTo(ResponseSemantics.Status.POLICY_STOP);
+        assertThat(semantics.errors()).containsExactly(ResponseSemantics.ErrorCode.POLICY_LOOP_STOP);
+        assertThat(budget.snapshot().httpAttempts()).isZero(); assertThat(f.http).hasValue(1); // the seed READ only
     }
     @ParameterizedTest @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
     void malformedAndOversizedIdentityResponsesAreNotEvidence(boolean oversized) throws Exception {
         var id = seed("bad-body", ToolId.A04);
         f.body = path -> oversized ? " ".repeat(262145) + "{}" : "{";
-        var agent = f.agent(List.of(r -> tools(proposal("get_hotel", "{\"hotelId\":\"" + H + "\"}")), OrchestrationTest::grounded));
+        var agent = f.agent();
         agent.selectTarget("bad-body", 1, id, SelectedTarget.Type.HOTEL, 0);
         var result = agent.turnVietnamese("bad-body", 2, "Xem khách sạn đã chọn", new AtomicBoolean());
         assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.UNAVAILABLE);
@@ -159,7 +166,7 @@ class ReadContractTest {
     @Test void confirmedSelectedRoomAvailabilityIsAnObservationNotAHold() throws Exception {
         var id = seed("availability", ToolId.A04);
         f.body = path -> f.fixtures.path("UNAVAILABLE").path("body").toString();
-        var agent = f.agent(List.of(r -> tools(proposal("check_availability", "{\"roomTypeId\":\"" + R + "\",\"checkIn\":\"2026-12-01\",\"checkOut\":\"2026-12-03\",\"quantity\":1}")), OrchestrationTest::grounded));
+        var agent = f.agent();
         agent.selectTarget("availability", 1, id, SelectedTarget.Type.ROOM, 0);
         var result = agent.turnVietnamese("availability", 2, "Kiểm tra phòng đã chọn", new AtomicBoolean());
         assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.ANSWER);

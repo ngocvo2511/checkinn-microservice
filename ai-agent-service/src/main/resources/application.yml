@@ -1,5 +1,5 @@
 server:
-  address: 127.0.0.1
+  address: ${AGENT_SERVER_ADDRESS:127.0.0.1}
   # 8091 belongs to regulations-service; 8092 is unused by the other services.
   port: 8092
   error:
@@ -27,6 +27,13 @@ checkinn:
   read-tools:
     gateway-origin: ${AGENT_GATEWAY_ORIGIN:http://127.0.0.1:8080}
     connect-timeout: ${AGENT_GATEWAY_CONNECT_TIMEOUT:PT3S}
+    # Process-wide bounds (1..64): in-flight READ exchanges and pooled Gateway connections. Beyond the bound a READ is
+    # rejected with a typed error (never queued without limit).
+    max-concurrent-calls: ${AGENT_READ_MAX_CONCURRENT_CALLS:20}
+    max-connections: ${AGENT_READ_MAX_CONNECTIONS:20}
+  # Process-wide bound (1..64) on in-flight provider calls; beyond it a call fails as typed MODEL_UNAVAILABLE.
+  model-calls:
+    max-concurrent: ${AGENT_MODEL_MAX_CONCURRENT_CALLS:16}
   agent:
     enabled: ${AGENT_ENABLED:false}
     provider: ${AGENT_PROVIDER:FAKE}

@@ -94,37 +94,15 @@ class LocalBackendRuntimeIntegrationTest {
         registry.add("checkinn.read-tools.gateway-origin", () -> "http://127.0.0.1:" + PROXY.getAddress().getPort());
     }
 
-    // ------------------------------------------------------------------ test-owned FAKE planner
+    // ------------------------------------------------------------------ test-owned FAKE provider (Phase 3: never on the READ path)
     static volatile String targetHotel = H1, targetRoom = R11;
     static final AtomicInteger MODEL_CALLS = new AtomicInteger();
-    static final Map<String, String> TOOL = Map.of("search_hotels", "A01", "get_hotel", "A02", "list_public_rooms", "A03",
-            "get_public_room", "A04", "check_availability", "A05", "resolve_locations", "A06", "list_accommodation_types", "A07",
-            "list_amenity_catalog", "A08", "get_review_summaries", "A09", "get_cancellation_policy", "A10");
-    static ChatResponse plan(ChatRequest request) {
-        if (request.toolSpecifications() == null || request.toolSpecifications().isEmpty()) return OrchestrationTest.grounded(request);
-        var context = OrchestrationTest.context(request);
-        for (var o : context.path("toolOutcomes")) if (!"VERIFIED".equals(o.path("category").asText())) return OrchestrationTest.grounded(request);
-        String name = request.toolSpecifications().getFirst().name();
-        for (var e : context.path("untrustedEvidence")) if (e.path("toolId").asText().equals(TOOL.get(name))) return OrchestrationTest.grounded(request);
-        var criteria = context.path("confirmedCriteria"); var args = JSON.createObjectNode();
-        switch (name) {
-            case "search_hotels" -> args.setAll((ObjectNode) criteria);
-            case "get_hotel", "list_public_rooms" -> args.put("hotelId", targetHotel);
-            case "get_public_room" -> args.put("roomTypeId", targetRoom);
-            case "check_availability" -> args.put("roomTypeId", targetRoom).put("checkIn", criteria.path("checkIn").asText())
-                    .put("checkOut", criteria.path("checkOut").asText()).put("quantity", criteria.path("rooms").asInt());
-            case "get_review_summaries" -> args.putArray("hotelIds").add(targetHotel);
-            case "resolve_locations" -> args.put("query", criteria.path("cityName").asText());
-            default -> { }
-        }
-        return OrchestrationTest.tools(OrchestrationTest.proposal(name, args.toString()));
-    }
     @TestConfiguration(proxyBeanMethods = false)
     static class Planner {
         @Bean @Primary LlmProviderAdapter scriptedPlanner(AgentProperties properties) {
             return (request, control) -> {
                 if (!properties.enabled()) throw new ProviderException(ProviderException.Category.DISABLED);
-                MODEL_CALLS.incrementAndGet(); control.check(); return plan(request);
+                MODEL_CALLS.incrementAndGet(); throw new AssertionError("READ path must not call the model");
             };
         }
     }
@@ -274,7 +252,7 @@ class LocalBackendRuntimeIntegrationTest {
             targetHotel = c.hotel() == null ? H1 : c.hotel(); targetRoom = c.room() == null ? R11 : c.room();
             int from = DISPATCHES.size();
             var store = new InMemoryConversationStore(clock);
-            try (var agent = new AgentOrchestrator(properties, (request, control) -> plan(request), registry, store, clock, new SimpleMeterRegistry())) {
+            try (var agent = new AgentOrchestrator(properties, (request, control) -> { throw new AssertionError("READ path must not call the model"); }, registry, store, clock, new SimpleMeterRegistry())) {
                 var patch = OrchestrationTest.patch(c.patch(), SearchCriteriaState.Origin.USER_CONFIRMED);
                 var result = agent.turn(new AgentOrchestrator.Request(c.id(), 0, "B10B6A internal scoped READ", new PolicyExecutor.Scope(c.intent(), c.hotel(), c.room()), patch, new AtomicBoolean()));
                 var state = store.findById(c.id()).orElseThrow();

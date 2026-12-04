@@ -22,15 +22,25 @@ public final class ToolRegistry implements AutoCloseable {
     private final boolean enabled;
     private final GatewayReadClient http;
     private final Map<ToolId, JsonNode> outputs;
-    private final ThreadPoolExecutor workers = new ThreadPoolExecutor(0, 2, 30, TimeUnit.SECONDS,
-            new SynchronousQueue<>(), Thread.ofPlatform().daemon().name("agent-read-", 0).factory(),
-            new ThreadPoolExecutor.AbortPolicy());
+    /** Default process-wide bound on in-flight READ exchanges and pooled Gateway connections (previously two). */
+    public static final int DEFAULT_MAX_CONCURRENT_CALLS = 20;
+    static final int MAX_CONCURRENT_CALLS_LIMIT = 64;
+    /** Bounded hand-off: no queue; a READ beyond the configured bound is rejected as typed POLICY_DENIED/ADAPTER_BUSY. */
+    private final ThreadPoolExecutor workers;
 
     public ToolRegistry(boolean enabled, URI gatewayOrigin, Duration connectTimeout, Duration timeout, Clock clock) {
+        this(enabled, gatewayOrigin, connectTimeout, timeout, clock, DEFAULT_MAX_CONCURRENT_CALLS, DEFAULT_MAX_CONCURRENT_CALLS);
+    }
+    public ToolRegistry(boolean enabled, URI gatewayOrigin, Duration connectTimeout, Duration timeout, Clock clock,
+                        int maxConcurrentCalls, int maxConnections) {
         if (timeout == null || timeout.isNegative() || timeout.isZero() || timeout.toMillis() < 1
                 || timeout.compareTo(Duration.ofSeconds(10)) > 0) throw new IllegalArgumentException("Invalid tool deadline");
+        if (maxConcurrentCalls < 1 || maxConcurrentCalls > MAX_CONCURRENT_CALLS_LIMIT) throw new IllegalArgumentException("Invalid READ concurrency");
         this.clock = Objects.requireNonNull(clock); this.arguments = new ToolArguments(clock);
-        this.enabled = enabled; this.timeout = timeout; this.http = new GatewayReadClient(gatewayOrigin, connectTimeout);
+        this.enabled = enabled; this.timeout = timeout; this.http = new GatewayReadClient(gatewayOrigin, connectTimeout, maxConnections);
+        this.workers = new ThreadPoolExecutor(0, maxConcurrentCalls, 30, TimeUnit.SECONDS,
+                new SynchronousQueue<>(), Thread.ofPlatform().daemon().name("agent-read-", 0).factory(),
+                new ThreadPoolExecutor.AbortPolicy());
         try (var stream = getClass().getResourceAsStream("/tools/read-output-schemas.json")) {
             JsonNode root = ToolArguments.JSON.readTree(Objects.requireNonNull(stream));
             var schemas = new EnumMap<ToolId, JsonNode>(ToolId.class);

@@ -15,13 +15,35 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.*;
 import static com.example.aiagent.orchestration.OrchestrationTest.*;
 
-/** Uses the actual internal entry, policy, adapters, projection, grounding and commit. No live dependencies. */
+/**
+ * Uses the actual internal entry, policy, adapters, projection, grounding and commit. No live dependencies.
+ * Phase 3: the READ path never calls the model, so scripted planning responses no longer exist here; any provider call
+ * fails the run. The development cohort defaults to dataset v2 (only DEV-007 changed, see its "changes");
+ * -De2e.dataset=v1 replays the sealed v1 file. Both runs check the v1 freeze; v2 additionally checks its own hash.
+ */
 class FullSyntheticE2ETest {
     static final Path ROOT = Path.of(System.getProperty("e2e.root", "../Docs/ai-agent/full-synthetic-e2e-v1"));
+    static final Path DEVELOPMENT_V2 = Path.of("../Docs/ai-agent/deterministic-read-v1/full-synthetic-development-dataset-v2.json");
+    /** SHA-256 of {@link #DEVELOPMENT_V2} as authored (LF); a Git CRLF checkout is accepted by {@link FrozenEvidenceHash}. */
+    static final String DEVELOPMENT_V2_SHA256 = "1bfc93256857964931ab1f6a9994a4d0781771bdb84578d02e8af1545f8ada18";
+    static final String DEVELOPMENT_V1 = "Docs/ai-agent/full-synthetic-e2e-v1/development-dataset-v1.json";
+    static final LlmProviderAdapter NO_MODEL = (request, control) -> { throw new AssertionError("READ path must not call the model"); };
     @Test void frozenSyntheticConversations() throws Exception {
         String cohort = System.getProperty("e2e.cohort", "development");
-        var dataset = JSON.readTree(ROOT.resolve(cohort + "-dataset-v1.json").toFile());
+        String version = System.getProperty("e2e.dataset", cohort.equals("development") ? "v2" : "v1");
+        assertThat(version).as("e2e.dataset").isIn("v1", "v2");
+        if (version.equals("v2")) assertThat(cohort).as("dataset v2 exists only for the development cohort").isEqualTo("development");
         var freeze = JSON.readTree(ROOT.resolve(cohort + "-freeze-v1.json").toFile());
+        JsonNode dataset;
+        if (version.equals("v2")) {
+            // Explicit v2 integrity: its own bytes, and it declares derivation from the frozen v1 bytes (checked below).
+            assertThat(FrozenEvidenceHash.matches(Files.readAllBytes(DEVELOPMENT_V2), DEVELOPMENT_V2_SHA256)).as(DEVELOPMENT_V2.toString()).isTrue();
+            dataset = JSON.readTree(DEVELOPMENT_V2.toFile());
+            assertThat(dataset.at("/derivedFrom/path").asText()).isEqualTo(DEVELOPMENT_V1);
+            assertThat(dataset.at("/derivedFrom/sha256").asText()).isEqualTo(freeze.at("/hashes").path(DEVELOPMENT_V1).asText());
+            assertThat(dataset.path("changes")).extracting(c -> c.path("scenarioId").asText()).containsExactly("DEV-007");
+        } else dataset = JSON.readTree(ROOT.resolve(cohort + "-dataset-v1.json").toFile());
+        // The v1 freeze (including the sealed v1 dataset bytes) is checked for both versions.
         for (var fields = freeze.path("hashes").fields(); fields.hasNext();) {
             var e = fields.next();
             if (!Boolean.getBoolean("e2e.formal") && e.getKey().endsWith(".java")) continue;
@@ -90,39 +112,6 @@ class FullSyntheticE2ETest {
                     }
                     long revision = before == null ? 0 : before.revision();
                     var cancelled = new AtomicBoolean(turn.path("cancelled").asBoolean());
-                    var steps = new ArrayList<java.util.function.Function<dev.langchain4j.model.chat.request.ChatRequest,dev.langchain4j.model.chat.response.ChatResponse>>();
-                    String mode = turn.path("model").asText("AUTO");
-                    if (mode.equals("CANCEL_MODEL")) steps.add(r -> { cancelled.set(true); return grounded(r); });
-                    else if (mode.equals("FABRICATE")) steps.add(r -> text("{\"evidenceIds\":[],\"price\":1,\"bookingConfirmed\":true}"));
-                    else if (mode.equals("UNKNOWN_EVIDENCE")) steps.add(r -> text("{\"evidenceIds\":[\"foreign-evidence\"]}"));
-                    else if (turn.has("proposalRounds")) for (var round : turn.path("proposalRounds")) steps.add(r -> {
-                        var proposals = new ArrayList<dev.langchain4j.agent.tool.ToolExecutionRequest>();
-                        round.forEach(v -> proposals.add(proposal(v.path("name").asText(), v.path("args").isTextual() ? v.path("args").asText() : v.path("args").toString())));
-                        return tools(proposals.toArray(dev.langchain4j.agent.tool.ToolExecutionRequest[]::new));
-                    });
-                    else if (turn.has("proposals")) steps.add(r -> {
-                        var proposals = new ArrayList<dev.langchain4j.agent.tool.ToolExecutionRequest>();
-                        turn.path("proposals").forEach(v -> proposals.add(proposal(v.path("name").asText(), v.path("args").isTextual() ? v.path("args").asText() : v.path("args").toString())));
-                        return tools(proposals.toArray(dev.langchain4j.agent.tool.ToolExecutionRequest[]::new));
-                    });
-                    else { java.util.function.Function<dev.langchain4j.model.chat.request.ChatRequest,dev.langchain4j.model.chat.response.ChatResponse> proposer = r -> {
-                        if (r.toolSpecifications() == null || r.toolSpecifications().isEmpty()) return grounded(r);
-                        String name = r.toolSpecifications().getFirst().name(); var args = JSON.createObjectNode();
-                        switch (name) {
-                            case "search_hotels" -> args.setAll((ObjectNode)context(r).path("confirmedCriteria"));
-                            case "get_hotel", "list_public_rooms" -> args.put("hotelId", turn.path("targetHotel").asText(H));
-                            case "get_public_room" -> args.put("roomTypeId", turn.path("targetRoom").asText(R));
-                            case "check_availability" -> {
-                                args.put("roomTypeId", turn.path("targetRoom").asText(R));
-                                args.set("checkIn", context(r).at("/confirmedCriteria/checkIn")); args.set("checkOut", context(r).at("/confirmedCriteria/checkOut"));
-                                args.set("quantity", context(r).at("/confirmedCriteria/rooms"));
-                            }
-                            case "get_review_summaries" -> args.putArray("hotelIds").add(turn.path("targetHotel").asText(H));
-                            default -> { }
-                        }
-                        return tools(proposal(name, args.toString()));
-                    }; for (int k = 0; k < turn.path("repeatProposer").asInt(1); k++) steps.add(proposer); }
-                    steps.add(OrchestrationTest::grounded);
                     var limits = turn.path("limits");
                     var properties = limits.isObject() ? limits(limits.path("models").asInt(3), limits.path("proposals").asInt(6),
                             limits.path("attempts").asInt(6), limits.path("rounds").asInt(2), Duration.ofSeconds(10)) : limits();
@@ -130,7 +119,7 @@ class FullSyntheticE2ETest {
                     if (turn.path("cancelAtCommit").asBoolean()) {
                         // Test-only decorator: cancellation becomes visible after the turn's last orchestrator check and
                         // before the store's commit admission inside its monitor; the real store decides the outcome.
-                        var real = f.store; var fake = new FakeLlmProviderAdapter(steps);
+                        var real = f.store;
                         ConversationStore racing = new ConversationStore() {
                             public Optional<ConversationState> findById(String key) { return real.findById(key); }
                             public Lease begin(String key, long expected) {
@@ -143,9 +132,9 @@ class FullSyntheticE2ETest {
                                 };
                             }
                         };
-                        agent = new AgentOrchestrator(properties, (request, control) -> { f.model.incrementAndGet(); return fake.generate(request, control); }, f.registry, racing, f.clock, f.meters);
+                        agent = new AgentOrchestrator(properties, (request, control) -> { f.model.incrementAndGet(); return NO_MODEL.generate(request, control); }, f.registry, racing, f.clock, f.meters);
                         f.agents.add(agent);
-                    } else agent = f.agent(new FakeLlmProviderAdapter(steps), properties);
+                    } else agent = f.agent(NO_MODEL, properties);
                     int modelsBefore = f.model.get();
                     AgentOrchestrator.Result result;
                     if (turn.path("busy").asBoolean()) {

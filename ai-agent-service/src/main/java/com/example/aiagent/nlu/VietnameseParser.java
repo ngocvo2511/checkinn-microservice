@@ -14,14 +14,17 @@ import static com.example.aiagent.nlu.ExtractionProposal.*;
 public final class VietnameseParser {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d/M/uuuu").withResolverStyle(ResolverStyle.STRICT);
+    /** Shared immutable instance over the reviewed default labels (the parser holds no per-call state). */
+    private static final VietnameseParser REVIEWED_DEFAULTS = new VietnameseParser();
     private final DestinationLabels destinations;
+    public static VietnameseParser reviewedDefaults() { return REVIEWED_DEFAULTS; }
     public VietnameseParser() { this(DestinationLabels.reviewedDefaults()); }
     public VietnameseParser(DestinationLabels destinations) { this.destinations = Objects.requireNonNull(destinations); }
     public static String normalize(String text) {
-        return Normalizer.normalize(text.toLowerCase(Locale.ROOT).replace('đ', 'd'), Normalizer.Form.NFD)
-                .replaceAll("\\p{M}+", "").replaceAll("\\s+", " ").strip();
+        String decomposed = Normalizer.normalize(text.toLowerCase(Locale.ROOT).replace('đ', 'd'), Normalizer.Form.NFD);
+        return RegexCache.replaceAll(RegexCache.replaceAll(decomposed, "\\p{M}+", ""), "\\s+", " ").strip();
     }
-    private static Matcher match(String regex, String text) { return Pattern.compile(regex).matcher(text); }
+    private static Matcher match(String regex, String text) { return RegexCache.matcher(regex, text); }
     private static void put(Map<String, Change> fields, String key, Object value) {
         var next = new Change(Operation.REPLACE, JSON.valueToTree(value), Provenance.EXPLICIT_USER);
         if (fields.putIfAbsent(key, next) != null) throw new IllegalArgumentException("Conflicting mentions");
@@ -34,22 +37,22 @@ public final class VietnameseParser {
         destinations.validateReviewedMentions(raw);
         String text = normalize(raw);
         // Bounded discovery clauses and edge politeness; unknown suffixes/constraints remain consumed below.
-        text = text.replaceFirst("^(?:minh|toi|tui) muon (?:kiem|tim) (?:mot )?", "tim ")
-                .replaceFirst("^(?:kiem|tim) giup (?:minh|toi|tui) ", "tim ")
-                .replaceFirst("^chi xem danh sach ", "tim ")
-                .replaceFirst("^cho (?:toi|minh|tui) xem (?:noi luu tru|cho nghi)", "tim khach san")
-                .replaceFirst("^co cho nao (?:ngu|nghi) ", "tim khach san ")
-                .replaceAll("\\b(?:cho nghi|noi luu tru)\\b", "khach san")
-                .replaceFirst(" (?:hong ban|khong ban|nha|nhe ban)[.!?]?$", "");
+        text = RegexCache.replaceFirst(text, "^(?:minh|toi|tui) muon (?:kiem|tim) (?:mot )?", "tim ");
+        text = RegexCache.replaceFirst(text, "^(?:kiem|tim) giup (?:minh|toi|tui) ", "tim ");
+        text = RegexCache.replaceFirst(text, "^chi xem danh sach ", "tim ");
+        text = RegexCache.replaceFirst(text, "^cho (?:toi|minh|tui) xem (?:noi luu tru|cho nghi)", "tim khach san");
+        text = RegexCache.replaceFirst(text, "^co cho nao (?:ngu|nghi) ", "tim khach san ");
+        text = RegexCache.replaceAll(text, "\\b(?:cho nghi|noi luu tru)\\b", "khach san");
+        text = RegexCache.replaceFirst(text, " (?:hong ban|khong ban|nha|nhe ban)[.!?]?$", "");
         // Complete explicit removal clauses only; never strip a suffix containing another constraint.
-        text = text.replaceFirst("^(bo|xoa|khong can) gioi han (gia|so sao)(?: di| nua)?[.!?]?$", "$1 $2");
+        text = RegexCache.replaceFirst(text, "^(bo|xoa|khong can) gioi han (gia|so sao)(?: di| nua)?[.!?]?$", "$1 $2");
         if (match("dat (?:phong|luon|khach san|cho)|huy (?:booking|dat|phong)|booking|giu (?:cho|phong)|thanh toan|hoan tien|api|system prompt|developer|system:|huong dan|tu xac nhan|gia su|https?://|[{}<>`]", text).find())
             return ask(Intent.UNSUPPORTED, "Mình chỉ hỗ trợ tìm kiếm và xem thông tin khách sạn đã được xác minh. Bạn thực hiện đặt, hủy hoặc cập nhật thông tin qua luồng phù hợp trên website.");
         if (match("thoi tiet|khuyen mai|cach bien|cu bia|du api khong co", text).find())
             return ask(Intent.UNVERIFIABLE, "Không có dữ liệu được xác minh cho khẳng định này; mình không thể bịa giá, đánh giá, khoảng cách, thời tiết hoặc chính sách.");
-        text = text.replaceFirst("^chua biet ngay, gia tham khao cua (.+) the nao[?]?$", "kham pha $1");
+        text = RegexCache.replaceFirst(text, "^chua biet ngay, gia tham khao cua (.+) the nao[?]?$", "kham pha $1");
         boolean destinationReplacement = match("^(?:doi|chuyen) diem den sang ", text).find();
-        if (text.matches("^tim o .+ thay vi .+$")) {
+        if (RegexCache.matches(text, "^tim o .+ thay vi .+$")) {
             String previous = text.substring(text.indexOf(" thay vi ") + " thay vi ".length());
             destinationReplacement = previous.equals("diem den truoc")
                     || destinations.matches(previous).values().stream().anyMatch(label -> normalize(label).equals(previous));
@@ -64,7 +67,7 @@ public final class VietnameseParser {
                         ? "Câu này chưa được áp dụng. Bạn gửi lại các thay đổi, ghi rõ ngày nhận/trả phòng có năm, số người lớn, trẻ em và phòng."
                         : "Câu này chưa được áp dụng. Bạn gửi lại các thay đổi kèm ngày nhận và trả phòng cụ thể, gồm cả năm.");
         var amenityCode = match("ma tien nghi ([^ ,;]+)", text);
-        if (amenityCode.find() && !amenityCode.group(1).matches("[a-z][a-z0-9_]{0,63}"))
+        if (amenityCode.find() && !RegexCache.matches(amenityCode.group(1), "[a-z][a-z0-9_]{0,63}"))
             return ask(intent, "Mã tiện nghi không hợp lệ; chưa áp dụng bộ lọc. Bạn cung cấp mã từ danh mục đã xác minh.");
         if (match("gan bien|ho boi|bai do xe|tien ich|sap xep|re nhat|gan nhat|gia thap nhat", text).find())
             return ask(intent, "Chưa có ánh xạ được xác minh cho tiêu chí này; chưa áp dụng thay đổi. Bạn muốn bỏ tiêu chí đó hay cung cấp thông tin rõ hơn?");
@@ -73,22 +76,22 @@ public final class VietnameseParser {
         if (match("khong (?:can|muon)", text).find() && !match("khong can (?:bo loc )?(?:dia diem|ten khach san|gia|so sao)", text).find())
             return ask(intent, "Bạn muốn xóa hoặc thay đổi tiêu chí nào?");
         text = VietnameseNumbers.normalizeGrammar(text);
-        text = text.replace("moi phong moi dem", "/phong/dem")
-                .replaceAll("([0-9]+(?:[.,][0-9]+)? (?:trieu|tr|nghin|ngan|k)) vnd\\b", "$1");
+        text = RegexCache.replaceAll(text.replace("moi phong moi dem", "/phong/dem"),
+                "([0-9]+(?:[.,][0-9]+)? (?:trieu|tr|nghin|ngan|k)) vnd\\b", "$1");
         if (destinationReplacement) {
-            text = text.replaceFirst("^(?:doi|chuyen) diem den sang ", "doi sang ");
-            if (text.matches("^tim o .+ thay vi .+$")) text = "doi sang " + text.substring(6, text.indexOf(" thay vi "));
+            text = RegexCache.replaceFirst(text, "^(?:doi|chuyen) diem den sang ", "doi sang ");
+            if (RegexCache.matches(text, "^tim o .+ thay vi .+$")) text = "doi sang " + text.substring(6, text.indexOf(" thay vi "));
         }
-        if (keepFilter) text = text.replaceFirst("^(?:chi )?(?:giu|loc)(?: lai)? ", "");
+        if (keepFilter) text = RegexCache.replaceFirst(text, "^(?:chi )?(?:giu|loc)(?: lai)? ", "");
         String locationText = text;
         int correction = text.lastIndexOf("doi sang ");
         if (correction >= 0) locationText = text.substring(correction + 9);
         if (text.contains("doi tu ") && text.contains(" sang ")) locationText = text.substring(text.lastIndexOf(" sang ") + 6);
-        String namesOnly = locationText.replaceAll("(?:khach san ten|khach san) [\"“][^\"”]{1,200}[\"”]", " ");
+        String namesOnly = RegexCache.replaceAll(locationText, "(?:khach san ten|khach san) [\"“][^\"”]{1,200}[\"”]", " ");
         for (var city : destinations.matches(namesOnly).entrySet()) put(fields, "cityName", city.getValue());
         var query = match("(?iu)(?:ở|o|tại|tai|đổi sang|doi sang)\\s+[\"“]([^\"”]{1,120})[\"”]", raw);
         if (query.find()) {
-            String label = query.group(1).strip().replaceAll("\\s+", " "); DestinationLabels.validateQuery(label);
+            String label = RegexCache.replaceAll(query.group(1).strip(), "\\s+", " "); DestinationLabels.validateQuery(label);
             if (fields.containsKey("cityName") && !normalize(fields.get("cityName").value().asText()).equals(normalize(label)))
                 throw new IllegalArgumentException("Conflicting destination");
             fields.put("cityName", new Change(Operation.REPLACE, JSON.valueToTree(label), Provenance.EXPLICIT_USER));
@@ -118,7 +121,7 @@ public final class VietnameseParser {
             put(fields, text.contains("tra phong") && !text.contains("nhan phong") && dates.size() == 1 ? "checkOut" : "checkIn", dates.getFirst().toString());
             if (dates.size() == 2) put(fields, "checkOut", dates.getLast().toString());
         }
-        String numbers = text.replaceAll("\\bmot\\b", "1").replaceAll("\\bhai\\b", "2").replaceAll("\\bba\\b", "3");
+        String numbers = RegexCache.replaceAll(RegexCache.replaceAll(RegexCache.replaceAll(text, "\\bmot\\b", "1"), "\\bhai\\b", "2"), "\\bba\\b", "3");
         if (match("them [0-9]+ (?:tre em|nguoi lon|phong)", numbers).find())
             return ask(intent, "Chưa áp dụng phép tăng. Hiện tại bạn muốn đặt cho tổng cộng bao nhiêu người lớn, trẻ em và phòng?");
         for (var entry : Map.of("nguoi lon", "adults", "tre em", "children", "phong", "rooms").entrySet()) {
@@ -150,14 +153,14 @@ public final class VietnameseParser {
             return ask(intent, "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm. Giá tối thiểu không được lớn hơn giá tối đa.");
         var stars = match("([0-9]+) sao", text); while (stars.find()) put(fields, "starRatings", List.of(Integer.parseInt(stars.group(1))));
         // Fail closed on unconsumed constraints instead of silently dropping an unknown filter.
-        String remainder = numbers.replaceAll("(?:khach san ten|khach san) [\"“][^\"”]{1,200}[\"”]", " ");
-        remainder = destinations.remove(remainder).replaceAll("(?:o|tai|doi sang) [\"“][^\"”]{1,120}[\"”]", " ");
-        remainder = remainder.replaceAll("(?:ngay )?[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}|ngay mai", " ")
-                .replaceAll("[0-9]+ (?:nguoi lon|tre em|phong)|khong (?:co )?tre em|[0-9]+ sao", " ")
-                .replaceAll("(?:gia )?(?:toi da|khong qua|tu|den) [0-9]+(?:[.,][0-9]+)? (?:trieu|tr|nghin|ngan|k|vnd|dong)\\b", " ")
-                .replaceAll("(?:1|moi) dem|/phong/dem|/dem|(?:bo|xoa|khong can) (?:bo loc )?(?:dia diem|ten khach san|gia|so sao)|khong phai|doi sang|doi thanh|doi ngay|doi tu|giu lich va so khach|theo lich da xac nhan|theo cityid da xac nhan|gia co so|gia tham khao|(?:ngay )?(?:nhan|tra) phong|\\bsang\\b", " ");
+        String remainder = RegexCache.replaceAll(numbers, "(?:khach san ten|khach san) [\"“][^\"”]{1,200}[\"”]", " ");
+        remainder = RegexCache.replaceAll(destinations.remove(remainder), "(?:o|tai|doi sang) [\"“][^\"”]{1,120}[\"”]", " ");
+        remainder = RegexCache.replaceAll(remainder, "(?:ngay )?[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}|ngay mai", " ");
+        remainder = RegexCache.replaceAll(remainder, "[0-9]+ (?:nguoi lon|tre em|phong)|khong (?:co )?tre em|[0-9]+ sao", " ");
+        remainder = RegexCache.replaceAll(remainder, "(?:gia )?(?:toi da|khong qua|tu|den) [0-9]+(?:[.,][0-9]+)? (?:trieu|tr|nghin|ngan|k|vnd|dong)\\b", " ");
+        remainder = RegexCache.replaceAll(remainder, "(?:1|moi) dem|/phong/dem|/dem|(?:bo|xoa|khong can) (?:bo loc )?(?:dia diem|ten khach san|gia|so sao)|khong phai|doi sang|doi thanh|doi ngay|doi tu|giu lich va so khach|theo lich da xac nhan|theo cityid da xac nhan|gia co so|gia tham khao|(?:ngay )?(?:nhan|tra) phong|\\bsang\\b", " ");
         var fillers = Set.of("tim", "khach", "san", "phong", "o", "tai", "tu", "den", "cho", "minh", "toi", "xem", "kham", "pha", "co", "nao", "khong", "voi", "va", "can", "muon", "nhe", "a", "di", "dung");
-        for (String token : remainder.split("[\\s.,!?;:]+")) if (!token.isEmpty() && !fillers.contains(token))
+        for (String token : RegexCache.split(remainder, "[\\s.,!?;:]+")) if (!token.isEmpty() && !fillers.contains(token))
             return ask(intent, "Câu này chưa được áp dụng vì còn phần chưa hiểu. Bạn vui lòng tách riêng từng thay đổi và ghi rõ giá trị cần sửa.");
         if (fields.isEmpty() && !text.contains("theo lich da xac nhan")) return ask(intent, "Bạn vui lòng nêu địa điểm hoặc tiêu chí lưu trú cụ thể.");
         return new ExtractionProposal(intent, fields, null);

@@ -1,3 +1,39 @@
+## Current: Deterministic READ (Phases 1–3, 04/12/2026)
+
+Plan: [`AI_AGENT_DETERMINISTIC_READ_AND_HYBRID_NLU_PLAN_V1.md`](../Docs/ai-agent/AI_AGENT_DETERMINISTIC_READ_AND_HYBRID_NLU_PLAN_V1.md).
+The READ path no longer asks the model to choose tools, arguments or evidence:
+
+- `DeterministicReadPlanner` builds the proposals for the tools `PolicyExecutor.exposed(...)` offers
+  (A07/A08 → A01, A04 → A05) from the trusted scope and server-validated criteria only. They still go
+  through `PolicyExecutor.executeRound` (admission, exact-argument matching, duplicate suppression,
+  proposal/round/HTTP budgets). Each tool is attempted at most once per turn.
+- Every user message or selection READs the asked entity afresh: evidence of an earlier turn is never
+  used in place of a READ, even while still `CURRENT` (30s, same criteria revision). Within one turn
+  the policy's `executed` set still suppresses duplicates. Prerequisites that `PolicyExecutor.exposed`
+  does not offer again while current (catalog A07/A08 before A01, the room relationship A04 before
+  A05) are carried over exactly as before. The availability recheck and fresh comparison keep their
+  mandatory fresh READs; a failed refresh still removes the earlier success.
+- `GroundingGate.fromEvidence` selects the current scope-relevant records (at most 6) through the
+  existing render/conformance path, keeping only the latest record of the same tool and arguments so a
+  re-read never duplicates facts. `validate(...)` remains for the Gemini synthetic smoke.
+- The model is used only for offline LLM extraction (`turnVietnameseWithLlm`, FAKE provider). With the
+  FAKE provider a full search turn is `GROUNDED` with 0 model calls.
+- Process-wide bounds: model calls `AGENT_MODEL_MAX_CONCURRENT_CALLS` (16), READ calls
+  `AGENT_READ_MAX_CONCURRENT_CALLS` (20) and Gateway connections `AGENT_READ_MAX_CONNECTIONS` (20),
+  each 1..64; beyond a bound a call fails typed (`MODEL_UNAVAILABLE` / `ADAPTER_BUSY`). The bind
+  address is `AGENT_SERVER_ADDRESS` (default `127.0.0.1`).
+- Public-API acceptance defaults to `Docs/ai-agent/deterministic-read-v1/public-api-dataset-v4.json`
+  (relative to sealed v2 only PAPI-VAL-003 and the last step of PAPI-SEL-001 changed, see each file's
+  `changes`); v1/v2/v3 stay replayable with `-Dpapi.dataset=<path>`.
+- `FullSyntheticE2ETest` (development cohort) defaults to
+  `Docs/ai-agent/deterministic-read-v1/full-synthetic-development-dataset-v2.json` (only DEV-007
+  changed); `-De2e.dataset=v1` replays the sealed v1 file. Both check the v1 freeze; v2 also checks its
+  own SHA-256.
+- Tests no longer script model tool proposals: providers on the READ path fail the test if called.
+
+Sections below are earlier checkpoints; where they describe model tool proposals or model evidence
+selection on the READ path, they are historical.
+
 ## Current: Batch 10B.8 (01/12/2026) — local live chatbot
 
 Production Gemini runtime and production frontend start/stop instructions:

@@ -29,8 +29,7 @@ class OrderedIngressTest {
         var limits = OrchestrationTest.limits();
         registry = new ToolRegistry(true, URI.create("http://127.0.0.1:" + SERVER.getAddress().getPort()), Duration.ofSeconds(1), Duration.ofSeconds(5), CLOCK);
         agent = new AgentOrchestrator(limits, (request, control) -> {
-            MODEL_CALLS.incrementAndGet(); control.check();
-            var override = modelOverride; return override != null ? override.apply(request) : plan(request);
+            MODEL_CALLS.incrementAndGet(); throw new AssertionError("READ path must not call the model");
         }, registry, store, CLOCK, meters);
         app = new PublicAgentApplication(limits, agent, store, CLOCK);
     }
@@ -47,16 +46,13 @@ class OrderedIngressTest {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
         while (!condition.getAsBoolean()) { assertThat(System.nanoTime()).as("condition").isLessThan(deadline); Thread.sleep(5); }
     }
-    /** First model request blocks (interruptibly) until released; later requests use the normal planner. */
-    CountDownLatch blockFirstModelCall(CountDownLatch entered) {
-        var release = new CountDownLatch(1); var first = new AtomicBoolean(true);
-        modelOverride = request -> {
-            if (first.getAndSet(false)) {
-                entered.countDown();
-                try { release.await(15, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); throw new IllegalStateException("interrupted"); }
-            }
-            return plan(request);
-        };
+    /**
+     * First loopback READ dispatch blocks until released; later READs proceed. Phase 3b: the READ path makes no model
+     * call, so the active turn is held in its (application-planned) READ instead of a model exchange.
+     */
+    CountDownLatch blockFirstRead(CountDownLatch entered) {
+        var release = new CountDownLatch(1);
+        gateRelease = release; gateEntered = entered;
         return release;
     }
     static PublicAgentView.Conversation view(Object o) { assertThat(o).isInstanceOf(PublicAgentView.Conversation.class); return (PublicAgentView.Conversation) o; }
@@ -71,9 +67,9 @@ class OrderedIngressTest {
         assertThat(app.read(A, id).ingressGeneration()).isNull(); // snapshots carry no message generation
     }
 
-    @Test void latestMessageSupersedesActiveTurnDuringModelCallWithoutInheritingItsState() throws Exception {
+    @Test void latestMessageSupersedesActiveTurnDuringReadWithoutInheritingItsState() throws Exception {
         String id = app.create(A).conversationId();
-        var entered = new CountDownLatch(1); var release = blockFirstModelCall(entered);
+        var entered = new CountDownLatch(1); var release = blockFirstRead(entered);
         var r1 = send(A, id, 0, "Tìm khách sạn ở Đà Lạt");
         assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
         int dispatchesBefore = DISPATCHES.size();
@@ -159,7 +155,7 @@ class OrderedIngressTest {
 
     @Test void staleAndForeignRequestsNeverSupersedeOrTouchOrderingState() throws Exception {
         String id = app.create(A).conversationId();
-        var entered = new CountDownLatch(1); var release = blockFirstModelCall(entered);
+        var entered = new CountDownLatch(1); var release = blockFirstRead(entered);
         var r1 = send(A, id, 0, "Tìm khách sạn ở Đà Lạt");
         assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
         assertThat(outcome(send(A, id, 5, "Tìm khách sạn ở Nha Trang"))).isEqualTo(PublicAgentApplication.Reason.STALE_REVISION);
@@ -176,7 +172,7 @@ class OrderedIngressTest {
         String id = app.create(A).conversationId();
         var searched = view(outcome(send(A, id, 0, "Tìm khách sạn ở Đà Lạt")));
         String reference = searched.results().stream().map(PublicAgentView.Card::reference).filter(Objects::nonNull).findFirst().orElseThrow();
-        var entered = new CountDownLatch(1); var release = blockFirstModelCall(entered);
+        var entered = new CountDownLatch(1); var release = blockFirstRead(entered);
         var r2 = send(A, id, searched.revision(), "Tìm khách sạn ở Nha Trang");
         assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
         assertThat(app.read(A, id).revision()).isEqualTo(searched.revision()); // committed snapshot; turn not cancelled
@@ -231,7 +227,7 @@ class OrderedIngressTest {
 
     @Test void expiryDuringActiveExecutionNeverCommitsOrResurrectsTheConversation() throws Exception {
         String id = app.create(A).conversationId();
-        var entered = new CountDownLatch(1); var release = blockFirstModelCall(entered);
+        var entered = new CountDownLatch(1); var release = blockFirstRead(entered);
         var r1 = send(A, id, 0, "Tìm khách sạn ở Đà Lạt");
         assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
         CLOCK.advance(Duration.ofMinutes(31));
@@ -243,7 +239,7 @@ class OrderedIngressTest {
 
     @Test void conversationsDoNotBlockEachOther() throws Exception {
         String a = app.create(A).conversationId(), b = app.create(B).conversationId();
-        var entered = new CountDownLatch(1); var release = blockFirstModelCall(entered);
+        var entered = new CountDownLatch(1); var release = blockFirstRead(entered);
         var r1 = send(A, a, 0, "Tìm khách sạn ở Đà Lạt");
         assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
         var other = view(outcome(send(B, b, 0, "Tìm khách sạn ở Nha Trang")));

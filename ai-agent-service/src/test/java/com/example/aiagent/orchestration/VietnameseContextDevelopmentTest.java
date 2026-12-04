@@ -75,12 +75,15 @@ class VietnameseContextDevelopmentTest {
             assertThat(f.store.findById("race").orElseThrow().criteria().confirmed("adults").intValue()).isEqualTo(3);
         }
     }
-    @Test void cancellationAfterInterpretationOrModelDispatchDoesNotCommit() {
+    @Test void cancellationAfterInterpretationOrReadDispatchDoesNotCommit() {
+        // Phase 3b: cancellation now arrives while the application-planned READ is in flight (no model dispatch exists).
         var s = seed("cancel"); var cancelled = new AtomicBoolean();
-        var a = f.agent(List.of(r -> { cancelled.set(true); return text("{\"evidenceIds\":[]}"); }));
+        var page = f.body;
+        f.body = p -> { cancelled.set(true); return page.apply(p); };
+        var a = f.agent();
         var result = a.turnVietnameseWithContext("cancel", 1, "Đổi sang Huế", cancelled);
         assertThat(result.answer().category()).isEqualTo("CANCELLED");
-        assertThat(f.store.findById("cancel").orElseThrow()).isSameAs(s); assertThat(f.http).hasValue(0);
+        assertThat(f.store.findById("cancel").orElseThrow()).isSameAs(s); assertThat(f.http).hasValue(1); assertThat(f.model).hasValue(0);
     }
     @Test void priceArithmeticPreservesBigDecimalWithoutFloatingPointConversion() {
         var initial = seed("decimal");
@@ -91,19 +94,17 @@ class VietnameseContextDevelopmentTest {
         assertThat(result.patch().get("maxPrice").value().decimalValue()).isEqualByComparingTo("9007199254740992.125");
     }
     @Test void selectedRoomUsesExistingBindingAndFreshReadWithoutInventingIdentity() {
-        var roomTool = com.example.aiagent.tools.ToolId.A04.toolName();
-        var a = f.agent(List.of(r -> tools(proposal(roomTool, JSON.createObjectNode().put("roomTypeId", R).toString())), OrchestrationTest::grounded));
+        var a = f.agent();
         var initial = a.turn(f.request("room-context", 0, PolicyExecutor.Intent.ROOM_DETAIL, full()));
         var state = f.store.findById("room-context").orElseThrow();
         var record = state.evidence().stream().filter(e -> e.toolId() == com.example.aiagent.tools.ToolId.A04).findFirst().orElseThrow();
         long revision = a.selectTarget("room-context", initial.stateRevision(), record.id(), SelectedTarget.Type.ROOM, 0);
-        var next = f.agent(List.of(r -> tools(proposal(roomTool, JSON.createObjectNode().put("roomTypeId", R).toString())), OrchestrationTest::grounded))
-                .turnVietnameseWithContext("room-context", revision, "Phòng vừa xem", new AtomicBoolean());
+        var next = f.agent().turnVietnameseWithContext("room-context", revision, "Phòng vừa xem", new AtomicBoolean());
         assertThat(next.answer().category()).isEqualTo("GROUNDED"); assertThat(next.budget().httpAttempts()).isEqualTo(1);
         assertThat(next.answer().facts()).allMatch(fact -> fact.values().path("roomTypeId").asText().equals(R));
         var bound = f.store.findById("room-context").orElseThrow();
         assertThat(bound.selection()).isNotNull(); assertThat(bound.resultSet()).isNull();
-        var ordinal = f.agent(List.of()).turnVietnameseWithContext("room-context", bound.revision(), "Khách sạn thứ hai", new AtomicBoolean());
+        var ordinal = f.agent().turnVietnameseWithContext("room-context", bound.revision(), "Khách sạn thứ hai", new AtomicBoolean());
         assertThat(ordinal.answer().category()).isEqualTo("SELECTION_REQUIRED");
         assertThat(ordinal.budget().httpAttempts()).isZero(); // never substitute an unrelated selected entity
     }
@@ -118,7 +119,7 @@ class VietnameseContextDevelopmentTest {
         operations.put("relativeOperationCompilation", () -> resolver.resolve("Ở thêm một đêm", s, f.clock));
         operations.put("stateValidationAndAllocation", () -> s.criteria().update(patch, f.clock));
         // Measure the existing identity resolver on an actual issued result set.
-        var a = f.agent(List.of(r -> tools(proposal("search_hotels", context(r).path("confirmedCriteria").toString())), OrchestrationTest::grounded));
+        var a = f.agent();
         f.body = path -> {
             var body = f.fixtures.path("PAGE").path("body").deepCopy();
             for (var item : body.path("content")) for (String key : List.of("checkIn", "checkOut", "checkedAt", "availableRooms")) ((com.fasterxml.jackson.databind.node.ObjectNode)item.path("offer")).putNull(key);

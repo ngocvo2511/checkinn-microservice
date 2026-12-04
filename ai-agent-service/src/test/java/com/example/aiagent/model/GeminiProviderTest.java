@@ -258,11 +258,15 @@ class GeminiProviderTest {
         var fake = new FakeExchange(); var provider = provider(fake); var clock = Clock.systemUTC();
         try (var registry = new ToolRegistry(true, URI.create("http://127.0.0.1:1"), Duration.ofSeconds(1), Duration.ofSeconds(1), clock);
              var orchestrator = new AgentOrchestrator(agent(), provider, registry, new InMemoryConversationStore(clock), clock, meters)) {
+            // Phase 3b: READ selection no longer reaches the provider at all (formerly MODEL_SYNTHETIC_BOUNDARY). A scope
+            // without confirmed criteria needs no READ, so this offline test still makes no Gateway or model exchange.
             var result = orchestrator.turn(new AgentOrchestrator.Request("synthetic-local-session", 0, "untrusted arbitrary input",
-                    new PolicyExecutor.Scope(PolicyExecutor.Intent.CANCELLATION, null, null), Map.of(), new AtomicBoolean()));
-            assertThat(result.answer().category()).isEqualTo("MODEL_SYNTHETIC_BOUNDARY");
+                    new PolicyExecutor.Scope(PolicyExecutor.Intent.SEARCH, null, null), Map.of(), new AtomicBoolean()));
+            assertThat(result.answer().category()).startsWith("NEED_");
             assertThat(result.answer().facts()).isEmpty(); assertThat(result.budget().httpAttempts()).isZero();
-            assertThat(fake.calls).hasValue(0);
+            assertThat(result.budget().modelRequests()).isZero(); assertThat(fake.calls).hasValue(0);
+            var extraction = orchestrator.turnVietnameseWithLlm("synthetic-local-session", 0, "untrusted arbitrary input", new AtomicBoolean());
+            assertThat(extraction.answer().category()).isEqualTo("DISABLED"); assertThat(fake.calls).hasValue(0);
         }
     }
     @Test void existingRegistryRawChildSchemasAndGroundingSchemaTraversePinnedSdkOffline() throws Exception {

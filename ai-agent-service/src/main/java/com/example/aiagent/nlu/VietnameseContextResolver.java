@@ -23,7 +23,7 @@ public final class VietnameseContextResolver {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final Set<String> OCCUPANCY = Set.of("adults", "children", "rooms");
     private static final String NUMBER = "([0-9]{1,9}|mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi)";
-    private static Matcher match(String regex, String text) { return Pattern.compile(regex).matcher(text); }
+    private static Matcher match(String regex, String text) { return RegexCache.matcher(regex, text); }
     // Batch 10B.5C-R: bounded stay-date change grammar. A verb is required; only complete civil dates with a year.
     private static final String STAY_VERB = "(?:(?:doi lai|doi|chuyen|dat lai|sua|dieu chinh) (?:ngay|lich)(?: luu tru| o)?(?: (?:ve|sang|thanh|lai|la))?|doi sang|chuyen sang)";
     private static final Pattern STAY_CHANGE = Pattern.compile(STAY_VERB + " (?:tu )?(?:ngay )?(.+)");
@@ -144,7 +144,7 @@ public final class VietnameseContextResolver {
             // This matters for existing phrases whose commas/conjunctions belong to one grammar rule.
             // A stay-date change clause uses its own bounded grammar; the whole-utterance parser is not consulted for it.
             boolean stayClauses = Arrays.stream(clauses).anyMatch(c -> stayChange(c) != null);
-            var whole = stayClauses ? null : new VietnameseParser().extract(literal, clock);
+            var whole = stayClauses ? null : VietnameseParser.reviewedDefaults().extract(literal, clock);
             if (whole != null && whole.clarification() == null) clauses = new String[]{literal};
             // Whole-stay phrase contains 'và' and is deliberately handled before clause splitting.
             if (cleaned.matches("doi ca ngay nhan va tra phong som hon " + NUMBER + " ngay")) clauses = new String[]{cleaned};
@@ -192,7 +192,7 @@ public final class VietnameseContextResolver {
                         put(patch, "referencePriceExclusive", true);
                     continue;
                 }
-                var parsed = new VietnameseParser().extract(clause, clock);
+                var parsed = VietnameseParser.reviewedDefaults().extract(clause, clock);
                 explicitBrowse |= parsed.intent() == ExtractionProposal.Intent.BROWSE;
                 if (parsed.clarification() != null) return ask(parsed.clarification()); // atomic: discard all previous clauses
                 for (var entry : parsed.patch(true).entrySet()) {

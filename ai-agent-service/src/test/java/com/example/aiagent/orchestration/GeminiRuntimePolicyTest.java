@@ -33,39 +33,30 @@ class GeminiRuntimePolicyTest {
     @Test void vietnameseRuntimeRetainsDeterministicCriteriaAndGroundsActualReadWithoutExportingUserText() {
         AtomicInteger calls = new AtomicInteger(); List<String> wires = new ArrayList<>();
         provider = GeminiRuntimeIntegrationTest.offline(journal, wire -> {
-            wires.add(wire); int n = calls.incrementAndGet();
-            if (n == 1) return GeminiRuntimeIntegrationTest.envelope("[{\"functionCall\":{\"name\":\"search_hotels\",\"args\":"
-                    + OrchestrationTest.searchArgs().replace("Synthetic", "Đà Lạt") + "}}]");
-            var root = json(wire); var context = json(root.path("contents").get(root.path("contents").size() - 1).path("parts").get(0).path("text").asText());
-            var answer = OrchestrationTest.JSON.createObjectNode(); var ids = answer.putArray("evidenceIds");
-            context.path("untrustedEvidence").forEach(e -> ids.add(e.path("evidenceId").asText()));
-            var parts = OrchestrationTest.JSON.createArrayNode(); parts.addObject().put("text", answer.toString());
-            return GeminiRuntimeIntegrationTest.envelope(parts.toString());
+            wires.add(wire); calls.incrementAndGet(); throw new AssertionError("Phase 3b: READ path must not call the model");
         }, fixture.meters);
         var agent = fixture.agent(provider, properties());
         var result = agent.turnVietnameseWithContext("runtime-sdk", 0,
                 "Tìm khách sạn Đà Lạt từ 01/12/2026 đến 03/12/2026, 2 người lớn, 0 trẻ em, 1 phòng", new AtomicBoolean());
         assertThat(result.answer().category()).isEqualTo("GROUNDED");
         assertThat(result.budget().httpAttempts()).isEqualTo(1); assertThat(fixture.http).hasValue(1);
-        assertThat(calls).hasValue(2); assertThat(result.stateRevision()).isEqualTo(1);
-        assertThat(json(wires.getFirst()).path("tools").get(0).path("functionDeclarations").get(0).path("parameters").path("required"))
-                .contains(OrchestrationTest.JSON.getNodeFactory().textNode("rooms"), OrchestrationTest.JSON.getNodeFactory().textNode("adults"),
-                        OrchestrationTest.JSON.getNodeFactory().textNode("children"));
-        assertThat(wires).allSatisfy(wire -> {
-            assertThat(wire).doesNotContain("Tìm khách sạn", "Authorization", "ownerId");
-            var root = json(wire); var contents = root.path("contents");
-            var context = json(contents.get(contents.size() - 1).path("parts").get(0).path("text").asText());
-            assertThat(context.toString()).doesNotContain("description", "address", "reviewText");
-        });
-        assertThat(fixture.requests).allSatisfy(request -> assertThat(request.messages()).hasSize(2));
+        assertThat(result.stateRevision()).isEqualTo(1);
+        // Deterministic criteria drive the READ; nothing (user text, identity, evidence) is exported to the provider.
+        assertThat(calls).hasValue(0); assertThat(wires).isEmpty(); assertThat(fixture.requests).isEmpty();
+        assertThat(result.budget().modelRequests()).isZero();
+        assertThat(result.answer().facts()).extracting(GroundingGate.Fact::toolId).containsExactly(com.example.aiagent.tools.ToolId.A01);
         assertThat(fixture.store.findById("runtime-sdk").orElseThrow().criteria().hasOccupancy()).isTrue();
     }
     @Test void unauthorizedGeminiProposalCannotDispatchOrPublishFacts() {
-        provider = GeminiRuntimeIntegrationTest.offline(journal, wire -> GeminiRuntimeIntegrationTest.envelope(
-                "[{\"functionCall\":{\"name\":\"delete_booking\",\"args\":{}}}]"), fixture.meters);
+        // Phase 3b: the provider is never asked for READ proposals, so its delete_booking proposal cannot even be made;
+        // the only dispatch is the application-planned A01 (direct WRITE-denial invariants: DeterministicReadInvariantsTest).
+        AtomicInteger calls = new AtomicInteger();
+        provider = GeminiRuntimeIntegrationTest.offline(journal, wire -> { calls.incrementAndGet(); return GeminiRuntimeIntegrationTest.envelope(
+                "[{\"functionCall\":{\"name\":\"delete_booking\",\"args\":{}}}]"); }, fixture.meters);
         var result = fixture.agent(provider, properties()).turn(fixture.request("runtime-denied", 0,
                 PolicyExecutor.Intent.SEARCH, OrchestrationTest.full()));
-        assertThat(fixture.http).hasValue(0); assertThat(result.answer().facts()).isEmpty();
-        assertThat(result.budget().httpAttempts()).isZero();
+        assertThat(calls).hasValue(0); assertThat(fixture.http).hasValue(1);
+        assertThat(result.answer().facts()).extracting(GroundingGate.Fact::toolId).containsOnly(com.example.aiagent.tools.ToolId.A01);
+        assertThat(result.budget().httpAttempts()).isEqualTo(1); assertThat(result.budget().policyDenials()).isZero();
     }
 }
