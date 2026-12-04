@@ -53,6 +53,7 @@ public class PaymentService {
         // Validate booking exists
         Booking booking = bookingRepository.findByIdForUpdate(request.getBookingId())
                 .orElseThrow(() -> new IllegalArgumentException("Booking not found: " + request.getBookingId()));
+        com.example.bookingservice.booking.service.OrderBackedBookings.requireStandalone(booking);
         log.info("[CREATE_PAYMENT] Booking loaded - bookingId: {}, userId: {}", booking.getId(), booking.getUserId());
         var existingOnsite = paymentRepository.findFirstByBookingIdOrderByCreatedAtDesc(booking.getId()).orElse(null);
         if (booking.getOnsiteReservationStatus() != null && booking.getPaidAmount() != null && booking.getPaidAmount().signum() == 0 && existingOnsite != null
@@ -102,6 +103,7 @@ public class PaymentService {
         log.info("[INIT_VNPAY] Request received - bookingId: {}, clientIp: {}", bookingId, clientIp);
         Booking booking = bookingRepository.findByIdForUpdate(bookingId)
             .orElseThrow(() -> new IllegalArgumentException("Booking not found: " + bookingId));
+        com.example.bookingservice.booking.service.OrderBackedBookings.requireStandalone(booking);
         validateBookingCanStartPayment(booking);
         String providerAmount = providerAmount(booking.getTotalAmount());
 
@@ -173,6 +175,7 @@ public class PaymentService {
         // All mutations acquire booking before payment to avoid lock-order inversions with cancellation/refund.
         Booking lockedBooking = bookingRepository.findByIdForUpdate(bookingId)
                 .orElseThrow(() -> new IllegalArgumentException("Booking not found"));
+        com.example.bookingservice.booking.service.OrderBackedBookings.requireStandalone(lockedBooking);
         Payment payment = paymentRepository.findByVnpayOrderIdForUpdate(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("Payment not found for order: " + orderId));
 
@@ -274,6 +277,7 @@ public class PaymentService {
         if (sandboxRefundEnabled) {
             UUID bookingId=paymentRepository.findBookingIdById(paymentId).orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND,"Payment not found"));
             Booking b=bookingRepository.findByIdForUpdate(bookingId).orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND,"Booking not found"));
+            com.example.bookingservice.booking.service.OrderBackedBookings.requireStandalone(b);
             Payment p=paymentRepository.findByIdForUpdate(paymentId).orElseThrow();
             var r=refundRequests.get(paymentId);
             if (r.getStatus()==com.example.bookingservice.payment.refund.RefundRequest.Status.REFUNDED) {
@@ -308,6 +312,7 @@ public class PaymentService {
         log.info("[CONFIRM_HOTEL_PAYMENT] Request received - bookingId: {}", bookingId);
         Booking booking = bookingRepository.findByIdForUpdate(bookingId)
                 .orElseThrow(() -> new IllegalArgumentException("Booking not found: " + bookingId));
+        com.example.bookingservice.booking.service.OrderBackedBookings.requireStandalone(booking);
 
         var previous = paymentRepository.findFirstByBookingIdOrderByCreatedAtDesc(bookingId).orElse(null);
         if (previous != null && previous.getMethod() == PaymentMethod.HOTEL && previous.getStatus() == PaymentStatus.COMPLETED) {
