@@ -22,7 +22,7 @@ class UserRpcAccessTest {
     @BeforeEach void start() throws Exception {
         var profile=new UserProfile();profile.setFullName("Synthetic RPC fixture");
         when(users.getUserById(id)).thenReturn(User.builder().id(id).username("synthetic-user").email("synthetic@example.invalid").role(Role.CUSTOMER).profile(profile).build());
-        server=ServerBuilder.forPort(0).addService(ServerInterceptors.intercept(new UserGrpcService(users),new UserRpcAccess(new JwtService(revoked,secret)))).build().start();
+        server=ServerBuilder.forPort(0).addService(ServerInterceptors.intercept(new UserGrpcService(users,mock(LoyaltyPointsService.class),new io.micrometer.core.instrument.simple.SimpleMeterRegistry()),new UserRpcAccess(new JwtService(revoked,secret)))).build().start();
         channel=ManagedChannelBuilder.forAddress("127.0.0.1",server.getPort()).usePlaintext().build();
         stub=UserServiceGrpc.newBlockingStub(channel).withDeadlineAfter(5,TimeUnit.SECONDS);
     }

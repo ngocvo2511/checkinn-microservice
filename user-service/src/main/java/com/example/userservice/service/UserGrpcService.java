@@ -1,13 +1,17 @@
 package com.example.userservice.service;
 
 import com.checkinn.user.grpc.LoginRequest;
+import com.checkinn.user.grpc.ReviewRewardRequest;
+import com.checkinn.user.grpc.ReviewRewardResult;
 import com.checkinn.user.grpc.GetUserRequest;
 import com.checkinn.user.grpc.UserResponse;
 import com.checkinn.user.grpc.UserRole;
 import com.checkinn.user.grpc.UserServiceGrpc;
+import com.example.userservice.contract.UuidContract;
 import com.example.userservice.model.Role;
 import com.example.userservice.model.User;
 import com.example.userservice.model.UserProfile;
+import com.example.userservice.regulations.RegulationUnavailableException;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
 import io.grpc.stub.StreamObserver;
@@ -15,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 import net.devh.boot.grpc.server.service.GrpcService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.UUID;
 
@@ -26,6 +31,8 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
     private static final Logger logger = LoggerFactory.getLogger(UserGrpcService.class);
 
     private final UserService userService;
+    private final LoyaltyPointsService loyaltyPointsService;
+    private final io.micrometer.core.instrument.MeterRegistry meterRegistry;
 
     @Override
     public void registerUser(com.checkinn.user.grpc.RegisterRequest request,
@@ -171,6 +178,71 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
             logger.warn("[gRPC_RESET_PASSWORD_ERROR] Reset rejected - errorType: {}",e.getClass().getSimpleName());
             responseObserver.onError(Status.INVALID_ARGUMENT.withDescription("Password reset could not be completed").asRuntimeException());
         }
+    }
+
+    @Override
+    public void grantReviewReward(ReviewRewardRequest request, StreamObserver<ReviewRewardResult> responseObserver) {
+        reviewReward("GRANT", request, responseObserver, loyaltyPointsService::grantReviewReward);
+    }
+
+    @Override
+    public void revokeReviewReward(ReviewRewardRequest request, StreamObserver<ReviewRewardResult> responseObserver) {
+        reviewReward("REVOKE", request, responseObserver, loyaltyPointsService::revokeReviewReward);
+    }
+
+    private void reviewReward(String action, ReviewRewardRequest request, StreamObserver<ReviewRewardResult> responseObserver,
+                              java.util.function.BiFunction<UUID, UUID, ReviewRewardOutcome> command) {
+        if (!com.example.userservice.security.UserRpcAccess.isHotelService()) {
+            responseObserver.onError(Status.PERMISSION_DENIED.withDescription("RPC not permitted for this identity").asRuntimeException());
+            return;
+        }
+        UUID userId;
+        UUID bookingId;
+        try {
+            bookingId = UuidContract.required(request.getBookingId());
+            userId = UuidContract.required(request.getUserId());
+            UuidContract.required(request.getReviewId());
+        } catch (IllegalArgumentException e) {
+            reviewRewardFailed(action, Status.INVALID_ARGUMENT.withDescription("Canonical booking, user and review UUIDs required"), responseObserver);
+            return;
+        }
+        try {
+            ReviewRewardOutcome outcome = command.apply(userId, bookingId);
+            countReviewReward(outcome.kind().name());
+            // Outcome only: a log line must never pair the booking with the guest.
+            logger.info("[gRPC_REVIEW_REWARD] {} completed - outcome: {}", action, outcome.kind());
+            responseObserver.onNext(ReviewRewardResult.newBuilder().setOutcome(outcome.kind().name()).setPoints(outcome.points()).build());
+            responseObserver.onCompleted();
+        } catch (RegulationUnavailableException e) {
+            reviewRewardFailed(action, Status.UNAVAILABLE.withDescription("Review reward amount unavailable"), responseObserver);
+        } catch (ResponseStatusException e) {
+            Status status = e.getStatusCode().value() == 409
+                    ? Status.FAILED_PRECONDITION.withDescription("Loyalty ledger requires reconciliation")
+                    : e.getStatusCode().is5xxServerError() ? Status.UNAVAILABLE.withDescription("Loyalty ledger temporarily unavailable")
+                    : Status.INVALID_ARGUMENT.withDescription("Request rejected");
+            reviewRewardFailed(action, status, responseObserver);
+        } catch (ArithmeticException e) {
+            reviewRewardFailed(action, Status.FAILED_PRECONDITION.withDescription("Loyalty ledger requires reconciliation"), responseObserver);
+        } catch (IllegalArgumentException e) {
+            reviewRewardFailed(action, Status.INVALID_ARGUMENT.withDescription("Request rejected"), responseObserver);
+        } catch (Exception e) {
+            if (dependencyUnavailable(e, responseObserver)) {
+                countReviewReward(Status.Code.UNAVAILABLE.name());
+                return;
+            }
+            logger.error("[gRPC_REVIEW_REWARD] {} failed - errorType: {}", action, e.getClass().getSimpleName());
+            reviewRewardFailed(action, Status.INTERNAL.withDescription("Review reward could not be processed"), responseObserver);
+        }
+    }
+
+    private void reviewRewardFailed(String action, Status status, StreamObserver<?> responseObserver) {
+        countReviewReward(status.getCode().name());
+        logger.warn("[gRPC_REVIEW_REWARD] {} rejected - status: {}", action, status.getCode());
+        responseObserver.onError(status.asRuntimeException());
+    }
+
+    private void countReviewReward(String outcome) {
+        meterRegistry.counter("loyalty.review_rewards", "outcome", outcome).increment();
     }
 
     private static String fullName(User user) {

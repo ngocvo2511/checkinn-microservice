@@ -24,9 +24,14 @@ def main():
         WHERE t.transaction_type IN ('EARN','USE') AND NOT EXISTS (
           SELECT 1 FROM loyalty_commands c WHERE c.booking_id=t.booking_id
           AND c.command_type=t.transaction_type AND c.user_id=t.user_id)
+      ), review_rows_without_receipt AS (
+        SELECT t.id,t.user_id,t.booking_id,t.transaction_type,t.points FROM points_transactions t
+        WHERE t.transaction_type IN ('REVIEW_REWARD','REVERSE_REVIEW_REWARD') AND NOT EXISTS (
+          SELECT 1 FROM loyalty_commands c WHERE c.booking_id=t.booking_id AND c.user_id=t.user_id
+          AND c.command_type=CASE t.transaction_type WHEN 'REVIEW_REWARD' THEN 'REVIEW' ELSE 'REVIEW_REVOKE' END)
       ), journal AS (
-        SELECT user_id,sum(CASE WHEN transaction_type='EARN' THEN points
-          WHEN transaction_type='REVERSE_EARN' THEN -points ELSE 0 END) AS earned,
+        SELECT user_id,sum(CASE WHEN transaction_type IN ('EARN','REVIEW_REWARD') THEN points
+          WHEN transaction_type IN ('REVERSE_EARN','REVERSE_REVIEW_REWARD') THEN -points ELSE 0 END) AS earned,
           sum(CASE WHEN transaction_type IN ('USE','REVERSE_USE') THEN points ELSE 0 END) AS used
         FROM points_transactions GROUP BY user_id
       ), opening_differences AS (
@@ -37,6 +42,7 @@ def main():
         'duplicate_accounts', (SELECT coalesce(json_agg(d),'[]') FROM duplicate_accounts d),
         'duplicate_earn_use', (SELECT coalesce(json_agg(d),'[]') FROM duplicate_commands d),
         'earn_use_without_receipt', (SELECT coalesce(json_agg(d),'[]') FROM missing_receipts d),
+        'review_reward_without_receipt', (SELECT coalesce(json_agg(d),'[]') FROM review_rows_without_receipt d),
         'unverified_opening_differences', (SELECT coalesce(json_agg(d),'[]') FROM opening_differences d)
       ); ROLLBACK;
     """

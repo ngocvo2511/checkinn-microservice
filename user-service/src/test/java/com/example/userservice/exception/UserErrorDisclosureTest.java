@@ -65,7 +65,7 @@ class UserErrorDisclosureTest {
 
     @Test void grpcForwardsOnlyBusinessMessages() {
         var users = mock(UserService.class);
-        var rpc = new UserGrpcService(users);
+        var rpc = new UserGrpcService(users,mock(com.example.userservice.service.LoyaltyPointsService.class),new io.micrometer.core.instrument.simple.SimpleMeterRegistry());
         doThrow(new UserBusinessException("Tên đăng nhập đã tồn tại")).when(users).registerUser(any(), any());
         doThrow(new RuntimeException(SECRET)).when(users).login(any(), any());
         var register = new Recorder(); var login = new Recorder();
