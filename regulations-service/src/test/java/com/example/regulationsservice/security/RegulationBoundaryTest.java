@@ -64,6 +64,17 @@ class RegulationBoundaryTest {
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(service);
     }
+    @Test void reviewRewardIsPublicAndOnlyAdministratorsCanWriteIt() throws Exception {
+        when(service.getReviewRewardDto()).thenReturn(new com.example.regulationsservice.dto.ReviewRewardDto(20L));
+        when(service.upsertRegulation(eq("REVIEW_REWARD_POINTS"),any(),any())).thenReturn(new com.example.regulationsservice.dto.RegulationDto());
+        String body="{\"regulationKey\":\"REVIEW_REWARD_POINTS\",\"name\":\"Synthetic\",\"value\":\"20\",\"active\":true,\"version\":1}";
+        mvc.perform(get("/api/regulations/typed/review-reward")).andExpect(status().isOk()).andExpect(jsonPath("$.points").value(20));
+        for(String role:List.of("OWNER","CUSTOMER"))
+            mvc.perform(put("/api/regulations/REVIEW_REWARD_POINTS").header("Authorization","Bearer "+role)
+                    .contentType("application/json").content(body)).andExpect(status().isForbidden());
+        mvc.perform(put("/api/regulations/REVIEW_REWARD_POINTS").header("Authorization","Bearer ADMIN")
+                .contentType("application/json").content(body)).andExpect(status().isOk());
+    }
     @Test void dependencyFailureUsesSafeUnavailableEnvelope() throws Exception {
         when(service.listSnapshots()).thenThrow(new org.springframework.dao.DataAccessResourceFailureException("synthetic-private-db-detail"));
         mvc.perform(get("/api/regulations/snapshots").header("Authorization","Bearer ADMIN"))
