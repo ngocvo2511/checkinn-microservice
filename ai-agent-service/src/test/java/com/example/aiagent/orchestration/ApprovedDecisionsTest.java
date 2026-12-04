@@ -40,7 +40,7 @@ class ApprovedDecisionsTest {
         };
     }
     AgentOrchestrator searchAgent() {
-        return f.agent(List.of(r -> tools(proposal("search_hotels", context(r).path("confirmedCriteria").toString())), OrchestrationTest::grounded));
+        return f.agent();
     }
     AgentOrchestrator.Result browse(String session) { return turn(searchAgent(), session, 0, "Tìm khách sạn ở Đà Lạt."); }
     @ParameterizedTest @ValueSource(strings = {"Tìm khách sạn ở Đà Lạt.", "Có khách sạn nào ở Đà Nẵng?", "Cho tôi xem khách sạn ở Hà Nội.", "Tìm khách sạn ở Nha Trang giá tham khảo.", "Tìm khách sạn ở Đà Lạt giá tối đa 2 triệu mỗi đêm.", "Tìm khách sạn ở Nha Trang giá tham khảo dưới 2 triệu."})
@@ -255,8 +255,7 @@ class ApprovedDecisionsTest {
     void internalConfirmationThenFreshSelectionAdmitsAvailability(String input) {
         var state = seed("ui-availability");
         f.body = path -> f.fixtures.path(path.contains("availability/check") ? "AVAILABLE" : "ROOM").path("body").toString();
-        var a = f.agent(List.of(r -> tools(proposal("get_public_room", "{\"roomTypeId\":\"" + R + "\"}")), OrchestrationTest::grounded,
-                r -> tools(proposal("check_availability", "{\"roomTypeId\":\"" + R + "\",\"checkIn\":\"2026-12-01\",\"checkOut\":\"2026-12-03\",\"quantity\":1}")), OrchestrationTest::grounded));
+        var a = f.agent();
         a.confirmCriteria(event(state, "ui-e1", counts()));
         var detail = a.turn(f.request("ui-availability", 2, PolicyExecutor.Intent.ROOM_DETAIL, Map.of()));
         assertThat(detail.semantics().status()).isEqualTo(ResponseSemantics.Status.ANSWER);
@@ -271,7 +270,7 @@ class ApprovedDecisionsTest {
     void validSelectionStillNeedsConfirmedOccupancy(boolean partial) {
         seed("selected-unconfirmed");
         f.body = path -> f.fixtures.path("ROOM").path("body").toString();
-        var a = f.agent(List.of(r -> tools(proposal("get_public_room", "{\"roomTypeId\":\"" + R + "\"}")), OrchestrationTest::grounded));
+        var a = f.agent();
         var detail = a.turn(f.request("selected-unconfirmed", 1, PolicyExecutor.Intent.ROOM_DETAIL,
                 partial ? patch("{\"adults\":2}", SearchCriteriaState.Origin.USER_CONFIRMED) : Map.of()));
         a.selectTarget("selected-unconfirmed", 2, detail.answer().facts().getFirst().evidenceId(), SelectedTarget.Type.ROOM, 0);

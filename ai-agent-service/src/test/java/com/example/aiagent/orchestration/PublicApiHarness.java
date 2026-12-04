@@ -38,7 +38,6 @@ final class PublicApiHarness {
     static final AtomicInteger MODEL_CALLS = new AtomicInteger();
     static final List<ObjectNode> DISPATCHES = new CopyOnWriteArrayList<>();
     static volatile String targetHotel = H;
-    static volatile Function<ChatRequest, ChatResponse> modelOverride;
     static volatile String a01Mode = "PAGE";
     static volatile String a02Mode = "DETAIL";
     static volatile long toolDelayMillis;
@@ -71,6 +70,8 @@ final class PublicApiHarness {
                     if (overridden != null) body = overridden;
                     else if (tool == ToolId.A01) {
                         if (a01Mode.equals("MALFORMED")) body = "{not-json";
+                        // Dataset v3: internal failure inside the READ tool handler; its internal detail must never leak.
+                        else if (a01Mode.equals("INTERNAL_ERROR")) { status = 500; body = "{\"error\":\"java.lang.IllegalStateException: synthetic internal failure SENTINEL_INTERNAL_DETAIL\",\"stackTrace\":\"at synthetic.Handler(Handler.java:1)\"}"; }
                         else if (a01Mode.equals("D503")) { status = 503; body = FIXTURES.path("D503").path("body").toString(); }
                         else if (a01Mode.equals("EMPTY")) body = FIXTURES.path("EMPTY").path("body").toString();
                         else body = page(query);
@@ -159,28 +160,10 @@ final class PublicApiHarness {
 
     static void reset() {
         SESSIONS.reset();
-        MODEL_CALLS.set(0); DISPATCHES.clear(); targetHotel = H; modelOverride = null; a01Mode = "PAGE"; a02Mode = "DETAIL";
+        MODEL_CALLS.set(0); DISPATCHES.clear(); targetHotel = H; a01Mode = "PAGE"; a02Mode = "DETAIL";
         toolDelayMillis = 0; gateEntered = null; gateRelease = null; bodyOverride = null;
     }
 
-    /** Test-owned planner: proposes the single offered READ tool once, then selects the turn's current evidence IDs. */
-    static ChatResponse plan(ChatRequest request) {
-        var context = OrchestrationTest.context(request);
-        if (request.toolSpecifications() == null || request.toolSpecifications().isEmpty()
-                || !context.path("toolOutcomes").isEmpty() || !context.path("untrustedEvidence").isEmpty()) return OrchestrationTest.grounded(request);
-        String name = request.toolSpecifications().getFirst().name(); var args = JSON.createObjectNode();
-        var criteria = context.path("confirmedCriteria");
-        switch (name) {
-            case "search_hotels" -> args.setAll((ObjectNode) criteria);
-            case "get_hotel", "list_public_rooms" -> args.put("hotelId", targetHotel);
-            case "get_public_room" -> args.put("roomTypeId", R);
-            case "check_availability" -> args.put("roomTypeId", R).put("checkIn", criteria.path("checkIn").asText())
-                    .put("checkOut", criteria.path("checkOut").asText()).put("quantity", criteria.path("rooms").asInt());
-            case "get_review_summaries" -> args.putArray("hotelIds").add(targetHotel);
-            default -> { }
-        }
-        return OrchestrationTest.tools(OrchestrationTest.proposal(name, args.toString()));
-    }
 
     /** Synthetic planner/clock/READ fakes plus the synthetic session store (the default for every API test context). */
     @TestConfiguration(proxyBeanMethods = false)
@@ -196,8 +179,7 @@ final class PublicApiHarness {
             return (request, control) -> {
                 if (!properties.enabled()) throw new com.example.aiagent.model.ProviderException(com.example.aiagent.model.ProviderException.Category.DISABLED);
                 MODEL_CALLS.incrementAndGet(); control.check();
-                var override = modelOverride;
-                return override != null ? override.apply(request) : plan(request);
+                throw new AssertionError("READ path must not call the model");
             };
         }
         @Bean(destroyMethod = "close") @Primary ToolRegistry syntheticLoopbackRegistry(AgentProperties properties) {

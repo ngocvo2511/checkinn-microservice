@@ -248,12 +248,16 @@ class GeminiFirstCallTest {
                 java.time.Duration.ofSeconds(1), java.time.Duration.ofSeconds(1), clock);
              var orchestrator = new com.example.aiagent.orchestration.AgentOrchestrator(agent, provider, registry,
                      new com.example.aiagent.orchestration.InMemoryConversationStore(clock), clock, meters)) {
+            // Phase 3b: the orchestrator's READ path never calls the provider (formerly MODEL_SYNTHETIC_BOUNDARY), so it
+            // cannot consume the first-call permit; a scope without confirmed criteria also needs no Gateway READ.
             var result = orchestrator.turn(new com.example.aiagent.orchestration.AgentOrchestrator.Request("synthetic-local-session", 0,
                     "arbitrary input", new com.example.aiagent.orchestration.PolicyExecutor.Scope(
-                            com.example.aiagent.orchestration.PolicyExecutor.Intent.CANCELLATION, null, null),
+                            com.example.aiagent.orchestration.PolicyExecutor.Intent.SEARCH, null, null),
                     Map.of(), new java.util.concurrent.atomic.AtomicBoolean()));
-            assertThat(result.answer().category()).isEqualTo("MODEL_SYNTHETIC_BOUNDARY");
-            assertThat(result.budget().httpAttempts()).isZero(); assertThat(calls).hasValue(0);
+            assertThat(result.answer().category()).startsWith("NEED_");
+            assertThat(result.budget().httpAttempts()).isZero(); assertThat(result.budget().modelRequests()).isZero(); assertThat(calls).hasValue(0);
+            var extraction = orchestrator.turnVietnameseWithLlm("synthetic-local-session", 0, "arbitrary input", new java.util.concurrent.atomic.AtomicBoolean());
+            assertThat(extraction.answer().category()).isEqualTo("DISABLED"); assertThat(calls).hasValue(0);
         } finally { meters.close(); }
     }
 }

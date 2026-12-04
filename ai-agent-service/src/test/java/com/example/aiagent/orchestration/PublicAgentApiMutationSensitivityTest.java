@@ -35,7 +35,7 @@ class PublicAgentApiMutationSensitivityTest {
         };
         var registry = new com.example.aiagent.tools.ToolRegistry(true, URI.create("http://127.0.0.1:" + PublicApiHarness.SERVER.getAddress().getPort()),
                 Duration.ofSeconds(1), Duration.ofSeconds(1), clock);
-        var agent = new AgentOrchestrator(OrchestrationTest.limits(), (r, c) -> PublicApiHarness.plan(r), registry, store, clock, new SimpleMeterRegistry());
+        var agent = new AgentOrchestrator(OrchestrationTest.limits(), (r, c) -> { throw new AssertionError("READ path must not call the model"); }, registry, store, clock, new SimpleMeterRegistry());
         closing.add(registry); closing.add(agent);
         return new Candidate(real, store, agent, new PublicAgentApplication(OrchestrationTest.limits(), agent, store, clock));
     }

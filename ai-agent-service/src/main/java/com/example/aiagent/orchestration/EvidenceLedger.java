@@ -41,6 +41,8 @@ public final class EvidenceLedger {
         }
         return Validity.CURRENT;
     }
+    /** Identity of the turn that owns this ledger; records it adds carry the same {@code turnId}. */
+    public String turnId() { return turn; }
     public List<Record> current() { return records.stream().filter(r -> validity(r) == Validity.CURRENT).toList(); }
     public Optional<Record> find(String id) { return current().stream().filter(r -> r.id().equals(id)).findFirst(); }
     public List<Record> snapshot() { return List.copyOf(records.subList(Math.max(0, records.size() - 24), records.size())); }

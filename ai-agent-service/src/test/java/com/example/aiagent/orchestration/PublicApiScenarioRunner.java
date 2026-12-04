@@ -145,15 +145,10 @@ final class PublicApiScenarioRunner {
         if (step.has("a01Mode")) a01Mode = step.path("a01Mode").asText();
         if (step.has("a02Mode")) a02Mode = step.path("a02Mode").asText();
         if (step.has("toolDelayMillis")) toolDelayMillis = step.path("toolDelayMillis").asLong();
-        if (step.has("model")) modelOverride = switch (step.path("model").asText()) {
-            case "AUTO" -> null;
-            case "UNAUTHORIZED_TOOL" -> r -> r.toolSpecifications() == null || r.toolSpecifications().isEmpty() ? OrchestrationTest.grounded(r)
-                    : OrchestrationTest.tools(OrchestrationTest.proposal("create_booking", "{\"hotelId\":\"" + H + "\"}"),
-                            OrchestrationTest.proposal("get_hotel", "{\"hotelId\":\"99999999-9999-4999-8999-999999999999\"}"));
-            case "FABRICATE" -> r -> OrchestrationTest.text("{\"evidenceIds\":[],\"price\":1,\"available\":true,\"bookingConfirmed\":true}");
-            case "THROW" -> r -> { throw new IllegalStateException("synthetic internal failure SENTINEL_INTERNAL_DETAIL"); };
-            default -> throw new IllegalArgumentException(step.path("model").asText());
-        };
+        // Sealed v1/v2 steps may still SET a model behaviour. The READ path no longer calls the model, so it has no
+        // effect; unknown values are still rejected so a malformed dataset is not silently accepted.
+        if (step.has("model") && !Set.of("AUTO", "UNAUTHORIZED_TOOL", "FABRICATE", "THROW").contains(step.path("model").asText()))
+            throw new IllegalArgumentException(step.path("model").asText());
     }
 
     private String reference(String spec) {

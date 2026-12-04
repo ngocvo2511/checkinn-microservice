@@ -13,6 +13,7 @@ public final class PolicyExecutor {
     public record Outcome(String category, String evidenceId, ToolResult.Status status, ResponseSemantics.ErrorCode error) {
         public Outcome(String category, String evidenceId, ToolResult.Status status) { this(category, evidenceId, status, null); }
     }
+    private static final com.fasterxml.jackson.databind.ObjectMapper JSON = new com.fasterxml.jackson.databind.ObjectMapper();
     private final ToolRegistry registry;
     private final io.micrometer.tracing.Tracer tracer;
     public PolicyExecutor(ToolRegistry registry) { this(registry, null); }
@@ -45,9 +46,6 @@ public final class PolicyExecutor {
             case CANCELLATION -> ids.add(ToolId.A10);
         }
         return Set.copyOf(ids);
-    }
-    public List<dev.langchain4j.agent.tool.ToolSpecification> specifications(Set<ToolId> ids) {
-        return registry.specifications().stream().filter(s -> ids.stream().anyMatch(id -> id.toolName().equals(s.name()))).toList();
     }
     /** Atomic admission of a complete response before any proposal executes. Sequential dispatch only. */
     public List<Outcome> executeRound(List<ToolExecutionRequest> proposals, Set<ToolId> offered, Scope scope,
@@ -90,14 +88,14 @@ public final class PolicyExecutor {
         var record = evidence.add(result, normalized);
         return new Outcome(result.error() == null ? "VERIFIED" : result.error().category().name(), record.map(EvidenceLedger.Record::id).orElse(null), result.status(), result.error() == null ? null : ResponseSemantics.classify(result.error()));
     }
-    /** Bounded server-resolved pair, same turn budget and admission path as model proposals. */
+    /** Bounded server-resolved pair, same turn budget and admission path as the planned READ proposals. */
     List<Outcome> refreshComparisonDetails(List<ResultSetReferences.Identity> identities, SearchCriteriaState criteria,
                                            EvidenceLedger evidence, TurnBudget budget, Set<String> executed) {
         if (identities.size() != 2) throw new IllegalArgumentException("Expected two identities");
         budget.reserveProposals(2); budget.reserveRound();
         var outcomes = new ArrayList<Outcome>();
         for (var identity : identities) {
-            var args = new com.fasterxml.jackson.databind.ObjectMapper().createObjectNode().put("hotelId", identity.hotelId());
+            var args = JSON.createObjectNode().put("hotelId", identity.hotelId());
             var proposal = ToolExecutionRequest.builder().id(UUID.randomUUID().toString()).name(ToolId.A02.toolName()).arguments(args.toString()).build();
             outcomes.add(execute(proposal, Set.of(ToolId.A02), new Scope(Intent.DETAIL, identity.hotelId(), null), criteria, evidence, budget, executed));
         }

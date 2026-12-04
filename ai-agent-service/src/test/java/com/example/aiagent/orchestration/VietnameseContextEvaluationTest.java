@@ -55,12 +55,7 @@ class VietnameseContextEvaluationTest {
                     var before = f.store.findById(id).orElse(null);
                     String requestConversation = turn.path("conversationOverride").asText(id);
                     long revision = turn.has("conversationOverride") ? 0 : turn.path("expectedRevision").asLong(before == null ? 0 : before.revision());
-                    var agent = f.agent(List.of(r -> {
-                        String name = r.toolSpecifications().getFirst().name();
-                        String args = name.equals("search_hotels") ? context(r).path("confirmedCriteria").toString()
-                                : JSON.createObjectNode().put("hotelId", ApprovedDecisionsTest.H2).toString();
-                        return tools(proposal(name, args));
-                    }, OrchestrationTest::grounded));
+                    var agent = f.agent();
                     long started = System.nanoTime();
                     var actual = agent.turnVietnameseWithContext(requestConversation, revision, turn.path("utterance").asText(), new AtomicBoolean(turn.path("cancelled").asBoolean()));
                     long elapsed = System.nanoTime() - started;

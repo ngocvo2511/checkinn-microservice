@@ -42,7 +42,7 @@ class LlmVietnameseOfflineTest {
             assertThat(r.toolSpecifications()).isNullOrEmpty();
             assertThat(r.responseFormat().jsonSchema().name()).isEqualTo("vietnamese_read_extraction");
             return text(json);
-        }, r -> tools(proposal("search_hotels", context(r).path("confirmedCriteria").toString())), OrchestrationTest::grounded));
+        })); // Phase 3b: the only model call is extraction; READ and evidence selection are application-planned.
     }
     void browseFixture() {
         f.body = p -> {
@@ -57,7 +57,7 @@ class LlmVietnameseOfflineTest {
         browseFixture();
         var result = turn(search(extraction("SEARCH", "{\"cityName\":\"Đà Lạt\"}")), "browse", 0, message);
         assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.ANSWER);
-        assertThat(result.budget().modelRequests()).isEqualTo(3);
+        assertThat(result.budget().modelRequests()).isEqualTo(1);
         assertThat(result.budget().httpAttempts()).isEqualTo(1);
         assertThat(result.answer().message()).contains("tham khảo", "chưa kiểm tra phòng trống");
         var state = f.store.findById("browse").orElseThrow();
@@ -158,27 +158,35 @@ class LlmVietnameseOfflineTest {
         assertThat(result.answer().category()).isEqualTo("MODEL_MALFORMED_RESPONSE"); assertThat(f.http).hasValue(0);
     }
     @Test void extractionAndReadsShareModelLimit() {
+        // Phase 3b: extraction is the turn's only model call, so the smallest model limit (1) still completes the READ.
+        browseFixture();
         var provider = new FakeLlmProviderAdapter(List.of(r -> text(extraction("SEARCH", "{\"cityName\":\"Đà Lạt\"}"))));
         var result = turn(f.agent(provider, limits(1, 6, 6, 2, Duration.ofSeconds(10))), "cap", 0, "Tìm khách sạn Đà Lạt");
-        assertThat(result.answer().category()).isEqualTo("MODEL_BUDGET");
-        assertThat(result.budget().modelRequests()).isEqualTo(1); assertThat(f.http).hasValue(0);
+        assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.ANSWER);
+        assertThat(result.budget().modelRequests()).isEqualTo(1); assertThat(f.model).hasValue(1); assertThat(f.http).hasValue(1);
     }
     @Test void proposalCapStillAppliesAfterExtraction() {
-        var provider = f.agent(List.of(r -> text(extraction("SEARCH", "{\"cityName\":\"Đà Lạt\"}")), r -> {
-            var proposals = java.util.stream.IntStream.range(0, 7).mapToObj(i -> proposal("search_hotels", "{}")).toArray(dev.langchain4j.agent.tool.ToolExecutionRequest[]::new);
-            return tools(proposals);
-        }));
-        var result = turn(provider, "proposal-cap", 0, "Tìm khách sạn Đà Lạt");
-        assertThat(result.answer().category()).isEqualTo("PROPOSAL_BUDGET"); assertThat(f.http).hasValue(0);
+        // Phase 3b: proposals after extraction are application-built and counted by the same cap (model-made proposal
+        // batches no longer exist; the 7-proposal stop is asserted on PolicyExecutor in OrchestrationTest).
+        browseFixture();
+        var result = turn(search(extraction("SEARCH", "{\"cityName\":\"Đà Lạt\"}")), "proposal-cap", 0, "Tìm khách sạn Đà Lạt");
+        assertThat(result.budget().toolProposals()).isEqualTo(1); assertThat(result.budget().policyDenials()).isZero();
+        assertThat(result.budget().toolRounds()).isEqualTo(1); assertThat(f.http).hasValue(1); assertThat(f.model).hasValue(1);
     }
     @Test void groundingRemainsAuthoritative() {
         browseFixture();
-        var agent = f.agent(List.of(r -> text(extraction("SEARCH", "{\"cityName\":\"Đà Lạt\"}")),
-                r -> tools(proposal("search_hotels", context(r).path("confirmedCriteria").toString())),
-                r -> text("{\"evidenceIds\":[],\"price\":1,\"available\":true}")));
-        var result = turn(agent, "grounding", 0, "Tìm khách sạn Đà Lạt");
-        assertThat(result.answer().category()).isEqualTo("GROUNDING_REJECTED"); assertThat(result.answer().facts()).isEmpty();
-        assertThat(f.store.findById("grounding").orElseThrow().resultSet()).isNull();
+        var result = turn(search(extraction("SEARCH", "{\"cityName\":\"Đà Lạt\"}")), "grounding", 0, "Tìm khách sạn Đà Lạt");
+        // Every rendered fact is a committed, server-verified evidence record; nothing comes from model text.
+        var state = f.store.findById("grounding").orElseThrow();
+        assertThat(result.answer().facts()).isNotEmpty();
+        assertThat(result.answer().facts()).extracting(GroundingGate.Fact::evidenceId)
+                .isSubsetOf(state.evidence().stream().map(EvidenceLedger.Record::id).toList());
+        assertThat(state.resultSet()).isNotNull();
+        // A fabricated selection with extra claims is still rejected by the gate (formerly the model's final message).
+        var ledger = new EvidenceLedger(state.evidence(), state.criteria().revision(), "grounding-check", f.clock);
+        var rejected = new GroundingGate().validate("{\"evidenceIds\":[],\"price\":1,\"available\":true}", ledger, state.criteria(),
+                new PolicyExecutor.Scope(PolicyExecutor.Intent.BROWSE, null, null));
+        assertThat(rejected.category()).isEqualTo("GROUNDING_REJECTED"); assertThat(rejected.facts()).isEmpty();
     }
     @Test void d2FreshComparisonWithOneExtractionAndPartialFailure() {
         browseFixture();
@@ -245,7 +253,7 @@ class LlmVietnameseOfflineTest {
             var criteria = s.criteria().update(patch(searchArgs(), SearchCriteriaState.Origin.USER_PROVIDED), f.clock);
             lease.commit(new ConversationState("selected", 1, 0, List.of(), criteria, List.of(), s.lastActivity(), s.expiresAt()));
         }
-        var a = f.agent(List.of(r -> tools(proposal("get_public_room", "{\"roomTypeId\":\"" + R + "\"}")), OrchestrationTest::grounded));
+        var a = f.agent();
         // Read source through the actual registry; use the approved typed internal scope, never model identity.
         var detail = a.turn(f.request("selected", 1, PolicyExecutor.Intent.ROOM_DETAIL, Map.of()));
         assertThat(detail.answer().category()).isEqualTo("GROUNDED");
@@ -268,18 +276,16 @@ class LlmVietnameseOfflineTest {
         var a = f.agent(List.of()); var binding = f.store.findById("confirmed").orElseThrow();
         long rev = a.confirmCriteria(TrustedCriteriaConfirmation.explicitInternalAction(binding, 1, binding.criteria().revision(),
                 "synthetic-action", "confirm-group", f.clock.instant(), patch("{\"adults\":2,\"children\":0,\"rooms\":1}", SearchCriteriaState.Origin.USER_PROVIDED)));
-        var sourceAgent = f.agent(List.of(r -> tools(proposal("get_public_room", "{\"roomTypeId\":\"" + R + "\"}")), OrchestrationTest::grounded));
+        var sourceAgent = f.agent();
         var source = sourceAgent.turn(f.request("confirmed", rev, PolicyExecutor.Intent.ROOM_DETAIL, Map.of()));
         assertThat(source.answer().category()).isEqualTo("GROUNDED");
         rev = a.selectTarget("confirmed", source.stateRevision(), source.answer().facts().getFirst().evidenceId(), SelectedTarget.Type.ROOM, 0);
         String message = "Kiểm tra phòng đã chọn cho lịch của tôi";
-        var selected = f.agent(List.of(r -> text(reference("SELECTED", message)),
-                r -> tools(proposal("check_availability", "{\"roomTypeId\":\"" + R + "\",\"checkIn\":\"2026-12-01\",\"checkOut\":\"2026-12-03\",\"quantity\":1}")),
-                OrchestrationTest::grounded));
+        var selected = f.agent(List.of(r -> text(reference("SELECTED", message))));
         f.body = p -> f.fixtures.path("AVAILABLE").path("body").toString();
         var result = turn(selected, "confirmed", rev, message);
         assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.ANSWER);
-        assertThat(result.budget().httpAttempts()).isEqualTo(1); assertThat(result.budget().modelRequests()).isEqualTo(3);
+        assertThat(result.budget().httpAttempts()).isEqualTo(1); assertThat(result.budget().modelRequests()).isEqualTo(1);
         assertThat(result.answer().facts()).filteredOn(v -> v.toolId() == ToolId.A05).singleElement().satisfies(v -> {
             assertThat(v.values().path("available").asBoolean()).isTrue(); assertThat(v.values().path("reservationHold").asBoolean()).isFalse();
         });

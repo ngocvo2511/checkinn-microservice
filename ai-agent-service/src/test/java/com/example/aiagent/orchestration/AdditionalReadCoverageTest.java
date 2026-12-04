@@ -16,17 +16,21 @@ class AdditionalReadCoverageTest {
                 var st = full(); String args = "{}"; PolicyExecutor.Intent intent = PolicyExecutor.Intent.SEARCH;
                 switch (id) {
                     case A06 -> { intent = PolicyExecutor.Intent.LOCATIONS; args = "{\"query\":\"Synthetic\"}"; f.body = p -> "[{\"id\":\"" + H + "\",\"name\":\"Synthetic\",\"parentName\":null,\"parentId\":null,\"type\":\"PROVINCE\"}]"; }
-                    case A07 -> { st.putAll(patch("{\"accommodationTypes\":[\"HOTEL\"]}",SearchCriteriaState.Origin.USER_PROVIDED)); f.body = p -> "[{\"code\":\"HOTEL\",\"label\":\"Hotel\"}]"; }
-                    case A08 -> { st.putAll(patch("{\"amenityCodes\":[\"WIFI\"]}",SearchCriteriaState.Origin.USER_PROVIDED)); f.body = p -> "[{\"code\":\"WIFI\",\"label\":\"Wifi\",\"active\":true,\"revision\":0}]"; }
+                    // Phase 3b: a validated catalog (A07/A08) is followed by the application-planned A01 search in the same turn.
+                    case A07 -> { st.putAll(patch("{\"accommodationTypes\":[\"HOTEL\"]}",SearchCriteriaState.Origin.USER_PROVIDED)); f.body = p -> p.contains("offers/page") ? f.fixtures.path("PAGE").path("body").toString() : "[{\"code\":\"HOTEL\",\"label\":\"Hotel\"}]"; }
+                    case A08 -> { st.putAll(patch("{\"amenityCodes\":[\"WIFI\"]}",SearchCriteriaState.Origin.USER_PROVIDED)); f.body = p -> p.contains("offers/page") ? f.fixtures.path("PAGE").path("body").toString() : "[{\"code\":\"WIFI\",\"label\":\"Wifi\",\"active\":true,\"revision\":0}]"; }
                     case A09 -> { intent = PolicyExecutor.Intent.REVIEWS; args = "{\"hotelIds\":[\""+H+"\"]}"; f.body = p -> "[{\"hotelId\":\""+H+"\",\"totalReviews\":0,\"averageRating\":null}]"; }
                     case A10 -> { intent = PolicyExecutor.Intent.CANCELLATION; f.body = p -> "{\"version\":\"STANDARD_24H_V1\",\"checkInTime\":\"14:00\",\"timeZone\":\"Asia/Ho_Chi_Minh\",\"freeCancellationHours\":24}"; }
                     default -> throw new AssertionError();
                 }
-                String proposalArgs = args;
-                var result = f.agent(List.of(r -> tools(proposal(id.toolName(), proposalArgs)), OrchestrationTest::grounded))
-                        .turn(new AgentOrchestrator.Request(id.name(),0,"synthetic internal scoped request",new PolicyExecutor.Scope(intent,H,R),st,new AtomicBoolean()));
-                assertThat(result.answer().category()).isEqualTo("GROUNDED"); assertThat(result.budget().httpAttempts()).isEqualTo(1);
-                assertThat(result.answer().facts()).singleElement().satisfies(v -> assertThat(v.toolId()).isEqualTo(id));
+                assertThat(DeterministicReadPlanner.arguments(id, new PolicyExecutor.Scope(intent,H,R), SearchCriteriaState.empty().update(st, f.clock)).toString())
+                        .isEqualTo(JSON.readTree(args).toString());
+                boolean catalog = id == ToolId.A07 || id == ToolId.A08;
+                var result = f.agent().turn(new AgentOrchestrator.Request(id.name(),0,"synthetic internal scoped request",new PolicyExecutor.Scope(intent,H,R),st,new AtomicBoolean()));
+                assertThat(result.answer().category()).isEqualTo("GROUNDED"); assertThat(result.budget().httpAttempts()).isEqualTo(catalog ? 2 : 1);
+                assertThat(result.budget().modelRequests()).isZero();
+                if (catalog) assertThat(result.answer().facts()).extracting(GroundingGate.Fact::toolId).containsExactly(id, ToolId.A01);
+                else assertThat(result.answer().facts()).singleElement().satisfies(v -> assertThat(v.toolId()).isEqualTo(id));
                 var row=rows.addObject().put("id",id.name()).put("boundary","Internal scoped Request; not Vietnamese route").put("httpAttempts",result.budget().httpAttempts());
                 row.set("answer",JSON.valueToTree(result.answer())); row.set("budget",JSON.valueToTree(result.budget()));
             } finally { f.close(); }

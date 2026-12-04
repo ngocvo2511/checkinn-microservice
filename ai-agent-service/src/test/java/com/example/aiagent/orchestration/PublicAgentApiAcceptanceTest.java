@@ -25,8 +25,12 @@ import static org.assertj.core.api.Assertions.*;
 @AutoConfigureMockMvc(print = org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrint.NONE, printOnlyOnFailure = false)
 @Import(PublicApiHarness.Fakes.class)
 class PublicAgentApiAcceptanceTest {
-    /** 10B.5C: default is the versioned v2 dataset (only PAPI-REV-001 changed, see its "changes"); v1 stays sealed and replayable. */
-    static final Path DATASET = Path.of(System.getProperty("papi.dataset", "../Docs/ai-agent/gateway-ordered-ingress-v1/public-api-dataset-v2.json"));
+    /**
+     * Phase 3: default is the versioned v4 dataset. Relative to sealed v2 only PAPI-VAL-003 (v3: the model-scripted READ
+     * steps no longer exist) and the last step of PAPI-SEL-001 (v4: every message READs afresh, no cross-turn evidence
+     * reuse) changed; see each file's "changes". v1/v2/v3 stay replayable with -Dpapi.dataset=<path>.
+     */
+    static final Path DATASET = Path.of(System.getProperty("papi.dataset", "../Docs/ai-agent/deterministic-read-v1/public-api-dataset-v4.json"));
     @Autowired MockMvc mvc;
     @Autowired ConversationStore store;
     @LocalServerPort int port;

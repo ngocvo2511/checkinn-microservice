@@ -21,21 +21,43 @@ public final class GroundingGate {
             if (raw == null || raw.length() > 4096) return safe("GROUNDING_REJECTED");
             var root = JSON.readTree(raw);
             if (!root.isObject() || root.size() != 1 || !root.path("evidenceIds").isArray() || root.path("evidenceIds").size() > 6) return safe("GROUNDING_REJECTED");
-            var facts = new ArrayList<Fact>(); var seen = new HashSet<String>();
+            var selected = new ArrayList<EvidenceLedger.Record>(); var seen = new HashSet<String>();
             for (var ref : root.path("evidenceIds")) {
                 if (!ref.isTextual() || !seen.add(ref.textValue())) return safe("GROUNDING_REJECTED");
                 var evidence = ledger.find(ref.textValue()).orElse(null);
                 if (evidence == null || evidence.criteriaRevision() != criteria.revision() || !relevant(evidence, scope)) return safe("GROUNDING_REJECTED");
-                facts.add(new Fact(evidence.id(), evidence.toolId(), evidence.criteriaRevision(), render(evidence, criteria)));
+                selected.add(evidence);
             }
-            if (facts.isEmpty()) return clarification(criteria);
-            if (facts.stream().anyMatch(f -> f.toolId() == ToolId.A01 && inconsistentOnly(f.values()))) return safe("INSUFFICIENT_EVIDENCE");
-            boolean excluded = facts.stream().anyMatch(f -> f.values().path("nonconformingExcluded").asInt() > 0);
-            return new Answer("GROUNDED", (scope.intent() == PolicyExecutor.Intent.BROWSE
-                    ? "Danh sách và giá cơ bản (giá cơ sở/tham khảo) trong trang kết quả vừa đọc; chưa có ngày lưu trú và nhóm khách được xác nhận, chưa kiểm tra phòng trống theo ngày. Giá không phải giá cuối cùng được bảo đảm. Dữ liệu không giữ chỗ. Chưa giữ phòng hoặc tạo booking. Bạn cung cấp ngày nhận/trả phòng và số người lớn, trẻ em, phòng để kiểm tra tiếp."
-                    : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung.")
-                    + (excluded ? " Đã loại kết quả trả về không khớp tiêu chí đã nêu; chỉ hiển thị kết quả khớp trong trang vừa đọc, không phải toàn bộ danh mục." : ""), facts);
+            return answer(selected, criteria, scope);
         } catch (Exception malformed) { return safe("GROUNDING_REJECTED"); }
+    }
+    /**
+     * Application evidence selection: every CURRENT (30s freshness, same criteria revision), scope-relevant record, at
+     * most 6 in ledger order, rendered through the same conformance/answer path. When the same READ (tool and normalized
+     * arguments) was dispatched again, only its latest record is rendered, so a fresh re-read never duplicates facts.
+     * Inventory (A01 offers, A05 availability) is CURRENT only in the turn that read it, so it is never carried over.
+     */
+    public Answer fromEvidence(EvidenceLedger ledger, SearchCriteriaState criteria, PolicyExecutor.Scope scope) {
+        try {
+            var latest = new LinkedHashMap<String, EvidenceLedger.Record>();
+            for (var r : ledger.current()) if (r.criteriaRevision() == criteria.revision() && relevant(r, scope)) {
+                var key = r.toolId() + "|" + r.fingerprint();
+                latest.remove(key); latest.put(key, r);
+            }
+            var selected = latest.values().stream().limit(6).toList();
+            return answer(selected, criteria, scope);
+        } catch (Exception malformed) { return safe("GROUNDING_REJECTED"); }
+    }
+    private Answer answer(List<EvidenceLedger.Record> selected, SearchCriteriaState criteria, PolicyExecutor.Scope scope) {
+        var facts = new ArrayList<Fact>();
+        for (var evidence : selected) facts.add(new Fact(evidence.id(), evidence.toolId(), evidence.criteriaRevision(), render(evidence, criteria)));
+        if (facts.isEmpty()) return clarification(criteria);
+        if (facts.stream().anyMatch(f -> f.toolId() == ToolId.A01 && inconsistentOnly(f.values()))) return safe("INSUFFICIENT_EVIDENCE");
+        boolean excluded = facts.stream().anyMatch(f -> f.values().path("nonconformingExcluded").asInt() > 0);
+        return new Answer("GROUNDED", (scope.intent() == PolicyExecutor.Intent.BROWSE
+                ? "Danh sách và giá cơ bản (giá cơ sở/tham khảo) trong trang kết quả vừa đọc; chưa có ngày lưu trú và nhóm khách được xác nhận, chưa kiểm tra phòng trống theo ngày. Giá không phải giá cuối cùng được bảo đảm. Dữ liệu không giữ chỗ. Chưa giữ phòng hoặc tạo booking. Bạn cung cấp ngày nhận/trả phòng và số người lớn, trẻ em, phòng để kiểm tra tiếp."
+                : "Dữ liệu READ tại thời điểm kiểm tra; giá cơ bản không phải tổng thanh toán, kiểm tra phòng không giữ chỗ. Chính sách hủy là chính sách chung.")
+                + (excluded ? " Đã loại kết quả trả về không khớp tiêu chí đã nêu; chỉ hiển thị kết quả khớp trong trang vừa đọc, không phải toàn bộ danh mục." : ""), facts);
     }
     public boolean relevant(EvidenceLedger.Record record, PolicyExecutor.Scope scope) {
         return switch (scope.intent()) {

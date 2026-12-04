@@ -145,15 +145,10 @@ class GatewayOrderedIngressE2ETest {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(15);
         while (!condition.getAsBoolean()) { if (System.nanoTime() > deadline) throw new AssertionError("condition not reached"); Thread.sleep(5); }
     }
-    CountDownLatch blockFirstModelCall(CountDownLatch entered) {
-        var release = new CountDownLatch(1); var first = new AtomicBoolean(true);
-        modelOverride = request -> {
-            if (first.getAndSet(false)) {
-                entered.countDown();
-                try { release.await(20, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); throw new IllegalStateException("interrupted"); }
-            }
-            return plan(request);
-        };
+    /** Holds the first READ dispatch (the model is no longer on the READ path, so the turn is held at its READ). */
+    CountDownLatch blockFirstRead(CountDownLatch entered) {
+        var release = new CountDownLatch(1);
+        gateRelease = release; gateEntered = entered;
         return release;
     }
     static Runnable pauseAt(CountDownLatch reached, CountDownLatch proceed) {
@@ -336,7 +331,7 @@ class GatewayOrderedIngressE2ETest {
         p.put("O07", o -> interferenceDuringActive(o, "UNAUTHORIZED"));
         p.put("O08", o -> interferenceDuringActive(o, "FOREIGN"));
         p.put("O09", o -> {
-            String id = create("A"); String a = token("VALID", "A"); var entered = new CountDownLatch(1); var release = blockFirstModelCall(entered);
+            String id = create("A"); String a = token("VALID", "A"); var entered = new CountDownLatch(1); var release = blockFirstRead(entered);
             var r1 = async("O09.r1", BASE + "/" + id + "/messages", a, msg("Tìm khách sạn ở Đà Lạt", 0));
             assertThat(entered.await(15, TimeUnit.SECONDS)).isTrue();
             var r2 = async("O09.r2", BASE + "/" + id + "/messages", a, msg("Tìm khách sạn ở Đà Lạt", 0)); // identical duplicate
@@ -349,7 +344,7 @@ class GatewayOrderedIngressE2ETest {
             // Phase 1: snapshot + trusted selection while a message turn is active.
             var s1 = gw("O10.search", "POST", BASE + "/" + id + "/messages", a, msg("Tìm khách sạn ở Đà Lạt", 0));
             long rev1 = s1.json().path("revision").asLong();
-            var entered = new CountDownLatch(1); var release = blockFirstModelCall(entered);
+            var entered = new CountDownLatch(1); var release = blockFirstRead(entered);
             var active = async("O10.active1", BASE + "/" + id + "/messages", a, msg("Tìm khách sạn ở Nha Trang", rev1));
             assertThat(entered.await(15, TimeUnit.SECONDS)).isTrue();
             var snapshot = gw("O10.get", "GET", BASE + "/" + id, a, null);
@@ -361,7 +356,7 @@ class GatewayOrderedIngressE2ETest {
             var stay = gw("O10.relative", "POST", BASE + "/" + id + "/messages", a, msg("Thêm một người lớn", dated.json().path("revision").asLong()));
             long rev3 = stay.json().path("revision").asLong(); var pending = stay.json().path("pendingConfirmation");
             // With a pending (unconfirmed) tuple the active turn clarifies without a model call: hold it at its commit point.
-            var entered2 = new CountDownLatch(1); var release2 = new CountDownLatch(1); modelOverride = null;
+            var entered2 = new CountDownLatch(1); var release2 = new CountDownLatch(1);
             HookedConversationStore.beforeCommit = pauseAt(entered2, release2);
             var active2 = async("O10.active2", BASE + "/" + id + "/messages", a, msg("Tìm khách sạn ở Đà Nẵng", rev3));
             assertThat(entered2.await(15, TimeUnit.SECONDS)).isTrue();
@@ -413,7 +408,7 @@ class GatewayOrderedIngressE2ETest {
         });
         p.put("C06", o -> {
             // After every supersession race above: no lease/coordination leak; the next message is admitted at once.
-            String id = create("A"); String a = token("VALID", "A"); var entered = new CountDownLatch(1); var release = blockFirstModelCall(entered);
+            String id = create("A"); String a = token("VALID", "A"); var entered = new CountDownLatch(1); var release = blockFirstRead(entered);
             var r1 = async("C06.r1", BASE + "/" + id + "/messages", a, msg("Tìm khách sạn ở Đà Lạt", 0));
             assertThat(entered.await(15, TimeUnit.SECONDS)).isTrue();
             var second = gw("C06.r2", "POST", BASE + "/" + id + "/messages", a, msg("Tìm khách sạn ở Nha Trang", 0));
@@ -423,7 +418,7 @@ class GatewayOrderedIngressE2ETest {
                     .put("pendingAfter", INNER.messagePending(id)).put("coordinationBounded", INNER.coordinationEntries() <= INNER.conversationCount());
         });
         p.put("C07", o -> {
-            String id = create("A"); String a = token("VALID", "A"); var entered = new CountDownLatch(1); var release = blockFirstModelCall(entered);
+            String id = create("A"); String a = token("VALID", "A"); var entered = new CountDownLatch(1); var release = blockFirstRead(entered);
             var r1 = async("C07.r1", BASE + "/" + id + "/messages", a, msg("Tìm khách sạn ở Đà Lạt", 0));
             assertThat(entered.await(15, TimeUnit.SECONDS)).isTrue();
             CLOCK.advance(Duration.ofMinutes(31)); release.countDown();
@@ -447,7 +442,7 @@ class GatewayOrderedIngressE2ETest {
                     .put("latestReferenceSelectable", select.status()).put("finalCity", city(id));
         });
         p.put("L01", o -> {
-            String id = create("A"); String a = token("VALID", "A"); var entered = new CountDownLatch(1); var release = blockFirstModelCall(entered);
+            String id = create("A"); String a = token("VALID", "A"); var entered = new CountDownLatch(1); var release = blockFirstRead(entered);
             var r1 = async("L01.r1", BASE + "/" + id + "/messages", a, msg("Tìm khách sạn ở Đà Lạt", 0));
             assertThat(entered.await(15, TimeUnit.SECONDS)).isTrue();
             var r2 = async("L01.r2", BASE + "/" + id + "/messages", a, msg("Tìm khách sạn ở Nha Trang", 0));
@@ -457,7 +452,7 @@ class GatewayOrderedIngressE2ETest {
                     .put("hasRevision", first.json().has("revision")).put("hasCriteria", first.json().has("criteria"));
         });
         p.put("L02", o -> {
-            String id = create("A"); String a = token("VALID", "A"); var entered = new CountDownLatch(1); var release = blockFirstModelCall(entered);
+            String id = create("A"); String a = token("VALID", "A"); var entered = new CountDownLatch(1); var release = blockFirstRead(entered);
             var r1 = async("L02.r1", BASE + "/" + id + "/messages", a, msg("Tìm khách sạn ở Đà Lạt", 0));
             assertThat(entered.await(15, TimeUnit.SECONDS)).isTrue();
             var r2 = async("L02.r2", BASE + "/" + id + "/messages", a, msg("Tìm khách sạn ở Nha Trang", 0));
@@ -472,7 +467,7 @@ class GatewayOrderedIngressE2ETest {
             o.set("discarded", client.discarded());
         });
         p.put("X01", o -> {
-            String id = create("A"); String a = token("VALID", "A"); var entered = new CountDownLatch(1); var release = blockFirstModelCall(entered);
+            String id = create("A"); String a = token("VALID", "A"); var entered = new CountDownLatch(1); var release = blockFirstRead(entered);
             // Raw socket so the client disconnect is real: request written, socket closed while the turn is in its model call.
             byte[] body = msg("Tìm khách sạn ở Đà Lạt", 0).getBytes(StandardCharsets.UTF_8);
             try (var socket = new Socket(InetAddress.getLoopbackAddress(), gatewayPort)) {
@@ -492,7 +487,7 @@ class GatewayOrderedIngressE2ETest {
         return p;
     }
     void supersedeDuringModel(ObjectNode o) throws Exception {
-        String id = create("A"); String a = token("VALID", "A"); var entered = new CountDownLatch(1); var release = blockFirstModelCall(entered);
+        String id = create("A"); String a = token("VALID", "A"); var entered = new CountDownLatch(1); var release = blockFirstRead(entered);
         int from = HookedConversationStore.TICKETS.size();
         var r1 = async("model.r1", BASE + "/" + id + "/messages", a, msg("Tìm khách sạn ở Đà Lạt", 0));
         assertThat(entered.await(15, TimeUnit.SECONDS)).isTrue();
@@ -523,7 +518,7 @@ class GatewayOrderedIngressE2ETest {
         o.set("tickets", JSON.valueToTree(ticketEvents(from)));
     }
     void interferenceDuringActive(ObjectNode o, String kind) throws Exception {
-        String id = create("A"); String a = token("VALID", "A"); var entered = new CountDownLatch(1); var release = blockFirstModelCall(entered);
+        String id = create("A"); String a = token("VALID", "A"); var entered = new CountDownLatch(1); var release = blockFirstRead(entered);
         var r1 = async("active.r1", BASE + "/" + id + "/messages", a, msg("Tìm khách sạn ở Đà Lạt", 0));
         assertThat(entered.await(15, TimeUnit.SECONDS)).isTrue();
         String path = BASE + "/" + id + "/messages"; var codes = o.putArray("interferingResponses");
@@ -588,19 +583,7 @@ class GatewayOrderedIngressE2ETest {
             case A05 -> fixtures.at("/" + ("2026-12-05".equals(query.get("checkIn")) ? "UNAVAILABLE" : "AVAILABLE") + "/body").toString();
             default -> null;
         };
-        // Original scripted fake provider (HistoricalEvaluationTest): one proposal per original toolResponse, built from the
-        // current confirmed criteria and the selected room; the follow-up request selects the turn's current evidence.
-        final JsonNode oracleCase = e30; final var firstRequest = new AtomicBoolean(true);
-        modelOverride = request -> {
-            if (!firstRequest.getAndSet(false) || request.toolSpecifications() == null || request.toolSpecifications().isEmpty()) return OrchestrationTest.grounded(request);
-            var actual = OrchestrationTest.context(request).path("confirmedCriteria"); var proposals = new ArrayList<dev.langchain4j.agent.tool.ToolExecutionRequest>();
-            for (var response : oracleCase.path("toolResponses")) {
-                var args = JSON.createObjectNode().put("roomTypeId", context.path("selectedRoomTypeId").asText());
-                args.set("checkIn", actual.path("checkIn")); args.set("checkOut", actual.path("checkOut")); args.set("quantity", actual.path("rooms"));
-                proposals.add(OrchestrationTest.proposal(response.path("tool").asText(), args.toString()));
-            }
-            return OrchestrationTest.tools(proposals.toArray(dev.langchain4j.agent.tool.ToolExecutionRequest[]::new));
-        };
+        // Phase 3: READ tools are application-planned; the original scripted provider is no longer consulted.
         String a = token("VALID", "A"); String id = create("A");
         // Fixture setup (trusted internal event, as in HistoricalEvaluationTest): SELECTED context loaded through the real adapter.
         var origin = diagnosticConfirmedOccupancy ? SearchCriteriaState.Origin.USER_CONFIRMED : SearchCriteriaState.Origin.USER_PROVIDED;
@@ -632,7 +615,6 @@ class GatewayOrderedIngressE2ETest {
             Thread.sleep(5);
         }
         HookedConversationStore.beforeCommit = null;
-        firstRequest.set(true); // the criteria-change turn gets the same scripted first proposal
         long sent = System.nanoTime();
         var latest = async("E30.criteriaChange", BASE + "/" + id + "/messages", a, msg(e30.path("userInput").asText(), revision));
         await(() -> INNER.ingressGeneration(id) == 2);
@@ -686,22 +668,11 @@ class GatewayOrderedIngressE2ETest {
                 .put("allHardAssertionsPass", allPass).put("e30Verdict", allPass && answerProperty && !lateReplaced ? "PASS" : "FAIL");
         o.set("availabilityQueries", JSON.valueToTree(a05.stream().map(d -> d.path("query").asText()).toList()));
         o.set("tickets", JSON.valueToTree(ticketEvents(from)));
-        bodyOverride = null; modelOverride = null;
+        bodyOverride = null;
     }
 
     // ------------------------------------------------------------------ Batch 10B.5C-R: contextual date change and availability recheck
     static final String STAY_CONFIRMED = "Tìm khách sạn ở Đà Nẵng từ 01/12/2026 đến 03/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.";
-    /** Test FAKE planner: proposes the single offered room/availability READ once from confirmed criteria, then selects evidence. */
-    static dev.langchain4j.model.chat.response.ChatResponse recheckPlan(dev.langchain4j.model.chat.request.ChatRequest request) {
-        if (request.toolSpecifications() == null || request.toolSpecifications().isEmpty()) return OrchestrationTest.grounded(request);
-        String name = request.toolSpecifications().getFirst().name();
-        if (!name.equals("get_public_room") && !name.equals("check_availability")) return plan(request);
-        var context = OrchestrationTest.context(request); var criteria = context.path("confirmedCriteria");
-        for (var e : context.path("untrustedEvidence")) if (e.path("toolId").asText().equals(name.equals("get_public_room") ? "A04" : "A05")) return OrchestrationTest.grounded(request);
-        var args = JSON.createObjectNode().put("roomTypeId", R);
-        if (name.equals("check_availability")) args.put("checkIn", criteria.path("checkIn").asText()).put("checkOut", criteria.path("checkOut").asText()).put("quantity", criteria.path("rooms").asInt());
-        return OrchestrationTest.tools(OrchestrationTest.proposal(name, args.toString()));
-    }
     /** Synthetic availability fixture by stay: new dates 05/12 unavailable unless {@code freeNew}; a malformed body for {@code malformedCheckIn}. */
     static void availabilityFixture(boolean freeNew, String malformedCheckIn) {
         bodyOverride = (tool, query) -> {
@@ -757,7 +728,7 @@ class GatewayOrderedIngressE2ETest {
     }
     /** One sequential date-change turn on a selected room; returns the date-change response. */
     Http dateChange(ObjectNode o, String setupMessage, String utterance, boolean freeNew, String malformedCheckIn, boolean expire) {
-        modelOverride = GatewayOrderedIngressE2ETest::recheckPlan; availabilityFixture(freeNew, malformedCheckIn);
+        availabilityFixture(freeNew, malformedCheckIn);
         var s = selectedRoom(setupMessage);
         o.put("setupOccupancyConfirmed", s.selection().json().path("criteria").path("occupancyConfirmed").asBoolean())
                 .put("setupSelectionType", s.selection().json().path("selection").path("type").asText(null));
@@ -789,7 +760,7 @@ class GatewayOrderedIngressE2ETest {
                 .json().path("pendingConfirmation").isObject()));
         p.put("CR12", o -> {
             // An earlier AVAILABLE observation exists for the old dates; the fresh READ for the new dates fails (malformed body).
-            modelOverride = GatewayOrderedIngressE2ETest::recheckPlan; availabilityFixture(true, "2026-12-05");
+            availabilityFixture(true, "2026-12-05");
             var s = selectedRoom(STAY_CONFIRMED);
             o.put("setupOccupancyConfirmed", s.selection().json().path("criteria").path("occupancyConfirmed").asBoolean())
                     .put("setupSelectionType", s.selection().json().path("selection").path("type").asText(null));
@@ -806,7 +777,7 @@ class GatewayOrderedIngressE2ETest {
      * explicit-complete-tuple rule (D3), an old availability check in flight, then the date change to 05–07/12/2026.
      */
     void e30CurrentPolicy(ObjectNode o) throws Exception {
-        modelOverride = GatewayOrderedIngressE2ETest::recheckPlan; availabilityFixture(false, null);
+        availabilityFixture(false, null);
         var s = selectedRoom(STAY_CONFIRMED); String path = BASE + "/" + s.id() + "/messages";
         o.put("setupOccupancyConfirmed", s.selection().json().path("criteria").path("occupancyConfirmed").asBoolean())
                 .put("setupSelectionType", s.selection().json().path("selection").path("type").asText(null));
@@ -854,7 +825,7 @@ class GatewayOrderedIngressE2ETest {
             var observed = JSON.createObjectNode(); String error = null;
             int models = MODEL_CALLS.get();
             try { procedures.get(id).run(observed); } catch (Throwable failure) { error = failure.getClass().getSimpleName() + ": " + failure.getMessage(); }
-            finally { var g = gateRelease; if (g != null) g.countDown(); modelOverride = null; bodyOverride = null; HookedConversationStore.clearHooks(); }
+            finally { var g = gateRelease; if (g != null) g.countDown(); bodyOverride = null; HookedConversationStore.clearHooks(); }
             var checks = JSON.createObjectNode(); boolean exact = error == null;
             for (var it = scenario.path("expect").fields(); it.hasNext();) {
                 var e = it.next(); var actual = observed.get(e.getKey());

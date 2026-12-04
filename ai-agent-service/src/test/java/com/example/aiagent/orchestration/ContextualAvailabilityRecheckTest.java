@@ -55,23 +55,9 @@ class ContextualAvailabilityRecheckTest {
         server.start();
         registry = new ToolRegistry(true, URI.create("http://127.0.0.1:" + server.getAddress().getPort()), Duration.ofSeconds(1), Duration.ofSeconds(1), clock);
         store = new InMemoryConversationStore(clock);
-        agent = new AgentOrchestrator(limits(), (request, control) -> planner(request), registry, store, clock, new SimpleMeterRegistry());
+        agent = new AgentOrchestrator(limits(), (request, control) -> { throw new AssertionError("READ path must not call the model"); }, registry, store, clock, new SimpleMeterRegistry());
     }
     @AfterEach void stop() throws Exception { agent.close(); registry.close(); server.stop(0); }
-
-    /** Scripted FAKE planner: proposes the single offered READ (room detail, then availability), then selects evidence. */
-    static ChatResponse planner(ChatRequest request) {
-        var context = context(request);
-        if (request.toolSpecifications() == null || request.toolSpecifications().isEmpty()) return grounded(request);
-        String name = request.toolSpecifications().getFirst().name(); var c = context.path("confirmedCriteria");
-        for (var e : context.path("untrustedEvidence")) if (e.path("toolId").asText().equals("A05")) return grounded(request);
-        return switch (name) {
-            case "get_public_room" -> tools(proposal(name, "{\"roomTypeId\":\"" + R + "\"}"));
-            case "check_availability" -> tools(proposal(name, JSON.createObjectNode().put("roomTypeId", R).put("checkIn", c.path("checkIn").asText())
-                    .put("checkOut", c.path("checkOut").asText()).put("quantity", c.path("rooms").asInt()).toString()));
-            default -> grounded(request);
-        };
-    }
 
     /** Selected room R at 01–03/12/2026 with the given occupancy provenance (fresh A04 identity evidence of this conversation). */
     long selectedRoom(String id, SearchCriteriaState.Origin occupancy) {

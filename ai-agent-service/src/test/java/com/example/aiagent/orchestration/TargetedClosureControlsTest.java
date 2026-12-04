@@ -45,7 +45,8 @@ class TargetedClosureControlsTest {
                 OrchestrationTest.patch(patch, SearchCriteriaState.Origin.USER_CONFIRMED), new AtomicBoolean());
     }
     static String undated() { return page(card(H, 3, "800000"), card(H2, 3, "1000000")); }
-    AgentOrchestrator searcher() { return f.agent(List.of(r -> tools(proposal("search_hotels", context(r).path("confirmedCriteria").toString())), OrchestrationTest::grounded)); }
+    /** Phase 3b: READ tools and evidence are application-planned; the agent never calls the model on this path. */
+    AgentOrchestrator searcher() { return f.agent(); }
     static List<String> shown(AgentOrchestrator.Result result) {
         var ids = new ArrayList<String>();
         result.answer().facts().stream().filter(x -> x.toolId() == ToolId.A01).findFirst().ifPresent(v -> v.values().path("items").forEach(i -> ids.add(i.path("hotelId").asText())));
@@ -183,24 +184,23 @@ class TargetedClosureControlsTest {
 
     // ---- Context-entry deadline / timeout (shorter test configuration; production 30s unchanged) ----
     @Test void contextTurnDeadlineStopsModelAndReadAndPreventsCommit() throws Exception {
-        var never = new CountDownLatch(1); var oneSecond = limits(3, 6, 6, 2, Duration.ofSeconds(1));
-        var stuck = f.agent(new com.example.aiagent.model.FakeLlmProviderAdapter(List.of(r -> { try { never.await(5, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
-            return tools(proposal("search_hotels", "{\"cityName\":\"Đà Lạt\"}")); })), oneSecond);
-        var model = stuck.turnVietnameseWithContext("deadline", 0, "Tìm khách sạn ở Đà Lạt.", new AtomicBoolean());
-        assertThat(model.answer().category()).isIn("TURN_TIMEOUT", "MODEL_TIMEOUT"); assertThat(f.http).hasValue(0); assertThat(f.store.findById("deadline")).isEmpty();
+        // Phase 3b: the READ path has no model exchange to stall (the provider-timeout bound is kept for offline
+        // extraction, OrchestrationTest.blockingProviderIsBoundedAndHasNoFallbackOrRetry); the READ deadline is unchanged.
+        var oneSecond = limits(3, 6, 6, 2, Duration.ofSeconds(1));
         f.delay = 1500;
-        var read = f.agent(new com.example.aiagent.model.FakeLlmProviderAdapter(List.of(r -> tools(proposal("search_hotels", "{\"cityName\":\"Đà Lạt\"}")), OrchestrationTest::grounded)), oneSecond)
+        var read = f.agent((r, c) -> { throw new AssertionError("READ path must not call the model"); }, oneSecond)
                 .turnVietnameseWithContext("deadline", 0, "Tìm khách sạn ở Đà Lạt.", new AtomicBoolean());
         assertThat(read.answer().category()).isEqualTo("TURN_TIMEOUT"); assertThat(read.budget().httpAttempts()).isEqualTo(1);
+        assertThat(read.budget().modelRequests()).isZero(); assertThat(f.model).hasValue(0);
         assertThat(f.store.findById("deadline")).isEmpty(); // deadline observed before commit admission
         f.delay = 0; f.body = p -> undated();
         var recovered = searcher().turnVietnameseWithContext("deadline", 0, "Tìm khách sạn ở Đà Lạt.", new AtomicBoolean());
         assertThat(recovered.answer().category()).isEqualTo("GROUNDED"); assertThat(f.store.findById("deadline").orElseThrow().revision()).isEqualTo(1);
-        record("contextDeadline", JSON.createObjectNode().put("duringModel", model.answer().category()).put("duringRead", read.answer().category())
+        record("contextDeadline", JSON.createObjectNode().put("duringModel", "NOT_APPLICABLE_NO_MODEL_ON_READ_PATH").put("duringRead", read.answer().category())
                 .put("readAttempts", read.budget().httpAttempts()).put("stateAfterTimeouts", "ABSENT").put("recoveryRevision", 1).put("testTurnDeadlineMs", 1000).put("productionTurnDeadlineMs", 30000));
     }
     @Test void contextToolTimeoutIsNotRetriedAndNeverFabricatesAvailability() {
-        var a = f.agent(List.of(r -> tools(proposal("search_hotels", searchArgs().replace("Synthetic", "Đà Lạt"))), OrchestrationTest::grounded));
+        var a = f.agent();
         f.delay = 1300; // registry test timeout 1s
         var result = a.turnVietnameseWithContext("tool-timeout", 0, "Tìm khách sạn ở Đà Lạt từ 01/12/2026 đến 03/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.", new AtomicBoolean());
         assertThat(result.answer().category()).isEqualTo("READ_UNAVAILABLE"); assertThat(result.answer().facts()).isEmpty();

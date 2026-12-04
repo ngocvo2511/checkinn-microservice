@@ -31,7 +31,7 @@ class VietnameseConversationFixTest {
                 ((com.fasterxml.jackson.databind.node.ObjectNode) item.path("offer")).put("checkIn", "2026-12-15").put("checkOut", "2026-12-17");
             }); return body.toString();
         };
-        var agent = harness.agent(List.of(r -> tools(proposal("search_hotels", context(r).path("confirmedCriteria").toString())), OrchestrationTest::grounded));
+        var agent = harness.agent();
         var a = turn(agent, "ux-a", 0, "Tìm khách sạn ở Đà Lạt ngày 15/12/2026.");
         assertThat(a.answer().category()).isEqualTo("NEED_DATES"); assertThat(a.answer().message()).contains("nhận", "trả").doesNotContain("ở đâu", "người lớn");
         var b = turn(agent, "ux-a", 1, "15/12/2026 đến 17/12/2026.");
@@ -89,15 +89,15 @@ class VietnameseConversationFixTest {
     }
     @ParameterizedTest @ValueSource(strings = {"ba người lớn, không trẻ em, một phòng", "ngày năm tháng mười hai năm hai nghìn không trăm hai mươi sáu đến ngày bảy tháng mười hai năm hai nghìn không trăm hai mươi sáu"})
     void expandedGrammarCannotReuseOldInventory(String change) {
-        var old = new AtomicReference<String>();
-        var agent = harness.agent(List.of(r -> tools(proposal("search_hotels", context(r).path("confirmedCriteria").toString())), r -> {
-            old.set(context(r).at("/untrustedEvidence/0/evidenceId").asText()); return grounded(r);
-        }, r -> {
-            assertThat(context(r).path("untrustedEvidence")).isEmpty(); return text("{\"evidenceIds\":[\"" + old.get() + "\"]}");
-        }));
-        assertThat(turn(agent, "ux-evidence", 0, "Đà Lạt 1/12/2026 đến 3/12/2026, hai người lớn, không trẻ em, một phòng").answer().category()).isEqualTo("GROUNDED");
+        var agent = harness.agent();
+        var first = turn(agent, "ux-evidence", 0, "Đà Lạt 1/12/2026 đến 3/12/2026, hai người lớn, không trẻ em, một phòng");
+        assertThat(first.answer().category()).isEqualTo("GROUNDED");
+        var old = first.answer().facts().stream().map(GroundingGate.Fact::evidenceId).toList();
         var result = turn(agent, "ux-evidence", 1, change);
-        assertThat(result.answer().category()).isEqualTo("GROUNDING_REJECTED"); assertThat(result.answer().facts()).isEmpty(); assertThat(result.budget().httpAttempts()).isZero();
+        // Phase 3b: the changed group/stay is a new criteria revision; the old offer is never cited, a fresh READ is made.
+        assertThat(result.answer().facts()).extracting(GroundingGate.Fact::evidenceId).doesNotContainAnyElementsOf(old);
+        assertThat(result.answer().facts()).allSatisfy(fact -> assertThat(fact.criteriaRevision()).isEqualTo(2));
+        assertThat(result.budget().httpAttempts()).isEqualTo(1); assertThat(result.budget().modelRequests()).isZero();
         assertThat(harness.store.findById("ux-evidence").orElseThrow().criteria().revision()).isEqualTo(2);
     }
     @Test void expandedGrammarUsesExistingLeaseRevisionAndTtl() {

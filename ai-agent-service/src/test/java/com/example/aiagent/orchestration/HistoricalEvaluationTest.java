@@ -1,6 +1,7 @@
 package com.example.aiagent.orchestration;
 
 import com.example.aiagent.model.FakeLlmProviderAdapter;
+import com.example.aiagent.model.LlmProviderAdapter;
 import com.example.aiagent.tools.*;
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.node.*;
@@ -111,25 +112,9 @@ class HistoricalEvaluationTest {
                 }
             }
             setup.set(false); AtomicInteger modelCalls = new AtomicInteger();
-            var provider = new FakeLlmProviderAdapter(List.of(request -> {
-                modelCalls.incrementAndGet(); var proposals = new ArrayList<dev.langchain4j.agent.tool.ToolExecutionRequest>();
-                var behavior = c.path("expectedToolBehavior");
-                if (behavior.has("scriptedModelProposals")) for (var p : behavior.get("scriptedModelProposals")) proposals.add(proposal(p.path("tool").asText(), p.path("arguments").toString()));
-                else if (behavior.has("scriptedProposal")) {
-                    var p = behavior.get("scriptedProposal"); proposals.add(proposal(p.path("tool").asText(), p.path("arguments").toString()));
-                } else for (var response : c.path("toolResponses")) {
-                    String name = response.path("tool").asText(); var args = JSON.createObjectNode();
-                    var actual = (ObjectNode) context(request).path("confirmedCriteria");
-                    if (name.equals("search_hotels")) args.setAll(actual);
-                    else if (name.equals("get_hotel") || name.equals("list_public_rooms")) args.put("hotelId", context.path("selectedHotelId").asText());
-                    else {
-                        args.put("roomTypeId", context.path("selectedRoomTypeId").asText());
-                        if (name.equals("check_availability")) { args.set("checkIn", actual.path("checkIn")); args.set("checkOut", actual.path("checkOut")); args.set("quantity", actual.path("rooms")); }
-                    }
-                    proposals.add(proposal(name, args.toString()));
-                }
-                return proposals.isEmpty() ? grounded(request) : tools(proposals.toArray(dev.langchain4j.agent.tool.ToolExecutionRequest[]::new));
-            }, request -> { modelCalls.incrementAndGet(); return grounded(request); }));
+            // Phase 3: READ tools and evidence are application-planned; the oracle's scripted model proposals are never
+            // consulted. Any provider call is counted and fails the case, so modelRequests == modelCalls == 0.
+            LlmProviderAdapter provider = (request, control) -> { modelCalls.incrementAndGet(); throw new AssertionError("READ path must not call the model"); };
             try (var agent = new AgentOrchestrator(limits(), provider, registry, store, clock, meters)) {
                 var result = Boolean.getBoolean("context.historical")
                         ? agent.turnVietnameseWithContext(id, revision, c.path("userInput").asText(), new AtomicBoolean())

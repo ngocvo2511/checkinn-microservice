@@ -18,7 +18,7 @@ final class GatewayReadClient implements AutoCloseable {
     static final int MAX_BODY_BYTES = 256 * 1024;
     private final URI origin;
     private final CloseableHttpClient client;
-    GatewayReadClient(URI origin, Duration connectTimeout) {
+    GatewayReadClient(URI origin, Duration connectTimeout, int maxConnections) {
         if (origin == null || !Set.of("http", "https").contains(origin.getScheme()) || origin.getHost() == null
                 || origin.getRawUserInfo() != null || origin.getRawQuery() != null || origin.getRawFragment() != null
                 || !(origin.getRawPath().isEmpty() || origin.getRawPath().equals("/"))
@@ -26,8 +26,9 @@ final class GatewayReadClient implements AutoCloseable {
                 || connectTimeout.toMillis() < 1
                 || connectTimeout.compareTo(Duration.ofSeconds(3)) > 0)
             throw new IllegalArgumentException("Invalid trusted Gateway origin/connect timeout");
+        if (maxConnections < 1 || maxConnections > ToolRegistry.MAX_CONCURRENT_CALLS_LIMIT) throw new IllegalArgumentException("Invalid Gateway connection pool");
         this.origin = origin;
-        var pool = PoolingHttpClientConnectionManagerBuilder.create().setMaxConnTotal(2).setMaxConnPerRoute(2)
+        var pool = PoolingHttpClientConnectionManagerBuilder.create().setMaxConnTotal(maxConnections).setMaxConnPerRoute(maxConnections)
                 .setDefaultConnectionConfig(ConnectionConfig.custom()
                         .setConnectTimeout(Timeout.ofMilliseconds(connectTimeout.toMillis()))
                         .setSocketTimeout(Timeout.ofSeconds(10)).build()).build();

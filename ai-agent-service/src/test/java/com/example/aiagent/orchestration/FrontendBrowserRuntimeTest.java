@@ -8,7 +8,7 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 
-/** Opt-in browser bridge. Reuses 10B.6A scripted planner; all HTTP/auth/domain boundaries remain real.
+/** Opt-in browser bridge. Reuses the 10B.6A FAKE provider bean (never called on the READ path since Phase 3); all HTTP/auth/domain boundaries remain real.
  * No Gemini, seed, migration or provider call. Runner owns the stop marker and bounds lifetime to 20 minutes. */
 @EnabledIfEnvironmentVariable(named = "CHECKINN_FRONTEND_BROWSER_RUNTIME", matches = "true")
 @SpringBootTest(classes = AiAgentApplication.class, webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT, properties = {
