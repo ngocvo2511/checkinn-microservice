@@ -1,4 +1,4 @@
-"""Render review-only SQL from the five V1 files. Never connects, creates secrets or applies SQL."""
+"""Render review-only SQL from the five canonical V1..Vn chains. Never connects, creates secrets or applies SQL."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -17,6 +17,29 @@ IMMUTABLE = {
 }
 
 
+def canonical_chain(owner):
+    folder = ROOT / (owner + '-service/src/main/resources/db/canonical')
+    files = {}
+    for path in folder.iterdir():
+        match = re.fullmatch(r'V([1-9][0-9]*)__[A-Za-z0-9_]+\.sql', path.name)
+        if not match or int(match.group(1)) in files:
+            raise ValueError('Unexpected or duplicate canonical file; review required')
+        files[int(match.group(1))] = path
+    if sorted(files) != list(range(1, len(files) + 1)) or files[1].name != 'V1__canonical_schema.sql':
+        raise ValueError('Canonical versions must be contiguous from V1__canonical_schema.sql')
+    return [files[v] for v in sorted(files)]
+
+
+def schema_objects(sql):
+    tables = re.findall(r'CREATE TABLE (?:IF NOT EXISTS )?(?:public\.)?([a-z_][a-z_0-9]*)\s*\(', sql, re.I)
+    sequences = re.findall(r'CREATE SEQUENCE (?:IF NOT EXISTS )?(?:public\.)?([a-z_][a-z_0-9]*)', sql, re.I)
+    # Only conventional column identity sequences are recognized; reject any unrecognized identity layout.
+    for table, body in re.findall(r'CREATE TABLE (?:IF NOT EXISTS )?(?:public\.)?([a-z_][a-z_0-9]*)\s*\((.*?)\n\);', sql, re.I | re.S):
+        for column in re.findall(r'^\s*([a-z_][a-z_0-9]*)\s+[^\n,]*GENERATED\s+(?:BY DEFAULT|ALWAYS)\s+AS IDENTITY', body, re.I | re.M):
+            sequences.append(table + '_' + column + '_seq')
+    return tables, sequences
+
+
 def identifier(value):
     if not re.fullmatch(r'[a-z][a-z0-9_]{0,62}', value):
         raise ValueError('Invalid SQL identifier (value withheld)')
@@ -30,16 +53,16 @@ def render(owner, project, database='postgres', administrator='postgres'):
     identifier(administrator)
     migrator = 'checkinn_' + owner + '_migrator'
     app = 'checkinn_' + owner + '_app'
-    v1 = ROOT / (owner + '-service/src/main/resources/db/canonical/V1__canonical_schema.sql')
-    sql = v1.read_text(encoding='utf-8')
-    tables = re.findall(r'CREATE TABLE (?:public\.)?([a-z_][a-z_0-9]*)\s*\(', sql, re.I)
-    sequences = re.findall(r'CREATE SEQUENCE (?:public\.)?([a-z_][a-z_0-9]*)', sql, re.I)
-    # V1 uses only conventional column identity sequences; reject any unrecognized identity layout.
-    for table, body in re.findall(r'CREATE TABLE (?:public\.)?([a-z_][a-z_0-9]*)\s*\((.*?)\n\);', sql, re.I | re.S):
-        for column in re.findall(r'^\s*([a-z_][a-z_0-9]*)\s+[^\n,]*GENERATED\s+(?:BY DEFAULT|ALWAYS)\s+AS IDENTITY', body, re.I | re.M):
-            sequences.append(table + '_' + column + '_seq')
+    chain = canonical_chain(owner)
+    v1 = chain[0]
+    tables, sequences = schema_objects(v1.read_text(encoding='utf-8'))
+    # The V1 inventory is frozen; later files may only add objects, which the grants below then cover.
     if len(tables) != {'user': 7, 'hotel': 24, 'booking': 7, 'revenue': 5, 'regulations': 3}[owner]:
         raise ValueError('Canonical table inventory changed; review required')
+    for follow_up in chain[1:]:
+        more_tables, more_sequences = schema_objects(follow_up.read_text(encoding='utf-8'))
+        tables += [t for t in more_tables if t not in tables]
+        sequences += [q for q in more_sequences if q not in sequences]
     for name in tables + sequences:
         identifier(name)
     if not set(IMMUTABLE[owner]).issubset(tables):
@@ -112,13 +135,14 @@ ALTER ROLE {app} LOGIN;
 COMMIT;
 """
 
+    history_pairs = ', '.join(f"('{i}','{path.name}')" for i, path in enumerate(chain, 1))
     grants = header + 'BEGIN;\n' + guard(migrator)
     grants += f"""DO $history$
 BEGIN
-  IF (SELECT count(*) FROM public.flyway_schema_history) <> 1 OR
+  IF (SELECT count(*) FROM public.flyway_schema_history) <> {len(chain)} OR
      (SELECT count(*) FROM public.flyway_schema_history
-       WHERE version='1' AND type='SQL' AND script='V1__canonical_schema.sql' AND success) <> 1 THEN
-    RAISE EXCEPTION 'Exact successful canonical V1 history required';
+       WHERE type='SQL' AND success AND (version, script) IN ({history_pairs})) <> {len(chain)} THEN
+    RAISE EXCEPTION 'Exact successful canonical V1..V{len(chain)} history required';
   END IF;
   IF (SELECT count(*) FROM pg_class WHERE relnamespace='public'::regnamespace
        AND relkind IN ('r','p') AND relowner=current_user::regrole) <> {len(tables) + 1} THEN
@@ -175,7 +199,9 @@ COMMIT;
         '03-postmigration-grants.sql': grants,
         '04-readonly-verification.sql': readonly,
     }, {'owner': owner, 'migrator': migrator, 'runtimeRole': app, 'tables': tables,
-        'sequences': sequences, 'v1Sha256': hashlib.sha256(v1.read_bytes()).hexdigest()}
+        'sequences': sequences, 'v1Sha256': hashlib.sha256(v1.read_bytes()).hexdigest(),
+        'migrations': [{'version': i, 'script': path.name, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+                       for i, path in enumerate(chain, 1)]}
 
 
 def main():
@@ -197,6 +223,9 @@ def main():
         scripts, info = render(owner, p[owner+'.project'])
         if p[owner+'.v1Sha256'] != info['v1Sha256'] or p[owner+'.serverMajor'] != '17':
             raise ValueError('V1 hash/server major mismatch')
+        for migration in info['migrations'][1:]:
+            if p.get(f"{owner}.v{migration['version']}Sha256") != migration['sha256']:
+                raise ValueError('Canonical follow-up migration lacks an approved manifest hash')
         dest = out / owner
         dest.mkdir()
         for name, body in scripts.items():

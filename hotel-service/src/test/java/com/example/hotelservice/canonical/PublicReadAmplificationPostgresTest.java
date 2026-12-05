@@ -103,7 +103,9 @@ class PublicReadAmplificationPostgresTest {
         assertThat(migrationJdbc.queryForObject("SELECT count(*) FROM information_schema.tables WHERE table_schema='public'", Long.class)).isZero();
         var flyway = org.flywaydb.core.Flyway.configure().dataSource(migrationDs).locations("classpath:db/canonical").defaultSchema("public")
                 .schemas("public").baselineOnMigrate(false).cleanDisabled(true).outOfOrder(false).validateOnMigrate(true).load();
-        assertThat(flyway.migrate().migrationsExecuted).isEqualTo(1);
+        int canonicalFiles = flyway.info().pending().length;
+        assertThat(canonicalFiles).isPositive();
+        assertThat(flyway.migrate().migrationsExecuted).isEqualTo(canonicalFiles);
         migrationJdbc.execute("GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO " + app);
         migrationJdbc.execute("REVOKE ALL ON flyway_schema_history FROM " + app);
         var ds = counting(new DriverManagerDataSource(url, app, System.getenv("BATCH5B_APP_PASSWORD")));

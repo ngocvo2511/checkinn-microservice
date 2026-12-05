@@ -136,3 +136,10 @@ Không xóa private runtime.private.json/.env/targets/review/CA để reset mộ
 Acceptance đã seal. Hosted acceptance scripts từ chối write trên session hoàn tất; cần một lượt development mới được phê duyệt, fixture identifiers riêng trước khi lặp lại. Không reset loyalty balances của account đã tương tác hoặc xóa test rows. Sources ở tools/supabase-runner, helper Java ở acceptance/java; compile JDK21 với standalone runner jar/dependency10.22 và runtime library jars của service. Không đưa secrets vào java arguments. OTP/JWT/fixture secrets chỉ private, không paste raw logs.
 
 Backend regression cuối: từng owner chạy `mvn -o -B -ntp -f <owner>-service/pom.xml test '-Dtest=!*ApplicationTests'`. Không dùng default context với database demo. Opt-in local canonical tests giữ guard loopback/name/data-dir, không chuyển test tạo/migrate local DB sang hosted. Frontend: `npm run test:regression` và `npx tsc --noEmit --incremental false`.
+
+## Canonical follow-up migrations (04/12/2026)
+
+`HostedRunner` accepts an ordered canonical chain V1..Vn instead of exactly V1. Commands: `preflight`/`migrate`
+for an empty project (applies V1..Vn) and `preflight-upgrade`/`upgrade` for a project already at V1..Vk
+(applies only V<k+1>..Vn). Manifest keys, approval fields and stop codes are listed in
+[docker/README.md, "Canonical schema follow-up migrations (04/12/2026)"](../../docker/README.md).

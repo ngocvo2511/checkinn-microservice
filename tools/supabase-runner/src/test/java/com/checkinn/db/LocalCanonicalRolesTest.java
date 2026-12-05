@@ -51,11 +51,14 @@ class LocalCanonicalRolesTest {
         }
         PGSimpleDataSource source=new PGSimpleDataSource();source.setUrl(url);source.setUser(migrator);source.setPassword(migratorPassword);
         try(Connection c=source.getConnection()) {HostedRunner.cleanBusinessSchema(c);HostedRunner.security(c,target);}
-        var flyway=HostedRunner.canonicalFlyway(source,root.resolve(owner+"-service/src/main/resources/db/canonical"));
-        assertThat(flyway.migrate().migrationsExecuted).isEqualTo(1);
+        Path canonical=root.resolve(owner+"-service/src/main/resources/db/canonical");
+        long files;
+        try(var listing=Files.list(canonical)){files=listing.filter(f->f.getFileName().toString().matches("V[1-9][0-9]*__.*\\.sql")).count();}
+        var flyway=HostedRunner.canonicalFlyway(source,canonical);
+        assertThat(flyway.migrate().migrationsExecuted).isEqualTo((int)files);
         flyway.validate();assertThat(flyway.migrate().migrationsExecuted).isZero();
         try(Connection c=source.getConnection()) {
-            assertThat(HostedRunner.scalar(c,"select count(*) from public.flyway_schema_history")).isEqualTo(1L);
+            assertThat(HostedRunner.scalar(c,"select count(*) from public.flyway_schema_history")).isEqualTo(files);
             assertThat(HostedRunner.scalar(c,"select count(*) from information_schema.tables where table_schema='public' and table_name<>'flyway_schema_history'"))
                 .isEqualTo((long)info.path("tables").size());
             // Creator defaults deny API access immediately after V1, BEFORE post-migration revokes.

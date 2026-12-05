@@ -44,6 +44,51 @@ It seeds the reviewed Vietnam catalog (34 provinces, 40 destinations, idempotent
 `checkinn_place`. `checkinn_social` is still created by `social-db-init`. Clone-based smoke scripts
 that expect legacy fixtures are not revalidated on this volume.
 
+### Canonical schema follow-up migrations (04/12/2026)
+
+Supersedes "canonical is frozen at V1" wherever older sections, the canonical smoke text below or
+the Batch 5B/6B reports say so. Each owner's `src/main/resources/db/canonical` (user, hotel, booking,
+revenue, regulations) now holds an ordered chain `V1__canonical_schema.sql`, `V2__*.sql` … `V<n>__*.sql`.
+
+- Versions are contiguous integers from 1, one file per version, only `V<n>__<name>.sql` files (no
+  `R__`/`U__`, no `V2_1`, no padding). Never edit a file that has been applied anywhere; add `V<n+1>`.
+- Every `db/migration` change that affects a table, column, constraint or index validated by the
+  canonical profile (`ddl-auto: validate`) gets a matching canonical follow-up file in the same change.
+- All tooling now expects the full chain: `CanonicalSmokeMigrate.java` (executed count = file count,
+  history exactly V1..Vn, rerun no-op), `Docs/ai-agent/local-backend-runtime-integration-v1/local_cluster.py`
+  (applies every file in version order), `tools/supabase-runner` `HostedRunner` and `prepare-role-review.py`.
+
+Apply pending files to the Test overlay (`checkinn-test`, volume `checkinn-test_postgres-test-canonical-data`
+only; owner databases must already have canonical V1 history; a history that is not a successful V1..Vk
+prefix of the folder is refused). It runs Flyway 10.22 `migrate` then `validate` per owner with pending files
+and prints what it applied:
+
+```powershell
+python -X utf8 docker/migrate-test-canonical.py --dry-run   # list pending files per owner
+python -X utf8 docker/migrate-test-canonical.py
+.\docker\stack.ps1 -Test -Action Up -Scope App
+```
+
+A fresh volume still starts with `docker/init-test-canonical.py`; follow it with this script so V2..Vn are applied.
+Test services connect as the owning role, so no grants follow on the Test overlay.
+
+Hosted (`supabase-dev`) databases go through `tools/supabase-runner` `HostedRunner` only:
+
+- The target manifest keeps `<owner>.v1Sha256` and needs one reviewed hash per extra file:
+  `<owner>.v2Sha256=<sha256>`, `<owner>.v3Sha256=…`. A file without a matching hash stops with
+  `CANONICAL_UNAPPROVED_MIGRATION`; a gap stops with `CANONICAL_VERSION_GAP`; a manifest hash for a
+  missing file stops with `CANONICAL_MANIFEST_VERSION_MISSING`.
+- Fresh project: `preflight` / `migrate`, approval `operation=canonical-bootstrap`, `toVersion=<n>` and
+  `v1Sha256`..`v<n>Sha256` (`operation=canonical-v1` stays valid only while the folder holds V1 alone).
+- Project already at V1..Vk: `preflight-upgrade` prints the inventory hash; pin it as
+  `<owner>.upgradeInventorySha256`, then `upgrade` with approval `operation=canonical-upgrade`,
+  `fromVersion=<k>`, `toVersion=<n>` and exactly `v<k+1>Sha256`..`v<n>Sha256`. History that is not a
+  successful canonical prefix stops with `HISTORY_NOT_CANONICAL_PREFIX`.
+- After a file that adds tables or sequences, re-run the owner's runtime grants: regenerate and run
+  `03-postmigration-grants.sql` from `prepare-role-review.py` on hosted projects, or
+  `db/security/runtime-grants.sql` on any other database with a separate runtime role. New tables get
+  no automatic runtime DML.
+
 ### Canonical disposable Gateway smoke (Batch 9C, 18/11/2026)
 
 The retained `checkinn-test` PostgreSQL volume is a pre-UUID developer clone

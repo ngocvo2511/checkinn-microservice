@@ -1,11 +1,11 @@
 """Batch 10B.6A: create/start/stop/destroy ONLY a test-owned loopback PostgreSQL cluster.
 
 Never touches the user's existing PostgreSQL service (5432) or any hosted database. Connection material is written
-to .local/evidence/batch-10b6a/ (Git-ignored) and is never printed. Schema = each owner's canonical V1 baseline,
-applied by the owner role; the runtime role receives the DML grants of db/security/runtime-grants.sql (minus the
+to .local/evidence/batch-10b6a/ (Git-ignored) and is never printed. Schema = each owner's canonical V1..Vn chain,
+applied in version order by the owner role; the runtime role receives the DML grants of db/security/runtime-grants.sql (minus the
 flyway_schema_history line: no Flyway history exists in this cluster and none is forged).
 """
-import argparse, json, os, secrets, shutil, socket, subprocess, tempfile
+import argparse, json, os, re, secrets, shutil, socket, subprocess, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -16,6 +16,19 @@ BIN = Path(os.environ.get('CHECKINN_PG_BIN', 'C:/Program Files/PostgreSQL/18/bin
 PORT = 55496
 OWNERS = ('user', 'hotel', 'booking')
 ADMIN = 'b10b6a_admin'
+
+
+def canonical_chain(owner):
+    folder = ROOT / f'{owner}-service/src/main/resources/db/canonical'
+    files = {}
+    for path in folder.iterdir():
+        match = re.fullmatch(r'V([1-9][0-9]*)__[A-Za-z0-9_]+\.sql', path.name)
+        if not match:
+            raise RuntimeError(f'Unexpected file in {owner} canonical folder: {path.name}')
+        files[int(match.group(1))] = path
+    if sorted(files) != list(range(1, len(files) + 1)):
+        raise RuntimeError(f'{owner} canonical versions are not contiguous from V1')
+    return [files[v] for v in sorted(files)]
 
 
 def run(name, *args, env=None):
@@ -69,8 +82,8 @@ def init():
         psql('postgres', '-c', f'CREATE DATABASE {db} OWNER {migrator};')
         psql('postgres', '-c', f'REVOKE ALL ON DATABASE {db} FROM PUBLIC; GRANT CONNECT ON DATABASE {db} TO {app};')
         psql(db, '-c', f'ALTER SCHEMA public OWNER TO {migrator};')
-        baseline = ROOT / f'{owner}-service/src/main/resources/db/canonical/V1__canonical_schema.sql'
-        psql(db, '-1', '-f', baseline, user=migrator, password=msecret)
+        for migration in canonical_chain(owner):
+            psql(db, '-1', '-f', migration, user=migrator, password=msecret)
         grants = [f'REVOKE ALL ON SCHEMA public FROM PUBLIC;', f'GRANT USAGE ON SCHEMA public TO {app};',
                   f'GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO {app};',
                   f'GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO {app};']
