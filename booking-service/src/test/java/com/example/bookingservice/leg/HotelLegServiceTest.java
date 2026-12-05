@@ -20,6 +20,8 @@ import com.example.bookingservice.leg.HotelLegService.Quote;
 import com.example.bookingservice.leg.HotelLegService.ReleaseOutcome;
 import com.example.bookingservice.leg.HotelLegService.Rooms;
 import com.example.bookingservice.messaging.HotelEventPublisher;
+import com.example.bookingservice.messaging.OrderLegPayments;
+import com.example.bookingservice.messaging.event.PaymentEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -51,6 +53,7 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -496,5 +499,80 @@ class HotelLegServiceTest {
         assertThatThrownBy(() -> service.hold(holdCommand(offered(1_500_000)))).isInstanceOf(HotelLegService.LegAlreadyHeld.class);
         verify(inventory).releaseHold(id("hold"));
         verify(items, never()).save(any());
+    }
+
+    @Test
+    void confirmPublishesTheOrderLegCashOnceWithTheAllocatedAmount() {
+        leg(BookingStatus.PENDING, BigDecimal.ZERO);
+        assertThat(service.confirm(id("booking"), COMMAND, 588_000)).isEqualTo(ConfirmOutcome.CONFIRMED);
+        assertThat(service.confirm(id("booking"), COMMAND, 588_000)).isEqualTo(ConfirmOutcome.CONFIRMED);
+
+        ArgumentCaptor<PaymentEvent> cash = ArgumentCaptor.forClass(PaymentEvent.class);
+        verify(events, times(1)).publishOrderLegPaymentCompleted(cash.capture());
+        PaymentEvent event = cash.getValue();
+        assertThat(event.getAmount()).isEqualByComparingTo("588000");
+        assertThat(event.getPaymentStatus()).isEqualTo("COMPLETED");
+        assertThat(event.getPaymentMethod()).isEqualTo("ORDER");
+        assertThat(event.getPaymentId()).isEqualTo(text(OrderLegPayments.paymentId(id("booking"))));
+        assertThat(event.getTransactionId()).isEqualTo("order-leg:" + id("booking"));
+        assertThat(event.getTransactionAt()).isEqualTo(NOW);
+        assertThat(event.getCustomerId()).isEqualTo(text(id("owner")));
+        assertThat(event.getUserId()).isEqualTo(text(id("owner")));
+        assertThat(event.getHotelId()).isEqualTo(text(id("hotel")));
+        assertThat(event.getRoomTypeId()).isEqualTo(text(id("room")));
+        assertThat(event.getNights()).isEqualTo(3);
+        assertThat(event.getRooms()).isEqualTo(1);
+        assertThat(event.getBookingStatus()).isEqualTo("CONFIRMED");
+        assertThat(event.getExecutionMode()).isNull();
+        verify(events, never()).publishPaymentCompleted(any());
+    }
+
+    @Test
+    void legOutcomesWithoutCashPublishNoOrderLegPayment() {
+        leg(BookingStatus.PENDING, BigDecimal.ZERO);
+        doThrow(new BookingService.HoldConfirmationException(status(HttpStatus.CONFLICT)))
+                .when(bookingService).confirmBookingHold(id("booking"));
+        when(inventory.holdRooms(any())).thenThrow(status(HttpStatus.CONFLICT));
+        assertThat(service.confirm(id("booking"), COMMAND, 0)).isEqualTo(ConfirmOutcome.HOLD_EXPIRED);
+        leg(BookingStatus.PENDING, BigDecimal.ZERO);
+        service.release(id("booking"));
+        verify(events, never()).publishOrderLegPaymentCompleted(any());
+        verify(events, never()).publishOrderLegPaymentRefunded(any());
+    }
+
+    @Test
+    void cancelPublishesTheRefundOnceAndItsReplayPublishesNothing() {
+        leg(BookingStatus.CONFIRMED, new BigDecimal("588000"));
+        assertThat(service.cancel(id("booking"), Initiator.COMPENSATION).refundable()).isEqualTo(588_000);
+        assertThat(service.cancel(id("booking"), Initiator.COMPENSATION).refundable()).isEqualTo(588_000);
+        assertThat(service.cancel(id("booking"), Initiator.GUEST).refundable()).isEqualTo(588_000);
+
+        ArgumentCaptor<PaymentEvent> cash = ArgumentCaptor.forClass(PaymentEvent.class);
+        verify(events, times(1)).publishOrderLegPaymentRefunded(cash.capture());
+        PaymentEvent event = cash.getValue();
+        assertThat(event.getAmount()).isEqualByComparingTo("588000");
+        assertThat(event.getPaymentStatus()).isEqualTo("REFUNDED");
+        assertThat(event.getPaymentMethod()).isEqualTo("ORDER");
+        assertThat(event.getPaymentId()).isEqualTo(text(OrderLegPayments.paymentId(id("booking"))));
+        assertThat(event.getTransactionId()).isEqualTo("order-leg-refund:" + id("booking"));
+        assertThat(event.getTransactionAt()).isEqualTo(NOW);
+        assertThat(event.getBookingStatus()).isEqualTo("CANCELLED");
+        verify(events, never()).publishPaymentRefunded(any());
+    }
+
+    @Test
+    void guestCancelWithNothingRefundablePublishesNoRefund() {
+        leg(BookingStatus.CONFIRMED, BigDecimal.ZERO);
+        var result = service.cancel(id("booking"), Initiator.GUEST);
+        assertThat(result.cancelled()).isTrue();
+        assertThat(result.refundable()).isZero();
+        verify(events, never()).publishOrderLegPaymentRefunded(any());
+    }
+
+    @Test
+    void refusedCancelPublishesNoRefund() {
+        leg(BookingStatus.CONFIRMED, new BigDecimal("1500000"));
+        assertThat(service(Instant.parse("2027-01-19T08:00:00Z")).cancel(id("booking"), Initiator.GUEST).cancelled()).isFalse();
+        verify(events, never()).publishOrderLegPaymentRefunded(any());
     }
 }

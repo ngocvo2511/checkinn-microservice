@@ -64,4 +64,83 @@ class OrderBackedRevenueTest {
         // ON CONFLICT DO NOTHING plus the single-row check is what makes redelivery count once.
         verify(jdbc, times(2)).queryForList(contains("kind=?"), any(UUID.class), anyString());
     }
+
+    /** Stands in for revenue_cash_transactions: unique (payment_id, kind) and ON CONFLICT DO NOTHING. */
+    private final List<Map<String, Object>> cashRows = new ArrayList<>();
+
+    private CashTransactionWriter storingWriter() {
+        when(jdbc.update(contains("INSERT INTO revenue_cash_transactions"), any(Object[].class))).thenAnswer(call -> {
+            Object[] v = (Object[]) call.getRawArguments()[1];
+            boolean exists = cashRows.stream().anyMatch(r -> r.get("payment_id").equals(v[3]) && r.get("kind").equals(v[4]));
+            if (exists) return 0;
+            var row = new HashMap<String, Object>();
+            row.put("payment_id", v[3]); row.put("kind", v[4]); row.put("transaction_id", v[5]);
+            row.put("occurred_at", java.sql.Timestamp.from(((OffsetDateTime) v[6]).toInstant()));
+            row.put("booking_id", v[7]); row.put("customer_id", v[8]); row.put("hotel_id", v[9]); row.put("room_type_id", v[10]);
+            row.put("check_in_date", java.sql.Date.valueOf((LocalDate) v[11])); row.put("check_out_date", java.sql.Date.valueOf((LocalDate) v[12]));
+            row.put("nights", v[13]); row.put("rooms", v[14]); row.put("amount", v[15]); row.put("payment_method", v[16]); row.put("execution_mode", v[17]);
+            cashRows.add(row);
+            return 1;
+        });
+        when(jdbc.queryForList(contains("kind=?"), any(UUID.class), anyString())).thenAnswer(call -> cashRows.stream()
+                .filter(r -> r.get("payment_id").equals(call.getArgument(1)) && r.get("kind").equals(call.getArgument(2))).toList());
+        when(jdbc.queryForList(contains("kind<>?"), any(UUID.class), anyString())).thenAnswer(call -> cashRows.stream()
+                .filter(r -> r.get("payment_id").equals(call.getArgument(1)) && !r.get("kind").equals(call.getArgument(2))).toList());
+        return new CashTransactionWriter(jdbc);
+    }
+
+    private PaymentEvent orderLegCash(String status, String transactionId, Instant at, long version) {
+        return new PaymentEvent(wire("order-booking"), wire("guest"), wire("hotel"), null, wire("room"), null, wire("guest"), null, null,
+                in, in.plusDays(3), 3, 1, 2, new BigDecimal("588000"), status, "ORDER",
+                null, LocalDateTime.ofInstant(at, ZoneOffset.UTC), version, UUID.nameUUIDFromBytes((status + version).getBytes()),
+                wire("order-leg-payment"), transactionId, at);
+    }
+
+    private BigDecimal net() {
+        return cashRows.stream().map(r -> "CREDIT".equals(r.get("kind")) ? (BigDecimal) r.get("amount") : ((BigDecimal) r.get("amount")).negate())
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    @Test void orderLegCreditIsCountedOnceAndItsRefundDebitCancelsIt() {
+        var writer = storingWriter();
+        var credit = orderLegCash("COMPLETED", "order-leg:" + wire("order-booking"), Instant.parse("2027-01-01T05:00:00Z"), 3L);
+        var debit = orderLegCash("REFUNDED", "order-leg-refund:" + wire("order-booking"), Instant.parse("2027-01-05T05:00:00Z"), 5L);
+
+        assertThat(writer.record(credit)).isEqualTo(CashTransactionWriter.Outcome.RECORDED);
+        assertThat(writer.record(credit)).isEqualTo(CashTransactionWriter.Outcome.RECORDED);
+        assertThat(cashRows).hasSize(1);
+        assertThat(net()).isEqualByComparingTo("588000");
+        assertThat(cashRows.getFirst()).containsEntry("payment_method", "ORDER").containsEntry("kind", "CREDIT");
+
+        assertThat(writer.record(debit)).isEqualTo(CashTransactionWriter.Outcome.RECORDED);
+        assertThat(writer.record(debit)).isEqualTo(CashTransactionWriter.Outcome.RECORDED);
+        assertThat(cashRows).hasSize(2);
+        assertThat(net()).isEqualByComparingTo("0");
+    }
+
+    @Test void orderLegCashArrivingUnderAnotherIdentityIsHeldForReview() {
+        var writer = storingWriter();
+        writer.record(orderLegCash("COMPLETED", "order-leg:" + wire("order-booking"), Instant.parse("2027-01-01T05:00:00Z"), 3L));
+        var moved = orderLegCash("COMPLETED", "order-leg:" + wire("order-booking"), Instant.parse("2027-01-02T05:00:00Z"), 4L);
+        assertThat(writer.record(moved)).isEqualTo(CashTransactionWriter.Outcome.TRANSACTION_CONFLICT);
+        assertThat(cashRows).hasSize(1);
+    }
+
+    @Test void orderLegRoutingKeysReachTheRevenueQueueButNotThePaymentEmailQueue() {
+        var exchange = new org.springframework.amqp.core.TopicExchange("hotel.events");
+        var revenueKey = new com.example.revenueservice.config.RabbitConfig()
+                .paymentBinding(new org.springframework.amqp.core.Queue("revenue.payment.queue"), exchange).getRoutingKey();
+        for (String key : List.of("payment.order_leg_completed", "payment.order_leg_refunded")) {
+            assertThat(topicMatches(revenueKey, key)).as(key).isTrue();
+            assertThat(topicMatches("payment.completed", key)).as(key).isFalse();
+        }
+    }
+
+    private static boolean topicMatches(String binding, String key) {
+        String[] b = binding.split("\\."), k = key.split("\\.");
+        if (binding.contains("#")) throw new IllegalArgumentException("only * bindings are modelled");
+        if (b.length != k.length) return false;
+        for (int i = 0; i < b.length; i++) if (!b[i].equals("*") && !b[i].equals(k[i])) return false;
+        return true;
+    }
 }

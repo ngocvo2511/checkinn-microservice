@@ -13,6 +13,7 @@ import com.example.bookingservice.integration.hotel.dto.HoldRequest;
 import com.example.bookingservice.integration.hotel.dto.HoldResponse;
 import com.example.bookingservice.messaging.BookingStatusSnapshots;
 import com.example.bookingservice.messaging.HotelEventPublisher;
+import com.example.bookingservice.messaging.OrderLegPayments;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -284,6 +285,8 @@ public class HotelLegService {
         booking.setOrderRefundableAmount(BigDecimal.valueOf(refundable));
         bookings.save(booking);
         publish(booking);
+        if (refundable > 0)
+            events.publishOrderLegPaymentRefunded(OrderLegPayments.refunded(booking, BigDecimal.valueOf(refundable), booking.getOrderLegClosedAt()));
         return new CancelResult(true, refundable);
     }
 
@@ -335,6 +338,7 @@ public class HotelLegService {
         bookings.save(booking);
         pendingHolds.clear(booking.getId());
         publish(booking);
+        events.publishOrderLegPaymentCompleted(OrderLegPayments.completed(booking, clock.instant()));
         return ConfirmOutcome.CONFIRMED;
     }
 
