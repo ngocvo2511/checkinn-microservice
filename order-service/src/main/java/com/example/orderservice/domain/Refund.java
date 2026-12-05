@@ -1,0 +1,68 @@
+package com.example.orderservice.domain;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.Instant;
+import java.util.UUID;
+
+/**
+ * Targets a leg allocation, or the whole payment for a LATE_PAYMENT refund. Once {@code lastOutcome} is UNKNOWN the
+ * refund is resolved only through RefundProvider.query with the same command ID, never a second execute.
+ */
+@Getter
+@Setter
+@Entity
+@Table(name = "refunds")
+public class Refund extends AuditedEntity {
+
+    @Column(name = "command_id", nullable = false, updatable = false)
+    private UUID commandId;
+
+    @Column(name = "order_id", nullable = false, updatable = false)
+    private UUID orderId;
+
+    @Column(name = "allocation_id", updatable = false)
+    private UUID allocationId;
+
+    @Column(name = "payment_id", updatable = false)
+    private UUID paymentId;
+
+    @Column(name = "amount", nullable = false, updatable = false)
+    private long amount;
+
+    @Column(name = "points_returned", nullable = false)
+    private long pointsReturned;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "reason", nullable = false, updatable = false, length = 32)
+    private RefundReason reason;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "state", nullable = false, length = 32)
+    private RefundState state;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "last_outcome", length = 16)
+    private RefundOutcome lastOutcome;
+
+    @Column(name = "external_ref", length = 200)
+    private String externalRef;
+
+    @Column(name = "attempts", nullable = false)
+    private int attempts;
+
+    @Column(name = "next_attempt_at")
+    private Instant nextAttemptAt;
+
+    @Column(name = "last_error", length = 500)
+    private String lastError;
+
+    @Column(name = "completed_at")
+    private Instant completedAt;
+}

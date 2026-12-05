@@ -27,5 +27,6 @@
         <module>ai-agent-service</module>
         <module>transport-service</module>
         <module>tour-service</module>
+        <module>order-service</module>
     </modules>
 </project>
