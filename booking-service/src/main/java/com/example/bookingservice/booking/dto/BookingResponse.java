@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import com.example.bookingservice.booking.enums.BookingMode;
 import com.example.bookingservice.booking.enums.BookingStatus;
 
 import java.math.BigDecimal;
@@ -46,6 +47,8 @@ public class BookingResponse {
     private String cancellationPolicyVersion;
     private java.time.Instant checkInAt;
     private java.time.Instant freeCancellationUntil;
+    private BookingMode bookingMode;
+    private UUID orderId;
     private List<BookingItemResponse> items;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
