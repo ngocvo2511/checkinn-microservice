@@ -22,12 +22,15 @@ def canonical_chain(owner):
     folder = ROOT / f'{owner}-service/src/main/resources/db/canonical'
     files = {}
     for path in folder.iterdir():
-        match = re.fullmatch(r'V([1-9][0-9]*)__[A-Za-z0-9_]+\.sql', path.name)
-        if not match:
-            raise RuntimeError(f'Unexpected file in {owner} canonical folder: {path.name}')
-        files[int(match.group(1))] = path
-    if sorted(files) != list(range(1, len(files) + 1)):
-        raise RuntimeError(f'{owner} canonical versions are not contiguous from V1')
+        match = re.fullmatch(r'V([1-9][0-9]{0,3})__[A-Za-z0-9_]+\.sql', path.name)
+        if not match or path.is_symlink() or not path.is_file():
+            raise RuntimeError(f'Unexpected entry in {owner} canonical folder: {path.name}')
+        version = int(match.group(1))
+        if version in files:
+            raise RuntimeError(f'{owner}: duplicate canonical version V{version}')
+        files[version] = path
+    if sorted(files) != list(range(1, len(files) + 1)) or files.get(1, Path()).name != 'V1__canonical_schema.sql':
+        raise RuntimeError(f'{owner} canonical versions must be contiguous V1..Vn starting at V1__canonical_schema.sql')
     return [files[v] for v in sorted(files)]
 
 

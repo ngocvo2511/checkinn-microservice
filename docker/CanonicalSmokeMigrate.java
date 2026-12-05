@@ -27,7 +27,7 @@ public class CanonicalSmokeMigrate {
             if (!Files.isRegularFile(location.resolve("V1__canonical_schema.sql"))) throw new IllegalStateException("Canonical V1 missing: " + location);
             long files;
             try (var listing = Files.list(location)) {
-                files = listing.filter(f -> f.getFileName().toString().matches("V[1-9][0-9]*__[A-Za-z0-9_]+\\.sql")).count();
+                files = listing.filter(f -> f.getFileName().toString().matches("V[1-9][0-9]{0,3}__[A-Za-z0-9_]+\\.sql")).count();
             }
             try (var c = DriverManager.getConnection(url, migrator, password); var s = c.createStatement()) {
                 var r = s.executeQuery("SELECT current_database(), (SELECT count(*) FROM information_schema.tables WHERE table_schema='public'), "
@@ -51,7 +51,7 @@ public class CanonicalSmokeMigrate {
                 var r = s.executeQuery("SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name<>'flyway_schema_history'");
                 r.next();
                 long tables = r.getLong(1);
-                r = s.executeQuery("SELECT count(*), count(*) FILTER (WHERE success AND type='SQL' AND CASE WHEN version ~ '^[1-9][0-9]*$' THEN version::int END BETWEEN 1 AND " + files + "), "
+                r = s.executeQuery("SELECT count(*), count(*) FILTER (WHERE success AND type='SQL' AND CASE WHEN version ~ '^[1-9][0-9]{0,3}$' THEN version::int END BETWEEN 1 AND " + files + "), "
                         + "count(DISTINCT version) FROM flyway_schema_history");
                 r.next();
                 if (r.getLong(1) != files || r.getLong(2) != files || r.getLong(3) != files)

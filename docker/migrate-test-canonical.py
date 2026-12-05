@@ -4,7 +4,9 @@ Run from the backend root:  python -X utf8 docker/migrate-test-canonical.py [--d
 
 - Touches only project checkinn-test and refuses unless postgres-test mounts the canonical volume.
 - Refuses an owner database without a successful canonical V1 history; it never bootstraps
-  (use docker/init-test-canonical.py on a fresh volume).
+  (use docker/init-test-canonical.py on a fresh volume, then run this script).
+- This is the step for databases that already have V1: it runs migrate before validate, whereas a
+  validate-only check fails while follow-up files are pending.
 - Refuses a history that is not exactly a successful V1..Vk prefix of the owner's canonical folder.
 - For owners with pending files: Flyway 10.22 migrate then validate, with the same settings as
   CanonicalSmokeMigrate.java. Owners without pending files are only validated.
@@ -27,17 +29,27 @@ VOLUME = PROJECT + '_postgres-test-canonical-data'
 NETWORK = PROJECT + '_checkinn'
 FLYWAY_IMAGE = 'flyway/flyway:10.22.0'
 OWNERS = ('user', 'hotel', 'booking', 'revenue', 'regulations')
-CANONICAL_FILE = re.compile(r'V([1-9][0-9]*)__[A-Za-z0-9_]+\.sql')
+CANONICAL_FILE = re.compile(r'V([1-9][0-9]{0,3})__[A-Za-z0-9_]+\.sql')
 COMPOSE = ['docker', 'compose', '--project-directory', str(DOCKER), '--env-file', str(ENV_FILE), '-p', PROJECT,
            '-f', str(DOCKER / 'docker-compose.yml'), '-f', str(DOCKER / 'docker-compose.test.yml')]
 # Git Bash would otherwise rewrite container paths such as /flyway/sql into Windows paths.
 os.environ['MSYS_NO_PATHCONV'] = '1'
 
 
+ERROR_LINE = re.compile(r'^\s*(?:ERROR|FATAL|PANIC|SQL State|Error Code|Message|Migration|Location|Line)\b', re.I)
+DETAIL = re.compile(r'\s*\b(?:DETAIL|Detail|Where|WHERE|HINT|Hint):.*$')
+
+
+def error_summary(output):
+    # DETAIL/WHERE text and failing statements can echo row values, so only error and SQLSTATE lines are shown.
+    lines = [DETAIL.sub('', line).rstrip() for line in output.splitlines() if ERROR_LINE.match(line)]
+    return '\n'.join(line for line in lines if line.strip())[-1500:] or '(no error line reported)'
+
+
 def run(args, stdin=None, env=None):
     p = subprocess.run(args, input=stdin, capture_output=True, text=True, encoding='utf-8', errors='replace', env=env)
     if p.returncode:
-        raise SystemExit(f'{" ".join(args[:3])} failed ({p.returncode}): {p.stderr.strip()[-1500:]}')
+        raise SystemExit(f'{" ".join(args[:3])} failed ({p.returncode}):\n{error_summary(p.stderr + chr(10) + p.stdout)}')
     return p.stdout.strip()
 
 
@@ -73,7 +85,7 @@ def canonical_chain(owner):
     files = {}
     for path in location(owner).iterdir():
         match = CANONICAL_FILE.fullmatch(path.name)
-        if not match or not path.is_file():
+        if not match or path.is_symlink() or not path.is_file():
             raise SystemExit(f'{owner}: unexpected entry {path.name} in the canonical folder')
         version = int(match.group(1))
         if version in files:

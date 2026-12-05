@@ -141,22 +141,115 @@ class HostedRunnerTest {
         m.setProperty("user.v2Sha256",HostedRunner.sha(dir.resolve("V2__second.sql")));m.setProperty("user.v3Sha256",HostedRunner.sha(dir.resolve("V3__third.sql")));
         return HostedRunner.canonicalChain(dir,chainTarget(dir,m));
     }
+    HostedRunner.AppliedMigration row(HostedRunner.CanonicalMigration m) {
+        return new HostedRunner.AppliedMigration(String.valueOf(m.version()),m.script(),"SQL",true,HostedRunner.flywayChecksum(m));
+    }
     @Test void upgradeHistoryMustBeAnExactSuccessfulCanonicalPrefix() throws Exception {
         var chain=approvedChain(canonicalDir("V1__canonical_schema.sql","V2__second.sql","V3__third.sql"));
-        var v1=new HostedRunner.AppliedMigration("1","V1__canonical_schema.sql","SQL",true);
-        var v2=new HostedRunner.AppliedMigration("2","V2__second.sql","SQL",true);
-        var v3=new HostedRunner.AppliedMigration("3","V3__third.sql","SQL",true);
+        var v1=row(chain.get(0));var v2=row(chain.get(1));var v3=row(chain.get(2));
         assertThat(HostedRunner.appliedCanonicalPrefix(List.of(v1),chain)).isEqualTo(1);
         assertThat(HostedRunner.appliedCanonicalPrefix(List.of(v1,v2),chain)).isEqualTo(2);
         assertThat(HostedRunner.appliedCanonicalPrefix(List.of(v1,v2,v3),chain)).isEqualTo(3);
         for(var history:List.of(List.<HostedRunner.AppliedMigration>of(),List.of(v2),List.of(v1,v3),List.of(v2,v1),
-                List.of(v1,new HostedRunner.AppliedMigration("2","V2__second.sql","SQL",false)),
-                List.of(v1,new HostedRunner.AppliedMigration("2","V2__renamed.sql","SQL",true)),
-                List.of(new HostedRunner.AppliedMigration("1","<< synthetic marker >>","BASELINE",true)),
-                List.of(v1,new HostedRunner.AppliedMigration(null,"R__x.sql","SQL",true)),
-                List.of(v1,v2,v3,new HostedRunner.AppliedMigration("4","V4__unknown.sql","SQL",true)))) {
+                List.of(v1,new HostedRunner.AppliedMigration("2","V2__second.sql","SQL",false,v2.checksum())),
+                List.of(v1,new HostedRunner.AppliedMigration("2","V2__renamed.sql","SQL",true,v2.checksum())),
+                List.of(new HostedRunner.AppliedMigration("1","<< synthetic marker >>","BASELINE",true,null)),
+                List.of(v1,new HostedRunner.AppliedMigration(null,"R__x.sql","SQL",true,1)),
+                List.of(v1,v2,v3,new HostedRunner.AppliedMigration("4","V4__unknown.sql","SQL",true,1)))) {
             assertThatThrownBy(()->HostedRunner.appliedCanonicalPrefix(history,chain)).hasMessage("HISTORY_NOT_CANONICAL_PREFIX");
         }
+        var edited=new HostedRunner.AppliedMigration("2","V2__second.sql","SQL",true,v2.checksum()+1);
+        assertThatThrownBy(()->HostedRunner.appliedCanonicalPrefix(List.of(v1,edited),chain)).hasMessage("HISTORY_CHECKSUM_MISMATCH");
+        assertThatThrownBy(()->HostedRunner.appliedCanonicalPrefix(List.of(new HostedRunner.AppliedMigration("1","V1__canonical_schema.sql","SQL",true,null)),chain)).hasMessage("HISTORY_CHECKSUM_MISMATCH");
+    }
+    @Test void verifyHistoryRequiresEveryVersionWithTheApprovedChecksum() throws Exception {
+        var chain=approvedChain(canonicalDir("V1__canonical_schema.sql","V2__second.sql","V3__third.sql"));
+        var v1=row(chain.get(0));var v2=row(chain.get(1));var v3=row(chain.get(2));
+        HostedRunner.verifyHistory(List.of(v1,v2,v3),chain);
+        assertThatThrownBy(()->HostedRunner.verifyHistory(List.of(v1,v2),chain)).hasMessage("HISTORY_COUNT");
+        assertThatThrownBy(()->HostedRunner.verifyHistory(List.of(v1,v2,v3,v3),chain)).hasMessage("HISTORY_COUNT");
+        assertThatThrownBy(()->HostedRunner.verifyHistory(List.of(v1,v3,v2),chain)).hasMessage("HISTORY_VERSION");
+        assertThatThrownBy(()->HostedRunner.verifyHistory(List.of(v1,v2,new HostedRunner.AppliedMigration("3","V3__third.sql","SQL",false,v3.checksum())),chain)).hasMessage("HISTORY_VERSION");
+        assertThatThrownBy(()->HostedRunner.verifyHistory(List.of(v1,v2,new HostedRunner.AppliedMigration("3","V3__third.sql","SQL",true,v3.checksum()^1)),chain)).hasMessage("HISTORY_CHECKSUM_MISMATCH");
+    }
+    @Test void flywayChecksumOfApprovedBytesMatchesWhatFlywayResolvesFromDisk() throws Exception {
+        var root=java.nio.file.Path.of("../..").toRealPath();
+        for(String owner:HostedRunner.OWNERS) {
+            var dir=root.resolve(owner+"-service/src/main/resources/db/canonical");
+            Properties m=new Properties();
+            try(var files=java.nio.file.Files.list(dir)) {
+                for(var f:files.toList()) {
+                    var v=HostedRunner.CANONICAL_FILE.matcher(f.getFileName().toString());
+                    if(v.matches() && !v.group(1).equals("1")) m.setProperty(owner+".v"+v.group(1)+"Sha256",HostedRunner.sha(f));
+                }
+            }
+            var t=new HostedRunner.Target(owner,ref,"direct",url(),"m","m",17,HostedRunner.sha(dir.resolve("V1__canonical_schema.sql")),"hash",m);
+            for(var migration:HostedRunner.canonicalChain(dir,t)) {
+                var resource=new org.flywaydb.core.internal.resource.filesystem.FileSystemResource(new org.flywaydb.core.api.Location("filesystem:"+dir.toString().replace('\\','/')),dir.resolve(migration.script()).toString(),java.nio.charset.StandardCharsets.UTF_8,false);
+                assertThat(HostedRunner.flywayChecksum(migration)).as(migration.script()).isEqualTo(org.flywaydb.core.internal.resolver.ChecksumCalculator.calculate(resource));
+            }
+        }
+    }
+    @Test void flywayRunsAPrivateCopyOfExactlyTheHashedBytes() throws Exception {
+        var dir=canonicalDir("V1__canonical_schema.sql","V2__second.sql","V3__third.sql");
+        var chain=approvedChain(dir);
+        java.nio.file.Files.writeString(dir.resolve("V2__second.sql"),"-- swapped after hashing");
+        var staged=HostedRunner.stageApproved(chain);
+        try {
+            assertThat(staged).isNotEqualTo(dir);
+            try(var files=java.nio.file.Files.list(staged)) {assertThat(files.map(f->f.getFileName().toString()).sorted().toList()).containsExactly("V1__canonical_schema.sql","V2__second.sql","V3__third.sql");}
+            for(var m:chain) assertThat(java.nio.file.Files.readAllBytes(staged.resolve(m.script()))).isEqualTo(m.bytes());
+            if(java.nio.file.FileSystems.getDefault().supportedFileAttributeViews().contains("posix"))
+                assertThat(java.nio.file.attribute.PosixFilePermissions.toString(java.nio.file.Files.getPosixFilePermissions(staged))).isEqualTo("rwx------");
+        } finally {HostedRunner.deleteStaged(staged);}
+        assertThat(java.nio.file.Files.exists(staged)).isFalse();
+    }
+    @Test void filesChangedAfterApprovalStopBeforeFlyway() throws Exception {
+        var dir=canonicalDir("V1__canonical_schema.sql","V2__second.sql","V3__third.sql");
+        Properties m=new Properties();
+        m.setProperty("user.v2Sha256",HostedRunner.sha(dir.resolve("V2__second.sql")));m.setProperty("user.v3Sha256",HostedRunner.sha(dir.resolve("V3__third.sql")));
+        var target=chainTarget(dir,m);
+        var chain=HostedRunner.canonicalChain(dir,target);
+        HostedRunner.requireUnchanged(dir,target,chain);
+        java.nio.file.Files.writeString(dir.resolve("V3__third.sql"),"-- changed");
+        assertThatThrownBy(()->HostedRunner.requireUnchanged(dir,target,chain)).hasMessage("CANONICAL_FILES_CHANGED_STOP");
+        m.setProperty("user.v3Sha256",HostedRunner.sha(dir.resolve("V3__third.sql")));
+        assertThatThrownBy(()->HostedRunner.requireUnchanged(dir,target,chain)).hasMessage("CANONICAL_FILES_CHANGED_STOP");
+    }
+    @Test void writeGateRequiresPendingFilesApprovedStartAndPinnedInventory() {
+        HostedRunner.requireWritable(1,3,1,"a","a");
+        assertThatThrownBy(()->HostedRunner.requireWritable(3,3,1,"a","a")).hasMessage("NO_PENDING_CANONICAL_MIGRATIONS");
+        assertThatThrownBy(()->HostedRunner.requireWritable(2,3,1,"a","a")).hasMessage("APPROVAL_FROM_VERSION");
+        assertThatThrownBy(()->HostedRunner.requireWritable(0,3,1,"a","a")).hasMessage("APPROVAL_FROM_VERSION");
+        assertThatThrownBy(()->HostedRunner.requireWritable(1,3,1,"a","b")).hasMessage("INVENTORY_CHANGED_STOP");
+    }
+    @Test void upgradeBindsTheUpgradeInventoryPinNotTheBootstrapInventory() {
+        Properties m=new Properties();
+        var bootstrap=new HostedRunner.Target("user",ref,"direct",url(),"m","m",17,"v1","bootstrap-inventory",m);
+        assertThat(HostedRunner.forCommand(bootstrap,false,true).inventorySha()).isEqualTo("bootstrap-inventory");
+        assertThatThrownBy(()->HostedRunner.forCommand(bootstrap,true,true)).hasMessage("UPGRADE_INVENTORY_PIN_REQUIRED");
+        assertThat(HostedRunner.forCommand(bootstrap,true,false).inventorySha()).isEmpty();
+        m.setProperty("user.upgradeInventorySha256"," ");
+        assertThatThrownBy(()->HostedRunner.forCommand(bootstrap,true,true)).hasMessage("UPGRADE_INVENTORY_PIN_REQUIRED");
+        m.setProperty("user.upgradeInventorySha256","not-a-hash");
+        assertThatThrownBy(()->HostedRunner.forCommand(bootstrap,true,true)).hasMessage("UPGRADE_INVENTORY_PIN_REQUIRED");
+        m.setProperty("hotel.upgradeInventorySha256","c".repeat(64));
+        assertThatThrownBy(()->HostedRunner.forCommand(bootstrap,true,true)).hasMessage("UPGRADE_INVENTORY_PIN_REQUIRED");
+        m.setProperty("user.upgradeInventorySha256","a".repeat(64));
+        assertThat(HostedRunner.forCommand(bootstrap,true,true).inventorySha()).isEqualTo("a".repeat(64));
+    }
+    @Test void symlinksAndSubdirectoriesAreNeverCanonicalFiles() throws Exception {
+        var subdirectory=canonicalDir("V1__canonical_schema.sql");
+        java.nio.file.Files.createDirectory(subdirectory.resolve("V2__nested.sql"));
+        assertThatThrownBy(()->HostedRunner.canonicalChain(subdirectory,chainTarget(subdirectory,new Properties()))).hasMessage("CANONICAL_LOCATION_ONLY");
+        var linked=canonicalDir("V1__canonical_schema.sql");
+        var outside=java.nio.file.Files.writeString(temp.resolve("outside.sql"),"-- outside");
+        try {java.nio.file.Files.createSymbolicLink(linked.resolve("V2__linked.sql"),outside);}
+        catch(java.io.IOException|UnsupportedOperationException noSymlinkPrivilege) {
+            org.junit.jupiter.api.Assumptions.abort("symbolic links are not permitted for this account");
+        }
+        Properties m=new Properties();m.setProperty("user.v2Sha256",HostedRunner.sha(outside));
+        assertThatThrownBy(()->HostedRunner.canonicalChain(linked,chainTarget(linked,m))).hasMessage("CANONICAL_LOCATION_ONLY");
     }
     Properties approval(java.nio.file.Path manifest,String operation) throws Exception {
         Properties a=new Properties();
@@ -193,6 +286,8 @@ class HostedRunnerTest {
         assertThatThrownBy(()->HostedRunner.validateApproval(target,manifest,chain,false,tampered)).hasMessage("APPROVAL_HASH");
         Properties extra=new Properties();extra.putAll(a);extra.setProperty("v4Sha256","0".repeat(64));
         assertThatThrownBy(()->HostedRunner.validateApproval(target,manifest,chain,false,extra)).hasMessage("APPROVAL_EXACT_PENDING_SET");
+        Properties noTarget=new Properties();noTarget.putAll(a);noTarget.remove("toVersion");
+        assertThatThrownBy(()->HostedRunner.validateApproval(target,manifest,chain,false,noTarget)).hasMessage("MISSING_MANIFEST_FIELD");
         Properties range=new Properties();range.putAll(a);range.setProperty("toVersion","2");
         assertThatThrownBy(()->HostedRunner.validateApproval(target,manifest,chain,false,range)).hasMessage("APPROVAL_VERSION_RANGE");
     }

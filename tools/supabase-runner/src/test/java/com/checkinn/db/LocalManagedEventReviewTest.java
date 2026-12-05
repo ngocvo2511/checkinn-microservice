@@ -59,7 +59,7 @@ class LocalManagedEventReviewTest {
         }
         source.setUser("checkinn_events_migrator");source.setPassword(migrationPassword);
         long files;
-        try(var listing=Files.list(v1.getParent())){files=listing.filter(f->f.getFileName().toString().matches("V[1-9][0-9]*__.*\\.sql")).count();}
+        try(var listing=Files.list(v1.getParent())){files=listing.filter(f->f.getFileName().toString().matches("V[1-9][0-9]{0,3}__.*\\.sql")).count();}
         var flyway=HostedRunner.canonicalFlyway(source,v1.getParent());
         assertThat(flyway.migrate().migrationsExecuted).isEqualTo((int)files);flyway.validate();assertThat(flyway.migrate().migrationsExecuted).isZero();
         try(Connection c=source.getConnection()){HostedRunner.reviewedEventTriggers(c,t);}

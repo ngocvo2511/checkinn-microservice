@@ -69,8 +69,11 @@ python -X utf8 docker/migrate-test-canonical.py
 .\docker\stack.ps1 -Test -Action Up -Scope App
 ```
 
-A fresh volume still starts with `docker/init-test-canonical.py`; follow it with this script so V2..Vn are applied.
-Test services connect as the owning role, so no grants follow on the Test overlay.
+Run `migrate-test-canonical.py` after `docker/init-test-canonical.py` on a fresh volume, and again
+whenever a new canonical file arrives. It is the step for databases that already have V1, because it
+runs `migrate` before `validate`. `init-test-canonical.py` only validates databases that already have
+V1, and that validate-only path fails while follow-up files are pending. Test services connect as the
+owning role, so no grants follow on the Test overlay.
 
 Hosted (`supabase-dev`) databases go through `tools/supabase-runner` `HostedRunner` only:
 
@@ -80,14 +83,27 @@ Hosted (`supabase-dev`) databases go through `tools/supabase-runner` `HostedRunn
   missing file stops with `CANONICAL_MANIFEST_VERSION_MISSING`.
 - Fresh project: `preflight` / `migrate`, approval `operation=canonical-bootstrap`, `toVersion=<n>` and
   `v1Sha256`..`v<n>Sha256` (`operation=canonical-v1` stays valid only while the folder holds V1 alone).
-- Project already at V1..Vk: `preflight-upgrade` prints the inventory hash; pin it as
-  `<owner>.upgradeInventorySha256`, then `upgrade` with approval `operation=canonical-upgrade`,
-  `fromVersion=<k>`, `toVersion=<n>` and exactly `v<k+1>Sha256`..`v<n>Sha256`. History that is not a
-  successful canonical prefix stops with `HISTORY_NOT_CANONICAL_PREFIX`.
-- After a file that adds tables or sequences, re-run the owner's runtime grants: regenerate and run
+- Project already at V1..Vk: `upgrade` with approval `operation=canonical-upgrade`, `fromVersion=<k>`,
+  `toVersion=<n>` and exactly `v<k+1>Sha256`..`v<n>Sha256`. History that is not a successful canonical
+  prefix stops with `HISTORY_NOT_CANONICAL_PREFIX`; an applied file whose Flyway checksum differs from
+  the folder stops with `HISTORY_CHECKSUM_MISMATCH`; live history other than `fromVersion` stops with
+  `APPROVAL_FROM_VERSION`.
+- `<owner>.upgradeInventorySha256` is a chain of provenance. It must equal the
+  `POSTMIGRATION inventorySha256=` printed by the previous successful `migrate`/`upgrade` of that
+  project, not whatever `preflight-upgrade` prints today. `preflight-upgrade` prints both the observed
+  hash and the pin and flags `UPGRADE_INVENTORY_PIN_MISMATCH_REVIEW_REQUIRED` when they differ; `upgrade`
+  refuses a missing pin (`UPGRADE_INVENTORY_PIN_REQUIRED`) or a mismatch (`INVENTORY_CHANGED_STOP`).
+  Reviewed steps after a run, such as the runtime grants below, change the inventory too: review the
+  difference, then pin the new hash with the approval record. Projects bootstrapped by an older runner
+  have no printed post-migration hash; their first pin is a reviewed `preflight-upgrade` hash.
+- `migrate`/`upgrade` copy the hashed bytes into a private temporary directory and Flyway runs only that
+  copy; after the run each history row's checksum must equal the checksum of the approved bytes.
+- After a file that adds tables, re-run the owner's runtime grants: regenerate and run
   `03-postmigration-grants.sql` from `prepare-role-review.py` on hosted projects, or
   `db/security/runtime-grants.sql` on any other database with a separate runtime role. New tables get
-  no automatic runtime DML.
+  no automatic runtime DML. Every table created after V1 needs a reviewed entry in
+  `FOLLOW_UP_RIGHTS` in `prepare-role-review.py`, or rendering stops; a follow-up with
+  serial/identity/sequence DDL also stops until sequence grants are handled explicitly.
 
 ### Canonical disposable Gateway smoke (Batch 9C, 18/11/2026)
 
