@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +29,9 @@ public class OrderLoyaltyLedger {
     static final String ORDER_USE = "ORDER_USE";
     static final String ORDER_RETURN_ENTRY = "ORDER_RETURN";
     static final String ORDER_EARN_ENTRY = "ORDER_EARN";
+    static final String ORDER_HELD_INDEX = "points_reservations_order_held";
     private static final BigDecimal MAX_DISCOUNT_SHARE = new BigDecimal("0.5");
+    private static final List<String> BOOKING_COMMAND_TYPES = List.of("EARN", "USE", "CANCEL");
 
     private final LoyaltyPointsRepository accounts;
     private final PointsTransactionRepository ledger;
@@ -62,8 +65,14 @@ public class OrderLoyaltyLedger {
             return new Result<>(response(held), true);
         }
         requireNoOtherCommand(request.reservationId(), OrderLoyaltyCommandType.ORDER_RESERVE);
-        if (reservations.existsById(request.reservationId())) throw idempotencyConflict();
+        if (reservations.existsById(request.reservationId())
+                || commands.existsByBookingIdAndCommandTypeIn(request.reservationId(), BOOKING_COMMAND_TYPES)) {
+            throw idempotencyConflict();
+        }
         if (!deadline.isAfter(Instant.now())) throw new OrderLoyaltyException(HOLD_DEADLINE_PASSED, "Hold deadline has passed");
+        if (reservations.existsByOrderIdAndState(request.orderId(), PointsReservationState.COMMITTED)) {
+            throw new OrderLoyaltyException(ORDER_POINTS_ALREADY_COMMITTED, "Order already paid with points");
+        }
         if (reservations.existsByOrderIdAndState(request.orderId(), PointsReservationState.HELD)) throw orderAlreadyHeld();
         if (redemptionRate == null || redemptionRate.signum() <= 0) {
             throw new OrderLoyaltyException(DEPENDENCY_UNAVAILABLE, "Points conversion rate unavailable");
@@ -84,8 +93,9 @@ public class OrderLoyaltyLedger {
                 .nextCheckAt(deadline).returnedPoints(0L).build();
         try {
             reservations.saveAndFlush(held);
-        } catch (DataIntegrityViolationException concurrentHold) {
-            throw orderAlreadyHeld();
+        } catch (DataIntegrityViolationException violation) {
+            if (isOrderHeldViolation(violation)) throw orderAlreadyHeld();
+            throw violation;
         }
         receipt(request.commandId(), OrderLoyaltyCommandType.ORDER_RESERVE, request.reservationId(), request.orderId(),
                 request.userId(), request.pointsToUse(), orderAmount, points, discount);
@@ -154,8 +164,8 @@ public class OrderLoyaltyLedger {
         BigDecimal discount = BigDecimal.valueOf(request.discountAmount());
         var replay = commands.findById(key(request.commandId()));
         if (replay.isPresent()) {
-            requireSameInput(replay.get(), OrderLoyaltyCommandType.ORDER_RETURN, request.refundCommandId(), reservationId,
-                    request.userId(), request.points(), discount);
+            requireSameInput(replay.get(), OrderLoyaltyCommandType.ORDER_RETURN, request.refundCommandId(),
+                    returnParent(reservationId, request.legId()), request.userId(), request.points(), discount);
             var held = orderReservation(reservationId);
             requireOwner(held, request.userId(), request.orderId());
             return new Result<>(returnResponse(request, held, replay.get().getResultPoints()), true);
@@ -179,8 +189,8 @@ public class OrderLoyaltyLedger {
         held.setReturnedPoints(returned);
         reservations.save(held);
         append(request.userId(), request.orderId(), ORDER_RETURN_ENTRY, -request.points(), "Returned points for order refund");
-        receipt(request.commandId(), OrderLoyaltyCommandType.ORDER_RETURN, request.refundCommandId(), reservationId,
-                request.userId(), request.points(), discount, request.points(), discount);
+        receipt(request.commandId(), OrderLoyaltyCommandType.ORDER_RETURN, request.refundCommandId(),
+                returnParent(reservationId, request.legId()), request.userId(), request.points(), discount, request.points(), discount);
         return new Result<>(returnResponse(request, held, request.points()), false);
     }
 
@@ -196,11 +206,14 @@ public class OrderLoyaltyLedger {
                     replay.get().getResultPoints()), true);
         }
         requireNoOtherCommand(legId, OrderLoyaltyCommandType.ORDER_EARN);
-        if (earnRate == null || earnRate.signum() <= 0) {
-            throw new OrderLoyaltyException(DEPENDENCY_UNAVAILABLE, "Points conversion rate unavailable");
+        long earned = 0;
+        if (netAmount.signum() > 0) {
+            if (earnRate == null || earnRate.signum() <= 0) {
+                throw new OrderLoyaltyException(DEPENDENCY_UNAVAILABLE, "Points conversion rate unavailable");
+            }
+            requireUnambiguousAccount(request.userId());
+            earned = netAmount.divide(earnRate, 0, RoundingMode.DOWN).longValueExact();
         }
-        requireUnambiguousAccount(request.userId());
-        long earned = netAmount.divide(earnRate, 0, RoundingMode.DOWN).longValueExact();
         if (earned > 0) {
             var account = account(request.userId());
             account.setTotalPoints(Math.addExact(account.getTotalPoints(), earned));
@@ -228,7 +241,7 @@ public class OrderLoyaltyLedger {
         if (commands.findByBookingIdAndCommandType(correlation, type.name()).isPresent()) throw idempotencyConflict();
     }
 
-    private void requireSameInput(LoyaltyCommand previous, OrderLoyaltyCommandType type, UUID correlation, UUID parent,
+    private void requireSameInput(LoyaltyCommand previous, OrderLoyaltyCommandType type, UUID correlation, Object parent,
                                   UUID userId, Long points, BigDecimal amount) {
         boolean same = type.name().equals(previous.getCommandType()) && correlation.equals(previous.getBookingId())
                 && parent.toString().equals(previous.getParentRef()) && userId.equals(previous.getUserId())
@@ -266,7 +279,7 @@ public class OrderLoyaltyLedger {
                 .description(description).build());
     }
 
-    private void receipt(UUID commandId, OrderLoyaltyCommandType type, UUID correlation, UUID parent, UUID userId,
+    private void receipt(UUID commandId, OrderLoyaltyCommandType type, UUID correlation, Object parent, UUID userId,
                          Long inputPoints, BigDecimal inputAmount, long resultPoints, BigDecimal resultAmount) {
         commands.save(LoyaltyCommand.builder().commandKey(key(commandId)).bookingId(correlation).commandType(type.name())
                 .parentRef(parent.toString()).userId(userId).inputPoints(inputPoints).inputAmount(inputAmount)
@@ -274,6 +287,19 @@ public class OrderLoyaltyLedger {
     }
 
     private static String key(UUID commandId) { return "order:" + commandId; }
+
+    /** Returns record the leg too, so a replayed refund command for another leg is a conflict, not a stored result. */
+    static String returnParent(UUID reservationId, UUID legId) { return reservationId + "|" + legId; }
+
+    public static boolean isOrderHeldViolation(Throwable failure) {
+        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+            if (cause instanceof org.hibernate.exception.ConstraintViolationException violation
+                    && ORDER_HELD_INDEX.equalsIgnoreCase(violation.getConstraintName())) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     private static OrderLoyaltyException idempotencyConflict() {
         return new OrderLoyaltyException(IDEMPOTENCY_CONFLICT, "Command conflicts with an earlier command");

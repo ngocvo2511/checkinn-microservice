@@ -73,7 +73,7 @@ public class OrderLoyaltyService {
         return measured(OrderLoyaltyCommandType.ORDER_EARN, () -> {
             require(legId != null && request != null && request.commandId() != null && request.userId() != null
                     && request.orderId() != null && atLeast(request.netAmount(), 0));
-            BigDecimal rate = ledger.isDecided(request.commandId(), legId, OrderLoyaltyCommandType.ORDER_EARN)
+            BigDecimal rate = request.netAmount() == 0 || ledger.isDecided(request.commandId(), legId, OrderLoyaltyCommandType.ORDER_EARN)
                     ? null : rate(regulations::getEarnConversionRate);
             return ledger.earn(legId, request, rate);
         });

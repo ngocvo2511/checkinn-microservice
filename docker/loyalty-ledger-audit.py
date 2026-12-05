@@ -46,7 +46,7 @@ def main():
         GROUP BY 1,2,3
         UNION ALL
         SELECT c.user_id,r.order_id,'ORDER_RETURN',-sum(c.result_points)
-        FROM loyalty_commands c JOIN points_reservations r ON r.booking_id::text=c.parent_ref
+        FROM loyalty_commands c JOIN points_reservations r ON r.booking_id::text=split_part(c.parent_ref,'|',1)
         WHERE c.command_type='ORDER_RETURN' GROUP BY 1,2
       ), order_ledger_receipt_mismatch AS (
         SELECT coalesce(l.user_id,r.user_id) AS user_id,coalesce(l.order_id,r.order_id) AS order_id,
@@ -54,6 +54,16 @@ def main():
         FROM order_ledger l FULL JOIN order_receipts r
           ON r.user_id=l.user_id AND r.order_id=l.order_id AND r.transaction_type=l.transaction_type
         WHERE l.points IS DISTINCT FROM r.points
+      ), order_holds_past_deadline AS (
+        SELECT booking_id AS reservation_id,user_id,order_id,points,hold_expires_at FROM points_reservations
+        WHERE correlation_type='ORDER' AND state='HELD' AND hold_expires_at < now() - interval '1 day'
+      ), order_returned_points_mismatch AS (
+        SELECT r.booking_id AS reservation_id,r.user_id,r.order_id,r.returned_points,coalesce(sum(c.result_points),0) AS receipt_points
+        FROM points_reservations r LEFT JOIN loyalty_commands c
+          ON c.command_type='ORDER_RETURN' AND split_part(c.parent_ref,'|',1)=r.booking_id::text
+        WHERE r.correlation_type='ORDER'
+        GROUP BY r.booking_id,r.user_id,r.order_id,r.returned_points
+        HAVING r.returned_points<>coalesce(sum(c.result_points),0)
       ), journal AS (
         SELECT user_id,sum(CASE WHEN transaction_type IN ('EARN','REVIEW_REWARD','ORDER_EARN') THEN points
           WHEN transaction_type IN ('REVERSE_EARN','REVERSE_REVIEW_REWARD') THEN -points ELSE 0 END) AS earned,
@@ -70,6 +80,8 @@ def main():
         'review_reward_without_receipt', (SELECT coalesce(json_agg(d),'[]') FROM review_rows_without_receipt d),
         'review_receipt_without_ledger_row', (SELECT coalesce(json_agg(d),'[]') FROM review_receipts_without_rows d),
         'order_ledger_receipt_mismatch', (SELECT coalesce(json_agg(d),'[]') FROM order_ledger_receipt_mismatch d),
+        'order_holds_past_deadline', (SELECT coalesce(json_agg(d),'[]') FROM order_holds_past_deadline d),
+        'order_returned_points_mismatch', (SELECT coalesce(json_agg(d),'[]') FROM order_returned_points_mismatch d),
         'unverified_opening_differences', (SELECT coalesce(json_agg(d),'[]') FROM opening_differences d)
       ); ROLLBACK;
     """

@@ -52,6 +52,8 @@ class OrderLoyaltyServiceTest {
         when(commands.findById(any())).thenAnswer(call -> Optional.ofNullable(receipts.get(call.<String>getArgument(0))));
         when(commands.findByBookingIdAndCommandType(any(), any())).thenAnswer(call -> receipts.values().stream()
                 .filter(c -> c.getBookingId().equals(call.getArgument(0)) && c.getCommandType().equals(call.getArgument(1))).findFirst());
+        when(commands.existsByBookingIdAndCommandTypeIn(any(), any())).thenAnswer(call -> receipts.values().stream()
+                .anyMatch(c -> c.getBookingId().equals(call.getArgument(0)) && call.<Collection<String>>getArgument(1).contains(c.getCommandType())));
         when(commands.save(any())).thenAnswer(call -> { LoyaltyCommand c = call.getArgument(0); receipts.put(c.getCommandKey(), c); return c; });
         when(reservations.findById(any())).thenAnswer(call -> Optional.ofNullable(holds.get(call.<UUID>getArgument(0))));
         when(reservations.existsById(any())).thenAnswer(call -> holds.containsKey(call.<UUID>getArgument(0)));
@@ -139,9 +141,33 @@ class OrderLoyaltyServiceTest {
     }
 
     @Test void concurrentReserveBlockedByTheUniqueIndexIsMapped() {
-        doThrow(new DataIntegrityViolationException("points_reservations_order_held")).when(reservations).saveAndFlush(any());
+        doThrow(integrityViolation("points_reservations_order_held")).when(reservations).saveAndFlush(any());
         rejected(OrderLoyaltyErrorCode.ORDER_HAS_HELD_RESERVATION, () -> orders.reserve(reserveRequest(id("cmd"), reservation, 100)));
         assertThat(receipts).isEmpty();
+    }
+
+    @Test void otherIntegrityViolationsOnReserveAreNotMapped() {
+        var other = integrityViolation("points_reservations_returned");
+        doThrow(other).when(reservations).saveAndFlush(any());
+        assertThatThrownBy(() -> orders.reserve(reserveRequest(id("cmd"), reservation, 100))).isSameAs(other);
+        assertThat(receipts).isEmpty();
+        assertThat(count("ORDER_RESERVE", "dependency_unavailable")).isEqualTo(1);
+    }
+
+    @Test void reserveCannotReuseAnIdWithBookingReceipts() {
+        for (String type : List.of("EARN", "USE", "CANCEL")) {
+            UUID collision = id("collision-" + type);
+            receipts.put(collision + "|" + type, LoyaltyCommand.builder().commandKey(collision + "|" + type).bookingId(collision)
+                    .commandType(type).userId(user).resultPoints(0L).build());
+            rejected(IDEMPOTENCY(), () -> orders.reserve(reserveRequest(id("cmd-" + type), collision, 100)));
+        }
+        assertThat(holds).isEmpty();
+    }
+
+    @Test void anOrderPaidWithPointsCannotReserveAgain() {
+        committed(500);
+        rejected(OrderLoyaltyErrorCode.ORDER_POINTS_ALREADY_COMMITTED, () -> orders.reserve(reserveRequest(id("cmd-again"), id("order-1-points-2"), 100)));
+        assertThat(holds).hasSize(1);
     }
 
     @Test void reserveAfterTheDeadlineIsRejected() {
@@ -269,6 +295,17 @@ class OrderLoyaltyServiceTest {
         assertThat(account.getUsedPoints()).isEqualTo(400L);
     }
 
+    @Test void aReturnReplayedForAnotherLegIsAConflict() {
+        committed(500);
+        var first = new OrderPointsReturnRequest(id("cmd-ret"), user, order, id("leg-1"), id("refund-1"), 100L, 10_000L);
+        orders.returnPoints(reservation, first);
+        assertThat(receipts.get("order:" + id("cmd-ret")).getParentRef()).isEqualTo(reservation + "|" + id("leg-1"));
+        rejected(IDEMPOTENCY(), () -> orders.returnPoints(reservation,
+                new OrderPointsReturnRequest(id("cmd-ret"), user, order, id("leg-2"), id("refund-1"), 100L, 10_000L)));
+        assertThat(orders.returnPoints(reservation, first).returnedPoints()).isEqualTo(100L);
+        assertThat(account.getUsedPoints()).isEqualTo(400L);
+    }
+
     @Test void onlyCommittedPointsCanBeReturned() {
         orders.reserve(reserveRequest(id("cmd-reserve"), reservation, 500));
         rejected(OrderLoyaltyErrorCode.RESERVATION_NOT_COMMITTED, () -> orders.returnPoints(reservation,
@@ -297,6 +334,15 @@ class OrderLoyaltyServiceTest {
         orders.earn(id("leg-1"), earnRequest(id("cmd-earn-1"), 100_000));
         orders.earn(id("leg-2"), earnRequest(id("cmd-earn-2"), 50_000));
         assertThat(account.getTotalPoints()).isEqualTo(1150L);
+    }
+
+    @Test void zeroNetEarnNeedsNoRateButStillSettlesTheLeg() {
+        when(rates.getEarnConversionRate()).thenThrow(new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE));
+        assertThat(orders.earn(id("leg-1"), earnRequest(id("cmd-earn"), 0)).earnedPoints()).isZero();
+        verify(rates, never()).getEarnConversionRate();
+        assertThat(receipts.get("order:" + id("cmd-earn")).getResultPoints()).isZero();
+        assertThat(rows).isEmpty();
+        rejected(IDEMPOTENCY(), () -> orders.earn(id("leg-1"), earnRequest(id("cmd-earn-2"), 0)));
     }
 
     @Test void earnWithoutARateFailsClosed() {
@@ -379,6 +425,11 @@ class OrderLoyaltyServiceTest {
 
     static final Instant DEADLINE = Instant.now().plusSeconds(1800);
     static Instant later() { return DEADLINE; }
+
+    static DataIntegrityViolationException integrityViolation(String constraint) {
+        return new DataIntegrityViolationException("could not execute statement",
+                new org.hibernate.exception.ConstraintViolationException("violation", new java.sql.SQLException("23505"), constraint));
+    }
 
     static OrderLoyaltyErrorCode IDEMPOTENCY() { return OrderLoyaltyErrorCode.IDEMPOTENCY_CONFLICT; }
 

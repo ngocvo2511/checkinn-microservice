@@ -35,7 +35,8 @@ import org.springframework.test.web.servlet.ResultActions;
 @WebMvcTest(value = {OrderLoyaltyController.class, LoyaltyPointsController.class},
         properties = {"spring.cloud.config.enabled=false", "spring.cloud.discovery.enabled=false",
                 "jwt.secret=" + OrderLoyaltyAuthorizationTest.SECRET})
-@Import({SecurityConfig.class, JwtMdcFilter.class, JwtService.class, OrderServiceTokenVerifier.class})
+@Import({SecurityConfig.class, JwtMdcFilter.class, JwtService.class, OrderServiceTokenVerifier.class,
+        com.example.userservice.config.OrderLoyaltyAuthConfig.class})
 class OrderLoyaltyAuthorizationTest {
     static final String SECRET = "synthetic-test-signing-key-0123456789-abcdefghijklmnopqrstuvwxyz";
     static final UUID USER = UUID.randomUUID();
@@ -129,6 +130,19 @@ class OrderLoyaltyAuthorizationTest {
         verify(orders).release(eq(RESERVATION), any());
         verify(orders).returnPoints(eq(RESERVATION), any());
         verify(orders).earn(any(), any());
+    }
+
+    @Test void callerIsCheckedBeforeTheBodyOrPathIsRead() throws Exception {
+        String base = "/api/loyalty-points/orders";
+        mvc.perform(post(base + "/reservations").contentType("application/json").content("{not json"))
+                .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+        mvc.perform(post(base + "/reservations").contentType("application/json").content("{\"commandId\":\"1-1-1-1-1\"}")
+                .header("Authorization", "Bearer " + bookingToken())).andExpect(status().isForbidden());
+        mvc.perform(get(base + "/reservations/not-a-uuid")).andExpect(status().isUnauthorized());
+        mvc.perform(post(base + "/legs/not-a-uuid/earn").contentType("text/plain").content("x")).andExpect(status().isUnauthorized());
+        verifyNoInteractions(orders);
+        mvc.perform(post(base + "/reservations").contentType("application/json").content("{not json")
+                .header("Authorization", "Bearer " + orderToken())).andExpect(status().isBadRequest());
     }
 
     @Test void bookingEndpointsRejectTheOrderServiceIdentity() throws Exception {
