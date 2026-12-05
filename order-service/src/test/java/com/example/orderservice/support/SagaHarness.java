@@ -1,0 +1,447 @@
+package com.example.orderservice.support;
+
+import com.example.orderservice.allocation.AllocationLedger;
+import com.example.orderservice.config.OrderSagaProperties;
+import com.example.orderservice.domain.Allocation;
+import com.example.orderservice.domain.LegState;
+import com.example.orderservice.domain.LegType;
+import com.example.orderservice.domain.Order;
+import com.example.orderservice.domain.OrderEventOutboxEntry;
+import com.example.orderservice.domain.OrderLeg;
+import com.example.orderservice.domain.OrderPayment;
+import com.example.orderservice.domain.OrderState;
+import com.example.orderservice.domain.OrderTransition;
+import com.example.orderservice.domain.OutboxStatus;
+import com.example.orderservice.domain.Refund;
+import com.example.orderservice.domain.SagaOutboxEntry;
+import com.example.orderservice.domain.Trip;
+import com.example.orderservice.domain.TripDay;
+import com.example.orderservice.domain.TripItem;
+import com.example.orderservice.domain.TripItemType;
+import com.example.orderservice.event.OrderEvents;
+import com.example.orderservice.loyalty.LoyaltyGateway;
+import com.example.orderservice.order.OrderCheckoutService;
+import com.example.orderservice.order.OrderCommandService;
+import com.example.orderservice.order.OrderQueryService;
+import com.example.orderservice.payment.OrderPaymentController;
+import com.example.orderservice.payment.OrderPaymentService;
+import com.example.orderservice.payment.OrderVnPayProperties;
+import com.example.orderservice.payment.VnPayUtil;
+import com.example.orderservice.refund.LedgerRefundRequester;
+import com.example.orderservice.repository.AllocationRepository;
+import com.example.orderservice.repository.OrderEventOutboxRepository;
+import com.example.orderservice.repository.OrderLegRepository;
+import com.example.orderservice.repository.OrderPaymentRepository;
+import com.example.orderservice.repository.OrderRepository;
+import com.example.orderservice.repository.OrderTransitionRepository;
+import com.example.orderservice.repository.RefundRepository;
+import com.example.orderservice.repository.SagaOutboxRepository;
+import com.example.orderservice.repository.TripDayRepository;
+import com.example.orderservice.repository.TripItemRepository;
+import com.example.orderservice.saga.LockedOrder;
+import com.example.orderservice.saga.OrderLocks;
+import com.example.orderservice.saga.OrderSagaService;
+import com.example.orderservice.saga.SagaDispatcher;
+import com.example.orderservice.saga.SagaEngine;
+import com.example.orderservice.saga.SagaOutbox;
+import com.example.orderservice.saga.SagaTransitions;
+import com.example.orderservice.security.CurrentUser;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.support.SimpleTransactionStatus;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.TreeMap;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Stream;
+
+/** The real saga services wired over {@link InMemoryDb}, fake providers and a mutable clock. */
+public final class SagaHarness {
+
+    public static final Instant START = Instant.parse("2027-01-01T00:00:00Z");
+    public static final String TMN = "TESTTMN1";
+    public static final String SECRET = "test-only-vnpay-secret";
+
+    public final MutableClock clock = new MutableClock(START);
+    public final InMemoryDb db = new InMemoryDb(clock);
+    public final FakeLegProviders providers = new FakeLegProviders(clock);
+    public final RecordingLoyalty loyalty = new RecordingLoyalty();
+    public final OrderSagaProperties properties = new OrderSagaProperties(Duration.ofMinutes(10), Duration.ofMinutes(2), 4,
+            Duration.ofSeconds(2), Duration.ofMinutes(1), Duration.ofSeconds(60), 50);
+    public final OrderVnPayProperties vnpay = new OrderVnPayProperties(TMN, SECRET, "https://pay.example.test/vpcpay.html",
+            "http://localhost:3000/orders/payment/return", "2.1.0", Duration.ofMinutes(15), Duration.ofMinutes(1));
+    public final CurrentUser owner = new CurrentUser(UUID.randomUUID(), "CUSTOMER");
+    private final ObjectMapper json = new ObjectMapper();
+
+    public final OrderRepository orders;
+    public final OrderLegRepository legs;
+    public final AllocationRepository allocations;
+    public final OrderPaymentRepository payments;
+    public final RefundRepository refunds;
+    public final SagaOutboxRepository outbox;
+    public final OrderTransitionRepository transitions;
+    public final OrderEventOutboxRepository events;
+    public final TripDayRepository days;
+    public final TripItemRepository items;
+
+    public final SagaEngine engine;
+    public final OrderLocks locks;
+    public final SagaDispatcher dispatcher;
+    public final OrderSagaService saga;
+    public final OrderPaymentService paymentService;
+    public final OrderPaymentController paymentController;
+    public final OrderQueryService queries;
+    public final OrderCheckoutService checkout;
+    public final OrderCommandService commands;
+
+    public SagaHarness() {
+        orders = db.repository(OrderRepository.class, Order.class, Map.of(
+                "findByIdForUpdate", a -> locked("order", find(Order.class, a[0])),
+                "findByOwnerUserIdAndIdempotencyKey", a -> rows(Order.class)
+                        .filter(o -> o.getOwnerUserId().equals(a[0]) && o.getIdempotencyKey().equals(a[1])).findFirst(),
+                "lockOwnedTrip", a -> locked("trip", find(Trip.class, a[0]).filter(t -> t.getOwnerUserId().equals(a[1]))),
+                "findExpiredIds", a -> rows(Order.class).filter(o -> ((Collection<?>) a[0]).contains(o.getState()))
+                        .filter(o -> expired(o, (Instant) a[1])).map(Order::getId).toList(),
+                "findByOwnerUserIdOrderByCreatedAtDesc", a -> page(rows(Order.class).filter(o -> o.getOwnerUserId().equals(a[0]))
+                        .sorted(Comparator.comparing(Order::getCreatedAt).reversed()).toList(), (Pageable) a[1]),
+                "findByOwnerUserIdAndStateInOrderByCreatedAtDesc", a -> page(rows(Order.class)
+                        .filter(o -> o.getOwnerUserId().equals(a[0]) && ((Collection<?>) a[1]).contains(o.getState()))
+                        .sorted(Comparator.comparing(Order::getCreatedAt).reversed()).toList(), (Pageable) a[2])));
+        legs = db.repository(OrderLegRepository.class, OrderLeg.class, Map.of(
+                "findByOrderIdForUpdate", a -> locked("legs", rows(OrderLeg.class).filter(l -> l.getOrderId().equals(a[0]))
+                        .sorted(Comparator.comparing(l -> l.getId().toString())).toList()),
+                "findByOrderIdOrderByCreatedAtAsc", a -> rows(OrderLeg.class).filter(l -> l.getOrderId().equals(a[0]))
+                        .sorted(Comparator.comparing(OrderLeg::getCreatedAt)).toList(),
+                "findTripItemsInActiveOrders", a -> rows(OrderLeg.class)
+                        .filter(l -> ((Collection<?>) a[0]).contains(l.getTripItemId()))
+                        .filter(l -> !((Collection<?>) a[1]).contains(find(Order.class, l.getOrderId()).orElseThrow().getState()))
+                        .filter(l -> l.getState() != LegState.DROPPED && l.getState() != LegState.CANCELLED
+                                && l.getState() != LegState.CONFIRM_FAILED)
+                        .map(OrderLeg::getTripItemId).toList()));
+        allocations = db.repository(AllocationRepository.class, Allocation.class, Map.of(
+                "findByOrderIdForUpdate", a -> locked("allocations", byOrder(Allocation.class, Allocation::getOrderId, a[0])),
+                "findByOrderId", a -> byOrder(Allocation.class, Allocation::getOrderId, a[0])));
+        payments = db.repository(OrderPaymentRepository.class, OrderPayment.class, Map.of(
+                "findByOrderIdForUpdate", a -> locked("payments", byOrder(OrderPayment.class, OrderPayment::getOrderId, a[0])),
+                "findOrderIdByTxnRef", a -> rows(OrderPayment.class).filter(p -> p.getTxnRef().equals(a[0]))
+                        .map(OrderPayment::getOrderId).findFirst(),
+                "findByProviderTransactionNoAndState", a -> rows(OrderPayment.class)
+                        .filter(p -> Objects.equals(p.getProviderTransactionNo(), a[0]) && p.getState() == a[1]).findFirst(),
+                "findByOrderIdOrderByCreatedAtDesc", a -> reversed(byOrder(OrderPayment.class, OrderPayment::getOrderId, a[0]))));
+        refunds = db.repository(RefundRepository.class, Refund.class, Map.of(
+                "findByOrderIdForUpdate", a -> locked("refunds", byOrder(Refund.class, Refund::getOrderId, a[0])),
+                "findByOrderIdOrderByCreatedAtDesc", a -> reversed(byOrder(Refund.class, Refund::getOrderId, a[0]))));
+        outbox = db.repository(SagaOutboxRepository.class, SagaOutboxEntry.class, Map.of(
+                "findByCommandId", a -> rows(SagaOutboxEntry.class).filter(e -> e.getCommandId().equals(a[0])).findFirst(),
+                "findOrderIdById", a -> find(SagaOutboxEntry.class, a[0]).map(SagaOutboxEntry::getOrderId),
+                "findDueIds", a -> rows(SagaOutboxEntry.class).filter(e -> e.getStatus() == a[0] && !e.getNextAttemptAt().isAfter((Instant) a[1]))
+                        .sorted(Comparator.comparing(SagaOutboxEntry::getNextAttemptAt)).map(SagaOutboxEntry::getId).toList(),
+                "findByOrderIdAndStatus", a -> rows(SagaOutboxEntry.class)
+                        .filter(e -> e.getOrderId().equals(a[0]) && e.getStatus() == a[1]).toList()));
+        transitions = db.repository(OrderTransitionRepository.class, OrderTransition.class, Map.of(
+                "findByOrderIdOrderByIdDesc", a -> rows(OrderTransition.class).filter(t -> t.getOrderId().equals(a[0]))
+                        .sorted(Comparator.comparing(OrderTransition::getId).reversed()).limit(((Pageable) a[1]).getPageSize()).toList()));
+        events = db.repository(OrderEventOutboxRepository.class, OrderEventOutboxEntry.class, Map.of());
+        days = db.repository(TripDayRepository.class, TripDay.class, Map.of(
+                "findByTripIdOrderByDayIndexAsc", a -> rows(TripDay.class).filter(d -> d.getTripId().equals(a[0]))
+                        .sorted(Comparator.comparingInt(TripDay::getDayIndex)).toList()));
+        items = db.repository(TripItemRepository.class, TripItem.class, Map.of(
+                "findByIdAndTripId", a -> find(TripItem.class, a[0]).filter(i -> i.getTripId().equals(a[1]))));
+
+        SagaTransitions sagaTransitions = new SagaTransitions(transitions, clock);
+        SagaOutbox sagaOutbox = new SagaOutbox(outbox, clock);
+        AllocationLedger ledger = new AllocationLedger(allocations);
+        LedgerRefundRequester refundRequester = new LedgerRefundRequester(refunds, allocations, clock);
+        engine = new SagaEngine(sagaTransitions, sagaOutbox, ledger, refundRequester, loyalty, new OrderEvents(events, clock),
+                legs, properties, clock);
+        locks = new OrderLocks(orders, legs, payments, allocations, refunds);
+        dispatcher = new SagaDispatcher(outbox, locks, engine, providers, new NoTransactions(), properties, clock);
+        saga = new OrderSagaService(orders, locks, engine, clock);
+        paymentService = new OrderPaymentService(locks, payments, engine, refundRequester, vnpay, clock);
+        paymentController = new OrderPaymentController(paymentService, vnpay);
+        queries = new OrderQueryService(orders, legs, allocations, payments, refunds, transitions, outbox);
+        checkout = new OrderCheckoutService(orders, legs, days, items, sagaTransitions, engine, queries, properties, clock);
+        commands = new OrderCommandService(locks, engine, queries, clock);
+    }
+
+    // ------------------------------------------------------------------ data helpers
+
+    private <T> Stream<T> rows(Class<T> type) {
+        return db.all(type).stream();
+    }
+
+    private <T> Optional<T> find(Class<T> type, Object id) {
+        return rows(type).filter(row -> id.equals(idOf(row))).findFirst();
+    }
+
+    private static Object idOf(Object row) {
+        try {
+            return row.getClass().getMethod("getId").invoke(row);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private <T> List<T> byOrder(Class<T> type, Function<T, UUID> orderOf, Object orderId) {
+        return rows(type).filter(row -> orderOf.apply(row).equals(orderId)).toList();
+    }
+
+    private static <T> List<T> reversed(List<T> rows) {
+        List<T> copy = new ArrayList<>(rows);
+        java.util.Collections.reverse(copy);
+        return copy;
+    }
+
+    private <T> T locked(String group, T value) {
+        db.lockLog.add(group);
+        return value;
+    }
+
+    private static <T> PageImpl<T> page(List<T> all, Pageable pageable) {
+        int from = (int) Math.min(all.size(), pageable.getOffset());
+        return new PageImpl<>(all.subList(from, Math.min(all.size(), from + pageable.getPageSize())), pageable, all.size());
+    }
+
+    private static boolean expired(Order o, Instant now) {
+        if (o.getExpiresAt() != null && !o.getExpiresAt().isAfter(now)) return true;
+        boolean pastDeadline = !o.getHoldingDeadline().isAfter(now);
+        return (o.getState() == OrderState.HOLDING && pastDeadline)
+                || (o.getState() == OrderState.NEEDS_REPLACEMENT && o.getExpiresAt() == null && pastDeadline);
+    }
+
+    // ------------------------------------------------------------------ scenario helpers
+
+    public record Item(LegType type, boolean required) {}
+
+    public static Item required(LegType type) {
+        return new Item(type, true);
+    }
+
+    public static Item optional(LegType type) {
+        return new Item(type, false);
+    }
+
+    public UUID checkout(Item... selected) {
+        Trip trip = new Trip();
+        trip.setOwnerUserId(owner.id());
+        trip.setTitle("Sa Pa");
+        trip.setDestination("Lào Cai");
+        trip.setStartDate(LocalDate.of(2027, 1, 10));
+        trip.setEndDate(LocalDate.of(2027, 1, 13));
+        db.store(trip);
+        TripDay day = new TripDay();
+        day.setTripId(trip.getId());
+        day.setDayIndex(0);
+        day.setDayDate(trip.getStartDate());
+        db.store(day);
+        List<UUID> ids = new ArrayList<>();
+        int sort = 0;
+        for (Item selection : selected) {
+            TripItem item = new TripItem();
+            item.setTripId(trip.getId());
+            item.setTripDayId(day.getId());
+            item.setItemType(switch (selection.type()) {
+                case HOTEL -> TripItemType.HOTEL_STAY;
+                case BUS -> TripItemType.BUS_DEPARTURE;
+                case TOUR -> TripItemType.TOUR_DEPARTURE;
+            });
+            item.setSortOrder(sort++);
+            item.setRequired(selection.required());
+            item.setListingId(UUID.randomUUID());
+            item.setSelection(selection(selection.type()));
+            item.setDisplay(display(selection.type()));
+            db.store(item);
+            ids.add(item.getId());
+        }
+        return checkout(trip.getId(), ids, "key-" + UUID.randomUUID()).order().id();
+    }
+
+    public OrderCheckoutService.CheckoutResult checkout(UUID tripId, List<UUID> itemIds, String key) {
+        OrderCheckoutService.CheckoutRequest request = new OrderCheckoutService.CheckoutRequest(tripId, itemIds,
+                new OrderCheckoutService.ContactInput("Nguyen Van A", "guest@example.test", "+84900000000"));
+        return checkout.replay(owner, key, request).orElseGet(() -> checkout.checkout(owner, key, request));
+    }
+
+    public ObjectNode selection(LegType type) {
+        ObjectNode node = json.createObjectNode();
+        switch (type) {
+            case HOTEL -> node.put("hotelId", UUID.randomUUID().toString()).put("roomTypeId", UUID.randomUUID().toString())
+                    .put("checkInDate", "2027-01-10").put("checkOutDate", "2027-01-13").put("quantity", 1)
+                    .put("adults", 2).put("children", 0);
+            case BUS -> {
+                node.put("departureId", UUID.randomUUID().toString());
+                node.putArray("seatCodes").add("A01");
+            }
+            case TOUR -> node.put("departureId", UUID.randomUUID().toString()).put("slots", 2);
+        }
+        return node;
+    }
+
+    private ObjectNode display(LegType type) {
+        ObjectNode node = json.createObjectNode();
+        switch (type) {
+            case HOTEL -> node.put("hotelName", "Khách sạn A").put("roomTypeName", "Deluxe");
+            case BUS -> node.put("originCityName", "Hà Nội").put("destinationCityName", "Sa Pa")
+                    .put("departureAt", "2027-01-10T01:00:00Z").put("arrivalAt", "2027-01-10T07:00:00Z");
+            case TOUR -> node.put("tourTitle", "Fansipan").put("startDate", "2027-01-11").put("durationDays", 1);
+        }
+        return node;
+    }
+
+    /** Runs the dispatcher until nothing is due, jumping the clock to each retry; never runs the expiry job. */
+    public void settle() {
+        for (int round = 0; round < 1000; round++) {
+            if (dispatcher.dispatchDue() > 0) continue;
+            Optional<Instant> next = rows(SagaOutboxEntry.class).filter(e -> e.getStatus() == OutboxStatus.PENDING)
+                    .map(SagaOutboxEntry::getNextAttemptAt).min(Comparator.naturalOrder());
+            if (next.isEmpty() || !next.get().isAfter(clock.instant())) return;
+            clock.advance(Duration.between(clock.instant(), next.get()));
+        }
+        throw new IllegalStateException("saga did not settle");
+    }
+
+    public Order order(UUID id) {
+        return find(Order.class, id).orElseThrow();
+    }
+
+    public List<OrderLeg> legs(UUID orderId) {
+        return legs.findByOrderIdOrderByCreatedAtAsc(orderId);
+    }
+
+    public OrderLeg leg(UUID orderId, LegType type) {
+        return legs(orderId).stream().filter(l -> l.getLegType() == type)
+                .reduce((first, second) -> second).orElseThrow();
+    }
+
+    public List<Refund> refunds(UUID orderId) {
+        return byOrder(Refund.class, Refund::getOrderId, orderId);
+    }
+
+    public List<OrderPayment> payments(UUID orderId) {
+        return byOrder(OrderPayment.class, OrderPayment::getOrderId, orderId);
+    }
+
+    public List<SagaOutboxEntry> outbox(UUID orderId) {
+        return byOrder(SagaOutboxEntry.class, SagaOutboxEntry::getOrderId, orderId);
+    }
+
+    public List<OrderEventOutboxEntry> events() {
+        return rows(OrderEventOutboxEntry.class).toList();
+    }
+
+    public List<OrderTransition> transitions(UUID orderId) {
+        return rows(OrderTransition.class).filter(t -> t.getOrderId().equals(orderId)).toList();
+    }
+
+    public OrderPayment startPayment(UUID orderId) {
+        UUID paymentId = paymentService.createVnPay(orderId, owner, "203.0.113.7").paymentId();
+        return find(OrderPayment.class, paymentId).orElseThrow();
+    }
+
+    /** A VNPay query for the attempt, signed with the test secret unless {@code sign} is false. */
+    public Map<String, String> vnpayQuery(OrderPayment payment, String responseCode, long amountVnd, String transactionNo, boolean sign) {
+        Map<String, String> query = new TreeMap<>();
+        query.put("vnp_TmnCode", TMN);
+        query.put("vnp_TxnRef", payment.getTxnRef());
+        query.put("vnp_Amount", Long.toString(amountVnd * 100));
+        query.put("vnp_ResponseCode", responseCode);
+        query.put("vnp_TransactionStatus", responseCode);
+        query.put("vnp_TransactionNo", transactionNo);
+        query.put("vnp_BankCode", "NCB");
+        query.put("vnp_PayDate", "20270101071000");
+        String hash = VnPayUtil.hmacSHA512(sign ? SECRET : "wrong-secret", VnPayUtil.buildQuery(query));
+        Map<String, String> signed = new HashMap<>(query);
+        signed.put("vnp_SecureHash", hash);
+        return signed;
+    }
+
+    public Map<String, String> ipnSuccess(OrderPayment payment, String transactionNo) {
+        return paymentController.vnpayIpn(vnpayQuery(payment, "00", payment.getAmount(), transactionNo, true));
+    }
+
+    /** Holds the saga at AWAITING_PAYMENT with every leg held. */
+    public UUID awaitingPayment(Item... selected) {
+        UUID orderId = checkout(selected);
+        settle();
+        if (order(orderId).getState() != OrderState.AWAITING_PAYMENT) {
+            throw new IllegalStateException("expected AWAITING_PAYMENT but was " + order(orderId).getState());
+        }
+        return orderId;
+    }
+
+    public UUID paid(Item... selected) {
+        UUID orderId = awaitingPayment(selected);
+        OrderPayment payment = startPayment(orderId);
+        ipnSuccess(payment, "14" + Math.abs(payment.getTxnRef().hashCode()));
+        return orderId;
+    }
+
+    /** What the refund pipeline will do once a refund succeeds. */
+    public void succeedRefunds(UUID orderId) {
+        for (Refund refund : refunds(orderId)) {
+            refund.setState(com.example.orderservice.domain.RefundState.SUCCEEDED);
+            refund.setCompletedAt(clock.instant());
+            if (refund.getAllocationId() != null) {
+                Allocation allocation = find(Allocation.class, refund.getAllocationId()).orElseThrow();
+                allocation.setReservedAmount(allocation.getReservedAmount() - refund.getAmount());
+                allocation.setRefundedAmount(allocation.getRefundedAmount() + refund.getAmount());
+            }
+        }
+        saga.refundSettled(orderId);
+    }
+
+    public static final class RecordingLoyalty implements LoyaltyGateway {
+        public final List<String> calls = new ArrayList<>();
+
+        @Override
+        public void reserve(LockedOrder locked, long points) {
+            calls.add("reserve:" + locked.id());
+        }
+
+        @Override
+        public void commit(LockedOrder locked) {
+            calls.add("commit:" + locked.id());
+        }
+
+        @Override
+        public void release(LockedOrder locked) {
+            calls.add("release:" + locked.id());
+        }
+
+        @Override
+        public void returnPoints(LockedOrder locked, Refund refund) {
+            calls.add("return:" + refund.getId());
+        }
+    }
+
+    public static final class NoTransactions implements PlatformTransactionManager {
+        @Override
+        public TransactionStatus getTransaction(TransactionDefinition definition) {
+            return new SimpleTransactionStatus();
+        }
+
+        @Override
+        public void commit(TransactionStatus status) {
+        }
+
+        @Override
+        public void rollback(TransactionStatus status) {
+        }
+    }
+}
