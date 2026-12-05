@@ -2,6 +2,7 @@ package com.example.orderservice.web;
 
 import com.example.orderservice.web.dto.ErrorResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -48,6 +49,12 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(OptimisticLockingFailureException.class)
     public ResponseEntity<ErrorResponse> handleConcurrentChange(OptimisticLockingFailureException ex) {
+        return respond(HttpStatus.CONFLICT, "STALE_VERSION", "This item changed since you read it. Reload and try again.", null);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleIntegrity(DataIntegrityViolationException ex) {
+        log.warn("[ORDER_ERROR] Integrity violation {}", ex.getClass().getSimpleName());
         return respond(HttpStatus.CONFLICT, "STALE_VERSION", "This item changed since you read it. Reload and try again.", null);
     }
 
