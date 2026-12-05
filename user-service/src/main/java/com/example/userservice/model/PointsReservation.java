@@ -19,8 +19,14 @@ public class PointsReservation {
     @Enumerated(EnumType.STRING) @Column(nullable = false, length = 16) private PointsReservationState state;
     @Column(nullable = false) private Instant holdExpiresAt;
     @Column(nullable = false) private Instant nextCheckAt;
+    @Builder.Default @Enumerated(EnumType.STRING) @Column(nullable = false, length = 16)
+    private ReservationCorrelation correlationType = ReservationCorrelation.BOOKING;
+    private UUID orderId;
+    @Builder.Default @Column(nullable = false) private Long returnedPoints = 0L;
     @Column(nullable = false, updatable = false) private Instant createdAt;
     @Column(nullable = false) private Instant updatedAt;
     @PrePersist void created() { createdAt = Instant.now(); updatedAt = createdAt; }
     @PreUpdate void updated() { updatedAt = Instant.now(); }
+
+    public boolean isOrderReservation() { return correlationType == ReservationCorrelation.ORDER; }
 }
