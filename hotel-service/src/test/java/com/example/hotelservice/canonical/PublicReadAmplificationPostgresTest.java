@@ -91,7 +91,7 @@ class PublicReadAmplificationPostgresTest {
         });
     }
 
-    @org.junit.jupiter.api.BeforeEach void bootstrap() {
+    @org.junit.jupiter.api.BeforeEach void bootstrap() throws Exception {
         String owner = "hotel", db = System.getenv("BATCH5B_DATABASE");
         TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
         assertThat(db).matches("batch5b_" + owner + "_[0-9]+_[0-9]+");
@@ -103,7 +103,10 @@ class PublicReadAmplificationPostgresTest {
         assertThat(migrationJdbc.queryForObject("SELECT count(*) FROM information_schema.tables WHERE table_schema='public'", Long.class)).isZero();
         var flyway = org.flywaydb.core.Flyway.configure().dataSource(migrationDs).locations("classpath:db/canonical").defaultSchema("public")
                 .schemas("public").baselineOnMigrate(false).cleanDisabled(true).outOfOrder(false).validateOnMigrate(true).load();
-        assertThat(flyway.migrate().migrationsExecuted).isEqualTo(1);
+        long canonicalFiles;
+        try(var files=java.nio.file.Files.list(java.nio.file.Path.of("src/main/resources/db/canonical"))){canonicalFiles=files.filter(f->f.getFileName().toString().matches("V[1-9][0-9]{0,3}__[A-Za-z0-9_]+\\.sql")).count();}
+        assertThat(flyway.info().pending().length).isEqualTo((int)canonicalFiles);
+        assertThat(flyway.migrate().migrationsExecuted).isEqualTo((int)canonicalFiles);
         migrationJdbc.execute("GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO " + app);
         migrationJdbc.execute("REVOKE ALL ON flyway_schema_history FROM " + app);
         var ds = counting(new DriverManagerDataSource(url, app, System.getenv("BATCH5B_APP_PASSWORD")));
