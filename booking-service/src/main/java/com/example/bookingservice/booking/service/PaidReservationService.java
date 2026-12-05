@@ -34,6 +34,7 @@ public class PaidReservationService {
         if (b==null || !"V1_PENDING".equals(b.getPaidReservationStatus()) || b.getPaidReservationNextAttemptAt()==null
                 || b.getPaidReservationNextAttemptAt().isAfter(LocalDateTime.now())) return null;
         b.setPaidReservationAttempts(Math.addExact(b.getPaidReservationAttempts()==null?0:b.getPaidReservationAttempts(),1));
+        if (b.isOrderBacked()) {review(b,OrderBackedBookings.CODE);return null;}
         if (b.getHoldId()==null) {review(b,"MISSING_HOLD");return null;}
         boolean cancelled=b.getStatus()==BookingStatus.CANCELLED;
         if (!cancelled) {

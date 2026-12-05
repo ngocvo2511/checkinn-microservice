@@ -32,6 +32,10 @@ public class LoyaltySettlementService {
         if (booking == null || !"PENDING".equals(booking.getLoyaltyStatus())
                 || booking.getLoyaltyNextAttemptAt() == null || booking.getLoyaltyNextAttemptAt().isAfter(LocalDateTime.now())) return;
         booking.setLoyaltyAttempts(Math.addExact(booking.getLoyaltyAttempts() == null ? 0 : booking.getLoyaltyAttempts(), 1));
+        if (booking.isOrderBacked()) {
+            review(booking, OrderBackedBookings.CODE);
+            return;
+        }
         try {
             if (booking.getStatus() == BookingStatus.CANCELLED
                     || (booking.getStatus() == BookingStatus.NO_SHOW && booking.getOnsiteReservationStatus() != null

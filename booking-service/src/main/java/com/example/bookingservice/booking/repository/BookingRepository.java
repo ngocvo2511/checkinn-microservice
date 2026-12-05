@@ -19,6 +19,7 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
     @Query("SELECT b.id FROM Booking b WHERE b.onsiteReservationStatus = 'V1_PENDING' AND b.onsiteNextAttemptAt <= ?1 ORDER BY b.onsiteNextAttemptAt, b.id")
     List<UUID> findDueOnsite(LocalDateTime now, org.springframework.data.domain.Pageable page);
     java.util.Optional<Booking> findByIdempotencyKeyHash(String keyHash);
+    java.util.Optional<Booking> findByOrderLegId(UUID orderLegId);
 
     @Query(value = "select cast(pg_advisory_xact_lock(hashtextextended(cast(?1 as text), 0)) as text)", nativeQuery = true)
     String lockCreationCommand(String keyHash);

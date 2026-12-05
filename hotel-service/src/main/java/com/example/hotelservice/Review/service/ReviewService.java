@@ -16,6 +16,9 @@ import com.example.hotelservice.Review.repository.ReviewFeedbackRepository;
 import com.example.hotelservice.Review.entity.ReviewFeedback;
 import com.example.hotelservice.Review.enums.FeedbackType;
 import com.example.hotelservice.Hotel.service.UserGrpcClient;
+import com.example.hotelservice.Review.reward.ReviewRewardKind;
+import com.example.hotelservice.Review.reward.ReviewRewardTask;
+import com.example.hotelservice.Review.reward.ReviewRewardTaskRepository;
 import com.example.hotelservice.Hotel.repository.HotelRepository;
 import com.checkinn.user.grpc.UserResponse;
 import lombok.RequiredArgsConstructor;
@@ -42,6 +45,7 @@ public class ReviewService {
     private final UserGrpcClient userGrpcClient;
     private final HotelRepository hotelRepository;
     private final ReviewEligibilityClient reviewEligibilityClient;
+    private final ReviewRewardTaskRepository rewardTasks;
 
     @Transactional(readOnly = true)
     public Page<HotelReviewResponse> getMyReviews(UUID guestId, Pageable pageable) {
@@ -95,6 +99,8 @@ public class ReviewService {
             throw new org.springframework.web.server.ResponseStatusException(
                     org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE, "Review storage temporarily unavailable");
         }
+        rewardTasks.save(ReviewRewardTask.pending(ReviewRewardKind.GRANT, saved.getId(), saved.getBookingId(),
+                saved.getGuestId(), java.time.Instant.now()));
         HotelReviewResponse response = reviewMapper.entityToResponse(saved);
         enrichGuestInfo(response);
         return response;
@@ -202,6 +208,11 @@ public class ReviewService {
         }
 
         hotelReviewRepository.deleteById(reviewId);
+        // Reviews that predate bookings carry no booking id and never had a grant to revoke.
+        if (review.getBookingId() != null) {
+            rewardTasks.save(ReviewRewardTask.pending(ReviewRewardKind.REVOKE, reviewId, review.getBookingId(),
+                    review.getGuestId(), java.time.Instant.now()));
+        }
     }
 
     /**

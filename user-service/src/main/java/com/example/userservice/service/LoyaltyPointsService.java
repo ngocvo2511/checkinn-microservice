@@ -4,6 +4,7 @@ import com.example.userservice.dto.*;
 import com.example.userservice.model.*;
 import com.example.userservice.repository.*;
 import com.example.userservice.regulations.RegulationClient;
+import com.example.userservice.regulations.RegulationUnavailableException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,12 @@ import java.util.*;
 @Service
 @RequiredArgsConstructor
 public class LoyaltyPointsService {
+    private static final String REVIEW = "REVIEW";
+    private static final String REVIEW_REVOKE = "REVIEW_REVOKE";
+    private static final String REVIEW_REWARD = "REVIEW_REWARD";
+    private static final String REVERSE_REVIEW_REWARD = "REVERSE_REVIEW_REWARD";
+    private static final Set<String> REVIEW_LEDGER_TYPES = Set.of(REVIEW_REWARD, REVERSE_REVIEW_REWARD);
+
     private final LoyaltyPointsRepository loyaltyPointsRepository;
     private final PointsTransactionRepository pointsTransactionRepository;
     private final RegulationClient regulationClient;
@@ -221,6 +228,74 @@ public class LoyaltyPointsService {
         cancelReservation(userId, bookingId);
     }
 
+    /** Whether a grant is already decided for this booking, so the caller can skip reading the amount. */
+    @Transactional(readOnly = true)
+    public boolean reviewRewardDecided(UUID bookingId) {
+        if (bookingId == null) throw new IllegalArgumentException("Booking UUID required");
+        return commands.existsById(key(bookingId, REVIEW_REVOKE)) || commands.existsById(key(bookingId, REVIEW));
+    }
+
+    /**
+     * The amount is read by the caller before this transaction so a slow regulations-service never holds a connection
+     * or the account lock. Receipts are immutable, so the decision is re-made here and a stale read is discarded.
+     */
+    @Transactional
+    public ReviewRewardOutcome grantReviewReward(UUID userId, UUID bookingId, Long amount) {
+        validateCommand(userId, bookingId);
+        if (amount != null && amount < 0) throw new IllegalArgumentException("Reward amount must be nonnegative");
+        commandLock.acquire(bookingId, userId);
+        for (String bookingCommand : List.of("EARN", "USE", "CANCEL")) {
+            commands.findById(key(bookingId, bookingCommand)).ifPresent(previous -> requireOwner(previous, userId));
+        }
+        var revoked = commands.findById(key(bookingId, REVIEW_REVOKE));
+        if (revoked.isPresent()) {
+            requireOwner(revoked.get(), userId);
+            return new ReviewRewardOutcome(ReviewRewardOutcome.Kind.BLOCKED_BY_REVOCATION, 0);
+        }
+        var granted = commands.findById(key(bookingId, REVIEW));
+        if (granted.isPresent()) {
+            requireOwner(granted.get(), userId);
+            return new ReviewRewardOutcome(ReviewRewardOutcome.Kind.ALREADY_GRANTED, granted.get().getResultPoints());
+        }
+        if (amount == null) throw new RegulationUnavailableException("Review reward amount was not read");
+        if (amount > 0) {
+            requireUnambiguousAccount(userId);
+            var account = account(userId);
+            account.setTotalPoints(Math.addExact(account.getTotalPoints(), amount));
+            saveAccount(account);
+            append(userId, bookingId, REVIEW_REWARD, amount, "Review reward for booking " + bookingId);
+        }
+        // A zero-point receipt keeps a later enablement of the reward from paying this booking retroactively.
+        receipt(userId, bookingId, REVIEW, null, null, amount, null);
+        return new ReviewRewardOutcome(ReviewRewardOutcome.Kind.GRANTED, amount);
+    }
+
+    /** Always leaves a REVIEW_REVOKE tombstone so a grant that arrives later, or a rewritten review, earns nothing. */
+    @Transactional
+    public ReviewRewardOutcome revokeReviewReward(UUID userId, UUID bookingId) {
+        validateCommand(userId, bookingId);
+        commandLock.acquire(bookingId, userId);
+        var revoked = commands.findById(key(bookingId, REVIEW_REVOKE));
+        if (revoked.isPresent()) {
+            requireOwner(revoked.get(), userId);
+            return new ReviewRewardOutcome(ReviewRewardOutcome.Kind.ALREADY_REVOKED, revoked.get().getResultPoints());
+        }
+        var granted = commands.findById(key(bookingId, REVIEW));
+        if (granted.isPresent()) requireOwner(granted.get(), userId);
+        long points = granted.map(LoyaltyCommand::getResultPoints).orElse(0L);
+        if (points <= 0) {
+            receipt(userId, bookingId, REVIEW_REVOKE, null, null, 0, null);
+            return new ReviewRewardOutcome(ReviewRewardOutcome.Kind.NOTHING_TO_REVOKE, 0);
+        }
+        var account = account(userId);
+        // Like a booking reversal, spent reward points become debt that later earnings repay first.
+        account.setTotalPoints(Math.subtractExact(account.getTotalPoints(), points));
+        saveAccount(account);
+        append(userId, bookingId, REVERSE_REVIEW_REWARD, points, "Reversed review reward for booking " + bookingId);
+        receipt(userId, bookingId, REVIEW_REVOKE, null, null, points, null);
+        return new ReviewRewardOutcome(ReviewRewardOutcome.Kind.REVOKED, points);
+    }
+
     /** The booking lookup runs outside this transaction; never wait on booking while holding a points lock. */
     @Transactional
     public void reconcileReservation(UUID bookingId, UUID userId, String observedBookingState) {
@@ -276,8 +351,10 @@ public class LoyaltyPointsService {
         });
     }
 
+    /** Review rewards share the booking key but are settled only by their own receipts, never by booking commands. */
     private List<PointsTransaction> history(UUID userId, UUID bookingId) {
-        var rows = pointsTransactionRepository.findByBookingId(bookingId);
+        var rows = pointsTransactionRepository.findByBookingId(bookingId).stream()
+                .filter(row -> row.getTransactionType() == null || !REVIEW_LEDGER_TYPES.contains(row.getTransactionType())).toList();
         if (rows.stream().anyMatch(row -> !userId.equals(row.getUserId()) || row.getPoints() == null
                 || row.getPoints() < 0 || !Set.of("EARN", "USE").contains(row.getTransactionType()))
                 || rows.stream().filter(row -> "EARN".equals(row.getTransactionType())).count() > 1
@@ -312,6 +389,10 @@ public class LoyaltyPointsService {
                 : previous.getInputAmount() == null || amount.compareTo(previous.getInputAmount()) != 0)) {
             throw conflict("Command key reused with a different user or payload");
         }
+    }
+
+    private void requireOwner(LoyaltyCommand previous, UUID userId) {
+        if (!userId.equals(previous.getUserId())) throw conflict("Booking key belongs to another user");
     }
 
     private String key(UUID bookingId, String type) { return bookingId + "|" + type; }

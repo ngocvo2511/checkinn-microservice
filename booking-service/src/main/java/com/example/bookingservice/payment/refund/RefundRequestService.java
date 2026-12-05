@@ -107,6 +107,7 @@ public class RefundRequestService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found"));
         var booking = bookings.findByIdForUpdate(bookingId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found"));
+        com.example.bookingservice.booking.service.OrderBackedBookings.requireStandalone(booking);
         var payment = payments.findByIdForUpdate(paymentId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found"));
         if (payment.getAmount() == null || booking.getPaidAmount() == null || booking.getPaidAmount().compareTo(payment.getAmount()) < 0) {
