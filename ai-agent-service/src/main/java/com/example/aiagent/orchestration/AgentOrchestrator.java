@@ -4,6 +4,10 @@ import com.example.aiagent.config.AgentProperties;
 import com.example.aiagent.model.*;
 import com.example.aiagent.nlu.ComparisonRouting;
 import com.example.aiagent.nlu.ExtractionProposal;
+import com.example.aiagent.nlu.ExtractionValidator;
+import com.example.aiagent.nlu.HybridExtraction;
+import com.example.aiagent.nlu.PiiRedactor;
+import com.example.aiagent.nlu.RelativeDateResolver;
 import com.example.aiagent.nlu.ReadIntentRouting;
 import com.example.aiagent.nlu.VietnameseContextResolver;
 import com.example.aiagent.nlu.VietnameseExtraction;
@@ -261,6 +265,23 @@ public final class AgentOrchestrator implements AutoCloseable {
             }
             var resolved = RESOLVER.resolve(request.message(), previous, clock);
             budget.check();
+            if (properties.nlu() == AgentProperties.Nlu.HYBRID && nluClarification == null) {
+                // Phase 4 routing: the safety filter above already ran; a complete regex reading is used as is (0 model
+                // calls); only a sentence the grammar could not interpret goes to the v2 extraction + code validator.
+                var completion = stayCompletion(previous.criteria(), request.message());
+                if (completion != null) { resolved = completion; hybridOutcome("STAY_COMPLETED"); }
+                else if (hybridCandidate(resolved, request.message())) {
+                    var hybrid = hybrid(request.message(), previous, resolved, budget);
+                    resolved = hybrid.resolution();
+                    if (hybrid.answer() != null) nluClarification = hybrid.answer();
+                } else meters.counter("agent.nlu.hybrid", "outcome", "FAST_PATH").increment();
+                if (nluClarification == null) {
+                    // Fast path or model alike: a follow-up edit never silently drops a held proposal, and the answer
+                    // asks for exactly what a partial proposal still lacks (review fix 05/12/2026).
+                    resolved = carryProposals(previous.criteria(), resolved);
+                    nluClarification = proposalAnswer(previous.criteria(), resolved);
+                }
+            }
             boolean automaticBrowse = resolved.automaticBrowse(); var comparison = resolved.comparison(); boolean contextReset = resolved.reset();
             boolean selectContextHotel = resolved.hotelOrdinal() != null;
             var scope = new PolicyExecutor.Scope(PolicyExecutor.Intent.SEARCH, null, null);
@@ -302,6 +323,179 @@ public final class AgentOrchestrator implements AutoCloseable {
         } catch (IllegalArgumentException | DateTimeException | ArithmeticException invalid) {
             throw new EarlyAnswer(grounding.safe("INVALID_NLU"));
         }
+    }
+    /** HYBRID step result: the resolution to apply and an optional answer (unsupported, destination question, confirmation). */
+    private record HybridStep(VietnameseContextResolver.Resolution resolution, GroundingGate.Answer answer) {}
+    private static final VietnameseContextResolver.Resolution NOTHING =
+            new VietnameseContextResolver.Resolution(Map.of(), false, false, null, null, null, null, false);
+    /** The regex grammar did not fully understand a plain criteria sentence (no selection, comparison or reset). */
+    private static boolean hybridCandidate(VietnameseContextResolver.Resolution resolved, String message) {
+        // Selected-target and comparison references stay with the trusted deterministic reference grammar: the v2
+        // contract cannot express them, so a model call there could only cost budget.
+        String literal = VietnameseExtraction.literalUtterance(message);
+        return resolved.clarification() != null && resolved.selectedIntent() == null && resolved.hotelOrdinal() == null
+                && resolved.comparison() == null && !resolved.reset()
+                && !ReadIntentRouting.selectedReferenceCandidate(literal) && !ComparisonRouting.candidate(literal);
+    }
+    private void hybridOutcome(String outcome) { meters.counter("agent.nlu.hybrid", "outcome", outcome).increment(); }
+    /**
+     * One bounded v2 extraction call (shared model budget and deadline). Model failure, timeout, malformed or rejected
+     * output falls back to the regex resolution (its clarification); cancellation and turn deadline still propagate.
+     */
+    private HybridStep hybrid(String message, ConversationState previous, VietnameseContextResolver.Resolution fallback, TurnBudget budget) {
+        var criteria = previous.criteria();
+        ExtractionValidator.Outcome outcome;
+        try {
+            budget.reserveModel();
+            var response = generate(HybridExtraction.request(message, RelativeDateResolver.today(clock), criteria.confirmedJson()), budget);
+            budget.check();
+            if (response == null || response.aiMessage() == null || response.aiMessage().hasToolExecutionRequests() || response.aiMessage().text() == null)
+                throw new ProviderException(ProviderException.Category.MALFORMED_RESPONSE);
+            outcome = ExtractionValidator.validate(HybridExtraction.parse(response.aiMessage().text()), PiiRedactor.redact(message), criteria, clock);
+        } catch (ProviderException failure) { hybridOutcome("MODEL_FAILED"); return new HybridStep(fallback, null); }
+        catch (IllegalArgumentException malformed) { hybridOutcome("MODEL_MALFORMED"); return new HybridStep(fallback, null); }
+        hybridOutcome(outcome.kind().name());
+        switch (outcome.kind()) {
+            case REJECTED, CLARIFY -> { return new HybridStep(fallback, null); }
+            case INVALID_CRITERIA -> throw new VietnameseContextResolver.ValidationFailure(outcome.invalid());
+            case UNSUPPORTED -> { return new HybridStep(NOTHING, unsupported(outcome.unsupported())); }
+            default -> { }
+        }
+        var patch = new HashMap<>(outcome.patch());
+        if (outcome.destinationToResolve() != null) {
+            var located = resolveDestination(outcome.destinationToResolve(), budget);
+            if (located.answer() != null) return new HybridStep(NOTHING, located.answer());
+            var origin = patch.get("cityName").origin();
+            patch.put("cityName", new SearchCriteriaState.Slot(com.fasterxml.jackson.databind.node.TextNode.valueOf(located.name()), origin));
+        }
+        boolean browse = outcome.intent() == HybridExtraction.Intent.BROWSE || ReadIntentRouting.automaticBrowseCandidate(message);
+        var resolution = new VietnameseContextResolver.Resolution(patch, false, browse, null, null, null, null, false);
+        return new HybridStep(resolution, null); // proposal questions: proposalAnswer, after carrying held proposals
+    }
+    private static final List<String> OCCUPANCY_GROUP = List.of("adults", "children", "rooms");
+    private static final List<String> STAY_GROUP = List.of("checkIn", "checkOut");
+    private static boolean proposed(SearchCriteriaState criteria, String key) {
+        var slot = criteria.slots().get(key);
+        return slot != null && slot.origin() == SearchCriteriaState.Origin.MODEL_PROPOSED;
+    }
+    /**
+     * A partial occupancy or stay proposal is held in criteria (never READ). When this turn edits the same group without
+     * restating a proposed member, that member is carried unchanged (still MODEL_PROPOSED) instead of being removed by
+     * the whole-group replacement in {@link SearchCriteriaState#update}. A member the user restates wins.
+     */
+    static VietnameseContextResolver.Resolution carryProposals(SearchCriteriaState criteria, VietnameseContextResolver.Resolution resolved) {
+        if (resolved.clarification() != null || resolved.reset() || resolved.patch().isEmpty()) return resolved;
+        var patch = new HashMap<>(resolved.patch());
+        for (var group : List.of(OCCUPANCY_GROUP, STAY_GROUP)) {
+            if (group.stream().noneMatch(patch::containsKey)) continue;
+            for (String key : group) if (!patch.containsKey(key) && proposed(criteria, key)) patch.put(key, criteria.slots().get(key));
+        }
+        if (patch.equals(resolved.patch())) return resolved;
+        return new VietnameseContextResolver.Resolution(patch, false, resolved.automaticBrowse(), resolved.selectedIntent(),
+                resolved.hotelOrdinal(), resolved.comparison(), null, resolved.retainSelection());
+    }
+    /** "ở 2 đêm" right after a held check-in proposal: check-out = proposed check-in + N, the pair still a proposal. */
+    private static VietnameseContextResolver.Resolution stayCompletion(SearchCriteriaState criteria, String message) {
+        if (!proposed(criteria, "checkIn") || criteria.slots().containsKey("checkOut")) return null;
+        var nights = RelativeDateResolver.nightsReply(message);
+        if (nights.isEmpty()) return null;
+        var checkIn = criteria.slots().get("checkIn");
+        var checkOut = com.fasterxml.jackson.databind.node.TextNode.valueOf(LocalDate.parse(checkIn.value().asText()).plusDays(nights.getAsInt()).toString());
+        return new VietnameseContextResolver.Resolution(Map.of("checkIn", checkIn,
+                "checkOut", new SearchCriteriaState.Slot(checkOut, SearchCriteriaState.Origin.MODEL_PROPOSED)), false, false, null, null, null, null, false);
+    }
+    /**
+     * When this turn's patch holds a proposal: a complete one gets NEED_CONFIRMATION (the view then offers its CONFIRM_*
+     * action); an incomplete one keeps what was understood and asks exactly for the missing part. Never a confirmation
+     * status without a matching confirmation action. Invalid criteria are left to the normal validator answer.
+     */
+    private GroundingGate.Answer proposalAnswer(SearchCriteriaState previous, VietnameseContextResolver.Resolution resolved) {
+        if (resolved.clarification() != null || resolved.patch().values().stream().noneMatch(s -> s != null && s.origin() == SearchCriteriaState.Origin.MODEL_PROPOSED))
+            return null;
+        SearchCriteriaState next;
+        try { next = previous.update(resolved.patch(), clock); } catch (RuntimeException invalid) { return null; }
+        boolean occupancy = OCCUPANCY_GROUP.stream().anyMatch(k -> proposed(next, k));
+        boolean stay = STAY_GROUP.stream().anyMatch(k -> proposed(next, k));
+        var missingGroup = occupancy ? OCCUPANCY_GROUP.stream().filter(k -> !next.slots().containsKey(k)).toList() : List.<String>of();
+        boolean missingIn = stay && !next.slots().containsKey("checkIn"), missingOut = stay && !next.slots().containsKey("checkOut");
+        var parts = understood(next);
+        String held = "Mình hiểu: " + String.join("; ", parts) + ". Đây là giá trị suy luận, chưa dùng để tìm kiếm";
+        if (missingIn || missingOut) {
+            String question = missingOut ? "Bạn ở mấy đêm hoặc trả phòng ngày nào?" : "Bạn nhận phòng ngày nào?";
+            if (!missingGroup.isEmpty()) question += " " + occupancyQuestion(missingGroup);
+            return new GroundingGate.Answer("NEED_DATES", held + ". " + question, List.of());
+        }
+        if (!missingGroup.isEmpty()) return new GroundingGate.Answer("NEED_OCCUPANCY", held + ". " + occupancyQuestion(missingGroup), List.of());
+        return new GroundingGate.Answer("NEED_CONFIRMATION", held + "; bạn xác nhận hoặc nhập lại cho chính xác.", List.of());
+    }
+    private static String occupancyQuestion(List<String> missing) {
+        boolean rooms = missing.contains("rooms"), children = missing.contains("children"), adults = missing.contains("adults");
+        if (adults) return "Bạn đi bao nhiêu người lớn, mấy phòng, có trẻ em không?";
+        if (rooms && children) return "Bạn đi mấy phòng, có trẻ em không?";
+        return rooms ? "Bạn đi mấy phòng?" : "Có trẻ em đi cùng không?";
+    }
+    private record Located(String name, GroundingGate.Answer answer) {}
+    /**
+     * A06 resolve_locations through the normal policy path (admission, matching, HTTP/proposal/round budget), in a
+     * throw-away ledger: one result is used; several or none ask the user; a READ failure is a typed error, never a guess.
+     */
+    private Located resolveDestination(String query, TurnBudget budget) {
+        var probe = SearchCriteriaState.empty().update(Map.of("cityName", new SearchCriteriaState.Slot(
+                com.fasterxml.jackson.databind.node.TextNode.valueOf(query), SearchCriteriaState.Origin.USER_PROVIDED)), clock);
+        var scope = new PolicyExecutor.Scope(PolicyExecutor.Intent.LOCATIONS, null, null);
+        var ledger = new EvidenceLedger(List.of(), probe.revision(), "nlu-" + UUID.randomUUID(), clock);
+        var offered = Set.of(ToolId.A06);
+        var outcomes = policy.executeRound(planner.proposals(offered, scope, probe), offered, scope, probe, ledger, budget, new HashSet<>());
+        recordOutcomes(outcomes);
+        var record = ledger.current().stream().filter(r -> r.toolId() == ToolId.A06).findFirst();
+        if (outcomes.size() != 1 || !outcomes.getFirst().category().equals("VERIFIED") || record.isEmpty()) {
+            hybridOutcome("DESTINATION_UNAVAILABLE");
+            throw new EarlyAnswer(grounding.safe("READ_UNAVAILABLE"));
+        }
+        var facts = record.get().facts(); var locations = facts.path("locations");
+        if (locations.size() == 1 && !facts.path("hasMore").asBoolean()) { hybridOutcome("DESTINATION_RESOLVED"); return new Located(locations.get(0).path("name").asText(), null); }
+        if (locations.isEmpty()) {
+            hybridOutcome("DESTINATION_NOT_FOUND");
+            return new Located(null, new GroundingGate.Answer("NLU_CLARIFICATION",
+                    "Không tìm thấy địa điểm phù hợp trong danh mục; chưa áp dụng điểm đến. Bạn kiểm tra lại tên tỉnh/thành phố cần tìm.", List.of()));
+        }
+        hybridOutcome("DESTINATION_AMBIGUOUS");
+        var names = new ArrayList<String>();
+        for (var location : locations) {
+            if (names.size() == 5) break;
+            String parent = location.path("parentName").isTextual() ? " (" + location.path("parentName").asText() + ")" : "";
+            names.add(location.path("name").asText() + parent);
+        }
+        return new Located(null, new GroundingGate.Answer("NLU_CLARIFICATION", "Có nhiều địa điểm khớp: " + String.join(", ", names)
+                + (facts.path("hasMore").asBoolean() ? " và địa điểm khác" : "") + ". Bạn ghi rõ tỉnh/thành phố cần tìm; chưa áp dụng điểm đến.", List.of()));
+    }
+    private static GroundingGate.Answer unsupported(List<HybridExtraction.UnsupportedCategory> categories) {
+        var labels = categories.stream().map(c -> switch (c) {
+            case AMENITY -> "tiện ích"; case DISTANCE -> "khoảng cách/vị trí"; case SORT -> "sắp xếp";
+            case WRITE_ACTION -> "đặt, hủy hoặc thanh toán"; case OTHER -> "tiêu chí khác";
+        }).distinct().toList();
+        return new GroundingGate.Answer("UNSUPPORTED", "Mình chưa hỗ trợ " + String.join(", ", labels)
+                + "; chưa áp dụng thay đổi nào. Bạn bỏ tiêu chí đó hoặc nêu địa điểm, ngày, số khách và giá để tìm tiếp.", List.of());
+    }
+    private static final java.time.format.DateTimeFormatter DAY = java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu");
+    /** Server-computed values only (code-resolved dates, A06 name, code-parsed counts); never model prose. */
+    private static List<String> understood(SearchCriteriaState criteria) {
+        var parts = new ArrayList<String>(); var slots = criteria.slots();
+        if (proposed(criteria, "checkIn") || proposed(criteria, "checkOut")) {
+            var stay = new ArrayList<String>();
+            if (slots.containsKey("checkIn")) stay.add("nhận phòng " + LocalDate.parse(slots.get("checkIn").value().asText()).format(DAY));
+            if (slots.containsKey("checkOut")) stay.add("trả phòng " + LocalDate.parse(slots.get("checkOut").value().asText()).format(DAY));
+            parts.add(String.join(", ", stay));
+        }
+        if (proposed(criteria, "cityName")) parts.add("điểm đến " + slots.get("cityName").value().asText());
+        if (OCCUPANCY_GROUP.stream().anyMatch(k -> proposed(criteria, k))) {
+            var group = new ArrayList<String>();
+            if (slots.containsKey("adults")) group.add(slots.get("adults").value().asInt() + " người lớn");
+            if (slots.containsKey("children")) group.add(slots.get("children").value().asInt() + " trẻ em");
+            if (slots.containsKey("rooms")) group.add(slots.get("rooms").value().asInt() + " phòng");
+            parts.add(String.join(", ", group));
+        }
+        return parts;
     }
     private TurnPlan utteranceNlu(TurnPlan plan, boolean extraction, ConversationState previous, TurnBudget budget) {
         var request = plan.request();

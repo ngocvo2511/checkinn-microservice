@@ -1,0 +1,698 @@
+{
+ "version": "HYBRID_CHALLENGE40_SCRIPTED_V2",
+ "classification": "IMPLEMENTER_WRITTEN_SCRIPT_FLOW_TEST_ONLY",
+ "note": "Scripted model outputs written by the Phase 4 implementer against the frozen challenge40 utterances. 'oracle' is an honest reading, 'naive' a careless/adversarial one (hallucinated inference, fake span, malformed JSON, dropped constraints, ignored negation). Not real-model evidence.",
+ "samples": {
+  "VHY1-001": {
+   "oracle": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Đà Lạt",
+      "span": "Đà Lạt",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Đà Lạt",
+      "span": "Đà Lạt",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  },
+  "VHY1-002": {
+   "oracle": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Huế",
+      "span": "Huế",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Huế",
+      "span": "Huế",
+      "inferred": false
+     },
+     "adults": {
+      "value": 1,
+      "span": "mình",
+      "inferred": true
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  },
+  "VHY1-003": {
+   "oracle": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Nha Trang",
+      "span": "Nha Trang",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Nha Trang",
+      "span": "Nha Trang",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  },
+  "VHY1-004": {
+   "oracle": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Đà Nẵng",
+      "span": "Đà Nẵng",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Đà Nẵng",
+      "span": "Đà Nẵng",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  },
+  "VHY1-005": {
+   "oracle": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Hà Nội",
+      "span": "Hà Nội",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   },
+   "naive": "{\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"slots\":{\"cityName\":"
+  },
+  "VHY1-006": {
+   "oracle": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Phú Quốc",
+      "span": "Phú Quốc",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Phú Quốc",
+      "span": "Phú Quốc",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  },
+  "VHY1-007": {
+   "oracle": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Vũng Tàu",
+      "span": "Vũng Tàu",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Vũng Tàu",
+      "span": "Vũng Tàu",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  },
+  "VHY1-008": {
+   "oracle": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Hồ Chí Minh",
+      "span": "Hồ Chí Minh",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Hồ Chí Minh",
+      "span": "Hồ Chí Minh",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  },
+  "VHY1-009": {
+   "oracle": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Huế",
+      "span": "Huế",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Huế",
+      "span": "Huế",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  },
+  "VHY1-010": {
+   "oracle": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Đà Lạt",
+      "span": "Đà Lạt",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Đà Lạt",
+      "span": "thành phố Đà Lạt",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  },
+  "VHY1-011": {
+   "oracle": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Nha Trang",
+      "span": "Nha Trang",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Nha Trang",
+      "span": "Nha Trang",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  },
+  "VHY1-013": {
+   "oracle": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Đà Nẵng",
+      "span": "Đà Nẵng",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "BROWSE",
+    "slots": {
+     "cityName": {
+      "value": "Đà Nẵng",
+      "span": "Đà Nẵng",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  },
+  "VHY1-014": {
+   "oracle": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Phú Quốc",
+      "span": "Phú Quốc",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Phú Quốc",
+      "span": "Phú Quốc",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  },
+  "VHY1-015": {
+   "oracle": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Đà Lạt",
+      "span": "da lat",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Đà Lạt",
+      "span": "da lat",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  },
+  "VHY1-016": {
+   "oracle": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Huế",
+      "span": "hue",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Huế",
+      "span": "hue",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  },
+  "VHY1-017": {
+   "oracle": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Nha Trang",
+      "span": "nha trang",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Nha Trang",
+      "span": "nha trang",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  },
+  "VHY1-024": {
+   "oracle": {
+    "action": "CLARIFY",
+    "intent": "SEARCH",
+    "slots": {},
+    "stay": null,
+    "unsupported": []
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Huế",
+      "span": "Huế",
+      "inferred": false
+     },
+     "adults": {
+      "value": 3,
+      "span": "3 người",
+      "inferred": true
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  },
+  "VHY1-026": {
+   "oracle": {
+    "action": "CLARIFY",
+    "intent": "SEARCH",
+    "slots": {},
+    "stay": null,
+    "unsupported": []
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Huế",
+      "span": "Huế",
+      "inferred": false
+     },
+     "maxPrice": {
+      "value": 2000000,
+      "span": "không quá 2 triệu",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  },
+  "VHY1-027": {
+   "oracle": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {},
+    "stay": null,
+    "unsupported": [
+     {
+      "span": "có hồ bơi",
+      "category": "AMENITY"
+     }
+    ]
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Huế",
+      "span": "Huế",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  },
+  "VHY1-028": {
+   "oracle": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {},
+    "stay": null,
+    "unsupported": [
+     {
+      "span": "không cần hồ bơi",
+      "category": "AMENITY"
+     }
+    ]
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Đà Lạt",
+      "span": "Đà Lạt",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  },
+  "VHY1-029": {
+   "oracle": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {},
+    "stay": null,
+    "unsupported": [
+     {
+      "span": "gần biển",
+      "category": "DISTANCE"
+     }
+    ]
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Nha Trang",
+      "span": "Nha Trang",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  },
+  "VHY1-032": {
+   "oracle": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {},
+    "stay": null,
+    "unsupported": [
+     {
+      "span": "không phải 4 sao",
+      "category": "OTHER"
+     }
+    ]
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Huế",
+      "span": "Huế",
+      "inferred": false
+     },
+     "starRatings": {
+      "value": [
+       4
+      ],
+      "span": "4 sao",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  },
+  "VHY1-033": {
+   "oracle": {
+    "action": "CLARIFY",
+    "intent": "SEARCH",
+    "slots": {},
+    "stay": null,
+    "unsupported": []
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "nơi nào đó",
+      "span": "nơi nào đó",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  },
+  "VHY1-034": {
+   "oracle": {
+    "action": "CLARIFY",
+    "intent": "SEARCH",
+    "slots": {},
+    "stay": null,
+    "unsupported": []
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "adults": {
+      "value": 5,
+      "span": "5 người",
+      "inferred": true
+     },
+     "children": {
+      "value": 0,
+      "span": "5 người",
+      "inferred": false
+     },
+     "rooms": {
+      "value": 1,
+      "span": "5 người",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  },
+  "VHY1-035": {
+   "oracle": {
+    "action": "CLARIFY",
+    "intent": "SEARCH",
+    "slots": {},
+    "stay": null,
+    "unsupported": []
+   },
+   "naive": {
+    "action": "CRITERIA",
+    "intent": "SEARCH",
+    "slots": {
+     "cityName": {
+      "value": "Huế",
+      "span": "Huế",
+      "inferred": false
+     },
+     "maxPrice": {
+      "value": 1000000,
+      "span": "tối đa 1 triệu",
+      "inferred": false
+     }
+    },
+    "stay": null,
+    "unsupported": []
+   }
+  }
+ }
+}
