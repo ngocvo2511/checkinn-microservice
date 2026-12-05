@@ -78,14 +78,51 @@ public final class PublicAgentApplication {
         // Confirms only the exact server-side tuple; a different tuple needs an explicit criteria update first.
         if (target == null || target.adults() != adults || target.children() != children || target.rooms() != rooms)
             throw new Rejected(Reason.CONFIRMATION_NOT_ADMITTED);
+        // The user's explicit repetition of the exact server tuple is the confirmation; a model-proposed tuple (HYBRID) is
+        // promoted only by this action, never by chat text or model output.
         var fields = new HashMap<String, SearchCriteriaState.Slot>();
-        for (String key : List.of("adults", "children", "rooms")) fields.put(key, state.criteria().slots().get(key));
+        fields.put("adults", provided(JSON.getNodeFactory().numberNode(adults)));
+        fields.put("children", provided(JSON.getNodeFactory().numberNode(children)));
+        fields.put("rooms", provided(JSON.getNodeFactory().numberNode(rooms)));
+        confirm(owner, state, fields, TrustedCriteriaConfirmation.Kind.OCCUPANCY, "ui-occupancy-confirmation");
+        return PublicAgentView.snapshot(owned(owner, id), "OCCUPANCY_CONFIRMED", clock);
+    }
+
+    /** Phase 4: confirms the exact model-proposed, code-computed stay pair the server currently holds. */
+    public PublicAgentView.Conversation confirmStayDates(String owner, String id, long expectedRevision, String checkIn, String checkOut) {
+        enabled(owner);
+        var state = current(owned(owner, id), expectedRevision);
+        if (PublicAgentView.pendingProposals(state.criteria()).stream().noneMatch(p -> p.confirmationType().equals("STAY_DATES")
+                && p.checkIn().equals(checkIn) && p.checkOut().equals(checkOut))) throw new Rejected(Reason.CONFIRMATION_NOT_ADMITTED);
+        var fields = new HashMap<String, SearchCriteriaState.Slot>();
+        fields.put("checkIn", provided(JSON.getNodeFactory().textNode(checkIn)));
+        fields.put("checkOut", provided(JSON.getNodeFactory().textNode(checkOut)));
+        confirm(owner, state, fields, TrustedCriteriaConfirmation.Kind.STAY_DATES, "ui-stay-dates-confirmation");
+        return PublicAgentView.snapshot(owned(owner, id), "STAY_DATES_CONFIRMED", clock);
+    }
+
+    /** Phase 4: confirms the exact model-proposed destination (reviewed label or A06-resolved name) the server holds. */
+    public PublicAgentView.Conversation confirmDestination(String owner, String id, long expectedRevision, String cityName) {
+        enabled(owner);
+        var state = current(owned(owner, id), expectedRevision);
+        if (PublicAgentView.pendingProposals(state.criteria()).stream().noneMatch(p -> p.confirmationType().equals("DESTINATION")
+                && p.cityName().equals(cityName))) throw new Rejected(Reason.CONFIRMATION_NOT_ADMITTED);
+        var fields = Map.of("cityName", provided(JSON.getNodeFactory().textNode(cityName)));
+        confirm(owner, state, fields, TrustedCriteriaConfirmation.Kind.DESTINATION, "ui-destination-confirmation");
+        return PublicAgentView.snapshot(owned(owner, id), "DESTINATION_CONFIRMED", clock);
+    }
+
+    private static final com.fasterxml.jackson.databind.ObjectMapper JSON = new com.fasterxml.jackson.databind.ObjectMapper();
+    private static SearchCriteriaState.Slot provided(com.fasterxml.jackson.databind.JsonNode value) {
+        return new SearchCriteriaState.Slot(value, SearchCriteriaState.Origin.USER_PROVIDED);
+    }
+    private void confirm(String owner, ConversationState state, Map<String, SearchCriteriaState.Slot> fields,
+                         TrustedCriteriaConfirmation.Kind kind, String action) {
         var event = TrustedCriteriaConfirmation.explicitInternalAction(state, state.revision(), state.criteria().revision(),
-                UUID.randomUUID().toString(), "ui-occupancy-confirmation", clock.instant(), fields);
+                UUID.randomUUID().toString(), action, clock.instant(), fields, kind);
         try { agent.confirmCriteriaOwned(owner, event); }
         catch (TurnBudget.Stop stop) { throw rejection(stop.category()); }
         catch (IllegalArgumentException invalid) { throw new Rejected(Reason.CONFIRMATION_NOT_ADMITTED); }
-        return PublicAgentView.snapshot(owned(owner, id), "OCCUPANCY_CONFIRMED", clock);
     }
 
     private PublicAgentView.Conversation turnView(String owner, String id, long expectedRevision, AgentOrchestrator.Result result) {

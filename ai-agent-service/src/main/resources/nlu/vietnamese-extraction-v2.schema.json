@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vietnamese READ extraction v2 (span-bound)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["action", "intent", "slots", "stay", "unsupported"],
+  "properties": {
+    "action": { "enum": ["CRITERIA", "CLARIFY"] },
+    "intent": { "enum": ["SEARCH", "BROWSE", "REFINE"] },
+    "slots": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cityName": { "$ref": "#/$defs/textSlot" },
+        "hotelName": { "$ref": "#/$defs/textSlot" },
+        "adults": { "$ref": "#/$defs/countSlot" },
+        "children": { "$ref": "#/$defs/countSlot" },
+        "rooms": { "$ref": "#/$defs/countSlot" },
+        "minPrice": { "$ref": "#/$defs/moneySlot" },
+        "maxPrice": { "$ref": "#/$defs/moneySlot" },
+        "starRatings": { "$ref": "#/$defs/starsSlot" }
+      }
+    },
+    "stay": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "span"],
+          "properties": {
+            "kind": { "enum": ["ABSOLUTE", "RELATIVE"] },
+            "span": { "$ref": "#/$defs/span" },
+            "checkIn": { "$ref": "#/$defs/civilDate" },
+            "checkOut": { "$ref": "#/$defs/civilDate" },
+            "relative": { "enum": ["TODAY", "TOMORROW", "DAY_AFTER_TOMORROW", "THIS_WEEKEND", "NEXT_WEEKEND", "IN_DAYS"] },
+            "days": { "type": "integer", "minimum": 1, "maximum": 365 },
+            "nights": { "type": "integer", "minimum": 1, "maximum": 30 },
+            "nightsSpan": { "$ref": "#/$defs/span" }
+          }
+        }
+      ]
+    },
+    "unsupported": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["span", "category"],
+        "properties": {
+          "span": { "$ref": "#/$defs/span" },
+          "category": { "enum": ["AMENITY", "DISTANCE", "SORT", "WRITE_ACTION", "OTHER"] }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "span": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "civilDate": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "textSlot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "span", "inferred"],
+      "properties": {
+        "value": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "span": { "$ref": "#/$defs/span" },
+        "inferred": { "type": "boolean" }
+      }
+    },
+    "countSlot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "span", "inferred"],
+      "properties": {
+        "value": { "type": "integer", "minimum": 0, "maximum": 40 },
+        "span": { "$ref": "#/$defs/span" },
+        "inferred": { "type": "boolean" }
+      }
+    },
+    "moneySlot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "span", "inferred"],
+      "properties": {
+        "value": { "type": "number", "minimum": 0 },
+        "span": { "$ref": "#/$defs/span" },
+        "inferred": { "type": "boolean" }
+      }
+    },
+    "starsSlot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "span", "inferred"],
+      "properties": {
+        "value": { "type": "array", "minItems": 1, "maxItems": 5, "items": { "type": "integer", "minimum": 1, "maximum": 5 } },
+        "span": { "$ref": "#/$defs/span" },
+        "inferred": { "type": "boolean" }
+      }
+    }
+  }
+}

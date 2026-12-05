@@ -20,7 +20,16 @@ public final class PublicAgentView {
                                Criteria criteria, List<String> missingCriteria, String pendingClarification,
                                PendingConfirmation pendingConfirmation, Selection selection, List<Card> results,
                                List<String> requiredActions, List<String> disclosures, List<String> errors,
-                               Long ingressGeneration) {}
+                               Long ingressGeneration, List<PendingProposal> pendingProposals) {
+        /** Pre-Phase-4 shape: no model-proposed values awaiting confirmation. */
+        public Conversation(String conversationId, long revision, String status, String outcome, String message,
+                            Criteria criteria, List<String> missingCriteria, String pendingClarification,
+                            PendingConfirmation pendingConfirmation, Selection selection, List<Card> results,
+                            List<String> requiredActions, List<String> disclosures, List<String> errors, Long ingressGeneration) {
+            this(conversationId, revision, status, outcome, message, criteria, missingCriteria, pendingClarification, pendingConfirmation,
+                    selection, results, requiredActions, disclosures, errors, ingressGeneration, List.of());
+        }
+    }
     /**
      * Batch 10B.5C latest-response metadata: server-assigned message ingress generation (admission order within the
      * conversation). {@code null} for create/snapshot/selection/confirmation responses. Committed-state order is {@code revision}.
@@ -28,7 +37,7 @@ public final class PublicAgentView {
     static Conversation withIngress(Conversation c, long generation) {
         return new Conversation(c.conversationId(), c.revision(), c.status(), c.outcome(), c.message(), c.criteria(), c.missingCriteria(),
                 c.pendingClarification(), c.pendingConfirmation(), c.selection(), c.results(), c.requiredActions(), c.disclosures(), c.errors(),
-                generation);
+                generation, c.pendingProposals());
     }
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Criteria(String cityName, String cityId, String provinceId, String hotelName, String checkIn, String checkOut,
@@ -37,6 +46,12 @@ public final class PublicAgentView {
                            List<Integer> starRatings, List<BigDecimal> guestRatings, List<String> accommodationTypes, List<String> amenityCodes) {}
     /** Backend-issued confirmation target: the exact server-side tuple a UI confirmation must repeat. */
     public record PendingConfirmation(String confirmationType, int adults, int children, int rooms) {}
+    /**
+     * Phase 4: a model-proposed stay (STAY_DATES: checkIn + checkOut, code-computed) or destination (DESTINATION: cityName,
+     * A06-resolved or reviewed label) that is not used for any READ until the user repeats it through /confirmations.
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record PendingProposal(String confirmationType, String checkIn, String checkOut, String cityName) {}
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Selection(String type, String hotelId, String roomTypeId) {}
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -125,25 +140,47 @@ public final class PublicAgentView {
             default -> { }
         }
         if (pending != null) actions.add("CONFIRM_OCCUPANCY");
+        var proposals = pendingProposals(criteria);
+        for (var proposal : proposals) actions.add("CONFIRM_" + proposal.confirmationType());
+        // Never a confirmation status without a confirmation action the client can take (review fix 05/12/2026).
+        if (status.equals("NEED_CONFIRMATION") && actions.stream().noneMatch(a -> a.startsWith("CONFIRM_"))) {
+            status = "NLU_CLARIFICATION"; actions.add("REPHRASE");
+        }
         var pendingSlot = state.pendingClarification() != null && state.pendingClarification().matches(state)
                 ? state.pendingClarification().slot().name() : null;
         return new Conversation(state.conversationId(), state.revision(), status,
                 result == null ? null : result.semantics().status().name(), message, criteria(criteria), List.copyOf(missing),
                 pendingSlot, pending, selection(state, clock), List.copyOf(cards), List.copyOf(actions),
-                result == null ? List.of() : disclosures(result.answer(), cards), result == null ? List.of() : errors(result), null);
+                result == null ? List.of() : disclosures(result.answer(), cards), result == null ? List.of() : errors(result), null, proposals);
     }
 
-    /** Complete server-side tuple not yet USER_CONFIRMED and never model-proposed. */
+    /**
+     * Complete server-side tuple not yet USER_CONFIRMED. Phase 4: a model-proposed tuple (HYBRID inference such as
+     * "hai vợ chồng") is offered too; confirming it is the user's explicit action on this exact tuple.
+     */
     static PendingConfirmation pendingOccupancy(SearchCriteriaState criteria) {
         var slots = criteria.slots();
         var keys = List.of("adults", "children", "rooms");
         if (!keys.stream().allMatch(slots::containsKey) || criteria.hasOccupancy()) return null;
         for (String key : keys) {
             var slot = slots.get(key);
-            if (slot.origin() == SearchCriteriaState.Origin.MODEL_PROPOSED || !slot.value().isIntegralNumber() || !slot.value().canConvertToInt()) return null;
+            if (!slot.value().isIntegralNumber() || !slot.value().canConvertToInt()) return null;
         }
         return new PendingConfirmation("OCCUPANCY", slots.get("adults").value().intValue(), slots.get("children").value().intValue(),
                 slots.get("rooms").value().intValue());
+    }
+
+    /** Model-proposed stay pair / destination still held in criteria (never part of confirmed READ arguments). */
+    static List<PendingProposal> pendingProposals(SearchCriteriaState criteria) {
+        var slots = criteria.slots(); var out = new ArrayList<PendingProposal>();
+        var in = slots.get("checkIn"); var outDate = slots.get("checkOut");
+        if (in != null && outDate != null && (in.origin() == SearchCriteriaState.Origin.MODEL_PROPOSED || outDate.origin() == SearchCriteriaState.Origin.MODEL_PROPOSED)
+                && in.value().isTextual() && outDate.value().isTextual())
+            out.add(new PendingProposal("STAY_DATES", in.value().textValue(), outDate.value().textValue(), null));
+        var city = slots.get("cityName");
+        if (city != null && city.origin() == SearchCriteriaState.Origin.MODEL_PROPOSED && city.value().isTextual())
+            out.add(new PendingProposal("DESTINATION", null, null, city.value().textValue()));
+        return List.copyOf(out);
     }
 
     private static Criteria criteria(SearchCriteriaState c) {
