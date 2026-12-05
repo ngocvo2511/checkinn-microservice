@@ -74,7 +74,7 @@ public class TripService {
             throw TripErrors.validation(Map.of(pageNumber < 0 ? "page" : "size",
                     pageNumber < 0 ? "must be at least 0" : "must be between 1 and " + MAX_PAGE_SIZE));
         }
-        Page<Trip> found = trips.findByOwnerUserIdOrderByStartDateDesc(user.id(), PageRequest.of(pageNumber, pageSize));
+        Page<Trip> found = trips.findByOwnerUserIdOrderByStartDateDescIdAsc(user.id(), PageRequest.of(pageNumber, pageSize));
         Map<UUID, long[]> counts = views.counts(found.getContent().stream().map(Trip::getId).toList());
         List<TripSummary> summaries = found.getContent().stream().map(trip -> {
             long[] count = counts.getOrDefault(trip.getId(), new long[]{0, 0});
@@ -91,7 +91,7 @@ public class TripService {
 
     @Transactional
     public TripDetail update(CurrentUser user, UUID tripId, TripRequest request) {
-        Trip trip = OwnerAccess.owned(trips.findById(tripId), Trip::getOwnerUserId, user);
+        Trip trip = OwnerAccess.owned(trips.findByIdForUpdate(tripId), Trip::getOwnerUserId, user);
         TripValidator.validate(request, true);
         if (!request.version().equals(trip.getVersion())) throw TripErrors.staleVersion();
 
@@ -107,7 +107,7 @@ public class TripService {
 
     @Transactional
     public void delete(CurrentUser user, UUID tripId) {
-        Trip trip = OwnerAccess.owned(trips.findById(tripId), Trip::getOwnerUserId, user);
+        Trip trip = OwnerAccess.owned(trips.findByIdForUpdate(tripId), Trip::getOwnerUserId, user);
         trips.delete(trip);
     }
 

@@ -86,6 +86,7 @@ class TripServiceTest {
     Trip tripWith(String start, String end, List<TripDay> existing, List<TripItem> existingItems) {
         Trip trip = TripFixtures.trip(owner, start, end);
         when(trips.findById(trip.getId())).thenReturn(Optional.of(trip));
+        when(trips.findByIdForUpdate(trip.getId())).thenReturn(Optional.of(trip));
         when(days.findByTripIdOrderByDayIndexAsc(trip.getId())).thenReturn(existing);
         when(items.findByTripIdOrderBySortOrderAsc(trip.getId())).thenReturn(existingItems);
         return trip;

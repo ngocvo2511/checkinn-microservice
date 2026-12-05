@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -30,8 +31,8 @@ public class RestListingCatalog implements ListingCatalog {
     private final CatalogProperties properties;
     private final ObjectMapper mapper;
 
-    public RestListingCatalog(RestClient.Builder catalogRestClientBuilder, CatalogProperties properties, ObjectMapper mapper) {
-        this.client = catalogRestClientBuilder.build();
+    public RestListingCatalog(@Qualifier("catalogRestClient") RestClient client, CatalogProperties properties, ObjectMapper mapper) {
+        this.client = client;
         this.properties = properties;
         this.mapper = mapper;
     }
@@ -106,6 +107,9 @@ public class RestListingCatalog implements ListingCatalog {
                 throw listingNotFound();
             }
             log.warn("[TRIP_CATALOG] Provider answered {} for {}", status.value(), url);
+            throw unavailable();
+        } catch (IllegalStateException noInstance) {
+            log.warn("[TRIP_CATALOG] No provider instance for {}", url);
             throw unavailable();
         } catch (RestClientException ex) {
             log.warn("[TRIP_CATALOG] Provider unreachable for {}: {}", url, ex.getClass().getSimpleName());

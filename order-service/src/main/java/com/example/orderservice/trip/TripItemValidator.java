@@ -149,6 +149,7 @@ public class TripItemValidator {
         return !date.isBefore(tripStart) && !date.isAfter(tripEnd);
     }
 
+    // Uses the stored display dates: a provider call inside the trip-row lock would hold it across the network.
     /** Whether a stored sellable item still fits a (changed) trip range; places and notes always do. */
     public boolean fitsTrip(TripItemType type, JsonNode selection, JsonNode display, LocalDate tripStart, LocalDate tripEnd) {
         return switch (type) {

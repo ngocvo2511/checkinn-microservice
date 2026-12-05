@@ -16,6 +16,7 @@ import com.example.orderservice.web.ApiException;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -53,6 +54,7 @@ class TripItemServiceTest {
         day.setDayIndex(0);
         day.setDayDate(LocalDate.parse("2027-01-10"));
         when(trips.findById(trip.getId())).thenReturn(Optional.of(trip));
+        when(trips.findByIdForUpdate(trip.getId())).thenReturn(Optional.of(trip));
         when(days.findByIdAndTripId(day.getId(), trip.getId())).thenReturn(Optional.of(day));
         when(items.saveAndFlush(any(TripItem.class))).thenAnswer(call -> {
             TripItem item = call.getArgument(0);
@@ -68,7 +70,7 @@ class TripItemServiceTest {
                 stored.stream().filter(item -> item.getId().equals(call.getArgument(0))).findFirst());
         when(reads.findActiveOrders(anyCollection(), anyCollection())).thenReturn(List.of());
         service = new TripItemService(trips, days, items, new TripItemValidator(TripFixtures.MAPPER), catalog,
-                new TripViews(reads), TripFixtures.MAPPER);
+                new TripViews(reads), TripFixtures.MAPPER, mock(PlatformTransactionManager.class));
     }
 
     JsonNode json(String raw) {
@@ -300,5 +302,40 @@ class TripItemServiceTest {
                 .isEqualTo("VALIDATION_FAILED");
         assertThat(fails(() -> service.reorder(user, trip.getId(), day.getId(), new ReorderRequest(List.of(first.id(), first.id())))).getCode())
                 .isEqualTo("VALIDATION_FAILED");
+    }
+
+    @Test
+    void requiredToggleOnlyKeepsTitleAndNote() {
+        UUID tour = UUID.randomUUID();
+        catalog.tours.put(tour, LocalDate.parse("2027-01-11"));
+        TripItemView added = service.add(user, trip.getId(), day.getId(),
+                new TripItemInput("TOUR_DEPARTURE", "Sunset", "Meet at 5", null, json(tour(tour, 2))));
+        TripItemView updated = service.update(user, trip.getId(), added.id(),
+                new TripItemUpdate(0L, null, null, null, null, true, null));
+        assertThat(updated.required()).isTrue();
+        assertThat(updated.title()).isEqualTo("Sunset");
+        assertThat(updated.note()).isEqualTo("Meet at 5");
+        assertThat(updated.selection().path("slots").asInt()).isEqualTo(2);
+    }
+
+    @Test
+    void emptyStringClearsTitleButNoteOnANoteItemCannotBeCleared() {
+        TripItemView note = service.add(user, trip.getId(), day.getId(), new TripItemInput("NOTE", "Pack", "Hat", null, null));
+        TripItemView cleared = service.update(user, trip.getId(), note.id(), new TripItemUpdate(0L, null, null, "", null, null, null));
+        assertThat(cleared.title()).isNull();
+        assertThat(cleared.note()).isEqualTo("Hat");
+        assertThat(fails(() -> service.update(user, trip.getId(), note.id(),
+                new TripItemUpdate(cleared.version(), null, null, null, "", null, null))).getFields()).containsKey("note");
+    }
+
+    @Test
+    void writePhaseRechecksDatesAgainstTheLockedTrip() {
+        UUID bus = UUID.randomUUID();
+        catalog.buses.put(bus, Instant.parse("2027-01-13T01:00:00Z"));
+        Trip shrunk = TripFixtures.trip(owner, "2027-01-10", "2027-01-11");
+        when(trips.findById(trip.getId())).thenReturn(Optional.of(trip));
+        when(trips.findByIdForUpdate(trip.getId())).thenReturn(Optional.of(shrunk));
+        assertThat(fails(() -> add("BUS_DEPARTURE", null, bus(bus, "A01"))).getCode()).isEqualTo("ITEM_OUTSIDE_TRIP_DATES");
+        assertThat(stored).isEmpty();
     }
 }
