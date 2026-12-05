@@ -61,12 +61,15 @@ class HotelLegServiceTest {
     private static final LocalDate CHECK_OUT = LocalDate.of(2027, 1, 23);
     private static final Rooms ROOMS = new Rooms(id("hotel"), id("room"), CHECK_IN, CHECK_OUT, 1, 2, 0);
     private static final UUID COMMAND = id("command");
+    private static final HotelLegService.Contact CONTACT = new HotelLegService.Contact("Nguyen Van A", "guest@example.test", "0901234567");
 
     private BookingRepository bookings;
     private BookingItemRepository items;
     private BookingService bookingService;
     private HotelAvailabilityClient inventory;
     private HotelEventPublisher events;
+    private final java.util.Map<UUID, UUID> pending = new java.util.LinkedHashMap<>();
+    private LegPendingHolds pendingHolds;
     private HotelLegService service;
 
     @BeforeEach
@@ -76,8 +79,20 @@ class HotelLegServiceTest {
         bookingService = mock(BookingService.class);
         inventory = mock(HotelAvailabilityClient.class);
         events = mock(HotelEventPublisher.class);
+        pendingHolds = mock(LegPendingHolds.class);
+        org.mockito.Mockito.doAnswer(call -> pending.put(call.getArgument(1), call.getArgument(0)))
+                .when(pendingHolds).record(any(), any());
+        when(pendingHolds.holdIds(any())).thenAnswer(call -> pending.entrySet().stream()
+                .filter(entry -> entry.getValue().equals(call.getArgument(0))).map(java.util.Map.Entry::getKey).toList());
+        org.mockito.Mockito.doAnswer(call -> pending.values().removeIf(booking -> booking.equals(call.getArgument(0))))
+                .when(pendingHolds).clear(any());
         service = service(NOW);
         when(bookings.findByOrderLegId(any())).thenReturn(Optional.empty());
+        when(bookings.saveAndFlush(any())).thenAnswer(call -> {
+            Booking booking = call.getArgument(0);
+            if (booking.getId() == null) booking.setId(id("booking"));
+            return booking;
+        });
         when(bookings.save(any())).thenAnswer(call -> {
             Booking booking = call.getArgument(0);
             if (booking.getId() == null) booking.setId(id("booking"));
@@ -88,7 +103,7 @@ class HotelLegServiceTest {
 
     private HotelLegService service(Instant now) {
         Clock clock = Clock.fixed(now, ZoneOffset.UTC);
-        return new HotelLegService(bookings, items, bookingService, inventory, new CancellationPolicy(clock), events,
+        return new HotelLegService(bookings, items, bookingService, inventory, new CancellationPolicy(clock), events, pendingHolds,
                 Duration.ofMinutes(15), clock);
     }
 
@@ -105,7 +120,7 @@ class HotelLegServiceTest {
     }
 
     private static HoldCommand holdCommand(Quote quote) {
-        return new HoldCommand(COMMAND, id("leg"), id("owner"), ROOMS, quote);
+        return new HoldCommand(COMMAND, id("order"), id("leg"), id("owner"), ROOMS, quote, CONTACT);
     }
 
     private static HttpClientErrorException status(HttpStatus status) {
@@ -171,10 +186,17 @@ class HotelLegServiceTest {
         assertThat(hold.getValue().commandId()).isEqualTo(inventoryCommand("leg-hold"));
         assertThat(hold.getValue().quantity()).isEqualTo(1);
         ArgumentCaptor<Booking> saved = ArgumentCaptor.forClass(Booking.class);
-        verify(bookings).save(saved.capture());
+        verify(bookings).saveAndFlush(saved.capture());
         Booking booking = saved.getValue();
         assertThat(booking.getBookingMode()).isEqualTo(BookingMode.ORDER_BACKED);
         assertThat(booking.getOrderLegId()).isEqualTo(id("leg"));
+        assertThat(booking.getOrderId()).isEqualTo(id("order"));
+        assertThat(booking.getContactName()).isEqualTo("Nguyen Van A");
+        assertThat(booking.getContactEmail()).isEqualTo("guest@example.test");
+        assertThat(booking.getContactPhone()).isEqualTo("0901234567");
+        var locks = org.mockito.Mockito.inOrder(bookings);
+        locks.verify(bookings).lockCreationCommand("leg:" + id("leg"));
+        locks.verify(bookings).findByOrderLegId(id("leg"));
         assertThat(booking.getUserId()).isEqualTo(id("owner"));
         assertThat(booking.getStatus()).isEqualTo(BookingStatus.PENDING);
         assertThat(booking.getTotalAmount()).isEqualByComparingTo("1500000");
@@ -190,7 +212,7 @@ class HotelLegServiceTest {
     void holdWithoutInventoryIsAConflict() {
         when(inventory.holdRooms(any())).thenThrow(status(HttpStatus.CONFLICT));
         assertThat(service.hold(holdCommand(offered(1_500_000))).outcome()).isEqualTo(HoldOutcome.CONFLICT);
-        verify(bookings, never()).save(any());
+        verify(bookings, never()).saveAndFlush(any());
     }
 
     @Test
@@ -226,7 +248,7 @@ class HotelLegServiceTest {
     @Test
     void confirmMarksTheBookingConfirmedAndPrepaidAtTheQuotedTotal() {
         Booking booking = leg(BookingStatus.PENDING, BigDecimal.ZERO);
-        assertThat(service.confirm(id("booking"), COMMAND)).isEqualTo(ConfirmOutcome.CONFIRMED);
+        assertThat(service.confirm(id("booking"), COMMAND, 0)).isEqualTo(ConfirmOutcome.CONFIRMED);
         verify(bookingService).confirmBookingHold(id("booking"));
         assertThat(booking.getStatus()).isEqualTo(BookingStatus.CONFIRMED);
         assertThat(booking.getPaidAmount()).isEqualByComparingTo("1500000");
@@ -240,7 +262,7 @@ class HotelLegServiceTest {
                 .when(bookingService).confirmBookingHold(id("booking"));
         when(inventory.holdRooms(any())).thenReturn(new HoldResponse(id("rehold"), "HELD", "2027-01-10T03:15:00Z"));
 
-        assertThat(service.confirm(id("booking"), COMMAND)).isEqualTo(ConfirmOutcome.CONFIRMED);
+        assertThat(service.confirm(id("booking"), COMMAND, 0)).isEqualTo(ConfirmOutcome.CONFIRMED);
 
         verify(inventory).releaseHold(id("hold"));
         ArgumentCaptor<HoldRequest> rehold = ArgumentCaptor.forClass(HoldRequest.class);
@@ -257,7 +279,7 @@ class HotelLegServiceTest {
     void confirmAfterTheSchedulerExpiredTheBookingStillTriesTheRehold() {
         Booking booking = leg(BookingStatus.CANCELLED, BigDecimal.ZERO);
         when(inventory.holdRooms(any())).thenReturn(new HoldResponse(id("rehold"), "HELD", "2027-01-10T03:15:00Z"));
-        assertThat(service.confirm(id("booking"), COMMAND)).isEqualTo(ConfirmOutcome.CONFIRMED);
+        assertThat(service.confirm(id("booking"), COMMAND, 0)).isEqualTo(ConfirmOutcome.CONFIRMED);
         verify(bookingService, never()).confirmBookingHold(any());
         assertThat(booking.getStatus()).isEqualTo(BookingStatus.CONFIRMED);
     }
@@ -269,7 +291,7 @@ class HotelLegServiceTest {
                 .when(bookingService).confirmBookingHold(id("booking"));
         when(inventory.holdRooms(any())).thenThrow(status(HttpStatus.CONFLICT));
 
-        assertThat(service.confirm(id("booking"), COMMAND)).isEqualTo(ConfirmOutcome.HOLD_EXPIRED);
+        assertThat(service.confirm(id("booking"), COMMAND, 0)).isEqualTo(ConfirmOutcome.HOLD_EXPIRED);
 
         assertThat(booking.getStatus()).isEqualTo(BookingStatus.CANCELLED);
         assertThat(booking.getOrderLegClosedAt()).isEqualTo(NOW);
@@ -282,7 +304,7 @@ class HotelLegServiceTest {
         leg(BookingStatus.PENDING, BigDecimal.ZERO);
         doThrow(new BookingService.HoldConfirmationException(new ResourceAccessException("timeout")))
                 .when(bookingService).confirmBookingHold(id("booking"));
-        assertThatThrownBy(() -> service.confirm(id("booking"), COMMAND)).isInstanceOf(HotelLegService.Unavailable.class);
+        assertThatThrownBy(() -> service.confirm(id("booking"), COMMAND, 0)).isInstanceOf(HotelLegService.Unavailable.class);
         verify(inventory, never()).holdRooms(any());
     }
 
@@ -290,7 +312,7 @@ class HotelLegServiceTest {
     void confirmOfAReleasedLegIsAConflict() {
         Booking booking = leg(BookingStatus.CANCELLED, BigDecimal.ZERO);
         booking.setOrderLegClosedAt(NOW);
-        assertThat(service.confirm(id("booking"), COMMAND)).isEqualTo(ConfirmOutcome.CONFLICT);
+        assertThat(service.confirm(id("booking"), COMMAND, 0)).isEqualTo(ConfirmOutcome.CONFLICT);
         verify(inventory, never()).holdRooms(any());
     }
 
@@ -298,7 +320,7 @@ class HotelLegServiceTest {
     void standaloneBookingsAreInvisibleToLegOperations() {
         Booking standalone = Booking.builder().id(id("booking")).status(BookingStatus.PENDING).holdId(id("hold")).build();
         when(bookings.findByIdForUpdate(id("booking"))).thenReturn(Optional.of(standalone));
-        assertThatThrownBy(() -> service.confirm(id("booking"), COMMAND)).isInstanceOf(HotelLegService.UnknownLeg.class);
+        assertThatThrownBy(() -> service.confirm(id("booking"), COMMAND, 0)).isInstanceOf(HotelLegService.UnknownLeg.class);
         assertThatThrownBy(() -> service.cancel(id("booking"), Initiator.COMPENSATION)).isInstanceOf(HotelLegService.UnknownLeg.class);
         assertThat(service.release(id("booking"))).isEqualTo(ReleaseOutcome.RELEASED);
         verify(bookingService, never()).releaseBookingHold(any());
@@ -380,5 +402,99 @@ class HotelLegServiceTest {
         assertThat(result.cancelled()).isTrue();
         assertThat(result.refundable()).isEqualTo(1_500_000);
         verify(inventory, never()).cancelReservation(any());
+    }
+
+    @Test
+    void confirmRecordsTheOrderAllocationAsThePaidAmount() {
+        Booking booking = leg(BookingStatus.PENDING, BigDecimal.ZERO);
+        assertThat(service.confirm(id("booking"), COMMAND, 1_200_000)).isEqualTo(ConfirmOutcome.CONFIRMED);
+        assertThat(booking.getPaidAmount()).isEqualByComparingTo("1200000");
+    }
+
+    @Test
+    void confirmRejectsAPaidAmountAboveTheQuotedTotal() {
+        Booking booking = leg(BookingStatus.PENDING, BigDecimal.ZERO);
+        assertThatThrownBy(() -> service.confirm(id("booking"), COMMAND, 1_500_001)).isInstanceOf(HotelLegService.InvalidCommand.class);
+        verify(bookingService, never()).confirmBookingHold(any());
+        assertThat(booking.getStatus()).isEqualTo(BookingStatus.PENDING);
+    }
+
+    @Test
+    void aReholdWhoseConfirmTransactionRolledBackIsFreedByRelease() {
+        Booking booking = leg(BookingStatus.PENDING, BigDecimal.ZERO);
+        doThrow(new BookingService.HoldConfirmationException(status(HttpStatus.CONFLICT)))
+                .when(bookingService).confirmBookingHold(id("booking"));
+        when(inventory.holdRooms(any())).thenReturn(new HoldResponse(id("rehold"), "HELD", "2027-01-10T03:15:00Z"));
+        assertThat(service.confirm(id("booking"), COMMAND, 0)).isEqualTo(ConfirmOutcome.CONFIRMED);
+        verify(pendingHolds).record(id("booking"), id("rehold"));
+        verify(inventory).confirmHold(id("rehold"));
+
+        // The outer transaction rolls back: the booking row returns to its old state, but the REQUIRES_NEW record stays.
+        pending.put(id("rehold"), id("booking"));
+        booking.setStatus(BookingStatus.PENDING);
+        booking.setHoldId(id("hold"));
+        booking.setPaidAmount(BigDecimal.ZERO);
+        when(inventory.getHold(id("rehold"))).thenReturn(new HoldResponse(id("rehold"), "CONFIRMED", "2027-01-10T03:15:00Z"));
+
+        assertThat(service.release(id("booking"))).isEqualTo(ReleaseOutcome.RELEASED);
+        verify(bookingService).releaseBookingHold(id("booking"));
+        verify(inventory).cancelReservation(id("rehold"));
+        assertThat(pending).isEmpty();
+        assertThat(booking.getStatus()).isEqualTo(BookingStatus.CANCELLED);
+    }
+
+    @Test
+    void aSuccessfulReholdClearsItsPendingRecord() {
+        leg(BookingStatus.CANCELLED, BigDecimal.ZERO);
+        when(inventory.holdRooms(any())).thenReturn(new HoldResponse(id("rehold"), "HELD", "2027-01-10T03:15:00Z"));
+        assertThat(service.confirm(id("booking"), COMMAND, 0)).isEqualTo(ConfirmOutcome.CONFIRMED);
+        verify(pendingHolds).record(id("booking"), id("rehold"));
+        assertThat(pending).isEmpty();
+    }
+
+    @Test
+    void cancelFreesALeftoverReholdButKeepsTheOneTheBookingOwns() {
+        Booking booking = leg(BookingStatus.CONFIRMED, new BigDecimal("1500000"));
+        pending.put(id("hold"), id("booking"));
+        pending.put(id("lost-rehold"), id("booking"));
+        when(inventory.getHold(id("lost-rehold"))).thenReturn(new HoldResponse(id("lost-rehold"), "HELD", "2027-01-10T03:15:00Z"));
+        assertThat(service.cancel(id("booking"), Initiator.COMPENSATION).cancelled()).isTrue();
+        verify(inventory).cancelReservation(id("hold"));
+        verify(inventory).releaseHold(id("lost-rehold"));
+        verify(inventory, never()).getHold(id("hold"));
+        assertThat(pending).isEmpty();
+        assertThat(booking.getStatus()).isEqualTo(BookingStatus.CANCELLED);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"RELEASED", "MISSING"})
+    void cancelTreatsAnAlreadyReleasedOrUnknownHotelHoldAsFreed(String hotelState) {
+        Booking booking = leg(BookingStatus.CONFIRMED, new BigDecimal("1500000"));
+        doThrow(status(HttpStatus.CONFLICT)).when(inventory).cancelReservation(id("hold"));
+        if ("MISSING".equals(hotelState)) when(inventory.getHold(id("hold"))).thenThrow(status(HttpStatus.NOT_FOUND));
+        else when(inventory.getHold(id("hold"))).thenReturn(new HoldResponse(id("hold"), hotelState, "2027-01-10T03:15:00Z"));
+        var result = service.cancel(id("booking"), Initiator.COMPENSATION);
+        assertThat(result.cancelled()).isTrue();
+        assertThat(result.refundable()).isEqualTo(1_500_000);
+        assertThat(booking.getStatus()).isEqualTo(BookingStatus.CANCELLED);
+    }
+
+    @Test
+    void cancelWithTheHotelHoldStillConfirmedIsRetryable() {
+        Booking booking = leg(BookingStatus.CONFIRMED, new BigDecimal("1500000"));
+        doThrow(status(HttpStatus.CONFLICT)).when(inventory).cancelReservation(id("hold"));
+        when(inventory.getHold(id("hold"))).thenReturn(new HoldResponse(id("hold"), "CONFIRMED", "2027-01-10T03:15:00Z"));
+        assertThatThrownBy(() -> service.cancel(id("booking"), Initiator.COMPENSATION)).isInstanceOf(HotelLegService.Unavailable.class);
+        assertThat(booking.getStatus()).isEqualTo(BookingStatus.CONFIRMED);
+    }
+
+    @Test
+    void aConcurrentHoldForTheSameLegReleasesTheRoomsItTook() {
+        when(inventory.holdRooms(any())).thenReturn(new HoldResponse(id("hold"), "HELD", "2027-01-10T03:15:00Z"));
+        doThrow(new org.springframework.dao.DataIntegrityViolationException("bookings_order_leg_id_unique"))
+                .when(bookings).saveAndFlush(any());
+        assertThatThrownBy(() -> service.hold(holdCommand(offered(1_500_000)))).isInstanceOf(HotelLegService.LegAlreadyHeld.class);
+        verify(inventory).releaseHold(id("hold"));
+        verify(items, never()).save(any());
     }
 }

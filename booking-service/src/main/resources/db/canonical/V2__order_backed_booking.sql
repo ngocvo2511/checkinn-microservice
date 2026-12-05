@@ -19,3 +19,12 @@ CREATE TABLE leg_command_receipts (
     PRIMARY KEY (command_id),
     CHECK (operation IN ('HOLD', 'CONFIRM', 'RELEASE', 'CANCEL'))
 );
+
+CREATE TABLE leg_pending_holds (
+    hold_id uuid NOT NULL,
+    booking_id uuid NOT NULL,
+    created_at timestamp(6) with time zone DEFAULT now() NOT NULL,
+    PRIMARY KEY (hold_id)
+);
+
+CREATE INDEX leg_pending_holds_booking ON public.leg_pending_holds (booking_id);

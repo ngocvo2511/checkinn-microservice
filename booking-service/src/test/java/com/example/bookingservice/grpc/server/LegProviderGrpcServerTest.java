@@ -8,6 +8,7 @@ import com.checkinn.leg.v1.CancelResponse;
 import com.checkinn.leg.v1.ConfirmOutcome;
 import com.checkinn.leg.v1.ConfirmRequest;
 import com.checkinn.leg.v1.ConfirmResponse;
+import com.checkinn.leg.v1.GuestContact;
 import com.checkinn.leg.v1.HoldOutcome;
 import com.checkinn.leg.v1.HoldRequest;
 import com.checkinn.leg.v1.HoldResponse;
@@ -101,8 +102,10 @@ class LegProviderGrpcServerTest {
     private static HoldRequest hold(String commandId, int quantity) {
         LegQuote quote = LegQuote.newBuilder().setUnitPrice(500_000).setTotalPrice(500_000L * 3 * quantity).setCurrency("VND")
                 .setPolicyCode("STANDARD_24H_V1").setPolicyVersion(1).setQuoteExpiresAt("2027-01-10T03:10:00Z").build();
-        return HoldRequest.newBuilder().setCommandId(commandId).setOrderLegId(wire("leg")).setOwnerUserId(wire("owner"))
-                .setItem(rooms(quantity)).setQuote(quote).build();
+        return HoldRequest.newBuilder().setCommandId(commandId).setOrderId(wire("order")).setOrderLegId(wire("leg"))
+                .setOwnerUserId(wire("owner")).setItem(rooms(quantity)).setQuote(quote)
+                .setContact(GuestContact.newBuilder().setFullName("Nguyen Van A").setEmail("guest@example.test").setPhone("0901234567"))
+                .build();
     }
 
     private void held() {
@@ -180,7 +183,7 @@ class LegProviderGrpcServerTest {
         assertThat(otherOperation.code()).isEqualTo(Status.Code.ALREADY_EXISTS);
         assertThat(otherOperation.description()).isEqualTo("IDEMPOTENCY_CONFLICT");
         verify(legs, times(1)).hold(any());
-        verify(legs, never()).confirm(any(), any());
+        verify(legs, never()).confirm(any(), any(), org.mockito.ArgumentMatchers.anyLong());
     }
 
     @Test
@@ -202,13 +205,13 @@ class LegProviderGrpcServerTest {
 
     @Test
     void confirmReleaseAndCancelMapTheirOutcomes() {
-        when(legs.confirm(eq(id("booking")), any())).thenReturn(HotelLegService.ConfirmOutcome.CONFIRMED);
+        when(legs.confirm(eq(id("booking")), any(), org.mockito.ArgumentMatchers.anyLong())).thenReturn(HotelLegService.ConfirmOutcome.CONFIRMED);
         ConfirmResponse confirmed = call(grpc::confirm, ConfirmRequest.newBuilder().setCommandId(UUID.randomUUID().toString())
                 .setHoldRef(wire("booking")).build()).value;
         assertThat(confirmed.getOutcome()).isEqualTo(ConfirmOutcome.CONFIRM_OUTCOME_CONFIRMED);
         assertThat(confirmed.getLegRef()).isEqualTo(wire("booking"));
 
-        when(legs.confirm(eq(id("booking")), any())).thenReturn(HotelLegService.ConfirmOutcome.HOLD_EXPIRED);
+        when(legs.confirm(eq(id("booking")), any(), org.mockito.ArgumentMatchers.anyLong())).thenReturn(HotelLegService.ConfirmOutcome.HOLD_EXPIRED);
         ConfirmResponse expired = call(grpc::confirm, ConfirmRequest.newBuilder().setCommandId(UUID.randomUUID().toString())
                 .setHoldRef(wire("booking")).build()).value;
         assertThat(expired.getOutcome()).isEqualTo(ConfirmOutcome.CONFIRM_OUTCOME_HOLD_EXPIRED);
@@ -239,6 +242,64 @@ class LegProviderGrpcServerTest {
         assertThat(call(grpc::cancel, CancelRequest.newBuilder().setCommandId(UUID.randomUUID().toString())
                 .setLegRef(wire("booking")).setInitiator(CancelInitiator.CANCEL_INITIATOR_GUEST).build()).code())
                 .isEqualTo(Status.Code.NOT_FOUND);
+        assertThat(stored).isEmpty();
+    }
+
+    @Test
+    void holdPassesOrderAndContactAndRejectsMissingOrMalformedOnes() {
+        held();
+        call(grpc::hold, hold(UUID.randomUUID().toString(), 1));
+        var command = org.mockito.ArgumentCaptor.forClass(HotelLegService.HoldCommand.class);
+        verify(legs).hold(command.capture());
+        assertThat(command.getValue().orderId()).isEqualTo(id("order"));
+        assertThat(command.getValue().contact()).isEqualTo(new HotelLegService.Contact("Nguyen Van A", "guest@example.test", "0901234567"));
+
+        HoldRequest base = hold(UUID.randomUUID().toString(), 1);
+        for (HoldRequest invalid : java.util.List.of(
+                base.toBuilder().clearContact().build(),
+                base.toBuilder().setContact(base.getContact().toBuilder().setFullName(" ")).build(),
+                base.toBuilder().setContact(base.getContact().toBuilder().setEmail("")).build(),
+                base.toBuilder().setContact(base.getContact().toBuilder().setPhone("call me")).build(),
+                base.toBuilder().clearOrderId().build(),
+                base.toBuilder().setOrderId("order-1").build())) {
+            assertThat(call(grpc::hold, invalid.toBuilder().setCommandId(UUID.randomUUID().toString()).build()).code())
+                    .isEqualTo(Status.Code.INVALID_ARGUMENT);
+        }
+        verify(legs, times(1)).hold(any());
+        assertThat(stored).hasSize(1);
+    }
+
+    @Test
+    void confirmPassesThePaidAmountAndRejectsInvalidOnes() {
+        when(legs.confirm(eq(id("booking")), any(), org.mockito.ArgumentMatchers.anyLong())).thenReturn(HotelLegService.ConfirmOutcome.CONFIRMED);
+        call(grpc::confirm, ConfirmRequest.newBuilder().setCommandId(UUID.randomUUID().toString()).setHoldRef(wire("booking"))
+                .setPaidAmount(1_200_000).build());
+        verify(legs).confirm(eq(id("booking")), any(), eq(1_200_000L));
+
+        assertThat(call(grpc::confirm, ConfirmRequest.newBuilder().setCommandId(UUID.randomUUID().toString()).setHoldRef(wire("booking"))
+                .setPaidAmount(-1).build()).code()).isEqualTo(Status.Code.INVALID_ARGUMENT);
+        when(legs.confirm(eq(id("booking")), any(), eq(9_000_000L))).thenThrow(new HotelLegService.InvalidCommand("too much"));
+        assertThat(call(grpc::confirm, ConfirmRequest.newBuilder().setCommandId(UUID.randomUUID().toString()).setHoldRef(wire("booking"))
+                .setPaidAmount(9_000_000).build()).code()).isEqualTo(Status.Code.INVALID_ARGUMENT);
+    }
+
+    @Test
+    void lostCommitsAndStorageFailuresAreRetryableButIntegrityViolationsAreNot() {
+        for (RuntimeException unknown : java.util.List.<RuntimeException>of(
+                new org.springframework.transaction.TransactionSystemException("commit failed"),
+                new org.springframework.transaction.CannotCreateTransactionException("no connection"),
+                new org.springframework.orm.jpa.JpaSystemException(new RuntimeException("flush failed")),
+                new org.springframework.dao.QueryTimeoutException("timeout"))) {
+            org.mockito.Mockito.reset(legs);
+            when(legs.confirm(any(), any(), org.mockito.ArgumentMatchers.anyLong())).thenThrow(unknown);
+            assertThat(call(grpc::confirm, ConfirmRequest.newBuilder().setCommandId(UUID.randomUUID().toString())
+                    .setHoldRef(wire("booking")).build()).code()).as(unknown.getClass().getSimpleName()).isEqualTo(Status.Code.UNAVAILABLE);
+        }
+        org.mockito.Mockito.reset(legs);
+        when(legs.confirm(any(), any(), org.mockito.ArgumentMatchers.anyLong()))
+                .thenThrow(new org.springframework.dao.DataIntegrityViolationException("duplicate"));
+        assertThat(call(grpc::confirm, ConfirmRequest.newBuilder().setCommandId(UUID.randomUUID().toString())
+                .setHoldRef(wire("booking")).build()).code()).isEqualTo(Status.Code.INTERNAL);
         assertThat(stored).isEmpty();
     }
 }

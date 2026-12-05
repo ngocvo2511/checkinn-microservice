@@ -14,6 +14,7 @@ import com.example.bookingservice.integration.hotel.dto.HoldResponse;
 import com.example.bookingservice.messaging.BookingStatusSnapshots;
 import com.example.bookingservice.messaging.HotelEventPublisher;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -48,7 +49,10 @@ public class HotelLegService {
 
     public record Quote(long unitPrice, long totalPrice, String currency, String policyCode, int policyVersion, Instant expiresAt) {}
 
-    public record HoldCommand(UUID commandId, UUID orderLegId, UUID ownerUserId, Rooms rooms, Quote quote) {}
+    public record Contact(String name, String email, String phone) {}
+
+    public record HoldCommand(UUID commandId, UUID orderId, UUID orderLegId, UUID ownerUserId, Rooms rooms, Quote quote,
+                              Contact contact) {}
 
     public enum HoldOutcome { HELD, CONFLICT, NOT_SELLABLE, PRICE_CHANGED }
 
@@ -74,6 +78,12 @@ public class HotelLegService {
         }
     }
 
+    public static final class InvalidCommand extends RuntimeException {
+        public InvalidCommand(String message) {
+            super(message);
+        }
+    }
+
     /** A dependency outcome is unknown; the caller retries with the same command_id. */
     public static final class Unavailable extends RuntimeException {
         public Unavailable() {
@@ -90,12 +100,13 @@ public class HotelLegService {
     private final HotelAvailabilityClient inventory;
     private final CancellationPolicy policy;
     private final HotelEventPublisher events;
+    private final LegPendingHolds pendingHolds;
     private final Duration quoteTtl;
     private final Clock clock;
 
     public HotelLegService(BookingRepository bookings, BookingItemRepository items, BookingService bookingService,
                            HotelAvailabilityClient inventory, CancellationPolicy policy, HotelEventPublisher events,
-                           @Value("${leg-provider.quote-ttl:PT15M}") Duration quoteTtl, Clock clock) {
+                           LegPendingHolds pendingHolds, @Value("${leg-provider.quote-ttl:PT15M}") Duration quoteTtl, Clock clock) {
         if (quoteTtl == null || quoteTtl.isNegative() || quoteTtl.isZero())
             throw new IllegalStateException("leg-provider.quote-ttl must be positive");
         this.bookings = bookings;
@@ -104,6 +115,7 @@ public class HotelLegService {
         this.inventory = inventory;
         this.policy = policy;
         this.events = events;
+        this.pendingHolds = pendingHolds;
         this.quoteTtl = quoteTtl;
         this.clock = clock;
     }
@@ -114,6 +126,8 @@ public class HotelLegService {
 
     @Transactional(propagation = Propagation.MANDATORY)
     public HoldResult hold(HoldCommand command) {
+        // Taken after the command lock, never before it, so every path locks command then leg.
+        bookings.lockCreationCommand("leg:" + command.orderLegId());
         if (bookings.findByOrderLegId(command.orderLegId()).isPresent()) throw new LegAlreadyHeld();
         Optional<Priced> found = offer(command.rooms());
         if (found.isEmpty()) return new HoldResult(HoldOutcome.NOT_SELLABLE, null, null, null);
@@ -143,17 +157,22 @@ public class HotelLegService {
                 .paidAmount(BigDecimal.ZERO)
                 .voucherDiscount(BigDecimal.ZERO)
                 .pointsDiscountAmount(BigDecimal.ZERO)
-                // The leg contract carries no guest contact; order-service owns it.
-                .contactName("")
-                .contactEmail("")
-                .contactPhone("")
+                .contactName(command.contact().name())
+                .contactEmail(command.contact().email())
+                .contactPhone(command.contact().phone())
                 .holdId(hold.holdId())
                 .holdExpiresAt(LocalDateTime.ofInstant(expiresAt, ZoneId.systemDefault()))
                 .bookingMode(BookingMode.ORDER_BACKED)
+                .orderId(command.orderId())
                 .orderLegId(command.orderLegId())
                 .build();
         policy.snapshot(booking, CancellationPolicy.VERSION);
-        booking = bookings.save(booking);
+        try {
+            booking = bookings.saveAndFlush(booking);
+        } catch (DataIntegrityViolationException duplicateLeg) {
+            returnLapsedHold(hold.holdId());
+            throw new LegAlreadyHeld();
+        }
         BookingItem item = BookingItem.builder()
                 .booking(booking)
                 .roomTypeId(rooms.roomTypeId())
@@ -175,15 +194,18 @@ public class HotelLegService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public ConfirmOutcome confirm(UUID holdRef, UUID commandId) {
+    public ConfirmOutcome confirm(UUID holdRef, UUID commandId, long paidAmount) {
         Booking booking = lockLeg(holdRef).orElseThrow(UnknownLeg::new);
+        if (paidAmount < 0 || BigDecimal.valueOf(paidAmount).compareTo(booking.getTotalAmount()) > 0)
+            throw new InvalidCommand("paid_amount must be between 0 and the quoted total");
+        BigDecimal paid = paidAmount > 0 ? BigDecimal.valueOf(paidAmount) : booking.getTotalAmount();
         if (CONFIRMED_STATES.contains(booking.getStatus())) return ConfirmOutcome.CONFIRMED;
         if (booking.getOrderLegClosedAt() != null) return ConfirmOutcome.CONFLICT;
 
         if (booking.getStatus() == BookingStatus.PENDING) {
             try {
                 bookingService.confirmBookingHold(booking.getId());
-                return confirmed(booking);
+                return confirmed(booking, paid);
             } catch (BookingService.HoldConfirmationException failed) {
                 if (!finalized(failed.getCause())) throw new Unavailable();
             }
@@ -198,16 +220,18 @@ public class HotelLegService {
         if (rehold == null || !Set.of("HELD", "CONFIRMED").contains(rehold.status())) return holdExpired(booking);
         booking.setHoldId(rehold.holdId());
         booking.setHoldExpiresAt(LocalDateTime.ofInstant(expiry(rehold), ZoneId.systemDefault()));
+        pendingHolds.record(booking.getId(), rehold.holdId());
         try {
             inventory.confirmHold(rehold.holdId());
         } catch (HttpClientErrorException rejected) {
             if (!finalized(rejected)) throw new Unavailable();
             returnLapsedHold(rehold.holdId());
+            pendingHolds.clear(booking.getId());
             return holdExpired(booking);
         } catch (RestClientException unavailable) {
             throw new Unavailable();
         }
-        return confirmed(booking);
+        return confirmed(booking, paid);
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
@@ -228,6 +252,7 @@ public class HotelLegService {
             booking.setStatus(BookingStatus.CANCELLED);
             publish(booking);
         }
+        freePendingHolds(booking, null);
         if (booking.getOrderLegClosedAt() == null) booking.setOrderLegClosedAt(clock.instant());
         bookings.save(booking);
         return ReleaseOutcome.RELEASED;
@@ -249,10 +274,11 @@ public class HotelLegService {
         try {
             inventory.cancelReservation(booking.getHoldId());
         } catch (HttpClientErrorException rejected) {
-            if (!"CANCELLED".equals(holdStatus(booking.getHoldId()))) throw new Unavailable();
+            if (!freed(holdStatus(booking.getHoldId()))) throw new Unavailable();
         } catch (RestClientException unavailable) {
             throw new Unavailable();
         }
+        freePendingHolds(booking, booking.getHoldId());
         booking.setStatus(BookingStatus.CANCELLED);
         booking.setOrderLegClosedAt(clock.instant());
         booking.setOrderRefundableAmount(BigDecimal.valueOf(refundable));
@@ -303,10 +329,11 @@ public class HotelLegService {
         return hold;
     }
 
-    private ConfirmOutcome confirmed(Booking booking) {
+    private ConfirmOutcome confirmed(Booking booking, BigDecimal paid) {
         booking.setStatus(BookingStatus.CONFIRMED);
-        booking.setPaidAmount(booking.getTotalAmount());
+        booking.setPaidAmount(paid);
         bookings.save(booking);
+        pendingHolds.clear(booking.getId());
         publish(booking);
         return ConfirmOutcome.CONFIRMED;
     }
@@ -318,6 +345,28 @@ public class HotelLegService {
         bookings.save(booking);
         if (changed) publish(booking);
         return ConfirmOutcome.HOLD_EXPIRED;
+    }
+
+    /** Frees re-holds whose Confirm transaction may have been lost, except the one the booking now owns. */
+    private void freePendingHolds(Booking booking, UUID keep) {
+        for (UUID holdId : pendingHolds.holdIds(booking.getId())) {
+            if (holdId.equals(keep)) continue;
+            String status = holdStatus(holdId);
+            try {
+                if ("HELD".equals(status)) inventory.releaseHold(holdId);
+                else if ("CONFIRMED".equals(status)) inventory.cancelReservation(holdId);
+            } catch (HttpClientErrorException alreadyFinal) {
+                if (!freed(holdStatus(holdId))) throw new Unavailable();
+            } catch (RestClientException unavailable) {
+                throw new Unavailable();
+            }
+        }
+        pendingHolds.clear(booking.getId());
+    }
+
+    /** hotel-service holds are HELD, CONFIRMED or RELEASED; an unknown hold holds nothing. */
+    private static boolean freed(String holdStatus) {
+        return holdStatus == null || "RELEASED".equals(holdStatus);
     }
 
     private void returnLapsedHold(UUID holdId) {

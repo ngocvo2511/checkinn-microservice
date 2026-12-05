@@ -28,8 +28,9 @@ import io.grpc.StatusRuntimeException;
 import io.grpc.stub.StreamObserver;
 import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.server.service.GrpcService;
-import org.springframework.dao.DataAccessResourceFailureException;
-import org.springframework.dao.TransientDataAccessException;
+import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.transaction.TransactionException;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Instant;
@@ -70,8 +71,9 @@ public class LegProviderGrpcServer extends LegProviderGrpc.LegProviderImplBase {
             return receipts.execute(commandId, "HOLD", request.toByteArray(), HoldResponse.parser(), () -> {
                 Rooms rooms = rooms(request.getItem());
                 if (!request.hasQuote()) throw invalid("quote is required");
-                var result = legs.hold(new HotelLegService.HoldCommand(commandId, uuid(request.getOrderLegId(), "order_leg_id"),
-                        uuid(request.getOwnerUserId(), "owner_user_id"), rooms, domain(request.getQuote())));
+                var result = legs.hold(new HotelLegService.HoldCommand(commandId, uuid(request.getOrderId(), "order_id"),
+                        uuid(request.getOrderLegId(), "order_leg_id"), uuid(request.getOwnerUserId(), "owner_user_id"), rooms,
+                        domain(request.getQuote()), contact(request)));
                 var builder = HoldResponse.newBuilder().setOutcome(switch (result.outcome()) {
                     case HELD -> HoldOutcome.HOLD_OUTCOME_HELD;
                     case CONFLICT -> HoldOutcome.HOLD_OUTCOME_CONFLICT;
@@ -92,7 +94,8 @@ public class LegProviderGrpcServer extends LegProviderGrpc.LegProviderImplBase {
             UUID commandId = uuid(request.getCommandId(), "command_id");
             return receipts.execute(commandId, "CONFIRM", request.toByteArray(), ConfirmResponse.parser(), () -> {
                 UUID holdRef = uuid(request.getHoldRef(), "hold_ref");
-                var builder = ConfirmResponse.newBuilder().setOutcome(switch (legs.confirm(holdRef, commandId)) {
+                if (request.getPaidAmount() < 0) throw invalid("paid_amount must not be negative");
+                var builder = ConfirmResponse.newBuilder().setOutcome(switch (legs.confirm(holdRef, commandId, request.getPaidAmount())) {
                     case CONFIRMED -> ConfirmOutcome.CONFIRM_OUTCOME_CONFIRMED;
                     case HOLD_EXPIRED -> ConfirmOutcome.CONFIRM_OUTCOME_HOLD_EXPIRED;
                     case CONFLICT -> ConfirmOutcome.CONFIRM_OUTCOME_CONFLICT;
@@ -148,12 +151,24 @@ public class LegProviderGrpcServer extends LegProviderGrpc.LegProviderImplBase {
         } catch (HotelLegService.UnknownLeg unknown) {
             observer.onError(Status.NOT_FOUND.withDescription(unknown.getMessage()).asRuntimeException());
             return;
+        } catch (HotelLegService.InvalidCommand invalid) {
+            observer.onError(Status.INVALID_ARGUMENT.withDescription(invalid.getMessage()).asRuntimeException());
+            return;
         } catch (HotelLegService.LegAlreadyHeld held) {
             observer.onError(Status.FAILED_PRECONDITION.withDescription(held.getMessage()).asRuntimeException());
             return;
-        } catch (HotelLegService.Unavailable | TransientDataAccessException | DataAccessResourceFailureException unavailable) {
-            log.warn("[LEG_PROVIDER] Dependency unavailable: {}", unavailable.getClass().getSimpleName());
-            observer.onError(Status.UNAVAILABLE.withDescription("Dependency unavailable").asRuntimeException());
+        } catch (HotelLegService.Unavailable | TransactionException unavailable) {
+            unavailable(observer, unavailable);
+            return;
+        } catch (DataAccessException storage) {
+            // A failed flush or commit may follow a hotel-service effect, so the outcome is unknown: the caller must
+            // retry the same command_id. Only integrity violations are deterministic.
+            if (storage instanceof DataIntegrityViolationException) {
+                log.error("[LEG_PROVIDER] Integrity violation {}", storage.getClass().getSimpleName(), storage);
+                observer.onError(Status.INTERNAL.withDescription("Unexpected error").asRuntimeException());
+            } else {
+                unavailable(observer, storage);
+            }
             return;
         } catch (RuntimeException unexpected) {
             log.error("[LEG_PROVIDER] Unexpected {}", unexpected.getClass().getSimpleName(), unexpected);
@@ -162,6 +177,23 @@ public class LegProviderGrpcServer extends LegProviderGrpc.LegProviderImplBase {
         }
         observer.onNext(response);
         observer.onCompleted();
+    }
+
+    private static void unavailable(StreamObserver<?> observer, RuntimeException cause) {
+        log.warn("[LEG_PROVIDER] Outcome unknown: {}", cause.getClass().getSimpleName());
+        observer.onError(Status.UNAVAILABLE.withDescription("Dependency unavailable").asRuntimeException());
+    }
+
+    private static final java.util.regex.Pattern PHONE = java.util.regex.Pattern.compile("^\\+?[0-9]{7,15}$");
+
+    private static HotelLegService.Contact contact(HoldRequest request) {
+        if (!request.hasContact()) throw invalid("contact is required");
+        var contact = request.getContact();
+        String name = contact.getFullName().strip(), email = contact.getEmail().strip(), phone = contact.getPhone().strip();
+        if (name.isEmpty() || name.length() > 255) throw invalid("contact.full_name is required");
+        if (email.isEmpty() || email.length() > 255 || !email.contains("@")) throw invalid("contact.email is required");
+        if (!phone.isEmpty() && !PHONE.matcher(phone).matches()) throw invalid("contact.phone is invalid");
+        return new HotelLegService.Contact(name, email, phone);
     }
 
     private static Rooms rooms(LegItem item) {
