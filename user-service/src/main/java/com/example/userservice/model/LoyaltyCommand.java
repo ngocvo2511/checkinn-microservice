@@ -14,6 +14,7 @@ public class LoyaltyCommand {
     @Column(nullable = false, length = 128) private UUID bookingId;
     @Column(nullable = false, length = 16) private String commandType;
     @Column(nullable = false) private UUID userId;
+    @Column(length = 128) private String parentRef;
     private BigDecimal inputAmount;
     private Long inputPoints;
     private BigDecimal resultAmount;

@@ -35,10 +35,29 @@ def main():
           SELECT 1 FROM points_transactions t WHERE t.booking_id=c.booking_id AND t.user_id=c.user_id
           AND t.points=c.result_points
           AND t.transaction_type=CASE c.command_type WHEN 'REVIEW' THEN 'REVIEW_REWARD' ELSE 'REVERSE_REVIEW_REWARD' END)
+      ), order_ledger AS (
+        SELECT user_id,booking_id AS order_id,transaction_type,sum(points) AS points FROM points_transactions
+        WHERE transaction_type IN ('ORDER_USE','ORDER_EARN','ORDER_RETURN') GROUP BY user_id,booking_id,transaction_type
+      ), order_receipts AS (
+        SELECT c.user_id,c.parent_ref::uuid AS order_id,
+          CASE c.command_type WHEN 'ORDER_COMMIT' THEN 'ORDER_USE' ELSE 'ORDER_EARN' END AS transaction_type,
+          sum(c.result_points) AS points
+        FROM loyalty_commands c WHERE c.command_type IN ('ORDER_COMMIT','ORDER_EARN') AND c.result_points>0
+        GROUP BY 1,2,3
+        UNION ALL
+        SELECT c.user_id,r.order_id,'ORDER_RETURN',-sum(c.result_points)
+        FROM loyalty_commands c JOIN points_reservations r ON r.booking_id::text=c.parent_ref
+        WHERE c.command_type='ORDER_RETURN' GROUP BY 1,2
+      ), order_ledger_receipt_mismatch AS (
+        SELECT coalesce(l.user_id,r.user_id) AS user_id,coalesce(l.order_id,r.order_id) AS order_id,
+          coalesce(l.transaction_type,r.transaction_type) AS transaction_type,l.points AS ledger_points,r.points AS receipt_points
+        FROM order_ledger l FULL JOIN order_receipts r
+          ON r.user_id=l.user_id AND r.order_id=l.order_id AND r.transaction_type=l.transaction_type
+        WHERE l.points IS DISTINCT FROM r.points
       ), journal AS (
-        SELECT user_id,sum(CASE WHEN transaction_type IN ('EARN','REVIEW_REWARD') THEN points
+        SELECT user_id,sum(CASE WHEN transaction_type IN ('EARN','REVIEW_REWARD','ORDER_EARN') THEN points
           WHEN transaction_type IN ('REVERSE_EARN','REVERSE_REVIEW_REWARD') THEN -points ELSE 0 END) AS earned,
-          sum(CASE WHEN transaction_type IN ('USE','REVERSE_USE') THEN points ELSE 0 END) AS used
+          sum(CASE WHEN transaction_type IN ('USE','REVERSE_USE','ORDER_USE','ORDER_RETURN') THEN points ELSE 0 END) AS used
         FROM points_transactions GROUP BY user_id
       ), opening_differences AS (
         SELECT p.user_id,p.total_points,p.used_points,coalesce(j.earned,0) AS journal_earned,
@@ -50,6 +69,7 @@ def main():
         'earn_use_without_receipt', (SELECT coalesce(json_agg(d),'[]') FROM missing_receipts d),
         'review_reward_without_receipt', (SELECT coalesce(json_agg(d),'[]') FROM review_rows_without_receipt d),
         'review_receipt_without_ledger_row', (SELECT coalesce(json_agg(d),'[]') FROM review_receipts_without_rows d),
+        'order_ledger_receipt_mismatch', (SELECT coalesce(json_agg(d),'[]') FROM order_ledger_receipt_mismatch d),
         'unverified_opening_differences', (SELECT coalesce(json_agg(d),'[]') FROM opening_differences d)
       ); ROLLBACK;
     """

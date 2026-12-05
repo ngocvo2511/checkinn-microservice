@@ -42,6 +42,11 @@ public class GlobalExceptionHandler {
         return ApiErrorSupport.response(status, null, status >= 500 ? null : (ex.getReason() == null ? "Request rejected" : ex.getReason()));
     }
 
+    @ExceptionHandler(OrderLoyaltyException.class)
+    public ResponseEntity<Map<String, Object>> orderLoyaltyRejection(OrderLoyaltyException ex) {
+        return ApiErrorSupport.response(ex.code().status(), ex.code().name(), ex.getMessage());
+    }
+
     /** Deliberate business rejection: unchanged contract (401 + the user-facing message). */
     @ExceptionHandler(UserBusinessException.class)
     public ResponseEntity<Map<String, Object>> handleBusinessRejection(UserBusinessException ex) {
