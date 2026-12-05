@@ -17,6 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class OrderRoutesConfigTest {
 
     static List<Map<String, Object>> routes;
+    static String includeExpression;
 
     @BeforeAll
     @SuppressWarnings("unchecked")
@@ -25,6 +26,8 @@ class OrderRoutesConfigTest {
             Map<String, Object> root = new Yaml().load(in);
             Map<String, Object> gateway = (Map<String, Object>) ((Map<String, Object>) ((Map<String, Object>) root.get("spring")).get("cloud")).get("gateway");
             routes = (List<Map<String, Object>>) gateway.get("routes");
+            includeExpression = (String) ((Map<String, Object>) ((Map<String, Object>) gateway.get("discovery")).get("locator"))
+                    .get("include-expression");
         }
     }
 
@@ -61,6 +64,16 @@ class OrderRoutesConfigTest {
         assertThat(firstMatchingUri("/api/bookings/123")).isEqualTo("lb://booking-service");
         assertThat(firstMatchingUri("/api/admin/ordersX")).isNotEqualTo("lb://order-service");
         assertThat(firstMatchingUri("/api/tours/1")).isEqualTo("lb://tour-service");
+    }
+
+    @Test
+    void discoveryLocatorDoesNotExposeOrderService() {
+        var include = new org.springframework.expression.spel.standard.SpelExpressionParser().parseExpression(includeExpression);
+        java.util.function.Predicate<String> included = serviceId -> Boolean.TRUE.equals(include.getValue(
+                new org.springframework.cloud.client.DefaultServiceInstance("i", serviceId, "localhost", 80, false), Boolean.class));
+        assertThat(included.test("ORDER-SERVICE")).isFalse();
+        assertThat(included.test("order-service")).isFalse();
+        assertThat(included.test("BOOKING-SERVICE")).isTrue();
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.example.orderservice.repository;
 
+import com.example.orderservice.domain.LegType;
 import com.example.orderservice.domain.OrderLeg;
 import com.example.orderservice.domain.OrderState;
 import jakarta.persistence.LockModeType;
@@ -24,7 +25,8 @@ public interface OrderLegRepository extends JpaRepository<OrderLeg, UUID> {
 
     Optional<OrderLeg> findByIdAndOrderId(UUID id, UUID orderId);
 
-    Optional<OrderLeg> findByLegRef(String legRef);
+    /** Provider references are only unique within one provider. */
+    Optional<OrderLeg> findByLegTypeAndLegRef(LegType legType, String legRef);
 
     /** Trip items that are legs of a non-final order, for the "item already in an active order" rule. */
     @Query("""

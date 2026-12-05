@@ -8,7 +8,10 @@ import lombok.Setter;
 
 import java.util.UUID;
 
-/** Frozen once the order is PAID. The database rejects refunded_amount above net_amount. */
+/**
+ * Frozen once the order is PAID. A refund reserves its amount when REQUESTED, moves it to refunded on SUCCEEDED and
+ * releases it on FAILED; the database rejects refunded + reserved above net.
+ */
 @Getter
 @Setter
 @Entity
@@ -32,6 +35,9 @@ public class Allocation extends AuditedEntity {
 
     @Column(name = "refunded_amount", nullable = false)
     private long refundedAmount;
+
+    @Column(name = "reserved_amount", nullable = false)
+    private long reservedAmount;
 
     @Column(name = "points_allocated", nullable = false)
     private long pointsAllocated;

@@ -11,7 +11,7 @@ import lombok.Setter;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Admin queue behind ManualRefundProvider, keyed by the refund command ID so execute is idempotent. */
+/** Admin queue behind ManualRefundProvider, keyed by the provider command id of one execution so execute is idempotent. */
 @Getter
 @Setter
 @Entity
@@ -23,6 +23,9 @@ public class ManualRefundRequest extends AuditedEntity {
 
     @Column(name = "refund_id", nullable = false, updatable = false)
     private UUID refundId;
+
+    @Column(name = "execution_no", nullable = false, updatable = false)
+    private int executionNo;
 
     @Column(name = "order_id", nullable = false, updatable = false)
     private UUID orderId;

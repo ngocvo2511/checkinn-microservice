@@ -77,6 +77,13 @@ public class Order extends AuditedEntity {
     @Column(name = "expires_at")
     private Instant expiresAt;
 
+    /**
+     * Latest moment a HOLDING order may wait for hold outcomes before the expiry scheduler abandons it, even if
+     * some outcomes are still unknown. Reset whenever the order re-enters HOLDING (replacement).
+     */
+    @Column(name = "holding_deadline", nullable = false)
+    private Instant holdingDeadline;
+
     @Column(name = "replacements_used", nullable = false)
     private int replacementsUsed;
 

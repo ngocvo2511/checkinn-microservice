@@ -44,8 +44,8 @@ public class OrderLoyaltyCommand extends AuditedEntity {
     @Column(name = "status", nullable = false, length = 32)
     private LoyaltyCommandStatus status;
 
-    @Column(name = "reservation_ref", length = 100)
-    private String reservationRef;
+    @Column(name = "reservation_ref")
+    private UUID reservationRef;
 
     @Column(name = "attempts", nullable = false)
     private int attempts;

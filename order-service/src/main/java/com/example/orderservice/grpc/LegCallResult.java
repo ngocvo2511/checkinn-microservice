@@ -12,7 +12,7 @@ public sealed interface LegCallResult<T> {
 
     record Failure<T>(LegCallFailure kind, Status.Code code, String description) implements LegCallResult<T> {
         public boolean retryable() {
-            return kind == LegCallFailure.RETRYABLE_TRANSPORT;
+            return kind.retryable();
         }
     }
 }

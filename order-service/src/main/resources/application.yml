@@ -49,6 +49,8 @@ grpc:
 order:
   leg-provider:
     deadline: ${ORDER_LEG_PROVIDER_DEADLINE:5s}
+  saga:
+    holding-deadline: ${ORDER_HOLDING_DEADLINE:10m}
 
 events:
   exchange: leg.events
@@ -63,6 +65,7 @@ events:
 app:
   token-revocation:
     key-prefix: ${TOKEN_REVOCATION_KEY_PREFIX:auth:revoked-token:}
+    user-generation-prefix: ${TOKEN_REVOCATION_USER_GENERATION_PREFIX:auth:session-generation:}
     fail-open: ${TOKEN_REVOCATION_FAIL_OPEN:false}
 
 jwt:

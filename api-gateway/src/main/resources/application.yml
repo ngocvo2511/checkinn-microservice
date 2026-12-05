@@ -21,7 +21,8 @@ spring:
           # carry the rate limiters. An auto-created /travel-social-service/** route would bypass them.
           # ai-agent-service is reachable only through the explicit /api/agent/conversations route below (it does not
           # register with Eureka today; the exclusion keeps a future registration from exposing /ai-agent-service/**).
-          include-expression: "!serviceId.equalsIgnoreCase('travel-social-service') && !serviceId.equalsIgnoreCase('ai-agent-service')"
+          # order-service is reachable only through the explicit order route, which strips identity headers.
+          include-expression: "!serviceId.equalsIgnoreCase('travel-social-service') && !serviceId.equalsIgnoreCase('ai-agent-service') && !serviceId.equalsIgnoreCase('order-service')"
       globalcors:
         add-to-simple-url-handler-mapping: true
         corsConfigurations:

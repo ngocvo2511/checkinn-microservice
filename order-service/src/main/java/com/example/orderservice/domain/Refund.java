@@ -12,8 +12,10 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Targets a leg allocation, or the whole payment for a LATE_PAYMENT refund. Once {@code lastOutcome} is UNKNOWN the
- * refund is resolved only through RefundProvider.query with the same command ID, never a second execute.
+ * Returns money from a payment: a leg allocation's share, or the whole payment for a LATE_PAYMENT refund (no
+ * allocation). The provider command id is UUIDv5(commandId, executionNo). Once {@code lastOutcome} is UNKNOWN the
+ * refund is resolved only through RefundProvider.query with that provider command id, never a second execute;
+ * executionNo grows only when an admin deliberately re-executes a FAILED refund.
  */
 @Getter
 @Setter
@@ -30,8 +32,11 @@ public class Refund extends AuditedEntity {
     @Column(name = "allocation_id", updatable = false)
     private UUID allocationId;
 
-    @Column(name = "payment_id", updatable = false)
+    @Column(name = "payment_id", nullable = false, updatable = false)
     private UUID paymentId;
+
+    @Column(name = "execution_no", nullable = false)
+    private int executionNo = 1;
 
     @Column(name = "amount", nullable = false, updatable = false)
     private long amount;

@@ -168,14 +168,28 @@ class LegProviderClientsTest {
     }
 
     @Test
-    void otherErrorsAreNotRetryable() {
-        providers.get(LegType.BUS).failures.put("c5", Status.PERMISSION_DENIED);
-        providers.get(LegType.BUS).failures.put("c6", Status.ALREADY_EXISTS.withDescription("something else"));
-        providers.get(LegType.BUS).failures.put("c7", Status.INTERNAL);
-        for (String id : new String[]{"c5", "c6", "c7"}) {
+    void errorsThatMayFollowAnAppliedCommandAreUnknownOutcomesAndRetryable() {
+        Status[] unknown = {Status.INTERNAL, Status.UNKNOWN, Status.CANCELLED, Status.ABORTED, Status.RESOURCE_EXHAUSTED,
+                Status.DATA_LOSS, Status.ALREADY_EXISTS.withDescription("something else")};
+        for (int i = 0; i < unknown.length; i++) {
+            providers.get(LegType.HOTEL).failures.put("u" + i, unknown[i]);
+            var failure = (LegCallResult.Failure<CancelResponse>) clients.cancel(LegType.HOTEL,
+                    CancelRequest.newBuilder().setCommandId("u" + i).build());
+            assertThat(failure.kind()).as(unknown[i].getCode().name()).isEqualTo(LegCallFailure.UNKNOWN_OUTCOME);
+            assertThat(failure.retryable()).isTrue();
+        }
+    }
+
+    @Test
+    void rejectionsBeforeTheProviderActsAreNotRetryable() {
+        Status[] rejected = {Status.INVALID_ARGUMENT, Status.NOT_FOUND, Status.FAILED_PRECONDITION, Status.PERMISSION_DENIED,
+                Status.UNAUTHENTICATED, Status.UNIMPLEMENTED};
+        for (int i = 0; i < rejected.length; i++) {
+            providers.get(LegType.BUS).failures.put("r" + i, rejected[i]);
             var failure = (LegCallResult.Failure<CancelResponse>) clients.cancel(LegType.BUS,
-                    CancelRequest.newBuilder().setCommandId(id).build());
-            assertThat(failure.kind()).as(id).isEqualTo(LegCallFailure.NON_RETRYABLE);
+                    CancelRequest.newBuilder().setCommandId("r" + i).build());
+            assertThat(failure.kind()).as(rejected[i].getCode().name()).isEqualTo(LegCallFailure.NON_RETRYABLE);
+            assertThat(failure.retryable()).isFalse();
         }
     }
 

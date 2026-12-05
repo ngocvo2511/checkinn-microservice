@@ -90,9 +90,12 @@ public class LegProviderClients {
     static <R> LegCallResult<R> failure(Status status) {
         LegCallFailure kind = switch (status.getCode()) {
             case UNAVAILABLE, DEADLINE_EXCEEDED -> LegCallFailure.RETRYABLE_TRANSPORT;
+            case INVALID_ARGUMENT, NOT_FOUND, FAILED_PRECONDITION, PERMISSION_DENIED, UNAUTHENTICATED, UNIMPLEMENTED ->
+                    LegCallFailure.NON_RETRYABLE;
             case ALREADY_EXISTS -> IDEMPOTENCY_CONFLICT.equals(status.getDescription())
-                    ? LegCallFailure.IDEMPOTENCY_CONFLICT : LegCallFailure.NON_RETRYABLE;
-            default -> LegCallFailure.NON_RETRYABLE;
+                    ? LegCallFailure.IDEMPOTENCY_CONFLICT : LegCallFailure.UNKNOWN_OUTCOME;
+            // Anything else may have been applied by the provider before failing.
+            default -> LegCallFailure.UNKNOWN_OUTCOME;
         };
         return new LegCallResult.Failure<>(kind, status.getCode(), status.getDescription());
     }

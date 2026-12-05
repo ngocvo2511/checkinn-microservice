@@ -21,7 +21,7 @@ public interface OrderPaymentRepository extends JpaRepository<OrderPayment, UUID
 
     Optional<OrderPayment> findByTxnRef(String txnRef);
 
-    Optional<OrderPayment> findByProviderTransactionNo(String providerTransactionNo);
+    Optional<OrderPayment> findByProviderTransactionNoAndState(String providerTransactionNo, PaymentState state);
 
     Optional<OrderPayment> findByOrderIdAndState(UUID orderId, PaymentState state);
 

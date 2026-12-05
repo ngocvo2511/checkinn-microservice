@@ -29,6 +29,13 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
 
     Page<Order> findByOwnerUserIdAndStateInOrderByCreatedAtDesc(UUID ownerUserId, Collection<OrderState> states, Pageable pageable);
 
-    @Query("select o.id from TravelOrder o where o.state in :states and o.expiresAt <= :now order by o.expiresAt")
+    /** Payment deadline passed, or a HOLDING order whose holds have not all answered by its holding deadline. */
+    @Query("""
+            select o.id from TravelOrder o
+            where o.state in :states
+              and (o.expiresAt <= :now
+                   or (o.state = com.example.orderservice.domain.OrderState.HOLDING and o.holdingDeadline <= :now))
+            order by o.updatedAt
+            """)
     List<UUID> findExpiredIds(@Param("states") Collection<OrderState> states, @Param("now") Instant now, Pageable pageable);
 }
