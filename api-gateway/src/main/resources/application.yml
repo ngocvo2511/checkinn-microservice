@@ -137,6 +137,15 @@ spring:
         - id: tour-service
           uri: lb://tour-service
           predicates: [Path=/api/tours/**]
+        # Paths pass through unchanged. order-service takes identity only from the JWT; identity headers are
+        # stripped anyway so none is ever forwarded. The VNPay IPN/return under /api/orders/payments/vnpay/** is public.
+        - id: order-service
+          uri: lb://order-service
+          predicates:
+            - Path=/api/trips, /api/trips/**, /api/orders, /api/orders/**, /api/admin/orders/**
+          filters:
+            - RemoveRequestHeader=X-User-Id
+            - RemoveRequestHeader=X-User-Role
       default-filters:
         - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
   boot:
