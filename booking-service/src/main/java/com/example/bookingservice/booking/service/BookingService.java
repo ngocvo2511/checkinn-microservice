@@ -6,6 +6,7 @@ import com.example.bookingservice.booking.dto.BookingResponse;
 import com.example.bookingservice.booking.dto.CreateBookingRequest;
 import com.example.bookingservice.booking.entity.Booking;
 import com.example.bookingservice.booking.entity.BookingItem;
+import com.example.bookingservice.booking.enums.BookingMode;
 import com.example.bookingservice.booking.enums.BookingStatus;
 import com.example.bookingservice.booking.repository.BookingItemRepository;
 import com.example.bookingservice.booking.repository.BookingRepository;
@@ -737,6 +738,8 @@ public class BookingService {
                 .cancellationPolicyVersion(booking.getCancellationPolicyVersion())
                 .checkInAt(booking.getCheckInAt())
                 .freeCancellationUntil(booking.getFreeCancellationUntil())
+                .bookingMode(booking.isOrderBacked() ? BookingMode.ORDER_BACKED : BookingMode.STANDALONE)
+                .orderId(booking.isOrderBacked() ? booking.getOrderId() : null)
                 .items(itemResponses)
                 .createdAt(booking.getCreatedAt())
                 .updatedAt(booking.getUpdatedAt())

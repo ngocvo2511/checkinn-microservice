@@ -7,6 +7,7 @@ import com.example.tourservice.web.ApiException;
 import com.example.tourservice.web.dto.PageResponse;
 import com.example.tourservice.web.dto.TourDtos.PublicDeparture;
 import com.example.tourservice.web.dto.TourDtos.PublicTour;
+import com.example.tourservice.web.dto.TourDtos.TourDepartureListing;
 import com.example.tourservice.web.dto.TourDtos.TourSummary;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -32,6 +33,9 @@ import java.util.UUID;
 public class PublicTourService {
 
     private static final String BOOKABLE = "d.status = 'OPEN' AND d.cutoff_date >= ? AND d.start_date > ?";
+    private static final String AVAILABLE_SLOTS = """
+            d.capacity - d.sold - coalesce((SELECT sum(h.slots) FROM tour_holds h
+                                            WHERE h.departure_id = d.id AND h.status = 'HELD' AND h.expires_at > ?), 0)""";
 
     private final JdbcTemplate jdbc;
     private final TourRepository tours;
@@ -82,13 +86,11 @@ public class PublicTourService {
         LocalDate today = today();
         Instant now = Instant.now(clock);
         List<PublicDeparture> departures = jdbc.query("""
-                SELECT d.id, d.start_date, d.cutoff_date, d.price, d.capacity, d.min_group_size, d.sold,
-                       d.capacity - d.sold - coalesce((SELECT sum(h.slots) FROM tour_holds h
-                                                       WHERE h.departure_id = d.id AND h.status = 'HELD' AND h.expires_at > ?), 0)
+                SELECT d.id, d.start_date, d.cutoff_date, d.price, d.capacity, d.min_group_size, d.sold, %s
                 FROM tour_departures d
                 WHERE d.tour_id = ? AND %s
                 ORDER BY d.start_date
-                """.formatted(BOOKABLE), (rs, i) -> new PublicDeparture(rs.getObject(1, UUID.class), rs.getDate(2).toLocalDate(),
+                """.formatted(AVAILABLE_SLOTS, BOOKABLE), (rs, i) -> new PublicDeparture(rs.getObject(1, UUID.class), rs.getDate(2).toLocalDate(),
                 rs.getDate(3).toLocalDate(), rs.getLong(4), "VND", rs.getInt(5), Math.max(0, rs.getInt(8)), rs.getInt(6),
                 rs.getInt(7) >= rs.getInt(6)), Timestamp.from(now), tourId, Date.valueOf(today), Date.valueOf(today));
         String operatorName = jdbc.query("SELECT display_name FROM operator_profiles WHERE operator_id = ?",
@@ -97,6 +99,23 @@ public class PublicTourService {
                 tour.getDestinationCityName(), tour.getDurationDays(), Lists.split(tour.getIncludedItems()),
                 Lists.split(tour.getExcludedItems()), Lists.splitIds(tour.getPlaceIds()), Lists.split(tour.getImageUrls()),
                 tour.getPolicyCode(), departures);
+    }
+
+    /** Uses the same sellable rule as SlotInventoryService.quote, so a departure shown here can also be quoted. */
+    @Transactional(readOnly = true)
+    public TourDepartureListing departure(UUID departureId) {
+        LocalDate today = today();
+        return jdbc.query("""
+                SELECT d.id, t.id, t.title, p.display_name, d.start_date, t.duration_days, d.price, t.image_urls, %s
+                FROM tour_departures d
+                JOIN tours t ON t.id = d.tour_id
+                LEFT JOIN operator_profiles p ON p.operator_id = t.operator_id
+                WHERE d.id = ? AND t.status = 'APPROVED' AND t.active AND %s
+                """.formatted(AVAILABLE_SLOTS, BOOKABLE), (rs, i) -> new TourDepartureListing(rs.getObject(1, UUID.class),
+                        rs.getObject(2, UUID.class), rs.getString(3), rs.getString(4), rs.getDate(5).toLocalDate(),
+                        rs.getInt(6), rs.getLong(7), "VND", Math.max(0, rs.getInt(9)), Lists.split(rs.getString(8))),
+                Timestamp.from(Instant.now(clock)), departureId, Date.valueOf(today), Date.valueOf(today))
+                .stream().findFirst().orElseThrow(ApiException::notFound);
     }
 
     private LocalDate today() {

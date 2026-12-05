@@ -23,7 +23,9 @@ public class LoyaltyPointsService {
     private static final String REVIEW_REVOKE = "REVIEW_REVOKE";
     private static final String REVIEW_REWARD = "REVIEW_REWARD";
     private static final String REVERSE_REVIEW_REWARD = "REVERSE_REVIEW_REWARD";
-    private static final Set<String> REVIEW_LEDGER_TYPES = Set.of(REVIEW_REWARD, REVERSE_REVIEW_REWARD);
+    /** Rows settled by their own receipts (review rewards, order commands); booking guards never interpret them. */
+    private static final Set<String> NON_BOOKING_LEDGER_TYPES = Set.of(REVIEW_REWARD, REVERSE_REVIEW_REWARD,
+            OrderLoyaltyLedger.ORDER_USE, OrderLoyaltyLedger.ORDER_RETURN_ENTRY, OrderLoyaltyLedger.ORDER_EARN_ENTRY);
 
     private final LoyaltyPointsRepository loyaltyPointsRepository;
     private final PointsTransactionRepository pointsTransactionRepository;
@@ -71,6 +73,7 @@ public class LoyaltyPointsService {
             throw new IllegalArgumentException("Positive points, amount and inventory deadline required");
         }
         commandLock.acquire(request.bookingId(), request.userId());
+        rejectOrderReservation(request.bookingId());
         requireNotCancelled(request.userId(), request.bookingId());
         Instant deadline = request.holdExpiresAt().truncatedTo(ChronoUnit.MILLIS);
         var previous = reservations.findById(request.bookingId());
@@ -102,6 +105,7 @@ public class LoyaltyPointsService {
         validateCommand(userId, bookingId);
         if (totalAmount == null || totalAmount.signum() < 0) throw new IllegalArgumentException("Amount must be nonnegative");
         commandLock.acquire(bookingId, userId);
+        rejectOrderReservation(bookingId);
         requireNotCancelled(userId, bookingId);
         reservations.findById(bookingId).ifPresent(held -> {
             if (!userId.equals(held.getUserId()) || (held.getState() == PointsReservationState.HELD && held.getPoints() > 0)) {
@@ -144,6 +148,7 @@ public class LoyaltyPointsService {
             throw new IllegalArgumentException("Expected discount must be positive");
         }
         commandLock.acquire(bookingId, userId);
+        rejectOrderReservation(bookingId);
         requireNotCancelled(userId, bookingId);
         var previous = commands.findById(key(bookingId, "USE"));
         if (previous.isPresent()) {
@@ -202,6 +207,7 @@ public class LoyaltyPointsService {
     public void refundPoints(UUID userId, UUID bookingId) {
         validateCommand(userId, bookingId);
         commandLock.acquire(bookingId, userId);
+        rejectOrderReservation(bookingId);
         var previous = commands.findById(key(bookingId, "CANCEL"));
         if (previous.isPresent()) {
             requireSameInput(previous.get(), userId, null, null);
@@ -303,7 +309,7 @@ public class LoyaltyPointsService {
         commandLock.acquire(bookingId, userId);
         var held = reservations.findById(bookingId).orElse(null);
         Instant now = Instant.now();
-        if (held == null || held.getState() != PointsReservationState.HELD || !userId.equals(held.getUserId())
+        if (held == null || held.isOrderReservation() || held.getState() != PointsReservationState.HELD || !userId.equals(held.getUserId())
                 || held.getHoldExpiresAt().isAfter(now)) return;
         if ("MISSING".equals(observedBookingState) || "CANCELLED".equals(observedBookingState)) {
             refundPoints(userId, bookingId);
@@ -344,6 +350,12 @@ public class LoyaltyPointsService {
         }
     }
 
+    private void rejectOrderReservation(UUID bookingId) {
+        reservations.findById(bookingId).filter(PointsReservation::isOrderReservation).ifPresent(order -> {
+            throw conflict("Key belongs to an order reservation");
+        });
+    }
+
     private void requireNotCancelled(UUID userId, UUID bookingId) {
         commands.findById(key(bookingId, "CANCEL")).ifPresent(previous -> {
             requireSameInput(previous, userId, null, null);
@@ -351,10 +363,10 @@ public class LoyaltyPointsService {
         });
     }
 
-    /** Review rewards share the booking key but are settled only by their own receipts, never by booking commands. */
+    /** Review rewards share the booking key and order rows use their own types; neither is settled by booking commands. */
     private List<PointsTransaction> history(UUID userId, UUID bookingId) {
         var rows = pointsTransactionRepository.findByBookingId(bookingId).stream()
-                .filter(row -> row.getTransactionType() == null || !REVIEW_LEDGER_TYPES.contains(row.getTransactionType())).toList();
+                .filter(row -> row.getTransactionType() == null || !NON_BOOKING_LEDGER_TYPES.contains(row.getTransactionType())).toList();
         if (rows.stream().anyMatch(row -> !userId.equals(row.getUserId()) || row.getPoints() == null
                 || row.getPoints() < 0 || !Set.of("EARN", "USE").contains(row.getTransactionType()))
                 || rows.stream().filter(row -> "EARN".equals(row.getTransactionType())).count() > 1
