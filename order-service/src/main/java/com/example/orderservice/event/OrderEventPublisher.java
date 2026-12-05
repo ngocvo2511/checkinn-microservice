@@ -3,6 +3,7 @@ package com.example.orderservice.event;
 import com.example.orderservice.domain.EventOutboxStatus;
 import com.example.orderservice.domain.OrderEventOutboxEntry;
 import com.example.orderservice.repository.OrderEventOutboxRepository;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.Message;
@@ -28,12 +29,19 @@ import java.util.concurrent.TimeoutException;
  * Relays order_event_outbox rows to exchange order.events: mandatory publish with publisher confirms, so a row is
  * DELIVERED only after the broker acked it and routed it to a queue. Anything else retries with backoff. Delivery is
  * at least once; consumers see the outbox id as message_id.
+ *
+ * <p>Same lease pattern as the saga dispatcher: a short transaction claims the row (attempts + 1, next attempt at
+ * now + lease), the publish and the wait for its confirm run with no connection held, and a second short
+ * transaction records the result only if the row is still PENDING under the claimed attempt. A publisher that died
+ * or outlived its lease is ignored, and its row is claimed again once the lease runs out.
  */
 @Slf4j
 @Component
 public class OrderEventPublisher {
 
     private static final Duration MAX_BACKOFF = Duration.ofMinutes(5);
+
+    private record Claim(UUID id, int attempt, String routingKey, JsonNode payload) {}
 
     private final OrderEventOutboxRepository outbox;
     private final RabbitTemplate rabbit;
@@ -43,12 +51,14 @@ public class OrderEventPublisher {
     private final String exchange;
     private final long confirmMillis;
     private final Duration retryBase;
+    private final Duration lease;
 
     public OrderEventPublisher(OrderEventOutboxRepository outbox, RabbitTemplate rabbit, ObjectMapper json,
                                PlatformTransactionManager transactionManager, Clock clock,
                                @Value("${events.order-exchange}") String exchange,
                                @Value("${events.outbox.confirm-timeout-ms:3000}") long confirmMillis,
-                               @Value("${events.outbox.retry-base:5s}") Duration retryBase) {
+                               @Value("${events.outbox.retry-base:5s}") Duration retryBase,
+                               @Value("${events.outbox.lease:60s}") Duration lease) {
         this.outbox = outbox;
         this.rabbit = rabbit;
         this.json = json;
@@ -57,43 +67,58 @@ public class OrderEventPublisher {
         this.exchange = exchange;
         this.confirmMillis = confirmMillis;
         this.retryBase = retryBase;
+        this.lease = lease;
     }
 
     public int publishDue(int limit) {
         List<UUID> due = outbox.findDueIds(EventOutboxStatus.PENDING, clock.instant(), PageRequest.of(0, limit));
         int delivered = 0;
         for (UUID id : due) {
-            if (Boolean.TRUE.equals(transactions.execute(status -> deliver(id)))) delivered++;
+            Claim claim = transactions.execute(status -> claim(id));
+            if (claim == null) continue;
+            String failure = publish(claim);
+            if (Boolean.TRUE.equals(transactions.execute(status -> record(claim, failure)))) delivered++;
         }
         return delivered;
     }
 
-    private boolean deliver(UUID id) {
+    private Claim claim(UUID id) {
         Instant now = clock.instant();
         OrderEventOutboxEntry entry = outbox.claimDue(id, now).orElse(null);
-        if (entry == null) return false;
-        String failure;
+        if (entry == null) return null;
+        entry.setAttempts(entry.getAttempts() + 1);
+        entry.setNextAttemptAt(now.plus(lease));
+        outbox.save(entry);
+        return new Claim(entry.getId(), entry.getAttempts(), entry.getRoutingKey(), entry.getPayload());
+    }
+
+    /** @return null once the broker acked and routed the message, otherwise why it is still pending */
+    private String publish(Claim claim) {
         try {
             MessageProperties properties = new MessageProperties();
             properties.setContentType(MessageProperties.CONTENT_TYPE_JSON);
             properties.setDeliveryMode(MessageDeliveryMode.PERSISTENT);
-            properties.setMessageId(entry.getId().toString());
-            CorrelationData correlation = new CorrelationData(entry.getId().toString());
-            rabbit.send(exchange, entry.getRoutingKey(), new Message(json.writeValueAsBytes(entry.getPayload()), properties), correlation);
+            properties.setMessageId(claim.id().toString());
+            CorrelationData correlation = new CorrelationData(claim.id().toString());
+            rabbit.send(exchange, claim.routingKey(), new Message(json.writeValueAsBytes(claim.payload()), properties), correlation);
             CorrelationData.Confirm confirm = correlation.getFuture().get(confirmMillis, TimeUnit.MILLISECONDS);
-            if (!confirm.isAck()) failure = "BROKER_NACK";
-            else if (correlation.getReturned() != null) failure = "UNROUTABLE_EVENT";
-            else failure = null;
+            if (!confirm.isAck()) return "BROKER_NACK";
+            if (correlation.getReturned() != null) return "UNROUTABLE_EVENT";
+            return null;
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
-            failure = "DELIVERY_INTERRUPTED";
+            return "DELIVERY_INTERRUPTED";
         } catch (TimeoutException timeout) {
-            failure = "CONFIRM_TIMEOUT";
+            return "CONFIRM_TIMEOUT";
         } catch (Exception unavailable) {
             // The raw broker error may echo the payload, which carries guest contact data.
-            failure = "BROKER_UNAVAILABLE";
+            return "BROKER_UNAVAILABLE";
         }
-        entry.setAttempts(entry.getAttempts() + 1);
+    }
+
+    private boolean record(Claim claim, String failure) {
+        OrderEventOutboxEntry entry = outbox.findByIdForUpdate(claim.id()).orElse(null);
+        if (entry == null || entry.getStatus() != EventOutboxStatus.PENDING || entry.getAttempts() != claim.attempt()) return false;
         if (failure == null) {
             entry.setStatus(EventOutboxStatus.DELIVERED);
             entry.setDeliveredAt(clock.instant());

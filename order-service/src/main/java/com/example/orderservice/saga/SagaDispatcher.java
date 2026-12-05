@@ -40,6 +40,11 @@ import java.util.UUID;
  * that locks the order again and only applies it if the row is still PENDING with the claimed attempt number; a
  * dispatcher whose lease ran out (crash, slow call) is simply ignored. Rows whose lease expired are claimed again,
  * which is also how work resumes after a restart. Every resend uses the stored request bytes and command id.
+ *
+ * <p>Design D14: an effectful command whose outcome is unknown is retried for as long as it takes. Past
+ * maxAttempts the order is flagged for review but the command keeps retrying at the longest backoff; only a
+ * rejected command (non-retryable, idempotency conflict) or an outcome the engine could not apply stops at
+ * REVIEW_REQUIRED, from where an admin can re-drive it under the same command id.
  */
 @Slf4j
 @Component
@@ -84,8 +89,25 @@ public class SagaDispatcher {
         Claim claim = transactions.execute(status -> claim(entryId));
         if (claim == null) return false;
         LegCallResult<?> result = call(claim);
-        transactions.executeWithoutResult(status -> complete(claim, result));
+        try {
+            transactions.executeWithoutResult(status -> complete(claim, result));
+        } catch (RuntimeException applyFailed) {
+            // The outcome transaction rolled back; park the command instead of re-sending it forever unnoticed.
+            log.error("[SAGA_APPLY_FAILED] entry {}: {}", claim.entryId(), applyFailed.getClass().getSimpleName(), applyFailed);
+            transactions.executeWithoutResult(status -> parkAfterApplyFailure(claim, applyFailed));
+        }
         return true;
+    }
+
+    private void parkAfterApplyFailure(Claim claim, RuntimeException failure) {
+        UUID orderId = entries.findOrderIdById(claim.entryId()).orElseThrow();
+        LockedOrder locked = locks.require(orderId);
+        SagaOutboxEntry entry = entries.findById(claim.entryId()).orElseThrow();
+        if (entry.getStatus() != OutboxStatus.PENDING || entry.getAttempts() != claim.attempt()) return;
+        entry.setLastError(truncate("APPLY_FAILED " + failure.getClass().getSimpleName()));
+        entry.setStatus(OutboxStatus.REVIEW_REQUIRED);
+        entries.save(entry);
+        engine.flagReview(locked, entry.getStep() + "_APPLY_FAILED");
     }
 
     private Claim claim(UUID entryId) {
@@ -143,10 +165,18 @@ public class SagaDispatcher {
     }
 
     private void failed(LockedOrder locked, SagaOutboxEntry entry, LegCallFailure kind, String error) {
-        entry.setLastError(error.length() > 500 ? error.substring(0, 500) : error);
-        if (kind.retryable() && entry.getAttempts() < properties.maxAttempts()) {
-            entry.setNextAttemptAt(clock.instant().plus(properties.backoff(entry.getAttempts())));
+        entry.setLastError(truncate(error));
+        boolean exhausted = entry.getAttempts() >= properties.maxAttempts();
+        if (kind.retryable() && !(exhausted && entry.getStep() == SagaStep.QUOTE)) {
+            entry.setNextAttemptAt(clock.instant().plus(exhausted ? properties.retryMax() : properties.backoff(entry.getAttempts())));
             entries.save(entry);
+            if (exhausted) {
+                engine.flagReview(locked, entry.getStep() + "_RETRY_LIMIT");
+                if (entry.getAttempts() == properties.maxAttempts()) {
+                    log.warn("[SAGA_RETRY_LIMIT] order {} leg {} step {} keeps retrying: {}", entry.getOrderId(),
+                            entry.getLegId(), entry.getStep(), kind);
+                }
+            }
             return;
         }
         if (entry.getStep() == SagaStep.QUOTE) {
@@ -156,12 +186,16 @@ public class SagaDispatcher {
             engine.quoteUnavailable(locked, locked.leg(entry.getLegId()));
             return;
         }
-        // Unknown or rejected outcomes are never turned into a leg failure: an admin has to look (D14).
+        // A rejected command is never turned into a leg failure: an admin has to look (D14).
         entry.setStatus(OutboxStatus.REVIEW_REQUIRED);
         entries.save(entry);
-        engine.flagReview(locked, entry.getStep() + "_" + (kind.retryable() ? "RETRY_LIMIT" : kind.name()));
+        engine.flagReview(locked, entry.getStep() + "_" + kind.name());
         log.warn("[SAGA_REVIEW_REQUIRED] order {} leg {} step {} after {} attempts: {}", entry.getOrderId(),
                 entry.getLegId(), entry.getStep(), entry.getAttempts(), kind);
+    }
+
+    private static String truncate(String error) {
+        return error.length() > 500 ? error.substring(0, 500) : error;
     }
 
     private static String outcomeName(Object response) {

@@ -12,12 +12,14 @@ import com.example.orderservice.domain.TripItem;
 import com.example.orderservice.repository.OrderLegRepository;
 import com.example.orderservice.repository.OrderRepository;
 import com.example.orderservice.repository.TripDayRepository;
+import com.example.orderservice.repository.TripRepository;
 import com.example.orderservice.repository.TripItemRepository;
 import com.example.orderservice.saga.LegRequests;
 import com.example.orderservice.saga.LegSchedule;
 import com.example.orderservice.saga.SagaEngine;
 import com.example.orderservice.saga.SagaTransitions;
 import com.example.orderservice.security.CurrentUser;
+import com.example.orderservice.security.OwnerAccess;
 import com.example.orderservice.web.ApiException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -58,6 +60,7 @@ public class OrderCheckoutService {
 
     private final OrderRepository orders;
     private final OrderLegRepository legs;
+    private final TripRepository trips;
     private final TripDayRepository days;
     private final TripItemRepository items;
     private final SagaTransitions transitions;
@@ -90,7 +93,7 @@ public class OrderCheckoutService {
         if (earlier.isPresent()) return earlier.get();
         // The trip row is locked before the order exists (lock order trip -> order) so two checkouts of one trip
         // cannot both pass the active-order check.
-        Trip trip = orders.lockOwnedTrip(request.tripId(), user.id()).orElseThrow(ApiException::notFound);
+        Trip trip = OwnerAccess.owned(trips.findByIdForUpdate(request.tripId()), Trip::getOwnerUserId, user);
         Optional<CheckoutResult> raced = replay(user, key, request);
         if (raced.isPresent()) return raced.get();
 

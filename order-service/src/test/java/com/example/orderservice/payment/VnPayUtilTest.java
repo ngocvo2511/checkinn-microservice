@@ -74,4 +74,16 @@ class VnPayUtilTest {
         assertThat(VnPayCallback.parse(signed(successWithoutTransaction, "secret"), PROPERTIES))
                 .isEqualTo(new VnPayCallback.Parsed.Invalid(VnPayCallback.Rejection.MALFORMED));
     }
+
+    @Test
+    void theSignatureComparisonIgnoresHexCaseButNothingElse() {
+        Map<String, String> upper = signed(success(), "secret");
+        upper.put("vnp_SecureHash", upper.get("vnp_SecureHash").toUpperCase(java.util.Locale.ROOT));
+        assertThat(VnPayCallback.parse(upper, PROPERTIES)).isInstanceOf(VnPayCallback.Parsed.Valid.class);
+
+        Map<String, String> truncated = signed(success(), "secret");
+        truncated.put("vnp_SecureHash", truncated.get("vnp_SecureHash").substring(1));
+        assertThat(VnPayCallback.parse(truncated, PROPERTIES))
+                .isEqualTo(new VnPayCallback.Parsed.Invalid(VnPayCallback.Rejection.BAD_SIGNATURE));
+    }
 }

@@ -15,8 +15,10 @@ import org.springframework.stereotype.Component;
 
 import java.time.Clock;
 import java.util.Base64;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
 
 /**
  * Writes provider commands in the transaction of the state change that implies them. The payload keeps the exact
@@ -33,6 +35,7 @@ public class SagaOutbox {
     private final Clock clock;
 
     public static UUID commandId(OrderLeg leg, SagaStep step) {
+        if (step == SagaStep.CANCEL) throw new IllegalArgumentException("Cancel ids carry a sequence; use enqueueCancel");
         return CommandIds.legCommand(leg.getId(), step, leg.getGeneration());
     }
 
@@ -42,13 +45,30 @@ public class SagaOutbox {
 
     /** Idempotent: a command that already exists for this leg, step and generation is returned unchanged. */
     public SagaOutboxEntry enqueue(OrderLeg leg, SagaStep step, MessageLite request) {
-        return enqueue(leg, step, request, null);
+        UUID commandId = commandId(leg, step);
+        return entries.findByCommandId(commandId).orElseGet(() -> create(leg, step, commandId, request, null));
     }
 
-    public SagaOutboxEntry enqueue(OrderLeg leg, SagaStep step, MessageLite request, CancelInitiator initiator) {
-        UUID commandId = commandId(leg, step);
-        Optional<SagaOutboxEntry> existing = entries.findByCommandId(commandId);
-        if (existing.isPresent()) return existing.get();
+    /**
+     * A cancel still in flight (or parked for review) is reused whoever asks. Compensation asks at most once per
+     * leg generation, so a refused compensation cancel waits for an admin instead of looping. Otherwise a new
+     * cancel gets the next sequence and its own initiator.
+     */
+    public SagaOutboxEntry enqueueCancel(OrderLeg leg, CancelInitiator initiator, Function<UUID, MessageLite> request) {
+        List<SagaOutboxEntry> cancels = entries.findByLegIdOrderByCreatedAtAsc(leg.getId()).stream()
+                .filter(e -> e.getStep() == SagaStep.CANCEL && e.getGeneration() == leg.getGeneration()).toList();
+        Optional<SagaOutboxEntry> reusable = cancels.stream()
+                .filter(e -> e.getStatus() == OutboxStatus.PENDING || e.getStatus() == OutboxStatus.REVIEW_REQUIRED)
+                .findFirst();
+        if (reusable.isEmpty() && initiator == CancelInitiator.COMPENSATION) {
+            reusable = cancels.stream().filter(e -> initiator(e) == CancelInitiator.COMPENSATION).findFirst();
+        }
+        if (reusable.isPresent()) return reusable.get();
+        UUID commandId = CommandIds.legCancel(leg.getId(), leg.getGeneration(), cancels.size() + 1);
+        return create(leg, SagaStep.CANCEL, commandId, request.apply(commandId), initiator);
+    }
+
+    private SagaOutboxEntry create(OrderLeg leg, SagaStep step, UUID commandId, MessageLite request, CancelInitiator initiator) {
         ObjectNode payload = JsonNodeFactory.instance.objectNode();
         payload.put(REQUEST, Base64.getEncoder().encodeToString(request.toByteArray()));
         if (initiator != null) payload.put(INITIATOR, initiator.name());
@@ -64,7 +84,10 @@ public class SagaOutbox {
         return entries.save(entry);
     }
 
-    /** Only for steps without a provider effect (QUOTE): the order no longer needs the answer. */
+    /**
+     * Only for a command that cannot have had a provider effect: a QUOTE, or a command never claimed
+     * (attempts == 0), which therefore never left this service.
+     */
     public void abandon(SagaOutboxEntry entry) {
         entry.setStatus(OutboxStatus.COMPLETED);
         entry.setOutcome("ABANDONED");

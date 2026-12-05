@@ -22,13 +22,18 @@ import com.example.orderservice.domain.RefundReason;
 import com.example.orderservice.domain.SagaOutboxEntry;
 import com.example.orderservice.domain.SagaStep;
 import com.example.orderservice.grpc.LegCallFailure;
+import com.example.orderservice.payment.OrderPaymentController;
+import com.example.orderservice.payment.OrderPaymentService;
 import com.example.orderservice.support.FakeLegProviders;
 import com.example.orderservice.support.FakeLegProviders.Call;
 import com.example.orderservice.support.SagaHarness;
 import com.example.orderservice.web.ApiException;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -57,6 +62,17 @@ class SagaScenariosTest {
 
     private List<String> reasons(UUID orderId) {
         return h.transitions(orderId).stream().filter(t -> t.getLegId() == null).map(OrderTransition::getReason).toList();
+    }
+
+    private SagaOutboxEntry command(UUID orderId, LegType type, SagaStep step) {
+        UUID legId = h.leg(orderId, type).getId();
+        return h.outbox(orderId).stream().filter(e -> e.getLegId().equals(legId) && e.getStep() == step)
+                .reduce((first, second) -> second).orElseThrow();
+    }
+
+    /** Sends one leg's command now, so tests do not depend on which due command the dispatcher picks first. */
+    private void dispatch(UUID orderId, LegType type, SagaStep step) {
+        assertThat(h.dispatcher.dispatch(command(orderId, type, step).getId())).isTrue();
     }
 
     // ------------------------------------------------------------------ hold phase
@@ -311,18 +327,68 @@ class SagaScenariosTest {
 
     @Test
     void anUnresolvedConfirmIsFlaggedForReviewAndNeverReleased() {
-        h.providers.then(HOTEL, SagaStep.CONFIRM, UNKNOWN_OUTCOME, UNKNOWN_OUTCOME, RETRYABLE_TRANSPORT, UNKNOWN_OUTCOME);
+        h.providers.then(HOTEL, SagaStep.CONFIRM, UNKNOWN_OUTCOME, UNKNOWN_OUTCOME, RETRYABLE_TRANSPORT, UNKNOWN_OUTCOME,
+                UNKNOWN_OUTCOME, RETRYABLE_TRANSPORT);
         UUID orderId = h.paid(trip());
-        h.settle();
+        int limit = h.properties.maxAttempts();
+        while (h.providers.calls(HOTEL, SagaStep.CONFIRM).size() < limit) {
+            if (h.dispatcher.dispatchDue() == 0) h.clock.advance(h.properties.retryMax());
+        }
+
         Order order = h.order(orderId);
         assertThat(order.getState()).isEqualTo(OrderState.CONFIRMING);
         assertThat(order.isNeedsReview()).isTrue();
         assertThat(order.getReviewReason()).isEqualTo("CONFIRM_RETRY_LIMIT");
         assertThat(h.leg(orderId, HOTEL).getState()).isEqualTo(LegState.HELD);
+        SagaOutboxEntry confirm = command(orderId, HOTEL, SagaStep.CONFIRM);
+        assertThat(confirm.getStatus()).isEqualTo(OutboxStatus.PENDING);
+        assertThat(confirm.getNextAttemptAt()).isEqualTo(h.clock.instant().plus(h.properties.retryMax()));
+
+        h.settle();
+        List<Call> confirms = h.providers.calls(HOTEL, SagaStep.CONFIRM);
+        assertThat(confirms).hasSize(limit + 3).extracting(Call::commandId).containsOnly(confirms.get(0).commandId());
+        assertThat(h.order(orderId).getState()).isEqualTo(OrderState.CONFIRMED);
+        assertThat(h.order(orderId).isNeedsReview()).isTrue();
         assertThat(h.providers.calls(SagaStep.RELEASE)).isEmpty();
         assertThat(h.providers.calls(SagaStep.CANCEL)).isEmpty();
-        assertThat(h.outbox(orderId)).filteredOn(e -> e.getStatus() == OutboxStatus.REVIEW_REQUIRED).singleElement()
-                .satisfies(e -> assertThat(e.getStep()).isEqualTo(SagaStep.CONFIRM));
+        assertThat(h.outbox(orderId)).noneMatch(e -> e.getStatus() == OutboxStatus.REVIEW_REQUIRED);
+    }
+
+    @Test
+    void anAdminRedriveResendsAParkedCommandUnderItsOwnId() {
+        h.providers.then(HOTEL, SagaStep.HOLD, LegCallFailure.IDEMPOTENCY_CONFLICT);
+        UUID orderId = h.checkout(required(HOTEL));
+        h.settle();
+        SagaOutboxEntry hold = command(orderId, HOTEL, SagaStep.HOLD);
+        assertThat(hold.getStatus()).isEqualTo(OutboxStatus.REVIEW_REQUIRED);
+
+        assertThat(h.saga.redrive(orderId)).containsExactly(hold);
+        assertThat(hold.getStatus()).isEqualTo(OutboxStatus.PENDING);
+        assertThat(hold.getAttempts()).isEqualTo(1);
+        h.settle();
+
+        List<Call> holds = h.providers.calls(HOTEL, SagaStep.HOLD);
+        assertThat(holds).hasSize(2).extracting(Call::commandId).containsOnly(hold.getCommandId().toString());
+        assertThat(h.order(orderId).getState()).isEqualTo(OrderState.AWAITING_PAYMENT);
+        assertThat(h.saga.redrive(orderId)).isEmpty();
+    }
+
+    @Test
+    void anOutcomeThatCannotBeAppliedParksTheCommandForReviewInsteadOfLooping() {
+        UUID orderId = h.checkout(required(HOTEL));
+        SagaEngine failing = Mockito.spy(h.engine);
+        Mockito.doThrow(new IllegalStateException("boom")).when(failing).apply(Mockito.any(), Mockito.any(), Mockito.any());
+        SagaDispatcher dispatcher = new SagaDispatcher(h.outbox, h.locks, failing, h.providers,
+                new SagaHarness.NoTransactions(), h.properties, h.clock);
+
+        assertThat(dispatcher.dispatchDue()).isEqualTo(1);
+        SagaOutboxEntry quote = command(orderId, HOTEL, SagaStep.QUOTE);
+        assertThat(quote.getStatus()).isEqualTo(OutboxStatus.REVIEW_REQUIRED);
+        assertThat(quote.getLastError()).startsWith("APPLY_FAILED");
+        assertThat(h.order(orderId).isNeedsReview()).isTrue();
+        assertThat(h.order(orderId).getReviewReason()).isEqualTo("QUOTE_APPLY_FAILED");
+        h.clock.advance(h.properties.retryMax());
+        assertThat(dispatcher.dispatchDue()).isZero();
     }
 
     @Test
@@ -342,6 +408,8 @@ class SagaScenariosTest {
     void aRequiredConfirmFailureCompensatesEveryLegAndRefundsTheFullAmount() {
         h.providers.then(BUS, SagaStep.CONFIRM, FakeLegProviders.confirmOutcome(ConfirmOutcome.CONFIRM_OUTCOME_HOLD_EXPIRED));
         UUID orderId = h.paid(trip());
+        dispatch(orderId, HOTEL, SagaStep.CONFIRM);
+        dispatch(orderId, TOUR, SagaStep.CONFIRM);
         h.settle();
 
         assertThat(h.order(orderId).getState()).isEqualTo(OrderState.COMPENSATING);
@@ -381,10 +449,34 @@ class SagaScenariosTest {
     }
 
     @Test
+    void confirmsNotYetSentWhenCompensationStartsAreReleasedInsteadOfConfirmedThenCancelled() {
+        h.providers.then(BUS, SagaStep.CONFIRM, FakeLegProviders.confirmOutcome(ConfirmOutcome.CONFIRM_OUTCOME_HOLD_EXPIRED));
+        UUID orderId = h.paid(trip());
+        dispatch(orderId, BUS, SagaStep.CONFIRM);
+        h.settle();
+
+        assertThat(h.order(orderId).getState()).isEqualTo(OrderState.COMPENSATING);
+        assertThat(h.leg(orderId, HOTEL).getState()).isEqualTo(LegState.RELEASED);
+        assertThat(h.leg(orderId, TOUR).getState()).isEqualTo(LegState.RELEASED);
+        assertThat(h.providers.calls(SagaStep.CONFIRM)).extracting(Call::type).containsExactly(BUS);
+        assertThat(h.providers.calls(SagaStep.RELEASE)).hasSize(2);
+        assertThat(h.providers.calls(SagaStep.CANCEL)).isEmpty();
+        assertThat(command(orderId, HOTEL, SagaStep.CONFIRM).getOutcome()).isEqualTo("ABANDONED");
+        List<Refund> refunds = h.refunds(orderId);
+        assertThat(refunds).extracting(Refund::getReason).containsExactlyInAnyOrder(RefundReason.CONFIRM_FAILED,
+                RefundReason.COMPENSATION, RefundReason.COMPENSATION);
+        assertThat(refunds.stream().mapToLong(Refund::getAmount).sum()).isEqualTo(h.order(orderId).getNetAmount());
+
+        h.succeedRefunds(orderId);
+        assertThat(h.order(orderId).getState()).isEqualTo(OrderState.REFUNDED);
+    }
+
+    @Test
     void aConfirmThatAnswersLateDuringCompensationIsCancelledNotReleased() {
         h.providers.then(BUS, SagaStep.CONFIRM, FakeLegProviders.confirmOutcome(ConfirmOutcome.CONFIRM_OUTCOME_HOLD_EXPIRED));
         h.providers.then(HOTEL, SagaStep.CONFIRM, UNKNOWN_OUTCOME);
         UUID orderId = h.paid(required(BUS), required(HOTEL));
+        dispatch(orderId, HOTEL, SagaStep.CONFIRM);
         h.settle();
         assertThat(h.leg(orderId, HOTEL).getState()).isEqualTo(LegState.CANCELLED);
         assertThat(h.providers.calls(HOTEL, SagaStep.CONFIRM)).hasSize(2);
@@ -393,21 +485,22 @@ class SagaScenariosTest {
     }
 
     @Test
-    void compensationCancelIsRetriedThenFlaggedForReviewAndTheOrderStaysCompensating() {
+    void compensationCancelKeepsRetryingPastTheLimitWhileTheOrderIsFlaggedForReview() {
         h.providers.then(BUS, SagaStep.CONFIRM, FakeLegProviders.confirmOutcome(ConfirmOutcome.CONFIRM_OUTCOME_HOLD_EXPIRED));
-        h.providers.then(HOTEL, SagaStep.CANCEL, RETRYABLE_TRANSPORT, RETRYABLE_TRANSPORT, RETRYABLE_TRANSPORT, RETRYABLE_TRANSPORT);
+        h.providers.then(HOTEL, SagaStep.CANCEL, RETRYABLE_TRANSPORT, RETRYABLE_TRANSPORT, RETRYABLE_TRANSPORT, RETRYABLE_TRANSPORT,
+                UNKNOWN_OUTCOME);
         UUID orderId = h.paid(required(BUS), required(HOTEL));
+        dispatch(orderId, HOTEL, SagaStep.CONFIRM);
         h.settle();
         Order order = h.order(orderId);
-        assertThat(order.getState()).isEqualTo(OrderState.COMPENSATING);
         assertThat(order.isNeedsReview()).isTrue();
         assertThat(order.getReviewReason()).isEqualTo("CANCEL_RETRY_LIMIT");
         List<Call> cancels = h.providers.calls(HOTEL, SagaStep.CANCEL);
-        assertThat(cancels).hasSize(4).extracting(Call::commandId).containsOnly(cancels.get(0).commandId());
-        assertThat(h.leg(orderId, HOTEL).getState()).isEqualTo(LegState.CONFIRMED);
+        assertThat(cancels).hasSize(6).extracting(Call::commandId).containsOnly(cancels.get(0).commandId());
+        assertThat(h.leg(orderId, HOTEL).getState()).isEqualTo(LegState.CANCELLED);
 
         h.succeedRefunds(orderId);
-        assertThat(h.order(orderId).getState()).isEqualTo(OrderState.COMPENSATING);
+        assertThat(h.order(orderId).getState()).isEqualTo(OrderState.REFUNDED);
     }
 
     @Test
@@ -415,6 +508,7 @@ class SagaScenariosTest {
         h.providers.then(BUS, SagaStep.CONFIRM, FakeLegProviders.confirmOutcome(ConfirmOutcome.CONFIRM_OUTCOME_HOLD_EXPIRED));
         h.providers.then(HOTEL, SagaStep.CANCEL, RETRYABLE_TRANSPORT, UNKNOWN_OUTCOME);
         UUID orderId = h.paid(required(BUS), required(HOTEL));
+        dispatch(orderId, HOTEL, SagaStep.CONFIRM);
         h.settle();
         assertThat(h.leg(orderId, HOTEL).getState()).isEqualTo(LegState.CANCELLED);
         assertThat(h.order(orderId).isNeedsReview()).isFalse();
@@ -494,6 +588,40 @@ class SagaScenariosTest {
         assertThat(payment.getState()).isEqualTo(PaymentState.REVIEW_REQUIRED);
         assertThat(payment.getProviderTransactionNo()).isNull();
         assertThat(h.order(orderId).getState()).isEqualTo(OrderState.AWAITING_PAYMENT);
+        assertThat(h.order(orderId).getReviewReason()).isEqualTo("PAYMENT_AMOUNT_MISMATCH");
+    }
+
+    @Test
+    void aSignedMismatchedSuccessOnAnExpiredUnansweredAttemptIsFlaggedNotDropped() {
+        UUID orderId = h.awaitingPayment(trip());
+        OrderPayment payment = h.startPayment(orderId);
+        payment.setState(PaymentState.EXPIRED);
+        assertThat(h.paymentController.vnpayIpn(h.vnpayQuery(payment, "00", payment.getAmount() + 1, "14000016", true)))
+                .containsEntry("RspCode", "04");
+        assertThat(payment.getState()).isEqualTo(PaymentState.REVIEW_REQUIRED);
+        assertThat(payment.getReviewReason()).isEqualTo("AMOUNT_MISMATCH");
+        assertThat(h.order(orderId).isNeedsReview()).isTrue();
+        assertThat(h.order(orderId).getReviewReason()).isEqualTo("PAYMENT_AMOUNT_MISMATCH");
+    }
+
+    @Test
+    void aSuccessThatCannotMoveTheOrderToPaidIsRecordedForReviewAndAnsweredOnce() {
+        UUID orderId = h.awaitingPayment(trip());
+        OrderPayment payment = h.startPayment(orderId);
+        SagaEngine failing = Mockito.spy(h.engine);
+        Mockito.doThrow(new IllegalStateException("boom")).when(failing).paid(Mockito.any(), Mockito.any());
+        OrderPaymentService service = new OrderPaymentService(h.locks, h.payments, failing, h.refundRequester, h.vnpay,
+                new SagaHarness.NoTransactions(), h.clock);
+        OrderPaymentController controller = new OrderPaymentController(service, h.vnpay);
+        Map<String, String> query = h.vnpayQuery(payment, "00", payment.getAmount(), "14000017", true);
+
+        assertThat(controller.vnpayIpn(query)).containsEntry("RspCode", "00");
+        assertThat(payment.getState()).isEqualTo(PaymentState.REVIEW_REQUIRED);
+        assertThat(payment.getReviewReason()).isEqualTo("PAID_TRANSITION_FAILED");
+        assertThat(payment.getProviderTransactionNo()).isEqualTo("14000017");
+        assertThat(h.order(orderId).getState()).isEqualTo(OrderState.AWAITING_PAYMENT);
+        assertThat(h.order(orderId).getReviewReason()).isEqualTo(OrderPaymentService.PAYMENT_REVIEW_REQUIRED);
+        assertThat(controller.vnpayIpn(query)).containsEntry("RspCode", "02");
     }
 
     @Test
@@ -672,5 +800,181 @@ class SagaScenariosTest {
         assertThat(h.queries.detail(orderId, admin).id()).isEqualTo(orderId);
         assertThat(h.queries.list(h.owner, List.of(OrderState.CONFIRMED), 0, 20).items()).singleElement()
                 .satisfies(s -> assertThat(s.legTypes()).containsExactly(LegType.HOTEL, LegType.BUS));
+    }
+
+    // ------------------------------------------------------------------ review follow-ups
+
+    private UUID tourNeedsReplacement() {
+        h.providers.then(TOUR, SagaStep.HOLD, FakeLegProviders.holdOutcome(HoldOutcome.HOLD_OUTCOME_CONFLICT));
+        UUID orderId = h.checkout(trip());
+        h.settle();
+        assertThat(h.order(orderId).getState()).isEqualTo(OrderState.NEEDS_REPLACEMENT);
+        return orderId;
+    }
+
+    private void reservePoints(UUID orderId, long points, long discount) {
+        Order order = h.order(orderId);
+        order.setPointsState(PointsState.HELD);
+        order.setPointsReservationId(UUID.randomUUID());
+        order.setPointsUsed(points);
+        order.setDiscountAmount(discount);
+    }
+
+    @Test
+    void aDiscountWithinTheCapSurvivesADropUnchanged() {
+        UUID orderId = tourNeedsReplacement();
+        reservePoints(orderId, 20_000, 2_000_000);
+        h.commands.drop(orderId, h.leg(orderId, TOUR).getId(), h.owner);
+
+        Order order = h.order(orderId);
+        assertThat(order.getState()).isEqualTo(OrderState.AWAITING_PAYMENT);
+        assertThat(order.getGrossAmount()).isEqualTo(4_200_000);
+        assertThat(order.getDiscountAmount()).isEqualTo(2_000_000);
+        assertThat(order.getNetAmount()).isEqualTo(2_200_000);
+        assertThat(order.getPointsState()).isEqualTo(PointsState.HELD);
+        List<Allocation> allocations = h.allocations.findByOrderId(orderId);
+        assertThat(allocations.stream().mapToLong(Allocation::getDiscountAmount).sum()).isEqualTo(2_000_000);
+        assertThat(allocations.stream().mapToLong(Allocation::getPointsAllocated).sum()).isEqualTo(20_000);
+        assertThat(h.loyalty.calls).isEmpty();
+    }
+
+    @Test
+    void aDiscountOverHalfTheNewGrossReleasesThePointsInsteadOfShrinking() {
+        UUID orderId = tourNeedsReplacement();
+        reservePoints(orderId, 22_000, 2_200_000);
+        h.commands.drop(orderId, h.leg(orderId, TOUR).getId(), h.owner);
+
+        Order order = h.order(orderId);
+        assertThat(order.getDiscountAmount()).isZero();
+        assertThat(order.getPointsUsed()).isZero();
+        assertThat(order.getNetAmount()).isEqualTo(4_200_000);
+        assertThat(order.getPointsState()).isEqualTo(PointsState.RELEASED);
+        assertThat(h.loyalty.calls).containsExactly("release:" + orderId);
+        assertThat(h.allocations.findByOrderId(orderId)).allMatch(a -> a.getDiscountAmount() == 0 && a.getPointsAllocated() == 0);
+        assertThat(h.transitions(orderId)).anySatisfy(t -> {
+            assertThat(t.getReason()).isEqualTo("POINTS_DISCOUNT_RELEASED");
+            assertThat(t.getFromState()).isEqualTo(t.getToState());
+        });
+    }
+
+    @Test
+    void aReplacementTakesItsDisplayAndServiceTimesFromTheCatalog() {
+        UUID orderId = tourNeedsReplacement();
+        h.commands.replace(orderId, h.leg(orderId, TOUR).getId(), h.selection(TOUR), h.owner);
+        OrderLeg replacement = h.leg(orderId, TOUR);
+        assertThat(replacement.getDisplay().get("tourTitle").asText()).isEqualTo("Cát Cát");
+        Instant start = LocalDate.of(2027, 1, 12).atStartOfDay(LegSchedule.SERVICE_ZONE).toInstant();
+        assertThat(replacement.getServiceStartsAt()).isEqualTo(start);
+        assertThat(replacement.getServiceEndsAt()).isEqualTo(start.plus(Duration.ofDays(2)));
+    }
+
+    @Test
+    void aReplacementIsCheckedAgainstTheCatalogAndTheTripDatesBeforeAnyLegIsCreated() {
+        UUID orderId = tourNeedsReplacement();
+        UUID failed = h.leg(orderId, TOUR).getId();
+        int legsBefore = h.legs(orderId).size();
+
+        var outside = h.selection(TOUR);
+        h.catalog.tourStarts.put(UUID.fromString(outside.get("departureId").asText()), LocalDate.of(2027, 2, 1));
+        assertThatThrownBy(() -> h.commands.replace(orderId, failed, outside, h.owner))
+                .satisfies(e -> assertThat(code(e)).isEqualTo("ITEM_OUTSIDE_TRIP_DATES"))
+                .satisfies(e -> assertThat(((ApiException) e).getStatus().value()).isEqualTo(400));
+
+        var missing = h.selection(TOUR);
+        h.catalog.missing.add(UUID.fromString(missing.get("departureId").asText()));
+        assertThatThrownBy(() -> h.commands.replace(orderId, failed, missing, h.owner))
+                .satisfies(e -> assertThat(code(e)).isEqualTo("LISTING_NOT_FOUND"))
+                .satisfies(e -> assertThat(((ApiException) e).getStatus().value()).isEqualTo(404));
+
+        h.catalog.down = true;
+        assertThatThrownBy(() -> h.commands.replace(orderId, failed, h.selection(TOUR), h.owner))
+                .satisfies(e -> assertThat(code(e)).isEqualTo("DEPENDENCY_UNAVAILABLE"))
+                .satisfies(e -> assertThat(((ApiException) e).getStatus().value()).isEqualTo(503));
+        h.catalog.down = false;
+
+        assertThat(h.legs(orderId)).hasSize(legsBefore);
+        assertThat(h.order(orderId).getReplacementsUsed()).isZero();
+    }
+
+    @Test
+    void aHotelReplacementOutsideTheTripIsRejected() {
+        h.providers.then(HOTEL, SagaStep.HOLD, FakeLegProviders.holdOutcome(HoldOutcome.HOLD_OUTCOME_CONFLICT));
+        UUID orderId = h.checkout(required(BUS), required(HOTEL));
+        h.settle();
+        var outside = h.selection(HOTEL).put("checkInDate", "2027-01-20").put("checkOutDate", "2027-01-21");
+        assertThatThrownBy(() -> h.commands.replace(orderId, h.leg(orderId, HOTEL).getId(), outside, h.owner))
+                .satisfies(e -> assertThat(code(e)).isEqualTo("ITEM_OUTSIDE_TRIP_DATES"));
+    }
+
+    @Test
+    void replaceAndDropHonourTheHoldingDeadlineLikeTheExpiryJob() {
+        h.providers.then(TOUR, SagaStep.HOLD, FakeLegProviders.holdOutcome(HoldOutcome.HOLD_OUTCOME_CONFLICT));
+        UUID orderId = h.checkout(required(TOUR));
+        h.settle();
+        assertThat(h.order(orderId).getExpiresAt()).isNull();
+        UUID failed = h.leg(orderId, TOUR).getId();
+        h.clock.advance(Duration.ofMinutes(10).plusSeconds(1));
+
+        assertThatThrownBy(() -> h.commands.replace(orderId, failed, h.selection(TOUR), h.owner))
+                .satisfies(e -> assertThat(code(e)).isEqualTo("ORDER_EXPIRED"));
+        assertThatThrownBy(() -> h.commands.drop(orderId, failed, h.owner))
+                .satisfies(e -> assertThat(code(e)).isEqualTo("ORDER_EXPIRED"));
+    }
+
+    @Test
+    void cancellingBeforeAnyQuoteAnswersAbandonsEveryLegAndSendsNothing() {
+        UUID orderId = h.checkout(required(BUS), required(HOTEL));
+        h.commands.cancel(orderId, h.owner);
+        assertThat(h.legs(orderId)).allSatisfy(leg -> {
+            assertThat(leg.getState()).isEqualTo(LegState.HOLD_FAILED);
+            assertThat(leg.getFailureCode()).isEqualTo(LegFailureCode.ABANDONED);
+        });
+        assertThat(h.outbox(orderId)).allSatisfy(e -> assertThat(e.getOutcome()).isEqualTo("ABANDONED"));
+        h.settle();
+        assertThat(h.providers.calls).isEmpty();
+    }
+
+    @Test
+    void holdsQueuedButNeverSentAreAbandonedWithTheOrder() {
+        UUID orderId = h.checkout(required(BUS), required(HOTEL));
+        assertThat(h.dispatcher.dispatchDue()).isEqualTo(2);
+        assertThat(h.outbox(orderId)).filteredOn(e -> e.getStep() == SagaStep.HOLD).hasSize(2)
+                .allSatisfy(e -> assertThat(e.getAttempts()).isZero());
+
+        h.commands.cancel(orderId, h.owner);
+        h.settle();
+        assertThat(h.providers.calls(SagaStep.HOLD)).isEmpty();
+        assertThat(h.outbox(orderId)).filteredOn(e -> e.getStep() == SagaStep.HOLD)
+                .allSatisfy(e -> assertThat(e.getOutcome()).isEqualTo("ABANDONED"));
+        assertThat(h.legs(orderId)).allSatisfy(leg -> assertThat(leg.getFailureCode()).isEqualTo(LegFailureCode.ABANDONED));
+        assertThat(reasons(orderId)).endsWith("OWNER_CANCELLED");
+    }
+
+    @Test
+    void eachCancelOfALegGetsItsOwnCommandAndInitiator() {
+        UUID orderId = h.paid(required(HOTEL));
+        h.settle();
+        OrderLeg leg = h.leg(orderId, HOTEL);
+        SagaOutbox outbox = new SagaOutbox(h.outbox, h.clock);
+
+        SagaOutboxEntry guest = outbox.enqueueCancel(leg, CancelInitiator.GUEST, id -> LegRequests.cancel(id, leg, CancelInitiator.GUEST));
+        assertThat(outbox.enqueueCancel(leg, CancelInitiator.COMPENSATION,
+                id -> LegRequests.cancel(id, leg, CancelInitiator.COMPENSATION))).isSameAs(guest);
+        guest.setStatus(OutboxStatus.COMPLETED);
+        guest.setOutcome("NOT_CANCELLABLE");
+
+        SagaOutboxEntry compensation = outbox.enqueueCancel(leg, CancelInitiator.COMPENSATION,
+                id -> LegRequests.cancel(id, leg, CancelInitiator.COMPENSATION));
+        assertThat(compensation.getCommandId()).isNotEqualTo(guest.getCommandId());
+        assertThat(SagaOutbox.initiator(compensation)).isEqualTo(CancelInitiator.COMPENSATION);
+        compensation.setStatus(OutboxStatus.COMPLETED);
+        assertThat(outbox.enqueueCancel(leg, CancelInitiator.COMPENSATION,
+                id -> LegRequests.cancel(id, leg, CancelInitiator.COMPENSATION))).isSameAs(compensation);
+
+        SagaOutboxEntry secondGuest = outbox.enqueueCancel(leg, CancelInitiator.GUEST,
+                id -> LegRequests.cancel(id, leg, CancelInitiator.GUEST));
+        assertThat(secondGuest.getCommandId()).isNotIn(guest.getCommandId(), compensation.getCommandId());
+        assertThat(secondGuest.getCommandId()).isEqualTo(CommandIds.legCancel(leg.getId(), leg.getGeneration(), 3));
+        assertThat(SagaOutbox.initiator(secondGuest)).isEqualTo(CancelInitiator.GUEST);
     }
 }

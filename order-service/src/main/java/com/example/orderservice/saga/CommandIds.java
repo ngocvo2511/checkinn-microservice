@@ -24,6 +24,14 @@ public final class CommandIds {
         return v5(NAMESPACE, "leg:" + legId + ":" + step.name() + ":" + generation);
     }
 
+    /**
+     * Cancels are not one-per-leg: a guest cancel the provider refused must not use up the id that a later guest
+     * cancel or compensation needs, so each cancel attempt of a leg generation gets the next sequence number.
+     */
+    public static UUID legCancel(UUID legId, int generation, int sequence) {
+        return v5(NAMESPACE, "leg:" + legId + ":CANCEL:" + generation + ":" + sequence);
+    }
+
     /** One refund per allocation and reason; a LATE_PAYMENT refund is keyed by the payment instead. */
     public static UUID refund(UUID allocationOrPaymentId, RefundReason reason) {
         return v5(NAMESPACE, "refund:" + allocationOrPaymentId + ":" + reason.name());

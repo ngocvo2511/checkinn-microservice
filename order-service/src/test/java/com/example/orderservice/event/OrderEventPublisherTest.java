@@ -37,10 +37,11 @@ class OrderEventPublisherTest {
                     .filter(e -> e.getStatus() == a[0] && !e.getNextAttemptAt().isAfter((Instant) a[1])).map(OrderEventOutboxEntry::getId).toList(),
             "claimDue", a -> db.all(OrderEventOutboxEntry.class).stream()
                     .filter(e -> e.getId().equals(a[0]) && e.getStatus() == EventOutboxStatus.PENDING && !e.getNextAttemptAt().isAfter((Instant) a[1]))
-                    .findFirst()));
+                    .findFirst(),
+            "findByIdForUpdate", a -> db.all(OrderEventOutboxEntry.class).stream().filter(e -> e.getId().equals(a[0])).findFirst()));
     private final RabbitTemplate rabbit = mock(RabbitTemplate.class);
     private final OrderEventPublisher publisher = new OrderEventPublisher(outbox, rabbit, new ObjectMapper(),
-            new SagaHarness.NoTransactions(), clock, "order.events", 100, Duration.ofSeconds(5));
+            new SagaHarness.NoTransactions(), clock, "order.events", 100, Duration.ofSeconds(5), Duration.ofSeconds(60));
 
     private OrderEventOutboxEntry pending() {
         OrderEventOutboxEntry entry = new OrderEventOutboxEntry();
@@ -99,5 +100,42 @@ class OrderEventPublisherTest {
         assertThat(entry.getLastError()).isEqualTo("CONFIRM_TIMEOUT");
         assertThat(entry.getAttempts()).isEqualTo(3);
         assertThat(Optional.of(entry.getStatus())).contains(EventOutboxStatus.PENDING);
+    }
+
+    @Test
+    void aPublisherWhoseLeaseLapsedDoesNotOverwriteTheRowAnotherOneClaimed() {
+        OrderEventOutboxEntry entry = pending();
+        boolean[] slowFirst = {true};
+        doAnswer(invocation -> {
+            CorrelationData correlation = invocation.getArgument(3);
+            if (slowFirst[0]) {
+                slowFirst[0] = false;
+                clock.advance(Duration.ofSeconds(61));
+                assertThat(publisher.publishDue(10)).isEqualTo(1);
+                correlation.getFuture().complete(new CorrelationData.Confirm(false, "late nack"));
+            } else {
+                correlation.getFuture().complete(new CorrelationData.Confirm(true, null));
+            }
+            return null;
+        }).when(rabbit).send(eq("order.events"), eq("order.confirmed"), any(Message.class), any(CorrelationData.class));
+
+        assertThat(publisher.publishDue(10)).isZero();
+        assertThat(entry.getStatus()).isEqualTo(EventOutboxStatus.DELIVERED);
+        assertThat(entry.getAttempts()).isEqualTo(2);
+        assertThat(entry.getLastError()).isNull();
+    }
+
+    @Test
+    void aClaimedRowIsLeasedSoAConcurrentPassSkipsIt() {
+        OrderEventOutboxEntry entry = pending();
+        doAnswer(invocation -> {
+            assertThat(entry.getAttempts()).isEqualTo(1);
+            assertThat(entry.getNextAttemptAt()).isEqualTo(clock.instant().plusSeconds(60));
+            assertThat(publisher.publishDue(10)).isZero();
+            ((CorrelationData) invocation.getArgument(3)).getFuture().complete(new CorrelationData.Confirm(true, null));
+            return null;
+        }).when(rabbit).send(eq("order.events"), eq("order.confirmed"), any(Message.class), any(CorrelationData.class));
+        assertThat(publisher.publishDue(10)).isEqualTo(1);
+        assertThat(entry.getStatus()).isEqualTo(EventOutboxStatus.DELIVERED);
     }
 }

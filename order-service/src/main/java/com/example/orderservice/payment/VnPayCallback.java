@@ -1,5 +1,7 @@
 package com.example.orderservice.payment;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -7,6 +9,7 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.format.ResolverStyle;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 /** A VNPay return/IPN query whose signature and shape were verified the same way booking-service does. */
@@ -35,7 +38,10 @@ public record VnPayCallback(String txnRef, String responseCode, String transacti
         signed.remove("vnp_SecureHash");
         signed.remove("vnp_SecureHashType");
         String expected = VnPayUtil.hmacSHA512(properties.hashSecret(), VnPayUtil.buildQuery(signed));
-        if (secureHash == null || !secureHash.equalsIgnoreCase(expected)) return new Parsed.Invalid(Rejection.BAD_SIGNATURE);
+        if (secureHash == null || !MessageDigest.isEqual(secureHash.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.US_ASCII),
+                expected.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.US_ASCII))) {
+            return new Parsed.Invalid(Rejection.BAD_SIGNATURE);
+        }
 
         String txnRef = query.get("vnp_TxnRef");
         String responseCode = query.get("vnp_ResponseCode");

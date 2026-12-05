@@ -4,8 +4,11 @@ import com.example.orderservice.domain.Allocation;
 import com.example.orderservice.domain.Order;
 import com.example.orderservice.domain.OrderLeg;
 import com.example.orderservice.domain.OrderState;
+import com.example.orderservice.domain.PointsState;
+import com.example.orderservice.loyalty.LoyaltyGateway;
 import com.example.orderservice.repository.AllocationRepository;
 import com.example.orderservice.saga.LockedOrder;
+import com.example.orderservice.saga.SagaTransitions;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -24,7 +27,11 @@ public class AllocationLedger {
     private static final Set<OrderState> REPRICEABLE = EnumSet.of(OrderState.HOLDING, OrderState.NEEDS_REPLACEMENT,
             OrderState.AWAITING_PAYMENT);
 
+    public static final String DISCOUNT_RELEASED = "POINTS_DISCOUNT_RELEASED";
+
     private final AllocationRepository allocations;
+    private final LoyaltyGateway loyalty;
+    private final SagaTransitions transitions;
 
     /** Recomputes totals and allocations over the current priced legs; legs that left the order lose theirs. */
     public void reprice(LockedOrder locked) {
@@ -37,12 +44,10 @@ public class AllocationLedger {
         List<AllocationCalculator.Share> shares = priced.stream()
                 .map(leg -> new AllocationCalculator.Share(leg.getId(), leg.getTotalPrice())).toList();
         long gross = shares.stream().mapToLong(AllocationCalculator.Share::gross).sum();
-        // A discount can only outgrow the gross after a priced leg was dropped; user-service re-checks on commit.
-        long discount = Math.min(order.getDiscountAmount(), gross);
-        List<AllocationCalculator.Split> splits = AllocationCalculator.allocate(shares, discount,
-                discount == 0 ? 0 : order.getPointsUsed());
+        if (order.getDiscountAmount() > 0 && exceedsCap(order.getDiscountAmount(), gross)) withdrawDiscount(locked);
+        long discount = order.getDiscountAmount();
+        List<AllocationCalculator.Split> splits = AllocationCalculator.allocate(shares, discount, order.getPointsUsed());
         order.setGrossAmount(gross);
-        order.setDiscountAmount(discount);
         order.setNetAmount(gross - discount);
 
         Map<UUID, AllocationCalculator.Split> byLeg = new HashMap<>();
@@ -69,6 +74,26 @@ public class AllocationLedger {
             allocations.save(allocation);
         }
         assertBalanced(locked);
+    }
+
+    /** user-service reserved the points against the gross at that time and caps a discount at half the amount. */
+    private static boolean exceedsCap(long discount, long gross) {
+        return discount > gross || Math.multiplyExact(discount, 2L) > gross;
+    }
+
+    /**
+     * The discount is never shrunk here: a smaller discount for the same reserved points would not match what
+     * user-service holds. The reservation is released instead and the guest is asked to apply points again.
+     */
+    private void withdrawDiscount(LockedOrder locked) {
+        Order order = locked.order();
+        if (order.getPointsState() == PointsState.HELD) {
+            order.setPointsState(PointsState.RELEASED);
+            loyalty.release(locked);
+        }
+        order.setPointsUsed(0);
+        order.setDiscountAmount(0);
+        transitions.note(order, DISCOUNT_RELEASED);
     }
 
     public void assertBalanced(LockedOrder locked) {

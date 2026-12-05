@@ -38,6 +38,7 @@ import com.example.orderservice.repository.RefundRepository;
 import com.example.orderservice.repository.SagaOutboxRepository;
 import com.example.orderservice.repository.TripDayRepository;
 import com.example.orderservice.repository.TripItemRepository;
+import com.example.orderservice.repository.TripRepository;
 import com.example.orderservice.saga.LockedOrder;
 import com.example.orderservice.saga.OrderLocks;
 import com.example.orderservice.saga.OrderSagaService;
@@ -46,7 +47,9 @@ import com.example.orderservice.saga.SagaEngine;
 import com.example.orderservice.saga.SagaOutbox;
 import com.example.orderservice.saga.SagaTransitions;
 import com.example.orderservice.security.CurrentUser;
+import com.example.orderservice.trip.TripItemValidator;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -82,6 +85,7 @@ public final class SagaHarness {
     public final InMemoryDb db = new InMemoryDb(clock);
     public final FakeLegProviders providers = new FakeLegProviders(clock);
     public final RecordingLoyalty loyalty = new RecordingLoyalty();
+    public final FakeCatalog catalog = new FakeCatalog();
     public final OrderSagaProperties properties = new OrderSagaProperties(Duration.ofMinutes(10), Duration.ofMinutes(2), 4,
             Duration.ofSeconds(2), Duration.ofMinutes(1), Duration.ofSeconds(60), 50);
     public final OrderVnPayProperties vnpay = new OrderVnPayProperties(TMN, SECRET, "https://pay.example.test/vpcpay.html",
@@ -97,10 +101,12 @@ public final class SagaHarness {
     public final SagaOutboxRepository outbox;
     public final OrderTransitionRepository transitions;
     public final OrderEventOutboxRepository events;
+    public final TripRepository trips;
     public final TripDayRepository days;
     public final TripItemRepository items;
 
     public final SagaEngine engine;
+    public final LedgerRefundRequester refundRequester;
     public final OrderLocks locks;
     public final SagaDispatcher dispatcher;
     public final OrderSagaService saga;
@@ -115,7 +121,6 @@ public final class SagaHarness {
                 "findByIdForUpdate", a -> locked("order", find(Order.class, a[0])),
                 "findByOwnerUserIdAndIdempotencyKey", a -> rows(Order.class)
                         .filter(o -> o.getOwnerUserId().equals(a[0]) && o.getIdempotencyKey().equals(a[1])).findFirst(),
-                "lockOwnedTrip", a -> locked("trip", find(Trip.class, a[0]).filter(t -> t.getOwnerUserId().equals(a[1]))),
                 "findExpiredIds", a -> rows(Order.class).filter(o -> ((Collection<?>) a[0]).contains(o.getState()))
                         .filter(o -> expired(o, (Instant) a[1])).map(Order::getId).toList(),
                 "findByOwnerUserIdOrderByCreatedAtDesc", a -> page(rows(Order.class).filter(o -> o.getOwnerUserId().equals(a[0]))
@@ -153,11 +158,15 @@ public final class SagaHarness {
                 "findDueIds", a -> rows(SagaOutboxEntry.class).filter(e -> e.getStatus() == a[0] && !e.getNextAttemptAt().isAfter((Instant) a[1]))
                         .sorted(Comparator.comparing(SagaOutboxEntry::getNextAttemptAt)).map(SagaOutboxEntry::getId).toList(),
                 "findByOrderIdAndStatus", a -> rows(SagaOutboxEntry.class)
-                        .filter(e -> e.getOrderId().equals(a[0]) && e.getStatus() == a[1]).toList()));
+                        .filter(e -> e.getOrderId().equals(a[0]) && e.getStatus() == a[1]).toList(),
+                "findByLegIdOrderByCreatedAtAsc", a -> rows(SagaOutboxEntry.class).filter(e -> e.getLegId().equals(a[0]))
+                        .sorted(Comparator.comparing(SagaOutboxEntry::getCreatedAt)).toList()));
         transitions = db.repository(OrderTransitionRepository.class, OrderTransition.class, Map.of(
                 "findByOrderIdOrderByIdDesc", a -> rows(OrderTransition.class).filter(t -> t.getOrderId().equals(a[0]))
                         .sorted(Comparator.comparing(OrderTransition::getId).reversed()).limit(((Pageable) a[1]).getPageSize()).toList()));
         events = db.repository(OrderEventOutboxRepository.class, OrderEventOutboxEntry.class, Map.of());
+        trips = db.repository(TripRepository.class, Trip.class, Map.of(
+                "findByIdForUpdate", a -> locked("trip", find(Trip.class, a[0]))));
         days = db.repository(TripDayRepository.class, TripDay.class, Map.of(
                 "findByTripIdOrderByDayIndexAsc", a -> rows(TripDay.class).filter(d -> d.getTripId().equals(a[0]))
                         .sorted(Comparator.comparingInt(TripDay::getDayIndex)).toList()));
@@ -166,18 +175,20 @@ public final class SagaHarness {
 
         SagaTransitions sagaTransitions = new SagaTransitions(transitions, clock);
         SagaOutbox sagaOutbox = new SagaOutbox(outbox, clock);
-        AllocationLedger ledger = new AllocationLedger(allocations);
-        LedgerRefundRequester refundRequester = new LedgerRefundRequester(refunds, allocations, clock);
+        AllocationLedger ledger = new AllocationLedger(allocations, loyalty, sagaTransitions);
+        refundRequester = new LedgerRefundRequester(refunds, allocations, clock);
         engine = new SagaEngine(sagaTransitions, sagaOutbox, ledger, refundRequester, loyalty, new OrderEvents(events, clock),
                 legs, properties, clock);
         locks = new OrderLocks(orders, legs, payments, allocations, refunds);
         dispatcher = new SagaDispatcher(outbox, locks, engine, providers, new NoTransactions(), properties, clock);
-        saga = new OrderSagaService(orders, locks, engine, clock);
-        paymentService = new OrderPaymentService(locks, payments, engine, refundRequester, vnpay, clock);
+        saga = new OrderSagaService(orders, locks, engine, outbox, clock);
+        paymentService = new OrderPaymentService(locks, payments, engine, refundRequester, vnpay, new NoTransactions(), clock);
         paymentController = new OrderPaymentController(paymentService, vnpay);
         queries = new OrderQueryService(orders, legs, allocations, payments, refunds, transitions, outbox);
-        checkout = new OrderCheckoutService(orders, legs, days, items, sagaTransitions, engine, queries, properties, clock);
-        commands = new OrderCommandService(locks, engine, queries, clock);
+        checkout = new OrderCheckoutService(orders, legs, trips, days, items, sagaTransitions, engine, queries, properties, clock);
+        ObjectMapper springLike = new ObjectMapper().findAndRegisterModules().disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        commands = new OrderCommandService(locks, engine, queries, orders, legs, trips, new TripItemValidator(springLike), catalog,
+                new NoTransactions(), clock);
     }
 
     // ------------------------------------------------------------------ data helpers

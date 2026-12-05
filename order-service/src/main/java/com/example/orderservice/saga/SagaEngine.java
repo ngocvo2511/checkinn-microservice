@@ -39,6 +39,7 @@ import java.time.format.DateTimeParseException;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 import static com.example.orderservice.domain.LegState.CONFIRMED;
@@ -121,7 +122,10 @@ public class SagaEngine {
         reconcile(locked);
     }
 
-    /** Expiry or owner cancel before payment: release every hold; legs with an unanswered Hold stay pending (D14). */
+    /**
+     * Expiry or owner cancel before payment: release every hold. A leg whose Hold was never sent fails as
+     * ABANDONED; a leg whose Hold may have reached the provider stays pending until it answers (D14).
+     */
     public void abandon(LockedOrder locked, OrderState target, String reason) {
         Order order = locked.order();
         transitions.move(order, target, reason);
@@ -129,7 +133,7 @@ public class SagaEngine {
             if (leg.getState() == HELD) {
                 release(leg);
             } else if (leg.getState() == PENDING) {
-                outbox.find(leg, SagaStep.QUOTE).filter(e -> e.getStatus() == OutboxStatus.PENDING).ifPresent(outbox::abandon);
+                abandonUnsent(leg);
             }
         }
         locked.openPayment().ifPresent(payment -> payment.setState(PaymentState.EXPIRED));
@@ -137,6 +141,18 @@ public class SagaEngine {
             order.setPointsState(PointsState.RELEASED);
             loyalty.release(locked);
         }
+    }
+
+    private void abandonUnsent(OrderLeg leg) {
+        outbox.find(leg, SagaStep.QUOTE).filter(e -> e.getStatus() == OutboxStatus.PENDING).ifPresent(outbox::abandon);
+        Optional<SagaOutboxEntry> hold = outbox.find(leg, SagaStep.HOLD);
+        hold.filter(SagaEngine::neverSent).filter(e -> e.getStatus() == OutboxStatus.PENDING).ifPresent(outbox::abandon);
+        if (hold.isEmpty() || neverSent(hold.get())) holdFailed(leg, LegFailureCode.ABANDONED, "ABANDONED");
+    }
+
+    /** Claiming bumps attempts under the order lock before the call, so zero means the command never left. */
+    private static boolean neverSent(SagaOutboxEntry entry) {
+        return entry.getAttempts() == 0;
     }
 
     // ---------------------------------------------------------------- payment pivot
@@ -177,16 +193,18 @@ public class SagaEngine {
 
     private Applied onQuote(LockedOrder locked, OrderLeg leg, QuoteResponse response) {
         if (leg.getState() != PENDING) return Applied.APPLIED;
+        if (!HOLD_PHASE.contains(locked.order().getState())) {
+            holdFailed(leg, LegFailureCode.ABANDONED, "ABANDONED");
+            return Applied.APPLIED;
+        }
         if (response.getOutcome() == QuoteOutcome.QUOTE_OUTCOME_NOT_SELLABLE) {
             holdFailed(leg, LegFailureCode.NOT_SELLABLE);
             return Applied.APPLIED;
         }
         if (response.getOutcome() != QuoteOutcome.QUOTE_OUTCOME_QUOTED || !valid(response.getQuote())) return Applied.INVALID_RESPONSE;
         price(leg, response.getQuote());
-        if (HOLD_PHASE.contains(locked.order().getState())) {
-            outbox.enqueue(leg, SagaStep.HOLD,
-                    LegRequests.hold(SagaOutbox.commandId(leg, SagaStep.HOLD), locked.order(), leg, response.getQuote()));
-        }
+        outbox.enqueue(leg, SagaStep.HOLD,
+                LegRequests.hold(SagaOutbox.commandId(leg, SagaStep.HOLD), locked.order(), leg, response.getQuote()));
         return Applied.APPLIED;
     }
 
@@ -345,14 +363,26 @@ public class SagaEngine {
     }
 
     /**
-     * Cancels confirmed legs and refunds failed ones; a leg whose Confirm is still unanswered stays HELD until the
-     * retry answers, and is then cancelled or refunded on the next pass. REFUNDED needs every refund SUCCEEDED.
+     * Cancels confirmed legs and refunds failed ones. A held leg whose Confirm was never sent is released instead
+     * and refunded once released; a leg whose Confirm may have been sent stays HELD until the retry answers, and
+     * is then cancelled or refunded on the next pass. REFUNDED needs every refund SUCCEEDED.
      */
     private void reconcileCompensating(LockedOrder locked) {
         Order order = locked.order();
         for (OrderLeg leg : locked.currentLegs()) {
-            if (leg.getState() == CONFIRMED) cancel(leg, CancelInitiator.COMPENSATION);
-            else if (leg.getState() == CONFIRM_FAILED) refundInFull(locked, leg, RefundReason.CONFIRM_FAILED);
+            switch (leg.getState()) {
+                case CONFIRMED -> cancel(leg, CancelInitiator.COMPENSATION);
+                case CONFIRM_FAILED -> refundInFull(locked, leg, RefundReason.CONFIRM_FAILED);
+                case RELEASED -> refundInFull(locked, leg, RefundReason.COMPENSATION);
+                case HELD -> outbox.find(leg, SagaStep.CONFIRM)
+                        .filter(confirm -> confirm.getStatus() == OutboxStatus.PENDING && neverSent(confirm))
+                        .ifPresent(confirm -> {
+                            outbox.abandon(confirm);
+                            release(leg);
+                        });
+                default -> {
+                }
+            }
         }
         boolean legsSettled = locked.currentLegs().stream().noneMatch(l -> l.getState() == HELD || l.getState() == CONFIRMED);
         boolean refundsSettled = locked.refunds().stream().allMatch(r -> r.getState() == RefundState.SUCCEEDED);
@@ -369,7 +399,7 @@ public class SagaEngine {
     }
 
     private void cancel(OrderLeg leg, CancelInitiator initiator) {
-        outbox.enqueue(leg, SagaStep.CANCEL, LegRequests.cancel(SagaOutbox.commandId(leg, SagaStep.CANCEL), leg, initiator), initiator);
+        outbox.enqueueCancel(leg, initiator, commandId -> LegRequests.cancel(commandId, leg, initiator));
     }
 
     private void refundInFull(LockedOrder locked, OrderLeg leg, RefundReason reason) {
@@ -378,8 +408,12 @@ public class SagaEngine {
     }
 
     private void holdFailed(OrderLeg leg, LegFailureCode code) {
+        holdFailed(leg, code, "HOLD_FAILED");
+    }
+
+    private void holdFailed(OrderLeg leg, LegFailureCode code, String reason) {
         leg.setFailureCode(code);
-        transitions.move(leg, HOLD_FAILED, "HOLD_FAILED");
+        transitions.move(leg, HOLD_FAILED, reason);
     }
 
     private void confirmFailed(OrderLeg leg, LegFailureCode code) {

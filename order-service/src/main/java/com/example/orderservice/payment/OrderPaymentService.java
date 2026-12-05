@@ -11,10 +11,11 @@ import com.example.orderservice.saga.OrderLocks;
 import com.example.orderservice.saga.SagaEngine;
 import com.example.orderservice.security.CurrentUser;
 import com.example.orderservice.web.ApiException;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -28,7 +29,6 @@ import java.util.UUID;
 /** One VNPay payment per order (O8) and its signature-verified return/IPN callbacks (O9, O10). */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class OrderPaymentService {
 
     public record PaymentLink(UUID paymentId, String paymentUrl, long amount, Instant expiresAt, boolean created) {}
@@ -48,12 +48,33 @@ public class OrderPaymentService {
     public static final String INVALID_SIGNATURE = "97";
     public static final String UNKNOWN_ERROR = "99";
 
+    public static final String PAYMENT_REVIEW_REQUIRED = "PAYMENT_REVIEW_REQUIRED";
+
+    /** The PAID transition failed after the provider took the money; the callback is recorded in a new transaction. */
+    private static final class PaidTransitionFailed extends RuntimeException {
+        PaidTransitionFailed(RuntimeException cause) {
+            super(cause);
+        }
+    }
+
     private final OrderLocks locks;
     private final OrderPaymentRepository payments;
     private final SagaEngine engine;
     private final RefundRequester refunds;
     private final OrderVnPayProperties vnpay;
+    private final TransactionTemplate transactions;
     private final Clock clock;
+
+    public OrderPaymentService(OrderLocks locks, OrderPaymentRepository payments, SagaEngine engine, RefundRequester refunds,
+                               OrderVnPayProperties vnpay, PlatformTransactionManager transactionManager, Clock clock) {
+        this.locks = locks;
+        this.payments = payments;
+        this.engine = engine;
+        this.refunds = refunds;
+        this.vnpay = vnpay;
+        this.transactions = new TransactionTemplate(transactionManager);
+        this.clock = clock;
+    }
 
     @Transactional
     public PaymentLink createVnPay(UUID orderId, CurrentUser user, String clientIp) {
@@ -116,29 +137,56 @@ public class OrderPaymentService {
     /**
      * Applies a verified callback. Return and IPN share this path, so whichever arrives first records the result and
      * the other gets the stored one; neither can apply it twice.
+     *
+     * <p>If the order cannot be moved to PAID, the success is still recorded (attempt REVIEW_REQUIRED, order
+     * flagged) and answered 00 like any recorded result, so VNPay stops retrying; replays then get 02.
      */
-    @Transactional
     public CallbackResult handle(VnPayCallback callback) {
+        try {
+            return transactions.execute(status -> apply(callback));
+        } catch (PaidTransitionFailed failed) {
+            log.error("[ORDER_PAYMENT_APPLY_FAILED] txnRef {}: {}", callback.txnRef(),
+                    failed.getCause().getClass().getSimpleName(), failed.getCause());
+            return transactions.execute(status -> recordUnappliedSuccess(callback));
+        }
+    }
+
+    private CallbackResult recordUnappliedSuccess(VnPayCallback callback) {
+        UUID orderId = payments.findOrderIdByTxnRef(callback.txnRef()).orElseThrow();
+        LockedOrder locked = locks.require(orderId);
+        OrderPayment payment = attempt(locked, callback);
+        if (decided(payment)) return result(ALREADY_PROCESSED, "Order already confirmed", locked, payment);
+        recordProviderAnswer(payment, callback);
+        payment.setProviderTransactionNo(callback.transactionNo());
+        payment.setPaidAt(callback.payDate() != null ? callback.payDate() : clock.instant());
+        review(locked, payment, "PAID_TRANSITION_FAILED", PAYMENT_REVIEW_REQUIRED);
+        return result(CONFIRMED, "Confirm Success", locked, payment);
+    }
+
+    private CallbackResult apply(VnPayCallback callback) {
         UUID orderId = payments.findOrderIdByTxnRef(callback.txnRef()).orElse(null);
         if (orderId == null) return CallbackResult.of(NOT_FOUND, "Order not found");
         LockedOrder locked = locks.require(orderId);
         Order order = locked.order();
-        OrderPayment payment = locked.payments().stream().filter(p -> p.getTxnRef().equals(callback.txnRef())).findFirst()
-                .orElseThrow();
+        OrderPayment payment = attempt(locked, callback);
 
         if (callback.providerAmount() != Math.multiplyExact(payment.getAmount(), 100L)) {
-            if (payment.getState() == PaymentState.OPEN) {
-                payment.setState(PaymentState.REVIEW_REQUIRED);
-                payment.setReviewReason("AMOUNT_MISMATCH");
+            if (!decided(payment)) {
+                recordProviderAnswer(payment, callback);
+                // A signed success for another amount means money may have moved; someone has to look at it.
+                if (callback.success()) {
+                    review(locked, payment, "AMOUNT_MISMATCH", "PAYMENT_AMOUNT_MISMATCH");
+                } else {
+                    payment.setState(PaymentState.REVIEW_REQUIRED);
+                    payment.setReviewReason("AMOUNT_MISMATCH");
+                }
             }
             log.warn("[ORDER_PAYMENT_AMOUNT_MISMATCH] order {} payment {}", orderId, payment.getId());
             return result(INVALID_AMOUNT, "Invalid amount", locked, payment);
         }
         if (decided(payment)) return result(ALREADY_PROCESSED, "Order already confirmed", locked, payment);
 
-        payment.setResponseCode(callback.responseCode());
-        payment.setTransactionStatus(callback.transactionStatus());
-        payment.setBankCode(callback.bankCode());
+        recordProviderAnswer(payment, callback);
         if (!callback.success()) {
             if (payment.getState() == PaymentState.OPEN) payment.setState(PaymentState.FAILED);
             return result(CONFIRMED, "Confirm Success", locked, payment);
@@ -146,27 +194,47 @@ public class OrderPaymentService {
         Optional<OrderPayment> reused = payments.findByProviderTransactionNoAndState(callback.transactionNo(), PaymentState.SUCCEEDED)
                 .filter(other -> !other.getId().equals(payment.getId()));
         if (reused.isPresent()) {
-            payment.setState(PaymentState.REVIEW_REQUIRED);
-            payment.setReviewReason("TRANSACTION_NO_REUSED");
+            review(locked, payment, "TRANSACTION_NO_REUSED", "PAYMENT_TRANSACTION_NO_REUSED");
             log.warn("[ORDER_PAYMENT_TXN_REUSED] order {} payment {}", orderId, payment.getId());
             return result(UNKNOWN_ERROR, "Transaction already used", locked, payment);
         }
 
         boolean current = payment.getState() == PaymentState.OPEN && order.getState() == OrderState.AWAITING_PAYMENT
                 && payment.getAmount() == order.getNetAmount();
-        payment.setState(PaymentState.SUCCEEDED);
         payment.setProviderTransactionNo(callback.transactionNo());
         payment.setPaidAt(callback.payDate() != null ? callback.payDate() : clock.instant());
         if (current) {
-            engine.paid(locked, payment);
+            try {
+                engine.paid(locked, payment);
+            } catch (RuntimeException failed) {
+                throw new PaidTransitionFailed(failed);
+            }
+            payment.setState(PaymentState.SUCCEEDED);
             log.info("[ORDER_PAID] order {} payment {}", orderId, payment.getId());
         } else {
             // Money for an order that can no longer use it (expired, cancelled, superseded attempt): never confirm.
+            payment.setState(PaymentState.SUCCEEDED);
             payment.setLate(true);
             refunds.requestLatePaymentRefund(locked, payment);
             log.warn("[ORDER_LATE_PAYMENT] order {} in {} payment {}", orderId, order.getState(), payment.getId());
         }
         return result(CONFIRMED, "Confirm Success", locked, payment);
+    }
+
+    private static OrderPayment attempt(LockedOrder locked, VnPayCallback callback) {
+        return locked.payments().stream().filter(p -> p.getTxnRef().equals(callback.txnRef())).findFirst().orElseThrow();
+    }
+
+    private static void recordProviderAnswer(OrderPayment payment, VnPayCallback callback) {
+        payment.setResponseCode(callback.responseCode());
+        payment.setTransactionStatus(callback.transactionStatus());
+        payment.setBankCode(callback.bankCode());
+    }
+
+    private void review(LockedOrder locked, OrderPayment payment, String paymentReason, String orderReason) {
+        payment.setState(PaymentState.REVIEW_REQUIRED);
+        payment.setReviewReason(paymentReason);
+        engine.flagReview(locked, orderReason);
     }
 
     /** An attempt that already has a provider answer; an EXPIRED attempt without one may still receive it. */
