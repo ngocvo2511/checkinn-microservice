@@ -100,6 +100,87 @@ class ReviewServiceTest {
     private ReviewResponseRepository reviewResponseRepository;
     private ReviewService reviewService;
     private ReviewEligibilityClient eligibility;
+    private com.example.hotelservice.Review.reward.ReviewRewardTaskRepository rewardTasks;
+
+    private com.example.hotelservice.Review.reward.ReviewRewardTask savedTask() {
+        var captor = org.mockito.ArgumentCaptor.forClass(com.example.hotelservice.Review.reward.ReviewRewardTask.class);
+        verify(rewardTasks).save(captor.capture());
+        return captor.getValue();
+    }
+
+    @Test
+    void createReviewQueuesOneGrantTaskFromTheReviewRowAndSignedGuest() {
+        UUID hotel = UUID.randomUUID(), guest = UUID.randomUUID(), booking = UUID.randomUUID(), reviewId = UUID.randomUUID();
+        when(hotelReviewRepository.saveAndFlush(any())).thenAnswer(call -> {
+            HotelReview review = call.getArgument(0);
+            review.setId(reviewId);
+            return review;
+        });
+        reviewService.createReview(CreateReviewRequest.builder().hotelId(hotel).bookingId(booking)
+                .rating(BigDecimal.TEN).build(), guest);
+        var task = savedTask();
+        assertThat(task.getKind()).isEqualTo(com.example.hotelservice.Review.reward.ReviewRewardKind.GRANT);
+        assertThat(task.getStatus()).isEqualTo(com.example.hotelservice.Review.reward.ReviewRewardStatus.PENDING);
+        assertThat(task.getReviewId()).isEqualTo(reviewId);
+        assertThat(task.getBookingId()).isEqualTo(booking);
+        assertThat(task.getGuestId()).isEqualTo(guest);
+    }
+
+    @Test
+    void duplicateReviewLeavesNoTask() {
+        UUID hotel = UUID.randomUUID(), guest = UUID.randomUUID(), booking = UUID.randomUUID();
+        when(hotelReviewRepository.findByHotelIdAndGuestIdAndBookingId(hotel, guest, booking))
+                .thenReturn(Optional.of(HotelReview.builder().id(UUID.randomUUID()).build()));
+        assertThatThrownBy(() -> reviewService.createReview(CreateReviewRequest.builder().hotelId(hotel)
+                .bookingId(booking).rating(BigDecimal.TEN).build(), guest)).isInstanceOf(ReviewConflictException.class);
+        org.mockito.Mockito.verifyNoInteractions(rewardTasks);
+    }
+
+    @Test
+    void racingDuplicateInsertLeavesNoTask() {
+        when(hotelReviewRepository.saveAndFlush(any())).thenThrow(new org.springframework.dao.DataIntegrityViolationException(
+                "x", new java.sql.SQLException("x", "23505")));
+        assertThatThrownBy(() -> reviewService.createReview(CreateReviewRequest.builder().hotelId(UUID.randomUUID())
+                .bookingId(UUID.randomUUID()).rating(BigDecimal.TEN).build(), UUID.randomUUID()))
+                .isInstanceOf(ReviewConflictException.class);
+        org.mockito.Mockito.verifyNoInteractions(rewardTasks);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void authorAndAdminDeleteQueueARevokeTaskForTheAuthor(boolean admin) {
+        UUID reviewId = UUID.randomUUID(), author = UUID.randomUUID(), booking = UUID.randomUUID(), caller = admin ? UUID.randomUUID() : author;
+        when(hotelReviewRepository.findByIdForUpdate(reviewId)).thenReturn(Optional.of(
+                HotelReview.builder().id(reviewId).guestId(author).bookingId(booking).build()));
+        reviewService.deleteReview(reviewId, caller, admin);
+        verify(hotelReviewRepository).deleteById(reviewId);
+        var task = savedTask();
+        assertThat(task.getKind()).isEqualTo(com.example.hotelservice.Review.reward.ReviewRewardKind.REVOKE);
+        assertThat(task.getReviewId()).isEqualTo(reviewId);
+        assertThat(task.getBookingId()).isEqualTo(booking);
+        assertThat(task.getGuestId()).isEqualTo(author);
+    }
+
+    @Test
+    void unauthorizedDeleteQueuesNothing() {
+        UUID reviewId = UUID.randomUUID();
+        when(hotelReviewRepository.findByIdForUpdate(reviewId)).thenReturn(Optional.of(
+                HotelReview.builder().id(reviewId).guestId(UUID.randomUUID()).bookingId(UUID.randomUUID()).build()));
+        assertThatThrownBy(() -> reviewService.deleteReview(reviewId, UUID.randomUUID(), false)).isInstanceOf(SecurityException.class);
+        org.mockito.Mockito.verifyNoInteractions(rewardTasks);
+    }
+
+    @Test
+    void editingAReviewQueuesNothing() {
+        UUID reviewId = UUID.randomUUID(), author = UUID.randomUUID();
+        var review = HotelReview.builder().id(reviewId).guestId(author).bookingId(UUID.randomUUID())
+                .rating(BigDecimal.ONE).status(com.example.hotelservice.Review.enums.ReviewStatus.PUBLISHED).build();
+        when(hotelReviewRepository.findByIdForUpdate(reviewId)).thenReturn(Optional.of(review));
+        when(hotelReviewRepository.save(any())).thenReturn(review);
+        reviewService.updateReview(reviewId, com.example.hotelservice.Review.dto.request.UpdateReviewRequest.builder()
+                .title("Edited").build(), author);
+        org.mockito.Mockito.verifyNoInteractions(rewardTasks);
+    }
 
     @BeforeEach
     void setUp() {
@@ -109,6 +190,7 @@ class ReviewServiceTest {
         hotelRepository = mock(HotelRepository.class);
         when(hotelRepository.findById(any())).thenReturn(Optional.of(com.example.hotelservice.Hotel.entity.Hotel.builder()
                 .isActive(true).approvedStatus(com.example.hotelservice.Hotel.enums.HotelApprovalStatus.APPROVED).build()));
+        rewardTasks = mock(com.example.hotelservice.Review.reward.ReviewRewardTaskRepository.class);
         eligibility = mock(ReviewEligibilityClient.class);
         when(eligibility.isEligible(any(), any(), any())).thenReturn(true);
         reviewService = new ReviewService(
@@ -118,7 +200,8 @@ class ReviewServiceTest {
                 new ReviewMapper(),
                 mock(UserGrpcClient.class),
                 hotelRepository,
-                eligibility
+                eligibility,
+                rewardTasks
         );
     }
 
