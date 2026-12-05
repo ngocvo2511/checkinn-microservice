@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body style="font-family: Arial, sans-serif;">
+<div style="max-width: 600px; margin: 0 auto;">
+    <h2 style="color: #4CAF50;" th:text="${partial} ? 'Đơn đặt chỗ đã được xác nhận một phần' : 'Đơn đặt chỗ đã được xác nhận'">Đơn đặt chỗ đã được xác nhận</h2>
+    <p>Xin chào <strong th:text="${userName}">Khách</strong>,</p>
+    <p th:if="${!partial}">Cảm ơn bạn đã đặt chỗ. Toàn bộ dịch vụ trong đơn <strong th:text="${orderTitle}">Đơn</strong> đã được xác nhận.</p>
+    <p th:if="${partial}">Đơn <strong th:text="${orderTitle}">Đơn</strong> đã được xác nhận một phần. Một số dịch vụ tùy chọn không thể xác nhận và đã được hoàn tiền (xem bên dưới).</p>
+
+    <div style="background-color: #f5f5f5; padding: 15px; border-radius: 5px; margin: 20px 0;">
+        <h3>Dịch vụ đã xác nhận</h3>
+        <ul style="list-style: none; padding: 0;">
+            <li th:each="leg : ${confirmedLegs}" style="margin-bottom: 10px;">
+                <strong th:text="${leg.typeLabel} + ': ' + ${leg.title}">Khách sạn: A</strong><br/>
+                <span th:if="${leg.subtitle != null}" th:text="${leg.subtitle}">10/01 → 13/01</span>
+                <span th:if="${leg.subtitle != null}"><br/></span>
+                <span th:text="${leg.amount}">588.000 VNĐ</span>
+            </li>
+        </ul>
+    </div>
+
+    <div th:if="${partial}" style="background-color: #fff8e1; padding: 15px; border-radius: 5px; margin: 20px 0;">
+        <h3>Dịch vụ không xác nhận được (đã hoàn tiền)</h3>
+        <ul style="list-style: none; padding: 0;">
+            <li th:each="leg : ${refundedLegs}" style="margin-bottom: 10px;">
+                <strong th:text="${leg.typeLabel} + ': ' + ${leg.title}">Tour: B</strong><br/>
+                <span th:text="'Đã hoàn ' + ${leg.amount}">Đã hoàn 100.000 VNĐ</span>
+            </li>
+        </ul>
+        <p><strong>Tổng tiền hoàn:</strong> <span th:text="${refundAmount}">0 VNĐ</span></p>
+    </div>
+
+    <ul style="list-style: none; padding: 0;">
+        <li><strong>Tổng tiền dịch vụ:</strong> <span th:text="${grossAmount}">0 VNĐ</span></li>
+        <li th:if="${hasDiscount}"><strong>Giảm giá:</strong> <span th:text="${discountAmount}">0 VNĐ</span></li>
+        <li th:if="${hasPoints}"><strong>Điểm đã dùng:</strong> <span th:text="${pointsUsed}">0</span> điểm</li>
+        <li><strong>Đã thanh toán:</strong> <span th:text="${netAmount}">0 VNĐ</span></li>
+        <li th:if="${paidAt != null}"><strong>Thời gian thanh toán:</strong> <span th:text="${paidAt}">01/01/2027 12:00</span></li>
+        <li><strong>Mã đơn:</strong> #<span th:text="${orderId}">id</span></li>
+    </ul>
+
+    <p style="color: #666;">Nếu có bất kỳ thắc mắc nào, vui lòng liên hệ với chúng tôi.</p>
+    <hr style="margin: 30px 0; border: none; border-top: 1px solid #ddd;"/>
+    <p style="color: #999; font-size: 12px;">Đây là email tự động, vui lòng không trả lời email này.</p>
+</div>
+</body>
+</html>

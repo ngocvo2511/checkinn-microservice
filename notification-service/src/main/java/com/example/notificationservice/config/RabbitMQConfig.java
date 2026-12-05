@@ -1,6 +1,7 @@
 package com.example.notificationservice.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.example.notificationservice.model.order.OrderNotificationRoutes;
 import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.Queue;
@@ -149,6 +150,46 @@ public class RabbitMQConfig {
                 .bind(otpDeadLetterQueue)
                 .to(deadLetterExchange)
                 .with(OTP_DEAD_LETTER_ROUTING_KEY);
+    }
+
+    // ---------- ORDER ----------
+    @Bean
+    public TopicExchange orderExchange() {
+        return new TopicExchange(OrderNotificationRoutes.EXCHANGE, true, false);
+    }
+
+    @Bean
+    public Queue orderQueue() {
+        return QueueBuilder.durable(OrderNotificationRoutes.QUEUE)
+                .deadLetterExchange(DEAD_LETTER_EXCHANGE_NAME)
+                .deadLetterRoutingKey(OrderNotificationRoutes.DEAD_LETTER_ROUTING_KEY)
+                .build();
+    }
+
+    @Bean
+    public Queue orderDeadLetterQueue() {
+        return QueueBuilder.durable(OrderNotificationRoutes.DLQ).build();
+    }
+
+    @Bean
+    public Binding orderConfirmedBinding(Queue orderQueue, TopicExchange orderExchange) {
+        return BindingBuilder.bind(orderQueue).to(orderExchange).with(OrderNotificationRoutes.ORDER_CONFIRMED);
+    }
+
+    @Bean
+    public Binding orderLegCancelledBinding(Queue orderQueue, TopicExchange orderExchange) {
+        return BindingBuilder.bind(orderQueue).to(orderExchange).with(OrderNotificationRoutes.LEG_CANCELLED_BY_PROVIDER);
+    }
+
+    @Bean
+    public Binding orderRefundCompletedBinding(Queue orderQueue, TopicExchange orderExchange) {
+        return BindingBuilder.bind(orderQueue).to(orderExchange).with(OrderNotificationRoutes.REFUND_COMPLETED);
+    }
+
+    @Bean
+    public Binding orderDeadLetterBinding(Queue orderDeadLetterQueue, TopicExchange deadLetterExchange) {
+        return BindingBuilder.bind(orderDeadLetterQueue).to(deadLetterExchange)
+                .with(OrderNotificationRoutes.DEAD_LETTER_ROUTING_KEY);
     }
 
     // ---------- MESSAGE CONVERTER ----------

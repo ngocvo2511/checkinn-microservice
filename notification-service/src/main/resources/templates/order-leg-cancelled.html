@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body style="font-family: Arial, sans-serif;">
+<div style="max-width: 600px; margin: 0 auto;">
+    <h2 style="color: #E53935;">Một dịch vụ trong đơn của bạn đã bị hủy</h2>
+    <p>Xin chào <strong th:text="${userName}">Khách</strong>,</p>
+    <p>Rất tiếc, một dịch vụ trong đơn <strong th:text="${orderTitle}">Đơn</strong> đã bị nhà cung cấp hủy.</p>
+
+    <div style="background-color: #f5f5f5; padding: 15px; border-radius: 5px; margin: 20px 0;">
+        <p><strong th:text="${leg.typeLabel} + ': ' + ${leg.title}">Tour: A</strong></p>
+        <p th:if="${leg.subtitle != null}" th:text="${leg.subtitle}">10/01 → 13/01</p>
+        <p><strong>Lý do:</strong> <span th:text="${reasonText}">Chuyến đi đã bị hủy.</span></p>
+    </div>
+
+    <p>Bạn được hoàn tiền <strong>toàn bộ</strong> cho dịch vụ này: <strong th:text="${refundAmount}">588.000 VNĐ</strong>.</p>
+    <p th:if="${hasPoints}">Số điểm đã dùng cho dịch vụ này được hoàn lại: <strong th:text="${pointsReturned}">0</strong> điểm.</p>
+    <p style="color: #666;">Các dịch vụ khác trong đơn không bị ảnh hưởng. Tiền hoàn sẽ được chuyển về phương thức thanh toán ban đầu; bạn sẽ nhận email khi hoàn tiền hoàn tất.</p>
+
+    <p><strong>Mã đơn:</strong> #<span th:text="${orderId}">id</span></p>
+    <hr style="margin: 30px 0; border: none; border-top: 1px solid #ddd;"/>
+    <p style="color: #999; font-size: 12px;">Đây là email tự động, vui lòng không trả lời email này.</p>
+</div>
+</body>
+</html>
