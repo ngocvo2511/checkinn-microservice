@@ -20,6 +20,10 @@ public interface SagaOutboxRepository extends JpaRepository<SagaOutboxEntry, UUI
 
     List<SagaOutboxEntry> findByLegIdOrderByCreatedAtAsc(UUID legId);
 
+    /** Scalar on purpose: loading the entity before the order lock would leave a stale copy in the persistence context. */
+    @Query("select e.orderId from SagaOutboxEntry e where e.id = :id")
+    Optional<UUID> findOrderIdById(@Param("id") UUID id);
+
     /** Ids only: the dispatcher re-reads each entry under the order lock before acting on it. */
     @Query("select e.id from SagaOutboxEntry e where e.status = :status and e.nextAttemptAt <= :now order by e.nextAttemptAt")
     List<UUID> findDueIds(@Param("status") OutboxStatus status, @Param("now") Instant now, Pageable pageable);

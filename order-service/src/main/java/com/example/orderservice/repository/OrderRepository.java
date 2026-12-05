@@ -2,6 +2,7 @@ package com.example.orderservice.repository;
 
 import com.example.orderservice.domain.Order;
 import com.example.orderservice.domain.OrderState;
+import com.example.orderservice.domain.Trip;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -25,16 +26,26 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
 
     Optional<Order> findByOwnerUserIdAndIdempotencyKey(UUID ownerUserId, String idempotencyKey);
 
+    /** Serializes checkouts of one trip so two orders cannot both claim the same item. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select t from Trip t where t.id = :tripId and t.ownerUserId = :ownerUserId")
+    Optional<Trip> lockOwnedTrip(@Param("tripId") UUID tripId, @Param("ownerUserId") UUID ownerUserId);
+
     Page<Order> findByOwnerUserIdOrderByCreatedAtDesc(UUID ownerUserId, Pageable pageable);
 
     Page<Order> findByOwnerUserIdAndStateInOrderByCreatedAtDesc(UUID ownerUserId, Collection<OrderState> states, Pageable pageable);
 
-    /** Payment deadline passed, or a HOLDING order whose holds have not all answered by its holding deadline. */
+    /**
+     * Payment deadline passed, a HOLDING order whose holds have not all answered by its holding deadline, or an order
+     * waiting for a replacement that holds nothing (so it has no hold-based expiry) past that deadline.
+     */
     @Query("""
             select o.id from TravelOrder o
             where o.state in :states
               and (o.expiresAt <= :now
-                   or (o.state = com.example.orderservice.domain.OrderState.HOLDING and o.holdingDeadline <= :now))
+                   or (o.state = com.example.orderservice.domain.OrderState.HOLDING and o.holdingDeadline <= :now)
+                   or (o.state = com.example.orderservice.domain.OrderState.NEEDS_REPLACEMENT
+                       and o.expiresAt is null and o.holdingDeadline <= :now))
             order by o.updatedAt
             """)
     List<UUID> findExpiredIds(@Param("states") Collection<OrderState> states, @Param("now") Instant now, Pageable pageable);

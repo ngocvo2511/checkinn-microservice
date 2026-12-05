@@ -21,6 +21,10 @@ public interface OrderPaymentRepository extends JpaRepository<OrderPayment, UUID
 
     Optional<OrderPayment> findByTxnRef(String txnRef);
 
+    /** Scalar on purpose: callbacks lock the order before loading any payment row. */
+    @Query("select p.orderId from OrderPayment p where p.txnRef = :txnRef")
+    Optional<UUID> findOrderIdByTxnRef(@Param("txnRef") String txnRef);
+
     Optional<OrderPayment> findByProviderTransactionNoAndState(String providerTransactionNo, PaymentState state);
 
     Optional<OrderPayment> findByOrderIdAndState(UUID orderId, PaymentState state);
