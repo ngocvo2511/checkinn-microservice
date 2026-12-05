@@ -17,12 +17,13 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -37,19 +38,24 @@ class ReviewRewardWorkerTest {
     private SimpleMeterRegistry registry;
     private ReviewRewardWorker worker;
 
+    private static final Duration LEASE = Duration.ofMinutes(2);
+
     @BeforeEach
     void setUp() {
         tasks = mock(ReviewRewardTaskRepository.class);
         users = mock(UserGrpcClient.class);
         registry = new SimpleMeterRegistry();
-        worker = new ReviewRewardWorker(tasks, users, new ReviewRewardMetrics(registry, tasks),
-                mock(PlatformTransactionManager.class), Clock.fixed(NOW, ZoneOffset.UTC), 10,
-                Duration.ofMinutes(2), Duration.ofSeconds(30));
+        worker = newWorker(LEASE, Duration.ofSeconds(5));
     }
 
-    private ReviewRewardTask task(ReviewRewardKind kind) {
+    private ReviewRewardWorker newWorker(Duration lease, Duration deadline) {
+        return new ReviewRewardWorker(tasks, users, new ReviewRewardMetrics(registry, tasks),
+                mock(PlatformTransactionManager.class), Clock.fixed(NOW, ZoneOffset.UTC), 10, lease, Duration.ofSeconds(30), deadline);
+    }
+
+    private ReviewRewardTask leased(ReviewRewardKind kind) {
         var task = ReviewRewardTask.pending(kind, UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), NOW.minusSeconds(60));
-        when(tasks.findById(task.getId())).thenReturn(Optional.of(task));
+        task.setNextAttemptAt(NOW.plus(LEASE));
         return task;
     }
 
@@ -61,47 +67,58 @@ class ReviewRewardWorkerTest {
     @ParameterizedTest
     @ValueSource(strings = {ReviewRewardOutcome.GRANTED, ReviewRewardOutcome.ALREADY_GRANTED, ReviewRewardOutcome.BLOCKED_BY_REVOCATION})
     void grantSuccessStoresTheOutcome(String outcome) {
-        var task = task(ReviewRewardKind.GRANT);
+        var task = leased(ReviewRewardKind.GRANT);
         when(users.grantReviewReward(task.getBookingId(), task.getGuestId(), task.getReviewId()))
                 .thenReturn(ReviewRewardResult.newBuilder().setOutcome(outcome).setPoints(20).build());
+        when(tasks.markDone(task.getId(), task.getNextAttemptAt(), outcome, NOW)).thenReturn(1);
         worker.process(task);
-        assertThat(task.getStatus()).isEqualTo(ReviewRewardStatus.DONE);
-        assertThat(task.getOutcome()).isEqualTo(outcome);
+        verify(tasks).markDone(task.getId(), task.getNextAttemptAt(), outcome, NOW);
         assertThat(count(ReviewRewardKind.GRANT, "done")).isEqualTo(1);
     }
 
-    @Test
-    void revokeCallsTheRevokeRpc() {
-        var task = task(ReviewRewardKind.REVOKE);
+    @ParameterizedTest
+    @ValueSource(strings = {ReviewRewardOutcome.REVOKED, ReviewRewardOutcome.ALREADY_REVOKED, ReviewRewardOutcome.NOTHING_TO_REVOKE})
+    void revokeCallsTheRevokeRpc(String outcome) {
+        var task = leased(ReviewRewardKind.REVOKE);
         when(users.revokeReviewReward(task.getBookingId(), task.getGuestId(), task.getReviewId()))
-                .thenReturn(ReviewRewardResult.newBuilder().setOutcome(ReviewRewardOutcome.REVOKED).build());
+                .thenReturn(ReviewRewardResult.newBuilder().setOutcome(outcome).build());
+        when(tasks.markDone(any(), any(), anyString(), any())).thenReturn(1);
         worker.process(task);
-        assertThat(task.getStatus()).isEqualTo(ReviewRewardStatus.DONE);
-        assertThat(task.getOutcome()).isEqualTo(ReviewRewardOutcome.REVOKED);
+        verify(tasks).markDone(task.getId(), task.getNextAttemptAt(), outcome, NOW);
         verify(users, never()).grantReviewReward(any(), any(), any());
         assertThat(count(ReviewRewardKind.REVOKE, "done")).isEqualTo(1);
     }
 
     @ParameterizedTest
-    @EnumSource(value = Status.Code.class, names = {"UNAVAILABLE", "DEADLINE_EXCEEDED", "UNIMPLEMENTED", "INTERNAL", "UNKNOWN"})
-    void transientAndOldServerErrorsStayPendingWithBackoff(Status.Code code) {
-        var task = task(ReviewRewardKind.GRANT);
-        when(users.grantReviewReward(any(), any(), any())).thenThrow(new io.grpc.StatusRuntimeException(Status.fromCode(code)));
+    @ValueSource(strings = {ReviewRewardOutcome.REVOKED, "", "SOMETHING_NEW"})
+    void anOutcomeThatDoesNotMatchTheKindIsParked(String outcome) {
+        var task = leased(ReviewRewardKind.GRANT);
+        when(users.grantReviewReward(any(), any(), any())).thenReturn(ReviewRewardResult.newBuilder().setOutcome(outcome).build());
+        when(tasks.markReviewRequired(any(), any(), anyString(), any())).thenReturn(1);
         worker.process(task);
-        assertThat(task.getStatus()).isEqualTo(ReviewRewardStatus.PENDING);
-        assertThat(task.getAttempts()).isEqualTo(1);
-        assertThat(task.getNextAttemptAt()).isEqualTo(NOW.plusSeconds(30));
-        assertThat(task.getLastError()).isEqualTo("GRPC_" + code.name());
+        verify(tasks).markReviewRequired(task.getId(), task.getNextAttemptAt(), "UNEXPECTED_OUTCOME", NOW);
+        verify(tasks, never()).markDone(any(), any(), anyString(), any());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Status.Code.class, names = {"UNAVAILABLE", "DEADLINE_EXCEEDED", "UNIMPLEMENTED", "INTERNAL", "UNKNOWN", "PERMISSION_DENIED", "UNAUTHENTICATED"})
+    void transientAuthAndOldServerErrorsStayPendingWithBackoff(Status.Code code) {
+        var task = leased(ReviewRewardKind.GRANT);
+        when(users.grantReviewReward(any(), any(), any())).thenThrow(new io.grpc.StatusRuntimeException(Status.fromCode(code)));
+        when(tasks.markRetry(any(), any(), any(), anyString(), any())).thenReturn(1);
+        worker.process(task);
+        verify(tasks).markRetry(task.getId(), task.getNextAttemptAt(), NOW.plusSeconds(30), "GRPC_" + code.name(), NOW);
+        verify(tasks, never()).markReviewRequired(any(), any(), anyString(), any());
         assertThat(count(ReviewRewardKind.GRANT, "retry")).isEqualTo(1);
     }
 
     @Test
-    void transportFailureWithoutAStatusAlsoRetries() {
-        var task = task(ReviewRewardKind.GRANT);
+    void transportFailureWithoutAStatusAlsoRetriesWithoutLeakingDetail() {
+        var task = leased(ReviewRewardKind.GRANT);
         when(users.grantReviewReward(any(), any(), any())).thenThrow(new IllegalStateException("private detail"));
+        when(tasks.markRetry(any(), any(), any(), anyString(), any())).thenReturn(1);
         worker.process(task);
-        assertThat(task.getStatus()).isEqualTo(ReviewRewardStatus.PENDING);
-        assertThat(task.getLastError()).isEqualTo("ERROR_IllegalStateException").doesNotContain("private");
+        verify(tasks).markRetry(task.getId(), task.getNextAttemptAt(), NOW.plusSeconds(30), "ERROR_IllegalStateException", NOW);
     }
 
     @Test
@@ -115,57 +132,79 @@ class ReviewRewardWorkerTest {
     }
 
     @Test
-    void repeatedFailuresKeepIncreasingTheDelay() {
-        var task = task(ReviewRewardKind.GRANT);
+    void laterAttemptsUseALongerDelay() {
+        var task = leased(ReviewRewardKind.GRANT);
+        task.setAttempts(2);
         when(users.grantReviewReward(any(), any(), any())).thenThrow(new io.grpc.StatusRuntimeException(Status.UNAVAILABLE));
+        when(tasks.markRetry(any(), any(), any(), anyString(), any())).thenReturn(1);
         worker.process(task);
-        worker.process(task);
-        worker.process(task);
-        assertThat(task.getAttempts()).isEqualTo(3);
-        assertThat(task.getNextAttemptAt()).isEqualTo(NOW.plusSeconds(120));
-        assertThat(task.getStatus()).isEqualTo(ReviewRewardStatus.PENDING);
+        verify(tasks).markRetry(task.getId(), task.getNextAttemptAt(), NOW.plusSeconds(120), "GRPC_UNAVAILABLE", NOW);
     }
 
     @ParameterizedTest
-    @EnumSource(value = Status.Code.class, names = {"FAILED_PRECONDITION", "INVALID_ARGUMENT", "PERMISSION_DENIED", "UNAUTHENTICATED"})
+    @EnumSource(value = Status.Code.class, names = {"FAILED_PRECONDITION", "INVALID_ARGUMENT"})
     void permanentErrorsParkTheTaskForReview(Status.Code code) {
-        var task = task(ReviewRewardKind.REVOKE);
+        var task = leased(ReviewRewardKind.REVOKE);
         when(users.revokeReviewReward(any(), any(), any())).thenThrow(new io.grpc.StatusRuntimeException(Status.fromCode(code)));
+        when(tasks.markReviewRequired(any(), any(), anyString(), any())).thenReturn(1);
         worker.process(task);
-        assertThat(task.getStatus()).isEqualTo(ReviewRewardStatus.REVIEW_REQUIRED);
-        assertThat(task.getLastError()).isEqualTo("GRPC_" + code.name());
-        assertThat(task.getAttempts()).isZero();
+        verify(tasks).markReviewRequired(task.getId(), task.getNextAttemptAt(), "GRPC_" + code.name(), NOW);
         assertThat(count(ReviewRewardKind.REVOKE, "review_required")).isEqualTo(1);
     }
 
     @Test
-    void aTaskResolvedElsewhereIsNotOverwritten() {
-        var task = task(ReviewRewardKind.GRANT);
-        task.setStatus(ReviewRewardStatus.DONE);
-        task.setOutcome(ReviewRewardOutcome.GRANTED);
-        when(users.grantReviewReward(any(), any(), any())).thenThrow(new io.grpc.StatusRuntimeException(Status.FAILED_PRECONDITION));
+    void aStaleWorkerThatLostTheLeaseRecordsNoMetric() {
+        var task = leased(ReviewRewardKind.GRANT);
+        when(users.grantReviewReward(any(), any(), any()))
+                .thenReturn(ReviewRewardResult.newBuilder().setOutcome(ReviewRewardOutcome.GRANTED).build());
+        when(tasks.markDone(any(), any(), anyString(), any())).thenReturn(0);
         worker.process(task);
-        assertThat(task.getStatus()).isEqualTo(ReviewRewardStatus.DONE);
+        assertThat(count(ReviewRewardKind.GRANT, "done")).isZero();
     }
 
     @Test
-    void claimLeasesTheTasksSoOtherInstancesAndLaterPassesSkipThem() {
-        var due = task(ReviewRewardKind.GRANT);
-        when(tasks.claimDue(NOW, 10)).thenReturn(List.of(due));
-        var claimed = worker.claim();
-        assertThat(claimed).containsExactly(due);
-        assertThat(due.getNextAttemptAt()).isEqualTo(NOW.plus(Duration.ofMinutes(2)));
+    void aStaleWorkerFailureDoesNotCountAsRetryEither() {
+        var task = leased(ReviewRewardKind.GRANT);
+        when(users.grantReviewReward(any(), any(), any())).thenThrow(new io.grpc.StatusRuntimeException(Status.UNAVAILABLE));
+        when(tasks.markRetry(any(), any(), any(), anyString(), any())).thenReturn(0);
+        worker.process(task);
+        assertThat(count(ReviewRewardKind.GRANT, "retry")).isZero();
+    }
+
+    @Test
+    void claimLeasesOneTaskAtATimeAndTruncatesToMicroseconds() {
+        var due = ReviewRewardTask.pending(ReviewRewardKind.GRANT, UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), NOW.minusSeconds(60));
+        when(tasks.claimDue(NOW, 1)).thenReturn(List.of(due));
+        var claimed = worker.claimOne();
+        assertThat(claimed).isSameAs(due);
+        assertThat(due.getNextAttemptAt()).isEqualTo(NOW.plus(LEASE));
         assertThat(due.getStatus()).isEqualTo(ReviewRewardStatus.PENDING);
     }
 
     @Test
-    void runProcessesClaimedTasksAndPurgesOldDoneTasks() {
-        var due = task(ReviewRewardKind.GRANT);
-        when(tasks.claimDue(eq(NOW), anyInt())).thenReturn(List.of(due));
+    void claimReturnsNullWhenNothingIsDue() {
+        when(tasks.claimDue(NOW, 1)).thenReturn(List.of());
+        assertThat(worker.claimOne()).isNull();
+    }
+
+    @Test
+    void runProcessesTasksUntilNoneAreDueWithoutPurging() {
+        var first = ReviewRewardTask.pending(ReviewRewardKind.GRANT, UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), NOW);
+        var second = ReviewRewardTask.pending(ReviewRewardKind.REVOKE, UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), NOW);
+        when(tasks.claimDue(eq(NOW), eq(1))).thenReturn(List.of(first)).thenReturn(List.of(second)).thenReturn(List.of());
         when(users.grantReviewReward(any(), any(), any()))
                 .thenReturn(ReviewRewardResult.newBuilder().setOutcome(ReviewRewardOutcome.GRANTED).build());
+        when(users.revokeReviewReward(any(), any(), any()))
+                .thenReturn(ReviewRewardResult.newBuilder().setOutcome(ReviewRewardOutcome.REVOKED).build());
         worker.run();
-        assertThat(due.getStatus()).isEqualTo(ReviewRewardStatus.DONE);
+        verify(tasks).markDone(eq(first.getId()), any(), eq(ReviewRewardOutcome.GRANTED), any());
+        verify(tasks).markDone(eq(second.getId()), any(), eq(ReviewRewardOutcome.REVOKED), any());
+        verify(tasks, never()).purgeDoneBefore(any());
+    }
+
+    @Test
+    void purgeRunsOnItsOwnScheduleAndRemovesDoneTasksOlderThan90Days() {
+        worker.purgeScheduled();
         verify(tasks).purgeDoneBefore(NOW.minus(Duration.ofDays(90)));
     }
 
@@ -174,6 +213,13 @@ class ReviewRewardWorkerTest {
         when(tasks.claimDue(any(), anyInt())).thenThrow(new IllegalStateException("database down"));
         worker.run();
         verify(users, never()).grantReviewReward(any(), any(), any());
+    }
+
+    @Test
+    void leaseMustExceedTheRpcDeadlineWithAMargin() {
+        assertThatThrownBy(() -> newWorker(Duration.ofSeconds(15), Duration.ofSeconds(5)))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("lease-seconds");
+        assertThat(newWorker(Duration.ofSeconds(16), Duration.ofSeconds(5))).isNotNull();
     }
 
     @Test
@@ -187,6 +233,7 @@ class ReviewRewardWorkerTest {
         var runner = new ApplicationContextRunner()
                 .withBean(ReviewRewardTaskRepository.class, () -> tasks)
                 .withBean(UserGrpcClient.class, () -> users)
+                
                 .withBean(ReviewRewardMetrics.class, () -> new ReviewRewardMetrics(registry, tasks))
                 .withBean(PlatformTransactionManager.class, () -> mock(PlatformTransactionManager.class))
                 .withUserConfiguration(ReviewRewardWorker.class);

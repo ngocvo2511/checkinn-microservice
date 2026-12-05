@@ -11,7 +11,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @NoArgsConstructor
-public class ReviewRewardTask {
+public class ReviewRewardTask implements org.springframework.data.domain.Persistable<UUID> {
 
     @Id
     private UUID id;
@@ -51,6 +51,22 @@ public class ReviewRewardTask {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Transient
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private boolean fresh;
+
+    @Override
+    public boolean isNew() {
+        return fresh;
+    }
+
+    @PostLoad
+    @PostPersist
+    void markStored() {
+        fresh = false;
+    }
+
     public static ReviewRewardTask pending(ReviewRewardKind kind, UUID reviewId, UUID bookingId, UUID guestId, Instant now) {
         ReviewRewardTask task = new ReviewRewardTask();
         task.id = UUID.randomUUID();
@@ -62,6 +78,7 @@ public class ReviewRewardTask {
         task.nextAttemptAt = now;
         task.createdAt = now;
         task.updatedAt = now;
+        task.fresh = true;
         return task;
     }
 }

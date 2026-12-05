@@ -18,3 +18,5 @@ CREATE TABLE review_reward_tasks (
 );
 
 CREATE INDEX idx_review_reward_tasks_pending ON review_reward_tasks (status, next_attempt_at) WHERE status = 'PENDING';
+
+CREATE INDEX idx_review_reward_tasks_done_purge ON review_reward_tasks (updated_at) WHERE status = 'DONE';

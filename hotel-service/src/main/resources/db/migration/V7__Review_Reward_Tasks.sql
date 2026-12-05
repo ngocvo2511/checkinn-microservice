@@ -16,3 +16,6 @@ CREATE TABLE IF NOT EXISTS review_reward_tasks (
 
 CREATE INDEX IF NOT EXISTS idx_review_reward_tasks_pending
     ON review_reward_tasks (status, next_attempt_at) WHERE status = 'PENDING';
+
+CREATE INDEX IF NOT EXISTS idx_review_reward_tasks_done_purge
+    ON review_reward_tasks (updated_at) WHERE status = 'DONE';
