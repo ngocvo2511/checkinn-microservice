@@ -21,7 +21,8 @@ spring:
           # carry the rate limiters. An auto-created /travel-social-service/** route would bypass them.
           # ai-agent-service is reachable only through the explicit /api/agent/conversations route below (it does not
           # register with Eureka today; the exclusion keeps a future registration from exposing /ai-agent-service/**).
-          include-expression: "!serviceId.equalsIgnoreCase('travel-social-service') && !serviceId.equalsIgnoreCase('ai-agent-service')"
+          # order-service is reachable only through the explicit order route, which strips identity headers.
+          include-expression: "!serviceId.equalsIgnoreCase('travel-social-service') && !serviceId.equalsIgnoreCase('ai-agent-service') && !serviceId.equalsIgnoreCase('order-service')"
       globalcors:
         add-to-simple-url-handler-mapping: true
         corsConfigurations:
@@ -137,6 +138,15 @@ spring:
         - id: tour-service
           uri: lb://tour-service
           predicates: [Path=/api/tours/**]
+        # Paths pass through unchanged. order-service takes identity only from the JWT; identity headers are
+        # stripped anyway so none is ever forwarded. The VNPay IPN/return under /api/orders/payments/vnpay/** is public.
+        - id: order-service
+          uri: lb://order-service
+          predicates:
+            - Path=/api/trips, /api/trips/**, /api/orders, /api/orders/**, /api/admin/orders/**
+          filters:
+            - RemoveRequestHeader=X-User-Id
+            - RemoveRequestHeader=X-User-Role
       default-filters:
         - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
   boot:

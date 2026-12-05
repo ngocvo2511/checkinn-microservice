@@ -1,0 +1,57 @@
+package com.example.orderservice.domain;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.Instant;
+import java.util.UUID;
+
+/** One VNPay attempt. At most one OPEN attempt per order (partial unique index). */
+@Getter
+@Setter
+@Entity
+@Table(name = "order_payments")
+public class OrderPayment extends AuditedEntity {
+
+    @Column(name = "order_id", nullable = false, updatable = false)
+    private UUID orderId;
+
+    @Column(name = "txn_ref", nullable = false, updatable = false, length = 64)
+    private String txnRef;
+
+    @Column(name = "amount", nullable = false, updatable = false)
+    private long amount;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "state", nullable = false, length = 32)
+    private PaymentState state;
+
+    @Column(name = "expires_at", nullable = false)
+    private Instant expiresAt;
+
+    @Column(name = "provider_transaction_no", length = 64)
+    private String providerTransactionNo;
+
+    @Column(name = "response_code", length = 16)
+    private String responseCode;
+
+    @Column(name = "transaction_status", length = 16)
+    private String transactionStatus;
+
+    @Column(name = "bank_code", length = 32)
+    private String bankCode;
+
+    @Column(name = "paid_at")
+    private Instant paidAt;
+
+    @Column(name = "late", nullable = false)
+    private boolean late;
+
+    @Column(name = "review_reason", length = 200)
+    private String reviewReason;
+}
