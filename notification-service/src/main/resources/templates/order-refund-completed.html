@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body style="font-family: Arial, sans-serif;">
+<div style="max-width: 600px; margin: 0 auto;">
+    <h2 style="color: #4CAF50;">Hoàn tiền thành công</h2>
+    <p>Xin chào <strong th:text="${userName}">Khách</strong>,</p>
+    <p>Chúng tôi đã hoàn tiền cho đơn <strong th:text="${orderTitle}">Đơn</strong>.</p>
+
+    <div style="background-color: #f5f5f5; padding: 15px; border-radius: 5px; margin: 20px 0;">
+        <ul style="list-style: none; padding: 0;">
+            <li><strong>Số tiền hoàn:</strong> <span th:text="${amount}">588.000 VNĐ</span></li>
+            <li th:if="${hasPoints}"><strong>Điểm được hoàn lại:</strong> <span th:text="${pointsReturned}">0</span> điểm</li>
+            <li><strong>Lý do:</strong> <span th:text="${reasonText}">Hủy dịch vụ</span></li>
+            <li th:if="${leg != null}"><strong>Dịch vụ:</strong> <span th:text="${leg.typeLabel} + ': ' + ${leg.title}">Tour: A</span></li>
+            <li th:if="${completedAt != null}"><strong>Hoàn tất lúc:</strong> <span th:text="${completedAt}">01/01/2027 12:00</span></li>
+            <li th:if="${externalRef != null}"><strong>Mã giao dịch hoàn tiền:</strong> <span th:text="${externalRef}">ref</span></li>
+            <li><strong>Mã đơn:</strong> #<span th:text="${orderId}">id</span></li>
+        </ul>
+    </div>
+
+    <p style="color: #666;">Thời gian tiền về tài khoản phụ thuộc vào ngân hàng của bạn.</p>
+    <hr style="margin: 30px 0; border: none; border-top: 1px solid #ddd;"/>
+    <p style="color: #999; font-size: 12px;">Đây là email tự động, vui lòng không trả lời email này.</p>
+</div>
+</body>
+</html>
