@@ -303,64 +303,229 @@ public final class HostedRunner {
         String defaults="with a as (select x.* from (values ('r'::\"char\"),('S'::\"char\"),('f'::\"char\")) k(kind) cross join lateral aclexplode(coalesce((select defaclacl from pg_default_acl where defaclrole=current_user::regrole and defaclnamespace=0 and defaclobjtype=k.kind),acldefault(k.kind,current_user::regrole))) x union all select x.* from pg_default_acl d cross join lateral aclexplode(d.defaclacl) x where d.defaclrole=current_user::regrole and d.defaclnamespace='public'::regnamespace) select count(*) from a where grantee=0 or exists(select 1 from pg_roles r where r.rolname in ('anon','authenticated','service_role') and (r.oid=a.grantee or pg_has_role(r.oid,a.grantee,'MEMBER')))";
         require(((Number)scalar(c,defaults)).longValue()==0,"UNSAFE_CREATOR_DEFAULT_ACL");
     }
-    static void approval(Target t,Path manifest,Path migration) throws Exception {
-        Properties a=new Properties(); try(var in=Files.newInputStream(Path.of(env("BATCH6B_APPROVAL_FILE")))) { a.load(in); }
-        validateApproval(t,manifest,migration,a);
+    /** Bytes are read once; Flyway later runs a private copy of exactly these bytes. */
+    record CanonicalMigration(int version,String script,String sha,byte[] bytes) {
+        @Override public boolean equals(Object o) {
+            return o instanceof CanonicalMigration m && version==m.version && script.equals(m.script) && sha.equals(m.sha);
+        }
+        @Override public int hashCode() {return Objects.hash(version,script,sha);}
+        @Override public String toString() {return script+"@"+sha;}
     }
-    static void validateApproval(Target t,Path manifest,Path migration,Properties a) throws Exception {
-        require("canonical-v1".equals(field(a,"operation")) && "supabase-dev".equals(field(a,"environment")),"APPROVAL_SCOPE");
-        require(field(a,"manifestSha256").equals(sha(manifest)) && field(a,"service").equals(t.owner) && field(a,"project").equals(t.project),"APPROVAL_TARGET");
-        require(field(a,"v1Sha256").equals(sha(migration)) && field(a,"inventorySha256").equals(t.inventorySha),"APPROVAL_HASH");
+    record AppliedMigration(String version,String script,String type,boolean success,Integer checksum) {}
+    static final java.util.regex.Pattern CANONICAL_FILE=java.util.regex.Pattern.compile("V([1-9][0-9]{0,3})__[A-Za-z0-9_]+\\.sql");
+    static final java.util.regex.Pattern VERSION_SHA_KEY=java.util.regex.Pattern.compile("v([1-9][0-9]{0,3})Sha256");
+
+    // V1 stays bound to the original bootstrap hash; every later file needs its own reviewed
+    // manifest hash so an unreviewed or edited follow-up can never reach Flyway.
+    static List<CanonicalMigration> canonicalChain(Path dir,Target t) throws Exception {
+        TreeMap<Integer,Path> byVersion=new TreeMap<>();
+        try(var files=Files.list(dir)) {
+            for(Path file:files.toList()) {
+                var m=CANONICAL_FILE.matcher(file.getFileName().toString());
+                require(m.matches() && Files.isRegularFile(file,LinkOption.NOFOLLOW_LINKS),"CANONICAL_LOCATION_ONLY");
+                require(byVersion.put(Integer.parseInt(m.group(1)),file)==null,"CANONICAL_DUPLICATE_VERSION");
+            }
+        }
+        require(!byVersion.isEmpty() && byVersion.firstKey()==1 && byVersion.lastKey()==byVersion.size(),"CANONICAL_VERSION_GAP");
+        require(byVersion.get(1).getFileName().toString().equals("V1__canonical_schema.sql"),"CANONICAL_LOCATION_ONLY");
+        String prefix=t.owner()+".";
+        for(String key:t.manifest().stringPropertyNames()) {
+            if(!key.startsWith(prefix)) continue;
+            var m=VERSION_SHA_KEY.matcher(key.substring(prefix.length()));
+            if(m.matches()) require(byVersion.containsKey(Integer.parseInt(m.group(1))),"CANONICAL_MANIFEST_VERSION_MISSING");
+        }
+        List<CanonicalMigration> chain=new ArrayList<>();
+        for(var entry:byVersion.entrySet()) {
+            byte[] bytes=Files.readAllBytes(entry.getValue());
+            String digest=sha(bytes);
+            if(entry.getKey()==1) require(digest.equals(t.migrationSha()),"V1_HASH");
+            else require(digest.equals(t.manifest().getProperty(prefix+"v"+entry.getKey()+"Sha256")),"CANONICAL_UNAPPROVED_MIGRATION");
+            chain.add(new CanonicalMigration(entry.getKey(),entry.getValue().getFileName().toString(),digest,bytes));
+        }
+        return List.copyOf(chain);
+    }
+    static void requireUnchanged(Path dir,Target t,List<CanonicalMigration> chain) throws Exception {
+        List<CanonicalMigration> again;
+        try {again=canonicalChain(dir,t);}
+        catch(IllegalStateException ex) {throw new IllegalStateException("CANONICAL_FILES_CHANGED_STOP");}
+        require(chain.equals(again),"CANONICAL_FILES_CHANGED_STOP");
+    }
+    // Flyway reads the staged copy, so a file swapped in the source tree after hashing is never executed.
+    static Path stageApproved(List<CanonicalMigration> chain) throws Exception {
+        Path dir;
+        try {
+            dir=Files.createTempDirectory("checkinn-canonical-",java.nio.file.attribute.PosixFilePermissions.asFileAttribute(
+                java.nio.file.attribute.PosixFilePermissions.fromString("rwx------")));
+        } catch(UnsupportedOperationException windows) {
+            // Windows: the per-user temp directory's inherited ACL already limits access to the operator.
+            dir=Files.createTempDirectory("checkinn-canonical-");
+        }
+        for(CanonicalMigration m:chain) Files.write(dir.resolve(m.script()),m.bytes(),StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE);
+        for(CanonicalMigration m:chain) require(sha(dir.resolve(m.script())).equals(m.sha()),"STAGED_COPY_MISMATCH");
+        return dir;
+    }
+    static void deleteStaged(Path dir) {
+        if(dir==null) return;
+        try(var files=Files.list(dir)) {for(Path f:files.toList()) Files.deleteIfExists(f);} catch(Exception ignored) {}
+        try {Files.deleteIfExists(dir);} catch(Exception ignored) {}
+    }
+    // Same internal calculator Flyway 10.22 uses for SQL migrations (UTF-8, line based, BOM ignored);
+    // pinned with the module version like the pgJDBC TLS adapter above.
+    static int flywayChecksum(CanonicalMigration m) {
+        return org.flywaydb.core.internal.resolver.ChecksumCalculator.calculate(
+            new org.flywaydb.core.internal.resource.StringResource(new String(m.bytes(),java.nio.charset.StandardCharsets.UTF_8)));
+    }
+    static List<AppliedMigration> appliedHistory(Connection c) throws SQLException {
+        require(scalar(c,"select to_regclass('public.flyway_schema_history')")!=null,"UPGRADE_REQUIRES_CANONICAL_HISTORY");
+        List<AppliedMigration> rows=new ArrayList<>();
+        try(var s=c.createStatement()) {
+            s.setQueryTimeout(20);
+            try(var r=s.executeQuery("select version,script,type,success,checksum from public.flyway_schema_history order by installed_rank")) {
+                while(r.next()) rows.add(new AppliedMigration(r.getString(1),r.getString(2),r.getString(3),r.getBoolean(4),(Integer)r.getObject(5)));
+            }
+        }
+        return rows;
+    }
+    static boolean matches(AppliedMigration row,CanonicalMigration expected) {
+        return row.success() && "SQL".equals(row.type()) && String.valueOf(expected.version()).equals(row.version()) && expected.script().equals(row.script());
+    }
+    // History must be exactly V1..Vk of the current chain: no failed, repeatable, baseline or foreign rows,
+    // and each applied file must still be byte-identical to what ran.
+    static int appliedCanonicalPrefix(List<AppliedMigration> history,List<CanonicalMigration> chain) {
+        require(!history.isEmpty() && history.size()<=chain.size(),"HISTORY_NOT_CANONICAL_PREFIX");
+        for(int i=0;i<history.size();i++) {
+            AppliedMigration row=history.get(i);CanonicalMigration expected=chain.get(i);
+            require(matches(row,expected),"HISTORY_NOT_CANONICAL_PREFIX");
+            require(Objects.equals(row.checksum(),flywayChecksum(expected)),"HISTORY_CHECKSUM_MISMATCH");
+        }
+        return history.size();
+    }
+    static int upgradeBusinessSchema(Connection c,Target t,List<CanonicalMigration> chain) throws Exception {
+        int applied=appliedCanonicalPrefix(appliedHistory(c),chain);
+        reviewedEventTriggers(c,t);
+        return applied;
+    }
+    static void verifyHistory(List<AppliedMigration> history,List<CanonicalMigration> chain) {
+        require(history.size()==chain.size(),"HISTORY_COUNT");
+        for(int i=0;i<chain.size();i++) {
+            require(matches(history.get(i),chain.get(i)),"HISTORY_VERSION");
+            require(Objects.equals(history.get(i).checksum(),flywayChecksum(chain.get(i))),"HISTORY_CHECKSUM_MISMATCH");
+        }
+    }
+    static Properties approvalFile() throws Exception {
+        Properties a=new Properties(); try(var in=Files.newInputStream(Path.of(env("BATCH6B_APPROVAL_FILE")))) { a.load(in); }
+        return a;
+    }
+    /** Returns the applied version the approval was granted from; the live history must match it before any write. */
+    static int validateApproval(Target t,Path manifest,List<CanonicalMigration> chain,boolean upgrade,Properties a) throws Exception {
+        String operation=field(a,"operation");
+        int from;
+        if(upgrade) {
+            require("canonical-upgrade".equals(operation),"APPROVAL_SCOPE");
+            from=Integer.parseInt(field(a,"fromVersion"));
+            require(from>=1 && from<chain.size(),"APPROVAL_VERSION_RANGE");
+        } else {
+            require("canonical-bootstrap".equals(operation) || ("canonical-v1".equals(operation) && chain.size()==1),"APPROVAL_SCOPE");
+            from=0;
+        }
+        require("supabase-dev".equals(field(a,"environment")),"APPROVAL_SCOPE");
+        if(!"canonical-v1".equals(operation)) require(String.valueOf(chain.size()).equals(field(a,"toVersion")),"APPROVAL_VERSION_RANGE");
+        require(field(a,"manifestSha256").equals(sha(manifest)) && field(a,"service").equals(t.owner()) && field(a,"project").equals(t.project()),"APPROVAL_TARGET");
+        Set<Integer> approved=new TreeSet<>(),pending=new TreeSet<>();
+        for(String key:a.stringPropertyNames()) { var m=VERSION_SHA_KEY.matcher(key); if(m.matches()) approved.add(Integer.parseInt(m.group(1))); }
+        for(CanonicalMigration m:chain.subList(from,chain.size())) {
+            pending.add(m.version());
+            require(m.sha().equals(a.getProperty("v"+m.version()+"Sha256")),"APPROVAL_HASH");
+        }
+        require(approved.equals(pending),"APPROVAL_EXACT_PENDING_SET");
+        require(field(a,"inventorySha256").equals(t.inventorySha()),"APPROVAL_HASH");
         require(Instant.parse(field(a,"expiresAt")).isAfter(Instant.now()) && Instant.parse(field(a,"expiresAt")).isBefore(Instant.now().plus(Duration.ofHours(24))),"APPROVAL_EXPIRY");
         for(String key:List.of("mappingApproved","migrationApproved","securityReviewed","dataApiDisabledOrPublicUnexposed","exclusiveDdlWindow","appsStopped")) require("true".equals(field(a,key)),"APPROVAL_GATE");
         require(!field(a,"approvedBy").isBlank(),"APPROVER");
+        return from;
+    }
+    static Target withInventory(Target t,String inventorySha) {
+        return new Target(t.owner(),t.project(),t.mode(),t.url(),t.login(),t.sqlUser(),t.major(),t.migrationSha(),inventorySha,t.manifest());
+    }
+    // The bootstrap inventory (empty schema) stays as provenance; an upgrade is bound to the pinned
+    // post-migration hash of the previous successful run instead.
+    static Target forCommand(Target t,boolean upgrade,boolean write) {
+        if(!upgrade) return t;
+        String pin=t.manifest().getProperty(t.owner()+".upgradeInventorySha256","");
+        require(!write || pin.matches("[0-9a-f]{64}"),"UPGRADE_INVENTORY_PIN_REQUIRED");
+        return withInventory(t,pin);
+    }
+    static void requireWritable(int applied,int chainSize,int approvedFrom,String observed,String pinned) {
+        require(applied<chainSize,"NO_PENDING_CANONICAL_MIGRATIONS");
+        require(applied==approvedFrom,"APPROVAL_FROM_VERSION");
+        require(observed.equals(pinned),"INVENTORY_CHANGED_STOP");
     }
 
+    static final Set<String> COMMANDS=Set.of("preflight","migrate","preflight-upgrade","upgrade");
     static void run(String[] args) throws Exception {
-        require(args.length==2 && Set.of("preflight","migrate").contains(args[0]),"USAGE_PREFLIGHT_OR_MIGRATE_OWNER");
+        require(args.length==2 && COMMANDS.contains(args[0]),"USAGE_PREFLIGHT_MIGRATE_OR_UPGRADE_OWNER");
+        boolean upgrade=args[0].endsWith("upgrade"),write=args[0].equals("migrate")||args[0].equals("upgrade");
         Path manifest=Path.of(env("BATCH6B_TARGET_MANIFEST")).toRealPath();
         Properties p=new Properties(); try(var in=Files.newInputStream(manifest)){p.load(in);}
-        Target t=target(p,args[1]);
+        Target t=forCommand(target(p,args[1]),upgrade,write);
         Path root=Path.of(env("BATCH6B_BACKEND_ROOT")).toRealPath();
-        Path dir=root.resolve(t.owner+"-service/src/main/resources/db/canonical").toRealPath();
-        Path v1=dir.resolve("V1__canonical_schema.sql");
-        try(var files=Files.list(dir)){require(files.toList().equals(List.of(v1)),"CANONICAL_LOCATION_ONLY");}
-        require(sha(v1).equals(t.migrationSha),"V1_HASH");
-        if(args[0].equals("migrate")) approval(t,manifest,v1);
+        Path dir=root.resolve(t.owner()+"-service/src/main/resources/db/canonical").toRealPath();
+        List<CanonicalMigration> chain=canonicalChain(dir,t);
+        int approvedFrom=write?validateApproval(t,manifest,chain,upgrade,approvalFile()):-1;
         controlPlane(t);
-        System.out.println(t.owner+" CONTROL_PLANE_IDENTITY_PASS");
-        PGSimpleDataSource raw=new PGSimpleDataSource(); raw.setUrl(t.url); raw.setUser(t.login); raw.setPassword(env(t.owner.toUpperCase(Locale.ROOT)+"_MIGRATION_DB_PASSWORD"));
-        GuardedSource ds=new GuardedSource(t,raw,args[0].equals("preflight"));
+        System.out.println(t.owner()+" CONTROL_PLANE_IDENTITY_PASS");
+        PGSimpleDataSource raw=new PGSimpleDataSource(); raw.setUrl(t.url()); raw.setUser(t.login()); raw.setPassword(env(t.owner().toUpperCase(Locale.ROOT)+"_MIGRATION_DB_PASSWORD"));
+        GuardedSource ds=new GuardedSource(t,raw,!write);
         Path lockDir=root.resolve(".local/batch6b-locks"); Files.createDirectories(lockDir);
-        try(var channel=FileChannel.open(lockDir.resolve(t.project+".lock"),StandardOpenOption.CREATE,StandardOpenOption.WRITE); var lock=channel.tryLock()) {
+        try(var channel=FileChannel.open(lockDir.resolve(t.project()+".lock"),StandardOpenOption.CREATE,StandardOpenOption.WRITE); var lock=channel.tryLock()) {
             require(lock!=null,"DEPLOYMENT_MUTEX");
-            String hash;
+            String hash; int applied;
             try(Connection c=ds.getConnection()) {
                 c.setReadOnly(true); c.setAutoCommit(false);
-                try { cleanBusinessSchema(c,t); hash=inventory(c); security(c,t); }
+                try { applied=readOnlyState(c,t,chain,upgrade); hash=inventory(c); security(c,t); }
                 finally {c.rollback();}
             }
-            System.out.println(t.owner+" PREFLIGHT_SQL_PASS inventorySha256="+hash);
-            if(args[0].equals("preflight")) {
+            System.out.println(t.owner()+" PREFLIGHT_SQL_PASS inventorySha256="+hash+" appliedVersion="+applied+" canonicalVersions="+chain.size());
+            if(!write) {
+                if(upgrade) {
+                    String pin=t.inventorySha();
+                    System.out.println(t.owner()+" PINNED upgradeInventorySha256="+(pin.isBlank()?"MISSING":pin)
+                        +(hash.equals(pin)?" PIN_MATCH":" UPGRADE_INVENTORY_PIN_MISMATCH_REVIEW_REQUIRED"));
+                }
+                if(applied==chain.size()) {System.out.println(t.owner()+" NO_PENDING_CANONICAL_MIGRATIONS"); return;}
                 System.out.println("HOSTED_SECURITY_REVIEW_AND_EXACT_MIGRATION_APPROVAL_REQUIRED"); return;
             }
-            require(hash.equals(t.inventorySha),"INVENTORY_CHANGED_STOP");
-            // Repeat control-plane and fresh catalog immediately before allowing Flyway metadata writes.
+            requireWritable(applied,chain.size(),approvedFrom,hash,t.inventorySha());
+            // Repeat control-plane, file hashes and fresh catalog immediately before allowing Flyway metadata writes.
             controlPlane(t);
+            requireUnchanged(dir,t,chain);
             try(Connection c=ds.getConnection()) {
                 c.setReadOnly(true);c.setAutoCommit(false);
-                try {cleanBusinessSchema(c,t);security(c,t);require(hash.equals(inventory(c)),"PREFLIGHT_DRIFT");} finally{c.rollback();}
+                try {
+                    require(readOnlyState(c,t,chain,upgrade)==applied,"PREFLIGHT_DRIFT");
+                    security(c,t);require(hash.equals(inventory(c)),"PREFLIGHT_DRIFT");
+                } finally{c.rollback();}
             }
-            Flyway f=canonicalFlyway(ds,dir);
-            require(f.migrate().migrationsExecuted==1,"V1_MIGRATION_COUNT");
-            f.validate();
-            try(Connection c=ds.getConnection()) {
-                require(((Number)scalar(c,"select count(*) from public.flyway_schema_history")).longValue()==1,"HISTORY_COUNT");
-                require(((Number)scalar(c,"select count(*) from public.flyway_schema_history where version='1' and type='SQL' and script='V1__canonical_schema.sql' and success")).longValue()==1,"HISTORY_V1");
-            }
-            require(f.migrate().migrationsExecuted==0,"RERUN_NOT_NOOP");
-            System.out.println(t.owner+" V1_PASS RERUN_NOOP_PASS; catalog/runtime/API acceptance still required");
+            Path staged=stageApproved(chain);
+            try {
+                Flyway f=canonicalFlyway(ds,staged);
+                require(f.migrate().migrationsExecuted==chain.size()-applied,"CANONICAL_MIGRATION_COUNT");
+                f.validate();
+                String after;
+                try(Connection c=ds.getConnection()) {
+                    c.setReadOnly(true);c.setAutoCommit(false);
+                    try {verifyHistory(appliedHistory(c),chain);after=inventory(c);} finally {c.rollback();}
+                }
+                require(f.migrate().migrationsExecuted==0,"RERUN_NOT_NOOP");
+                System.out.println(t.owner()+" CANONICAL_V"+(applied+1)+"_TO_V"+chain.size()+"_PASS RERUN_NOOP_PASS; runtime grants and catalog/runtime/API acceptance still required");
+                System.out.println(t.owner()+" POSTMIGRATION inventorySha256="+after+" (pin as "+t.owner()+".upgradeInventorySha256 for the next upgrade)");
+            } finally {deleteStaged(staged);}
         }
+    }
+    static int readOnlyState(Connection c,Target t,List<CanonicalMigration> chain,boolean upgrade) throws Exception {
+        if(upgrade) return upgradeBusinessSchema(c,t,chain);
+        cleanBusinessSchema(c,t);
+        return 0;
     }
     static Flyway canonicalFlyway(DataSource source,Path canonicalDirectory) {
         return Flyway.configure().dataSource(source).locations("filesystem:"+canonicalDirectory.toString().replace('\\','/'))

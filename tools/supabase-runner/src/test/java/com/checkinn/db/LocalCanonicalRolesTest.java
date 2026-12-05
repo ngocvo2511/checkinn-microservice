@@ -51,11 +51,14 @@ class LocalCanonicalRolesTest {
         }
         PGSimpleDataSource source=new PGSimpleDataSource();source.setUrl(url);source.setUser(migrator);source.setPassword(migratorPassword);
         try(Connection c=source.getConnection()) {HostedRunner.cleanBusinessSchema(c);HostedRunner.security(c,target);}
-        var flyway=HostedRunner.canonicalFlyway(source,root.resolve(owner+"-service/src/main/resources/db/canonical"));
-        assertThat(flyway.migrate().migrationsExecuted).isEqualTo(1);
+        Path canonical=root.resolve(owner+"-service/src/main/resources/db/canonical");
+        long files;
+        try(var listing=Files.list(canonical)){files=listing.filter(f->f.getFileName().toString().matches("V[1-9][0-9]{0,3}__.*\\.sql")).count();}
+        var flyway=HostedRunner.canonicalFlyway(source,canonical);
+        assertThat(flyway.migrate().migrationsExecuted).isEqualTo((int)files);
         flyway.validate();assertThat(flyway.migrate().migrationsExecuted).isZero();
         try(Connection c=source.getConnection()) {
-            assertThat(HostedRunner.scalar(c,"select count(*) from public.flyway_schema_history")).isEqualTo(1L);
+            assertThat(HostedRunner.scalar(c,"select count(*) from public.flyway_schema_history")).isEqualTo(files);
             assertThat(HostedRunner.scalar(c,"select count(*) from information_schema.tables where table_schema='public' and table_name<>'flyway_schema_history'"))
                 .isEqualTo((long)info.path("tables").size());
             // Creator defaults deny API access immediately after V1, BEFORE post-migration revokes.
@@ -75,7 +78,8 @@ class LocalCanonicalRolesTest {
             for(JsonNode table:info.path("tables")) {
                 String name=table.asText();assertThat(name).matches("[a-z_][a-z0-9_]*");
                 boolean readOnly=name.equals("checkinn_feature_migrations");
-                boolean appendOnly=Set.of("loyalty_commands","points_transactions","manual_refund_audit","revenue_cash_transactions","revenue_event_receipts","regulation_snapshots").contains(name);
+                boolean appendOnly=Set.of("loyalty_commands","points_transactions","manual_refund_audit","revenue_cash_transactions","revenue_event_receipts","regulation_snapshots","leg_command_receipts").contains(name);
+                boolean insertDeleteOnly=name.equals("leg_pending_holds");
                 String column=HostedRunner.scalar(c,"select column_name from information_schema.columns where table_schema='public' and table_name='"+name+"' order by ordinal_position limit 1").toString();
                 assertThat(column).matches("[a-z_][a-z0-9_]*");
                 // Prove actual SQL permissions with zero-row commands, preserving synthetic fixtures.
@@ -85,7 +89,7 @@ class LocalCanonicalRolesTest {
                 if(canInsert) execute(c,"INSERT INTO public."+name+" SELECT * FROM public."+name+" WHERE false");
                 else denied(c,"INSERT INTO public."+name+" SELECT * FROM public."+name+" WHERE false");
                 boolean canUpdate=(Boolean)HostedRunner.scalar(c,"select has_table_privilege(current_user,'public."+name+"','UPDATE')");
-                assertThat(canUpdate).isEqualTo(!readOnly && !appendOnly);
+                assertThat(canUpdate).isEqualTo(!readOnly && !appendOnly && !insertDeleteOnly);
                 if(canUpdate) execute(c,"UPDATE public."+name+" SET "+column+"="+column+" WHERE false");
                 else denied(c,"UPDATE public."+name+" SET "+column+"="+column+" WHERE false");
                 boolean canDelete=(Boolean)HostedRunner.scalar(c,"select has_table_privilege(current_user,'public."+name+"','DELETE')");
