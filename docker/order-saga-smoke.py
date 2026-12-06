@@ -45,6 +45,36 @@ CONTACT = {'fullName': 'Order smoke guest', 'email': 'order-smoke@example.invali
 RABBIT = 'http://localhost:15672'
 
 
+# Selected by the operator display names this script creates, so rows left by an interrupted earlier run are removed too.
+TRANSPORT_SWEEP = """
+    DELETE FROM event_outbox WHERE payload->>'providerRef' IN
+        (SELECT h.id::text FROM seat_holds h JOIN departures d ON d.id = h.departure_id JOIN routes r ON r.id = d.route_id
+         WHERE r.operator_id IN (SELECT operator_id FROM operator_profiles WHERE display_name = 'Order smoke coaches'));
+    DELETE FROM seat_allocations WHERE departure_id IN
+        (SELECT d.id FROM departures d JOIN routes r ON r.id = d.route_id
+         WHERE r.operator_id IN (SELECT operator_id FROM operator_profiles WHERE display_name = 'Order smoke coaches'));
+    DELETE FROM seat_holds WHERE departure_id IN
+        (SELECT d.id FROM departures d JOIN routes r ON r.id = d.route_id
+         WHERE r.operator_id IN (SELECT operator_id FROM operator_profiles WHERE display_name = 'Order smoke coaches'));
+    DELETE FROM departures WHERE route_id IN
+        (SELECT id FROM routes WHERE operator_id IN (SELECT operator_id FROM operator_profiles WHERE display_name = 'Order smoke coaches'));
+    DELETE FROM vehicles WHERE operator_id IN (SELECT operator_id FROM operator_profiles WHERE display_name = 'Order smoke coaches');
+    DELETE FROM routes WHERE operator_id IN (SELECT operator_id FROM operator_profiles WHERE display_name = 'Order smoke coaches');
+    DELETE FROM operator_profiles WHERE display_name = 'Order smoke coaches'"""
+TOUR_SWEEP = """
+    DELETE FROM event_outbox WHERE payload->>'providerRef' IN
+        (SELECT h.id::text FROM tour_holds h JOIN tour_departures d ON d.id = h.departure_id JOIN tours t ON t.id = d.tour_id
+         WHERE t.operator_id IN (SELECT operator_id FROM operator_profiles WHERE display_name = 'Order smoke tours'));
+    DELETE FROM tour_holds WHERE departure_id IN
+        (SELECT d.id FROM tour_departures d JOIN tours t ON t.id = d.tour_id
+         WHERE t.operator_id IN (SELECT operator_id FROM operator_profiles WHERE display_name = 'Order smoke tours'));
+    DELETE FROM tour_departures WHERE tour_id IN
+        (SELECT id FROM tours WHERE operator_id IN (SELECT operator_id FROM operator_profiles WHERE display_name = 'Order smoke tours'));
+    DELETE FROM tours WHERE operator_id IN (SELECT operator_id FROM operator_profiles WHERE display_name = 'Order smoke tours');
+    DELETE FROM operator_profiles WHERE display_name = 'Order smoke tours'"""
+
+
+
 class Skip(Exception):
     pass
 
@@ -117,6 +147,8 @@ def error_code(body):
 def setup_fixtures(env):
     """Bus departures on six days, tour departures on six days and one single-room hotel room type."""
     check = env.check
+    c.sql('checkinn_transport', TRANSPORT_SWEEP)
+    c.sql('checkinn_tour', TOUR_SWEEP)
     origin, destination = c.city_pair()
     status, _ = c.http('PUT', '/api/transport/operator/profile', env.bus_operator, {'displayName': 'Order smoke coaches'})
     check(status == 200, 'fixture: bus operator profile saved')
@@ -165,6 +197,12 @@ def setup_fixtures(env):
     if not created:
         raise RuntimeError('NEEDS_ENVIRONMENT: no active approved hotel to clone a room type from')
     env.hotel = str(uuid.UUID(created.splitlines()[0]))
+    reviewer = str(uuid.uuid4())
+    c.sql('checkinn_hotel', "WITH r AS (INSERT INTO room_inventory_review_requests(id,room_id,hotel_id,previous_quantity,proposed_quantity,"
+          "source,requested_by,requested_at,status,reviewed_by,reviewed_at,review_reason) VALUES (gen_random_uuid(),'" + env.room + "','"
+          + env.hotel + "',NULL,1,'smoke fixture','" + reviewer + "',now()-interval '1 minute','APPROVED','" + reviewer
+          + "',now(),'smoke fixture') RETURNING id) INSERT INTO room_inventory_review_states(room_id,revision,latest_request_id,approved_request_id) "
+          "SELECT '" + env.room + "',2,id,id FROM r")
 
 
 def teardown_fixtures(env):
@@ -179,28 +217,13 @@ def teardown_fixtures(env):
         c.wait_for(lambda: all((get_order(t, i) or {}).get('state') not in ('HOLDING', 'NEEDS_REPLACEMENT', 'AWAITING_PAYMENT')
                                and not any(leg['pendingAction'] for leg in (get_order(t, i) or {}).get('legs', []))
                                for t, i in env.live_orders), 60)
-    statements = []
-    if env.route:
-        statements.append(('checkinn_transport', f"""
-            DELETE FROM event_outbox WHERE payload->>'providerRef' IN
-                (SELECT h.id::text FROM seat_holds h JOIN departures d ON d.id = h.departure_id WHERE d.route_id = '{env.route}');
-            DELETE FROM seat_allocations WHERE hold_id IN
-                (SELECT h.id FROM seat_holds h JOIN departures d ON d.id = h.departure_id WHERE d.route_id = '{env.route}');
-            DELETE FROM seat_holds WHERE departure_id IN (SELECT id FROM departures WHERE route_id = '{env.route}');
-            DELETE FROM departures WHERE route_id = '{env.route}';
-            DELETE FROM vehicles WHERE operator_id = '{env.bus_operator_id}';
-            DELETE FROM routes WHERE id = '{env.route}';
-            DELETE FROM operator_profiles WHERE operator_id = '{env.bus_operator_id}'"""))
-    if env.tour:
-        statements.append(('checkinn_tour', f"""
-            DELETE FROM event_outbox WHERE payload->>'providerRef' IN
-                (SELECT h.id::text FROM tour_holds h JOIN tour_departures d ON d.id = h.departure_id WHERE d.tour_id = '{env.tour}');
-            DELETE FROM tour_holds WHERE departure_id IN (SELECT id FROM tour_departures WHERE tour_id = '{env.tour}');
-            DELETE FROM tour_departures WHERE tour_id = '{env.tour}';
-            DELETE FROM tours WHERE id = '{env.tour}';
-            DELETE FROM operator_profiles WHERE operator_id = '{env.tour_operator_id}'"""))
+    statements = [('checkinn_transport', TRANSPORT_SWEEP), ('checkinn_tour', TOUR_SWEEP)]
     if env.room:
-        statements.append(('checkinn_hotel', f"DELETE FROM room_types WHERE id = '{env.room}'"))
+        statements.append(('checkinn_hotel', f"DELETE FROM room_holds WHERE room_type_id = '{env.room}'; "
+                           f"DELETE FROM room_inventory_review_states WHERE room_id = '{env.room}'; "
+                           f"DELETE FROM room_inventory_review_requests WHERE room_id = '{env.room}'; "
+                           f"DELETE FROM room_availability WHERE room_type_id = '{env.room}'; "
+                           f"DELETE FROM room_types WHERE id = '{env.room}'"))
     for database, statement in statements:
         try:
             c.sql(database, statement)
@@ -368,6 +391,11 @@ def hold_expired(env):
     c.sql('checkinn_transport', "UPDATE seat_holds SET expires_at = now() - interval '1 minute' WHERE status = 'HELD' AND departure_id = '"
           + env.bus_departures[1][0] + "'; UPDATE seat_allocations SET expires_at = now() - interval '1 minute' "
           "WHERE state = 'HELD' AND departure_id = '" + env.bus_departures[1][0] + "'")
+    # transport re-takes a still-free seat on confirm; HOLD_EXPIRED is only answered once another buyer owns it.
+    rival, _ = env.user()
+    trip, items = checkout(env, rival, [bus_item(env, 1, ['A01'])], label + ' rival')
+    rival_order = place_order(env, rival, trip, items, label + ' rival')
+    awaiting_payment(env, rival, rival_order, label + ' rival')
     pay(env, guest, order_id, label)
     order = wait_order(guest, order_id, lambda o: o['state'] in ('COMPENSATING', 'REFUNDED') and not any(
         leg['pendingAction'] for leg in o['legs']), 120)
