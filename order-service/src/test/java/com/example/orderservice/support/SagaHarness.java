@@ -1,10 +1,13 @@
 package com.example.orderservice.support;
 
+import com.example.orderservice.admin.AdminRefundService;
+import com.example.orderservice.admin.OrderAdminQueryService;
 import com.example.orderservice.allocation.AllocationLedger;
 import com.example.orderservice.config.OrderSagaProperties;
 import com.example.orderservice.domain.Allocation;
 import com.example.orderservice.domain.LegState;
 import com.example.orderservice.domain.LegType;
+import com.example.orderservice.domain.ManualRefundRequest;
 import com.example.orderservice.domain.Order;
 import com.example.orderservice.domain.OrderEventOutboxEntry;
 import com.example.orderservice.domain.OrderLeg;
@@ -14,6 +17,7 @@ import com.example.orderservice.domain.OrderState;
 import com.example.orderservice.domain.OrderTransition;
 import com.example.orderservice.domain.OutboxStatus;
 import com.example.orderservice.domain.Refund;
+import com.example.orderservice.domain.RefundState;
 import com.example.orderservice.domain.SagaOutboxEntry;
 import com.example.orderservice.domain.Trip;
 import com.example.orderservice.domain.TripDay;
@@ -29,7 +33,11 @@ import com.example.orderservice.payment.OrderPaymentService;
 import com.example.orderservice.payment.OrderVnPayProperties;
 import com.example.orderservice.payment.VnPayUtil;
 import com.example.orderservice.refund.LedgerRefundRequester;
+import com.example.orderservice.refund.ManualRefundProvider;
+import com.example.orderservice.refund.RefundPipeline;
+import com.example.orderservice.refund.RefundProvider;
 import com.example.orderservice.repository.AllocationRepository;
+import com.example.orderservice.repository.ManualRefundRequestRepository;
 import com.example.orderservice.repository.OrderEventOutboxRepository;
 import com.example.orderservice.repository.OrderLegRepository;
 import com.example.orderservice.repository.OrderPaymentRepository;
@@ -92,6 +100,7 @@ public final class SagaHarness {
     public final OrderVnPayProperties vnpay = new OrderVnPayProperties(TMN, SECRET, "https://pay.example.test/vpcpay.html",
             "http://localhost:3000/orders/payment/return", "2.1.0", Duration.ofMinutes(15), Duration.ofMinutes(1));
     public final CurrentUser owner = new CurrentUser(UUID.randomUUID(), "CUSTOMER");
+    public final CurrentUser admin = new CurrentUser(UUID.randomUUID(), CurrentUser.ADMIN_ROLE);
     private final ObjectMapper json = new ObjectMapper();
 
     public final OrderRepository orders;
@@ -99,6 +108,7 @@ public final class SagaHarness {
     public final AllocationRepository allocations;
     public final OrderPaymentRepository payments;
     public final RefundRepository refunds;
+    public final ManualRefundRequestRepository manualRefunds;
     public final SagaOutboxRepository outbox;
     public final OrderTransitionRepository transitions;
     public final OrderEventOutboxRepository events;
@@ -116,6 +126,10 @@ public final class SagaHarness {
     public final OrderQueryService queries;
     public final OrderCheckoutService checkout;
     public final OrderCommandService commands;
+    public final RecordingRefundProvider refundProvider;
+    public final RefundPipeline refundPipeline;
+    public final OrderAdminQueryService adminQueries;
+    public final AdminRefundService adminRefunds;
 
     public SagaHarness() {
         orders = db.repository(OrderRepository.class, Order.class, Map.of(
@@ -132,7 +146,9 @@ public final class SagaHarness {
                         .sorted(Comparator.comparing(Order::getCreatedAt).reversed()).toList(), (Pageable) a[1]),
                 "findByOwnerUserIdAndStateInOrderByCreatedAtDesc", a -> page(rows(Order.class)
                         .filter(o -> o.getOwnerUserId().equals(a[0]) && ((Collection<?>) a[1]).contains(o.getState()))
-                        .sorted(Comparator.comparing(Order::getCreatedAt).reversed()).toList(), (Pageable) a[2])));
+                        .sorted(Comparator.comparing(Order::getCreatedAt).reversed()).toList(), (Pageable) a[2]),
+                "findAttentionIds", a -> page(rows(Order.class).filter(this::needsAttention)
+                        .sorted(Comparator.comparing(Order::getUpdatedAt)).map(Order::getId).toList(), (Pageable) a[0])));
         legs = db.repository(OrderLegRepository.class, OrderLeg.class, Map.of(
                 "findByOrderIdForUpdate", a -> locked("legs", rows(OrderLeg.class).filter(l -> l.getOrderId().equals(a[0]))
                         .sorted(Comparator.comparing(l -> l.getId().toString())).toList()),
@@ -153,10 +169,23 @@ public final class SagaHarness {
                         .map(OrderPayment::getOrderId).findFirst(),
                 "findByProviderTransactionNoAndState", a -> rows(OrderPayment.class)
                         .filter(p -> Objects.equals(p.getProviderTransactionNo(), a[0]) && p.getState() == a[1]).findFirst(),
-                "findByOrderIdOrderByCreatedAtDesc", a -> reversed(byOrder(OrderPayment.class, OrderPayment::getOrderId, a[0]))));
+                "findByOrderIdOrderByCreatedAtDesc", a -> reversed(byOrder(OrderPayment.class, OrderPayment::getOrderId, a[0])),
+                "findByOrderIdInAndState", a -> rows(OrderPayment.class)
+                        .filter(p -> ((Collection<?>) a[0]).contains(p.getOrderId()) && p.getState() == a[1]).toList()));
         refunds = db.repository(RefundRepository.class, Refund.class, Map.of(
                 "findByOrderIdForUpdate", a -> locked("refunds", byOrder(Refund.class, Refund::getOrderId, a[0])),
-                "findByOrderIdOrderByCreatedAtDesc", a -> reversed(byOrder(Refund.class, Refund::getOrderId, a[0]))));
+                "findByOrderIdOrderByCreatedAtDesc", a -> reversed(byOrder(Refund.class, Refund::getOrderId, a[0])),
+                "findDueIds", a -> rows(Refund.class).filter(r -> ((Collection<?>) a[0]).contains(r.getState())
+                                && r.getNextAttemptAt() != null && !r.getNextAttemptAt().isAfter((Instant) a[1]))
+                        .sorted(Comparator.comparing(Refund::getNextAttemptAt)).map(Refund::getId).toList(),
+                "findOrderIdById", a -> find(Refund.class, a[0]).map(Refund::getOrderId),
+                "findByOrderIdIn", a -> rows(Refund.class).filter(r -> ((Collection<?>) a[0]).contains(r.getOrderId())).toList()));
+        manualRefunds = db.repository(ManualRefundRequestRepository.class, ManualRefundRequest.class, Map.of(
+                "findByCommandId", a -> rows(ManualRefundRequest.class).filter(m -> m.getCommandId().equals(a[0])).findFirst(),
+                "findByStateOrderByCreatedAtAsc", a -> page(rows(ManualRefundRequest.class).filter(m -> m.getState() == a[0])
+                        .sorted(Comparator.comparing(ManualRefundRequest::getCreatedAt)).toList(), (Pageable) a[1]),
+                "findOrderIdById", a -> find(ManualRefundRequest.class, a[0]).map(ManualRefundRequest::getOrderId),
+                "findByIdForUpdate", a -> locked("manualRefund", find(ManualRefundRequest.class, a[0]))));
         outbox = db.repository(SagaOutboxRepository.class, SagaOutboxEntry.class, Map.of(
                 "findByCommandId", a -> rows(SagaOutboxEntry.class).filter(e -> e.getCommandId().equals(a[0])).findFirst(),
                 "findOrderIdById", a -> find(SagaOutboxEntry.class, a[0]).map(SagaOutboxEntry::getOrderId),
@@ -182,7 +211,8 @@ public final class SagaHarness {
         SagaOutbox sagaOutbox = new SagaOutbox(outbox, clock);
         AllocationLedger ledger = new AllocationLedger(allocations, loyalty, sagaTransitions);
         refundRequester = new LedgerRefundRequester(refunds, allocations, clock);
-        engine = new SagaEngine(sagaTransitions, sagaOutbox, ledger, refundRequester, loyalty, new OrderEvents(events, clock),
+        OrderEvents orderEvents = new OrderEvents(events, clock);
+        engine = new SagaEngine(sagaTransitions, sagaOutbox, ledger, refundRequester, loyalty, orderEvents,
                 legs, properties, clock);
         locks = new OrderLocks(orders, legs, payments, allocations, refunds);
         dispatcher = new SagaDispatcher(outbox, locks, engine, providers, new NoTransactions(), properties, clock);
@@ -194,6 +224,19 @@ public final class SagaHarness {
         ObjectMapper springLike = new ObjectMapper().findAndRegisterModules().disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
         commands = new OrderCommandService(locks, engine, queries, orders, legs, trips, new TripItemValidator(springLike), catalog,
                 new NoTransactions(), clock);
+        refundProvider = new RecordingRefundProvider(new ManualRefundProvider(manualRefunds));
+        refundPipeline = new RefundPipeline(refunds, allocations, locks, engine, orderEvents, refundProvider,
+                new NoTransactions(), properties, clock);
+        adminQueries = new OrderAdminQueryService(manualRefunds, refunds, orders, payments, allocations);
+        adminRefunds = new AdminRefundService(manualRefunds, refunds, locks, clock);
+    }
+
+    private boolean needsAttention(Order o) {
+        boolean stuck = o.isNeedsReview() && (o.getState() == OrderState.COMPENSATING || o.getState() == OrderState.PAID
+                || o.getState() == OrderState.CONFIRMING);
+        return stuck || rows(Refund.class).anyMatch(r -> r.getOrderId().equals(o.getId())
+                && (r.getState() == RefundState.FAILED || r.getState() == RefundState.REVIEW_REQUIRED))
+                || rows(OrderPayment.class).anyMatch(p -> p.getOrderId().equals(o.getId()) && p.getState() == PaymentState.REVIEW_REQUIRED);
     }
 
     // ------------------------------------------------------------------ data helpers
@@ -420,6 +463,54 @@ public final class SagaHarness {
             }
         }
         saga.refundSettled(orderId);
+    }
+
+    public List<ManualRefundRequest> manualRefunds() {
+        return rows(ManualRefundRequest.class).toList();
+    }
+
+    /**
+     * Records every provider call. {@code failNext} makes the next call throw before it reaches the provider;
+     * {@code loseNext} lets it reach the provider and then throws, as if the instance died before recording the answer.
+     */
+    public static final class RecordingRefundProvider implements RefundProvider {
+        public final List<String> calls = new ArrayList<>();
+        public int failNext;
+        public int loseNext;
+        private final RefundProvider delegate;
+
+        RecordingRefundProvider(RefundProvider delegate) {
+            this.delegate = delegate;
+        }
+
+        @Override
+        public Result execute(Command command) {
+            calls.add("execute:" + command.providerCommandId());
+            return call(() -> delegate.execute(command));
+        }
+
+        @Override
+        public Result query(Command command) {
+            calls.add("query:" + command.providerCommandId());
+            return call(() -> delegate.query(command));
+        }
+
+        private Result call(java.util.function.Supplier<Result> call) {
+            if (failNext > 0) {
+                failNext--;
+                throw new IllegalStateException("connection reset");
+            }
+            Result result = call.get();
+            if (loseNext > 0) {
+                loseNext--;
+                throw new IllegalStateException("instance stopped");
+            }
+            return result;
+        }
+
+        public long count(String kind) {
+            return calls.stream().filter(c -> c.startsWith(kind + ":")).count();
+        }
     }
 
     public static final class RecordingLoyalty implements LoyaltyGateway {

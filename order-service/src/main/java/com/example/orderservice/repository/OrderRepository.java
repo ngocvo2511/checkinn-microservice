@@ -48,4 +48,29 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
             order by o.updatedAt
             """)
     List<UUID> findExpiredIds(@Param("states") Collection<OrderState> states, @Param("now") Instant now, Pageable pageable);
+
+    /** A4: orders whose compensation or confirmation is flagged, or with a refund or payment an admin must settle. */
+    @Query(value = """
+            select o.id from TravelOrder o
+            where (o.needsReview = true and o.state in (com.example.orderservice.domain.OrderState.COMPENSATING,
+                                                       com.example.orderservice.domain.OrderState.PAID,
+                                                       com.example.orderservice.domain.OrderState.CONFIRMING))
+               or exists (select r.id from Refund r where r.orderId = o.id
+                          and r.state in (com.example.orderservice.domain.RefundState.FAILED,
+                                          com.example.orderservice.domain.RefundState.REVIEW_REQUIRED))
+               or exists (select p.id from OrderPayment p where p.orderId = o.id
+                          and p.state = com.example.orderservice.domain.PaymentState.REVIEW_REQUIRED)
+            order by o.updatedAt, o.id
+            """, countQuery = """
+            select count(o) from TravelOrder o
+            where (o.needsReview = true and o.state in (com.example.orderservice.domain.OrderState.COMPENSATING,
+                                                       com.example.orderservice.domain.OrderState.PAID,
+                                                       com.example.orderservice.domain.OrderState.CONFIRMING))
+               or exists (select r.id from Refund r where r.orderId = o.id
+                          and r.state in (com.example.orderservice.domain.RefundState.FAILED,
+                                          com.example.orderservice.domain.RefundState.REVIEW_REQUIRED))
+               or exists (select p.id from OrderPayment p where p.orderId = o.id
+                          and p.state = com.example.orderservice.domain.PaymentState.REVIEW_REQUIRED)
+            """)
+    Page<UUID> findAttentionIds(Pageable pageable);
 }

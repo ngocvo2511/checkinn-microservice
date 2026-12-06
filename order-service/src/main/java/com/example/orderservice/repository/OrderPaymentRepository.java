@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -30,4 +31,6 @@ public interface OrderPaymentRepository extends JpaRepository<OrderPayment, UUID
     Optional<OrderPayment> findByOrderIdAndState(UUID orderId, PaymentState state);
 
     List<OrderPayment> findByOrderIdOrderByCreatedAtDesc(UUID orderId);
+
+    List<OrderPayment> findByOrderIdInAndState(Collection<UUID> orderIds, PaymentState state);
 }
