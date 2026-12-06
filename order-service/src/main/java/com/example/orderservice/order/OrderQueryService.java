@@ -6,6 +6,7 @@ import com.example.orderservice.domain.Order;
 import com.example.orderservice.domain.OrderLeg;
 import com.example.orderservice.domain.OrderState;
 import com.example.orderservice.domain.OutboxStatus;
+import com.example.orderservice.domain.PointsState;
 import com.example.orderservice.domain.Refund;
 import com.example.orderservice.domain.RefundState;
 import com.example.orderservice.domain.SagaOutboxEntry;
@@ -77,8 +78,7 @@ public class OrderQueryService {
 
         return new OrderViews.OrderDetail(id, order.getTripId(), order.getTitle(), order.getState(), order.getCurrency(),
                 order.getGrossAmount(), order.getDiscountAmount(), order.getNetAmount(), refunded(orderRefunds),
-                order.getPointsState() == null ? null
-                        : new OrderViews.Points(order.getPointsUsed(), order.getDiscountAmount(), order.getPointsState()),
+                points(order),
                 order.getExpiresAt(), order.getReplacementsUsed(), Order.MAX_REPLACEMENTS - order.getReplacementsUsed(),
                 order.isNeedsReview(),
                 new OrderViews.Contact(order.getContactName(), order.getContactEmail(), order.getContactPhone()),
@@ -119,5 +119,11 @@ public class OrderQueryService {
 
     private static long refunded(List<Refund> refunds) {
         return refunds.stream().filter(r -> r.getState() == RefundState.SUCCEEDED).mapToLong(Refund::getAmount).sum();
+    }
+
+    /** A released reservation (or one still being placed) gives no discount, so the order shows no points. */
+    private static OrderViews.Points points(Order order) {
+        if (order.getPointsState() != PointsState.HELD && order.getPointsState() != PointsState.COMMITTED) return null;
+        return new OrderViews.Points(order.getPointsUsed(), order.getDiscountAmount(), order.getPointsState());
     }
 }

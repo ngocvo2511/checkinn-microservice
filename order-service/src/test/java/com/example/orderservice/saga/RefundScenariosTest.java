@@ -371,7 +371,7 @@ class RefundScenariosTest {
             }
         };
         RefundPipeline pipeline = new RefundPipeline(h.refunds, h.allocations, h.locks, h.engine,
-                new OrderEvents(h.events, h.clock), declining, new SagaHarness.NoTransactions(), h.properties, h.clock);
+                new OrderEvents(h.events, h.clock), declining, h.loyalty, new SagaHarness.NoTransactions(), h.properties, h.clock);
 
         pipeline.processDue();
         assertThat(refund.getState()).isEqualTo(RefundState.REQUESTED);

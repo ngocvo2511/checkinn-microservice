@@ -21,6 +21,12 @@ public interface OrderLoyaltyCommandRepository extends JpaRepository<OrderLoyalt
 
     Optional<OrderLoyaltyCommand> findByLegIdAndKind(UUID legId, LoyaltyCommandKind kind);
 
+    List<OrderLoyaltyCommand> findByOrderIdAndStatus(UUID orderId, LoyaltyCommandStatus status);
+
+    /** Reads only the order id, so the command is not loaded into the persistence context before the order lock. */
+    @Query("select c.orderId from OrderLoyaltyCommand c where c.id = :id")
+    Optional<UUID> findOrderIdById(@Param("id") UUID id);
+
     @Query("select c.id from OrderLoyaltyCommand c where c.status = :status and c.nextAttemptAt <= :now order by c.nextAttemptAt")
     List<UUID> findDueIds(@Param("status") LoyaltyCommandStatus status, @Param("now") Instant now, Pageable pageable);
 }

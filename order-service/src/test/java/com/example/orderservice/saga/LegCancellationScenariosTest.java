@@ -9,13 +9,11 @@ import com.example.orderservice.domain.Allocation;
 import com.example.orderservice.domain.CancelInitiator;
 import com.example.orderservice.domain.LegState;
 import com.example.orderservice.domain.LegType;
-import com.example.orderservice.domain.Order;
 import com.example.orderservice.domain.OrderEventOutboxEntry;
 import com.example.orderservice.domain.OrderLeg;
 import com.example.orderservice.domain.OrderPayment;
 import com.example.orderservice.domain.OrderState;
 import com.example.orderservice.domain.OrderTransition;
-import com.example.orderservice.domain.PointsState;
 import com.example.orderservice.domain.ProcessedEvent;
 import com.example.orderservice.domain.ProcessedEventStatus;
 import com.example.orderservice.domain.Refund;
@@ -74,11 +72,7 @@ class LegCancellationScenariosTest {
     /** 1 000 000 VND of points over a 5 000 000 gross, spread over the legs before payment. */
     private UUID confirmedWithDiscount() {
         UUID orderId = h.awaitingPayment(trip());
-        Order order = h.order(orderId);
-        order.setPointsState(PointsState.HELD);
-        order.setPointsReservationId(UUID.randomUUID());
-        order.setPointsUsed(10_000);
-        order.setDiscountAmount(1_000_000);
+        h.holdPoints(orderId, 10_000, 1_000_000);
         new AllocationLedger(h.allocations, h.loyalty, new SagaTransitions(h.transitions, h.clock)).reprice(h.locks.require(orderId));
         OrderPayment payment = h.startPayment(orderId);
         h.ipnSuccess(payment, "14000101");

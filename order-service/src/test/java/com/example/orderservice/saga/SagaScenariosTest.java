@@ -234,9 +234,7 @@ class SagaScenariosTest {
     @Test
     void expiryReleasesEveryHoldAndThePointsReservation() {
         UUID orderId = h.awaitingPayment(trip());
-        Order order = h.order(orderId);
-        order.setPointsState(PointsState.HELD);
-        order.setPointsReservationId(UUID.randomUUID());
+        h.holdPoints(orderId, 0, 0);
         OrderPayment payment = h.startPayment(orderId);
 
         h.clock.advance(Duration.ofMinutes(12));
@@ -249,7 +247,7 @@ class SagaScenariosTest {
 
         assertThat(h.order(orderId).getState()).isEqualTo(OrderState.EXPIRED);
         assertThat(h.order(orderId).getPointsState()).isEqualTo(PointsState.RELEASED);
-        assertThat(h.loyalty.calls).containsExactly("release:" + orderId);
+        assertThat(h.loyaltyKinds(orderId)).containsExactly("RELEASE");
         assertThat(payment.getState()).isEqualTo(PaymentState.EXPIRED);
         assertThat(h.providers.calls(SagaStep.RELEASE)).hasSize(3);
         assertThat(h.legs(orderId)).allMatch(l -> l.getState() == LegState.RELEASED);
@@ -886,11 +884,7 @@ class SagaScenariosTest {
     }
 
     private void reservePoints(UUID orderId, long points, long discount) {
-        Order order = h.order(orderId);
-        order.setPointsState(PointsState.HELD);
-        order.setPointsReservationId(UUID.randomUUID());
-        order.setPointsUsed(points);
-        order.setDiscountAmount(discount);
+        h.holdPoints(orderId, points, discount);
     }
 
     @Test
@@ -908,7 +902,7 @@ class SagaScenariosTest {
         List<Allocation> allocations = h.allocations.findByOrderId(orderId);
         assertThat(allocations.stream().mapToLong(Allocation::getDiscountAmount).sum()).isEqualTo(2_000_000);
         assertThat(allocations.stream().mapToLong(Allocation::getPointsAllocated).sum()).isEqualTo(20_000);
-        assertThat(h.loyalty.calls).isEmpty();
+        assertThat(h.loyaltyKinds(orderId)).isEmpty();
     }
 
     @Test
@@ -922,7 +916,7 @@ class SagaScenariosTest {
         assertThat(order.getPointsUsed()).isZero();
         assertThat(order.getNetAmount()).isEqualTo(4_200_000);
         assertThat(order.getPointsState()).isEqualTo(PointsState.RELEASED);
-        assertThat(h.loyalty.calls).containsExactly("release:" + orderId);
+        assertThat(h.loyaltyKinds(orderId)).containsExactly("RELEASE");
         assertThat(h.allocations.findByOrderId(orderId)).allMatch(a -> a.getDiscountAmount() == 0 && a.getPointsAllocated() == 0);
         assertThat(h.transitions(orderId)).anySatisfy(t -> {
             assertThat(t.getReason()).isEqualTo("POINTS_DISCOUNT_RELEASED");
