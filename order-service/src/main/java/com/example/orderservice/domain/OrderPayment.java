@@ -55,6 +55,15 @@ public class OrderPayment extends AuditedEntity {
     @Column(name = "review_reason", length = 200)
     private String reviewReason;
 
+    /** Null unless the provider reported a success for another amount; then what it captured, in VND. */
+    @Column(name = "captured_amount")
+    private Long capturedAmount;
+
+    /** At most what the provider captured: a success for a smaller amount must not be refunded in full. */
+    public long refundableAmount() {
+        return capturedAmount == null ? amount : Math.min(amount, capturedAmount);
+    }
+
     @Column(name = "resolution", length = 16)
     private String resolution;
 

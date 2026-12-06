@@ -20,6 +20,9 @@ public interface RefundRequester {
      */
     Optional<Refund> requestLegRefund(LockedOrder locked, Allocation allocation, long amount, RefundReason reason);
 
-    /** Full refund of a payment that must not pay for the order (late, superseded or wrong amount). */
+    /**
+     * Refund of everything a payment captured when it must not pay for the order (late, superseded or wrong
+     * amount): the attempt amount, or less if the provider reported capturing less.
+     */
     Refund requestLatePaymentRefund(LockedOrder locked, OrderPayment payment);
 }

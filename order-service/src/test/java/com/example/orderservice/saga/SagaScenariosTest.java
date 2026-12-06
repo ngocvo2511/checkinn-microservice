@@ -595,7 +595,8 @@ class SagaScenariosTest {
         assertThat(h.paymentController.vnpayIpn(h.vnpayQuery(payment, "00", payment.getAmount() - 1, "14000006", true)))
                 .containsEntry("RspCode", "04");
         assertThat(payment.getState()).isEqualTo(PaymentState.REVIEW_REQUIRED);
-        assertThat(payment.getProviderTransactionNo()).isNull();
+        assertThat(payment.getProviderTransactionNo()).isEqualTo("14000006");
+        assertThat(payment.getCapturedAmount()).isEqualTo(payment.getAmount() - 1);
         assertThat(h.order(orderId).getState()).isEqualTo(OrderState.AWAITING_PAYMENT);
         assertThat(h.order(orderId).getReviewReason()).isEqualTo("PAYMENT_AMOUNT_MISMATCH");
     }

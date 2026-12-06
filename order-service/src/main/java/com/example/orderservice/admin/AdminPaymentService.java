@@ -121,6 +121,7 @@ public class AdminPaymentService {
     private boolean captured(OrderPayment payment) {
         if (!"00".equals(payment.getResponseCode()) || !"00".equals(payment.getTransactionStatus())) return false;
         if (ATTEMPT_TRANSACTION_NO_REUSED.equals(payment.getReviewReason())) return false;
+        if (payment.refundableAmount() <= 0) return false;
         String transactionNo = payment.getProviderTransactionNo();
         return transactionNo == null || payments.findByProviderTransactionNoAndState(transactionNo, PaymentState.SUCCEEDED)
                 .filter(other -> !other.getId().equals(payment.getId())).isEmpty();

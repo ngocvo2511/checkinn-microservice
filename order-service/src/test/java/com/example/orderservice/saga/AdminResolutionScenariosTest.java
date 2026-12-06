@@ -175,6 +175,30 @@ class AdminResolutionScenariosTest {
     }
 
     @Test
+    void aSuccessForLessThanTheAttemptRefundsOnlyWhatWasCapturedAndKeepsTheTransactionNumber() {
+        UUID orderId = h.awaitingPayment(trip());
+        OrderPayment payment = h.startPayment(orderId);
+        long captured = payment.getAmount() - 50_000;
+        h.paymentController.vnpayIpn(h.vnpayQuery(payment, "00", captured, "14100007", true));
+        assertThat(payment.getState()).isEqualTo(PaymentState.REVIEW_REQUIRED);
+        assertThat(payment.getProviderTransactionNo()).isEqualTo("14100007");
+        assertThat(payment.getPaidAt()).isNotNull();
+        assertThat(payment.getCapturedAmount()).isEqualTo(captured);
+
+        AdminViews.AdminPaymentResolution resolved = h.adminPayments.resolve(orderId, payment.getId(), "REFUND", "ok", h.admin);
+
+        assertThat(h.refunds(orderId)).singleElement().satisfies(r -> {
+            assertThat(r.getId()).isEqualTo(resolved.refundId());
+            assertThat(r.getAmount()).isEqualTo(captured);
+        });
+        h.refundPipeline.processDue();
+        assertThat(h.adminQueries.refundQueue(ManualRefundState.PENDING, 0, 20).items()).singleElement().satisfies(item -> {
+            assertThat(item.amount()).isEqualTo(captured);
+            assertThat(item.payment().providerTransactionNo()).isEqualTo("14100007");
+        });
+    }
+
+    @Test
     void anAttemptWithoutAProviderSuccessIsFailedWithoutARefund() {
         UUID orderId = h.awaitingPayment(trip());
         OrderPayment payment = h.startPayment(orderId);
