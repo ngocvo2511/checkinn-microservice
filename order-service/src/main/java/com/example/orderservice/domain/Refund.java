@@ -76,4 +76,13 @@ public class Refund extends AuditedEntity {
 
     @Column(name = "completed_at")
     private Instant completedAt;
+
+    @Column(name = "previous_failure", length = 500)
+    private String previousFailure;
+
+    @Column(name = "reexecuted_at")
+    private Instant reexecutedAt;
+
+    @Column(name = "reexecuted_by")
+    private UUID reexecutedBy;
 }

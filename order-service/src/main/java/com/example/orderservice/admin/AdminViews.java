@@ -30,7 +30,8 @@ public final class AdminViews {
 
     public record AdminRefundItem(UUID requestId, UUID refundId, UUID orderId, UUID legId, UUID ownerUserId, long amount,
                                   String currency, RefundReason reason, ManualRefundState state, RefundState refundState,
-                                  String externalRef, String failureReason, RefundPayment payment, Instant createdAt,
+                                  String externalRef, String failureReason, RefundPayment payment, int executionNo,
+                                  Instant createdAt,
                                   Instant decidedAt, UUID decidedBy) {}
 
     public record AdminAttentionOrder(UUID orderId, UUID ownerUserId, String title, OrderState state,

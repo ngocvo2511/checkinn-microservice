@@ -50,34 +50,41 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
     List<UUID> findExpiredIds(@Param("states") Collection<OrderState> states, @Param("now") Instant now, Pageable pageable);
 
     /**
-     * A4: orders whose compensation or confirmation is flagged, or with a refund or payment an admin must settle. A leg
-     * cancelled by its provider while confirming keeps the order listed after it settles, since the leg may look confirmed.
+     * A4 (api-contract 5, "A4 reasons"): one branch per AttentionReason, kept in step with AttentionCauses. Causes
+     * with no other admin action are listed only while their transition is newer than every A9 acknowledgement.
      */
-    @Query(value = """
-            select o.id from TravelOrder o
+    String ATTENTION_WHERE = """
             where (o.needsReview = true and o.state in (com.example.orderservice.domain.OrderState.COMPENSATING,
                                                        com.example.orderservice.domain.OrderState.PAID,
                                                        com.example.orderservice.domain.OrderState.CONFIRMING))
                or (o.needsReview = true and exists (select t.id from OrderTransition t where t.orderId = o.id
-                          and t.reason = 'PROVIDER_CANCELLED_WHILE_CONFIRMING'))
+                          and t.reason = 'PROVIDER_CANCELLED_WHILE_CONFIRMING'
+                          and not exists (select a.id from OrderAttentionAck a where a.orderId = o.id
+                                          and a.acknowledgedAt >= t.occurredAt)))
+               or (o.state in (com.example.orderservice.domain.OrderState.CONFIRMED,
+                               com.example.orderservice.domain.OrderState.PARTIALLY_CONFIRMED)
+                   and (exists (select e.id from SagaOutboxEntry e where e.orderId = o.id
+                                and e.step = com.example.orderservice.domain.SagaStep.CANCEL
+                                and (e.status = com.example.orderservice.domain.OutboxStatus.REVIEW_REQUIRED
+                                     or (e.status = com.example.orderservice.domain.OutboxStatus.PENDING
+                                         and e.attempts >= :maxAttempts)))
+                        or exists (select l.id from OrderLeg l where l.orderId = o.id
+                                   and l.state = com.example.orderservice.domain.LegState.CONFIRMED
+                                   and (l.serviceStartsAt is null or l.serviceStartsAt > :now)
+                                   and exists (select t.id from OrderTransition t where t.legId = l.id
+                                               and t.reason = 'GUEST_CANCEL_REFUSED'
+                                               and not exists (select a.id from OrderAttentionAck a where a.orderId = o.id
+                                                               and a.acknowledgedAt >= t.occurredAt)))))
                or exists (select r.id from Refund r where r.orderId = o.id
                           and r.state in (com.example.orderservice.domain.RefundState.FAILED,
                                           com.example.orderservice.domain.RefundState.REVIEW_REQUIRED))
                or exists (select p.id from OrderPayment p where p.orderId = o.id
                           and p.state = com.example.orderservice.domain.PaymentState.REVIEW_REQUIRED)
-            order by o.updatedAt, o.id
-            """, countQuery = """
-            select count(o) from TravelOrder o
-            where (o.needsReview = true and o.state in (com.example.orderservice.domain.OrderState.COMPENSATING,
-                                                       com.example.orderservice.domain.OrderState.PAID,
-                                                       com.example.orderservice.domain.OrderState.CONFIRMING))
-               or (o.needsReview = true and exists (select t.id from OrderTransition t where t.orderId = o.id
-                          and t.reason = 'PROVIDER_CANCELLED_WHILE_CONFIRMING'))
-               or exists (select r.id from Refund r where r.orderId = o.id
-                          and r.state in (com.example.orderservice.domain.RefundState.FAILED,
-                                          com.example.orderservice.domain.RefundState.REVIEW_REQUIRED))
-               or exists (select p.id from OrderPayment p where p.orderId = o.id
-                          and p.state = com.example.orderservice.domain.PaymentState.REVIEW_REQUIRED)
-            """)
-    Page<UUID> findAttentionIds(Pageable pageable);
+               or exists (select c.id from OrderLoyaltyCommand c where c.orderId = o.id
+                          and c.status = com.example.orderservice.domain.LoyaltyCommandStatus.REVIEW_REQUIRED)
+            """;
+
+    @Query(value = "select o.id from TravelOrder o " + ATTENTION_WHERE + " order by o.updatedAt, o.id",
+            countQuery = "select count(o) from TravelOrder o " + ATTENTION_WHERE)
+    Page<UUID> findAttentionIds(@Param("now") Instant now, @Param("maxAttempts") int maxAttempts, Pageable pageable);
 }

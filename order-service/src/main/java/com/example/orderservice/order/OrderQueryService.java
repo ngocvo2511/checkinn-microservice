@@ -87,7 +87,7 @@ public class OrderQueryService {
                         p.getAmount(), p.getExpiresAt(), p.getPaidAt(), p.isLate(), p.getCreatedAt())).toList(),
                 orderRefunds.stream().map(r -> new OrderViews.RefundView(r.getId(),
                         r.getAllocationId() == null ? null : legOfAllocation.get(r.getAllocationId()), r.getAmount(),
-                        r.getPointsReturned(), r.getReason(), r.getState(), r.getExternalRef(), r.getCreatedAt(),
+                        r.getPointsReturned(), r.getReason(), r.getState(), r.getExternalRef(), r.getExecutionNo(), r.getCreatedAt(),
                         r.getCompletedAt())).toList(),
                 transitions.findByOrderIdOrderByIdDesc(id, PageRequest.of(0, 50)).stream()
                         .map(t -> new OrderViews.TransitionView(t.getEntity().name(), t.getLegId(), t.getFromState(),

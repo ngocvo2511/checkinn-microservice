@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -17,6 +18,8 @@ public interface SagaOutboxRepository extends JpaRepository<SagaOutboxEntry, UUI
     Optional<SagaOutboxEntry> findByCommandId(UUID commandId);
 
     List<SagaOutboxEntry> findByOrderIdAndStatus(UUID orderId, OutboxStatus status);
+
+    List<SagaOutboxEntry> findByOrderIdInAndStatusIn(Collection<UUID> orderIds, Collection<OutboxStatus> statuses);
 
     List<SagaOutboxEntry> findByLegIdOrderByCreatedAtAsc(UUID legId);
 

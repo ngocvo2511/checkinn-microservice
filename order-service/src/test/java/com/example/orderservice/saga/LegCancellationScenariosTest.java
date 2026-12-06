@@ -394,7 +394,7 @@ class LegCancellationScenariosTest {
             assertThat(a.orderId()).isEqualTo(orderId);
             assertThat(a.reviewReason()).isEqualTo(SagaEngine.PROVIDER_CANCELLED_WHILE_CONFIRMING);
             assertThat(a.state()).isEqualTo(OrderState.CONFIRMED);
-            assertThat(a.reasons()).containsExactly(AdminViews.AttentionReason.CONFIRM_STUCK);
+            assertThat(a.reasons()).containsExactly(AdminViews.AttentionReason.PROVIDER_CANCELLED_WHILE_CONFIRMING);
         });
     }
 

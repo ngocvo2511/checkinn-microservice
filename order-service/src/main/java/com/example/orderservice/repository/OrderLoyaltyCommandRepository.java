@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -22,6 +23,8 @@ public interface OrderLoyaltyCommandRepository extends JpaRepository<OrderLoyalt
     Optional<OrderLoyaltyCommand> findByLegIdAndKind(UUID legId, LoyaltyCommandKind kind);
 
     List<OrderLoyaltyCommand> findByOrderIdAndStatus(UUID orderId, LoyaltyCommandStatus status);
+
+    List<OrderLoyaltyCommand> findByOrderIdInAndStatusIn(Collection<UUID> orderIds, Collection<LoyaltyCommandStatus> statuses);
 
     /** Reads only the order id, so the command is not loaded into the persistence context before the order lock. */
     @Query("select c.orderId from OrderLoyaltyCommand c where c.id = :id")

@@ -54,4 +54,19 @@ public class OrderPayment extends AuditedEntity {
 
     @Column(name = "review_reason", length = 200)
     private String reviewReason;
+
+    @Column(name = "resolution", length = 16)
+    private String resolution;
+
+    @Column(name = "resolution_note", length = 500)
+    private String resolutionNote;
+
+    @Column(name = "resolution_refund_id")
+    private UUID resolutionRefundId;
+
+    @Column(name = "resolved_at")
+    private Instant resolvedAt;
+
+    @Column(name = "resolved_by")
+    private UUID resolvedBy;
 }
