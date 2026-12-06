@@ -425,10 +425,12 @@ public final class SagaHarness {
     public void settle() {
         for (int round = 0; round < 1000; round++) {
             if (dispatcher.dispatchDue() + loyaltyDispatcher.dispatchDue() > 0) continue;
+            Instant now = clock.instant();
+            // A loyalty command that is due but waits for another one is not a reason to stop.
             Optional<Instant> next = Stream.concat(
                     rows(SagaOutboxEntry.class).filter(e -> e.getStatus() == OutboxStatus.PENDING).map(SagaOutboxEntry::getNextAttemptAt),
                     rows(OrderLoyaltyCommand.class).filter(c -> c.getStatus() == LoyaltyCommandStatus.PENDING)
-                            .map(OrderLoyaltyCommand::getNextAttemptAt)).min(Comparator.naturalOrder());
+                            .map(OrderLoyaltyCommand::getNextAttemptAt).filter(at -> at.isAfter(now))).min(Comparator.naturalOrder());
             if (next.isEmpty() || !next.get().isAfter(clock.instant())) return;
             clock.advance(Duration.between(clock.instant(), next.get()));
         }
