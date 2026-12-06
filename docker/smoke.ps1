@@ -25,7 +25,7 @@ $ports = [ordered]@{'eureka-server'=8761; 'api-gateway'=8080}
 if ($Scope -in @('App', 'Full')) {
     $ports += [ordered]@{'user-service'=8082; 'auth-service'=8081; 'hotel-service'=8083;
         'media-service'=8085; 'booking-service'=8084; 'revenue-service'=8088;
-        'regulations-service'=8091}
+        'regulations-service'=8091; 'order-service'=8090}
 }
 foreach ($service in $ports.Keys) {
     # Root health also checks the configured DB/Redis/broker/SMTP contributors.

@@ -2082,3 +2082,51 @@ It sets `REVIEW_REWARD_POINTS` to 20 for the run and restores the previous value
 gateway and removes its fixtures. Scenarios: grant, replay, delete revokes, spend then delete (negative balance),
 rewrite blocked, user-service outage. The outage scenario runs `docker compose -p checkinn-test stop user-service` and
 starts it again, even on failure.
+
+## Trip order saga (06/12/2026)
+
+order-service coordinates package trips: hotel bookings (booking-service REST/gRPC), bus seats (transport-service) and
+tour slots (tour-service) are held and confirmed as legs of one order, paid once through VNPay.
+
+- **Port:** HTTP 8090, no gRPC server. Database `checkinn_order`, Flyway (`V1` and later) with `ddl-auto: validate`.
+- **Gateway:** `/api/trips/**`, `/api/orders/**`, `/api/admin/orders/**`, path passed through unchanged. The service is
+  excluded from automatic `/order-service/**` discovery routes.
+- **Compose:** profile `app`; waits for booking-, transport- and tour-service. Variables live in `.env.example`
+  (`ORDER_DB_*`, `ORDER_VNPAY_RETURN_URL`, optional `ORDER_HOLDING_DEADLINE`, `ORDER_LEG_PROVIDER_DEADLINE`). VNPay credentials reuse
+  `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` and `VNPAY_PAY_URL`.
+
+### Deploy order
+
+1. `transport-and-tour-catalog` (transport-service, tour-service).
+2. user-service with the order loyalty correlation.
+3. booking-service: Flyway adds `booking_mode` (default `STANDALONE`), `order_id` and `order_leg_id` (unique, nullable);
+   then the `LegProvider` server and guards. Re-run the existing booking smoke scripts.
+4. Create `checkinn_order`, deploy order-service, enable the gateway routes and register the VNPay URLs.
+5. Frontend trip builder and package checkout.
+
+### Schema step
+
+Create the empty database once (`createdb checkinn_order`); Flyway builds the schema on first start. The Test overlay
+creates it on `postgres-test` through `travel-db-init`, together with `checkinn_transport` and `checkinn_tour`, so
+`clone-test-databases.py` is unchanged (it clones only databases that already exist on the host).
+
+### VNPay URLs
+
+- Return page (browser): `ORDER_VNPAY_RETURN_URL`, default `http://localhost:3000/trips/orders/payment/return`.
+- IPN (server to server): `<public gateway>/api/orders/payments/vnpay/ipn`. This route is public; the signature is
+  verified by order-service. Register it in the VNPay merchant portal next to the existing booking IPN.
+
+### Rollback
+
+Remove the order gateway routes and stop order-service. Orders already confirmed keep valid hotel bookings; the
+booking-service columns are additive and can stay. Do not drop `checkinn_order`.
+
+### Test overlay
+
+```powershell
+.\docker\stack.ps1 -Test -Action Validate -Scope App
+.\docker\stack.ps1 -Test -Action Up -Scope App
+.\docker\smoke.ps1 -Test -Scope App
+```
+
+`ORDER_HOLDING_DEADLINE` is `2m` in the overlay so hold expiry can be exercised quickly. Never use `down -v`.
