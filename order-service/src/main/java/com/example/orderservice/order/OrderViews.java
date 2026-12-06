@@ -41,7 +41,7 @@ public final class OrderViews {
                               Instant createdAt) {}
 
     public record RefundView(UUID id, UUID legId, long amount, long pointsReturned, RefundReason reason, RefundState state,
-                             String externalRef, Instant createdAt, Instant completedAt) {}
+                             String externalRef, int executionNo, Instant createdAt, Instant completedAt) {}
 
     public record TransitionView(String entity, UUID legId, String fromState, String toState, String reason, Instant occurredAt) {}
 

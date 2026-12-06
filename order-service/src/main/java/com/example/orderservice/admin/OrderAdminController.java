@@ -33,6 +33,9 @@ public class OrderAdminController {
     private final OrderSagaService saga;
     private final OrderAdminQueryService queries;
     private final AdminRefundService refunds;
+    private final AdminPaymentService payments;
+    private final AdminLoyaltyService loyalty;
+    private final AdminAttentionService attentionAcks;
 
     @GetMapping("/refunds")
     public OrderViews.Page<AdminViews.AdminRefundItem> refundQueue(@RequestParam(defaultValue = "PENDING") String state,
@@ -80,6 +83,32 @@ public class OrderAdminController {
         log.info("[SAGA_REDRIVE] order {} commands {} by admin {}", orderId, redriven.size(), admin.id());
         return new RedriveResult(orderId, redriven.stream().map(e -> new RedrivenCommand(e.getCommandId(), e.getLegId(),
                 e.getStep().name(), e.getAttempts(), e.getLastError())).toList());
+    }
+
+    @PostMapping("/{orderId}/payments/{paymentId}/resolve")
+    public AdminViews.AdminPaymentResolution resolvePayment(@PathVariable UUID orderId, @PathVariable UUID paymentId,
+                                                            @RequestBody(required = false) AdminViews.ResolvePaymentRequest body) {
+        CurrentUser admin = requireAdmin();
+        return payments.resolve(orderId, paymentId, body == null ? null : body.resolution(), body == null ? null : body.note(), admin);
+    }
+
+    @PostMapping("/{orderId}/refunds/{refundId}/re-execute")
+    public AdminViews.AdminRefundExecution reexecuteRefund(@PathVariable UUID orderId, @PathVariable UUID refundId,
+                                                           @RequestBody(required = false) AdminViews.ReexecuteRefundRequest body) {
+        CurrentUser admin = requireAdmin();
+        return refunds.reexecute(orderId, refundId, body == null ? null : body.executionNo(), admin);
+    }
+
+    @PostMapping("/{orderId}/loyalty/redrive")
+    public AdminViews.AdminLoyaltyRedrive redriveLoyalty(@PathVariable UUID orderId) {
+        return loyalty.redrive(orderId, requireAdmin());
+    }
+
+    @PostMapping("/{orderId}/attention/acknowledge")
+    public AdminViews.AdminAttentionAck acknowledge(@PathVariable UUID orderId,
+                                                    @RequestBody(required = false) AdminViews.AcknowledgeRequest body) {
+        CurrentUser admin = requireAdmin();
+        return attentionAcks.acknowledge(orderId, body == null ? null : body.note(), admin);
     }
 
     private static CurrentUser requireAdmin() {

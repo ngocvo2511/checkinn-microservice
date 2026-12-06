@@ -148,6 +148,11 @@ public class LoyaltyDispatcher {
         if (command.getStatus() != LoyaltyCommandStatus.PENDING) return null;
         if (!ignoreBackoff && command.getNextAttemptAt().isAfter(now)) return null;
         if (blocked(command, records.of(orderId), generations(locked.order()))) return null;
+        if (command.getKind() == LoyaltyCommandKind.RESERVE && locked.order().getExpiresAt() == null) {
+            review(locked, command, "NO_EXPIRY");
+            commands.save(command);
+            return null;
+        }
         command.setAttempts(command.getAttempts() + 1);
         command.setNextAttemptAt(now.plus(properties.lease()));
         commands.save(command);
@@ -201,13 +206,10 @@ public class LoyaltyDispatcher {
     /**
      * user-service compares holdExpiresAt on replay, so every resend must carry the same value. expiresAt is fixed
      * once the order awaits payment, which is the only state O6 records a RESERVE in; without it there is no stable
-     * value to send, and a made-up one would turn the retry into IDEMPOTENCY_CONFLICT.
+     * value to send, and a made-up one would turn the retry into IDEMPOTENCY_CONFLICT, so {@link #claim} parks such
+     * a RESERVE for review instead of sending it.
      */
     private Instant holdExpiresAt(Order order) {
-        if (order.getExpiresAt() == null) {
-            log.error("[ORDER_LOYALTY_NO_EXPIRY] order {} has a points reservation but no expiresAt", order.getId());
-            throw new IllegalStateException("Order " + order.getId() + " has no expiresAt for its points reservation");
-        }
         return order.getExpiresAt().plus(loyaltyProperties.holdGrace());
     }
 

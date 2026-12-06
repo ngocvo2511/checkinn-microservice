@@ -9,6 +9,10 @@ import com.example.orderservice.domain.Trip;
 import com.example.orderservice.domain.TripDay;
 import com.example.orderservice.domain.TripItem;
 import com.example.orderservice.domain.TripItemType;
+import com.example.orderservice.domain.OrderAttentionAck;
+import com.example.orderservice.domain.OrderTransition;
+import com.example.orderservice.repository.OrderAttentionAckRepository;
+import com.example.orderservice.repository.OrderTransitionRepository;
 import com.example.orderservice.repository.RefundRepository;
 import com.example.orderservice.repository.TripDayRepository;
 import com.example.orderservice.repository.TripItemRepository;
@@ -112,6 +116,8 @@ class OrderSchemaValidationTest {
     @Autowired TripRepository trips;
     @Autowired TripDayRepository days;
     @Autowired TripItemRepository items;
+    @Autowired OrderTransitionRepository transitions;
+    @Autowired OrderAttentionAckRepository acks;
     @Autowired MutableClock clock;
     @Autowired PlatformTransactionManager transactions;
 
@@ -224,6 +230,50 @@ class OrderSchemaValidationTest {
         d.setProviderTransactionNo("14000001");
         payments.saveAndFlush(c);
         assertThatThrownBy(() -> payments.saveAndFlush(d)).isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void aRefusedGuestCancelIsListedUntilAnAcknowledgementNewerThanIt() {
+        Order order = order();
+        order.setState(OrderState.CONFIRMED);
+        orders.saveAndFlush(order);
+        OrderLeg leg = leg(order);
+        leg.setState(LegState.CONFIRMED);
+        legs.saveAndFlush(leg);
+        transitions.saveAndFlush(OrderTransition.ofLeg(order.getId(), leg.getId(), LegState.CONFIRMED, LegState.CONFIRMED,
+                "GUEST_CANCEL_REFUSED", NOW));
+        org.springframework.data.domain.PageRequest page = org.springframework.data.domain.PageRequest.of(0, 50);
+        assertThat(orders.findAttentionIds(NOW, 10, page).getContent()).contains(order.getId());
+        assertThat(transitions.findByOrderIdInAndReasonIn(List.of(order.getId()), List.of("GUEST_CANCEL_REFUSED"))).hasSize(1);
+
+        OrderAttentionAck ack = new OrderAttentionAck();
+        ack.setOrderId(order.getId());
+        ack.setReasons("GUEST_CANCEL_STUCK");
+        ack.setLegIds(json.createArrayNode().add(leg.getId().toString()));
+        ack.setNote("seen");
+        ack.setAcknowledgedAt(NOW.plus(Duration.ofMinutes(1)));
+        ack.setAcknowledgedBy(UUID.randomUUID());
+        acks.saveAndFlush(ack);
+
+        assertThat(orders.findAttentionIds(NOW, 10, page).getContent()).doesNotContain(order.getId());
+        assertThat(acks.findByOrderIdIn(List.of(order.getId()))).singleElement()
+                .satisfies(a -> assertThat(a.getLegIds().get(0).asText()).isEqualTo(leg.getId().toString()));
+    }
+
+    @Test
+    void aResolutionIsStoredWholeOrNotAtAll() {
+        Order order = order();
+        OrderPayment payment = payments.saveAndFlush(payment(order, "t-resolved"));
+        payment.setResolution("REFUND");
+        assertThatThrownBy(() -> payments.saveAndFlush(payment)).isInstanceOf(DataIntegrityViolationException.class);
+
+        OrderPayment resolved = payments.findById(payment.getId()).orElseThrow();
+        resolved.setState(PaymentState.FAILED);
+        resolved.setResolution("REFUND");
+        resolved.setResolutionNote("note");
+        resolved.setResolvedAt(NOW);
+        resolved.setResolvedBy(UUID.randomUUID());
+        payments.saveAndFlush(resolved);
     }
 
     private Refund refund(Order order, OrderPayment payment, UUID allocationId, RefundReason reason) {

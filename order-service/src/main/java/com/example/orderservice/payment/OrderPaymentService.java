@@ -178,6 +178,9 @@ public class OrderPaymentService {
                 recordProviderAnswer(payment, callback);
                 // A signed success for another amount means money may have moved; someone has to look at it.
                 if (callback.success()) {
+                    payment.setProviderTransactionNo(callback.transactionNo());
+                    payment.setPaidAt(callback.payDate() != null ? callback.payDate() : clock.instant());
+                    payment.setCapturedAmount(callback.providerAmount() / 100);
                     review(locked, payment, "AMOUNT_MISMATCH", "PAYMENT_AMOUNT_MISMATCH");
                 } else {
                     payment.setState(PaymentState.REVIEW_REQUIRED);

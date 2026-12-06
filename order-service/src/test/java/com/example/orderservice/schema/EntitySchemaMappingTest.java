@@ -39,8 +39,13 @@ class EntitySchemaMappingTest {
 
     @BeforeAll
     static void load() throws Exception {
-        try (InputStream in = EntitySchemaMappingTest.class.getResourceAsStream("/db/migration/V1__order_schema.sql")) {
-            String sql = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        Resource[] migrations = new PathMatchingResourcePatternResolver().getResources("classpath:db/migration/V*.sql");
+        java.util.Arrays.sort(migrations, java.util.Comparator.comparingInt(EntitySchemaMappingTest::version));
+        for (Resource migration : migrations) {
+            String sql;
+            try (InputStream in = migration.getInputStream()) {
+                sql = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            }
             Matcher table = CREATE_TABLE.matcher(sql);
             while (table.find()) {
                 Set<String> columns = new LinkedHashSet<>();
@@ -52,19 +57,19 @@ class EntitySchemaMappingTest {
                 }
                 TABLES.put(table.group(1), columns);
             }
-        }
-        Resource[] later = new PathMatchingResourcePatternResolver().getResources("classpath:db/migration/V*.sql");
-        for (Resource migration : later) {
-            try (InputStream in = migration.getInputStream()) {
-                Matcher added = ADD_COLUMN.matcher(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-                while (added.find()) TABLES.get(added.group(1)).add(added.group(2));
-            }
+            Matcher added = ADD_COLUMN.matcher(sql);
+            while (added.find()) TABLES.get(added.group(1)).add(added.group(2));
         }
         var scanner = new ClassPathScanningCandidateComponentProvider(false);
         scanner.addIncludeFilter(new AnnotationTypeFilter(Entity.class));
         for (var candidate : scanner.findCandidateComponents("com.example.orderservice")) {
             ENTITIES.add(Class.forName(candidate.getBeanClassName()));
         }
+    }
+
+    private static int version(Resource migration) {
+        String name = migration.getFilename();
+        return Integer.parseInt(name.substring(1, name.indexOf("__")));
     }
 
     private static List<Field> persistentFields(Class<?> type) {
@@ -83,7 +88,7 @@ class EntitySchemaMappingTest {
     void migrationDeclaresTheSagaTables() {
         assertThat(TABLES.keySet()).contains("trips", "trip_days", "trip_items", "orders", "order_legs", "order_transitions",
                 "allocations", "order_payments", "refunds", "manual_refund_requests", "saga_outbox", "processed_events",
-                "order_event_outbox", "order_loyalty_commands");
+                "order_event_outbox", "order_loyalty_commands", "order_attention_acks");
     }
 
     @Test

@@ -9,7 +9,13 @@ import com.example.orderservice.loyalty.LoyaltyDispatcher;
 import com.example.orderservice.loyalty.LoyaltyProperties;
 import com.example.orderservice.order.OrderPointsService;
 import com.example.orderservice.repository.OrderLoyaltyCommandRepository;
+import com.example.orderservice.admin.AdminAttentionService;
+import com.example.orderservice.admin.AdminLoyaltyService;
+import com.example.orderservice.admin.AdminPaymentService;
 import com.example.orderservice.admin.AdminRefundService;
+import com.example.orderservice.admin.AttentionCauses;
+import com.example.orderservice.domain.OrderAttentionAck;
+import com.example.orderservice.repository.OrderAttentionAckRepository;
 import com.example.orderservice.admin.OrderAdminQueryService;
 import com.example.orderservice.allocation.AllocationLedger;
 import com.example.orderservice.config.OrderSagaProperties;
@@ -127,6 +133,7 @@ public final class SagaHarness {
     public final OrderEventOutboxRepository events;
     public final ProcessedEventRepository processedEvents;
     public final OrderLoyaltyCommandRepository loyaltyCommands;
+    public final OrderAttentionAckRepository attentionAcks;
     public final TripRepository trips;
     public final TripDayRepository days;
     public final TripItemRepository items;
@@ -147,6 +154,10 @@ public final class SagaHarness {
     public final RefundPipeline refundPipeline;
     public final OrderAdminQueryService adminQueries;
     public final AdminRefundService adminRefunds;
+    public final AttentionCauses attentionCauses;
+    public final AdminPaymentService adminPayments;
+    public final AdminLoyaltyService adminLoyalty;
+    public final AdminAttentionService adminAttention;
     public final LoyaltyCommands loyaltyRecords;
     public final LoyaltyGateway loyalty;
     public final LoyaltyDispatcher loyaltyDispatcher;
@@ -169,8 +180,9 @@ public final class SagaHarness {
                 "findByOwnerUserIdAndStateInOrderByCreatedAtDesc", a -> page(rows(Order.class)
                         .filter(o -> o.getOwnerUserId().equals(a[0]) && ((Collection<?>) a[1]).contains(o.getState()))
                         .sorted(Comparator.comparing(Order::getCreatedAt).reversed()).toList(), (Pageable) a[2]),
-                "findAttentionIds", a -> page(rows(Order.class).filter(this::needsAttention)
-                        .sorted(Comparator.comparing(Order::getUpdatedAt)).map(Order::getId).toList(), (Pageable) a[0])));
+                "findAttentionIds", a -> page(rows(Order.class)
+                        .filter(this::needsAttention)
+                        .sorted(Comparator.comparing(Order::getUpdatedAt)).map(Order::getId).toList(), (Pageable) a[2])));
         legs = db.repository(OrderLegRepository.class, OrderLeg.class, Map.of(
                 "findByOrderIdForUpdate", a -> locked("legs", rows(OrderLeg.class).filter(l -> l.getOrderId().equals(a[0]))
                         .sorted(Comparator.comparing(l -> l.getId().toString())).toList()),
@@ -178,6 +190,7 @@ public final class SagaHarness {
                         .sorted(Comparator.comparing(OrderLeg::getCreatedAt)).toList(),
                 "findByIdAndOrderId", a -> find(OrderLeg.class, a[0]).filter(l -> l.getOrderId().equals(a[1])),
                 "findOrderIdById", a -> find(OrderLeg.class, a[0]).map(OrderLeg::getOrderId),
+                "findByOrderIdIn", a -> rows(OrderLeg.class).filter(l -> ((Collection<?>) a[0]).contains(l.getOrderId())).toList(),
                 "findOrderIdsByLegTypeAndLegRef", a -> rows(OrderLeg.class)
                         .filter(l -> l.getLegType() == a[0] && a[1].equals(l.getLegRef())).map(OrderLeg::getOrderId).toList(),
                 "findDueForCompletion", a -> rows(OrderLeg.class)
@@ -225,14 +238,18 @@ public final class SagaHarness {
                         .sorted(Comparator.comparing(SagaOutboxEntry::getNextAttemptAt)).map(SagaOutboxEntry::getId).toList(),
                 "findByOrderIdAndStatus", a -> rows(SagaOutboxEntry.class)
                         .filter(e -> e.getOrderId().equals(a[0]) && e.getStatus() == a[1]).toList(),
+                "findByOrderIdInAndStatusIn", a -> rows(SagaOutboxEntry.class)
+                        .filter(e -> ((Collection<?>) a[0]).contains(e.getOrderId()) && ((Collection<?>) a[1]).contains(e.getStatus())).toList(),
                 "findByLegIdOrderByCreatedAtAsc", a -> rows(SagaOutboxEntry.class).filter(e -> e.getLegId().equals(a[0]))
                         .sorted(Comparator.comparing(SagaOutboxEntry::getCreatedAt)).toList()));
         transitions = db.repository(OrderTransitionRepository.class, OrderTransition.class, Map.of(
                 "findByOrderIdOrderByIdDesc", a -> rows(OrderTransition.class).filter(t -> t.getOrderId().equals(a[0]))
                         .sorted(Comparator.comparing(OrderTransition::getId).reversed()).limit(((Pageable) a[1]).getPageSize()).toList(),
-                "findOrderIdsWithReason", a -> rows(OrderTransition.class)
-                        .filter(t -> ((Collection<?>) a[0]).contains(t.getOrderId()) && a[1].equals(t.getReason()))
-                        .map(OrderTransition::getOrderId).distinct().toList()));
+                "findByOrderIdInAndReasonIn", a -> rows(OrderTransition.class)
+                        .filter(t -> ((Collection<?>) a[0]).contains(t.getOrderId()) && ((Collection<?>) a[1]).contains(t.getReason()))
+                        .toList()));
+        attentionAcks = db.repository(OrderAttentionAckRepository.class, OrderAttentionAck.class, Map.of(
+                "findByOrderIdIn", a -> rows(OrderAttentionAck.class).filter(k -> ((Collection<?>) a[0]).contains(k.getOrderId())).toList()));
         events = db.repository(OrderEventOutboxRepository.class, OrderEventOutboxEntry.class, Map.of());
         processedEvents = db.repository(ProcessedEventRepository.class, ProcessedEvent.class, Map.of());
         loyaltyCommands = db.repository(OrderLoyaltyCommandRepository.class, OrderLoyaltyCommand.class, Map.of(
@@ -240,6 +257,8 @@ public final class SagaHarness {
                 "findByOrderIdOrderByCreatedAtAsc", a -> byOrder(OrderLoyaltyCommand.class, OrderLoyaltyCommand::getOrderId, a[0]),
                 "findByOrderIdAndStatus", a -> rows(OrderLoyaltyCommand.class)
                         .filter(c -> c.getOrderId().equals(a[0]) && c.getStatus() == a[1]).toList(),
+                "findByOrderIdInAndStatusIn", a -> rows(OrderLoyaltyCommand.class)
+                        .filter(c -> ((Collection<?>) a[0]).contains(c.getOrderId()) && ((Collection<?>) a[1]).contains(c.getStatus())).toList(),
                 "findByLegIdAndKind", a -> rows(OrderLoyaltyCommand.class)
                         .filter(c -> a[0].equals(c.getLegId()) && c.getKind() == a[1]).findFirst(),
                 "findOrderIdById", a -> find(OrderLoyaltyCommand.class, a[0]).map(OrderLoyaltyCommand::getOrderId),
@@ -278,8 +297,13 @@ public final class SagaHarness {
         refundProvider = new RecordingRefundProvider(new ManualRefundProvider(manualRefunds));
         refundPipeline = new RefundPipeline(refunds, allocations, locks, engine, orderEvents, refundProvider,
                 loyalty, new NoTransactions(), properties, clock);
-        adminQueries = new OrderAdminQueryService(manualRefunds, refunds, orders, payments, allocations, transitions);
-        adminRefunds = new AdminRefundService(manualRefunds, refunds, locks, clock);
+        attentionCauses = new AttentionCauses(orders, legs, refunds, payments, outbox, loyaltyCommands, transitions, attentionAcks,
+                properties, clock);
+        adminQueries = new OrderAdminQueryService(manualRefunds, refunds, orders, payments, allocations, attentionCauses);
+        adminRefunds = new AdminRefundService(manualRefunds, refunds, locks, sagaTransitions, attentionCauses, clock);
+        adminPayments = new AdminPaymentService(locks, payments, engine, sagaTransitions, refundRequester, attentionCauses, clock);
+        adminLoyalty = new AdminLoyaltyService(locks, loyaltyCommands, sagaTransitions, attentionCauses, clock);
+        adminAttention = new AdminAttentionService(locks, attentionAcks, sagaTransitions, attentionCauses, clock);
         loyaltyDispatcher = new LoyaltyDispatcher(loyaltyCommands, loyaltyRecords, locks, ledger, engine, orderEvents, userLoyalty,
                 new NoTransactions(), properties, LoyaltyProperties.defaults(), clock);
         completions = new LegCompletionService(legs, locks, loyalty, processedEvents, clock);
@@ -287,14 +311,8 @@ public final class SagaHarness {
                 new NoTransactions());
     }
 
-    private boolean needsAttention(Order o) {
-        boolean stuck = o.isNeedsReview() && (o.getState() == OrderState.COMPENSATING || o.getState() == OrderState.PAID
-                || o.getState() == OrderState.CONFIRMING);
-        boolean cancelledWhileConfirming = o.isNeedsReview() && rows(OrderTransition.class)
-                .anyMatch(t -> t.getOrderId().equals(o.getId()) && SagaEngine.PROVIDER_CANCELLED_WHILE_CONFIRMING.equals(t.getReason()));
-        return stuck || cancelledWhileConfirming || rows(Refund.class).anyMatch(r -> r.getOrderId().equals(o.getId())
-                && (r.getState() == RefundState.FAILED || r.getState() == RefundState.REVIEW_REQUIRED))
-                || rows(OrderPayment.class).anyMatch(p -> p.getOrderId().equals(o.getId()) && p.getState() == PaymentState.REVIEW_REQUIRED);
+    private boolean needsAttention(Order order) {
+        return !attentionCauses.reasons(attentionCauses.of(List.of(order)).get(0)).isEmpty();
     }
 
     // ------------------------------------------------------------------ data helpers

@@ -48,7 +48,7 @@ public class LedgerRefundRequester implements RefundRequester {
     public Refund requestLatePaymentRefund(LockedOrder locked, OrderPayment payment) {
         UUID commandId = CommandIds.refund(payment.getId(), RefundReason.LATE_PAYMENT);
         return find(locked, commandId).orElseGet(() ->
-                save(locked, newRefund(locked, commandId, payment, payment.getAmount(), RefundReason.LATE_PAYMENT)));
+                save(locked, newRefund(locked, commandId, payment, payment.refundableAmount(), RefundReason.LATE_PAYMENT)));
     }
 
     /** The refund that empties the allocation returns whatever points are left, so a full refund returns them all. */
