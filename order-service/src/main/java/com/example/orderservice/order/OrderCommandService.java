@@ -1,5 +1,6 @@
 package com.example.orderservice.order;
 
+import com.example.orderservice.domain.CancelInitiator;
 import com.example.orderservice.domain.LegState;
 import com.example.orderservice.domain.LegType;
 import com.example.orderservice.domain.Order;
@@ -32,10 +33,12 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Owner actions on an order (O4, O5, O11 before payment). Each mutation takes the order lock first. */
+/** Owner actions on an order (O4, O5, O11, O14). Each mutation takes the order lock first. */
 @Service
 public class OrderCommandService {
 
@@ -47,13 +50,15 @@ public class OrderCommandService {
     private final TripRepository trips;
     private final TripItemValidator validator;
     private final ListingCatalog catalog;
+    private final RefundQuoteService refundQuotes;
     private final TransactionTemplate readTx;
     private final TransactionTemplate writeTx;
     private final Clock clock;
 
     public OrderCommandService(OrderLocks locks, SagaEngine engine, OrderQueryService queries, OrderRepository orders,
                                OrderLegRepository legs, TripRepository trips, TripItemValidator validator,
-                               ListingCatalog catalog, PlatformTransactionManager transactionManager, Clock clock) {
+                               ListingCatalog catalog, RefundQuoteService refundQuotes,
+                               PlatformTransactionManager transactionManager, Clock clock) {
         this.locks = locks;
         this.engine = engine;
         this.queries = queries;
@@ -62,6 +67,7 @@ public class OrderCommandService {
         this.trips = trips;
         this.validator = validator;
         this.catalog = catalog;
+        this.refundQuotes = refundQuotes;
         this.readTx = new TransactionTemplate(transactionManager);
         this.readTx.setReadOnly(true);
         this.writeTx = new TransactionTemplate(transactionManager);
@@ -161,12 +167,19 @@ public class OrderCommandService {
         return queries.detail(order);
     }
 
-    /** Before payment only; cancelling confirmed legs is the per-leg cancellation flow. */
+    /**
+     * O11. Before payment every hold is released. After confirmation it is the per-leg guest cancel applied to every
+     * confirmed leg, each under its own policy; the order becomes CANCELLED once every leg is final.
+     */
     @Transactional
-    public OrderViews.OrderDetail cancel(UUID orderId, CurrentUser user) {
+    public OrderViews.OrderDetail cancel(UUID orderId, Long expectedRefundAmount, CurrentUser user) {
         LockedOrder locked = locks.lockOwned(orderId, user);
         Order order = locked.order();
         if (order.getState() == OrderState.CANCELLED) return queries.detail(order);
+        if (RefundQuoteService.CANCELLABLE_ORDER.contains(order.getState())) {
+            cancelConfirmedLegs(locked, expectedRefundAmount);
+            return queries.detail(order);
+        }
         if (!SagaEngine.PRE_PAYMENT.contains(order.getState())) {
             throw ApiException.conflict("ORDER_NOT_CANCELLABLE", "The order cannot be cancelled in its current state");
         }
@@ -175,6 +188,62 @@ public class OrderCommandService {
         }
         engine.abandon(locked, OrderState.CANCELLED, "OWNER_CANCELLED");
         return queries.detail(order);
+    }
+
+    /**
+     * A replay while every cancel is still in flight, or after the guest already cancelled what could be cancelled,
+     * is accepted without re-checking the amount.
+     */
+    private void cancelConfirmedLegs(LockedOrder locked, Long expectedRefundAmount) {
+        OrderViews.RefundQuote quote = refundQuotes.orderQuote(locked);
+        List<OrderLeg> inFlight = new ArrayList<>();
+        List<OrderLeg> toCancel = new ArrayList<>();
+        for (OrderViews.RefundQuoteLeg line : quote.legs()) {
+            OrderLeg leg = locked.leg(line.legId());
+            if (engine.cancelInFlight(leg)) inFlight.add(leg);
+            else if (line.cancellable()) toCancel.add(leg);
+        }
+        if (toCancel.isEmpty()) {
+            if (!inFlight.isEmpty() || guestCancelledAny(locked)) return;
+            throw ApiException.conflict("ORDER_NOT_CANCELLABLE", "No leg of this order can be cancelled any more");
+        }
+        requireQuote(expectedRefundAmount, quote.totalRefundable());
+        toCancel.forEach(engine::guestCancel);
+    }
+
+    private static boolean guestCancelledAny(LockedOrder locked) {
+        return locked.currentLegs().stream()
+                .anyMatch(l -> l.getState() == LegState.CANCELLED && l.getCancelInitiator() == CancelInitiator.GUEST);
+    }
+
+    /** O14: cancel one confirmed leg; the refund is requested when the provider confirms the Cancel. */
+    @Transactional
+    public OrderViews.OrderDetail cancelLeg(UUID orderId, UUID legId, Long expectedRefundAmount, CurrentUser user) {
+        LockedOrder locked = locks.lockOwned(orderId, user);
+        Order order = locked.order();
+        OrderLeg leg = locked.findLeg(legId).orElseThrow(ApiException::notFound);
+        if (leg.getState() == LegState.CANCELLED && leg.getCancelInitiator() == CancelInitiator.GUEST) return queries.detail(order);
+        if (!RefundQuoteService.CANCELLABLE_ORDER.contains(order.getState())) {
+            throw ApiException.conflict("ORDER_NOT_CANCELLABLE", "Only a leg of a confirmed order can be cancelled");
+        }
+        if (leg.getState() == LegState.CONFIRMED && engine.cancelInFlight(leg)) return queries.detail(order);
+        OrderViews.RefundQuoteLeg line = refundQuotes.legQuote(locked, leg);
+        if (!line.cancellable()) {
+            throw ApiException.conflict("LEG_NOT_CANCELLABLE", switch (line.reason()) {
+                case "SERVICE_STARTED" -> "The service of this leg has already started";
+                case "NOT_CONFIRMED" -> "Only a confirmed leg can be cancelled";
+                default -> "The provider's policy does not allow cancelling this leg now";
+            });
+        }
+        requireQuote(expectedRefundAmount, line.refundableAmount());
+        engine.guestCancel(leg);
+        return queries.detail(order);
+    }
+
+    private static void requireQuote(Long expected, long current) {
+        if (expected != null && expected != current) {
+            throw ApiException.conflict("REFUND_QUOTE_CHANGED", "The refundable amount has changed; review the new quote");
+        }
     }
 
     /** The same deadlines the expiry job uses, so a guest cannot act on an order it is about to expire. */

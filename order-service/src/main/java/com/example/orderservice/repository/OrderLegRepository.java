@@ -23,6 +23,10 @@ public interface OrderLegRepository extends JpaRepository<OrderLeg, UUID> {
 
     List<OrderLeg> findByOrderIdOrderByCreatedAtAsc(UUID orderId);
 
+    /** Reads only the id, so the leg is not loaded into the persistence context before the order lock is taken. */
+    @Query("select l.orderId from OrderLeg l where l.id = :id")
+    Optional<UUID> findOrderIdById(@Param("id") UUID id);
+
     Optional<OrderLeg> findByIdAndOrderId(UUID id, UUID orderId);
 
     /** Provider references are only unique within one provider. */

@@ -32,6 +32,10 @@ public class SagaTransitions {
         transitions.save(OrderTransition.ofOrder(order.getId(), order.getState(), order.getState(), reason, clock.instant()));
     }
 
+    public void note(OrderLeg leg, String reason) {
+        transitions.save(OrderTransition.ofLeg(leg.getOrderId(), leg.getId(), leg.getState(), leg.getState(), reason, clock.instant()));
+    }
+
     public void move(Order order, OrderState to, String reason) {
         OrderState from = order.getState();
         OrderStateMachine.check(from, to);

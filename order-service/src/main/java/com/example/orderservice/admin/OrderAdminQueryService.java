@@ -10,10 +10,12 @@ import com.example.orderservice.domain.PaymentState;
 import com.example.orderservice.domain.Refund;
 import com.example.orderservice.domain.RefundState;
 import com.example.orderservice.order.OrderViews;
+import com.example.orderservice.saga.SagaEngine;
 import com.example.orderservice.repository.AllocationRepository;
 import com.example.orderservice.repository.ManualRefundRequestRepository;
 import com.example.orderservice.repository.OrderPaymentRepository;
 import com.example.orderservice.repository.OrderRepository;
+import com.example.orderservice.repository.OrderTransitionRepository;
 import com.example.orderservice.repository.RefundRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -26,6 +28,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -40,6 +43,7 @@ public class OrderAdminQueryService {
     private final OrderRepository orders;
     private final OrderPaymentRepository payments;
     private final AllocationRepository allocations;
+    private final OrderTransitionRepository transitions;
 
     @Transactional(readOnly = true)
     public OrderViews.Page<AdminViews.AdminRefundItem> refundQueue(ManualRefundState state, int page, int size) {
@@ -77,19 +81,28 @@ public class OrderAdminQueryService {
                 .collect(Collectors.groupingBy(Refund::getOrderId));
         Map<UUID, List<OrderPayment>> reviewPayments = payments.findByOrderIdInAndState(ids, PaymentState.REVIEW_REQUIRED).stream()
                 .collect(Collectors.groupingBy(OrderPayment::getOrderId));
+        Set<UUID> cancelledWhileConfirming = Set.copyOf(ids.isEmpty() ? List.of()
+                : transitions.findOrderIdsWithReason(ids, SagaEngine.PROVIDER_CANCELLED_WHILE_CONFIRMING));
         List<AdminViews.AdminAttentionOrder> items = ids.stream().map(orderById::get).filter(Objects::nonNull)
                 .map(order -> attentionOrder(order, refundsByOrder.getOrDefault(order.getId(), List.of()),
-                        !reviewPayments.getOrDefault(order.getId(), List.of()).isEmpty()))
+                        !reviewPayments.getOrDefault(order.getId(), List.of()).isEmpty(),
+                        cancelledWhileConfirming.contains(order.getId())))
                 .toList();
         return new OrderViews.Page<>(items, page, size, found.getTotalElements());
     }
 
-    static AdminViews.AdminAttentionOrder attentionOrder(Order order, List<Refund> orderRefunds, boolean paymentUnderReview) {
+    /**
+     * A leg its provider cancelled while its Confirm was unanswered may now look confirmed, so the order stays
+     * {@code CONFIRM_STUCK} after it leaves CONFIRMING; clients only know the existing reasons.
+     */
+    static AdminViews.AdminAttentionOrder attentionOrder(Order order, List<Refund> orderRefunds, boolean paymentUnderReview,
+                                                         boolean cancelledWhileConfirming) {
         List<AdminViews.AttentionReason> reasons = new ArrayList<>();
         if (order.isNeedsReview() && order.getState() == OrderState.COMPENSATING) {
             reasons.add(AdminViews.AttentionReason.COMPENSATION_STUCK);
         }
-        if (order.isNeedsReview() && (order.getState() == OrderState.PAID || order.getState() == OrderState.CONFIRMING)) {
+        if (order.isNeedsReview() && (order.getState() == OrderState.PAID || order.getState() == OrderState.CONFIRMING
+                || cancelledWhileConfirming)) {
             reasons.add(AdminViews.AttentionReason.CONFIRM_STUCK);
         }
         if (orderRefunds.stream().anyMatch(r -> r.getState() == RefundState.FAILED)) {

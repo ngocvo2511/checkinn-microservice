@@ -29,9 +29,12 @@ public class OrderController {
 
     public record ReplaceRequest(JsonNode selection) {}
 
+    public record CancelRequest(Long expectedRefundAmount) {}
+
     private final OrderCheckoutService checkout;
     private final OrderCommandService commands;
     private final OrderQueryService queries;
+    private final RefundQuoteService refundQuotes;
 
     @PostMapping
     public ResponseEntity<OrderViews.OrderDetail> create(@RequestHeader(value = "Idempotency-Key", required = false) String key,
@@ -76,8 +79,33 @@ public class OrderController {
     }
 
     @PostMapping("/{orderId}/cancel")
-    public ResponseEntity<OrderViews.OrderDetail> cancel(@PathVariable UUID orderId) {
-        return ResponseEntity.status(HttpStatus.ACCEPTED).body(commands.cancel(orderId, CurrentUser.require()));
+    public ResponseEntity<OrderViews.OrderDetail> cancel(@PathVariable UUID orderId,
+                                                         @RequestBody(required = false) CancelRequest request) {
+        return ResponseEntity.status(HttpStatus.ACCEPTED)
+                .body(commands.cancel(orderId, expected(request), CurrentUser.require()));
+    }
+
+    @GetMapping("/{orderId}/refund-quote")
+    public OrderViews.RefundQuote refundQuote(@PathVariable UUID orderId) {
+        return refundQuotes.orderQuote(orderId, CurrentUser.require());
+    }
+
+    @GetMapping("/{orderId}/legs/{legId}/refund-quote")
+    public OrderViews.RefundQuote legRefundQuote(@PathVariable UUID orderId, @PathVariable UUID legId) {
+        return refundQuotes.legQuote(orderId, legId, CurrentUser.require());
+    }
+
+    @PostMapping("/{orderId}/legs/{legId}/cancel")
+    public ResponseEntity<OrderViews.OrderDetail> cancelLeg(@PathVariable UUID orderId, @PathVariable UUID legId,
+                                                            @RequestBody(required = false) CancelRequest request) {
+        return ResponseEntity.status(HttpStatus.ACCEPTED)
+                .body(commands.cancelLeg(orderId, legId, expected(request), CurrentUser.require()));
+    }
+
+    private static Long expected(CancelRequest request) {
+        Long expected = request == null ? null : request.expectedRefundAmount();
+        if (expected != null && expected < 0) throw ApiException.invalid("expectedRefundAmount", "must be 0 or more");
+        return expected;
     }
 
     private static List<OrderState> states(String raw) {

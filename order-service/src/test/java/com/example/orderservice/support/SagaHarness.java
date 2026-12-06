@@ -16,6 +16,7 @@ import com.example.orderservice.domain.PaymentState;
 import com.example.orderservice.domain.OrderState;
 import com.example.orderservice.domain.OrderTransition;
 import com.example.orderservice.domain.OutboxStatus;
+import com.example.orderservice.domain.ProcessedEvent;
 import com.example.orderservice.domain.Refund;
 import com.example.orderservice.domain.RefundState;
 import com.example.orderservice.domain.SagaOutboxEntry;
@@ -24,10 +25,12 @@ import com.example.orderservice.domain.TripDay;
 import com.example.orderservice.domain.TripItem;
 import com.example.orderservice.domain.TripItemType;
 import com.example.orderservice.event.OrderEvents;
+import com.example.orderservice.event.ProviderCancellationIntake;
 import com.example.orderservice.loyalty.LoyaltyGateway;
 import com.example.orderservice.order.OrderCheckoutService;
 import com.example.orderservice.order.OrderCommandService;
 import com.example.orderservice.order.OrderQueryService;
+import com.example.orderservice.order.RefundQuoteService;
 import com.example.orderservice.payment.OrderPaymentController;
 import com.example.orderservice.payment.OrderPaymentService;
 import com.example.orderservice.payment.OrderVnPayProperties;
@@ -43,6 +46,7 @@ import com.example.orderservice.repository.OrderLegRepository;
 import com.example.orderservice.repository.OrderPaymentRepository;
 import com.example.orderservice.repository.OrderRepository;
 import com.example.orderservice.repository.OrderTransitionRepository;
+import com.example.orderservice.repository.ProcessedEventRepository;
 import com.example.orderservice.repository.RefundRepository;
 import com.example.orderservice.repository.SagaOutboxRepository;
 import com.example.orderservice.repository.TripDayRepository;
@@ -112,6 +116,7 @@ public final class SagaHarness {
     public final SagaOutboxRepository outbox;
     public final OrderTransitionRepository transitions;
     public final OrderEventOutboxRepository events;
+    public final ProcessedEventRepository processedEvents;
     public final TripRepository trips;
     public final TripDayRepository days;
     public final TripItemRepository items;
@@ -126,6 +131,8 @@ public final class SagaHarness {
     public final OrderQueryService queries;
     public final OrderCheckoutService checkout;
     public final OrderCommandService commands;
+    public final RefundQuoteService refundQuotes;
+    public final ProviderCancellationIntake providerCancellations;
     public final RecordingRefundProvider refundProvider;
     public final RefundPipeline refundPipeline;
     public final OrderAdminQueryService adminQueries;
@@ -154,6 +161,8 @@ public final class SagaHarness {
                         .sorted(Comparator.comparing(l -> l.getId().toString())).toList()),
                 "findByOrderIdOrderByCreatedAtAsc", a -> rows(OrderLeg.class).filter(l -> l.getOrderId().equals(a[0]))
                         .sorted(Comparator.comparing(OrderLeg::getCreatedAt)).toList(),
+                "findByIdAndOrderId", a -> find(OrderLeg.class, a[0]).filter(l -> l.getOrderId().equals(a[1])),
+                "findOrderIdById", a -> find(OrderLeg.class, a[0]).map(OrderLeg::getOrderId),
                 "findTripItemsInActiveOrders", a -> rows(OrderLeg.class)
                         .filter(l -> ((Collection<?>) a[0]).contains(l.getTripItemId()))
                         .filter(l -> !((Collection<?>) a[1]).contains(find(Order.class, l.getOrderId()).orElseThrow().getState()))
@@ -197,8 +206,12 @@ public final class SagaHarness {
                         .sorted(Comparator.comparing(SagaOutboxEntry::getCreatedAt)).toList()));
         transitions = db.repository(OrderTransitionRepository.class, OrderTransition.class, Map.of(
                 "findByOrderIdOrderByIdDesc", a -> rows(OrderTransition.class).filter(t -> t.getOrderId().equals(a[0]))
-                        .sorted(Comparator.comparing(OrderTransition::getId).reversed()).limit(((Pageable) a[1]).getPageSize()).toList()));
+                        .sorted(Comparator.comparing(OrderTransition::getId).reversed()).limit(((Pageable) a[1]).getPageSize()).toList(),
+                "findOrderIdsWithReason", a -> rows(OrderTransition.class)
+                        .filter(t -> ((Collection<?>) a[0]).contains(t.getOrderId()) && a[1].equals(t.getReason()))
+                        .map(OrderTransition::getOrderId).distinct().toList()));
         events = db.repository(OrderEventOutboxRepository.class, OrderEventOutboxEntry.class, Map.of());
+        processedEvents = db.repository(ProcessedEventRepository.class, ProcessedEvent.class, Map.of());
         trips = db.repository(TripRepository.class, Trip.class, Map.of(
                 "findByIdForUpdate", a -> locked("trip", find(Trip.class, a[0]))));
         days = db.repository(TripDayRepository.class, TripDay.class, Map.of(
@@ -222,19 +235,23 @@ public final class SagaHarness {
         queries = new OrderQueryService(orders, legs, allocations, payments, refunds, transitions, outbox);
         checkout = new OrderCheckoutService(orders, legs, trips, days, items, sagaTransitions, engine, queries, properties, clock);
         ObjectMapper springLike = new ObjectMapper().findAndRegisterModules().disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        refundQuotes = new RefundQuoteService(orders, legs, allocations, refunds, clock);
         commands = new OrderCommandService(locks, engine, queries, orders, legs, trips, new TripItemValidator(springLike), catalog,
-                new NoTransactions(), clock);
+                refundQuotes, new NoTransactions(), clock);
+        providerCancellations = new ProviderCancellationIntake(legs, locks, processedEvents, engine, clock);
         refundProvider = new RecordingRefundProvider(new ManualRefundProvider(manualRefunds));
         refundPipeline = new RefundPipeline(refunds, allocations, locks, engine, orderEvents, refundProvider,
                 new NoTransactions(), properties, clock);
-        adminQueries = new OrderAdminQueryService(manualRefunds, refunds, orders, payments, allocations);
+        adminQueries = new OrderAdminQueryService(manualRefunds, refunds, orders, payments, allocations, transitions);
         adminRefunds = new AdminRefundService(manualRefunds, refunds, locks, clock);
     }
 
     private boolean needsAttention(Order o) {
         boolean stuck = o.isNeedsReview() && (o.getState() == OrderState.COMPENSATING || o.getState() == OrderState.PAID
                 || o.getState() == OrderState.CONFIRMING);
-        return stuck || rows(Refund.class).anyMatch(r -> r.getOrderId().equals(o.getId())
+        boolean cancelledWhileConfirming = o.isNeedsReview() && rows(OrderTransition.class)
+                .anyMatch(t -> t.getOrderId().equals(o.getId()) && SagaEngine.PROVIDER_CANCELLED_WHILE_CONFIRMING.equals(t.getReason()));
+        return stuck || cancelledWhileConfirming || rows(Refund.class).anyMatch(r -> r.getOrderId().equals(o.getId())
                 && (r.getState() == RefundState.FAILED || r.getState() == RefundState.REVIEW_REQUIRED))
                 || rows(OrderPayment.class).anyMatch(p -> p.getOrderId().equals(o.getId()) && p.getState() == PaymentState.REVIEW_REQUIRED);
     }

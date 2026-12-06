@@ -21,6 +21,7 @@ import com.example.orderservice.domain.OrderState;
 import com.example.orderservice.domain.OutboxStatus;
 import com.example.orderservice.domain.PaymentState;
 import com.example.orderservice.domain.PointsState;
+import com.example.orderservice.domain.Refund;
 import com.example.orderservice.domain.RefundReason;
 import com.example.orderservice.domain.RefundState;
 import com.example.orderservice.domain.SagaOutboxEntry;
@@ -31,6 +32,7 @@ import com.example.orderservice.refund.RefundRequester;
 import com.example.orderservice.repository.OrderLegRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
@@ -64,12 +66,15 @@ import static com.example.orderservice.domain.OrderState.REFUNDED;
  * cancelled and a Confirm that has not answered is not released; the dispatcher retries the same command until it
  * yields a business outcome, which is then handled here against the order's state at that moment.
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class SagaEngine {
 
     public enum Applied { APPLIED, INVALID_RESPONSE }
 
+    public static final String GUEST_CANCEL_REFUSED = "GUEST_CANCEL_REFUSED";
+    public static final String PROVIDER_CANCELLED_WHILE_CONFIRMING = "PROVIDER_CANCELLED_WHILE_CONFIRMING";
     public static final Set<OrderState> PRE_PAYMENT = EnumSet.of(HOLDING, NEEDS_REPLACEMENT, AWAITING_PAYMENT);
     private static final Set<OrderState> HOLD_PHASE = EnumSet.of(HOLDING, NEEDS_REPLACEMENT);
 
@@ -272,6 +277,10 @@ public class SagaEngine {
         if (leg.getState() != CONFIRMED) return Applied.APPLIED;
         if (response.getOutcome() == CancelOutcome.CANCEL_OUTCOME_NOT_CANCELLABLE) {
             if (initiator == CancelInitiator.COMPENSATION) flagReview(locked, "COMPENSATION_NOT_CANCELLABLE");
+            if (initiator == CancelInitiator.GUEST) {
+                log.info("[GUEST_CANCEL_REFUSED] order {} leg {}", leg.getOrderId(), leg.getId());
+                transitions.note(leg, GUEST_CANCEL_REFUSED);
+            }
             return Applied.APPLIED;
         }
         if (response.getOutcome() != CancelOutcome.CANCEL_OUTCOME_CANCELLED || response.getRefundableAmount() < 0) {
@@ -292,6 +301,55 @@ public class SagaEngine {
             });
         }
         return Applied.APPLIED;
+    }
+
+    // ---------------------------------------------------------------- after confirmation
+
+    /**
+     * O11/O14: the guest's Cancel for one confirmed leg. Only CONFIRMED legs reach here, so the Hold and Confirm
+     * outcomes are known (D14). The refund is decided when the provider answers ({@link #onCancel}).
+     */
+    public void guestCancel(OrderLeg leg) {
+        if (leg.getState() != CONFIRMED) throw new IllegalStateException("Leg " + leg.getId() + " is not confirmed");
+        cancel(leg, CancelInitiator.GUEST);
+    }
+
+    public boolean cancelInFlight(OrderLeg leg) {
+        return outbox.cancelInFlight(leg);
+    }
+
+    /** A Confirm that left without a business answer yet: the provider may already hold the leg as confirmed. */
+    public boolean confirmOutcomePending(OrderLeg leg) {
+        return leg.getState() == HELD && outbox.find(leg, SagaStep.CONFIRM)
+                .filter(e -> !neverSent(e))
+                .filter(e -> e.getStatus() == OutboxStatus.PENDING || e.getStatus() == OutboxStatus.REVIEW_REQUIRED)
+                .isPresent();
+    }
+
+    /**
+     * D12: the event cannot be applied to a leg that is not CONFIRMED, and the Confirm retry may still confirm it,
+     * which would leave a leg the provider has cancelled looking confirmed; only an admin can settle that.
+     */
+    public void providerCancelledWhileConfirming(LockedOrder locked, OrderLeg leg) {
+        flagReview(locked, PROVIDER_CANCELLED_WHILE_CONFIRMING);
+        transitions.note(leg, PROVIDER_CANCELLED_WHILE_CONFIRMING);
+    }
+
+    /**
+     * The provider already cancelled the leg on its side (D12) and refunds it in full, so the guest gets the whole
+     * remaining net allocation back. A Cancel of ours still in flight for the leg finds it cancelled and is ignored.
+     */
+    public Optional<Refund> providerCancelled(LockedOrder locked, OrderLeg leg, String reasonCode) {
+        if (leg.getState() != CONFIRMED) throw new IllegalStateException("Leg " + leg.getId() + " is not confirmed");
+        leg.setCancelInitiator(CancelInitiator.PROVIDER);
+        leg.setCancelReason(reasonCode.length() > 64 ? reasonCode.substring(0, 64) : reasonCode);
+        transitions.move(leg, LegState.CANCELLED, "PROVIDER_CANCELLED");
+        Optional<Refund> refund = locked.settledPayment().isEmpty() ? Optional.empty()
+                : locked.allocationOf(leg).flatMap(allocation -> refunds.requestLegRefund(locked, allocation,
+                        AllocationLedger.remaining(allocation), RefundReason.PROVIDER_CANCELLED));
+        events.legCancelledByProvider(locked, leg, reasonCode, refund.orElse(null));
+        reconcile(locked);
+        return refund;
     }
 
     /** Quote has no provider effect, so giving up on it is safe: the leg fails and the guest can replace or drop it. */
@@ -317,6 +375,7 @@ public class SagaEngine {
             case HOLDING, NEEDS_REPLACEMENT -> reconcileHolding(locked);
             case CONFIRMING -> reconcileConfirming(locked);
             case COMPENSATING -> reconcileCompensating(locked);
+            case CONFIRMED, PARTIALLY_CONFIRMED -> reconcileSettled(locked);
             default -> {
             }
         }
@@ -357,6 +416,17 @@ public class SagaEngine {
             failed.forEach(leg -> refundInFull(locked, leg, RefundReason.CONFIRM_FAILED));
         }
         events.orderConfirmed(locked);
+    }
+
+    /** A settled order is over once none of its legs can still be used: each is cancelled or failed to confirm. */
+    private void reconcileSettled(LockedOrder locked) {
+        List<OrderLeg> current = locked.currentLegs();
+        if (current.isEmpty() || !current.stream().allMatch(l -> l.getState() == LegState.CANCELLED || l.getState() == CONFIRM_FAILED)) {
+            return;
+        }
+        boolean guest = current.stream().anyMatch(l -> l.getCancelInitiator() == CancelInitiator.GUEST);
+        transitions.move(locked.order(), OrderState.CANCELLED, guest ? "GUEST_CANCELLED" : "PROVIDER_CANCELLED");
+        locked.order().setCompletedAt(clock.instant());
     }
 
     private void compensate(LockedOrder locked, String reason) {
