@@ -1969,6 +1969,14 @@ integration tests start a disposable `postgres:16-alpine` through Testcontainers
 Docker Engine 29) and are skipped when Docker is not running. They never use the host or Test databases.
 
 
+Order saga check (test overlay only): `python -X utf8 docker/order-saga-smoke.py [--only seat-taken,duplicate-ipn]` with the App scope
+up and `VNPAY_TMN_CODE` / `VNPAY_HASH_SECRET` set in the Test overlay (the script signs its own IPN callbacks with that secret; nothing
+reaches VNPay). It builds its own bus, tour and hotel fixtures and injects faults only through public means: a rival order takes the seat,
+a provider hold is aged in the provider's test database, hotel-service is stopped and restarted (`confirm-timeout`), the tour operator
+cancels a departure, the same IPN is replayed and the same `LegCancelledByProvider` message id is republished through the RabbitMQ
+management API. Run `tour-cancelled` before `duplicate-event`.
+
+
 ## Review loyalty rewards (05/12/2026)
 
 A published hotel review earns a flat number of loyalty points (`REVIEW_REWARD_POINTS`), once per booking.
