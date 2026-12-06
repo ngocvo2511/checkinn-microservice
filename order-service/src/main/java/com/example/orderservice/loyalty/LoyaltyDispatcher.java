@@ -12,6 +12,7 @@ import com.example.orderservice.domain.Refund;
 import com.example.orderservice.domain.RefundState;
 import com.example.orderservice.event.OrderEvents;
 import com.example.orderservice.repository.OrderLoyaltyCommandRepository;
+import com.example.orderservice.saga.CommandIds;
 import com.example.orderservice.saga.LockedOrder;
 import com.example.orderservice.saga.OrderLocks;
 import com.example.orderservice.saga.SagaEngine;
@@ -25,8 +26,10 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -144,15 +147,29 @@ public class LoyaltyDispatcher {
         Instant now = clock.instant();
         if (command.getStatus() != LoyaltyCommandStatus.PENDING) return null;
         if (!ignoreBackoff && command.getNextAttemptAt().isAfter(now)) return null;
-        if (blocked(command, records.of(orderId))) return null;
+        if (blocked(command, records.of(orderId), generations(locked.order()))) return null;
         command.setAttempts(command.getAttempts() + 1);
         command.setNextAttemptAt(now.plus(properties.lease()));
         commands.save(command);
-        return new Claim(id, command.getAttempts(), request(locked, command, now));
+        return new Claim(id, command.getAttempts(), request(locked, command));
     }
 
-    static boolean blocked(OrderLoyaltyCommand command, List<OrderLoyaltyCommand> ofOrder) {
+    /** Generation of each reservation the order has had; a reservation id is derived from it, never stored with it. */
+    static Map<UUID, Integer> generations(Order order) {
+        Map<UUID, Integer> generations = new HashMap<>();
+        for (int generation = 1; generation <= order.getPointsGeneration(); generation++) {
+            generations.put(CommandIds.pointsReservation(order.getId(), generation), generation);
+        }
+        return generations;
+    }
+
+    /**
+     * A RESERVE waits only for releases of older reservations: a newer one's RELEASE waits for this RESERVE, so
+     * waiting on it too would leave both pending forever.
+     */
+    static boolean blocked(OrderLoyaltyCommand command, List<OrderLoyaltyCommand> ofOrder, Map<UUID, Integer> generations) {
         UUID reservation = command.getReservationRef();
+        int generation = generations.getOrDefault(reservation, 0);
         return ofOrder.stream()
                 .filter(other -> other.getStatus() == LoyaltyCommandStatus.PENDING && !other.getId().equals(command.getId()))
                 .anyMatch(other -> switch (command.getKind()) {
@@ -161,18 +178,17 @@ public class LoyaltyDispatcher {
                     case RETURN -> (other.getKind() == LoyaltyCommandKind.RESERVE || other.getKind() == LoyaltyCommandKind.COMMIT)
                             && Objects.equals(other.getReservationRef(), reservation);
                     case RESERVE -> other.getKind() == LoyaltyCommandKind.RELEASE
-                            && !Objects.equals(other.getReservationRef(), reservation);
+                            && generations.getOrDefault(other.getReservationRef(), Integer.MAX_VALUE) < generation;
                     case EARN -> false;
                 });
     }
 
-    private LoyaltyRequest request(LockedOrder locked, OrderLoyaltyCommand command, Instant now) {
+    private LoyaltyRequest request(LockedOrder locked, OrderLoyaltyCommand command) {
         Order order = locked.order();
         UUID user = order.getOwnerUserId();
         return switch (command.getKind()) {
             case RESERVE -> new LoyaltyRequest.Reserve(command.getCommandId(), user, order.getId(), command.getReservationRef(),
-                    command.getPoints(), command.getAmount(),
-                    (order.getExpiresAt() == null ? now : order.getExpiresAt()).plus(loyaltyProperties.holdGrace()));
+                    command.getPoints(), command.getAmount(), holdExpiresAt(order));
             case COMMIT -> new LoyaltyRequest.Commit(command.getCommandId(), user, order.getId(), command.getReservationRef(),
                     command.getPoints(), command.getAmount());
             case RELEASE -> new LoyaltyRequest.Release(command.getCommandId(), user, order.getId(), command.getReservationRef());
@@ -180,6 +196,19 @@ public class LoyaltyDispatcher {
                     command.getLegId(), refund(locked, command).getCommandId(), command.getPoints(), command.getAmount());
             case EARN -> new LoyaltyRequest.Earn(command.getCommandId(), user, order.getId(), command.getLegId(), command.getAmount());
         };
+    }
+
+    /**
+     * user-service compares holdExpiresAt on replay, so every resend must carry the same value. expiresAt is fixed
+     * once the order awaits payment, which is the only state O6 records a RESERVE in; without it there is no stable
+     * value to send, and a made-up one would turn the retry into IDEMPOTENCY_CONFLICT.
+     */
+    private Instant holdExpiresAt(Order order) {
+        if (order.getExpiresAt() == null) {
+            log.error("[ORDER_LOYALTY_NO_EXPIRY] order {} has a points reservation but no expiresAt", order.getId());
+            throw new IllegalStateException("Order " + order.getId() + " has no expiresAt for its points reservation");
+        }
+        return order.getExpiresAt().plus(loyaltyProperties.holdGrace());
     }
 
     private void complete(Claim claim, LoyaltyCallResult result) {

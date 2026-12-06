@@ -434,4 +434,29 @@ class LoyaltyScenariosTest {
         assertThat(h.userLoyalty.reservations.values()).extracting(r -> r.state).containsExactlyInAnyOrder("CANCELLED", "HELD");
         assertThat(FakeUserLoyalty.RATE * order.getPointsUsed()).isEqualTo(order.getDiscountAmount());
     }
+
+    @Test
+    void successiveChangesWhileUserServiceIsDownAllSettleWithoutLeavingPointsHeld() {
+        UUID orderId = h.awaitingPayment(trip());
+        h.userLoyalty.loseAnswer = 1;
+        assertThatThrownBy(() -> h.points.apply(orderId, 1_000, h.owner))
+                .satisfies(e -> assertThat(code(e)).isEqualTo("DEPENDENCY_UNAVAILABLE"));
+        h.userLoyalty.unavailable = 100;
+        assertThatThrownBy(() -> h.points.apply(orderId, 2_000, h.owner))
+                .satisfies(e -> assertThat(code(e)).isEqualTo("DEPENDENCY_UNAVAILABLE"));
+        assertThatThrownBy(() -> h.points.apply(orderId, 3_000, h.owner))
+                .satisfies(e -> assertThat(code(e)).isEqualTo("DEPENDENCY_UNAVAILABLE"));
+        h.points.remove(orderId, h.owner);
+
+        h.userLoyalty.unavailable = 0;
+        h.settle();
+
+        assertThat(h.loyaltyCommands(orderId)).allMatch(c -> c.getStatus() == LoyaltyCommandStatus.SUCCEEDED);
+        assertThat(h.userLoyalty.reservations.values()).noneMatch(r -> "HELD".equals(r.state));
+        assertThat(h.userLoyalty.spendable).isEqualTo(50_000);
+        assertThat(h.queries.detail(orderId, h.owner).points()).isNull();
+
+        h.points.apply(orderId, 1_500, h.owner);
+        assertThat(h.order(orderId).getPointsState()).isEqualTo(PointsState.HELD);
+    }
 }
