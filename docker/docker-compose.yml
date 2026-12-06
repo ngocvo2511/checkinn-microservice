@@ -7,6 +7,10 @@ x-java: &java
   restart: unless-stopped
   networks: [checkinn]
   extra_hosts: ["host.docker.internal:host-gateway"]
+  # On a 4-vCPU WSL VM one JVM starting up can take every core and starve the others' health checks.
+  # The cgroup CPU limit also makes the JVM size its GC/compiler thread pools to it.
+  cpus: ${JVM_CPUS:-1.0}
+  mem_limit: ${JVM_MEM_LIMIT:-640m}
   environment: &java-env
     SPRING_PROFILES_ACTIVE: docker
     SPRING_CLOUD_CONFIG_ENABLED: "false"

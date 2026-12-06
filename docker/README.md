@@ -168,6 +168,15 @@ set `JVM_OPTS` in the env file to override it. On a default WSL2 VM (half of hos
 full App scope still leaves too little cache, so for routing tests stop the services routing
 does not use:
 `docker compose -p checkinn-test --env-file .env.test -f docker-compose.yml -f docker-compose.test.yml --profile app stop admin-server revenue-service regulations-service media-service travel-social-service booking-service notification-service`.
+Each JVM container is also capped by `JVM_CPUS` (default `1.0`) and `JVM_MEM_LIMIT` (default `640m`).
+The full App scope (16 JVMs) does not fit a default WSL2 VM on a 12 GB / 4-core host, so
+`stack.ps1 -Test` controls the load:
+- `-Action Build` builds images `-BuildParallel` at a time (default 2); each Maven build is capped by
+  the Dockerfile's `MAVEN_OPTS` (`-Xmx512m`).
+- `-Action Up -Scope App|Full` starts eureka/gateway/admin first, then the remaining services
+  `-StartBatch` at a time (default 3), waiting for each batch to become healthy.
+- `-Service a,b` limits Build/Up/Status/Logs to those services; Compose still starts their
+  `depends_on` services. Example: `./stack.ps1 -Test -Action Up -Scope App -Service booking-service,hotel-service,user-service`.
 Test Mailpit stays local; test external-provider values are placeholders.
 VNPay Sandbox NCB/OTP and real Storage upload/signing passed their provider
 follow-ups; see [VNPay acceptance](../Docs/BATCH6B_VNPAY_SANDBOX_ACCEPTANCE_2026-11-17.md).

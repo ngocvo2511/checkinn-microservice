@@ -6,10 +6,16 @@ param(
     [ValidateSet('Supabase', 'Test')]
     [string]$Environment = 'Supabase',
     [switch]$Test,
-    [switch]$SupabaseDev
+    [switch]$SupabaseDev,
+    [string[]]$Service = @(),
+    [ValidateRange(1, 16)]
+    [int]$BuildParallel = 2,
+    [ValidateRange(1, 16)]
+    [int]$StartBatch = 3
 )
 $ErrorActionPreference = 'Stop'
 if ($Test -and $SupabaseDev) { throw 'Choose one environment: Supabase or Test.' }
+if ($Service.Count -and !$Test -and $Environment -ne 'Test') { throw '-Service is for Test only.' }
 if ($Test) {
     if ($PSBoundParameters.ContainsKey('Environment') -and $Environment -ne 'Test') { throw 'Conflicting environment selectors.' }
     $Environment = 'Test'
@@ -38,12 +44,30 @@ if ($Scope -eq 'Infra') {
     $services += @('postgres-test', 'mailpit')
 }
 if ($Scope -eq 'Config') { $services = @('config-server') }
+if ($Service.Count) { $services = $Service }
 
-if ($Action -in @('Validate', 'Up')) {
+function Split-Batches([string[]]$Items, [int]$Size) {
+    for ($i = 0; $i -lt $Items.Count; $i += $Size) {
+        ,@($Items[$i..([Math]::Min($i + $Size, $Items.Count) - 1)])
+    }
+}
+function Invoke-ComposeBatches([string[][]]$Batches, [string[]]$Command) {
+    foreach ($batch in $Batches) {
+        Write-Host ("[{0}] {1}" -f ($Command -join ' '), ($batch -join ', '))
+        & docker @composeArgs @Command @batch
+        if ($LASTEXITCODE -ne 0) { throw "Docker command failed for: $($batch -join ', ') (exit $LASTEXITCODE)." }
+    }
+}
+
+if ($Action -in @('Validate', 'Build', 'Up')) {
     # Inspect resolved configuration without printing credentials. Shell env overrides .env.
     $configText = & docker @composeArgs config --format json
     if ($LASTEXITCODE -ne 0) { throw 'Compose configuration failed.' }
     $config = ($configText -join "`n") | ConvertFrom-Json
+    $known = @($config.services.PSObject.Properties.Name)
+    foreach ($name in $Service) {
+        if ($name -notin $known) { throw "Unknown service '$name' for scope $Scope; pass -Scope App/Full for app services." }
+    }
     foreach ($owner in @('user','hotel','booking','revenue','regulations','order')) {
         $serviceEnv = $config.services."$owner-service".environment
         if ($null -eq $serviceEnv) { continue } # Infra/Config scopes contain no SQL services.
@@ -87,8 +111,24 @@ if ($Action -eq 'Up' -and $Scope -in @('App', 'Full')) {
 
 switch ($Action) {
     Validate { & docker @composeArgs config --quiet }
-    Build { & docker @composeArgs build @services }
-    Up { & docker @composeArgs up -d --wait --wait-timeout 300 @services }
+    Build {
+        # Each image runs its own Maven JVM; building every service at once exhausts the Docker VM.
+        $buildable = @($config.services.PSObject.Properties | Where-Object { $_.Value.build } | ForEach-Object Name)
+        if ($services.Count) { $buildable = @($buildable | Where-Object { $_ -in $services }) }
+        Invoke-ComposeBatches @(Split-Batches $buildable $BuildParallel) @('build')
+    }
+    Up {
+        $upCommand = @('up', '-d', '--wait', '--wait-timeout', '300')
+        if ($services.Count -or $Scope -notin @('App', 'Full')) {
+            Invoke-ComposeBatches @(,@($services)) $upCommand
+        } else {
+            # Starting every JVM together on a few vCPUs makes all of them miss their health deadlines.
+            $core = @('eureka-server', 'api-gateway', 'admin-server')
+            $rest = @($config.services.PSObject.Properties |
+                Where-Object { $_.Value.build -and $_.Name -notin $core } | ForEach-Object Name)
+            Invoke-ComposeBatches (@(,$core) + @(Split-Batches $rest $StartBatch)) $upCommand
+        }
+    }
     Status { & docker @composeArgs ps -a @services }
     Logs { & docker @composeArgs logs --tail 100 @services }
     Down {
