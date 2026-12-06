@@ -3,6 +3,7 @@ package com.example.orderservice.saga;
 import com.checkinn.leg.v1.CancelOutcome;
 import com.checkinn.leg.v1.CancelResponse;
 import com.checkinn.leg.v1.ConfirmOutcome;
+import com.example.orderservice.admin.AdminViews;
 import com.example.orderservice.allocation.AllocationLedger;
 import com.example.orderservice.domain.Allocation;
 import com.example.orderservice.domain.CancelInitiator;
@@ -398,6 +399,8 @@ class LegCancellationScenariosTest {
         assertThat(h.adminQueries.attention(0, 20).items()).singleElement().satisfies(a -> {
             assertThat(a.orderId()).isEqualTo(orderId);
             assertThat(a.reviewReason()).isEqualTo(SagaEngine.PROVIDER_CANCELLED_WHILE_CONFIRMING);
+            assertThat(a.state()).isEqualTo(OrderState.CONFIRMED);
+            assertThat(a.reasons()).containsExactly(AdminViews.AttentionReason.CONFIRM_STUCK);
         });
     }
 

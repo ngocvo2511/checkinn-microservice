@@ -206,7 +206,10 @@ public final class SagaHarness {
                         .sorted(Comparator.comparing(SagaOutboxEntry::getCreatedAt)).toList()));
         transitions = db.repository(OrderTransitionRepository.class, OrderTransition.class, Map.of(
                 "findByOrderIdOrderByIdDesc", a -> rows(OrderTransition.class).filter(t -> t.getOrderId().equals(a[0]))
-                        .sorted(Comparator.comparing(OrderTransition::getId).reversed()).limit(((Pageable) a[1]).getPageSize()).toList()));
+                        .sorted(Comparator.comparing(OrderTransition::getId).reversed()).limit(((Pageable) a[1]).getPageSize()).toList(),
+                "findOrderIdsWithReason", a -> rows(OrderTransition.class)
+                        .filter(t -> ((Collection<?>) a[0]).contains(t.getOrderId()) && a[1].equals(t.getReason()))
+                        .map(OrderTransition::getOrderId).distinct().toList()));
         events = db.repository(OrderEventOutboxRepository.class, OrderEventOutboxEntry.class, Map.of());
         processedEvents = db.repository(ProcessedEventRepository.class, ProcessedEvent.class, Map.of());
         trips = db.repository(TripRepository.class, Trip.class, Map.of(
@@ -239,7 +242,7 @@ public final class SagaHarness {
         refundProvider = new RecordingRefundProvider(new ManualRefundProvider(manualRefunds));
         refundPipeline = new RefundPipeline(refunds, allocations, locks, engine, orderEvents, refundProvider,
                 new NoTransactions(), properties, clock);
-        adminQueries = new OrderAdminQueryService(manualRefunds, refunds, orders, payments, allocations);
+        adminQueries = new OrderAdminQueryService(manualRefunds, refunds, orders, payments, allocations, transitions);
         adminRefunds = new AdminRefundService(manualRefunds, refunds, locks, clock);
     }
 
