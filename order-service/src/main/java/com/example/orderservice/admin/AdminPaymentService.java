@@ -36,8 +36,9 @@ public class AdminPaymentService {
     public static final String CONFIRMED = "ADMIN_PAYMENT_CONFIRMED";
     public static final String REFUNDED = "ADMIN_PAYMENT_REFUNDED";
 
-    /** The attempt-level review reason OrderPaymentService records for a signed success of another amount. */
+    /** Attempt-level review reasons recorded by OrderPaymentService. */
     static final String ATTEMPT_AMOUNT_MISMATCH = "AMOUNT_MISMATCH";
+    static final String ATTEMPT_TRANSACTION_NO_REUSED = "TRANSACTION_NO_REUSED";
 
     private final OrderLocks locks;
     private final OrderPaymentRepository payments;
@@ -119,6 +120,7 @@ public class AdminPaymentService {
      */
     private boolean captured(OrderPayment payment) {
         if (!"00".equals(payment.getResponseCode()) || !"00".equals(payment.getTransactionStatus())) return false;
+        if (ATTEMPT_TRANSACTION_NO_REUSED.equals(payment.getReviewReason())) return false;
         String transactionNo = payment.getProviderTransactionNo();
         return transactionNo == null || payments.findByProviderTransactionNoAndState(transactionNo, PaymentState.SUCCEEDED)
                 .filter(other -> !other.getId().equals(payment.getId())).isEmpty();
