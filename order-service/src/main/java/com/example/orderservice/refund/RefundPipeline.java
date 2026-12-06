@@ -189,7 +189,7 @@ public class RefundPipeline {
         if (result.retryable()) refund.setRetryAttempts(refund.getRetryAttempts() + 1);
         if (result.retryable() && refund.getRetryAttempts() < properties.maxAttempts()) {
             refund.setState(RefundState.REQUESTED);
-            refund.setNextAttemptAt(clock.instant().plus(properties.backoff(refund.getAttempts())));
+            refund.setNextAttemptAt(clock.instant().plus(properties.backoff(refund.getRetryAttempts())));
             return;
         }
         refund.setState(RefundState.FAILED);
