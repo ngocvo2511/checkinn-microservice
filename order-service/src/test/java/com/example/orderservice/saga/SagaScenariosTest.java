@@ -258,8 +258,8 @@ class SagaScenariosTest {
     @Test
     void ownerCancelBeforePaymentReleasesEveryHold() {
         UUID orderId = h.awaitingPayment(trip());
-        h.commands.cancel(orderId, h.owner);
-        h.commands.cancel(orderId, h.owner);
+        h.commands.cancel(orderId, null, h.owner);
+        h.commands.cancel(orderId, null, h.owner);
         h.settle();
         assertThat(h.order(orderId).getState()).isEqualTo(OrderState.CANCELLED);
         assertThat(h.providers.calls(SagaStep.RELEASE)).hasSize(3);
@@ -270,7 +270,7 @@ class SagaScenariosTest {
     void anotherUsersOrderIsNotFound() {
         UUID orderId = h.awaitingPayment(trip());
         var stranger = new com.example.orderservice.security.CurrentUser(UUID.randomUUID(), "CUSTOMER");
-        assertThatThrownBy(() -> h.commands.cancel(orderId, stranger)).satisfies(e -> assertThat(code(e)).isEqualTo("NOT_FOUND"));
+        assertThatThrownBy(() -> h.commands.cancel(orderId, null, stranger)).satisfies(e -> assertThat(code(e)).isEqualTo("NOT_FOUND"));
         assertThat(h.order(orderId).getState()).isEqualTo(OrderState.AWAITING_PAYMENT);
     }
 
@@ -643,7 +643,7 @@ class SagaScenariosTest {
 
         assertThatThrownBy(() -> h.paymentService.createVnPay(orderId, h.owner, "203.0.113.7"))
                 .satisfies(e -> assertThat(code(e)).isEqualTo("PAYMENT_IN_PROGRESS"));
-        assertThatThrownBy(() -> h.commands.cancel(orderId, h.owner))
+        assertThatThrownBy(() -> h.commands.cancel(orderId, null, h.owner))
                 .satisfies(e -> assertThat(code(e)).isEqualTo("PAYMENT_IN_PROGRESS"));
         assertThat(h.payments(orderId)).containsExactly(payment);
         assertThat(h.order(orderId).getState()).isEqualTo(OrderState.AWAITING_PAYMENT);
@@ -834,7 +834,7 @@ class SagaScenariosTest {
                     assertThat(((ApiException) e).getFields()).containsKey(items.get(0).toString());
                 });
 
-        h.commands.cancel(orderId, h.owner);
+        h.commands.cancel(orderId, null, h.owner);
         assertThat(h.checkout(order.getTripId(), items, "another-key-2").created()).isTrue();
     }
 
@@ -997,7 +997,7 @@ class SagaScenariosTest {
     @Test
     void cancellingBeforeAnyQuoteAnswersAbandonsEveryLegAndSendsNothing() {
         UUID orderId = h.checkout(required(BUS), required(HOTEL));
-        h.commands.cancel(orderId, h.owner);
+        h.commands.cancel(orderId, null, h.owner);
         assertThat(h.legs(orderId)).allSatisfy(leg -> {
             assertThat(leg.getState()).isEqualTo(LegState.HOLD_FAILED);
             assertThat(leg.getFailureCode()).isEqualTo(LegFailureCode.ABANDONED);
@@ -1014,7 +1014,7 @@ class SagaScenariosTest {
         assertThat(h.outbox(orderId)).filteredOn(e -> e.getStep() == SagaStep.HOLD).hasSize(2)
                 .allSatisfy(e -> assertThat(e.getAttempts()).isZero());
 
-        h.commands.cancel(orderId, h.owner);
+        h.commands.cancel(orderId, null, h.owner);
         h.settle();
         assertThat(h.providers.calls(SagaStep.HOLD)).isEmpty();
         assertThat(h.outbox(orderId)).filteredOn(e -> e.getStep() == SagaStep.HOLD)

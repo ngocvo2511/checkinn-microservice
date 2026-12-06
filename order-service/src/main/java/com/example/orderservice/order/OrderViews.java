@@ -51,6 +51,13 @@ public final class OrderViews {
                               Instant paidAt, Instant createdAt, Instant updatedAt, List<LegView> legs,
                               List<PaymentView> payments, List<RefundView> refunds, List<TransitionView> transitions) {}
 
+    /** {@code reason} is SERVICE_STARTED, NOT_CANCELLABLE or NOT_CONFIRMED when {@code cancellable} is false. */
+    public record RefundQuoteLeg(UUID legId, LegType type, long netAmount, long alreadyRefunded, long providerRefundable,
+                                 long refundableAmount, long pointsToReturn, String policyCode, Integer policyVersion,
+                                 boolean cancellable, String reason) {}
+
+    public record RefundQuote(UUID orderId, String currency, Instant quotedAt, long totalRefundable, List<RefundQuoteLeg> legs) {}
+
     public record OrderSummary(UUID id, UUID tripId, String title, OrderState state, String currency, long netAmount,
                                long refundedAmount, int legCount, List<LegType> legTypes, LocalDate firstServiceDate,
                                Instant expiresAt, Instant createdAt, Instant updatedAt) {}

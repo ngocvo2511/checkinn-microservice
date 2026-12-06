@@ -32,6 +32,7 @@ public class OrderEvents {
 
     public static final String ORDER_CONFIRMED = "order.confirmed";
     public static final String ORDER_REFUND_COMPLETED = "order.refund.completed";
+    public static final String ORDER_LEG_CANCELLED_BY_PROVIDER = "order.leg.cancelled_by_provider";
     private static final DateTimeFormatter DAY_MONTH = DateTimeFormatter.ofPattern("dd/MM");
 
     private final OrderEventOutboxRepository outbox;
@@ -87,6 +88,22 @@ public class OrderEvents {
         payload.put("externalRef", refund.getExternalRef());
         payload.put("completedAt", (refund.getCompletedAt() == null ? now : refund.getCompletedAt()).toString());
         save(eventId, order, ORDER_REFUND_COMPLETED, payload, now);
+    }
+
+    /** Once per leg: a leg is cancelled by its provider at most once. {@code refund} is null when nothing was left to refund. */
+    public void legCancelledByProvider(LockedOrder locked, OrderLeg leg, String reasonCode, Refund refund) {
+        Order order = locked.order();
+        UUID eventId = CommandIds.event(leg.getId(), ORDER_LEG_CANCELLED_BY_PROVIDER);
+        if (outbox.existsById(eventId)) return;
+        Instant now = clock.instant();
+        ObjectNode payload = common(eventId, "OrderLegCancelledByProvider", now, order);
+        payload.put("orderTitle", order.getTitle());
+        payload.set("leg", legLine(leg, locked.allocationOf(leg).map(Allocation::getNetAmount).orElse(0L)));
+        payload.put("reasonCode", reasonCode);
+        payload.put("currency", order.getCurrency());
+        payload.put("refundAmount", refund == null ? 0 : refund.getAmount());
+        payload.put("pointsReturned", refund == null ? 0 : refund.getPointsReturned());
+        save(eventId, order, ORDER_LEG_CANCELLED_BY_PROVIDER, payload, now);
     }
 
     private void save(UUID eventId, Order order, String routingKey, ObjectNode payload, Instant now) {

@@ -55,17 +55,30 @@ public class SagaOutbox {
      * cancel gets the next sequence and its own initiator.
      */
     public SagaOutboxEntry enqueueCancel(OrderLeg leg, CancelInitiator initiator, Function<UUID, MessageLite> request) {
-        List<SagaOutboxEntry> cancels = entries.findByLegIdOrderByCreatedAtAsc(leg.getId()).stream()
-                .filter(e -> e.getStep() == SagaStep.CANCEL && e.getGeneration() == leg.getGeneration()).toList();
-        Optional<SagaOutboxEntry> reusable = cancels.stream()
-                .filter(e -> e.getStatus() == OutboxStatus.PENDING || e.getStatus() == OutboxStatus.REVIEW_REQUIRED)
-                .findFirst();
+        List<SagaOutboxEntry> cancels = cancels(leg);
+        Optional<SagaOutboxEntry> reusable = inFlight(cancels);
         if (reusable.isEmpty() && initiator == CancelInitiator.COMPENSATION) {
             reusable = cancels.stream().filter(e -> initiator(e) == CancelInitiator.COMPENSATION).findFirst();
         }
         if (reusable.isPresent()) return reusable.get();
         UUID commandId = CommandIds.legCancel(leg.getId(), leg.getGeneration(), cancels.size() + 1);
         return create(leg, SagaStep.CANCEL, commandId, request.apply(commandId), initiator);
+    }
+
+    /** A cancel of the leg's current generation that is still being sent or is parked for review. */
+    public boolean cancelInFlight(OrderLeg leg) {
+        return inFlight(cancels(leg)).isPresent();
+    }
+
+    private List<SagaOutboxEntry> cancels(OrderLeg leg) {
+        return entries.findByLegIdOrderByCreatedAtAsc(leg.getId()).stream()
+                .filter(e -> e.getStep() == SagaStep.CANCEL && e.getGeneration() == leg.getGeneration()).toList();
+    }
+
+    private static Optional<SagaOutboxEntry> inFlight(List<SagaOutboxEntry> cancels) {
+        return cancels.stream()
+                .filter(e -> e.getStatus() == OutboxStatus.PENDING || e.getStatus() == OutboxStatus.REVIEW_REQUIRED)
+                .findFirst();
     }
 
     private SagaOutboxEntry create(OrderLeg leg, SagaStep step, UUID commandId, MessageLite request, CancelInitiator initiator) {

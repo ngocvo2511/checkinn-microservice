@@ -51,6 +51,9 @@ public class FakeLegProviders extends LegProviderClients {
     public final Set<String> effects = Collections.synchronizedSet(new HashSet<>());
     public final Map<LegType, Long> prices = new EnumMap<>(Map.of(LegType.HOTEL, 3_000_000L, LegType.BUS, 1_200_000L,
             LegType.TOUR, 800_000L));
+    /** The policies the real providers capture today. */
+    public static final Map<LegType, String> POLICIES = Map.of(LegType.HOTEL, "STANDARD_24H_V1", LegType.BUS, "BUS_STANDARD",
+            LegType.TOUR, "TOUR_FLEX");
     private final Map<String, Deque<Object>> script = new ConcurrentHashMap<>();
     private final Clock clock;
     public Duration holdTtl = Duration.ofMinutes(15);
@@ -107,7 +110,7 @@ public class FakeLegProviders extends LegProviderClients {
     public LegQuote quote(LegType type) {
         long price = prices.get(type);
         return LegQuote.newBuilder().setUnitPrice(price).setTotalPrice(price).setCurrency("VND")
-                .setPolicyCode(type + "_FLEX").setPolicyVersion(1).build();
+                .setPolicyCode(POLICIES.get(type)).setPolicyVersion(1).build();
     }
 
     @Override
