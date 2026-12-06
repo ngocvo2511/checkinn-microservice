@@ -246,7 +246,9 @@ public final class SagaHarness {
     private boolean needsAttention(Order o) {
         boolean stuck = o.isNeedsReview() && (o.getState() == OrderState.COMPENSATING || o.getState() == OrderState.PAID
                 || o.getState() == OrderState.CONFIRMING);
-        return stuck || rows(Refund.class).anyMatch(r -> r.getOrderId().equals(o.getId())
+        boolean cancelledWhileConfirming = o.isNeedsReview() && rows(OrderTransition.class)
+                .anyMatch(t -> t.getOrderId().equals(o.getId()) && SagaEngine.PROVIDER_CANCELLED_WHILE_CONFIRMING.equals(t.getReason()));
+        return stuck || cancelledWhileConfirming || rows(Refund.class).anyMatch(r -> r.getOrderId().equals(o.getId())
                 && (r.getState() == RefundState.FAILED || r.getState() == RefundState.REVIEW_REQUIRED))
                 || rows(OrderPayment.class).anyMatch(p -> p.getOrderId().equals(o.getId()) && p.getState() == PaymentState.REVIEW_REQUIRED);
     }

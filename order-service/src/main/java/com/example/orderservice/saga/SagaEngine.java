@@ -32,6 +32,7 @@ import com.example.orderservice.refund.RefundRequester;
 import com.example.orderservice.repository.OrderLegRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
@@ -65,12 +66,15 @@ import static com.example.orderservice.domain.OrderState.REFUNDED;
  * cancelled and a Confirm that has not answered is not released; the dispatcher retries the same command until it
  * yields a business outcome, which is then handled here against the order's state at that moment.
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class SagaEngine {
 
     public enum Applied { APPLIED, INVALID_RESPONSE }
 
+    public static final String GUEST_CANCEL_REFUSED = "GUEST_CANCEL_REFUSED";
+    public static final String PROVIDER_CANCELLED_WHILE_CONFIRMING = "PROVIDER_CANCELLED_WHILE_CONFIRMING";
     public static final Set<OrderState> PRE_PAYMENT = EnumSet.of(HOLDING, NEEDS_REPLACEMENT, AWAITING_PAYMENT);
     private static final Set<OrderState> HOLD_PHASE = EnumSet.of(HOLDING, NEEDS_REPLACEMENT);
 
@@ -273,6 +277,10 @@ public class SagaEngine {
         if (leg.getState() != CONFIRMED) return Applied.APPLIED;
         if (response.getOutcome() == CancelOutcome.CANCEL_OUTCOME_NOT_CANCELLABLE) {
             if (initiator == CancelInitiator.COMPENSATION) flagReview(locked, "COMPENSATION_NOT_CANCELLABLE");
+            if (initiator == CancelInitiator.GUEST) {
+                log.info("[GUEST_CANCEL_REFUSED] order {} leg {}", leg.getOrderId(), leg.getId());
+                transitions.note(leg, GUEST_CANCEL_REFUSED);
+            }
             return Applied.APPLIED;
         }
         if (response.getOutcome() != CancelOutcome.CANCEL_OUTCOME_CANCELLED || response.getRefundableAmount() < 0) {
@@ -308,6 +316,23 @@ public class SagaEngine {
 
     public boolean cancelInFlight(OrderLeg leg) {
         return outbox.cancelInFlight(leg);
+    }
+
+    /** A Confirm that left without a business answer yet: the provider may already hold the leg as confirmed. */
+    public boolean confirmOutcomePending(OrderLeg leg) {
+        return leg.getState() == HELD && outbox.find(leg, SagaStep.CONFIRM)
+                .filter(e -> !neverSent(e))
+                .filter(e -> e.getStatus() == OutboxStatus.PENDING || e.getStatus() == OutboxStatus.REVIEW_REQUIRED)
+                .isPresent();
+    }
+
+    /**
+     * D12: the event cannot be applied to a leg that is not CONFIRMED, and the Confirm retry may still confirm it,
+     * which would leave a leg the provider has cancelled looking confirmed; only an admin can settle that.
+     */
+    public void providerCancelledWhileConfirming(LockedOrder locked, OrderLeg leg) {
+        flagReview(locked, PROVIDER_CANCELLED_WHILE_CONFIRMING);
+        transitions.note(leg, PROVIDER_CANCELLED_WHILE_CONFIRMING);
     }
 
     /**

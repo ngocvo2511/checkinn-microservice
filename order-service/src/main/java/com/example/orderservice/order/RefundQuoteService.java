@@ -59,7 +59,7 @@ public class RefundQuoteService {
         if (!CANCELLABLE_ORDER.contains(order.getState())) {
             throw ApiException.conflict("ORDER_NOT_CANCELLABLE", "Only a confirmed order has legs to cancel");
         }
-        return quote(order.getId(), confirmed(legs.findByOrderIdOrderByCreatedAtAsc(orderId)), ledger(orderId));
+        return quote(order, confirmed(legs.findByOrderIdOrderByCreatedAtAsc(orderId)), ledger(orderId));
     }
 
     @Transactional(readOnly = true)
@@ -69,23 +69,23 @@ public class RefundQuoteService {
         if (!CANCELLABLE_ORDER.contains(order.getState())) {
             throw ApiException.conflict("LEG_NOT_CANCELLABLE", "Only a leg of a confirmed order can be cancelled");
         }
-        return quote(order.getId(), List.of(leg), ledger(orderId));
+        return quote(order, List.of(leg), ledger(orderId));
     }
 
     /** Every CONFIRMED leg of the order, as O12 and the whole-order cancel see them. */
     public OrderViews.RefundQuote orderQuote(LockedOrder locked) {
-        return quote(locked.id(), confirmed(locked.currentLegs()), ledger(locked));
+        return quote(locked.order(), confirmed(locked.currentLegs()), ledger(locked));
     }
 
     public OrderViews.RefundQuoteLeg legQuote(LockedOrder locked, OrderLeg leg) {
         return legLine(leg, ledger(locked), clock.instant());
     }
 
-    private OrderViews.RefundQuote quote(UUID orderId, List<OrderLeg> quoted, Ledger ledger) {
+    private OrderViews.RefundQuote quote(Order order, List<OrderLeg> quoted, Ledger ledger) {
         Instant now = clock.instant();
         List<OrderViews.RefundQuoteLeg> lines = quoted.stream().map(leg -> legLine(leg, ledger, now)).toList();
         long total = lines.stream().mapToLong(OrderViews.RefundQuoteLeg::refundableAmount).sum();
-        return new OrderViews.RefundQuote(orderId, "VND", now, total, lines);
+        return new OrderViews.RefundQuote(order.getId(), order.getCurrency(), now, total, lines);
     }
 
     /**

@@ -190,7 +190,10 @@ public class OrderCommandService {
         return queries.detail(order);
     }
 
-    /** A replay while every cancel is still in flight is accepted without re-checking the amount. */
+    /**
+     * A replay while every cancel is still in flight, or after the guest already cancelled what could be cancelled,
+     * is accepted without re-checking the amount.
+     */
     private void cancelConfirmedLegs(LockedOrder locked, Long expectedRefundAmount) {
         OrderViews.RefundQuote quote = refundQuotes.orderQuote(locked);
         List<OrderLeg> inFlight = new ArrayList<>();
@@ -201,11 +204,16 @@ public class OrderCommandService {
             else if (line.cancellable()) toCancel.add(leg);
         }
         if (toCancel.isEmpty()) {
-            if (!inFlight.isEmpty()) return;
+            if (!inFlight.isEmpty() || guestCancelledAny(locked)) return;
             throw ApiException.conflict("ORDER_NOT_CANCELLABLE", "No leg of this order can be cancelled any more");
         }
         requireQuote(expectedRefundAmount, quote.totalRefundable());
         toCancel.forEach(engine::guestCancel);
+    }
+
+    private static boolean guestCancelledAny(LockedOrder locked) {
+        return locked.currentLegs().stream()
+                .anyMatch(l -> l.getState() == LegState.CANCELLED && l.getCancelInitiator() == CancelInitiator.GUEST);
     }
 
     /** O14: cancel one confirmed leg; the refund is requested when the provider confirms the Cancel. */

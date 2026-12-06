@@ -25,6 +25,7 @@ import com.example.orderservice.event.OrderEvents;
 import com.example.orderservice.event.ProviderCancellationIntake;
 import com.example.orderservice.event.ProviderCancellationIntake.LegCancelledByProvider;
 import com.example.orderservice.event.ProviderCancellationIntake.Result;
+import com.example.orderservice.grpc.LegCallFailure;
 import com.example.orderservice.order.OrderViews;
 import com.example.orderservice.support.FakeLegProviders;
 import com.example.orderservice.support.SagaHarness;
@@ -282,6 +283,39 @@ class LegCancellationScenariosTest {
                 .satisfies(e -> assertThat(code(e)).isEqualTo("ORDER_NOT_CANCELLABLE"));
     }
 
+    @Test
+    void aWholeOrderCancelReplayAfterTheGuestCancelledWhatItCouldIsAccepted() {
+        UUID orderId = confirmed();
+        h.commands.cancelLeg(orderId, h.leg(orderId, TOUR).getId(), null, h.owner);
+        h.settle();
+        at("2027-01-10T02:00:00Z");
+
+        OrderViews.OrderDetail replay = h.commands.cancel(orderId, null, h.owner);
+
+        assertThat(replay.state()).isEqualTo(OrderState.CONFIRMED);
+        assertThat(h.providers.calls(SagaStep.CANCEL)).hasSize(1);
+        assertThat(h.leg(orderId, BUS).getState()).isEqualTo(LegState.CONFIRMED);
+    }
+
+    @Test
+    void aGuestCancelTheProviderRefusesLeavesTheLegConfirmedWithAVisibleNote() {
+        UUID orderId = confirmed();
+        UUID tourId = h.leg(orderId, TOUR).getId();
+        h.providers.then(TOUR, SagaStep.CANCEL, CancelResponse.newBuilder()
+                .setOutcome(CancelOutcome.CANCEL_OUTCOME_NOT_CANCELLABLE).build());
+        h.commands.cancelLeg(orderId, tourId, null, h.owner);
+        h.settle();
+
+        assertThat(h.leg(orderId, TOUR).getState()).isEqualTo(LegState.CONFIRMED);
+        assertThat(h.refunds(orderId)).isEmpty();
+        assertThat(h.order(orderId).isNeedsReview()).isFalse();
+        assertThat(h.queries.detail(orderId, h.owner).transitions())
+                .anySatisfy(t -> {
+                    assertThat(t.legId()).isEqualTo(tourId);
+                    assertThat(t.reason()).isEqualTo(SagaEngine.GUEST_CANCEL_REFUSED);
+                });
+    }
+
     // ------------------------------------------------------------------ provider cancellation intake
 
     @Test
@@ -344,12 +378,37 @@ class LegCancellationScenariosTest {
     }
 
     @Test
+    void aProviderCancellationWhileTheConfirmIsUnansweredFlagsTheOrderForAnAdmin() {
+        h.providers.then(TOUR, SagaStep.CONFIRM, LegCallFailure.RETRYABLE_TRANSPORT);
+        UUID orderId = h.paid(trip());
+        h.dispatcher.dispatchDue();
+        OrderLeg tour = h.leg(orderId, TOUR);
+        assertThat(tour.getState()).isEqualTo(LegState.HELD);
+
+        assertThat(h.providerCancellations.handle(providerEvent("e-confirming", tour, "TOUR"))).isEqualTo(Result.IGNORED);
+        assertThat(h.order(orderId).isNeedsReview()).isTrue();
+        assertThat(h.order(orderId).getReviewReason()).isEqualTo(SagaEngine.PROVIDER_CANCELLED_WHILE_CONFIRMING);
+        h.settle();
+
+        assertThat(h.leg(orderId, TOUR).getState()).isEqualTo(LegState.CONFIRMED);
+        assertThat(h.order(orderId).getState()).isEqualTo(OrderState.CONFIRMED);
+        assertThat(h.refunds(orderId)).isEmpty();
+        assertThat(h.db.all(ProcessedEvent.class)).singleElement()
+                .satisfies(p -> assertThat(p.getStatus()).isEqualTo(ProcessedEventStatus.IGNORED));
+        assertThat(h.adminQueries.attention(0, 20).items()).singleElement().satisfies(a -> {
+            assertThat(a.orderId()).isEqualTo(orderId);
+            assertThat(a.reviewReason()).isEqualTo(SagaEngine.PROVIDER_CANCELLED_WHILE_CONFIRMING);
+        });
+    }
+
+    @Test
     void eventsThatMatchNoConfirmedLegAreRecordedAsIgnored() {
         UUID holding = h.checkout(trip());
         OrderLeg pending = h.leg(holding, TOUR);
         assertThat(h.order(holding).getState()).isEqualTo(OrderState.HOLDING);
         assertThat(h.providerCancellations.handle(providerEvent("e-holding", pending, "TOUR"))).isEqualTo(Result.IGNORED);
         assertThat(h.leg(holding, TOUR).getState()).isEqualTo(LegState.PENDING);
+        assertThat(h.order(holding).isNeedsReview()).isFalse();
 
         UUID orderId = confirmed();
         OrderLeg tour = h.leg(orderId, TOUR);

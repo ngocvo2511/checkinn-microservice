@@ -49,12 +49,17 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
             """)
     List<UUID> findExpiredIds(@Param("states") Collection<OrderState> states, @Param("now") Instant now, Pageable pageable);
 
-    /** A4: orders whose compensation or confirmation is flagged, or with a refund or payment an admin must settle. */
+    /**
+     * A4: orders whose compensation or confirmation is flagged, or with a refund or payment an admin must settle. A leg
+     * cancelled by its provider while confirming keeps the order listed after it settles, since the leg may look confirmed.
+     */
     @Query(value = """
             select o.id from TravelOrder o
             where (o.needsReview = true and o.state in (com.example.orderservice.domain.OrderState.COMPENSATING,
                                                        com.example.orderservice.domain.OrderState.PAID,
                                                        com.example.orderservice.domain.OrderState.CONFIRMING))
+               or (o.needsReview = true and exists (select t.id from OrderTransition t where t.orderId = o.id
+                          and t.reason = 'PROVIDER_CANCELLED_WHILE_CONFIRMING'))
                or exists (select r.id from Refund r where r.orderId = o.id
                           and r.state in (com.example.orderservice.domain.RefundState.FAILED,
                                           com.example.orderservice.domain.RefundState.REVIEW_REQUIRED))
@@ -66,6 +71,8 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
             where (o.needsReview = true and o.state in (com.example.orderservice.domain.OrderState.COMPENSATING,
                                                        com.example.orderservice.domain.OrderState.PAID,
                                                        com.example.orderservice.domain.OrderState.CONFIRMING))
+               or (o.needsReview = true and exists (select t.id from OrderTransition t where t.orderId = o.id
+                          and t.reason = 'PROVIDER_CANCELLED_WHILE_CONFIRMING'))
                or exists (select r.id from Refund r where r.orderId = o.id
                           and r.state in (com.example.orderservice.domain.RefundState.FAILED,
                                           com.example.orderservice.domain.RefundState.REVIEW_REQUIRED))

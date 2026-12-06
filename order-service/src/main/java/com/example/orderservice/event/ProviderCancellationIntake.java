@@ -50,12 +50,16 @@ public class ProviderCancellationIntake {
         UUID legId = uuid(event.orderLegId());
         Optional<LockedOrder> locked = Optional.ofNullable(legId).flatMap(legs::findOrderIdById).flatMap(locks::lock);
         if (processed.existsById(event.eventId())) return Result.DUPLICATE;
-        Optional<OrderLeg> leg = locked.flatMap(l -> l.findLeg(legId)).filter(l -> matches(l, event));
+        Optional<OrderLeg> known = locked.flatMap(l -> l.findLeg(legId)).filter(l -> fromItsProvider(l, event));
+        Optional<OrderLeg> leg = known.filter(l -> matches(l, event));
         Result result = Result.IGNORED;
         if (leg.isPresent()) {
             String reasonCode = event.reasonCode() == null || event.reasonCode().isBlank() ? "PROVIDER_CANCELLED" : event.reasonCode();
             engine.providerCancelled(locked.get(), leg.get(), reasonCode);
             result = Result.CANCELLED;
+        } else if (known.filter(engine::confirmOutcomePending).isPresent()) {
+            log.warn("[LEG_CANCELLED_BY_PROVIDER_WHILE_CONFIRMING] event {} leg {}", event.eventId(), legId);
+            engine.providerCancelledWhileConfirming(locked.get(), known.get());
         }
         processed.save(new ProcessedEvent(event.eventId(), EVENT_TYPE, source(event.provider()),
                 result == Result.CANCELLED ? ProcessedEventStatus.PROCESSED : ProcessedEventStatus.IGNORED, clock.instant()));
@@ -63,11 +67,13 @@ public class ProviderCancellationIntake {
         return result;
     }
 
+    private static boolean fromItsProvider(OrderLeg leg, LegCancelledByProvider event) {
+        return (event.eventType() == null || EVENT_TYPE.equals(event.eventType())) && leg.getLegType() == legType(event.provider());
+    }
+
+    /** The leg ref is only known once the Confirm answered, so a leg still confirming is matched by id and provider. */
     private static boolean matches(OrderLeg leg, LegCancelledByProvider event) {
-        return (event.eventType() == null || EVENT_TYPE.equals(event.eventType()))
-                && leg.getState() == LegState.CONFIRMED
-                && leg.getLegRef() != null && leg.getLegRef().equals(event.providerRef())
-                && leg.getLegType() == legType(event.provider());
+        return leg.getState() == LegState.CONFIRMED && leg.getLegRef() != null && leg.getLegRef().equals(event.providerRef());
     }
 
     private static LegType legType(String provider) {
