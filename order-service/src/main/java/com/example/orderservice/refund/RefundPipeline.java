@@ -36,7 +36,8 @@ import java.util.UUID;
  * the same call with the same provider command id, which the provider deduplicates. A retryable FAILURE executes
  * again with backoff until the attempt limit, then FAILED; an outcome still unknown at the limit goes
  * REVIEW_REQUIRED and keeps being queried at the longest backoff, so a later provider decision is still applied.
- * FAILED and REVIEW_REQUIRED flag the order for review.
+ * FAILED and REVIEW_REQUIRED flag the order for review. An answer that the refund awaits an external decision is
+ * known: it is queried again with backoff but never counts toward the limit (retry_attempts) or flags the order.
  *
  * <p>FAILED keeps the allocation's reserved amount: the money is still owed, and releasing it would let another
  * refund of the same allocation exceed its net amount.
@@ -119,7 +120,8 @@ public class RefundPipeline {
             return null;
         }
         refund.setAttempts(refund.getAttempts() + 1);
-        refund.setNextAttemptAt(now.plus(properties.lease()));
+        refund.setLeaseUntil(now.plus(properties.lease()));
+        refund.setNextAttemptAt(refund.getLeaseUntil());
         refunds.save(refund);
         Action action = refund.getLastOutcome() == RefundOutcome.UNKNOWN ? Action.QUERY : Action.EXECUTE;
         return new Claim(refundId, refund.getAttempts(), action, command(refund));
@@ -135,6 +137,7 @@ public class RefundPipeline {
         LockedOrder locked = locks.require(refunds.findOrderIdById(claim.refundId()).orElseThrow());
         Refund refund = find(locked, claim.refundId());
         if (!CLAIMABLE.contains(refund.getState()) || refund.getAttempts() != claim.attempt()) return;
+        refund.setLeaseUntil(null);
 
         if (result == null || result.outcome() == null) {
             stillUnknown(locked, refund, (claim.action() == Action.EXECUTE ? "EXECUTE" : "QUERY") + "_CALL_FAILED");
@@ -144,7 +147,12 @@ public class RefundPipeline {
                 case FAILURE -> failure(locked, refund, result);
                 case UNKNOWN -> {
                     refund.setLastOutcome(RefundOutcome.UNKNOWN);
-                    stillUnknown(locked, refund, result.reason() == null ? "UNKNOWN" : result.reason());
+                    if (result.awaitingDecision()) {
+                        refund.setLastError(null);
+                        refund.setNextAttemptAt(clock.instant().plus(properties.backoff(refund.getAttempts())));
+                    } else {
+                        stillUnknown(locked, refund, result.reason() == null ? "UNKNOWN" : result.reason());
+                    }
                 }
             }
         }
@@ -178,7 +186,8 @@ public class RefundPipeline {
         String reason = result.reason() == null ? "FAILURE" : result.reason();
         refund.setLastOutcome(RefundOutcome.FAILURE);
         refund.setLastError(truncate(reason, 500));
-        if (result.retryable() && refund.getAttempts() < properties.maxAttempts()) {
+        if (result.retryable()) refund.setRetryAttempts(refund.getRetryAttempts() + 1);
+        if (result.retryable() && refund.getRetryAttempts() < properties.maxAttempts()) {
             refund.setState(RefundState.REQUESTED);
             refund.setNextAttemptAt(clock.instant().plus(properties.backoff(refund.getAttempts())));
             return;
@@ -187,13 +196,14 @@ public class RefundPipeline {
         refund.setNextAttemptAt(null);
         refund.setCompletedAt(clock.instant());
         engine.flagReview(locked, "REFUND_FAILED");
-        log.warn("[REFUND_FAILED] refund {} order {} after {} attempts", refund.getId(), refund.getOrderId(), refund.getAttempts());
+        log.warn("[REFUND_FAILED] refund {} order {} after {} calls", refund.getId(), refund.getOrderId(), refund.getAttempts());
     }
 
     private void stillUnknown(LockedOrder locked, Refund refund, String error) {
         refund.setLastError(truncate(error, 500));
-        if (refund.getAttempts() < properties.maxAttempts()) {
-            refund.setNextAttemptAt(clock.instant().plus(properties.backoff(refund.getAttempts())));
+        refund.setRetryAttempts(refund.getRetryAttempts() + 1);
+        if (refund.getRetryAttempts() < properties.maxAttempts()) {
+            refund.setNextAttemptAt(clock.instant().plus(properties.backoff(refund.getRetryAttempts())));
             return;
         }
         refund.setNextAttemptAt(clock.instant().plus(properties.retryMax()));
@@ -201,7 +211,7 @@ public class RefundPipeline {
             refund.setState(RefundState.REVIEW_REQUIRED);
             engine.flagReview(locked, "REFUND_RETRY_LIMIT");
             log.warn("[REFUND_REVIEW_REQUIRED] refund {} order {} still unknown after {} attempts", refund.getId(),
-                    refund.getOrderId(), refund.getAttempts());
+                    refund.getOrderId(), refund.getRetryAttempts());
         }
     }
 
@@ -209,6 +219,7 @@ public class RefundPipeline {
         LockedOrder locked = locks.require(refunds.findOrderIdById(claim.refundId()).orElseThrow());
         Refund refund = find(locked, claim.refundId());
         if (!CLAIMABLE.contains(refund.getState()) || refund.getAttempts() != claim.attempt()) return;
+        refund.setLeaseUntil(null);
         refund.setLastError(truncate("APPLY_FAILED " + failure.getClass().getSimpleName(), 500));
         refund.setState(RefundState.REVIEW_REQUIRED);
         refund.setNextAttemptAt(clock.instant().plus(properties.retryMax()));

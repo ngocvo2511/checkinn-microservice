@@ -25,7 +25,8 @@ import java.util.UUID;
 /**
  * A2/A3: an admin records the outcome of a manual refund. The decision only changes the queue row, which is what
  * ManualRefundProvider.query answers from; the refund itself moves when the pipeline next queries it, so the refund,
- * ledger and email are applied in one place. The refund is made due now so that happens on the next pipeline run.
+ * ledger and email are applied in one place. The refund is made due now so that happens on the next pipeline run,
+ * unless a pipeline call holds its lease: that call's answer is applied first and the next query picks the decision up.
  */
 @Service
 @RequiredArgsConstructor
@@ -80,7 +81,8 @@ public class AdminRefundService {
             request.setDecidedBy(admin.id());
             request.setDecidedAt(now);
             requests.save(request);
-            if (refund.getExecutionNo() == request.getExecutionNo() && refund.getLastOutcome() == RefundOutcome.UNKNOWN
+            boolean leased = refund.getLeaseUntil() != null && refund.getLeaseUntil().isAfter(now);
+            if (!leased && refund.getExecutionNo() == request.getExecutionNo() && refund.getLastOutcome() == RefundOutcome.UNKNOWN
                     && (refund.getState() == RefundState.REQUESTED || refund.getState() == RefundState.REVIEW_REQUIRED)) {
                 refund.setNextAttemptAt(now);
                 refunds.save(refund);

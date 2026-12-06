@@ -62,6 +62,12 @@ public class Refund extends AuditedEntity {
     @Column(name = "attempts", nullable = false)
     private int attempts;
 
+    @Column(name = "retry_attempts", nullable = false)
+    private int retryAttempts;
+
+    @Column(name = "lease_until")
+    private Instant leaseUntil;
+
     @Column(name = "next_attempt_at")
     private Instant nextAttemptAt;
 

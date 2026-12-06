@@ -3,6 +3,7 @@ package com.example.orderservice.saga;
 import com.checkinn.leg.v1.ConfirmOutcome;
 import com.example.orderservice.admin.AdminRefundService;
 import com.example.orderservice.admin.AdminViews;
+import com.example.orderservice.allocation.AllocationLedger;
 import com.example.orderservice.domain.Allocation;
 import com.example.orderservice.domain.ManualRefundRequest;
 import com.example.orderservice.domain.ManualRefundState;
@@ -254,21 +255,23 @@ class RefundScenariosTest {
     }
 
     @Test
-    void anOutcomeStillUnknownAtTheAttemptLimitGoesToReviewAndAnAdminDecisionStillCompletesIt() {
+    void queriesThatKeepFailingGoToReviewAtTheLimitAndAnAdminDecisionStillCompletesIt() {
         UUID orderId = orderWithTourRefund();
         Refund refund = onlyRefund(orderId);
+        h.refundPipeline.processDue();
+        assertThat(refund.getLastOutcome()).isEqualTo(RefundOutcome.UNKNOWN);
+        h.refundProvider.failNext = h.properties.maxAttempts();
 
         for (int i = 0; i < h.properties.maxAttempts(); i++) pollRefunds();
-        assertThat(refund.getAttempts()).isEqualTo(h.properties.maxAttempts());
+        assertThat(h.refundProvider.count("query")).isEqualTo(h.properties.maxAttempts());
+        assertThat(refund.getRetryAttempts()).isEqualTo(h.properties.maxAttempts());
         assertThat(refund.getState()).isEqualTo(RefundState.REVIEW_REQUIRED);
+        assertThat(refund.getLastError()).isEqualTo("QUERY_CALL_FAILED");
         assertThat(h.order(orderId).isNeedsReview()).isTrue();
         assertThat(h.order(orderId).getReviewReason()).isEqualTo("REFUND_RETRY_LIMIT");
         assertThat(refund.getNextAttemptAt()).isEqualTo(h.clock.instant().plus(h.properties.retryMax()));
         assertThat(h.adminQueries.attention(0, 20).items()).singleElement()
                 .satisfies(o -> assertThat(o.reasons()).containsExactly(AdminViews.AttentionReason.REFUND_REVIEW_REQUIRED));
-
-        pollRefunds();
-        assertThat(refund.getState()).isEqualTo(RefundState.REVIEW_REQUIRED);
 
         h.adminRefunds.succeed(onlyRequest().getId(), "VCB-9", h.admin);
         h.refundPipeline.processDue();
@@ -276,6 +279,61 @@ class RefundScenariosTest {
         assertThat(h.refundProvider.count("execute")).isEqualTo(1);
         assertThat(refundEvents()).hasSize(1);
         assertThat(h.adminQueries.attention(0, 20).items()).isEmpty();
+    }
+
+    @Test
+    void aManualRefundAwaitingTheAdminStaysRequestedPastTheLimitWithoutFlaggingTheOrder() {
+        UUID orderId = orderWithTourRefund();
+        Refund refund = onlyRefund(orderId);
+
+        for (int i = 0; i < h.properties.maxAttempts() * 3; i++) pollRefunds();
+        assertThat(h.refundProvider.count("execute")).isEqualTo(1);
+        assertThat(h.refundProvider.count("query")).isEqualTo(h.properties.maxAttempts() * 3 - 1);
+        assertThat(refund.getState()).isEqualTo(RefundState.REQUESTED);
+        assertThat(refund.getRetryAttempts()).isZero();
+        assertThat(refund.getLastError()).isNull();
+        assertThat(Duration.between(h.clock.instant(), refund.getNextAttemptAt())).isEqualTo(h.properties.retryMax());
+        assertThat(h.order(orderId).isNeedsReview()).isFalse();
+        assertThat(h.order(orderId).getReviewReason()).isNull();
+        assertThat(h.adminQueries.attention(0, 20).items()).isEmpty();
+    }
+
+    @Test
+    void aDecisionDuringAnActiveLeaseLeavesTheRefundScheduleAlone() {
+        UUID orderId = orderWithTourRefund();
+        Refund refund = onlyRefund(orderId);
+        h.refundPipeline.processDue();
+        Instant leaseEnd = h.clock.instant().plus(h.properties.lease());
+        refund.setLeaseUntil(leaseEnd);
+        refund.setNextAttemptAt(leaseEnd);
+
+        h.adminRefunds.succeed(onlyRequest().getId(), "VCB-7", h.admin);
+        assertThat(refund.getNextAttemptAt()).isEqualTo(leaseEnd);
+        assertThat(h.refundPipeline.processDue()).isZero();
+
+        h.clock.advance(h.properties.lease());
+        h.refundPipeline.processDue();
+        assertThat(refund.getState()).isEqualTo(RefundState.SUCCEEDED);
+        assertThat(refund.getLeaseUntil()).isNull();
+    }
+
+    @Test
+    void aFailedRefundsPointsStillCountSoALaterRefundNeverReturnsMoreThanAllocated() {
+        UUID orderId = orderWithTourRefund();
+        UUID hotelLeg = h.leg(orderId, HOTEL).getId();
+        Allocation hotel = h.allocations.findByOrderId(orderId).stream().filter(a -> a.getLegId().equals(hotelLeg)).findFirst().orElseThrow();
+        hotel.setPointsAllocated(10);
+
+        Refund first = h.refundRequester.requestLegRefund(h.locks.require(orderId), hotel, hotel.getNetAmount() / 2,
+                RefundReason.GUEST_CANCEL).orElseThrow();
+        assertThat(first.getPointsReturned()).isEqualTo(5);
+        first.setState(RefundState.FAILED);
+
+        Refund second = h.refundRequester.requestLegRefund(h.locks.require(orderId), hotel, hotel.getNetAmount(),
+                RefundReason.PROVIDER_CANCELLED).orElseThrow();
+        assertThat(AllocationLedger.remaining(hotel)).isZero();
+        assertThat(second.getPointsReturned()).isEqualTo(5);
+        assertThat(first.getPointsReturned() + second.getPointsReturned()).isEqualTo(hotel.getPointsAllocated());
     }
 
     @Test

@@ -7,6 +7,8 @@ import jakarta.persistence.Transient;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.core.type.filter.AnnotationTypeFilter;
 
 import java.io.InputStream;
@@ -31,6 +33,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class EntitySchemaMappingTest {
 
     private static final Pattern CREATE_TABLE = Pattern.compile("CREATE TABLE (\\w+) \\((.*?)\\n\\);", Pattern.DOTALL);
+    private static final Pattern ADD_COLUMN = Pattern.compile("ALTER TABLE (\\w+) ADD COLUMN (\\w+)");
     private static final Map<String, Set<String>> TABLES = new LinkedHashMap<>();
     private static final List<Class<?>> ENTITIES = new ArrayList<>();
 
@@ -48,6 +51,13 @@ class EntitySchemaMappingTest {
                     columns.add(trimmed.split("\\s+")[0]);
                 }
                 TABLES.put(table.group(1), columns);
+            }
+        }
+        Resource[] later = new PathMatchingResourcePatternResolver().getResources("classpath:db/migration/V*.sql");
+        for (Resource migration : later) {
+            try (InputStream in = migration.getInputStream()) {
+                Matcher added = ADD_COLUMN.matcher(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+                while (added.find()) TABLES.get(added.group(1)).add(added.group(2));
             }
         }
         var scanner = new ClassPathScanningCandidateComponentProvider(false);

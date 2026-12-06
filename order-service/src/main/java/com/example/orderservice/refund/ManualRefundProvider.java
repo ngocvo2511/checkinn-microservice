@@ -10,7 +10,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * Default provider: every execution becomes a row in the admin refund queue (A1-A3), and the admin's decision is the
- * provider's answer. A rejected manual refund is final, so its FAILURE is not retryable.
+ * provider's answer. A request waiting for an admin is a known state, not an unknown outcome. A rejected manual
+ * refund is final, so its FAILURE is not retryable.
  */
 @Component
 @RequiredArgsConstructor
@@ -49,7 +50,7 @@ public class ManualRefundProvider implements RefundProvider {
 
     private static Result answer(ManualRefundRequest request) {
         return switch (request.getState()) {
-            case PENDING -> Result.unknown("AWAITING_ADMIN");
+            case PENDING -> Result.pending();
             case SUCCEEDED -> Result.success(request.getExternalRef());
             case FAILED -> Result.failure(request.getFailureReason(), false);
         };
