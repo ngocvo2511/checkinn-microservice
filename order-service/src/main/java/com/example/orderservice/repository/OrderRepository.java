@@ -29,12 +29,22 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
 
     Page<Order> findByOwnerUserIdAndStateInOrderByCreatedAtDesc(UUID ownerUserId, Collection<OrderState> states, Pageable pageable);
 
-    /** Payment deadline passed, or a HOLDING order whose holds have not all answered by its holding deadline. */
+    /**
+     * Payment deadline passed, a HOLDING order whose holds have not all answered by its holding deadline, or an order
+     * waiting for a replacement that holds nothing (so it has no hold-based expiry) past that deadline. Orders with a
+     * captured payment under review are excluded so they cannot crowd the batch while they wait for an admin.
+     */
     @Query("""
             select o.id from TravelOrder o
             where o.state in :states
               and (o.expiresAt <= :now
-                   or (o.state = com.example.orderservice.domain.OrderState.HOLDING and o.holdingDeadline <= :now))
+                   or (o.state = com.example.orderservice.domain.OrderState.HOLDING and o.holdingDeadline <= :now)
+                   or (o.state = com.example.orderservice.domain.OrderState.NEEDS_REPLACEMENT
+                       and o.expiresAt is null and o.holdingDeadline <= :now))
+              and not exists (select p.id from OrderPayment p
+                              where p.orderId = o.id
+                                and p.state = com.example.orderservice.domain.PaymentState.REVIEW_REQUIRED
+                                and p.responseCode = '00' and p.transactionStatus = '00')
             order by o.updatedAt
             """)
     List<UUID> findExpiredIds(@Param("states") Collection<OrderState> states, @Param("now") Instant now, Pageable pageable);
