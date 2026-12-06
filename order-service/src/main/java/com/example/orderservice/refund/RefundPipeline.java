@@ -6,6 +6,7 @@ import com.example.orderservice.domain.Refund;
 import com.example.orderservice.domain.RefundOutcome;
 import com.example.orderservice.domain.RefundState;
 import com.example.orderservice.event.OrderEvents;
+import com.example.orderservice.loyalty.LoyaltyGateway;
 import com.example.orderservice.repository.AllocationRepository;
 import com.example.orderservice.repository.RefundRepository;
 import com.example.orderservice.saga.CommandIds;
@@ -58,12 +59,14 @@ public class RefundPipeline {
     private final SagaEngine engine;
     private final OrderEvents events;
     private final RefundProvider provider;
+    private final LoyaltyGateway loyalty;
     private final TransactionTemplate transactions;
     private final OrderSagaProperties properties;
     private final Clock clock;
 
     public RefundPipeline(RefundRepository refunds, AllocationRepository allocations, OrderLocks locks, SagaEngine engine,
-                          OrderEvents events, RefundProvider provider, PlatformTransactionManager transactionManager,
+                          OrderEvents events, RefundProvider provider, LoyaltyGateway loyalty,
+                          PlatformTransactionManager transactionManager,
                           OrderSagaProperties properties, Clock clock) {
         this.refunds = refunds;
         this.allocations = allocations;
@@ -71,6 +74,7 @@ public class RefundPipeline {
         this.engine = engine;
         this.events = events;
         this.provider = provider;
+        this.loyalty = loyalty;
         this.transactions = new TransactionTemplate(transactionManager);
         this.properties = properties;
         this.clock = clock;
@@ -178,7 +182,8 @@ public class RefundPipeline {
             }
             allocations.save(allocation);
         }
-        events.refundCompleted(locked, refund);
+        // The guest is told about the refund only once its points are back too; the loyalty dispatcher publishes it then.
+        if (!loyalty.returnPoints(locked, refund)) events.refundCompleted(locked, refund);
         log.info("[REFUND_SUCCEEDED] refund {} order {}", refund.getId(), refund.getOrderId());
     }
 

@@ -1,20 +1,23 @@
 package com.example.orderservice.loyalty;
 
+import com.example.orderservice.domain.OrderLeg;
 import com.example.orderservice.domain.Refund;
 import com.example.orderservice.saga.LockedOrder;
 import com.example.orderservice.web.ApiException;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.UUID;
+
 /**
- * Placeholder until the user-service loyalty client exists. No order can hold points without it, so commit and
- * release have nothing to do; reserving is refused rather than faking a discount.
+ * Used when order.loyalty.enabled is false. No order can hold points then, so commit, release and returns have
+ * nothing to do; reserving is refused rather than faking a discount.
  */
 @Slf4j
 public class NoopLoyaltyGateway implements LoyaltyGateway {
 
     @Override
-    public void reserve(LockedOrder locked, long points) {
-        throw ApiException.unavailable("DEPENDENCY_UNAVAILABLE", "Loyalty points cannot be applied to orders yet");
+    public UUID reserve(LockedOrder locked, long points) {
+        throw ApiException.unavailable("DEPENDENCY_UNAVAILABLE", "Loyalty points cannot be applied to orders");
     }
 
     @Override
@@ -28,7 +31,13 @@ public class NoopLoyaltyGateway implements LoyaltyGateway {
     }
 
     @Override
-    public void returnPoints(LockedOrder locked, Refund refund) {
-        log.warn("[ORDER_LOYALTY_NOOP] points return skipped for order {}", locked.id());
+    public boolean returnPoints(LockedOrder locked, Refund refund) {
+        if (refund.getPointsReturned() > 0) log.warn("[ORDER_LOYALTY_NOOP] points return skipped for order {}", locked.id());
+        return false;
+    }
+
+    @Override
+    public void earn(LockedOrder locked, OrderLeg leg) {
+        log.info("[ORDER_LOYALTY_NOOP] earn skipped for leg {}", leg.getId());
     }
 }

@@ -1,5 +1,6 @@
 package com.example.orderservice.saga;
 
+import com.example.orderservice.domain.LoyaltyCommandKind;
 import com.example.orderservice.domain.RefundReason;
 import com.example.orderservice.domain.SagaStep;
 
@@ -40,6 +41,19 @@ public final class CommandIds {
     /** The id a RefundProvider sees for one execution of a refund; it changes only on a deliberate re-execution. */
     public static UUID refundExecution(UUID refundCommandId, int executionNo) {
         return v5(NAMESPACE, "refund-execution:" + refundCommandId + ":" + executionNo);
+    }
+
+    /** A new reservation per points generation, so re-applying points after a release is never a replay. */
+    public static UUID pointsReservation(UUID orderId, int generation) {
+        return v5(NAMESPACE, "points-reservation:" + orderId + ":" + generation);
+    }
+
+    /**
+     * user-service command id. The correlation is the reservation for RESERVE/COMMIT/RELEASE, the refund command id
+     * for RETURN and the leg for EARN, so each operation on a correlation has exactly one id.
+     */
+    public static UUID loyalty(LoyaltyCommandKind kind, UUID correlation) {
+        return v5(NAMESPACE, "loyalty:" + kind.name() + ":" + correlation);
     }
 
     public static UUID event(UUID orderId, String routingKey) {

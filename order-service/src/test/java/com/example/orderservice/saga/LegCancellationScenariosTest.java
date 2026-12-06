@@ -74,11 +74,7 @@ class LegCancellationScenariosTest {
     /** 1 000 000 VND of points over a 5 000 000 gross, spread over the legs before payment. */
     private UUID confirmedWithDiscount() {
         UUID orderId = h.awaitingPayment(trip());
-        Order order = h.order(orderId);
-        order.setPointsState(PointsState.HELD);
-        order.setPointsReservationId(UUID.randomUUID());
-        order.setPointsUsed(10_000);
-        order.setDiscountAmount(1_000_000);
+        h.holdPoints(orderId, 10_000, 1_000_000);
         new AllocationLedger(h.allocations, h.loyalty, new SagaTransitions(h.transitions, h.clock)).reprice(h.locks.require(orderId));
         OrderPayment payment = h.startPayment(orderId);
         h.ipnSuccess(payment, "14000101");

@@ -1,5 +1,14 @@
 package com.example.orderservice.support;
 
+import com.example.orderservice.domain.LoyaltyCommandStatus;
+import com.example.orderservice.domain.OrderLoyaltyCommand;
+import com.example.orderservice.loyalty.LegCompletionService;
+import com.example.orderservice.loyalty.LoyaltyCommandGateway;
+import com.example.orderservice.loyalty.LoyaltyCommands;
+import com.example.orderservice.loyalty.LoyaltyDispatcher;
+import com.example.orderservice.loyalty.LoyaltyProperties;
+import com.example.orderservice.order.OrderPointsService;
+import com.example.orderservice.repository.OrderLoyaltyCommandRepository;
 import com.example.orderservice.admin.AdminRefundService;
 import com.example.orderservice.admin.OrderAdminQueryService;
 import com.example.orderservice.allocation.AllocationLedger;
@@ -97,7 +106,7 @@ public final class SagaHarness {
     public final MutableClock clock = new MutableClock(START);
     public final InMemoryDb db = new InMemoryDb(clock);
     public final FakeLegProviders providers = new FakeLegProviders(clock);
-    public final RecordingLoyalty loyalty = new RecordingLoyalty();
+    public final FakeUserLoyalty userLoyalty = new FakeUserLoyalty();
     public final FakeCatalog catalog = new FakeCatalog();
     public final OrderSagaProperties properties = new OrderSagaProperties(Duration.ofMinutes(10), Duration.ofMinutes(2), 4,
             Duration.ofSeconds(2), Duration.ofMinutes(1), Duration.ofSeconds(60), 50);
@@ -117,6 +126,7 @@ public final class SagaHarness {
     public final OrderTransitionRepository transitions;
     public final OrderEventOutboxRepository events;
     public final ProcessedEventRepository processedEvents;
+    public final OrderLoyaltyCommandRepository loyaltyCommands;
     public final TripRepository trips;
     public final TripDayRepository days;
     public final TripItemRepository items;
@@ -137,6 +147,11 @@ public final class SagaHarness {
     public final RefundPipeline refundPipeline;
     public final OrderAdminQueryService adminQueries;
     public final AdminRefundService adminRefunds;
+    public final LoyaltyCommands loyaltyRecords;
+    public final LoyaltyGateway loyalty;
+    public final LoyaltyDispatcher loyaltyDispatcher;
+    public final LegCompletionService completions;
+    public final OrderPointsService points;
 
     public SagaHarness() {
         orders = db.repository(OrderRepository.class, Order.class, Map.of(
@@ -163,6 +178,14 @@ public final class SagaHarness {
                         .sorted(Comparator.comparing(OrderLeg::getCreatedAt)).toList(),
                 "findByIdAndOrderId", a -> find(OrderLeg.class, a[0]).filter(l -> l.getOrderId().equals(a[1])),
                 "findOrderIdById", a -> find(OrderLeg.class, a[0]).map(OrderLeg::getOrderId),
+                "findOrderIdsByLegTypeAndLegRef", a -> rows(OrderLeg.class)
+                        .filter(l -> l.getLegType() == a[0] && a[1].equals(l.getLegRef())).map(OrderLeg::getOrderId).toList(),
+                "findDueForCompletion", a -> rows(OrderLeg.class)
+                        .filter(l -> ((Collection<?>) a[0]).contains(l.getLegType()) && l.getState() == LegState.CONFIRMED
+                                && l.getCompletedAt() == null && l.getServiceStartsAt() != null
+                                && !l.getServiceStartsAt().isAfter((Instant) a[2])
+                                && ((Collection<?>) a[1]).contains(find(Order.class, l.getOrderId()).orElseThrow().getState()))
+                        .sorted(Comparator.comparing(OrderLeg::getServiceStartsAt)).map(OrderLeg::getId).toList(),
                 "findTripItemsInActiveOrders", a -> rows(OrderLeg.class)
                         .filter(l -> ((Collection<?>) a[0]).contains(l.getTripItemId()))
                         .filter(l -> !((Collection<?>) a[1]).contains(find(Order.class, l.getOrderId()).orElseThrow().getState()))
@@ -212,6 +235,17 @@ public final class SagaHarness {
                         .map(OrderTransition::getOrderId).distinct().toList()));
         events = db.repository(OrderEventOutboxRepository.class, OrderEventOutboxEntry.class, Map.of());
         processedEvents = db.repository(ProcessedEventRepository.class, ProcessedEvent.class, Map.of());
+        loyaltyCommands = db.repository(OrderLoyaltyCommandRepository.class, OrderLoyaltyCommand.class, Map.of(
+                "findByCommandId", a -> rows(OrderLoyaltyCommand.class).filter(c -> c.getCommandId().equals(a[0])).findFirst(),
+                "findByOrderIdOrderByCreatedAtAsc", a -> byOrder(OrderLoyaltyCommand.class, OrderLoyaltyCommand::getOrderId, a[0]),
+                "findByOrderIdAndStatus", a -> rows(OrderLoyaltyCommand.class)
+                        .filter(c -> c.getOrderId().equals(a[0]) && c.getStatus() == a[1]).toList(),
+                "findByLegIdAndKind", a -> rows(OrderLoyaltyCommand.class)
+                        .filter(c -> a[0].equals(c.getLegId()) && c.getKind() == a[1]).findFirst(),
+                "findOrderIdById", a -> find(OrderLoyaltyCommand.class, a[0]).map(OrderLoyaltyCommand::getOrderId),
+                "findDueIds", a -> rows(OrderLoyaltyCommand.class)
+                        .filter(c -> c.getStatus() == a[0] && !c.getNextAttemptAt().isAfter((Instant) a[1]))
+                        .sorted(Comparator.comparing(OrderLoyaltyCommand::getNextAttemptAt)).map(OrderLoyaltyCommand::getId).toList()));
         trips = db.repository(TripRepository.class, Trip.class, Map.of(
                 "findByIdForUpdate", a -> locked("trip", find(Trip.class, a[0]))));
         days = db.repository(TripDayRepository.class, TripDay.class, Map.of(
@@ -220,6 +254,8 @@ public final class SagaHarness {
         items = db.repository(TripItemRepository.class, TripItem.class, Map.of(
                 "findByIdAndTripId", a -> find(TripItem.class, a[0]).filter(i -> i.getTripId().equals(a[1]))));
 
+        loyaltyRecords = new LoyaltyCommands(loyaltyCommands, clock);
+        loyalty = new LoyaltyCommandGateway(loyaltyRecords);
         SagaTransitions sagaTransitions = new SagaTransitions(transitions, clock);
         SagaOutbox sagaOutbox = new SagaOutbox(outbox, clock);
         AllocationLedger ledger = new AllocationLedger(allocations, loyalty, sagaTransitions);
@@ -241,9 +277,14 @@ public final class SagaHarness {
         providerCancellations = new ProviderCancellationIntake(legs, locks, processedEvents, engine, clock);
         refundProvider = new RecordingRefundProvider(new ManualRefundProvider(manualRefunds));
         refundPipeline = new RefundPipeline(refunds, allocations, locks, engine, orderEvents, refundProvider,
-                new NoTransactions(), properties, clock);
+                loyalty, new NoTransactions(), properties, clock);
         adminQueries = new OrderAdminQueryService(manualRefunds, refunds, orders, payments, allocations, transitions);
         adminRefunds = new AdminRefundService(manualRefunds, refunds, locks, clock);
+        loyaltyDispatcher = new LoyaltyDispatcher(loyaltyCommands, loyaltyRecords, locks, ledger, engine, orderEvents, userLoyalty,
+                new NoTransactions(), properties, LoyaltyProperties.defaults(), clock);
+        completions = new LegCompletionService(legs, locks, loyalty, processedEvents, clock);
+        points = new OrderPointsService(locks, loyalty, loyaltyRecords, loyaltyDispatcher, loyaltyCommands, ledger, queries,
+                new NoTransactions());
     }
 
     private boolean needsAttention(Order o) {
@@ -383,9 +424,11 @@ public final class SagaHarness {
     /** Runs the dispatcher until nothing is due, jumping the clock to each retry; never runs the expiry job. */
     public void settle() {
         for (int round = 0; round < 1000; round++) {
-            if (dispatcher.dispatchDue() > 0) continue;
-            Optional<Instant> next = rows(SagaOutboxEntry.class).filter(e -> e.getStatus() == OutboxStatus.PENDING)
-                    .map(SagaOutboxEntry::getNextAttemptAt).min(Comparator.naturalOrder());
+            if (dispatcher.dispatchDue() + loyaltyDispatcher.dispatchDue() > 0) continue;
+            Optional<Instant> next = Stream.concat(
+                    rows(SagaOutboxEntry.class).filter(e -> e.getStatus() == OutboxStatus.PENDING).map(SagaOutboxEntry::getNextAttemptAt),
+                    rows(OrderLoyaltyCommand.class).filter(c -> c.getStatus() == LoyaltyCommandStatus.PENDING)
+                            .map(OrderLoyaltyCommand::getNextAttemptAt)).min(Comparator.naturalOrder());
             if (next.isEmpty() || !next.get().isAfter(clock.instant())) return;
             clock.advance(Duration.between(clock.instant(), next.get()));
         }
@@ -530,28 +573,29 @@ public final class SagaHarness {
         }
     }
 
-    public static final class RecordingLoyalty implements LoyaltyGateway {
-        public final List<String> calls = new ArrayList<>();
+    public List<OrderLoyaltyCommand> loyaltyCommands(UUID orderId) {
+        return byOrder(OrderLoyaltyCommand.class, OrderLoyaltyCommand::getOrderId, orderId);
+    }
 
-        @Override
-        public void reserve(LockedOrder locked, long points) {
-            calls.add("reserve:" + locked.id());
-        }
+    /** An order holding points as if O6 had succeeded, with user-service holding the matching reservation. */
+    public UUID holdPoints(UUID orderId, long points, long discount) {
+        Order order = order(orderId);
+        UUID reservationId = UUID.randomUUID();
+        order.setPointsState(com.example.orderservice.domain.PointsState.HELD);
+        order.setPointsReservationId(reservationId);
+        order.setPointsUsed(points);
+        order.setDiscountAmount(discount);
+        FakeUserLoyalty.Reservation held = new FakeUserLoyalty.Reservation();
+        held.orderId = orderId;
+        held.points = points;
+        held.discount = discount;
+        held.state = "HELD";
+        userLoyalty.reservations.put(reservationId, held);
+        return reservationId;
+    }
 
-        @Override
-        public void commit(LockedOrder locked) {
-            calls.add("commit:" + locked.id());
-        }
-
-        @Override
-        public void release(LockedOrder locked) {
-            calls.add("release:" + locked.id());
-        }
-
-        @Override
-        public void returnPoints(LockedOrder locked, Refund refund) {
-            calls.add("return:" + refund.getId());
-        }
+    public List<String> loyaltyKinds(UUID orderId) {
+        return loyaltyCommands(orderId).stream().map(c -> c.getKind().name()).toList();
     }
 
     public static final class NoTransactions implements PlatformTransactionManager {

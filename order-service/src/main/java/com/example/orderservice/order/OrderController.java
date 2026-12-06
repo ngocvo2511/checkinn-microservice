@@ -8,9 +8,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -31,10 +33,13 @@ public class OrderController {
 
     public record CancelRequest(Long expectedRefundAmount) {}
 
+    public record PointsRequest(Long points) {}
+
     private final OrderCheckoutService checkout;
     private final OrderCommandService commands;
     private final OrderQueryService queries;
     private final RefundQuoteService refundQuotes;
+    private final OrderPointsService points;
 
     @PostMapping
     public ResponseEntity<OrderViews.OrderDetail> create(@RequestHeader(value = "Idempotency-Key", required = false) String key,
@@ -76,6 +81,17 @@ public class OrderController {
     @PostMapping("/{orderId}/legs/{legId}/drop")
     public OrderViews.OrderDetail drop(@PathVariable UUID orderId, @PathVariable UUID legId) {
         return commands.drop(orderId, legId, CurrentUser.require());
+    }
+
+    @PutMapping("/{orderId}/points")
+    public OrderViews.OrderDetail applyPoints(@PathVariable UUID orderId, @RequestBody(required = false) PointsRequest request) {
+        if (request == null || request.points() == null || request.points() < 1) throw ApiException.invalid("points", "must be 1 or more");
+        return points.apply(orderId, request.points(), CurrentUser.require());
+    }
+
+    @DeleteMapping("/{orderId}/points")
+    public OrderViews.OrderDetail removePoints(@PathVariable UUID orderId) {
+        return points.remove(orderId, CurrentUser.require());
     }
 
     @PostMapping("/{orderId}/cancel")
