@@ -57,4 +57,9 @@ public final class AdminViews {
                                       int attempts, String lastError) {}
 
     public record AdminLoyaltyRedrive(UUID orderId, List<AdminLoyaltyCommand> commands, boolean reviewCleared) {}
+
+    public record AcknowledgeRequest(String note) {}
+
+    public record AdminAttentionAck(UUID orderId, List<AttentionReason> acknowledged, List<UUID> legIds, String note,
+                                    Instant acknowledgedAt, UUID acknowledgedBy, boolean reviewCleared) {}
 }
