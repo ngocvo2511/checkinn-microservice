@@ -2094,6 +2094,7 @@ tour slots (tour-service) are held and confirmed as legs of one order, paid once
 - **Compose:** profile `app`; waits for booking-, transport- and tour-service. Variables live in `.env.example`
   (`ORDER_DB_*`, `ORDER_VNPAY_RETURN_URL`, optional `ORDER_HOLDING_DEADLINE`, `ORDER_LEG_PROVIDER_DEADLINE`). VNPay credentials reuse
   `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` and `VNPAY_PAY_URL`.
+- **Test overlay pool cap:** `docker-compose.test.yml` sets `SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=4` and `SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE=1` on every SQL-backed service, because ~10 services with the default pool of 10 exhaust `postgres-test` (`max_connections=100`, "too many clients already").
 
 ### Deploy order
 
