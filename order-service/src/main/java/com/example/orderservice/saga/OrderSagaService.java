@@ -36,12 +36,14 @@ public class OrderSagaService {
 
     /**
      * Re-checks the deadline under the lock: a payment callback that won the lock first has already moved the order
-     * on, and then there is nothing to expire.
+     * on, and then there is nothing to expire. An order holding a captured payment under review is left for the
+     * admin: expiring it would release its holds while the guest's money is kept.
      */
     @Transactional
     public boolean expire(UUID orderId) {
         LockedOrder locked = locks.lock(orderId).orElse(null);
         if (locked == null || !expired(locked.order(), clock.instant())) return false;
+        if (locked.hasCapturedPaymentUnderReview()) return false;
         engine.abandon(locked, OrderState.EXPIRED, "EXPIRED");
         log.info("[ORDER_EXPIRED] order {}", orderId);
         return true;

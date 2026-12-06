@@ -87,6 +87,19 @@ public final class LockedOrder {
         return payments().stream().filter(p -> p.getState() == PaymentState.SUCCEEDED && !p.isLate()).findFirst();
     }
 
+    /**
+     * True while an attempt the provider reported as paid is parked for review: the guest's money is held, so the
+     * order must neither take another payment nor release its holds until an admin resolves it.
+     */
+    public boolean hasCapturedPaymentUnderReview() {
+        return payments().stream().anyMatch(LockedOrder::capturedUnderReview);
+    }
+
+    static boolean capturedUnderReview(OrderPayment payment) {
+        return payment.getState() == PaymentState.REVIEW_REQUIRED
+                && "00".equals(payment.getResponseCode()) && "00".equals(payment.getTransactionStatus());
+    }
+
     void addPayment(OrderPayment payment) {
         payments().add(payment);
     }

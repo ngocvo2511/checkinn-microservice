@@ -301,9 +301,11 @@ public class SagaEngine {
         reconcile(locked);
     }
 
+    /** Keeps the first reason: later retry-limit flags must not hide what an admin has to look at first. */
     public void flagReview(LockedOrder locked, String reason) {
         Order order = locked.order();
         order.setNeedsReview(true);
+        if (order.getReviewReason() != null) return;
         order.setReviewReason(reason.length() > 200 ? reason.substring(0, 200) : reason);
     }
 

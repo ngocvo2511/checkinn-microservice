@@ -83,6 +83,9 @@ public class OrderPaymentService {
         if (order.getState() != OrderState.AWAITING_PAYMENT || order.getNetAmount() <= 0) {
             throw ApiException.conflict("ORDER_NOT_PAYABLE", "The order cannot be paid in its current state");
         }
+        if (locked.hasCapturedPaymentUnderReview()) {
+            throw ApiException.conflict("PAYMENT_IN_PROGRESS", "A payment of this order is under review");
+        }
         Instant now = clock.instant();
         if (order.getExpiresAt() == null || order.getExpiresAt().minus(vnpay.minimumRemaining()).isBefore(now)) {
             throw ApiException.conflict("ORDER_EXPIRED", "The payment window of this order has closed");

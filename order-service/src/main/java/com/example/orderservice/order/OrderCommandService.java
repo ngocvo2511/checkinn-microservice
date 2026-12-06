@@ -170,6 +170,9 @@ public class OrderCommandService {
         if (!SagaEngine.PRE_PAYMENT.contains(order.getState())) {
             throw ApiException.conflict("ORDER_NOT_CANCELLABLE", "The order cannot be cancelled in its current state");
         }
+        if (locked.hasCapturedPaymentUnderReview()) {
+            throw ApiException.conflict("PAYMENT_IN_PROGRESS", "A payment of this order is under review");
+        }
         engine.abandon(locked, OrderState.CANCELLED, "OWNER_CANCELLED");
         return queries.detail(order);
     }

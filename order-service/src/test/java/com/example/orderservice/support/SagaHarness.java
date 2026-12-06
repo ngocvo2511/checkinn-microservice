@@ -9,6 +9,7 @@ import com.example.orderservice.domain.Order;
 import com.example.orderservice.domain.OrderEventOutboxEntry;
 import com.example.orderservice.domain.OrderLeg;
 import com.example.orderservice.domain.OrderPayment;
+import com.example.orderservice.domain.PaymentState;
 import com.example.orderservice.domain.OrderState;
 import com.example.orderservice.domain.OrderTransition;
 import com.example.orderservice.domain.OutboxStatus;
@@ -122,7 +123,11 @@ public final class SagaHarness {
                 "findByOwnerUserIdAndIdempotencyKey", a -> rows(Order.class)
                         .filter(o -> o.getOwnerUserId().equals(a[0]) && o.getIdempotencyKey().equals(a[1])).findFirst(),
                 "findExpiredIds", a -> rows(Order.class).filter(o -> ((Collection<?>) a[0]).contains(o.getState()))
-                        .filter(o -> expired(o, (Instant) a[1])).map(Order::getId).toList(),
+                        .filter(o -> expired(o, (Instant) a[1]))
+                        .filter(o -> rows(OrderPayment.class).noneMatch(p -> p.getOrderId().equals(o.getId())
+                                && p.getState() == PaymentState.REVIEW_REQUIRED
+                                && "00".equals(p.getResponseCode()) && "00".equals(p.getTransactionStatus())))
+                        .map(Order::getId).toList(),
                 "findByOwnerUserIdOrderByCreatedAtDesc", a -> page(rows(Order.class).filter(o -> o.getOwnerUserId().equals(a[0]))
                         .sorted(Comparator.comparing(Order::getCreatedAt).reversed()).toList(), (Pageable) a[1]),
                 "findByOwnerUserIdAndStateInOrderByCreatedAtDesc", a -> page(rows(Order.class)

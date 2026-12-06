@@ -504,6 +504,17 @@ class SagaScenariosTest {
     }
 
     @Test
+    void retryLimitFlagsKeepTheFirstReviewReason() {
+        UUID orderId = h.awaitingPayment(trip());
+        LockedOrder locked = h.locks.lock(orderId).orElseThrow();
+        h.engine.flagReview(locked, OrderPaymentService.PAYMENT_REVIEW_REQUIRED);
+        h.engine.flagReview(locked, "RELEASE_RETRY_LIMIT");
+        h.engine.flagReview(locked, "COMPENSATION_NOT_CANCELLABLE");
+        assertThat(h.order(orderId).isNeedsReview()).isTrue();
+        assertThat(h.order(orderId).getReviewReason()).isEqualTo(OrderPaymentService.PAYMENT_REVIEW_REQUIRED);
+    }
+
+    @Test
     void compensationCancelSucceedsAfterTransientFailures() {
         h.providers.then(BUS, SagaStep.CONFIRM, FakeLegProviders.confirmOutcome(ConfirmOutcome.CONFIRM_OUTCOME_HOLD_EXPIRED));
         h.providers.then(HOTEL, SagaStep.CANCEL, RETRYABLE_TRANSPORT, UNKNOWN_OUTCOME);
@@ -622,6 +633,68 @@ class SagaScenariosTest {
         assertThat(h.order(orderId).getState()).isEqualTo(OrderState.AWAITING_PAYMENT);
         assertThat(h.order(orderId).getReviewReason()).isEqualTo(OrderPaymentService.PAYMENT_REVIEW_REQUIRED);
         assertThat(controller.vnpayIpn(query)).containsEntry("RspCode", "02");
+    }
+
+    @Test
+    void aCapturedPaymentUnderReviewBlocksANewAttemptAndOwnerCancel() {
+        UUID orderId = h.awaitingPayment(trip());
+        OrderPayment payment = h.startPayment(orderId);
+        unappliedSuccess(payment, "14000018");
+
+        assertThatThrownBy(() -> h.paymentService.createVnPay(orderId, h.owner, "203.0.113.7"))
+                .satisfies(e -> assertThat(code(e)).isEqualTo("PAYMENT_IN_PROGRESS"));
+        assertThatThrownBy(() -> h.commands.cancel(orderId, h.owner))
+                .satisfies(e -> assertThat(code(e)).isEqualTo("PAYMENT_IN_PROGRESS"));
+        assertThat(h.payments(orderId)).containsExactly(payment);
+        assertThat(h.order(orderId).getState()).isEqualTo(OrderState.AWAITING_PAYMENT);
+    }
+
+    @Test
+    void aSignedMismatchedSuccessAlsoBlocksANewAttempt() {
+        UUID orderId = h.awaitingPayment(trip());
+        OrderPayment payment = h.startPayment(orderId);
+        h.paymentController.vnpayIpn(h.vnpayQuery(payment, "00", payment.getAmount() - 1, "14000019", true));
+        assertThatThrownBy(() -> h.paymentService.createVnPay(orderId, h.owner, "203.0.113.7"))
+                .satisfies(e -> assertThat(code(e)).isEqualTo("PAYMENT_IN_PROGRESS"));
+    }
+
+    @Test
+    void aFailedAttemptUnderReviewDoesNotBlockANewAttempt() {
+        UUID orderId = h.awaitingPayment(trip());
+        OrderPayment payment = h.startPayment(orderId);
+        h.paymentController.vnpayIpn(h.vnpayQuery(payment, "24", payment.getAmount() - 1, "14000020", true));
+        assertThat(payment.getState()).isEqualTo(PaymentState.REVIEW_REQUIRED);
+        assertThat(h.paymentService.createVnPay(orderId, h.owner, "203.0.113.7").created()).isTrue();
+    }
+
+    @Test
+    void anOrderWithACapturedPaymentUnderReviewIsNeverExpired() {
+        UUID orderId = h.awaitingPayment(trip());
+        OrderPayment payment = h.startPayment(orderId);
+        unappliedSuccess(payment, "14000021");
+
+        h.clock.advance(Duration.ofHours(1));
+        assertThat(h.saga.dueForExpiry(10)).isEmpty();
+        assertThat(h.saga.expire(orderId)).isFalse();
+        h.settle();
+
+        Order order = h.order(orderId);
+        assertThat(order.getState()).isEqualTo(OrderState.AWAITING_PAYMENT);
+        assertThat(order.isNeedsReview()).isTrue();
+        assertThat(order.getReviewReason()).isEqualTo(OrderPaymentService.PAYMENT_REVIEW_REQUIRED);
+        assertThat(h.providers.calls(SagaStep.RELEASE)).isEmpty();
+        assertThat(h.legs(orderId)).noneMatch(l -> l.getState() == LegState.RELEASED);
+        assertThat(payment.getState()).isEqualTo(PaymentState.REVIEW_REQUIRED);
+    }
+
+    private void unappliedSuccess(OrderPayment payment, String transactionNo) {
+        SagaEngine failing = Mockito.spy(h.engine);
+        Mockito.doThrow(new IllegalStateException("boom")).when(failing).paid(Mockito.any(), Mockito.any());
+        OrderPaymentService service = new OrderPaymentService(h.locks, h.payments, failing, h.refundRequester, h.vnpay,
+                new SagaHarness.NoTransactions(), h.clock);
+        new OrderPaymentController(service, h.vnpay)
+                .vnpayIpn(h.vnpayQuery(payment, "00", payment.getAmount(), transactionNo, true));
+        assertThat(payment.getState()).isEqualTo(PaymentState.REVIEW_REQUIRED);
     }
 
     @Test
