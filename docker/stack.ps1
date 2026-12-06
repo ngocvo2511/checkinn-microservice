@@ -44,7 +44,7 @@ if ($Action -in @('Validate', 'Up')) {
     $configText = & docker @composeArgs config --format json
     if ($LASTEXITCODE -ne 0) { throw 'Compose configuration failed.' }
     $config = ($configText -join "`n") | ConvertFrom-Json
-    foreach ($owner in @('user','hotel','booking','revenue','regulations')) {
+    foreach ($owner in @('user','hotel','booking','revenue','regulations','order')) {
         $serviceEnv = $config.services."$owner-service".environment
         if ($null -eq $serviceEnv) { continue } # Infra/Config scopes contain no SQL services.
         if ($serviceEnv.SPRING_DATASOURCE_URL -cne "jdbc:postgresql://postgres-test:5432/checkinn_$owner" -or

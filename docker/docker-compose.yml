@@ -378,7 +378,7 @@ services:
       VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-}
       VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-}
       VNPAY_PAY_URL: ${VNPAY_PAY_URL:-https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
-      ORDER_VNPAY_RETURN_URL: ${ORDER_VNPAY_RETURN_URL:-http://localhost:3000/trips/orders/payment/return}
+      ORDER_VNPAY_RETURN_URL: ${ORDER_VNPAY_RETURN_URL:-http://localhost:3000/orders/payment/return}
       ORDER_HOLDING_DEADLINE: ${ORDER_HOLDING_DEADLINE:-10m}
       ORDER_LEG_PROVIDER_DEADLINE: ${ORDER_LEG_PROVIDER_DEADLINE:-5s}
     depends_on:

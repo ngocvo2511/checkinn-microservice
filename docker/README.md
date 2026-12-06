@@ -2112,7 +2112,7 @@ creates it on `postgres-test` through `travel-db-init`, together with `checkinn_
 
 ### VNPay URLs
 
-- Return page (browser): `ORDER_VNPAY_RETURN_URL`, default `http://localhost:3000/trips/orders/payment/return`.
+- Return page (browser): `ORDER_VNPAY_RETURN_URL`, default `http://localhost:3000/orders/payment/return`.
 - IPN (server to server): `<public gateway>/api/orders/payments/vnpay/ipn`. This route is public; the signature is
   verified by order-service. Register it in the VNPay merchant portal next to the existing booking IPN.
 
