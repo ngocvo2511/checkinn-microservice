@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -29,4 +30,12 @@ public interface RefundRepository extends JpaRepository<Refund, UUID> {
 
     @Query("select r.orderId from Refund r where r.state = :state and r.nextAttemptAt <= :now order by r.nextAttemptAt")
     List<UUID> findDueOrderIds(@Param("state") RefundState state, @Param("now") Instant now, Pageable pageable);
+
+    @Query("select r.id from Refund r where r.state in :states and r.nextAttemptAt <= :now order by r.nextAttemptAt")
+    List<UUID> findDueIds(@Param("states") Collection<RefundState> states, @Param("now") Instant now, Pageable pageable);
+
+    @Query("select r.orderId from Refund r where r.id = :id")
+    Optional<UUID> findOrderIdById(@Param("id") UUID id);
+
+    List<Refund> findByOrderIdIn(Collection<UUID> orderIds);
 }

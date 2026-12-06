@@ -6,6 +6,7 @@ import com.example.orderservice.domain.LegState;
 import com.example.orderservice.domain.Order;
 import com.example.orderservice.domain.OrderEventOutboxEntry;
 import com.example.orderservice.domain.OrderLeg;
+import com.example.orderservice.domain.Refund;
 import com.example.orderservice.repository.OrderEventOutboxRepository;
 import com.example.orderservice.saga.CommandIds;
 import com.example.orderservice.saga.LockedOrder;
@@ -21,6 +22,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Writes order.events notifications (api-contract section 7) in the transaction of the state change. */
@@ -29,6 +31,7 @@ import java.util.UUID;
 public class OrderEvents {
 
     public static final String ORDER_CONFIRMED = "order.confirmed";
+    public static final String ORDER_REFUND_COMPLETED = "order.refund.completed";
     private static final DateTimeFormatter DAY_MONTH = DateTimeFormatter.ofPattern("dd/MM");
 
     private final OrderEventOutboxRepository outbox;
@@ -57,11 +60,40 @@ public class OrderEvents {
         }
         payload.put("refundAmount", refundAmount);
         payload.put("paidAt", order.getPaidAt() == null ? null : order.getPaidAt().toString());
+        save(eventId, order, ORDER_CONFIRMED, payload, now);
+    }
 
+    /** Once per refund: the event id is derived from the refund. */
+    public void refundCompleted(LockedOrder locked, Refund refund) {
+        Order order = locked.order();
+        UUID eventId = CommandIds.event(refund.getId(), ORDER_REFUND_COMPLETED);
+        if (outbox.existsById(eventId)) return;
+        Instant now = clock.instant();
+        ObjectNode payload = common(eventId, "OrderRefundCompleted", now, order);
+        payload.put("orderTitle", order.getTitle());
+        payload.put("refundId", refund.getId().toString());
+        Optional<Allocation> allocation = refund.getAllocationId() == null ? Optional.empty()
+                : locked.allocations().stream().filter(a -> a.getId().equals(refund.getAllocationId())).findFirst();
+        Optional<OrderLeg> leg = allocation.flatMap(a -> locked.findLeg(a.getLegId()));
+        if (leg.isPresent()) {
+            payload.set("leg", legLine(leg.get(), allocation.get().getNetAmount()));
+        } else {
+            payload.putNull("leg");
+        }
+        payload.put("reason", refund.getReason().name());
+        payload.put("currency", order.getCurrency());
+        payload.put("amount", refund.getAmount());
+        payload.put("pointsReturned", refund.getPointsReturned());
+        payload.put("externalRef", refund.getExternalRef());
+        payload.put("completedAt", (refund.getCompletedAt() == null ? now : refund.getCompletedAt()).toString());
+        save(eventId, order, ORDER_REFUND_COMPLETED, payload, now);
+    }
+
+    private void save(UUID eventId, Order order, String routingKey, ObjectNode payload, Instant now) {
         OrderEventOutboxEntry entry = new OrderEventOutboxEntry();
         entry.setId(eventId);
         entry.setOrderId(order.getId());
-        entry.setRoutingKey(ORDER_CONFIRMED);
+        entry.setRoutingKey(routingKey);
         entry.setPayload(payload);
         entry.setStatus(EventOutboxStatus.PENDING);
         entry.setNextAttemptAt(now);

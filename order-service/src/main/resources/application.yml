@@ -56,6 +56,8 @@ order:
     retry-base: ${ORDER_SAGA_RETRY_BASE:2s}
     retry-max: ${ORDER_SAGA_RETRY_MAX:5m}
     lease: ${ORDER_SAGA_LEASE:60s}
+  refund:
+    provider: ${ORDER_REFUND_PROVIDER:manual}
   vnpay:
     tmn-code: ${ORDER_VNPAY_TMN_CODE:${VNPAY_TMN_CODE:}}
     hash-secret: ${ORDER_VNPAY_HASH_SECRET:${VNPAY_HASH_SECRET:}}

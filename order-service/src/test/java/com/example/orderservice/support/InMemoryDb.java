@@ -104,6 +104,13 @@ public final class InMemoryDb {
                 yield saved;
             }
             case "findById" -> Optional.ofNullable(rows.get(args[0]));
+            case "findAllById" -> {
+                List<Object> found = new ArrayList<>();
+                ((Iterable<?>) args[0]).forEach(id -> {
+                    if (rows.containsKey(id)) found.add(rows.get(id));
+                });
+                yield found;
+            }
             case "existsById" -> rows.containsKey(args[0]);
             case "findAll" -> new ArrayList<>(rows.values());
             case "count" -> (long) rows.size();

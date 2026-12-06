@@ -37,6 +37,11 @@ public final class CommandIds {
         return v5(NAMESPACE, "refund:" + allocationOrPaymentId + ":" + reason.name());
     }
 
+    /** The id a RefundProvider sees for one execution of a refund; it changes only on a deliberate re-execution. */
+    public static UUID refundExecution(UUID refundCommandId, int executionNo) {
+        return v5(NAMESPACE, "refund-execution:" + refundCommandId + ":" + executionNo);
+    }
+
     public static UUID event(UUID orderId, String routingKey) {
         return v5(NAMESPACE, "event:" + routingKey + ":" + orderId);
     }

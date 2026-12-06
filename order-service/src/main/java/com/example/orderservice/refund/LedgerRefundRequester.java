@@ -55,7 +55,7 @@ public class LedgerRefundRequester implements RefundRequester {
     private static long pointsFor(LockedOrder locked, Allocation allocation, long amount) {
         if (allocation.getPointsAllocated() == 0 || allocation.getNetAmount() == 0) return 0;
         long alreadyReturned = locked.refunds().stream()
-                .filter(r -> Objects.equals(r.getAllocationId(), allocation.getId()) && r.getState() != RefundState.FAILED)
+                .filter(r -> Objects.equals(r.getAllocationId(), allocation.getId()))
                 .mapToLong(Refund::getPointsReturned).sum();
         long left = allocation.getPointsAllocated() - alreadyReturned;
         if (AllocationLedger.remaining(allocation) == 0) return Math.max(0, left);
