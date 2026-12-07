@@ -2,7 +2,6 @@ package com.example.aiagent.nlu;
 
 import com.example.aiagent.orchestration.SearchCriteriaState;
 import com.fasterxml.jackson.databind.*;
-import java.math.BigDecimal;
 import java.time.*;
 import java.util.*;
 import java.util.regex.*;
@@ -13,6 +12,9 @@ import java.util.regex.*;
  * <ul>
  *   <li>every span must occur in the sentence (after normalization);</li>
  *   <li>numbers (occupancy, prices, stars, nights) are parsed by code from the span and must equal the value;</li>
+ *   <li>a price bound needs its direction word (max: tối đa/không quá/trở xuống; min: từ/trên/ít nhất/trở lên; range:
+ *       từ X đến Y, X–Y); an approximate "tầm X" is a range computed by {@link PriceExpressions}, never a model bound;</li>
+ *   <li>hotelName only right after an accommodation noun; otherwise the value is a destination resolved through A06;</li>
  *   <li>dates are computed by {@link RelativeDateResolver}; a model date that differs is rejected;</li>
  *   <li>inferred values (and year-less / weekend / "N ngày nữa" dates) become {@link SearchCriteriaState.Origin#MODEL_PROPOSED};</li>
  *   <li>unsupported requests are reported, never dropped; the whole draft is atomic;</li>
@@ -44,13 +46,18 @@ public final class ExtractionValidator {
     private static final Pattern PEOPLE = Pattern.compile("(?<![a-z])(?:vo chong|cap doi|ban be|dong nghiep)(?![a-z])");
     private static final Pattern GENERIC_PEOPLE = Pattern.compile("(?<![a-z0-9])" + NUMBER + " nguoi(?! lon)(?![a-z])");
     private static final Pattern STARS = Pattern.compile("(?<![0-9])([1-5]) sao(?![a-z])");
-    private static final Pattern MONEY = Pattern.compile("(?<![0-9.,])([0-9]{1,12}(?:[.,][0-9]{1,3})*) ?(trieu|tr|nghin|ngan|k|vnd|dong)(?![a-z])");
     /**
      * Constraints the regex grammar already knows are unsupported (or negations it will not reinterpret). A draft must
      * list each occurrence under {@code unsupported}; a model that silently drops one is rejected, never half-applied.
      */
     private static final Pattern KNOWN_UNSUPPORTED = Pattern.compile("gan bien|ho boi|bai do xe|tien ich|sap xep|re nhat|gan nhat|gia thap nhat|khong phai");
     private static final Pattern PER_NIGHT = Pattern.compile("moi dem|/ ?dem|(?:1|mot) dem|moi phong moi dem|/phong/dem|mot phong mot dem");
+    /** Accommodation nouns a hotel name must directly follow (an optional "tên" allowed), with no place preposition between. */
+    private static final String ACCOMMODATION = "khach san|ks|resort|homestay|villa|nha nghi|nha khach|hotel|motel|hostel|khu nghi duong|can ho";
+    private static final Pattern LEADING_ACCOMMODATION = Pattern.compile("^(?:" + ACCOMMODATION + ")(?: ten)? ");
+    /** Words that may surround a masked phone/e-mail in a span the model reported as unsupported (PII is not a search constraint). */
+    private static final Set<String> PII_WORDS = Set.of("sdt", "so", "dien", "thoai", "email", "mail", "e", "lien", "he", "goi", "minh",
+            "toi", "tui", "em", "la", "cua", "qua", "theo", "nhe", "nha", "ban");
 
     private ExtractionValidator() {}
 
@@ -63,18 +70,21 @@ public final class ExtractionValidator {
         String sentence = normalize(maskedUtterance);
         // Spans first: anything not literally in the sentence makes the whole draft untrustworthy.
         for (var item : draft.unsupported()) if (!within(item.span(), sentence)) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
+        // A masked phone number / e-mail is not a search constraint: an "unsupported" item that is only that is ignored,
+        // so the rest of the sentence is still read. Any other word in the span keeps the item (and the atomic rule).
+        var unsupportedItems = draft.unsupported().stream().filter(u -> !maskedPiiOnly(u.span())).toList();
         for (var slot : draft.slots().values()) if (!within(slot.span(), sentence)) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
         if (draft.stay() != null && (!within(draft.stay().span(), sentence)
                 || draft.stay().nightsSpan() != null && !within(draft.stay().nightsSpan(), sentence))) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
         var known = KNOWN_UNSUPPORTED.matcher(sentence);
         while (known.find()) {
             String constraint = known.group();
-            if (draft.unsupported().stream().noneMatch(u -> normalize(u.span()).contains(constraint))) return Outcome.rejected("UNREPORTED_CONSTRAINT");
+            if (unsupportedItems.stream().noneMatch(u -> normalize(u.span()).contains(constraint))) return Outcome.rejected("UNREPORTED_CONSTRAINT");
         }
         // Same rule as the regex grammar: generic people are ambiguous; the whole sentence is asked again.
         if (GENERIC_PEOPLE.matcher(VietnameseNumbers.normalizeGrammar(sentence)).find()) return Outcome.rejected("AMBIGUOUS_PEOPLE");
-        if (!draft.unsupported().isEmpty())
-            return new Outcome(Kind.UNSUPPORTED, Map.of(), draft.intent(), draft.unsupported().stream().map(HybridExtraction.Unsupported::category).distinct().toList(), null, "UNSUPPORTED", null);
+        if (!unsupportedItems.isEmpty())
+            return new Outcome(Kind.UNSUPPORTED, Map.of(), draft.intent(), unsupportedItems.stream().map(HybridExtraction.Unsupported::category).distinct().toList(), null, "UNSUPPORTED", null);
         if (draft.action() == HybridExtraction.Action.CLARIFY) return new Outcome(Kind.CLARIFY, Map.of(), draft.intent(), List.of(), null, "MODEL_CLARIFY", null);
         if (draft.slots().isEmpty() && draft.stay() == null) return Outcome.rejected("EMPTY");
 
@@ -98,7 +108,16 @@ public final class ExtractionValidator {
                 if (hotel.inferred()) return Outcome.rejected("INFERRED_HOTEL_NAME");
                 if (unsafe(value) || VietnameseSecurityPreflight.refused(value) || value.contains("[")) return Outcome.rejected("UNSAFE_VALUE");
                 if (!normalize(hotel.span()).contains(normalize(value))) return Outcome.rejected("VALUE_NOT_IN_SPAN");
-                patch.put("hotelName", slot(value, false));
+                if (hotelNamePosition(value, sentence)) patch.put("hotelName", slot(value, false));
+                else {
+                    // Not right after an accommodation noun ("khách sạn ở Đảo Mây"): the value is a destination, never a
+                    // hotel name applied as is. It goes through the same reviewed-label / A06 resolution as cityName.
+                    if (city != null) return Outcome.rejected("HOTEL_OR_DESTINATION");
+                    DestinationLabels.validateQuery(value);
+                    String reviewed = DestinationLabels.reviewedDefaults().canonicalLabel(value);
+                    if (reviewed == null) destination = value;
+                    patch.put("cityName", slot(reviewed == null ? value : reviewed, false));
+                }
             }
             // Occupancy: numbers re-parsed from the span; only adults may be an inferred proposal.
             boolean inferredGroup = false;
@@ -124,16 +143,8 @@ public final class ExtractionValidator {
                 }
             }
             // Prices: never inferred, exact VND amount from the span, explicit per-room-night scope, inclusive bound only.
-            for (String field : List.of("minPrice", "maxPrice")) {
-                var draftSlot = draft.slots().get(field);
-                if (draftSlot == null) continue;
-                String span = normalize(draftSlot.span());
-                if (draftSlot.inferred()) return Outcome.rejected("INFERRED_PRICE");
-                if (span.contains("duoi") || !PER_NIGHT.matcher(sentence).find()) return Outcome.rejected("PRICE_SCOPE");
-                var amount = money(span);
-                if (amount == null || amount.compareTo(draftSlot.value().decimalValue()) != 0) return Outcome.rejected("NUMBER_MISMATCH");
-                patch.put(field, new SearchCriteriaState.Slot(JSON.getNodeFactory().numberNode(amount), SearchCriteriaState.Origin.USER_PROVIDED));
-            }
+            String priceRejection = prices(draft, maskedUtterance, sentence, patch);
+            if (priceRejection != null) return Outcome.rejected(priceRejection);
             var stars = draft.slots().get("starRatings");
             if (stars != null) {
                 if (stars.inferred()) return Outcome.rejected("INFERRED_STARS");
@@ -181,21 +192,85 @@ public final class ExtractionValidator {
         int value = VietnameseNumbers.integer(m.group(1));
         return m.find() ? -1 : value;
     }
-    private static BigDecimal money(String span) {
-        var m = MONEY.matcher(VietnameseNumbers.normalizeGrammar(span));
-        if (!m.find()) return null;
-        String digits = m.group(1), unit = m.group(2);
-        BigDecimal amount;
-        if (unit.equals("vnd") || unit.equals("dong")) {
-            // Thousands separators only (2.000.000 / 2,000,000); never a decimal VND amount.
-            if (!digits.matches("[0-9]{1,12}|[0-9]{1,3}(?:[.,][0-9]{3})+")) return null;
-            amount = new BigDecimal(digits.replaceAll("[.,]", ""));
-        } else {
-            if (!digits.matches("[0-9]{1,9}(?:[.,][0-9]{1,3})?")) return null;
-            amount = new BigDecimal(digits.replace(',', '.')).multiply(switch (unit) {
-                case "trieu", "tr" -> BigDecimal.valueOf(1_000_000); default -> BigDecimal.valueOf(1_000); });
+    /**
+     * Price slots against the code rules; fills {@code patch} and returns null, or returns the rejection reason.
+     * An approximate amount ("tầm 800k") is accepted when the approximate word is in the span or right before it and the
+     * model value is the stated amount X; code then sets both bounds (X × 0.8, X × 1.2, rounded). An exact bound must carry
+     * a direction word matching its field.
+     */
+    private static String prices(HybridExtraction.Draft draft, String maskedUtterance, String sentence, Map<String, SearchCriteriaState.Slot> patch) {
+        var approximates = PriceExpressions.approximate(maskedUtterance);
+        var fields = new LinkedHashMap<String, HybridExtraction.SlotDraft>();
+        for (String field : List.of("minPrice", "maxPrice")) if (draft.slots().containsKey(field)) fields.put(field, draft.slots().get(field));
+        if (fields.isEmpty()) return approximates.isEmpty() ? null : "UNREPORTED_PRICE"; // a stated price is never silently dropped
+        PriceExpressions.Approximate approximate = null;
+        boolean exact = false, range = false;
+        for (var entry : fields.entrySet()) {
+            var draftSlot = entry.getValue();
+            String span = normalize(draftSlot.span());
+            if (draftSlot.inferred()) return "INFERRED_PRICE";
+            String phrase = PriceExpressions.phrase(span, sentence);
+            if (span.contains("duoi") || phrase.contains("duoi") || !PER_NIGHT.matcher(sentence).find()) return "PRICE_SCOPE";
+            var value = draftSlot.value().decimalValue();
+            var near = approximateFor(span, sentence, approximates);
+            if (near != null) {
+                if (near.amount().compareTo(value) != 0) return "NUMBER_MISMATCH"; // the model never picks a bound itself
+                if (approximate != null && approximate.amount().compareTo(near.amount()) != 0) return "PRICE_CONFLICT";
+                approximate = near;
+                continue;
+            }
+            exact = true;
+            var direction = PriceExpressions.direction(phrase);
+            switch (direction) {
+                case MIN, MAX -> {
+                    if (!entry.getKey().equals(direction == PriceExpressions.Direction.MIN ? "minPrice" : "maxPrice")) return "PRICE_DIRECTION";
+                    var amount = PriceExpressions.money(span);
+                    if (amount == null || amount.compareTo(value) != 0) return "NUMBER_MISMATCH";
+                    patch.put(entry.getKey(), new SearchCriteriaState.Slot(JSON.getNodeFactory().numberNode(amount), SearchCriteriaState.Origin.USER_PROVIDED));
+                }
+                case RANGE -> {
+                    var amounts = PriceExpressions.amounts(phrase);
+                    var amount = amounts.get(entry.getKey().equals("minPrice") ? 0 : 1);
+                    if (amount.compareTo(value) != 0) return "NUMBER_MISMATCH";
+                    range = true;
+                    patch.put(entry.getKey(), new SearchCriteriaState.Slot(JSON.getNodeFactory().numberNode(amount), SearchCriteriaState.Origin.USER_PROVIDED));
+                }
+                case BELOW -> { return "PRICE_SCOPE"; }
+                default -> { return "PRICE_DIRECTION"; }
+            }
         }
-        return m.find() ? null : amount;
+        if (approximate != null) {
+            if (exact || approximates.size() != 1) return "PRICE_CONFLICT";
+            var bounds = approximate.range();
+            patch.put("minPrice", new SearchCriteriaState.Slot(JSON.getNodeFactory().numberNode(bounds.min()), SearchCriteriaState.Origin.USER_PROVIDED));
+            patch.put("maxPrice", new SearchCriteriaState.Slot(JSON.getNodeFactory().numberNode(bounds.max()), SearchCriteriaState.Origin.USER_PROVIDED));
+            return null;
+        }
+        if (!approximates.isEmpty()) return "PRICE_CONFLICT";
+        if (range && fields.size() != 2) return "PRICE_DIRECTION"; // "từ X đến Y" is both bounds or nothing
+        return null;
+    }
+    /** The approximate price whose word is inside the span, or stands right before a span that starts at its amount. */
+    private static PriceExpressions.Approximate approximateFor(String span, String sentence, List<PriceExpressions.Approximate> all) {
+        for (var candidate : all) {
+            String phrase = normalize(candidate.phrase()), amount = normalize(candidate.amountText()), word = normalize(candidate.word());
+            if (span.contains(phrase)) return candidate;
+            if (span.startsWith(amount) && sentence.contains(word + " " + span)) return candidate;
+        }
+        return null;
+    }
+    /** hotelName is only a name right after an accommodation noun (optionally "tên"), no place preposition between. */
+    static boolean hotelNamePosition(String value, String sentence) {
+        String name = normalize(value);
+        var leading = LEADING_ACCOMMODATION.matcher(name);
+        if (leading.find()) name = name.substring(leading.end());
+        if (name.isBlank()) return false;
+        return Pattern.compile("(?<![a-z])(?:" + ACCOMMODATION + ")(?: ten)? " + Pattern.quote(name) + "(?![a-z])").matcher(sentence).find();
+    }
+    private static boolean maskedPiiOnly(String span) {
+        if (!span.contains(PiiRedactor.PHONE_MASK) && !span.contains(PiiRedactor.EMAIL_MASK)) return false;
+        for (String token : normalize(span).split("[\\s.,]+")) if (!token.isEmpty() && !PII_WORDS.contains(token)) return false;
+        return true;
     }
     private static RelativeDateResolver.Stay stay(HybridExtraction.StayDraft draft, LocalDate today) {
         String span = normalize(draft.span());

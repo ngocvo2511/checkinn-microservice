@@ -1,0 +1,152 @@
+package com.example.aiagent.nlu;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.text.Normalizer;
+import java.util.*;
+import java.util.regex.*;
+
+/**
+ * Code-owned price arithmetic shared by the regex fast path and the HYBRID validator (same idea as
+ * {@link RelativeDateResolver}: a model may say which words carry a price, code computes the bounds).
+ *
+ * <p>Decision 07/12/2026: "tầm X" and the other approximate words are a range around X, applied directly:
+ * {@code minPrice = X × 0.8}, {@code maxPrice = X × 1.2}, each bound rounded to the nearest 10.000 VND
+ * (800k → 640.000–960.000). The per-room-night scope rule is unchanged.
+ *
+ * <p>Direction words for an exact bound: "tối đa / không quá / trở xuống" are only an upper bound; "từ / trên / ít nhất /
+ * tối thiểu / trở lên" only a lower bound; "từ X đến Y" and "X–Y" are both. "dưới" keeps its own (strict) rule elsewhere.
+ */
+public final class PriceExpressions {
+    public enum Direction { MIN, MAX, RANGE, BELOW, NONE, CONFLICT }
+    public record Range(BigDecimal min, BigDecimal max) {
+        /** "640.000–960.000đ/đêm" */
+        public String display() { return format(min) + "–" + format(max) + "đ/đêm"; }
+    }
+    /**
+     * One approximate price in the raw sentence: the approximate word, the amount text right after it and the amount.
+     * {@code phrase} is the normalized (accentless) "word amount" text, as it appears in the normalized sentence.
+     */
+    public record Approximate(String word, String amountText, BigDecimal amount, String phrase) {
+        public Range range() { return PriceExpressions.range(amount); }
+        public String normalizedWord() { return VietnameseParser.normalize(word); }
+        public String normalizedAmount() { return VietnameseParser.normalize(amountText); }
+    }
+    private static final BigDecimal LOWER = new BigDecimal("0.8"), UPPER = new BigDecimal("1.2"), STEP = BigDecimal.valueOf(10_000);
+    /**
+     * Approximate words, matched on the raw lowercase NFC sentence so that accented "có" / "tám" never read as "cỡ" / "tầm";
+     * the accentless forms count only when the user typed them without diacritics. Longest alternatives first.
+     */
+    private static final String APPROXIMATE = "tầm tầm|khoảng chừng|xấp xỉ|tầm|khoảng|cỡ|chừng|quanh"
+            + "|tam tam|khoang chung|xap xi|tam|khoang|co|chung";
+    private static final String UNIT = "triệu|trieu|tr|nghìn|nghin|ngàn|ngan|k|vnđ|vnd|đồng|dong|đ|d";
+    /** Digits with a unit ("800k", "1,5 triệu", "1.200.000 đồng", "1 triệu 200 nghìn", "1 triệu rưỡi") or number words up to a unit. */
+    private static final String AMOUNT = "(?:[0-9][0-9.,]*\\s?(?:" + UNIT + ")(?:\\s(?:rưỡi|ruoi)|\\s[0-9]{1,3}\\s?(?:nghìn|nghin|ngàn|ngan|k))?"
+            + "|(?:\\p{L}+\\s){1,5}(?:triệu|trieu|nghìn|nghin|ngàn|ngan)(?:\\s(?:rưỡi|ruoi))?)";
+    private static final Pattern APPROXIMATE_PRICE = Pattern.compile("(?<![\\p{L}\\p{N}])(" + APPROXIMATE + ")\\s+(" + AMOUNT + ")(?![\\p{L}\\p{N}])(?!\\s*[0-9])");
+    private static final Pattern MONEY = Pattern.compile("(?<![0-9.,])([0-9]{1,12}(?:[.,][0-9]{1,3})*) ?(trieu|tr|nghin|ngan|k|vnd|dong|d)(?![a-z])");
+    private static final Pattern MAX_WORD = Pattern.compile("(?<![a-z])(?:toi da|khong qua|khong vuot qua|tro xuong)(?![a-z])");
+    private static final Pattern MIN_WORD = Pattern.compile("(?<![a-z])(?:tu|tren|it nhat|toi thieu|tro len)(?![a-z])");
+    private static final Pattern RANGE_LINK = Pattern.compile("(?<![a-z])den(?![a-z])|[0-9a-z] ?[-–] ?[0-9]");
+    private static final Pattern BELOW_WORD = Pattern.compile("(?<![a-z])duoi(?![a-z])");
+    private static final List<String> PREFIXES = List.of("khong vuot qua", "khong qua", "toi da", "toi thieu", "it nhat", "tu", "tren", "duoi");
+    private static final Pattern SUFFIX = Pattern.compile("^(?: ?(?:moi dem|/ ?dem|mot dem|1 dem|moi phong moi dem|/phong/dem))? (tro len|tro xuong)(?![a-z])");
+    private PriceExpressions() {}
+
+    /** X × 0.8 and X × 1.2, each rounded half-up to the nearest 10.000 VND. */
+    public static Range range(BigDecimal amount) {
+        if (amount == null || amount.signum() <= 0) throw new IllegalArgumentException("Invalid approximate price");
+        return new Range(round(amount.multiply(LOWER)), round(amount.multiply(UPPER)));
+    }
+    private static BigDecimal round(BigDecimal value) {
+        return value.divide(STEP, 0, RoundingMode.HALF_UP).multiply(STEP);
+    }
+    static String format(BigDecimal amount) {
+        var digits = amount.setScale(0, RoundingMode.UNNECESSARY).toPlainString();
+        var out = new StringBuilder();
+        for (int i = 0; i < digits.length(); i++) {
+            if (i > 0 && (digits.length() - i) % 3 == 0) out.append('.');
+            out.append(digits.charAt(i));
+        }
+        return out.toString();
+    }
+
+    /** Every approximate price in the raw sentence whose amount code can parse; unparsable amounts are not returned. */
+    public static List<Approximate> approximate(String raw) {
+        if (raw == null) return List.of();
+        String text = Normalizer.normalize(raw, Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
+        var found = new ArrayList<Approximate>();
+        var m = APPROXIMATE_PRICE.matcher(text);
+        while (m.find()) {
+            var amount = money(VietnameseParser.normalize(m.group(2)));
+            if (amount == null || amount.signum() <= 0) continue;
+            found.add(new Approximate(m.group(1), m.group(2), amount, VietnameseParser.normalize(m.group(1) + " " + m.group(2))));
+        }
+        return List.copyOf(found);
+    }
+    /** True when some approximate word stands right before a number in the sentence (parsable or not). */
+    public static boolean mentionsApproximate(String raw) {
+        if (raw == null) return false;
+        String text = Normalizer.normalize(raw, Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
+        return Pattern.compile("(?<![\\p{L}\\p{N}])(?:" + APPROXIMATE + ")\\s+[0-9]").matcher(text).find()
+                || !approximate(raw).isEmpty();
+    }
+
+    /** Exactly one amount in a normalized span, parsed by code; null when none, several or malformed. */
+    public static BigDecimal money(String normalizedSpan) {
+        var all = amounts(normalizedSpan);
+        return all == null || all.size() != 1 ? null : all.getFirst();
+    }
+    /** Every amount in a normalized span in order; null when one of them is malformed. */
+    public static List<BigDecimal> amounts(String normalizedSpan) {
+        String grammar;
+        try { grammar = VietnameseNumbers.normalizeGrammar(normalizedSpan); }
+        catch (IllegalArgumentException | ArithmeticException invalid) { return null; }
+        var m = MONEY.matcher(grammar);
+        var result = new ArrayList<BigDecimal>();
+        while (m.find()) {
+            String digits = m.group(1), unit = m.group(2);
+            BigDecimal amount;
+            if (unit.equals("vnd") || unit.equals("dong") || unit.equals("d")) {
+                // Thousands separators only (2.000.000 / 2,000,000); never a decimal VND amount.
+                if (!digits.matches("[0-9]{1,12}|[0-9]{1,3}(?:[.,][0-9]{3})+")) return null;
+                amount = new BigDecimal(digits.replaceAll("[.,]", ""));
+            } else {
+                if (!digits.matches("[0-9]{1,9}(?:[.,][0-9]{1,3})?")) return null;
+                amount = new BigDecimal(digits.replace(',', '.')).multiply(switch (unit) {
+                    case "trieu", "tr" -> BigDecimal.valueOf(1_000_000); default -> BigDecimal.valueOf(1_000); });
+            }
+            result.add(amount);
+        }
+        return result;
+    }
+
+    /**
+     * The price phrase of a span inside the normalized sentence: the span itself, plus a direction word that stands right
+     * before it ("giá không quá | 1,5 triệu") or a "trở lên / trở xuống" right after it (optionally after "mỗi đêm").
+     */
+    public static String phrase(String normalizedSpan, String normalizedSentence) {
+        String result = normalizedSpan;
+        int at = normalizedSentence.indexOf(normalizedSpan);
+        if (at < 0) return result;
+        String before = normalizedSentence.substring(0, at).stripTrailing();
+        for (String prefix : PREFIXES) {
+            if ((before.equals(prefix) || before.endsWith(" " + prefix)) && !startsWithWord(normalizedSpan, prefix)) { result = prefix + " " + result; break; }
+        }
+        var after = SUFFIX.matcher(normalizedSentence.substring(at + normalizedSpan.length()));
+        if (after.find() && !normalizedSpan.contains(after.group(1))) result = result + " " + after.group(1);
+        return result;
+    }
+    private static boolean startsWithWord(String text, String word) { return text.equals(word) || text.startsWith(word + " "); }
+
+    /** Direction of an exact (non-approximate) price phrase. */
+    public static Direction direction(String phrase) {
+        if (BELOW_WORD.matcher(phrase).find()) return Direction.BELOW;
+        var all = amounts(phrase);
+        boolean link = RANGE_LINK.matcher(phrase).find();
+        if (link) return all != null && all.size() == 2 ? Direction.RANGE : Direction.CONFLICT;
+        boolean max = MAX_WORD.matcher(phrase).find(), min = MIN_WORD.matcher(phrase).find();
+        if (max && min) return Direction.CONFLICT;
+        return max ? Direction.MAX : min ? Direction.MIN : Direction.NONE;
+    }
+}

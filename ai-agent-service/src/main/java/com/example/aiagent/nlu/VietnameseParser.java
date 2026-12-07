@@ -75,6 +75,21 @@ public final class VietnameseParser {
             return ask(intent, "Bạn muốn thay tiêu chí này bằng giá trị nào?");
         if (match("khong (?:can|muon)", text).find() && !match("khong can (?:bo loc )?(?:dia diem|ten khach san|gia|so sao)", text).find())
             return ask(intent, "Bạn muốn xóa hoặc thay đổi tiêu chí nào?");
+        // Decision 07/12/2026: "tầm/khoảng/cỡ... X" is a range around X computed by PriceExpressions (same function as the
+        // HYBRID validator), applied directly with the unchanged per-room-night scope rule. Read on the raw sentence so an
+        // accented "có"/"tám" is never an approximate word; removed before number-word normalization.
+        var approximates = PriceExpressions.approximate(raw);
+        if (approximates.size() > 1) return ask(intent, "Bạn vui lòng ghi rõ một mức ngân sách VND cho một phòng mỗi đêm.");
+        if (approximates.size() == 1) {
+            var approximate = approximates.getFirst();
+            var located = Pattern.compile("(?:gia )?" + Pattern.quote(approximate.phrase()) + "(?![a-z0-9])").matcher(text); // user text: not cached
+            if (!located.find()) return ask(intent, "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm.");
+            text = text.substring(0, located.start()) + " " + text.substring(located.end());
+            if (!text.contains("mot dem") && !text.contains("1 dem") && !text.contains("/dem") && !text.contains("moi dem"))
+                return ask(intent, "Ngân sách này tính cho một phòng mỗi đêm hay tổng chuyến đi?");
+            var bounds = approximate.range();
+            put(fields, "minPrice", bounds.min()); put(fields, "maxPrice", bounds.max());
+        }
         text = VietnameseNumbers.normalizeGrammar(text);
         text = RegexCache.replaceAll(text.replace("moi phong moi dem", "/phong/dem"),
                 "([0-9]+(?:[.,][0-9]+)? (?:trieu|tr|nghin|ngan|k)) vnd\\b", "$1");

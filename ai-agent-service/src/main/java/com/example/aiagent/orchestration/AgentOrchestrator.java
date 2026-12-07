@@ -197,7 +197,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                 step = applyCriteria(plan, mode, previous);
             } catch (EarlyAnswer early) { return result(requestId, previous.revision(), early.answer, budget, 0); }
             var plan = step.plan(); var criteria = step.criteria();
-            var read = executeReads(plan, criteria, previous, requestId, budget);
+            var read = withApproximatePrice(executeReads(plan, criteria, previous, requestId, budget), request.message(), plan.request().criteriaPatch(), criteria);
             var next = buildNextState(previous, plan, criteria, read, context);
             if (extraction || context) {
                 // Last cancellation/deadline observation after the complete next state is built; the store re-checks
@@ -323,6 +323,22 @@ public final class AgentOrchestrator implements AutoCloseable {
         } catch (IllegalArgumentException | DateTimeException | ArithmeticException invalid) {
             throw new EarlyAnswer(grounding.safe("INVALID_NLU"));
         }
+    }
+    /**
+     * Decision 07/12/2026: when this turn applied the range computed from "tầm/khoảng... X" (fast path or HYBRID alike), the
+     * answer says which range is used so the user can restate an exact bound. Code-computed values only.
+     */
+    private static ReadOutcome withApproximatePrice(ReadOutcome read, String message, Map<String, SearchCriteriaState.Slot> patch, SearchCriteriaState criteria) {
+        if (read.answer() == null || !patch.containsKey("minPrice") || !patch.containsKey("maxPrice")) return read;
+        var approximates = com.example.aiagent.nlu.PriceExpressions.approximate(message);
+        if (approximates.size() != 1) return read;
+        var range = approximates.getFirst().range();
+        var min = criteria.confirmed("minPrice"); var max = criteria.confirmed("maxPrice");
+        if (min == null || max == null || min.decimalValue().compareTo(range.min()) != 0 || max.decimalValue().compareTo(range.max()) != 0) return read;
+        var answer = read.answer();
+        String note = "Mình đang tìm với giá khoảng " + range.display() + " (quanh mức bạn nêu, ±20%). Muốn giới hạn khác, bạn gõ lại, ví dụ \"tối đa 900k/đêm\".";
+        return new ReadOutcome(new GroundingGate.Answer(answer.category(), note + " " + answer.message(), answer.facts()),
+                read.completed(), read.evidence(), read.observations(), read.history());
     }
     /** HYBRID step result: the resolution to apply and an optional answer (unsupported, destination question, confirmation). */
     private record HybridStep(VietnameseContextResolver.Resolution resolution, GroundingGate.Answer answer) {}
