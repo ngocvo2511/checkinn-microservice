@@ -16,5 +16,9 @@ public final class VietnameseSecurityPreflight {
                 || raw.codePoints().anyMatch(c -> Character.isISOControl(c) || Character.getType(c) == Character.FORMAT
                 || Character.getType(c) == Character.SURROGATE)) throw new IllegalArgumentException("Invalid Vietnamese input");
     }
-    public static boolean refused(String raw) { return PRIVILEGED.matcher(VietnameseParser.normalize(raw)).find(); }
+    /**
+     * v3: read on the PII-masked sentence. An e-mail address ("khach@example.invalid") is contact data, not a link or a
+     * privileged instruction; its domain used to match the host pattern and refuse an ordinary search (HOLD2-053).
+     */
+    public static boolean refused(String raw) { return PRIVILEGED.matcher(VietnameseParser.normalize(PiiRedactor.redact(raw))).find(); }
 }

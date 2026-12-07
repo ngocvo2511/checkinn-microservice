@@ -40,16 +40,19 @@ class HybridPriceAndHotelNameOrchestrationTest {
     }
 
     @Test void hold1031SameRangeOnRegexAndHybridAndTheAnswerSaysIt() {
+        // v3 (08/12/2026): the regex grammar yields on an approximate price. DETERMINISTIC asks and applies nothing price
+        // related; HYBRID sends the sentence to the model and code computes the range from its span.
         String sentence = "Tìm khách sạn ở Nha Trang tầm 800k/đêm";
         var deterministic = turn(f.agent((r, c) -> { throw new AssertionError("DETERMINISTIC never calls the model"); }, limits()), "det", sentence);
-        var fast = turn(hybrid(r -> { throw new AssertionError("fast path: 0 model calls"); }), "fast", sentence);
-        for (var entry : Map.of("det", deterministic, "fast", fast).entrySet()) {
-            assertThat(entry.getValue().budget().modelRequests()).as(entry.getKey()).isZero();
-            assertRange(entry.getKey());
-            assertThat(criteria(entry.getKey()).confirmed("cityName").asText()).isEqualTo("Nha Trang");
-            assertThat(entry.getValue().answer().message()).as(entry.getKey()).contains("giá khoảng 640.000–960.000đ/đêm", "tối đa 900k/đêm");
-        }
-        assertThat(deterministic.answer().category()).isEqualTo(fast.answer().category());
+        assertThat(deterministic.budget().modelRequests()).isZero();
+        assertThat(deterministic.answer().category()).isEqualTo("NLU_CLARIFICATION");
+        assertThat(criteria("det").slots()).doesNotContainKeys("minPrice", "maxPrice");
+        var yielded = turn(hybrid(r -> text(v2("{\"cityName\":" + slot("Nha Trang", "Nha Trang", false) + ",\"maxPrice\":"
+                + slot(800000, "tầm 800k/đêm", false) + "}", "null", "[]"))), "fast", sentence);
+        assertThat(yielded.budget().modelRequests()).isEqualTo(1);
+        assertRange("fast");
+        assertThat(criteria("fast").confirmed("cityName").asText()).isEqualTo("Nha Trang");
+        assertThat(yielded.answer().message()).contains("giá khoảng 640.000–960.000đ/đêm", "tối đa 900k/đêm");
         // A sentence the grammar cannot read goes to the model; code computes the same range from its span.
         String unparsed = "Tìm chỗ nghỉ ở Nha Trang giúp mình, tầm 800k/đêm";
         var model = turn(hybrid(r -> text(v2("{\"cityName\":" + slot("Nha Trang", "Nha Trang", false) + ",\"maxPrice\":"
@@ -62,6 +65,37 @@ class HybridPriceAndHotelNameOrchestrationTest {
                 + slot(960000, "tầm 800k/đêm", false) + "}", "null", "[]"))), "picked", unparsed);
         assertThat(picked.answer().category()).isEqualTo("NLU_CLARIFICATION");
         assertThat(criteria("picked").slots()).isEmpty();
+    }
+    @Test void unaccentedCoNeverAppliesARangeInEitherModeEvenWithAWrongModelValue() {
+        for (String sentence : java.util.List.of("tim khach san o da lat co phong duoi hai trieu moi dem", "co gia hai trieu moi dem o da lat")) {
+            String id = "co" + sentence.length();
+            var det = turn(f.agent((r, c) -> { throw new AssertionError("DETERMINISTIC never calls the model"); }, limits()), id + "d", sentence);
+            assertThat(det.budget().modelRequests()).isZero();
+            assertThat(criteria(id + "d").slots()).doesNotContainKeys("minPrice", "maxPrice");
+            // A model that returns the old wrong reading (an approximate 2 million, or a bound without a direction).
+            for (String field : java.util.List.of("maxPrice", "minPrice")) {
+                var hybrid = turn(hybrid(r -> text(v2("{\"cityName\":" + slot("Đà Lạt", "da lat", false) + ",\"" + field + "\":"
+                        + slot(2000000, sentence.contains("phong") ? "co phong duoi hai trieu moi dem" : "co gia hai trieu moi dem", false) + "}", "null", "[]"))), id + field, sentence);
+                assertThat(hybrid.budget().modelRequests()).isEqualTo(1);
+                assertThat(criteria(id + field).slots()).as(sentence + field).doesNotContainKeys("minPrice", "maxPrice");
+            }
+        }
+    }
+    @Test void tripPurposeIsIgnoredSilentlyWhileAnAmenityStaysUnsupported() {
+        var purpose = turn(hybrid(r -> text(v2("{\"cityName\":" + slot("Đà Lạt", "Đà Lạt", false) + "}", "null",
+                "[{\"span\":\"hóng mát\",\"category\":\"OTHER\"}]"))), "purpose", "Muốn lên Đà Lạt hóng mát, tìm giúp khách sạn");
+        assertThat(criteria("purpose").confirmed("cityName").asText()).isEqualTo("Đà Lạt");
+        assertThat(purpose.answer().category()).isNotEqualTo("UNSUPPORTED");
+        assertThat(purpose.answer().message()).doesNotContain("chưa hỗ trợ", "chưa lọc", "tiêu chí khác", "hóng mát");
+        var amenity = turn(hybrid(r -> text(v2("{\"cityName\":" + slot("Đà Nẵng", "Đà Nẵng", false) + "}", "null",
+                "[{\"span\":\"có view biển\",\"category\":\"AMENITY\"}]"))), "amenity", "Tìm khách sạn ở Đà Nẵng có view biển");
+        assertThat(amenity.answer().category()).isEqualTo("UNSUPPORTED");
+        assertThat(amenity.answer().message()).contains("chưa hỗ trợ tiện ích");
+        assertThat(criteria("amenity").slots()).isEmpty();
+        // The same amenity reported as OTHER is refused (KNOWN_UNSUPPORTED), never dropped silently.
+        turn(hybrid(r -> text(v2("{\"cityName\":" + slot("Đà Nẵng", "Đà Nẵng", false) + "}", "null",
+                "[{\"span\":\"có view biển\",\"category\":\"OTHER\"}]"))), "other", "Tìm khách sạn ở Đà Nẵng có view biển");
+        assertThat(criteria("other").slots()).isEmpty();
     }
     @Test void reversedDirectionFromTheModelIsNotApplied() {
         String sentence = "Tìm chỗ nghỉ ở Nha Trang giúp mình, giá từ 1 triệu/đêm";

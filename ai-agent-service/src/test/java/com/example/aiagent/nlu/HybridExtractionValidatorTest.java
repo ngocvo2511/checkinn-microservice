@@ -69,7 +69,8 @@ class HybridExtractionValidatorTest {
         assertThat(check(sentence, draft("CRITERIA", "SEARCH", "{" + city + ",\"maxPrice\":" + slot(3000000, "giá tối đa 2 triệu", false) + "}", "null", "[]")).reason()).isEqualTo("NUMBER_MISMATCH");
         assertThat(check(sentence, draft("CRITERIA", "SEARCH", "{" + city + ",\"starRatings\":" + slot(List.of(4), "1 phòng", false) + "}", "null", "[]")).reason()).isEqualTo("NUMBER_MISMATCH");
         var ok = check(sentence, draft("CRITERIA", "SEARCH", "{" + city + ",\"adults\":" + slot(2, "hai người lớn", false)
-                + ",\"children\":" + slot(0, "không có trẻ em", false) + ",\"rooms\":" + slot(1, "1 phòng", false) + "}", "null", "[]"));
+                + ",\"children\":" + slot(0, "không có trẻ em", false) + ",\"rooms\":" + slot(1, "1 phòng", false)
+                + ",\"maxPrice\":" + slot(2000000, "giá tối đa 2 triệu", false) + "}", "null", "[]")); // v3: the stated price is reported (never silently dropped)
         assertThat(ok.kind()).isEqualTo(ExtractionValidator.Kind.ACCEPTED);
         assertThat(ok.patch().get("adults").value().intValue()).isEqualTo(2);
     }
@@ -224,7 +225,9 @@ class HybridExtractionValidatorTest {
         assertThat(ok.kind()).isEqualTo(ExtractionValidator.Kind.ACCEPTED);
         assertThat(value(ok, "checkIn")).isEqualTo("2026-12-05");
         assertThat(origin(ok, "checkIn")).isEqualTo(SearchCriteriaState.Origin.USER_PROVIDED);
-        assertThat(RelativeDateResolver.expresses(RelativeDateResolver.Relative.TODAY, null, "hom nay o mai chau")).isFalse();
+        // v3 (live-eval v2 HOLD2-001/004): "hôm nay" inside a longer span is still today; "Mai Châu" never tomorrow.
+        assertThat(RelativeDateResolver.expresses(RelativeDateResolver.Relative.TODAY, null, "hom nay o mai chau")).isTrue();
+        assertThat(RelativeDateResolver.expresses(RelativeDateResolver.Relative.TOMORROW, null, "hom nay o mai chau")).isFalse();
         assertThat(RelativeDateResolver.expresses(RelativeDateResolver.Relative.DAY_AFTER_TOMORROW, null, "ngay kia")).isTrue();
     }
     // Review fix 05/12/2026 (optional item): a year-less check-in before a dated check-out across New Year.

@@ -42,15 +42,20 @@ public final class ExtractionValidator {
     private static final Pattern CHILDREN = Pattern.compile("(?<![a-z0-9])" + NUMBER + " (?:tre em|tre nho|be|chau)(?![a-z])");
     private static final Pattern NO_CHILDREN = Pattern.compile("(?<![a-z])khong (?:co )?(?:tre em|tre nho|be|chau)(?![a-z])");
     private static final Pattern ROOMS = Pattern.compile("(?<![a-z0-9])" + NUMBER + " phong(?![a-z])");
-    /** Phrases that imply adults only; generic "N người" (may include children) is never inferred. */
-    private static final Pattern PEOPLE = Pattern.compile("(?<![a-z])(?:vo chong|cap doi|ban be|dong nghiep)(?![a-z])");
+    /**
+     * Phrases that imply adults only; generic "N người" (may include children) is never inferred. v3 (decision 08/12/2026):
+     * "một mình" / "mình tôi" = adults 1, a proposal like "hai vợ chồng" = 2.
+     */
+    private static final Pattern PEOPLE = Pattern.compile("(?<![a-z])(?:vo chong|cap doi|ban be|dong nghiep|mot minh|minh toi)(?![a-z])");
+    private static final Pattern ALONE = Pattern.compile("(?<![a-z])(?:mot minh|minh toi)(?![a-z])");
     private static final Pattern GENERIC_PEOPLE = Pattern.compile("(?<![a-z0-9])" + NUMBER + " nguoi(?! lon)(?![a-z])");
     private static final Pattern STARS = Pattern.compile("(?<![0-9])([1-5]) sao(?![a-z])");
     /**
      * Constraints the regex grammar already knows are unsupported (or negations it will not reinterpret). A draft must
      * list each occurrence under {@code unsupported}; a model that silently drops one is rejected, never half-applied.
      */
-    private static final Pattern KNOWN_UNSUPPORTED = Pattern.compile("gan bien|ho boi|bai do xe|tien ich|sap xep|re nhat|gan nhat|gia thap nhat|khong phai");
+    private static final Pattern KNOWN_UNSUPPORTED = Pattern.compile("(?<![a-z])(?:gan|view|be boi|yen tinh|nhin ra)(?![a-z])"
+            + "|ho boi|bai do xe|tien ich|sap xep|re nhat|gia thap nhat|khong phai"); // v3: OTHER is ignored, so a hotel attribute must stay reported
     private static final Pattern PER_NIGHT = Pattern.compile("moi dem|/ ?dem|(?:1|mot) dem|moi phong moi dem|/phong/dem|mot phong mot dem");
     /** Accommodation nouns a hotel name must directly follow (an optional "tên" allowed), with no place preposition between. */
     private static final String ACCOMMODATION = "khach san|ks|resort|homestay|villa|nha nghi|nha khach|hotel|motel|hostel|khu nghi duong|can ho";
@@ -72,7 +77,10 @@ public final class ExtractionValidator {
         for (var item : draft.unsupported()) if (!within(item.span(), sentence)) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
         // A masked phone number / e-mail is not a search constraint: an "unsupported" item that is only that is ignored,
         // so the rest of the sentence is still read. Any other word in the span keeps the item (and the atomic rule).
-        var unsupportedItems = draft.unsupported().stream().filter(u -> !maskedPiiOnly(u.span())).toList();
+        // v3 (decision 08/12/2026): OTHER = trip purpose/inspiration ("hóng mát", "nghỉ dưỡng") is ignored entirely, never
+        // reported. A hotel attribute or place the model mislabels as OTHER is still caught by KNOWN_UNSUPPORTED below.
+        var unsupportedItems = draft.unsupported().stream()
+                .filter(u -> !maskedPiiOnly(u.span()) && u.category() != HybridExtraction.UnsupportedCategory.OTHER).toList();
         for (var slot : draft.slots().values()) if (!within(slot.span(), sentence)) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
         if (draft.stay() != null && (!within(draft.stay().span(), sentence)
                 || draft.stay().nightsSpan() != null && !within(draft.stay().nightsSpan(), sentence))) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
@@ -126,10 +134,14 @@ public final class ExtractionValidator {
                 if (draftSlot == null) continue;
                 int value = draftSlot.value().intValue();
                 String span = normalize(draftSlot.span());
-                if (draftSlot.inferred()) {
-                    if (!field.equals("adults") || value < 1 || !PEOPLE.matcher(span).find()) return Outcome.rejected("INFERRED_OCCUPANCY");
+                // v3: a group phrase next to the span ("Hai" + "vợ chồng") belongs to it, as PriceExpressions.phrase does for
+                // a price. Adults read from a group phrase are always an inferred proposal, whatever the model's flag says.
+                String group = field.equals("adults") ? peoplePhrase(span, sentence) : span;
+                if (field.equals("adults") && PEOPLE.matcher(group).find() && !ADULTS.matcher(group).find()) {
+                    if (value < 1 || ALONE.matcher(group).find() && value != 1) return Outcome.rejected("INFERRED_OCCUPANCY");
                     inferredGroup = true;
-                } else if (count(field, span) != value) return Outcome.rejected("NUMBER_MISMATCH");
+                } else if (draftSlot.inferred()) return Outcome.rejected("INFERRED_OCCUPANCY");
+                else if (count(field, span) != value) return Outcome.rejected("NUMBER_MISMATCH");
                 patch.put(field, new SearchCriteriaState.Slot(JSON.getNodeFactory().numberNode(value), SearchCriteriaState.Origin.USER_PROVIDED));
             }
             if (patch.keySet().stream().anyMatch(OCCUPANCY::contains)) {
@@ -142,9 +154,6 @@ public final class ExtractionValidator {
                             ? SearchCriteriaState.Origin.MODEL_PROPOSED : explicitFull ? SearchCriteriaState.Origin.USER_CONFIRMED : SearchCriteriaState.Origin.USER_PROVIDED));
                 }
             }
-            // Prices: never inferred, exact VND amount from the span, explicit per-room-night scope, inclusive bound only.
-            String priceRejection = prices(draft, maskedUtterance, sentence, patch);
-            if (priceRejection != null) return Outcome.rejected(priceRejection);
             var stars = draft.slots().get("starRatings");
             if (stars != null) {
                 if (stars.inferred()) return Outcome.rejected("INFERRED_STARS");
@@ -156,6 +165,9 @@ public final class ExtractionValidator {
                 var array = JSON.createArrayNode(); proposed.forEach(array::add);
                 patch.put("starRatings", new SearchCriteriaState.Slot(array, SearchCriteriaState.Origin.USER_PROVIDED));
             }
+            // Prices: never inferred, exact VND amount from the span, explicit per-room-night scope, inclusive bound only.
+            String priceRejection = prices(draft, maskedUtterance, sentence, patch);
+            if (priceRejection != null) return Outcome.rejected(priceRejection);
             // Stay: dates are computed by code from the span; a model date must agree.
             if (draft.stay() != null) {
                 var stay = stay(draft.stay(), RelativeDateResolver.today(clock));
@@ -202,7 +214,11 @@ public final class ExtractionValidator {
         var approximates = PriceExpressions.approximate(maskedUtterance);
         var fields = new LinkedHashMap<String, HybridExtraction.SlotDraft>();
         for (String field : List.of("minPrice", "maxPrice")) if (draft.slots().containsKey(field)) fields.put(field, draft.slots().get(field));
-        if (fields.isEmpty()) return approximates.isEmpty() ? null : "UNREPORTED_PRICE"; // a stated price is never silently dropped
+        if (fields.isEmpty()) { // a stated price is never silently dropped (v3: exact amounts too, e.g. after an empty-span slot was dropped)
+            var stated = PriceExpressions.amounts(sentence);
+            return approximates.isEmpty() && stated != null && stated.isEmpty() ? null : "UNREPORTED_PRICE";
+        }
+        if (PriceExpressions.hedgedDirection(maskedUtterance)) return "PRICE_CONFLICT"; // v3: "tầm trên X" is neither a range nor a bound
         PriceExpressions.Approximate approximate = null;
         boolean exact = false, range = false;
         for (var entry : fields.entrySet()) {
@@ -266,6 +282,13 @@ public final class ExtractionValidator {
         if (leading.find()) name = name.substring(leading.end());
         if (name.isBlank()) return false;
         return Pattern.compile("(?<![a-z])(?:" + ACCOMMODATION + ")(?: ten)? " + Pattern.quote(name) + "(?![a-z])").matcher(sentence).find();
+    }
+    /** The span plus a group phrase right after it in the sentence ("hai" → "hai vo chong"); the span itself otherwise. */
+    static String peoplePhrase(String span, String sentence) {
+        int at = sentence.indexOf(span);
+        if (at < 0 || PEOPLE.matcher(span).find()) return span;
+        var next = PEOPLE.matcher(sentence.substring(at + span.length()).stripLeading());
+        return next.lookingAt() ? span + " " + next.group() : span;
     }
     private static boolean maskedPiiOnly(String span) {
         if (!span.contains(PiiRedactor.PHONE_MASK) && !span.contains(PiiRedactor.EMAIL_MASK)) return false;

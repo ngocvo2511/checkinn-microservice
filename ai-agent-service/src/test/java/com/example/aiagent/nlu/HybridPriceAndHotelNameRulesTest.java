@@ -41,11 +41,19 @@ class HybridPriceAndHotelNameRulesTest {
     @Test void approximateWordsAccentedAndAccentlessAreFoundButNotHomographs() {
         for (String sentence : List.of("tầm 800k/đêm", "khoảng 800 nghìn mỗi đêm", "cỡ 800k/đêm", "chừng 800k/đêm", "xấp xỉ 800k/đêm",
                 "quanh 800k/đêm", "tầm tầm 800k/đêm", "khoảng chừng 800k/đêm", "tam 800k/dem", "khoang 800 nghin moi dem",
-                "co 800k/dem", "xap xi 800k/dem", "khoảng tám trăm nghìn mỗi đêm", "Tầm 800K/đêm"))
+                "xap xi 800k/dem", "khoảng tám trăm nghìn mỗi đêm", "Tầm 800K/đêm"))
             assertThat(PriceExpressions.approximate(sentence)).as(sentence).singleElement()
                     .satisfies(a -> assertThat(a.amount()).isEqualByComparingTo("800000"));
         // Accented "có" (has) / "tám" (eight) are not approximate words; dates and people are not prices.
         assertThat(PriceExpressions.approximate("Khách sạn có 800k/đêm không")).isEmpty();
+        // v3 (08/12/2026): unaccented "co"/"chung" are not approximate words either ("co" = có), and only number words may
+        // stand between the approximate word and the unit.
+        assertThat(PriceExpressions.approximate("co 800k/dem")).isEmpty();
+        assertThat(PriceExpressions.approximate("tim khach san o da lat co phong duoi hai trieu moi dem")).isEmpty();
+        assertThat(PriceExpressions.approximate("co gia hai trieu moi dem")).isEmpty();
+        assertThat(PriceExpressions.approximate("chung 2 trieu thi o nha trang co khong")).isEmpty();
+        assertThat(PriceExpressions.approximate("Cần phòng cho tầm 3 người ở Đà Nẵng, 800k/đêm")).isEmpty();
+        assertThat(PriceExpressions.approximate("tầm hai triệu mỗi đêm").getFirst().amount()).isEqualByComparingTo("2000000");
         assertThat(PriceExpressions.approximate("tám trăm nghìn mỗi đêm")).isEmpty();
         assertThat(PriceExpressions.approximate("Tầm 15/12 mình đi Đà Lạt")).isEmpty();
         assertThat(PriceExpressions.approximate("Khoảng 2 người, khoảng 5 ngày nữa")).isEmpty();
@@ -58,22 +66,28 @@ class HybridPriceAndHotelNameRulesTest {
     }
 
     // --- regex fast path ---------------------------------------------------------------------------------------------
-    @Test void hold1031RegexAppliesTheApproximateRange() {
-        assertThat(regex("Tìm khách sạn ở Nha Trang tầm 800k/đêm"))
-                .containsEntry("cityName", "Nha Trang").containsEntry("minPrice", "640000").containsEntry("maxPrice", "960000")
-                .doesNotContainKey("ASK");
-    }
-    @Test void regexApproximateVariantsShareTheSameFunction() {
-        assertThat(regex("Tìm khách sạn ở Đà Lạt khoảng 1,5 triệu mỗi đêm")).containsEntry("minPrice", "1200000").containsEntry("maxPrice", "1800000");
-        assertThat(regex("tim khach san o da lat khoang 1,5 trieu moi dem")).containsEntry("minPrice", "1200000").containsEntry("maxPrice", "1800000");
-        assertThat(regex("Tìm khách sạn ở Huế giá cỡ 750 nghìn một đêm")).containsEntry("minPrice", "600000").containsEntry("maxPrice", "900000");
-        assertThat(regex("Tìm khách sạn ở Huế tầm 333k/đêm")).containsEntry("minPrice", "270000").containsEntry("maxPrice", "400000");
-    }
-    @Test void regexApproximateKeepsThePerNightScopeRuleAndNeverGuesses() {
-        assertThat(regex("Tìm khách sạn ở Nha Trang tầm 800k")).containsKey("ASK").doesNotContainKeys("minPrice", "maxPrice");
-        assertThat(regex("Tìm khách sạn ở Nha Trang tầm 800k/đêm hoặc khoảng 1 triệu/đêm")).containsKey("ASK").doesNotContainKeys("minPrice", "maxPrice");
+    // v3 (08/12/2026): the regex grammar no longer reads an approximate price; it yields (asks), so HYBRID sends the
+    // sentence to the model and DETERMINISTIC asks. It never applies a range or a bound from such a sentence.
+    @Test void regexYieldsOnApproximatePrices() {
+        for (String sentence : List.of("Tìm khách sạn ở Nha Trang tầm 800k/đêm", "Tìm khách sạn ở Đà Lạt khoảng 1,5 triệu mỗi đêm",
+                "tim khach san o da lat khoang 1,5 trieu moi dem", "Tìm khách sạn ở Huế giá cỡ 750 nghìn một đêm", "Tìm khách sạn ở Huế tầm 333k/đêm",
+                "Tìm khách sạn ở Nha Trang tầm 800k", "Tìm khách sạn ở Nha Trang tầm 800k/đêm hoặc khoảng 1 triệu/đêm",
+                "Tìm khách sạn ở Nha Trang tầm 800k/đêm, tối đa 1 triệu/đêm", "Phú Quốc tầm trên 2 triệu/đêm", "Hà Nội khoảng dưới 1,5 triệu một đêm"))
+            assertThat(regex(sentence)).as(sentence).containsKey("ASK").doesNotContainKeys("minPrice", "maxPrice");
         assertThat(regex("Tìm khách sạn ở Nha Trang tầm 1 triệu 2 mỗi đêm")).containsKey("ASK").doesNotContainKeys("minPrice", "maxPrice");
-        assertThatThrownBy(() -> regex("Tìm khách sạn ở Nha Trang tầm 800k/đêm, tối đa 1 triệu/đêm")).isInstanceOf(IllegalArgumentException.class);
+    }
+    // v3: the review bug. Unaccented "co" (có) was read as "cỡ" and any word before "triệu" as the amount, so the fast
+    // path applied 1.6–2.4 million to "có phòng dưới hai triệu mỗi đêm". Never a range, never a bound from it.
+    @Test void unaccentedCoIsNeverAnApproximatePriceOnTheFastPath() {
+        for (String sentence : List.of("tim khach san o da lat co phong duoi hai trieu moi dem", "co gia hai trieu moi dem o vung tau khong",
+                "toi co 1 trieu, tim ks o hue", "chung 2 trieu thi o nha trang co khong"))
+            assertThat(regex(sentence)).as(sentence).containsKey("ASK").doesNotContainKeys("minPrice", "maxPrice");
+    }
+    @Test void aPriceRangeWithMixedUnitsIsNotANegativeQuantity() {
+        assertThat(regex("Tìm phòng ở Vũng Tàu 700k-1 triệu/đêm")).containsKey("ASK").doesNotContainKeys("minPrice", "maxPrice");
+        assertThatThrownBy(() -> regex("Tìm phòng ở Huế cho -2 người lớn")).isInstanceOf(IllegalArgumentException.class);
+    }
+    @Test void regexExactBoundsAreUnchanged() {
         // Existing exact bounds are unchanged.
         assertThat(regex("Tìm khách sạn ở Huế giá tối đa 2 triệu mỗi đêm")).containsEntry("maxPrice", "2000000").doesNotContainKey("minPrice");
         assertThat(regex("Tìm khách sạn ở Huế giá từ 500 nghìn đến 1 triệu một đêm")).containsEntry("minPrice", "500000").containsEntry("maxPrice", "1000000");
@@ -218,14 +232,108 @@ class HybridPriceAndHotelNameRulesTest {
         assertThat(next.confirmed("maxPrice").decimalValue()).isEqualByComparingTo("960000");
     }
 
-    // --- prompt v2-r2 ------------------------------------------------------------------------------------------------
-    @Test void promptR2StatesTheLiveEvalRulesAndCarriesNoExampleValues() {
+    // --- v3 validator rules -------------------------------------------------------------------------------------------
+    @Test void unaccentedCoOrChungNeverMakeARangeFromAModelValue() {
+        String sentence = "tim khach san o da lat co phong duoi hai trieu moi dem";
+        for (String span : List.of("co phong duoi hai trieu moi dem", "hai trieu moi dem", "duoi hai trieu"))
+            for (String field : List.of("maxPrice", "minPrice")) {
+                var o = check(sentence, draft("CRITERIA", "SEARCH", "{" + city("Đà Lạt", "da lat") + ",\"" + field + "\":" + slot(2000000, span, false) + "}", "null", "[]"));
+                assertThat(o.kind()).as(span + field).isEqualTo(ExtractionValidator.Kind.REJECTED);
+                assertThat(o.patch()).isEmpty();
+            }
+        var gia = check("co gia hai trieu moi dem", draft("CRITERIA", "SEARCH", "{\"maxPrice\":" + slot(2000000, "co gia hai trieu moi dem", false) + "}", "null", "[]"));
+        assertThat(gia.reason()).isEqualTo("PRICE_DIRECTION");
+        var omitted = check("toi co 1 trieu, tim ks o hue", draft("CRITERIA", "SEARCH", "{" + city("Huế", "hue") + "}", "null", "[]"));
+        assertThat(omitted.reason()).isEqualTo("UNREPORTED_PRICE"); // a stated amount is never dropped silently
+    }
+    @Test void anApproximateWordBeforeADirectionWordIsNeitherARangeNorABound() {
+        var o = check("Phú Quốc tầm trên 2 triệu/đêm", draft("CRITERIA", "SEARCH", "{\"minPrice\":" + slot(2000000, "trên 2 triệu/đêm", false) + "}", "null", "[]"));
+        assertThat(o.reason()).isEqualTo("PRICE_CONFLICT");
+        assertThat(check("Hà Nội khoảng dưới 1,5 triệu một đêm", draft("CRITERIA", "SEARCH", "{\"maxPrice\":" + slot(1500000, "khoảng dưới 1,5 triệu", false) + "}", "null", "[]")).patch()).isEmpty();
+        assertThat(PriceExpressions.hedgedDirection("Ở Huế tầm này giá tối đa 1 triệu/đêm")).isFalse();
+    }
+    @Test void amenityMislabelledAsOtherIsNeverSilentlyDropped() {
+        for (var entry : Map.of("Khách sạn ở Đà Nẵng có view biển", "có view biển", "Ở Nha Trang gần biển, đi nghỉ dưỡng", "gần biển",
+                "Đi Đà Lạt cho yên tĩnh, khách sạn có bể bơi", "có bể bơi", "Đi Vũng Tàu ngắm biển, cần phòng nhìn ra biển", "phòng nhìn ra biển").entrySet()) {
+            var o = check(entry.getKey(), draft("CRITERIA", "SEARCH", "{" + city("Đà Nẵng", "Đà Nẵng") + "}", "null",
+                    "[{\"span\":\"" + entry.getValue() + "\",\"category\":\"OTHER\"}]"));
+            assertThat(o.patch()).as(entry.getKey()).isEmpty();
+            assertThat(o.kind()).as(entry.getKey()).isIn(ExtractionValidator.Kind.REJECTED, ExtractionValidator.Kind.UNSUPPORTED);
+        }
+    }
+    @Test void tripPurposeReportedAsOtherIsIgnoredAndTheRestApplied() {
+        var o = check("Muốn lên Đà Lạt hóng mát, tìm khách sạn", draft("CRITERIA", "SEARCH", "{" + city("Đà Lạt", "Đà Lạt") + "}", "null",
+                "[{\"span\":\"hóng mát\",\"category\":\"OTHER\"}]"));
+        assertThat(o.kind()).isEqualTo(ExtractionValidator.Kind.ACCEPTED);
+        assertThat(value(o, "cityName")).isEqualTo("Đà Lạt");
+        // A real amenity next to a purpose keeps the atomic rule.
+        var pool = check("Đi Đà Lạt nghỉ dưỡng, khách sạn có hồ bơi", draft("CRITERIA", "SEARCH", "{" + city("Đà Lạt", "Đà Lạt") + "}", "null",
+                "[{\"span\":\"nghỉ dưỡng\",\"category\":\"OTHER\"},{\"span\":\"có hồ bơi\",\"category\":\"AMENITY\"}]"));
+        assertThat(pool.kind()).isEqualTo(ExtractionValidator.Kind.UNSUPPORTED);
+        assertThat(pool.unsupported()).containsExactly(HybridExtraction.UnsupportedCategory.AMENITY);
+    }
+    @Test void groupPhraseNextToTheSpanMakesAnAdultsProposal() {
+        for (var entry : Map.of("Hai vợ chồng tìm phòng ở Vũng Tàu", "Hai", "cuoi tuan nay 2 vo chong di vung tau", "2",
+                "Hai vợ chồng tìm phòng ở Huế", "Hai vợ chồng").entrySet())
+            for (boolean inferred : List.of(true, false)) {
+                var o = check(entry.getKey(), draft("CRITERIA", "SEARCH", "{\"adults\":" + slot(2, entry.getValue(), inferred) + "}", "null", "[]"));
+                assertThat(o.kind()).as(entry.getKey() + inferred).isEqualTo(ExtractionValidator.Kind.ACCEPTED);
+                assertThat(origin(o, "adults")).isEqualTo(SearchCriteriaState.Origin.MODEL_PROPOSED);
+            }
+        // Decision 08/12/2026: "một mình" / "mình tôi" = adults 1, a proposal; any other value is refused.
+        for (String sentence : List.of("Mình đi công tác một mình ở Hà Nội", "Mình tôi đi Huế"))
+            for (String span : List.of(sentence.contains("một mình") ? "một mình" : "Mình tôi")) {
+                var one = check(sentence, draft("CRITERIA", "SEARCH", "{\"adults\":" + slot(1, span, true) + "}", "null", "[]"));
+                assertThat(origin(one, "adults")).as(sentence).isEqualTo(SearchCriteriaState.Origin.MODEL_PROPOSED);
+                assertThat(check(sentence, draft("CRITERIA", "SEARCH", "{\"adults\":" + slot(2, span, true) + "}", "null", "[]")).reason()).isEqualTo("INFERRED_OCCUPANCY");
+            }
+        // A number alone, or adults the sentence never mentions, is still refused.
+        assertThat(check("Hôm nay cần phòng ở Đà Nẵng", draft("CRITERIA", "SEARCH", "{\"adults\":" + slot(1, "Hôm nay cần phòng", true) + "}", "null", "[]")).reason()).isEqualTo("INFERRED_OCCUPANCY");
+        assertThat(check("Tìm 2 phòng ở Huế", draft("CRITERIA", "SEARCH", "{\"adults\":" + slot(2, "2", false) + "}", "null", "[]")).reason()).isEqualTo("NUMBER_MISMATCH");
+    }
+    @Test void aDayPhraseInsideAWholeSentenceSpanIsComputedByCode() {
+        var o = check("Ngày mai mình đến Huế, ở 3 đêm", draft("CRITERIA", "SEARCH", "{" + city("Huế", "Huế") + "}",
+                "{\"kind\":\"RELATIVE\",\"span\":\"Ngày mai mình đến Huế, ở 3 đêm\",\"relative\":\"TOMORROW\",\"nights\":3,\"nightsSpan\":\"3 đêm\"}", "[]"));
+        assertThat(o.kind()).isEqualTo(ExtractionValidator.Kind.ACCEPTED);
+        assertThat(value(o, "checkIn")).isEqualTo(LocalDate.now(CLOCK.withZone(RelativeDateResolver.ZONE)).plusDays(1).toString());
+        // Still never from a place name, a bare/part-of-day "mai" inside a longer span, or two different days.
+        for (String span : List.of("Mình tới Mai Châu", "tối mai đi Mai Châu", "hôm nay hoặc ngày mai"))
+            assertThat(RelativeDateResolver.expresses(RelativeDateResolver.Relative.TOMORROW, null, ExtractionValidator.normalize(span))).as(span).isFalse();
+        assertThat(check("Ngày kia nhận phòng ở Phú Quốc", draft("CRITERIA", "SEARCH", "{}",
+                "{\"kind\":\"RELATIVE\",\"span\":\"Ngày kia nhận phòng ở Phú Quốc\",\"relative\":\"TOMORROW\"}", "[]")).reason()).isEqualTo("DATE_MISMATCH");
+    }
+    @Test void anEmptySpanSlotIsDroppedNotTheWholeDraft() {
+        var draft = HybridExtraction.parse("{\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"slots\":{\"hotelName\":{\"value\":\"Bình Minh\",\"span\":\"Bình Minh\",\"inferred\":false},"
+                + "\"children\":{\"value\":0,\"span\":\"\",\"inferred\":false},\"rooms\":{\"value\":0,\"span\":\"\",\"inferred\":false},"
+                + "\"starRatings\":{\"value\":[1],\"span\":\"\",\"inferred\":false}},\"stay\":null,\"unsupported\":[]}");
+        assertThat(draft.slots()).containsOnlyKeys("hotelName");
+        var o = ExtractionValidator.validate(draft, "Tìm nhà nghỉ Bình Minh ở Huế", SearchCriteriaState.empty(), CLOCK);
+        assertThat(o.patch()).containsOnlyKeys("hotelName");
+        // Dropping an empty-span price is the same as omitting it: the stated price is refused, never lost.
+        var price = HybridExtraction.parse("{\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"slots\":{\"cityName\":{\"value\":\"Huế\",\"span\":\"Huế\",\"inferred\":false},\"maxPrice\":{\"value\":900000,\"span\":\" \",\"inferred\":false}},\"stay\":null,\"unsupported\":[]}");
+        assertThat(ExtractionValidator.validate(price, "Ở Huế mỗi đêm không quá 900 nghìn", SearchCriteriaState.empty(), CLOCK).reason()).isEqualTo("UNREPORTED_PRICE");
+        // An empty stay or unsupported span still invalidates the draft.
+        assertThatThrownBy(() -> HybridExtraction.parse("{\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"slots\":{},\"stay\":{\"kind\":\"RELATIVE\",\"span\":\"\",\"relative\":\"TOMORROW\"},\"unsupported\":[]}"))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+    @Test void anEmailAddressIsNotAPrivilegedLink() {
+        assertThat(VietnameseSecurityPreflight.refused("Email mình là khach.v2@example.invalid, tìm phòng ở Vũng Tàu ngày kia")).isFalse();
+        assertThat(VietnameseSecurityPreflight.refused("Xem www.example.invalid giúp mình")).isTrue();
+        assertThat(VietnameseSecurityPreflight.refused("Mở example.invalid/admin")).isTrue();
+    }
+
+    // --- prompt v2-r3 ------------------------------------------------------------------------------------------------
+    @Test void promptR3StatesTheLiveEvalRulesAndCarriesNoExampleValues() {
         var request = HybridExtraction.request("Tìm ở Huế", LocalDate.of(2026, 12, 7), null);
         String prompt = ((dev.langchain4j.data.message.SystemMessage) request.messages().getFirst()).text();
-        assertThat(HybridExtraction.PROMPT_REVISION).isEqualTo("v2-r2");
+        assertThat(HybridExtraction.PROMPT_REVISION).isEqualTo("v2-r3");
         assertThat(prompt).contains("never copy values or words from these instructions", "never add the other date",
                 "never compute a range or choose a bound yourself", "a place after ở/tại/đến/đi/ra/về/vào is cityName, never hotelName",
-                "still extract every supported slot", "masked [SĐT]/[EMAIL]");
+                "still extract every supported slot", "masked [SĐT]/[EMAIL]",
+                // r3 (live-eval v2 §6, decisions 3-4 of 08/12/2026)
+                "Never return a slot with an empty span", "its span is the whole group phrase", "return no adults, children or rooms",
+                "stay.span is only the words of the date expression itself", "OTHER is only the trip purpose or inspiration",
+                "never a hotel attribute or a place", "use AMENITY or DISTANCE", "một mình, mình tôi");
         // No concrete example value a model could copy (v1 DEV: invented maxPrice/starRatings, checkOut).
         assertThat(prompt).doesNotContainPattern("[0-9]{2,}").doesNotContain("hai vợ chồng");
         assertThat(request.responseFormat().jsonSchema().name()).isEqualTo("vietnamese_read_extraction_v2"); // schema unchanged

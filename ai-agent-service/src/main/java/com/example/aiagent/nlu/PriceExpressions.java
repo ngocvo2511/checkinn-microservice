@@ -14,6 +14,10 @@ import java.util.regex.*;
  * {@code minPrice = X × 0.8}, {@code maxPrice = X × 1.2}, each bound rounded to the nearest 10.000 VND
  * (800k → 640.000–960.000). The per-room-night scope rule is unchanged.
  *
+ * <p>v3 (08/12/2026): the regex fast path no longer reads "tầm X"; it yields to the model (or asks, in DETERMINISTIC).
+ * This class serves the HYBRID validator and the range arithmetic only. The amount must stand right after the
+ * approximate word (digits, or number words only), and the unaccented "co"/"chung" are not approximate words.
+ *
  * <p>Direction words for an exact bound: "tối đa / không quá / trở xuống" are only an upper bound; "từ / trên / ít nhất /
  * tối thiểu / trở lên" only a lower bound; "từ X đến Y" and "X–Y" are both. "dưới" keeps its own (strict) rule elsewhere.
  */
@@ -38,12 +42,14 @@ public final class PriceExpressions {
      * the accentless forms count only when the user typed them without diacritics. Longest alternatives first.
      */
     private static final String APPROXIMATE = "tầm tầm|khoảng chừng|xấp xỉ|tầm|khoảng|cỡ|chừng|quanh"
-            + "|tam tam|khoang chung|xap xi|tam|khoang|co|chung";
+            + "|tam tam|khoang chung|xap xi|tam|khoang"; // v3: no unaccented "co" (có) or "chung" (chung, chúng)
     private static final String UNIT = "triệu|trieu|tr|nghìn|nghin|ngàn|ngan|k|vnđ|vnd|đồng|dong|đ|d";
     /** Digits with a unit ("800k", "1,5 triệu", "1.200.000 đồng", "1 triệu 200 nghìn", "1 triệu rưỡi") or number words up to a unit. */
     private static final String AMOUNT = "(?:[0-9][0-9.,]*\\s?(?:" + UNIT + ")(?:\\s(?:rưỡi|ruoi)|\\s[0-9]{1,3}\\s?(?:nghìn|nghin|ngàn|ngan|k))?"
             + "|(?:\\p{L}+\\s){1,5}(?:triệu|trieu|nghìn|nghin|ngàn|ngan)(?:\\s(?:rưỡi|ruoi))?)";
-    private static final Pattern APPROXIMATE_PRICE = Pattern.compile("(?<![\\p{L}\\p{N}])(" + APPROXIMATE + ")\\s+(" + AMOUNT + ")(?![\\p{L}\\p{N}])(?!\\s*[0-9])");
+    /** v3: an amount written in words must be number words only ("hai triệu"), never any word before a unit ("phòng dưới hai triệu"). */
+    private static final Pattern NUMBER_WORDS = Pattern.compile("(?:" + VietnameseNumbers.WORD + " )+(?:trieu|nghin|ngan)(?: ruoi)?");
+    private static final Pattern APPROXIMATE_PRICE =Pattern.compile("(?<![\\p{L}\\p{N}])(" + APPROXIMATE + ")\\s+(" + AMOUNT + ")(?![\\p{L}\\p{N}])(?!\\s*[0-9])");
     private static final Pattern MONEY = Pattern.compile("(?<![0-9.,])([0-9]{1,12}(?:[.,][0-9]{1,3})*) ?(trieu|tr|nghin|ngan|k|vnd|dong|d)(?![a-z])");
     private static final Pattern MAX_WORD = Pattern.compile("(?<![a-z])(?:toi da|khong qua|khong vuot qua|tro xuong)(?![a-z])");
     private static final Pattern MIN_WORD = Pattern.compile("(?<![a-z])(?:tu|tren|it nhat|toi thieu|tro len)(?![a-z])");
@@ -78,7 +84,9 @@ public final class PriceExpressions {
         var found = new ArrayList<Approximate>();
         var m = APPROXIMATE_PRICE.matcher(text);
         while (m.find()) {
-            var amount = money(VietnameseParser.normalize(m.group(2)));
+            String amountText = VietnameseParser.normalize(m.group(2));
+            if (!Character.isDigit(amountText.charAt(0)) && !NUMBER_WORDS.matcher(amountText).matches()) continue;
+            var amount = money(amountText);
             if (amount == null || amount.signum() <= 0) continue;
             found.add(new Approximate(m.group(1), m.group(2), amount, VietnameseParser.normalize(m.group(1) + " " + m.group(2))));
         }
@@ -91,6 +99,21 @@ public final class PriceExpressions {
         return Pattern.compile("(?<![\\p{L}\\p{N}])(?:" + APPROXIMATE + ")\\s+[0-9]").matcher(text).find()
                 || !approximate(raw).isEmpty();
     }
+
+    /**
+     * v3: an approximate word directly followed by a direction word ("tầm trên 2 triệu", "khoảng dưới 1,5 triệu") is
+     * neither a range nor a plain bound; the validator refuses the price. Word read on the raw sentence, as above.
+     */
+    public static boolean hedgedDirection(String raw) {
+        if (raw == null) return false;
+        var m = HEDGE.matcher(Normalizer.normalize(raw, Normalizer.Form.NFC).toLowerCase(Locale.ROOT));
+        while (m.find()) {
+            String next = VietnameseParser.normalize(m.group(1));
+            if (MAX_WORD.matcher(next).lookingAt() || MIN_WORD.matcher(next).lookingAt() || BELOW_WORD.matcher(next).lookingAt()) return true;
+        }
+        return false;
+    }
+    private static final Pattern HEDGE = Pattern.compile("(?<![\\p{L}\\p{N}])(?:" + APPROXIMATE + ")\\s+(\\p{L}+(?:\\s\\p{L}+){0,2})");
 
     /** Exactly one amount in a normalized span, parsed by code; null when none, several or malformed. */
     public static BigDecimal money(String normalizedSpan) {

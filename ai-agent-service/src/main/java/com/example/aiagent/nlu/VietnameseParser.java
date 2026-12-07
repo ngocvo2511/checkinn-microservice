@@ -75,21 +75,10 @@ public final class VietnameseParser {
             return ask(intent, "Bạn muốn thay tiêu chí này bằng giá trị nào?");
         if (match("khong (?:can|muon)", text).find() && !match("khong can (?:bo loc )?(?:dia diem|ten khach san|gia|so sao)", text).find())
             return ask(intent, "Bạn muốn xóa hoặc thay đổi tiêu chí nào?");
-        // Decision 07/12/2026: "tầm/khoảng/cỡ... X" is a range around X computed by PriceExpressions (same function as the
-        // HYBRID validator), applied directly with the unchanged per-room-night scope rule. Read on the raw sentence so an
-        // accented "có"/"tám" is never an approximate word; removed before number-word normalization.
-        var approximates = PriceExpressions.approximate(raw);
-        if (approximates.size() > 1) return ask(intent, "Bạn vui lòng ghi rõ một mức ngân sách VND cho một phòng mỗi đêm.");
-        if (approximates.size() == 1) {
-            var approximate = approximates.getFirst();
-            var located = Pattern.compile("(?:gia )?" + Pattern.quote(approximate.phrase()) + "(?![a-z0-9])").matcher(text); // user text: not cached
-            if (!located.find()) return ask(intent, "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm.");
-            text = text.substring(0, located.start()) + " " + text.substring(located.end());
-            if (!text.contains("mot dem") && !text.contains("1 dem") && !text.contains("/dem") && !text.contains("moi dem"))
-                return ask(intent, "Ngân sách này tính cho một phòng mỗi đêm hay tổng chuyến đi?");
-            var bounds = approximate.range();
-            put(fields, "minPrice", bounds.min()); put(fields, "maxPrice", bounds.max());
-        }
+        // v3 (08/12/2026): an approximate price ("tầm/khoảng/cỡ... X") is no longer read by the regex grammar. It yields: in
+        // HYBRID the model reads it and code computes the range (PriceExpressions, validator); DETERMINISTIC asks.
+        if (!PriceExpressions.approximate(raw).isEmpty() || PriceExpressions.hedgedDirection(raw))
+            return ask(intent, "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm, ví dụ \"tối đa 900k/đêm\".");
         text = VietnameseNumbers.normalizeGrammar(text);
         text = RegexCache.replaceAll(text.replace("moi phong moi dem", "/phong/dem"),
                 "([0-9]+(?:[.,][0-9]+)? (?:trieu|tr|nghin|ngan|k)) vnd\\b", "$1");
@@ -145,7 +134,7 @@ public final class VietnameseParser {
         }
         if (match("khong (?:co )?tre em", text).find()) put(fields, "children", 0);
         if (match("[0-9]+ nguoi(?! lon)", numbers).find()) return ask(intent, "Có bao nhiêu người lớn và trẻ em, và bạn cần mấy phòng?");
-        if (match("-[0-9]|[0-9]+[.,][0-9]+ (?:nguoi|tre em|phong)", numbers).find()) throw new IllegalArgumentException("Invalid quantity");
+        if (match("(?<!k|tr|trieu|nghin|ngan)-[0-9]|[0-9]+[.,][0-9]+ (?:nguoi|tre em|phong)", numbers).find()) throw new IllegalArgumentException("Invalid quantity"); // v3: "700k-1 triệu" (after a money unit) is a price range, not a negative quantity
         // Domain maxPrice is inclusive. A strict 'below' bound cannot silently become <=.
         boolean referenceBelow = text.contains("gia tham khao duoi") && dates.isEmpty();
         if (text.contains("duoi") && !referenceBelow && match("trieu|nghin|ngan|vnd|dong|\\bgia\\b", text).find())
