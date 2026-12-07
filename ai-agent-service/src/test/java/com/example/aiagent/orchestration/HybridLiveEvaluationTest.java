@@ -121,6 +121,11 @@ class HybridLiveEvaluationTest {
                 .hasMessageContaining("RPD");
         assertThat(port.calls).hasValue(0);
         assertThat(logs).anyMatch(l -> l.contains("planned model requests per repeat"));
+        // v3 --allow-partial: the plan may exceed one process ceiling; the session still stops at --max-requests (resumable).
+        Files.delete(temp.resolve("ledger.log"));
+        var partial = harness(liveEnv(), port).run(options("--model", MODEL, "--dataset", "dev-multiturn", "--max-requests", "2", "--allow-partial"));
+        assertThat(partial.path("stopReason").asText()).isEqualTo("MAX_REQUESTS");
+        assertThat(port.calls).hasValue(2);
     }
     @Test void quotaAccountKeepsItsOwnLedgerSoAnotherKeysRequestsDoNotCount() throws Exception {
         dryRun("dev-multiturn");

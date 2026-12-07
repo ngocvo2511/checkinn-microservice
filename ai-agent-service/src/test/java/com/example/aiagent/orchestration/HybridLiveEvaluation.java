@@ -60,15 +60,16 @@ final class HybridLiveEvaluation {
     static final Instant DEV_CLOCK = Instant.parse("2026-11-22T03:00:00Z"); // HybridChallengeFlowTest / HybridNluOrchestrationTest clock
 
     enum Mode { DRY_RUN, LIVE }
-    record Options(Mode mode, String model, String dataset, int repeats, int maxRequests, String resume, Path out, String quotaAccount) {
+    record Options(Mode mode, String model, String dataset, int repeats, int maxRequests, String resume, Path out, String quotaAccount, boolean allowPartial) {
         static Options parse(String[] args) {
-            Mode mode = Mode.LIVE; String model = null, dataset = null, resume = null, account = null; Integer repeats = null, max = null;
+            Mode mode = Mode.LIVE; String model = null, dataset = null, resume = null, account = null; Integer repeats = null, max = null; boolean partial = false;
             Path out = Path.of("../Docs/ai-agent/hybrid-nlu-live-v3"); // v1/v2 evidence is frozen: never written again
             var seen = new HashSet<String>();
             for (int i = 0; i < args.length; i++) {
                 String flag = args[i];
                 if (!seen.add(flag)) throw new IllegalArgumentException("Duplicate option " + flag);
                 if (flag.equals("--dry-run")) { mode = Mode.DRY_RUN; continue; }
+                if (flag.equals("--allow-partial")) { partial = true; continue; } // v3: plan above the per-process ceiling, finished with --resume
                 if (i + 1 >= args.length) throw new IllegalArgumentException("Missing value for " + flag);
                 String value = args[++i];
                 switch (flag) {
@@ -91,7 +92,7 @@ final class HybridLiveEvaluation {
             if (resume != null && !resume.matches("[0-9]{8}T[0-9]{6}Z-[a-z0-9.-]{1,40}")) throw new IllegalArgumentException("Invalid --resume run id");
             // A short operator label (never the key): each API key/project has its own daily quota, so its own ledger file.
             if (account != null && !account.matches("[a-z0-9][a-z0-9-]{0,23}")) throw new IllegalArgumentException("--quota-account must be a short label [a-z0-9-]");
-            return new Options(mode, model, dataset, repeats, max, resume, out, account);
+            return new Options(mode, model, dataset, repeats, max, resume, out, account, partial);
         }
     }
     /** Injected process context: environment, monotonic time, sleeping, wall clock, log sink, quota ledger and live port. */
@@ -539,7 +540,7 @@ final class HybridLiveEvaluation {
         log.accept("[hybrid-live] planned model requests per repeat: expected(dry)=" + plan.perRepeatExpected() + " upperBound=" + plan.perRepeatUpperBound()
                 + "; remaining upper bound for this run=" + remainingUpper + " (+ at most " + MAX_RETRIES + " retries per failed case); --max-requests=" + options.maxRequests());
         if (options.mode() == Mode.LIVE) {
-            if (remainingUpper > options.maxRequests())
+            if (remainingUpper > options.maxRequests() && !options.allowPartial())
                 throw new IllegalStateException("Planned upper bound " + remainingUpper + " exceeds --max-requests " + options.maxRequests() + "; nothing sent");
             int used = ledgerCount(options.model()), rpd = QUOTA.get(options.model())[2];
             log.accept("[hybrid-live] quota day (Pacific) " + quotaDay() + ": ledger used=" + used + " RPD=" + rpd + " reserve=" + RPD_RESERVE);
