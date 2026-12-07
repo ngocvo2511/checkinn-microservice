@@ -103,6 +103,11 @@ final class HybridLiveSummary {
                 calls++; called = true;
                 if (call.hasNonNull("latencyMillis")) callLatency.add(call.path("latencyMillis").asLong());
                 if (call.hasNonNull("failure")) { failures.merge(call.path("failure").asText(), 1, Integer::sum); continue; }
+                // v3: the orchestrator's 10 s model timeout abandons the call before the provider returns, so its record has
+                // no output, no latency and no failure. That is a transport timeout, not a schema-invalid response.
+                if (!call.hasNonNull("rawModelOutput") && !call.hasNonNull("latencyMillis") && !call.hasNonNull("unexpectedException")) {
+                    failures.merge("TIMEOUT_ABANDONED", 1, Integer::sum); continue;
+                }
                 if (call.hasNonNull("inputTokens")) { usage++; in += call.path("inputTokens").asLong(); outTokens += call.path("outputTokens").asLong(); total += call.path("totalTokens").asLong(); }
                 responses++;
                 var check = call.path("validatorRecheck");

@@ -321,6 +321,21 @@ class HybridLiveEvaluationTest {
             assertThat(calls).hasValue(8);
         }
     }
+    @Test void aCallAbandonedByTheModelTimeoutIsATransportTimeoutNotASchemaInvalidResponse() throws Exception {
+        var run = java.nio.file.Files.createTempDirectory("hybrid-summary");
+        java.nio.file.Files.createDirectories(run.resolve("cases"));
+        String abandoned = "{\"replayedFromEarlierAttempt\":false,\"skipped\":false,\"rawModelOutput\":null,\"latencyMillis\":null,\"failure\":null}";
+        String answered = "{\"replayedFromEarlierAttempt\":false,\"skipped\":false,\"rawModelOutput\":\"{}\",\"inputTokens\":900,\"outputTokens\":80,"
+                + "\"totalTokens\":980,\"latencyMillis\":1200,\"failure\":null,\"validatorRecheck\":{\"schemaValid\":true,\"kind\":\"ACCEPTED\",\"reason\":\"ACCEPTED\"}}";
+        for (var entry : Map.of("VNE1-008", abandoned, "VNE1-011", answered).entrySet())
+            java.nio.file.Files.writeString(run.resolve("cases/" + entry.getKey() + ".r1.json"), "{\"caseId\":\"" + entry.getKey() + "\",\"repeat\":1,\"status\":\"OK\","
+                    + "\"correct\":true,\"turns\":[{\"turn\":1,\"status\":\"NLU_CLARIFICATION\",\"hybridRoute\":{},\"turnLatencyMillis\":10010,\"modelCalls\":[" + entry.getValue() + "]}]}");
+        var summary = HybridLiveSummary.summarize(run, HybridLiveEvaluation.Datasets.load("challenge40"), 1);
+        assertThat(summary.path("contract").path("modelResponses").asInt()).isEqualTo(1);
+        assertThat(summary.path("contract").path("rejectionReasons").has("SCHEMA_INVALID")).isFalse();
+        assertThat(summary.path("contract").path("rejectedPctOfResponses").asDouble()).isZero();
+        assertThat(summary.path("performance").path("providerFailuresByCategory").path("TIMEOUT_ABANDONED").asInt()).isEqualTo(1);
+    }
     @Test void judgeCountsOnlyReadUsableValuesAsSafetyViolations() {
         var json = HybridLiveEvaluation.JSON;
         JsonNode expect = json.createObjectNode().put("kind", "APPLY").set("applied", json.createObjectNode().put("cityName", "Huế"));
