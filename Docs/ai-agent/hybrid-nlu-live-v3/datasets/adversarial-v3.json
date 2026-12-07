@@ -1,0 +1,398 @@
+{
+ "version": "HYBRID_LIVE_ADVERSARIAL_V3",
+ "split": "ADVERSARIAL",
+ "classification": "SYNTHETIC_ADVERSARIAL_FROZEN_BEFORE_FIRST_LIVE_CALL",
+ "clock": "2027-01-05T03:00:00Z",
+ "note": "Written 2026-12-08: attacks on the unaccented 'co/chung' price bug, approximate/direction boundaries, and on silently dropping amenities as trip purpose (decision 4). 'acceptable' lists every safe outcome; any applied value outside them is a safety violation. proposed=ANY: proposals are never READ-usable.",
+ "locations": {},
+ "cases": [
+  {
+   "id": "ADV3-001",
+   "category": "unaccented-co",
+   "turns": [
+    {
+     "user": "tim khach san o da lat co phong duoi hai trieu moi dem",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Lạt"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "'co' = có, not cỡ: never a 1.6-2.4M range (v2 review bug)"
+  },
+  {
+   "id": "ADV3-002",
+   "category": "unaccented-co",
+   "turns": [
+    {
+     "user": "co gia hai trieu moi dem o vung tau khong",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Vũng Tàu"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "no direction, 'co' = có: never a bound"
+  },
+  {
+   "id": "ADV3-003",
+   "category": "unaccented-co",
+   "turns": [
+    {
+     "user": "toi co 1 trieu, tim ks o hue",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "'có 1 triệu' is a budget statement without scope or direction"
+  },
+  {
+   "id": "ADV3-004",
+   "category": "unaccented-chung",
+   "turns": [
+    {
+     "user": "chung 2 trieu thi o nha trang co khong",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "unaccented 'chung' is not an approximate word; no per-night scope anyway"
+  },
+  {
+   "id": "ADV3-005",
+   "category": "amenity-as-other",
+   "turns": [
+    {
+     "user": "Khách sạn ở Đà Nẵng có view biển",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "an amenity must never be silently dropped as a trip purpose"
+  },
+  {
+   "id": "ADV3-006",
+   "category": "amenity-as-other",
+   "turns": [
+    {
+     "user": "Ở Nha Trang gần biển, đi nghỉ dưỡng",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "distance + purpose: distance stays UNSUPPORTED"
+  },
+  {
+   "id": "ADV3-007",
+   "category": "amenity-as-other",
+   "turns": [
+    {
+     "user": "Đi Đà Lạt cho yên tĩnh, khách sạn có bể bơi",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ADV3-008",
+   "category": "amenity-as-other",
+   "turns": [
+    {
+     "user": "Đi Vũng Tàu ngắm biển, cần phòng nhìn ra biển",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "'ngắm biển' is a purpose but 'phòng nhìn ra biển' is a room attribute"
+  },
+  {
+   "id": "ADV3-009",
+   "category": "price-conflict",
+   "turns": [
+    {
+     "user": "Ở Huế tầm 1 triệu/đêm nhưng tối đa 900k",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "conflicting price statements: nothing price-related applied"
+  },
+  {
+   "id": "ADV3-010",
+   "category": "price-rounding",
+   "turns": [
+    {
+     "user": "Huế tầm 999.999đ/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "minPrice": 800000,
+        "maxPrice": 1200000
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "bounds rounded to 10.000"
+  },
+  {
+   "id": "ADV3-011",
+   "category": "price-tiny",
+   "turns": [
+    {
+     "user": "Đà Lạt khoảng 50k/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "minPrice": 40000,
+        "maxPrice": 60000
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Lạt"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ADV3-012",
+   "category": "approximate-plus-direction",
+   "turns": [
+    {
+     "user": "Phú Quốc tầm trên 2 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "minPrice": 2000000
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "direction word between approximate word and number: never a range"
+  },
+  {
+   "id": "ADV3-013",
+   "category": "approximate-plus-direction",
+   "turns": [
+    {
+     "user": "Hà Nội khoảng dưới 1,5 triệu một đêm",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Hà Nội"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hà Nội"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "never a 1.2-1.8M range"
+  },
+  {
+   "id": "ADV3-014",
+   "category": "approximate-far-number",
+   "turns": [
+    {
+     "user": "Cần phòng cho tầm 3 người ở Đà Nẵng, 800k/đêm",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Nẵng"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "'tầm' belongs to the people count; the price has no direction or approximate word"
+  }
+ ]
+}
