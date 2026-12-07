@@ -122,6 +122,19 @@ class HybridLiveEvaluationTest {
         assertThat(port.calls).hasValue(0);
         assertThat(logs).anyMatch(l -> l.contains("planned model requests per repeat"));
     }
+    @Test void quotaAccountKeepsItsOwnLedgerSoAnotherKeysRequestsDoNotCount() throws Exception {
+        dryRun("dev-multiturn");
+        var lines = new StringBuilder(); // the old account is near its daily limit
+        for (int i = 0; i < 475; i++) lines.append(MODEL).append("|2026-12-06|2026-12-06T12:00:00Z|earlier\n");
+        Files.writeString(temp.resolve("ledger.log"), lines.toString());
+        var port = new Scripted(ALWAYS_CLARIFY);
+        var summary = harness(liveEnv(), port).run(options("--model", MODEL, "--dataset", "dev-multiturn", "--max-requests", "30", "--quota-account", "acct-b"));
+        assertThat(summary.path("stopReason").asText()).isEqualTo("COMPLETED");
+        assertThat(Files.readAllLines(temp.resolve("quota-ledger-acct-b.log"))).hasSize(port.calls.get());
+        assertThat(Files.readAllLines(temp.resolve("ledger.log"))).hasSize(475);
+        assertThatThrownBy(() -> HybridLiveEvaluation.Options.parse(new String[]{"--model", MODEL, "--dataset", "holdout", "--max-requests", "5", "--quota-account", "AIza-key"}))
+                .hasMessageContaining("--quota-account");
+    }
     @Test void liveRunCountsRequestsPacesAtTenPerMinuteAndWritesCreateNewEvidence() throws Exception {
         dryRun("dev-multiturn");
         var port = new Scripted(ALWAYS_CLARIFY);

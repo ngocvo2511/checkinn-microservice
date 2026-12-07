@@ -19,6 +19,9 @@ class HybridLiveEvaluationEntryTest {
         String args = System.getProperty("hybridLive.args");
         Assumptions.assumeTrue(args != null && !args.isBlank(), "hybridLive.args not set: harness not requested");
         var options = HybridLiveEvaluation.Options.parse(args.strip().split("\\s+"));
+        // v3: a real live run must name its quota account, so a different key/project never shares (or adds to) another's ledger.
+        if (options.mode() == HybridLiveEvaluation.Mode.LIVE && options.quotaAccount() == null)
+            throw new IllegalArgumentException("--quota-account <label> is required for a live run");
         if (options.mode() == HybridLiveEvaluation.Mode.LIVE)
             Assumptions.assumeTrue("1".equals(System.getenv("CHECKINN_HYBRID_LIVE_TEST"))
                     && "true".equalsIgnoreCase(System.getenv("AGENT_GEMINI_LIVE_ENABLED")), "live flags absent: skipped, no network");
