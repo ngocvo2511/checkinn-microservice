@@ -315,4 +315,18 @@ class HybridLiveEvaluationTest {
         assertThat(proposedOnly.violations()).isEmpty(); // a held proposal is never READ
         assertThat(proposedOnly.correct()).isFalse();
     }
+
+    /** Live-eval v2: the new datasets load, carry unique ids and match the SHA-256 frozen before the first v2 live call. */
+    @Test void v2DatasetsLoadAndMatchTheirFrozenDigests() throws Exception {
+        for (String name : List.of("holdout-v2", "adversarial-v2", "holdout-v1.1")) {
+            var dataset = HybridLiveEvaluation.Datasets.load(name);
+            assertThat(dataset.frozen()).as(name).isTrue();
+            HybridLiveEvaluation.Datasets.verifyFrozen(dataset);
+        }
+        assertThat(HybridLiveEvaluation.Datasets.load("holdout-v2").cases()).hasSizeBetween(55, 70);
+        assertThat(HybridLiveEvaluation.Datasets.load("holdout-v1.1").split()).isEqualTo("DEV");
+        // v1 evidence stays frozen: its datasets still verify against the v1 digests.
+        HybridLiveEvaluation.Datasets.verifyFrozen(HybridLiveEvaluation.Datasets.load("holdout"));
+        HybridLiveEvaluation.Datasets.verifyFrozen(HybridLiveEvaluation.Datasets.load("adversarial"));
+    }
 }

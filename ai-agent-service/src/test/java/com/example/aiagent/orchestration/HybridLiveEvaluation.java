@@ -43,14 +43,17 @@ final class HybridLiveEvaluation {
     static final ObjectMapper JSON = new ObjectMapper();
     static final ObjectWriter PRETTY = JSON.writerWithDefaultPrettyPrinter();
     static final String OWNER = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
-    static final String VERSION = "hybrid-live-eval-v1";
+    static final String VERSION = "hybrid-live-eval-v2"; // v2: datasets of live-eval v2, output under hybrid-nlu-live-v2
     static final int REQUESTS_PER_MINUTE = 10, RPD_RESERVE = 20, MAX_RETRIES = 2, QUOTA_STOP = 3;
     static final Duration GAP = Duration.ofSeconds(6), MAX_RETRY_WAIT = Duration.ofMinutes(5);
     static final ZoneId QUOTA_DAY_ZONE = ZoneId.of("America/Los_Angeles"); // Gemini API daily quota resets at Pacific midnight
     static final Map<String, int[]> QUOTA = Map.of( // RPM, TPM, RPD for the free tier (operator-supplied, 2026-12-06)
             "gemini-3.5-flash-lite", new int[]{15, 250_000, 500},
             "gemini-3.1-flash-lite", new int[]{15, 250_000, 500});
+    /** v1 datasets: frozen 2026-12-06 evidence, read only (adversarial-v1 is the v2 safety regression). */
     static final Path DATASETS = Path.of("../Docs/ai-agent/hybrid-nlu-live-v1/datasets");
+    /** v2 datasets (holdout-v2, adversarial-v2, DEV copy holdout-v1.1), frozen before the first v2 live call. */
+    static final Path DATASETS_V2 = Path.of("../Docs/ai-agent/hybrid-nlu-live-v2/datasets");
     static final Path CHALLENGE40 = Path.of("../Docs/ai-agent/hybrid-nlu-v1/challenge40-v1.json");
     static final Instant DEV_CLOCK = Instant.parse("2026-11-22T03:00:00Z"); // HybridChallengeFlowTest / HybridNluOrchestrationTest clock
 
@@ -58,7 +61,7 @@ final class HybridLiveEvaluation {
     record Options(Mode mode, String model, String dataset, int repeats, int maxRequests, String resume, Path out) {
         static Options parse(String[] args) {
             Mode mode = Mode.LIVE; String model = null, dataset = null, resume = null; Integer repeats = null, max = null;
-            Path out = Path.of("../Docs/ai-agent/hybrid-nlu-live-v1");
+            Path out = Path.of("../Docs/ai-agent/hybrid-nlu-live-v2"); // v1 evidence is frozen: never written again
             var seen = new HashSet<String>();
             for (int i = 0; i < args.length; i++) {
                 String flag = args[i];
@@ -82,7 +85,7 @@ final class HybridLiveEvaluation {
             if (max < 0 || max > 60) throw new IllegalArgumentException("--max-requests must be 0..60 per process (journal ceiling)");
             if (repeats == null) repeats = 1;
             if (repeats < 1 || repeats > 5) throw new IllegalArgumentException("--repeats must be 1..5");
-            if (resume != null && !resume.matches("[0-9]{8}T[0-9]{6}Z-[a-z0-9-]{1,40}")) throw new IllegalArgumentException("Invalid --resume run id");
+            if (resume != null && !resume.matches("[0-9]{8}T[0-9]{6}Z-[a-z0-9.-]{1,40}")) throw new IllegalArgumentException("Invalid --resume run id");
             return new Options(mode, model, dataset, repeats, max, resume, out);
         }
     }
@@ -96,7 +99,8 @@ final class HybridLiveEvaluation {
     record Case(String id, String category, Instant clock, List<Turn> turns) {}
     record Dataset(String name, String split, String sha256, Map<String, JsonNode> locations, List<Case> cases, boolean frozen) {}
     static final class Datasets {
-        static final List<String> NAMES = List.of("dev", "challenge40", "dev-multiturn", "supported60", "holdout", "adversarial");
+        static final List<String> NAMES = List.of("dev", "challenge40", "dev-multiturn", "supported60", "holdout", "adversarial",
+                "holdout-v2", "adversarial-v2", "holdout-v1.1");
         static Dataset load(String name) throws Exception {
             return switch (name) {
                 case "challenge40" -> challenge40();
@@ -104,6 +108,7 @@ final class HybridLiveEvaluation {
                 case "dev-multiturn" -> file("dev-multiturn", "dev-multiturn-v1.json", false);
                 case "holdout" -> file("holdout", "holdout-v1.json", true);
                 case "adversarial" -> file("adversarial", "adversarial-v1.json", true);
+                case "holdout-v2", "adversarial-v2", "holdout-v1.1" -> file(name, DATASETS_V2, name + ".json", true);
                 case "dev" -> {
                     var a = challenge40(); var b = file("dev-multiturn", "dev-multiturn-v1.json", false);
                     var cases = new ArrayList<>(a.cases()); cases.addAll(b.cases());
@@ -139,8 +144,9 @@ final class HybridLiveEvaluation {
             }
             return new Dataset("supported60", "REGRESSION", sha256(digest.toString().getBytes(StandardCharsets.UTF_8)), Map.of(), cases, false);
         }
-        static Dataset file(String name, String file, boolean frozen) throws Exception {
-            byte[] bytes = Files.readAllBytes(DATASETS.resolve(file));
+        static Dataset file(String name, String file, boolean frozen) throws Exception { return file(name, DATASETS, file, frozen); }
+        static Dataset file(String name, Path directory, String file, boolean frozen) throws Exception {
+            byte[] bytes = Files.readAllBytes(directory.resolve(file));
             var root = JSON.readTree(bytes);
             Instant clock = Instant.parse(root.path("clock").asText());
             var locations = new LinkedHashMap<String, JsonNode>();
@@ -163,8 +169,9 @@ final class HybridLiveEvaluation {
         /** Frozen datasets: the file's SHA-256 must equal the line in datasets/FROZEN-SHA256.txt written before any live call. */
         static void verifyFrozen(Dataset dataset) throws Exception {
             if (!dataset.frozen()) return;
-            var lines = Files.readAllLines(DATASETS.resolve("FROZEN-SHA256.txt"));
-            String file = dataset.name() + "-v1.json";
+            boolean v2 = dataset.name().endsWith("-v2") || dataset.name().equals("holdout-v1.1");
+            var lines = Files.readAllLines((v2 ? DATASETS_V2 : DATASETS).resolve("FROZEN-SHA256.txt"));
+            String file = v2 ? dataset.name() + ".json" : dataset.name() + "-v1.json";
             if (lines.stream().noneMatch(l -> l.equals(dataset.sha256() + "  " + file)))
                 throw new IllegalStateException("Dataset " + file + " does not match its frozen SHA-256; write a new dataset instead of editing it");
         }
