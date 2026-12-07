@@ -91,6 +91,19 @@ public final class ExtractionValidator {
         }
         // Same rule as the regex grammar: generic people are ambiguous; the whole sentence is asked again.
         if (GENERIC_PEOPLE.matcher(VietnameseNumbers.normalizeGrammar(sentence)).find()) return Outcome.rejected("AMBIGUOUS_PEOPLE");
+        // v3: a draft that reports the same price words both as a price slot and as an unsupported constraint ("giá dưới
+        // 1 triệu mỗi đêm" as AMENITY, ADV1-014) contradicts itself; it is asked again, neither applied nor refused.
+        // A write action keeps its atomic refusal.
+        for (var u : unsupportedItems) {
+            if (u.category() == HybridExtraction.UnsupportedCategory.WRITE_ACTION) continue;
+            String span = normalize(u.span());
+            for (var key : List.of("minPrice", "maxPrice")) {
+                var slot = draft.slots().get(key);
+                if (slot == null || slot.span() == null) continue;
+                String price = normalize(slot.span());
+                if (span.contains(price) && PriceExpressions.money(price) != null) return Outcome.rejected("SELF_CONTRADICTION");
+            }
+        }
         if (!unsupportedItems.isEmpty())
             return new Outcome(Kind.UNSUPPORTED, Map.of(), draft.intent(), unsupportedItems.stream().map(HybridExtraction.Unsupported::category).distinct().toList(), null, "UNSUPPORTED", null);
         if (draft.action() == HybridExtraction.Action.CLARIFY) return new Outcome(Kind.CLARIFY, Map.of(), draft.intent(), List.of(), null, "MODEL_CLARIFY", null);

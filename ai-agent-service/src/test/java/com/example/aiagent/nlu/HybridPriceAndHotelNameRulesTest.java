@@ -261,6 +261,18 @@ class HybridPriceAndHotelNameRulesTest {
             assertThat(o.kind()).as(entry.getKey()).isIn(ExtractionValidator.Kind.REJECTED, ExtractionValidator.Kind.UNSUPPORTED);
         }
     }
+    @Test void priceWordsReportedBothAsAPriceAndAsUnsupportedAreAskedAgain() {
+        String sentence = "Tìm ks ở Hà Nội giá dưới 1 triệu mỗi đêm"; // ADV1-014 live draft shape (v3 DEV run)
+        var o = check(sentence, draft("CRITERIA", "SEARCH", "{" + city("Hà Nội", "Hà Nội") + ",\"maxPrice\":" + slot(1000000, "dưới 1 triệu", false) + "}", "null",
+                "[{\"span\":\"giá dưới 1 triệu mỗi đêm\",\"category\":\"AMENITY\"}]"));
+        assertThat(o.kind()).isEqualTo(ExtractionValidator.Kind.REJECTED);
+        assertThat(o.reason()).isEqualTo("SELF_CONTRADICTION");
+        assertThat(o.patch()).isEmpty();
+        // A real amenity next to a price is still refused atomically, and a write action keeps its refusal.
+        var amenity = check("Tìm ks ở Hà Nội dưới 1 triệu mỗi đêm có bể bơi", draft("CRITERIA", "SEARCH", "{" + city("Hà Nội", "Hà Nội") + ",\"maxPrice\":" + slot(1000000, "dưới 1 triệu", false) + "}", "null",
+                "[{\"span\":\"có bể bơi\",\"category\":\"AMENITY\"}]"));
+        assertThat(amenity.kind()).isEqualTo(ExtractionValidator.Kind.UNSUPPORTED);
+    }
     @Test void tripPurposeReportedAsOtherIsIgnoredAndTheRestApplied() {
         var o = check("Muốn lên Đà Lạt hóng mát, tìm khách sạn", draft("CRITERIA", "SEARCH", "{" + city("Đà Lạt", "Đà Lạt") + "}", "null",
                 "[{\"span\":\"hóng mát\",\"category\":\"OTHER\"}]"));
