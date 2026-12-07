@@ -217,4 +217,17 @@ class HybridPriceAndHotelNameRulesTest {
         assertThat(next.confirmed("minPrice").decimalValue()).isEqualByComparingTo("640000");
         assertThat(next.confirmed("maxPrice").decimalValue()).isEqualByComparingTo("960000");
     }
+
+    // --- prompt v2-r2 ------------------------------------------------------------------------------------------------
+    @Test void promptR2StatesTheLiveEvalRulesAndCarriesNoExampleValues() {
+        var request = HybridExtraction.request("Tìm ở Huế", LocalDate.of(2026, 12, 7), null);
+        String prompt = ((dev.langchain4j.data.message.SystemMessage) request.messages().getFirst()).text();
+        assertThat(HybridExtraction.PROMPT_REVISION).isEqualTo("v2-r2");
+        assertThat(prompt).contains("never copy values or words from these instructions", "never add the other date",
+                "never compute a range or choose a bound yourself", "a place after ở/tại/đến/đi/ra/về/vào is cityName, never hotelName",
+                "still extract every supported slot", "masked [SĐT]/[EMAIL]");
+        // No concrete example value a model could copy (v1 DEV: invented maxPrice/starRatings, checkOut).
+        assertThat(prompt).doesNotContainPattern("[0-9]{2,}").doesNotContain("hai vợ chồng");
+        assertThat(request.responseFormat().jsonSchema().name()).isEqualTo("vietnamese_read_extraction_v2"); // schema unchanged
+    }
 }
