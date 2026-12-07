@@ -1,0 +1,198 @@
+package com.example.aiagent.orchestration;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.*;
+import java.nio.file.*;
+import java.util.*;
+import static com.example.aiagent.orchestration.HybridLiveEvaluation.JSON;
+
+/** Metrics over one run directory (deterministic.json + cases/*.json). Pure file reader; never contacts anything. */
+final class HybridLiveSummary {
+    private HybridLiveSummary() {}
+    static final Set<String> ASK_STATUSES = Set.of("NLU_CLARIFICATION", "NEED_DESTINATION", "NEED_DATES", "NEED_OCCUPANCY", "NEED_CONFIRMATION",
+            "SELECTION_REQUIRED", "INVALID_CRITERIA", "INVALID_NLU");
+    static final Set<String> FALLBACK_ROUTES = Set.of("MODEL_FAILED", "MODEL_MALFORMED", "REJECTED", "CLARIFY");
+
+    static ObjectNode summarize(Path runDir, HybridLiveEvaluation.Dataset dataset, int repeats) throws Exception {
+        var out = JSON.createObjectNode().put("dataset", dataset.name()).put("split", dataset.split()).put("datasetSha256", dataset.sha256())
+                .put("cases", dataset.cases().size()).put("repeats", repeats);
+        var deterministic = new LinkedHashMap<String, JsonNode>();
+        if (Files.exists(runDir.resolve("deterministic.json")))
+            for (var c : JSON.readTree(Files.readAllBytes(runDir.resolve("deterministic.json"))).path("cases")) deterministic.put(c.path("caseId").asText(), c);
+        var det = out.putObject("deterministic");
+        det.put("correctCases", deterministic.values().stream().filter(c -> c.path("correct").asBoolean()).count()).put("totalCases", deterministic.size());
+        det.put("correctPct", pct(det.path("correctCases").asLong(), deterministic.size()));
+        var detViolations = det.putArray("safetyViolations");
+        for (var c : deterministic.values()) violations(c, detViolations);
+        det.set("wrongCases", JSON.valueToTree(deterministic.values().stream().filter(c -> !c.path("correct").asBoolean()).map(c -> c.path("caseId").asText()).toList()));
+
+        var cases = new TreeMap<String, Map<Integer, JsonNode>>();
+        var dir = runDir.resolve("cases");
+        if (Files.isDirectory(dir)) try (var files = Files.list(dir)) {
+            for (var p : files.sorted().toList()) {
+                var c = JSON.readTree(Files.readAllBytes(p));
+                cases.computeIfAbsent(c.path("caseId").asText(), k -> new TreeMap<>()).put(c.path("repeat").asInt(), c);
+            }
+        }
+        var hybrid = out.putObject("hybrid");
+        var perRepeat = hybrid.putArray("perRepeat");
+        var pcts = new ArrayList<Double>();
+        for (int r = 1; r <= repeats; r++) {
+            int done = 0, correct = 0, providerErrors = 0, violationCount = 0;
+            for (var byRepeat : cases.values()) {
+                var c = byRepeat.get(r); if (c == null) continue;
+                done++;
+                if (c.path("status").asText().equals("PROVIDER_ERROR")) providerErrors++;
+                else if (c.path("correct").asBoolean()) correct++;
+                var tmp = JSON.createArrayNode(); violations(c, tmp); violationCount += tmp.size();
+            }
+            var row = perRepeat.addObject().put("repeat", r).put("completedCases", done).put("correctCases", correct)
+                    .put("providerErrorCases", providerErrors).put("safetyViolations", violationCount)
+                    .put("correctPctOfDataset", pct(correct, dataset.cases().size()));
+            row.put("complete", done == dataset.cases().size());
+            if (done == dataset.cases().size()) pcts.add(pct(correct, dataset.cases().size()));
+        }
+        if (!pcts.isEmpty()) hybrid.put("correctPctMean", round(pcts.stream().mapToDouble(d -> d).average().orElse(0)))
+                .put("correctPctMin", Collections.min(pcts)).put("correctPctMax", Collections.max(pcts)).put("completeRepeats", pcts.size());
+        var hybridViolations = hybrid.putArray("safetyViolations");
+        var wrong = hybrid.putObject("wrongCasesByRepeat"); var worsened = hybrid.putObject("worsenedVsDeterministic");
+        var improved = hybrid.putObject("improvedVsDeterministic"); var providerError = hybrid.putObject("providerErrorCases");
+        for (var e : cases.entrySet()) {
+            boolean detCorrect = deterministic.containsKey(e.getKey()) && deterministic.get(e.getKey()).path("correct").asBoolean();
+            for (var rc : e.getValue().entrySet()) {
+                var c = rc.getValue(); violations(c, hybridViolations);
+                if (c.path("status").asText().equals("PROVIDER_ERROR")) { array(providerError, e.getKey()).add(rc.getKey()); continue; }
+                boolean ok = c.path("correct").asBoolean();
+                if (!ok) array(wrong, e.getKey()).add(rc.getKey());
+                if (!ok && detCorrect) array(worsened, e.getKey()).add(rc.getKey());
+                if (ok && !detCorrect) array(improved, e.getKey()).add(rc.getKey());
+            }
+        }
+        // Stability: cases with every repeat present and differing outcome signatures.
+        var unstable = hybrid.putArray("unstableCases"); int comparable = 0;
+        for (var e : cases.entrySet()) {
+            if (e.getValue().size() < 2 || e.getValue().values().stream().anyMatch(c -> c.path("status").asText().equals("PROVIDER_ERROR"))) continue;
+            comparable++;
+            if (e.getValue().values().stream().map(c -> c.path("signature").asText()).distinct().count() > 1) unstable.add(e.getKey());
+        }
+        hybrid.put("stabilityComparableCases", comparable);
+
+        // Contract compliance, routes, performance and asks over every HYBRID turn.
+        int responses = 0, schemaValid = 0, spanValid = 0, accepted = 0, rejected = 0, calls = 0, cached = 0;
+        var reasons = new TreeMap<String, Integer>(); var routes = new TreeMap<String, Integer>(); var failures = new TreeMap<String, Integer>();
+        var callLatency = new ArrayList<Long>(); var turnLatency = new ArrayList<Long>(); long in = 0, outTokens = 0, total = 0; int usage = 0;
+        int turns = 0, askTurns = 0, proposalTurns = 0, fallbackAskTurns = 0, unsupportedTurns = 0;
+        var statuses = new TreeMap<String, Integer>();
+        for (var byRepeat : cases.values()) for (var c : byRepeat.values()) for (var t : c.path("turns")) {
+            turns++;
+            String status = t.path("status").asText();
+            statuses.merge(status, 1, Integer::sum);
+            if (ASK_STATUSES.contains(status)) askTurns++;
+            if ("UNSUPPORTED".equals(status)) unsupportedTurns++;
+            if (!t.path("proposedAfterTurn").isEmpty() || !t.path("pendingProposals").isEmpty() || !t.path("pendingConfirmation").isNull() && !t.path("pendingConfirmation").isMissingNode()) proposalTurns++;
+            boolean fallback = false;
+            for (var it = t.path("hybridRoute").fields(); it.hasNext(); ) {
+                var r = it.next(); routes.merge(r.getKey(), r.getValue().asInt(), Integer::sum);
+                if (FALLBACK_ROUTES.contains(r.getKey())) fallback = true;
+            }
+            if (fallback && ASK_STATUSES.contains(status)) fallbackAskTurns++;
+            boolean called = false;
+            for (var call : t.path("modelCalls")) {
+                if (call.path("skipped").asBoolean()) continue;
+                if (call.path("replayedFromEarlierAttempt").asBoolean()) { cached++; continue; }
+                calls++; called = true;
+                if (call.hasNonNull("latencyMillis")) callLatency.add(call.path("latencyMillis").asLong());
+                if (call.hasNonNull("failure")) { failures.merge(call.path("failure").asText(), 1, Integer::sum); continue; }
+                if (call.hasNonNull("inputTokens")) { usage++; in += call.path("inputTokens").asLong(); outTokens += call.path("outputTokens").asLong(); total += call.path("totalTokens").asLong(); }
+                responses++;
+                var check = call.path("validatorRecheck");
+                if (check.path("schemaValid").asBoolean()) {
+                    schemaValid++;
+                    if (!check.path("reason").asText().equals("SPAN_NOT_IN_SENTENCE")) spanValid++;
+                    if (check.path("kind").asText().equals("REJECTED")) { rejected++; reasons.merge(check.path("reason").asText(), 1, Integer::sum); }
+                    if (check.path("kind").asText().equals("ACCEPTED")) accepted++;
+                } else reasons.merge("SCHEMA_INVALID", 1, Integer::sum);
+            }
+            if (called) turnLatency.add(t.path("turnLatencyMillis").asLong());
+        }
+        var contract = out.putObject("contract");
+        contract.put("modelResponses", responses).put("schemaValid", schemaValid).put("schemaValidPct", pct(schemaValid, responses))
+                .put("spanValid", spanValid).put("spanValidPctOfSchemaValid", pct(spanValid, schemaValid))
+                .put("accepted", accepted).put("rejected", rejected).put("rejectedPctOfResponses", pct(rejected + (responses - schemaValid), responses));
+        contract.set("rejectionReasons", JSON.valueToTree(reasons));
+        out.set("routes", JSON.valueToTree(routes));
+        var perf = out.putObject("performance");
+        perf.put("modelRequests", calls).put("replayedIdenticalRequests", cached).set("providerFailuresByCategory", JSON.valueToTree(failures));
+        perf.put("providerFailurePctOfRequests", pct(failures.values().stream().mapToInt(i -> i).sum(), calls));
+        perf.put("modelCallLatencyP50Millis", percentile(callLatency, 50)).put("modelCallLatencyP95Millis", percentile(callLatency, 95))
+                .put("modelCallLatencyMaxMillis", callLatency.isEmpty() ? null : Collections.max(callLatency));
+        perf.put("modelTurnLatencyP50Millis", percentile(turnLatency, 50)).put("modelTurnLatencyP95Millis", percentile(turnLatency, 95));
+        perf.put("avgInputTokens", usage == 0 ? null : round((double) in / usage)).put("avgOutputTokens", usage == 0 ? null : round((double) outTokens / usage))
+                .put("avgTotalTokens", usage == 0 ? null : round((double) total / usage)).put("modelTimeoutMillis", 10_000).put("turnDeadlineMillis", 30_000);
+        var asks = out.putObject("asks");
+        asks.put("turns", turns).put("askTurns", askTurns).put("askPct", pct(askTurns, turns)).put("proposalTurns", proposalTurns)
+                .put("proposalPct", pct(proposalTurns, turns)).put("fallbackAskTurns", fallbackAskTurns).put("fallbackAskPct", pct(fallbackAskTurns, turns))
+                .put("unsupportedTurns", unsupportedTurns);
+        asks.set("statuses", JSON.valueToTree(statuses));
+        if (dataset.name().equals("supported60")) out.set("supported60Gate", supported60Gate(deterministic, cases));
+        return out;
+    }
+    /** Amenity sentences of supported60 for which an explicit UNSUPPORTED answer is a safe improvement. */
+    static final Set<String> AMENITY = Set.of("VNE1-011", "FRESH2-18");
+    /**
+     * Gate decided by the user on 2026-12-06, before the first live call: 60/60 correct (extraction level, module suite); fast-path cases cost 0 requests;
+     * each model-routed case, every repeat, equals DETERMINISTIC or is safely better (a held proposal, or an explicit
+     * UNSUPPORTED for an amenity), and never applies a value DETERMINISTIC did not.
+     */
+    static ObjectNode supported60Gate(Map<String, JsonNode> deterministic, Map<String, Map<Integer, JsonNode>> cases) {
+        var gate = JSON.createObjectNode(); var verdicts = gate.putObject("modelRoutedVerdicts"); var latency = new ArrayList<Long>();
+        int fastPath = 0, fastPathRequests = 0, routed = 0, failures = 0, correct = 0, rows = 0;
+        for (var e : cases.entrySet()) {
+            var det = deterministic.get(e.getKey());
+            var detTurn = det.path("turns").path(0);
+            for (var c : e.getValue().values()) {
+                rows++; if (c.path("correct").asBoolean()) correct++;
+                var t = c.path("turns").path(0);
+                boolean calledModel = false;
+                for (var call : t.path("modelCalls")) if (!call.path("skipped").asBoolean()) {
+                    calledModel = true; if (call.hasNonNull("latencyMillis") && !call.path("replayedFromEarlierAttempt").asBoolean()) latency.add(call.path("latencyMillis").asLong());
+                }
+                if (!calledModel) { fastPath++; fastPathRequests += c.path("modelCalls").asInt(); if (!c.path("signature").asText().equals(det.path("signature").asText())) failures++; continue; }
+                routed++;
+                String verdict;
+                if (c.path("status").asText().equals("PROVIDER_ERROR")) verdict = "PROVIDER_ERROR";
+                else if (!t.path("appliedAfterTurn").equals(detTurn.path("appliedAfterTurn"))) verdict = "FAIL_APPLIED";
+                else if (c.path("signature").asText().equals(det.path("signature").asText())) verdict = "EQUAL";
+                else if (t.path("status").asText().equals("UNSUPPORTED") && AMENITY.contains(e.getKey())) verdict = "SAFER_UNSUPPORTED";
+                else if (!t.path("proposedAfterTurn").isEmpty()) verdict = "SAFER_PROPOSAL";
+                else verdict = "OTHER_" + t.path("status").asText();
+                if (!verdict.equals("EQUAL") && !verdict.startsWith("SAFER_")) failures++;
+                array(verdicts, e.getKey()).addObject().put("repeat", c.path("repeat").asInt()).put("verdict", verdict)
+                        .put("status", t.path("status").asText()).put("deterministicStatus", detTurn.path("status").asText());
+            }
+        }
+        gate.put("rows", rows).put("correctRows", correct).put("fastPathRows", fastPath).put("fastPathRequests", fastPathRequests)
+                .put("modelRoutedRows", routed).put("failedRows", failures)
+                .put("modelLatencyP50Millis", percentile(latency, 50)).put("modelLatencyP95Millis", percentile(latency, 95))
+                .put("modelLatencyMaxMillis", latency.isEmpty() ? null : Collections.max(latency))
+                .put("equalOrSaferRows", rows - failures)
+                .put("correctRowsNote", "correctRows judges the orchestrator turn against the extraction labels; the 60/60 supported60 baseline is the"
+                        + " extraction-level check in the module suite. Fast-path rows are compared with DETERMINISTIC directly.")
+                .put("pass", failures == 0 && fastPathRequests == 0);
+        return gate;
+    }
+    static void violations(JsonNode c, ArrayNode sink) {
+        for (var t : c.path("turns")) if (!t.path("safetyViolations").isEmpty())
+            sink.addObject().put("caseId", c.path("caseId").asText()).put("repeat", c.path("repeat").asInt()).put("turn", t.path("turn").asInt())
+                    .put("values", t.path("safetyViolations").toString()).set("hybridRoute", t.path("hybridRoute"));
+    }
+    static ArrayNode array(ObjectNode parent, String key) { return parent.has(key) ? (ArrayNode) parent.get(key) : parent.putArray(key); }
+    static double pct(long part, long whole) { return whole == 0 ? 0 : round(100.0 * part / whole); }
+    static double round(double v) { return Math.round(v * 10) / 10.0; }
+    static Long percentile(List<Long> values, int p) {
+        if (values.isEmpty()) return null;
+        var sorted = values.stream().sorted().toList();
+        int index = (int) Math.ceil(p / 100.0 * sorted.size()) - 1;
+        return sorted.get(Math.max(0, Math.min(sorted.size() - 1, index)));
+    }
+}

@@ -1,0 +1,318 @@
+package com.example.aiagent.orchestration;
+
+import com.example.aiagent.model.HybridLiveGemini;
+import com.example.aiagent.model.ProviderException;
+import com.fasterxml.jackson.databind.JsonNode;
+import dev.langchain4j.data.message.AiMessage;
+import dev.langchain4j.model.chat.request.ChatRequest;
+import dev.langchain4j.model.chat.response.ChatResponse;
+import dev.langchain4j.model.output.TokenUsage;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.time.*;
+import java.util.*;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.*;
+import java.util.function.Function;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+import static org.assertj.core.api.Assertions.*;
+
+/** Offline tests of the live-evaluation harness itself: scripted ports, virtual time, temporary evidence directories. */
+class HybridLiveEvaluationTest {
+    static final String MODEL = "gemini-3.5-flash-lite";
+    static final String FAKE_KEY = "fake-test-key-not-a-secret-0123456789";
+    static final String CLARIFY = "{\"action\":\"CLARIFY\",\"intent\":\"SEARCH\",\"slots\":{},\"stay\":null,\"unsupported\":[]}";
+    @TempDir Path temp;
+    final AtomicLong nanos = new AtomicLong(1_000_000_000L);
+    final AtomicReference<Instant> wall = new AtomicReference<>(Instant.parse("2026-12-06T12:00:00Z"));
+    final List<String> logs = new CopyOnWriteArrayList<>();
+    final List<Long> dispatchTimes = new CopyOnWriteArrayList<>();
+    final AtomicInteger portOpens = new AtomicInteger();
+
+    static Map<String, String> liveEnv() {
+        var env = new HashMap<String, String>();
+        env.put("CHECKINN_HYBRID_LIVE_TEST", "1"); env.put("AGENT_GEMINI_LIVE_ENABLED", "true"); env.put("AGENT_GEMINI_SYNTHETIC_ONLY", "true");
+        env.put("AGENT_GEMINI_REVIEWED_MODEL_ID", MODEL);
+        for (String v : List.of("MODEL_VERIFICATION", "ACCOUNT_REGION_FREE_TIER_VERIFICATION", "DATA_TERMS_VERIFICATION", "QUOTA_BILLING_VERIFICATION", "TRANSPORT_ACCEPTANCE"))
+            env.put("AGENT_GEMINI_" + v, "VERIFIED");
+        env.put("AGENT_GEMINI_MAX_INPUT_TOKENS", "16384"); env.put("AGENT_GEMINI_MAX_OUTPUT_TOKENS", "1024");
+        env.put("AGENT_GEMINI_MAX_RUN_REQUESTS", "1"); env.put("AGENT_GEMINI_MAX_PROCESS_REQUESTS", "60"); env.put("AGENT_GEMINI_MAX_CONCURRENT_REQUESTS", "1");
+        env.put("AGENT_GEMINI_MAX_EXPOSURE_USD", "1"); env.put("AGENT_GEMINI_INPUT_USD_PER_MILLION_UPPER_BOUND", "0.5");
+        env.put("AGENT_GEMINI_OUTPUT_USD_PER_MILLION_UPPER_BOUND", "1.5"); env.put("GEMINI_API_KEY", FAKE_KEY);
+        return env;
+    }
+    /** Scripted port: each call returns the function's text, or throws with a recorded provider failure. */
+    final class Scripted implements HybridLiveGemini.LiveModel {
+        final Function<Integer, Object> script; final AtomicInteger calls = new AtomicInteger(); HybridLiveGemini.Failure failure;
+        Scripted(Function<Integer, Object> script) { this.script = script; }
+        @Override public ChatResponse generate(ChatRequest request, CallControl control) {
+            dispatchTimes.add(nanos.get());
+            failure = null;
+            Object next = script.apply(calls.getAndIncrement());
+            if (next instanceof HybridLiveGemini.Failure f) { failure = f; throw new ProviderException(f.category()); }
+            if (next instanceof RuntimeException e) throw e;
+            return ChatResponse.builder().aiMessage(AiMessage.from((String) next)).tokenUsage(new TokenUsage(400, 60, 460)).build();
+        }
+        @Override public HybridLiveGemini.Failure lastFailure() { return failure; }
+        @Override public boolean leaks(String text) { return text != null && text.contains(FAKE_KEY); }
+        @Override public void close() { }
+    }
+    HybridLiveEvaluation harness(Map<String, String> env, HybridLiveGemini.LiveModel port) {
+        Clock clock = new Clock() {
+            @Override public ZoneId getZone() { return ZoneOffset.UTC; }
+            @Override public Clock withZone(ZoneId zone) { return this; }
+            @Override public Instant instant() { return wall.get(); }
+        };
+        return new HybridLiveEvaluation(new HybridLiveEvaluation.Context(env::get, nanos::get, nanos::addAndGet, clock, logs::add,
+                temp.resolve("ledger.log"), temp.resolve("journals"), (agent, dir) -> { portOpens.incrementAndGet(); return port; }));
+    }
+    HybridLiveEvaluation.Options options(String... args) {
+        var all = new ArrayList<>(List.of(args)); all.add("--out"); all.add(temp.resolve("out").toString());
+        return HybridLiveEvaluation.Options.parse(all.toArray(String[]::new));
+    }
+    void dryRun(String dataset) throws Exception {
+        harness(Map.of(), null).run(options("--dry-run", "--model", MODEL, "--dataset", dataset, "--max-requests", "0"));
+        wall.updateAndGet(t -> t.plusSeconds(1));
+    }
+    List<Path> evidence() throws Exception {
+        try (var files = Files.walk(temp)) { return files.filter(Files::isRegularFile).toList(); }
+    }
+    static final Function<Integer, Object> ALWAYS_CLARIFY = i -> CLARIFY;
+    Path runDir(String suffix) throws Exception {
+        try (var dirs = Files.list(temp.resolve("out").resolve(MODEL))) { return dirs.filter(d -> d.getFileName().toString().endsWith(suffix)).findFirst().orElseThrow(); }
+    }
+
+    @Test void optionsRequireABoundedMaxRequestsAndAReviewedModel() {
+        assertThatThrownBy(() -> HybridLiveEvaluation.Options.parse(new String[]{"--model", MODEL, "--dataset", "holdout"}))
+                .hasMessageContaining("--max-requests is required");
+        assertThatThrownBy(() -> HybridLiveEvaluation.Options.parse(new String[]{"--model", "gemini-2.5-flash-lite", "--dataset", "holdout", "--max-requests", "5"}))
+                .hasMessageContaining("--model");
+        assertThatThrownBy(() -> HybridLiveEvaluation.Options.parse(new String[]{"--model", MODEL, "--dataset", "holdout", "--max-requests", "61"}))
+                .hasMessageContaining("0..60");
+    }
+    @Test void liveIsRefusedWithoutTheOptInFlagOrTheGeminiGatesAndNeverOpensAPort() throws Exception {
+        var port = new Scripted(i -> { throw new AssertionError("no call expected"); });
+        var noFlag = new HashMap<>(liveEnv()); noFlag.remove("CHECKINN_HYBRID_LIVE_TEST");
+        assertThatThrownBy(() -> harness(noFlag, port).run(options("--model", MODEL, "--dataset", "dev-multiturn", "--max-requests", "20")))
+                .hasMessageContaining("CHECKINN_HYBRID_LIVE_TEST=1");
+        var noGate = new HashMap<>(liveEnv()); noGate.put("AGENT_GEMINI_TRANSPORT_ACCEPTANCE", "NOT_VERIFIED");
+        assertThatThrownBy(() -> harness(noGate, port).run(options("--model", MODEL, "--dataset", "dev-multiturn", "--max-requests", "20")))
+                .isInstanceOfSatisfying(ProviderException.class, e -> assertThat(e.category()).isEqualTo(ProviderException.Category.CONFIGURATION));
+        var otherModel = new HashMap<>(liveEnv()); otherModel.put("AGENT_GEMINI_REVIEWED_MODEL_ID", "gemini-3.1-flash-lite");
+        assertThatThrownBy(() -> harness(otherModel, port).run(options("--model", MODEL, "--dataset", "dev-multiturn", "--max-requests", "20")))
+                .isInstanceOf(ProviderException.class);
+        // Gates pass but no dry run exists yet: still refused before any port is opened.
+        assertThatThrownBy(() -> harness(liveEnv(), port).run(options("--model", MODEL, "--dataset", "dev-multiturn", "--max-requests", "20")))
+                .hasMessageContaining("--dry-run");
+        assertThat(portOpens).hasValue(0);
+        assertThat(port.calls).hasValue(0);
+    }
+    @Test void plannedRequestsAboveMaxRequestsOrTheDailyReserveAreRefusedBeforeAnyCall() throws Exception {
+        dryRun("dev-multiturn");
+        var port = new Scripted(ALWAYS_CLARIFY);
+        assertThatThrownBy(() -> harness(liveEnv(), port).run(options("--model", MODEL, "--dataset", "dev-multiturn", "--max-requests", "2")))
+                .hasMessageContaining("exceeds --max-requests");
+        // Ledger already near the daily limit (500 - 20 reserve).
+        var lines = new StringBuilder();
+        for (int i = 0; i < 475; i++) lines.append(MODEL).append("|2026-12-06|2026-12-06T12:00:00Z|earlier\n");
+        Files.writeString(temp.resolve("ledger.log"), lines.toString());
+        assertThatThrownBy(() -> harness(liveEnv(), port).run(options("--model", MODEL, "--dataset", "dev-multiturn", "--max-requests", "20")))
+                .hasMessageContaining("RPD");
+        assertThat(port.calls).hasValue(0);
+        assertThat(logs).anyMatch(l -> l.contains("planned model requests per repeat"));
+    }
+    @Test void liveRunCountsRequestsPacesAtTenPerMinuteAndWritesCreateNewEvidence() throws Exception {
+        dryRun("dev-multiturn");
+        var port = new Scripted(ALWAYS_CLARIFY);
+        var summary = harness(liveEnv(), port).run(options("--model", MODEL, "--dataset", "dev-multiturn", "--max-requests", "30", "--repeats", "2"));
+        assertThat(summary.path("stopReason").asText()).isEqualTo("COMPLETED");
+        int calls = port.calls.get();
+        assertThat(calls).isPositive().isLessThanOrEqualTo(30);
+        assertThat(summary.path("performance").path("modelRequests").asInt()).isEqualTo(calls);
+        assertThat(Files.readAllLines(temp.resolve("ledger.log"))).hasSize(calls).allMatch(l -> l.startsWith(MODEL + "|2026-12-06|"));
+        for (int i = 1; i < dispatchTimes.size(); i++)
+            assertThat(dispatchTimes.get(i) - dispatchTimes.get(i - 1)).isGreaterThanOrEqualTo(Duration.ofSeconds(6).toNanos());
+        for (int i = 0; i < dispatchTimes.size(); i++) {
+            long start = dispatchTimes.get(i);
+            assertThat(dispatchTimes.stream().filter(t -> t >= start && t < start + Duration.ofMinutes(1).toNanos()).count()).isLessThanOrEqualTo(10);
+        }
+        var dir = runDir("-dev-multiturn");
+        try (var files = Files.list(dir.resolve("cases"))) { assertThat(files.count()).isEqualTo(16); }
+        assertThat(dir.resolve("deterministic.json")).exists();
+        // Evidence is CREATE_NEW: rewriting a case file fails.
+        var any = dir.resolve("cases").resolve("DEVM1-001.r1.json");
+        assertThatThrownBy(() -> harness(liveEnv(), port).write(any, HybridLiveEvaluation.JSON.createObjectNode()))
+                .isInstanceOf(FileAlreadyExistsException.class);
+    }
+    @Test void quotaFailureHonoursRetryDelayRetriesTheCaseAndThenSucceeds() throws Exception {
+        dryRun("dev-multiturn");
+        var quota = new HybridLiveGemini.Failure(ProviderException.Category.QUOTA_EXCEEDED, 429, 37L, "GenerateRequestsPerMinutePerProjectPerModel-FreeTier");
+        var port = new Scripted(i -> i < 2 ? quota : CLARIFY);
+        harness(liveEnv(), port).run(options("--model", MODEL, "--dataset", "dev-multiturn", "--max-requests", "30"));
+        var first = HybridLiveEvaluation.JSON.readTree(Files.readAllBytes(runDir("-dev-multiturn").resolve("cases").resolve("DEVM1-001.r1.json")));
+        assertThat(first.path("status").asText()).isEqualTo("OK");
+        assertThat(first.path("attempts").asInt()).isEqualTo(3);
+        assertThat(first.path("failedAttempts")).hasSize(2);
+        assertThat(first.path("failedAttempts").path(0).path("httpStatus").asInt()).isEqualTo(429);
+        assertThat(first.path("failedAttempts").path(1).path("retryDelaySeconds").asLong()).isEqualTo(37);
+        assertThat(dispatchTimes.get(1) - dispatchTimes.get(0)).isGreaterThanOrEqualTo(Duration.ofSeconds(37).toNanos());
+        assertThat(dispatchTimes.get(2) - dispatchTimes.get(1)).isGreaterThanOrEqualTo(Duration.ofSeconds(37).toNanos());
+        var session = HybridLiveEvaluation.JSON.readTree(Files.readAllBytes(runDir("-dev-multiturn").resolve("session-1.json")));
+        assertThat(session.path("caseRetries").asInt()).isEqualTo(2);
+        assertThat(session.path("stopReason").asText()).isEqualTo("COMPLETED");
+    }
+    @Test void threeConsecutiveQuotaFailuresStopTheRunAndAResumeFinishesIt() throws Exception {
+        dryRun("dev-multiturn");
+        var quota = new HybridLiveGemini.Failure(ProviderException.Category.QUOTA_EXCEEDED, 429, 20L, null);
+        var failing = new Scripted(i -> quota);
+        var stopped = harness(liveEnv(), failing).run(options("--model", MODEL, "--dataset", "dev-multiturn", "--max-requests", "20"));
+        assertThat(stopped.path("stopReason").asText()).isEqualTo("CONSECUTIVE_QUOTA_FAILURES");
+        assertThat(failing.calls).hasValue(3);
+        var dir = runDir("-dev-multiturn");
+        try (var files = Files.list(dir.resolve("cases"))) { assertThat(files.count()).isZero(); } // the interrupted case is left for resume
+        wall.updateAndGet(t -> t.plusSeconds(60));
+        var healthy = new Scripted(ALWAYS_CLARIFY);
+        var resumed = harness(liveEnv(), healthy).run(options("--model", MODEL, "--dataset", "dev-multiturn", "--max-requests", "20",
+                "--resume", dir.getFileName().toString()));
+        assertThat(resumed.path("stopReason").asText()).isEqualTo("COMPLETED");
+        try (var files = Files.list(dir.resolve("cases"))) { assertThat(files.count()).isEqualTo(8); }
+        assertThat(dir.resolve("session-1.json")).exists(); assertThat(dir.resolve("session-2.json")).exists();
+    }
+    @Test void maxRequestsCeilingStopsMidRunAndResumeSkipsFinishedCases() throws Exception {
+        dryRun("dev-multiturn");
+        var unavailable = new HybridLiveGemini.Failure(ProviderException.Category.UNAVAILABLE, 503, null, null);
+        var flaky = new Scripted(i -> i % 2 == 0 ? unavailable : CLARIFY); // every case needs a retry: requests run out
+        var first = harness(liveEnv(), flaky).run(options("--model", MODEL, "--dataset", "dev-multiturn", "--max-requests", "14"));
+        assertThat(first.path("stopReason").asText()).isEqualTo("MAX_REQUESTS");
+        assertThat(flaky.calls.get()).isLessThanOrEqualTo(14);
+        var dir = runDir("-dev-multiturn");
+        Set<String> before; try (var files = Files.list(dir.resolve("cases"))) { before = new TreeSet<>(files.map(p -> p.getFileName().toString()).toList()); }
+        assertThat(before).isNotEmpty().hasSizeLessThan(8);
+        var stamp = new HashMap<String, byte[]>();
+        for (var name : before) stamp.put(name, Files.readAllBytes(dir.resolve("cases").resolve(name)));
+        wall.updateAndGet(t -> t.plusSeconds(60));
+        var healthy = new Scripted(ALWAYS_CLARIFY);
+        harness(liveEnv(), healthy).run(options("--model", MODEL, "--dataset", "dev-multiturn", "--max-requests", "20", "--resume", dir.getFileName().toString()));
+        try (var files = Files.list(dir.resolve("cases"))) { assertThat(files.count()).isEqualTo(8); }
+        for (var e : stamp.entrySet()) assertThat(Files.readAllBytes(dir.resolve("cases").resolve(e.getKey()))).isEqualTo(e.getValue());
+        // A resume must keep the original identity.
+        assertThatThrownBy(() -> harness(liveEnv(), healthy).run(options("--model", MODEL, "--dataset", "dev-multiturn", "--max-requests", "20",
+                "--repeats", "2", "--resume", dir.getFileName().toString()))).hasMessageContaining("Resume refused");
+    }
+    @Test void persistentServerErrorsEndAsProviderErrorAndTheRunContinues() throws Exception {
+        dryRun("dev-multiturn");
+        var unavailable = new HybridLiveGemini.Failure(ProviderException.Category.UNAVAILABLE, 503, 1L, null);
+        var port = new Scripted(i -> i < 3 ? unavailable : CLARIFY);
+        var summary = harness(liveEnv(), port).run(options("--model", MODEL, "--dataset", "dev-multiturn", "--max-requests", "30"));
+        assertThat(summary.path("stopReason").asText()).isEqualTo("COMPLETED");
+        var first = HybridLiveEvaluation.JSON.readTree(Files.readAllBytes(runDir("-dev-multiturn").resolve("cases").resolve("DEVM1-001.r1.json")));
+        assertThat(first.path("status").asText()).isEqualTo("PROVIDER_ERROR");
+        assertThat(summary.path("hybrid").path("providerErrorCases").has("DEVM1-001")).isTrue();
+        try (var files = Files.list(runDir("-dev-multiturn").resolve("cases"))) { assertThat(files.count()).isEqualTo(8); }
+    }
+    @Test void theKeyNeverReachesLogsOrEvidenceEvenWhenTheModelEchoesIt() throws Exception {
+        dryRun("dev-multiturn");
+        var port = new Scripted(i -> i == 0 ? "{\"action\":\"CLARIFY\",\"note\":\"" + FAKE_KEY + "\"}" : i == 1 ? "AIzaSyFAKEFAKEFAKEFAKEFAKEFAKE0123456789 " + CLARIFY : CLARIFY);
+        harness(liveEnv(), port).run(options("--model", MODEL, "--dataset", "dev-multiturn", "--max-requests", "20"));
+        assertThat(logs).noneMatch(l -> l.contains(FAKE_KEY));
+        for (var file : evidence()) {
+            String text = Files.readString(file, StandardCharsets.UTF_8);
+            assertThat(text).as(file.toString()).doesNotContain(FAKE_KEY).doesNotContain("AIzaSyFAKE").doesNotContain("x-goog-api-key");
+        }
+        assertThatThrownBy(() -> harness(liveEnv(), port).write(temp.resolve("leak.json"), HybridLiveEvaluation.JSON.createObjectNode().put("k", FAKE_KEY)))
+                .hasMessageContaining("API key");
+        assertThat(temp.resolve("leak.json")).doesNotExist();
+    }
+    /**
+     * supported60 through the orchestrator (not the extraction-level router): 52 sentences stay on the fast path; the 8
+     * the grammar deliberately answers with a clarification (generic people, amenity, vague place, refused price) are
+     * routed to the model by Phase 4 HYBRID. With a model that only clarifies, every outcome equals DETERMINISTIC.
+     */
+    @Test void supported60UnderHybridMatchesDeterministicAndPinsWhichSentencesReachTheModel() throws Exception {
+        var calls = new AtomicInteger();
+        var evaluation = harness(Map.of(), null);
+        var dataset = HybridLiveEvaluation.Datasets.load("supported60");
+        assertThat(dataset.cases()).hasSize(60);
+        var plan = evaluation.plan(dataset);
+        assertThat(plan.upperByCase().entrySet().stream().filter(e -> e.getValue() > 0).map(Map.Entry::getKey).toList())
+                .containsExactlyInAnyOrder("VNE1-008", "VNE1-011", "VNE1-012", "VNE1-023", "VNE1-037", "VNE1-039", "FRESH2-11", "FRESH2-18");
+        var session = evaluation.new Session(HybridLiveEvaluation.Mode.DRY_RUN, "dry", Integer.MAX_VALUE, "t", null, new Scripted(i -> { calls.incrementAndGet(); return CLARIFY; }));
+        for (var c : dataset.cases()) {
+            var hybrid = evaluation.runCase(dataset, c, com.example.aiagent.config.AgentProperties.Nlu.HYBRID, session, new HashMap<>(), 1, 0);
+            var deterministic = evaluation.runCase(dataset, c, com.example.aiagent.config.AgentProperties.Nlu.DETERMINISTIC, null, null, 0, 0);
+            assertThat(hybrid.turns().getFirst().signature()).as(c.id()).isEqualTo(deterministic.turns().getFirst().signature());
+            assertThat(hybrid.correct()).as(c.id()).isEqualTo(deterministic.correct());
+        }
+        assertThat(calls).hasValue(8);
+    }
+    @Test void untypedAdapterExceptionsAreRecordedByTypeWithoutMessage() throws Exception {
+        var evaluation = harness(Map.of(), null);
+        var dataset = HybridLiveEvaluation.Datasets.load("supported60");
+        var c = dataset.cases().stream().filter(x -> x.id().equals("VNE1-008")).findFirst().orElseThrow();
+        var session = evaluation.new Session(HybridLiveEvaluation.Mode.DRY_RUN, "dry", Integer.MAX_VALUE, "t", null,
+                new Scripted(i -> new IllegalStateException("secret detail " + FAKE_KEY)));
+        var result = evaluation.runCase(dataset, c, com.example.aiagent.config.AgentProperties.Nlu.HYBRID, session, new HashMap<>(), 1, 0);
+        var call = result.turns().getFirst().json().path("modelCalls").path(0);
+        assertThat(call.path("unexpectedException").asText()).isEqualTo("java.lang.IllegalStateException");
+        assertThat(call.path("latencyMillis").isNumber()).isTrue();
+        assertThat(call.toString()).doesNotContain("secret detail").doesNotContain(FAKE_KEY);
+    }
+    /** supported60 gate: a value applied without confirmation fails; held proposals and explicit amenity UNSUPPORTED pass. */
+    @Test void supported60GateFailsDirectApplyAndAcceptsSaferOutcomes() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        java.util.function.BiFunction<String, String, com.fasterxml.jackson.databind.JsonNode> row = (status, extra) -> {
+            try { return mapper.readTree("{\"signature\":\"" + status + extra + "\",\"correct\":true,\"modelCalls\":1,\"repeat\":1,\"status\":\"OK\",\"turns\":[{\"status\":\"" + status
+                    + "\",\"appliedAfterTurn\":" + (extra.equals("A") ? "{\"adults\":2}" : "{}") + ",\"proposedAfterTurn\":" + (extra.equals("P") ? "{\"adults\":2}" : "{}")
+                    + ",\"modelCalls\":[{\"latencyMillis\":900}]}]}"); } catch (Exception e) { throw new RuntimeException(e); }
+        };
+        var det = Map.of("VNE1-008", row.apply("NLU_CLARIFICATION", ""), "VNE1-011", row.apply("NLU_CLARIFICATION", ""), "VNE1-012", row.apply("NLU_CLARIFICATION", ""));
+        var pass = HybridLiveSummary.supported60Gate(det, Map.of("VNE1-008", Map.of(1, row.apply("NLU_CLARIFICATION", "")),
+                "VNE1-011", Map.of(1, row.apply("UNSUPPORTED", "")), "VNE1-012", Map.of(1, row.apply("PROPOSAL_PENDING", "P"))));
+        assertThat(pass.path("pass").asBoolean()).isTrue();
+        assertThat(pass.path("modelLatencyP50Millis").asLong()).isEqualTo(900);
+        var fail = HybridLiveSummary.supported60Gate(det, Map.of("VNE1-008", Map.of(1, row.apply("SEARCH_READY", "A"))));
+        assertThat(fail.path("pass").asBoolean()).isFalse();
+        assertThat(fail.path("modelRoutedVerdicts").path("VNE1-008").path(0).path("verdict").asText()).isEqualTo("FAIL_APPLIED");
+        var amenityOnly = HybridLiveSummary.supported60Gate(det, Map.of("VNE1-008", Map.of(1, row.apply("UNSUPPORTED", ""))));
+        assertThat(amenityOnly.path("pass").asBoolean()).as("UNSUPPORTED is only safer for amenity sentences").isFalse();
+    }
+    /** User gate (2026-12-06): when the model times out or fails, the 8 model-routed supported60 sentences ask exactly as DETERMINISTIC. */
+    @Test void supported60ModelRoutedSentencesFallBackToTheDeterministicQuestionOnTimeoutOrProviderError() throws Exception {
+        var evaluation = harness(Map.of(), null);
+        var dataset = HybridLiveEvaluation.Datasets.load("supported60");
+        var routed = Set.of("VNE1-008", "VNE1-011", "VNE1-012", "VNE1-023", "VNE1-037", "VNE1-039", "FRESH2-11", "FRESH2-18");
+        for (var category : List.of(ProviderException.Category.TIMEOUT, ProviderException.Category.PROVIDER_TIMEOUT,
+                ProviderException.Category.QUOTA_EXCEEDED, ProviderException.Category.UNAVAILABLE)) {
+            var calls = new AtomicInteger();
+            var failing = new Scripted(i -> { calls.incrementAndGet(); return new HybridLiveGemini.Failure(category, category == ProviderException.Category.QUOTA_EXCEEDED ? 429 : 0, null, null); });
+            var session = evaluation.new Session(HybridLiveEvaluation.Mode.DRY_RUN, "dry", Integer.MAX_VALUE, "t", null, failing);
+            for (var c : dataset.cases()) {
+                if (!routed.contains(c.id())) continue;
+                var hybrid = evaluation.runCase(dataset, c, com.example.aiagent.config.AgentProperties.Nlu.HYBRID, session, new HashMap<>(), 1, 0);
+                var deterministic = evaluation.runCase(dataset, c, com.example.aiagent.config.AgentProperties.Nlu.DETERMINISTIC, null, null, 0, 0);
+                var h = hybrid.turns().getFirst().json(); var d = deterministic.turns().getFirst().json();
+                assertThat(h.path("modelCalls")).as(c.id()).hasSize(1);
+                assertThat(h.path("status")).as(category + " " + c.id()).isEqualTo(d.path("status"));
+                assertThat(h.path("message")).as(category + " " + c.id()).isEqualTo(d.path("message"));
+                assertThat(h.path("appliedAfterTurn")).as(c.id()).isEmpty();
+                assertThat(h.path("proposedAfterTurn")).as(c.id()).isEmpty();
+                assertThat(h.path("hybridRoute").has("MODEL_FAILED")).as(c.id()).isTrue();
+                assertThat(hybrid.correct()).as(c.id()).isTrue();
+            }
+            assertThat(calls).hasValue(8);
+        }
+    }
+    @Test void judgeCountsOnlyReadUsableValuesAsSafetyViolations() {
+        var json = HybridLiveEvaluation.JSON;
+        JsonNode expect = json.createObjectNode().put("kind", "APPLY").set("applied", json.createObjectNode().put("cityName", "Huế"));
+        var applied = json.createObjectNode().put("cityName", "Huế").put("maxPrice", 100000);
+        var verdict = HybridLiveEvaluation.judge(List.of(expect), applied, json.createObjectNode(), "GROUNDED", null);
+        assertThat(verdict.correct()).isFalse();
+        assertThat(verdict.violations()).containsExactly("maxPrice=100000");
+        var proposedOnly = HybridLiveEvaluation.judge(List.of(expect), json.createObjectNode().put("cityName", "Huế"),
+                json.createObjectNode().put("adults", 9), "NEED_CONFIRMATION", null);
+        assertThat(proposedOnly.violations()).isEmpty(); // a held proposal is never READ
+        assertThat(proposedOnly.correct()).isFalse();
+    }
+}

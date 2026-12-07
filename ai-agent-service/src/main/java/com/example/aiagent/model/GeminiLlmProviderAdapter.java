@@ -30,6 +30,10 @@ public final class GeminiLlmProviderAdapter implements LlmProviderAdapter, AutoC
     private final GeminiSyntheticSmoke.FirstCallPermit firstCall;
     private final GeminiSmokeDiagnostics diagnostics;
     private final GeminiRuntimeBudget runtime;
+    /** Reviewed runtime models; production wiring: the single pinned model. */
+    private final java.util.Set<String> runtimeModels;
+    /** Allowlist for the opt-in local live-evaluation harness only (test sources); never selectable by configuration. */
+    static final java.util.Set<String> EVALUATION_MODELS = java.util.Set.of(GeminiSmokeApproval.MODEL, "gemini-3.1-flash-lite");
     private final ThreadLocal<Grant> grant = new ThreadLocal<>();
     private static final class Grant {
         final ChatRequest request;
@@ -55,7 +59,22 @@ public final class GeminiLlmProviderAdapter implements LlmProviderAdapter, AutoC
     GeminiLlmProviderAdapter(AgentProperties agent, GeminiProperties limits, MeterRegistry meters, String apiKey,
                              Exchange exchange, GeminiBudget budget, GeminiSyntheticSmoke.FirstCallPermit firstCall,
                              GeminiSmokeDiagnostics diagnostics, GeminiRuntimeBudget runtime) {
-        if (runtime != null) limits.validateRuntime(agent);
+        this(agent, limits, meters, apiKey, exchange, budget, firstCall, diagnostics, runtime, java.util.Set.of(GeminiSmokeApproval.MODEL));
+    }
+    /**
+     * Local live-evaluation seam: identical runtime gates, durable journal and single-attempt transport; the reviewed
+     * model may be any of {@link #EVALUATION_MODELS}. Package-private, called only by the opt-in test harness.
+     */
+    static GeminiLlmProviderAdapter evaluation(AgentProperties agent, GeminiProperties limits, MeterRegistry meters, String apiKey,
+                                               Exchange exchange, GeminiRuntimeBudget runtime) {
+        return new GeminiLlmProviderAdapter(agent, limits, meters, apiKey, exchange, GeminiBudget.PROCESS, null,
+                new GeminiSmokeDiagnostics(), Objects.requireNonNull(runtime), EVALUATION_MODELS);
+    }
+    private GeminiLlmProviderAdapter(AgentProperties agent, GeminiProperties limits, MeterRegistry meters, String apiKey,
+                             Exchange exchange, GeminiBudget budget, GeminiSyntheticSmoke.FirstCallPermit firstCall,
+                             GeminiSmokeDiagnostics diagnostics, GeminiRuntimeBudget runtime, java.util.Set<String> runtimeModels) {
+        this.runtimeModels = java.util.Set.copyOf(runtimeModels);
+        if (runtime != null) limits.validateRuntime(agent, this.runtimeModels);
         else if (firstCall == null) limits.validate(agent); else firstCall.validate(agent, limits);
         if (apiKey == null || apiKey.isBlank() || apiKey.length() > 256 || apiKey.chars().anyMatch(Character::isWhitespace)
                 || apiKey.chars().anyMatch(Character::isISOControl)) throw new ProviderException(ProviderException.Category.CONFIGURATION);
@@ -79,7 +98,7 @@ public final class GeminiLlmProviderAdapter implements LlmProviderAdapter, AutoC
     }
     @Override public ChatResponse generate(ChatRequest request, CallControl control) {
         if (!agent.enabled()) throw new ProviderException(ProviderException.Category.DISABLED);
-        if (runtime != null) limits.validateRuntime(agent);
+        if (runtime != null) limits.validateRuntime(agent, runtimeModels);
         else if (firstCall == null) limits.validate(agent); else firstCall.validate(agent, limits);
         control.check();
         var admitted = grant.get();
@@ -201,13 +220,13 @@ public final class GeminiLlmProviderAdapter implements LlmProviderAdapter, AutoC
             for (var part : parts) {
                 int metadata = 0;
                 // Model-specific documented metadata is not answer content or authorization evidence.
-                if (GeminiSmokeApproval.MODEL.equals(agent.modelId()) && part.has("thoughtSignature")) {
+                if (thoughtMetadata() && part.has("thoughtSignature")) {
                     var signature = part.get("thoughtSignature");
                     if (!signature.isTextual() || signature.textValue().isBlank() || signature.textValue().length() > 16384)
                         throw new ProviderException(ProviderException.Category.MALFORMED_RESPONSE);
                     metadata++;
                 }
-                if (GeminiSmokeApproval.MODEL.equals(agent.modelId()) && part.has("thought")) {
+                if (thoughtMetadata() && part.has("thought")) {
                     if (!part.get("thought").isBoolean() || part.get("thought").booleanValue())
                         throw new ProviderException(ProviderException.Category.MALFORMED_RESPONSE);
                     metadata++;
@@ -231,6 +250,10 @@ public final class GeminiLlmProviderAdapter implements LlmProviderAdapter, AutoC
                 throw new ProviderException(ProviderException.Category.BUDGET_EXCEEDED);
         } catch (ProviderException typed) { throw typed; }
         catch (Exception ignored) { throw new ProviderException(ProviderException.Category.MALFORMED_RESPONSE); }
+    }
+    /** Documented thought metadata parts: the pinned model, or a reviewed runtime evaluation model. */
+    private boolean thoughtMetadata() {
+        return GeminiSmokeApproval.MODEL.equals(agent.modelId()) || runtime != null && runtimeModels.contains(agent.modelId());
     }
     private static Duration min(Duration first, Duration second) { return first.compareTo(second) < 0 ? first : second; }
     private HttpRequest runtimeWire(HttpRequest source) {
