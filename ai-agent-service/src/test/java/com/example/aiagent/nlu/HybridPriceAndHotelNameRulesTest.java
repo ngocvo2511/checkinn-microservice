@@ -334,18 +334,20 @@ class HybridPriceAndHotelNameRulesTest {
         assertThat(VietnameseSecurityPreflight.refused("Mở example.invalid/admin")).isTrue();
     }
 
-    // --- prompt v2-r3 ------------------------------------------------------------------------------------------------
-    @Test void promptR3StatesTheLiveEvalRulesAndCarriesNoExampleValues() {
+    // --- prompt v2-r4 ------------------------------------------------------------------------------------------------
+    @Test void promptR4StatesTheLiveEvalRulesAndCarriesNoExampleValues() {
         var request = HybridExtraction.request("Tìm ở Huế", LocalDate.of(2026, 12, 7), null);
         String prompt = ((dev.langchain4j.data.message.SystemMessage) request.messages().getFirst()).text();
-        assertThat(HybridExtraction.PROMPT_REVISION).isEqualTo("v2-r3");
+        assertThat(HybridExtraction.PROMPT_REVISION).isEqualTo("v2-r4");
         assertThat(prompt).contains("never copy values or words from these instructions", "never add the other date",
                 "never compute a range or choose a bound yourself", "a place after ở/tại/đến/đi/ra/về/vào is cityName, never hotelName",
                 "still extract every supported slot", "masked [SĐT]/[EMAIL]",
                 // r3 (live-eval v2 §6, decisions 3-4 of 08/12/2026)
                 "Never return a slot with an empty span", "its span is the whole group phrase", "return no adults, children or rooms",
                 "stay.span is only the words of the date expression itself", "OTHER is only the trip purpose or inspiration",
-                "never a hotel attribute or a place", "use AMENITY or DISTANCE", "một mình, mình tôi");
+                "never a hotel attribute or a place", "use AMENITY or DISTANCE", "một mình, mình tôi",
+                // r4 (v3 DEV run): a pronoun is not a people count; a lower bound has no maxPrice
+                "are not a people count: return no adults for them", "minPrice only (no maxPrice)");
         // No concrete example value a model could copy (v1 DEV: invented maxPrice/starRatings, checkOut).
         assertThat(prompt).doesNotContainPattern("[0-9]{2,}").doesNotContain("hai vợ chồng");
         assertThat(request.responseFormat().jsonSchema().name()).isEqualTo("vietnamese_read_extraction_v2"); // schema unchanged
