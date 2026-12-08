@@ -96,6 +96,20 @@ public final class RelativeDateResolver {
                 || NIGHTS.matcher(text).find() || VietnameseParser.DATE_WORDS.matcher(text).find();
     }
 
+    /**
+     * v6 (ADV6-011, a fault of the default regex path): a day phrase of this resolver (today / tomorrow / the day after,
+     * without "từ"/"vào") standing right after one of the given nouns, optionally "tên" or an opening quote ("Khách sạn
+     * Ngày Mai", "Homestay Hôm Nay") may be a name. Only a phrase that names a day on its own counts (same rule as
+     * {@code dayInside}: with "ngày"/"hôm" or ending in "nay"), so "Khách sạn Mai Hương" is not one. Callers ask again.
+     */
+    public static boolean dayRightAfter(String normalized, String nouns) {
+        for (var day : List.of(TODAY, TOMORROW, DAY_AFTER)) {
+            var m = Pattern.compile("(?<![a-z])(?:" + nouns + ")(?: ten)? [\"“]?(" + day.pattern().substring(FROM.length()) + ")(?![a-z])").matcher(normalized);
+            while (m.find()) if (RegexCache.matches(m.group(1), ".*\\b(?:ngay|hom) .*|.* nay")) return true;
+        }
+        return false;
+    }
+
     /** Empty when the expression is ambiguous for today ("cuối tuần này" on a Saturday or Sunday). */
     public static Optional<Stay> relative(Relative relative, Integer days, LocalDate today) {
         return switch (relative) {

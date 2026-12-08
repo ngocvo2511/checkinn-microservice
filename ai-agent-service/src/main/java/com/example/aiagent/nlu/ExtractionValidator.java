@@ -68,7 +68,7 @@ public final class ExtractionValidator {
             + "|cach|sat|ngay|canh|ke|doi dien|di bo|buoc|phut|trung tam|ven|ben|quanh|tren|duoi|mat tien|huong)(?![a-z])|[0-9] ?(?:km|m|met)(?![a-z])");
     private static final Pattern PER_NIGHT = Pattern.compile("moi dem|/ ?dem|(?:1|mot) dem|moi phong moi dem|/phong/dem|mot phong mot dem");
     /** Accommodation nouns a hotel name must directly follow (an optional "tên" allowed), with no place preposition between. */
-    private static final String ACCOMMODATION = "khach san|ks|resort|homestay|villa|nha nghi|nha khach|hotel|motel|hostel|khu nghi duong|can ho";
+    static final String ACCOMMODATION = "khach san|ks|resort|homestay|villa|nha nghi|nha khach|hotel|motel|hostel|khu nghi duong|can ho";
     private static final Pattern LEADING_ACCOMMODATION = Pattern.compile("^(?:" + ACCOMMODATION + ")(?: ten)? ");
     /**
      * v4: words with no filter content of their own — an accommodation noun, a per-night scope phrase, "còn phòng"; the
@@ -256,6 +256,9 @@ public final class ExtractionValidator {
             String priceRejection = prices(draft, maskedUtterance, sentence, patch);
             if (priceRejection != null) return Outcome.rejected(priceRejection);
             // Stay: dates are computed by code from the span; a model date must agree.
+            // v6 (ADV6-011): a day phrase right after an accommodation noun may be the hotel's name; never read as the stay.
+            if (draft.stay() != null && draft.stay().kind() == HybridExtraction.Kind.RELATIVE && RelativeDateResolver.dayRightAfter(sentence, ACCOMMODATION))
+                return Outcome.rejected("DATE_IN_NAME");
             if (draft.stay() != null) {
                 var stay = stay(draft.stay(), RelativeDateResolver.today(clock));
                 if (stay == null) return Outcome.rejected("DATE_MISMATCH");

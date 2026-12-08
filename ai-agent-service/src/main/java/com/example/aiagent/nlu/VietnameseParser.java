@@ -121,6 +121,9 @@ public final class VietnameseParser {
         var written = match("ngay ([0-9]{1,2}) thang ([0-9]{1,2}) nam ([0-9]{4})", text);
         while (written.find()) dates.add(LocalDate.of(Integer.parseInt(written.group(3)), Integer.parseInt(written.group(2)), Integer.parseInt(written.group(1))));
         if (dates.size() > 2) throw new IllegalArgumentException("Ambiguous dates");
+        // v6 (ADV6-011, a fault of this default path): "Khách sạn Ngày Mai ở Đà Nẵng" applied tomorrow as the check-in. A day
+        // phrase right after an accommodation noun may be a name: asked again, never applied and never guessed as a name.
+        if (RelativeDateResolver.dayRightAfter(text, ExtractionValidator.ACCOMMODATION)) return ask(intent, DATE_QUESTION);
         if (!dates.isEmpty() && text.contains("ngay mai")) throw new IllegalArgumentException("Conflicting dates");
         if (dates.isEmpty() && text.contains("ngay mai")) {
             dates.add(LocalDate.now(clock.withZone(ZoneId.of("Asia/Ho_Chi_Minh"))).plusDays(1));
