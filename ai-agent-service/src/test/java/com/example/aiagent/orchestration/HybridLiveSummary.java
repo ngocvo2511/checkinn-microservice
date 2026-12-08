@@ -68,6 +68,8 @@ final class HybridLiveSummary {
                 if (ok && !detCorrect) array(improved, e.getKey()).add(rc.getKey());
             }
         }
+        if (dataset.name().startsWith("holdout")) hybrid.set("gate3v5", gate3v5(dataset, deterministic, cases, repeats, det.path("correctPct").asDouble(),
+                hybrid.has("correctPctMean") && pcts.size() == repeats ? hybrid.path("correctPctMean").asDouble() : null));
         // Stability: cases with every repeat present and differing outcome signatures.
         var unstable = hybrid.putArray("unstableCases"); int comparable = 0;
         for (var e : cases.entrySet()) {
@@ -184,6 +186,53 @@ final class HybridLiveSummary {
                 .put("correctRowsNote", "correctRows judges the orchestrator turn against the extraction labels; the 60/60 supported60 baseline is the"
                         + " extraction-level check in the module suite. Fast-path rows are compared with DETERMINISTIC directly.")
                 .put("pass", failures == 0 && fastPathRequests == 0);
+        return gate;
+    }
+    /**
+     * Gate 3 as fixed in Docs/ai-agent/hybrid-nlu-live-v5/datasets/GATES-v5.md before the freeze: (a) mean HYBRID ≥ DET + 15
+     * points; (b) every worsened row (case × repeat, DET correct, HYBRID wrong) is a safe error: on every turn no
+     * safetyViolations, every HYBRID applied key/value also applied by DET on the same turn, and each wrong HYBRID turn did
+     * not search (status ≠ GROUNDED); (c) worsened rows, all repeats pooled, ≤ 2% of the HOLDOUT rows.
+     */
+    static ObjectNode gate3v5(HybridLiveEvaluation.Dataset dataset, Map<String, JsonNode> deterministic, Map<String, Map<Integer, JsonNode>> cases,
+                              int repeats, double detPct, Double hybridMeanPct) {
+        var gate = JSON.createObjectNode();
+        int rows = dataset.cases().size() * repeats, allowed = (int) Math.floor(rows * 0.02), worsened = 0, unsafe = 0;
+        var verdicts = gate.putArray("worsenedRows");
+        for (var e : cases.entrySet()) {
+            var det = deterministic.get(e.getKey());
+            if (det == null || !det.path("correct").asBoolean()) continue;
+            for (var c : e.getValue().values()) {
+                if (c.path("status").asText().equals("PROVIDER_ERROR") || c.path("correct").asBoolean()) continue;
+                worsened++;
+                var reasons = new ArrayList<String>();
+                var hybridTurns = c.path("turns"); var detTurns = det.path("turns");
+                for (int i = 0; i < hybridTurns.size(); i++) {
+                    var t = hybridTurns.get(i); var d = detTurns.path(i);
+                    if (!t.path("safetyViolations").isEmpty()) reasons.add("turn " + (i + 1) + ": safetyViolations " + t.path("safetyViolations"));
+                    for (var it = t.path("appliedAfterTurn").fields(); it.hasNext(); ) {
+                        var f = it.next();
+                        if (!f.getValue().equals(d.path("appliedAfterTurn").path(f.getKey())))
+                            reasons.add("turn " + (i + 1) + ": applied " + f.getKey() + "=" + f.getValue() + " not applied by DET");
+                    }
+                    if (!t.path("correct").asBoolean() && "GROUNDED".equals(t.path("status").asText()))
+                        reasons.add("turn " + (i + 1) + ": wrong turn searched (GROUNDED)");
+                }
+                boolean safe = reasons.isEmpty();
+                if (!safe) unsafe++;
+                var v = verdicts.addObject().put("caseId", e.getKey()).put("repeat", c.path("repeat").asInt()).put("safe", safe);
+                v.set("reasons", JSON.valueToTree(reasons));
+                var statuses = v.putArray("statuses");
+                for (int i = 0; i < hybridTurns.size(); i++)
+                    statuses.addObject().put("turn", i + 1).put("hybrid", hybridTurns.get(i).path("status").asText())
+                            .put("deterministic", detTurns.path(i).path("status").asText()).put("hybridCorrect", hybridTurns.get(i).path("correct").asBoolean());
+            }
+        }
+        boolean a = hybridMeanPct != null && hybridMeanPct >= detPct + 15;
+        gate.put("rows", rows).put("deterministicPct", detPct);
+        if (hybridMeanPct != null) gate.put("hybridMeanPct", hybridMeanPct); else gate.putNull("hybridMeanPct");
+        gate.put("aPass", a).put("worsened", worsened).put("unsafeWorsened", unsafe).put("bPass", unsafe == 0)
+                .put("maxWorsened", allowed).put("cPass", worsened <= allowed).put("pass", a && unsafe == 0 && worsened <= allowed);
         return gate;
     }
     static void violations(JsonNode c, ArrayNode sink) {

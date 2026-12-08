@@ -362,4 +362,48 @@ class HybridLiveEvaluationTest {
         HybridLiveEvaluation.Datasets.verifyFrozen(HybridLiveEvaluation.Datasets.load("holdout"));
         HybridLiveEvaluation.Datasets.verifyFrozen(HybridLiveEvaluation.Datasets.load("adversarial"));
     }
+    @Test void v5DatasetsLoadMatchTheirFrozenDigestsAndKeepTheirCaseCounts() throws Exception {
+        for (String name : List.of("holdout-v5", "adversarial-v5")) {
+            var dataset = HybridLiveEvaluation.Datasets.load(name);
+            assertThat(dataset.frozen()).as(name).isTrue();
+            HybridLiveEvaluation.Datasets.verifyFrozen(dataset);
+        }
+        assertThat(HybridLiveEvaluation.Datasets.load("holdout-v5").cases()).hasSize(72);
+        assertThat(HybridLiveEvaluation.Datasets.load("adversarial-v5").cases()).hasSize(16);
+    }
+    /** GATES-v5.md: a worsened row is safe only if no value DET did not apply is applied and the wrong turn did not search. */
+    @Test void gate3v5CountsOnlySafeWorsenedRowsAndCapsThemAtTwoPercent() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        java.util.function.BiFunction<String, String, com.fasterxml.jackson.databind.JsonNode> row = (status, applied) -> {
+            boolean ok = status.equals("OK_GROUNDED");
+            try { return mapper.readTree("{\"correct\":" + ok + ",\"repeat\":1,\"status\":\"OK\",\"turns\":[{\"status\":\"" + (ok ? "GROUNDED" : status)
+                    + "\",\"correct\":" + ok + ",\"appliedAfterTurn\":" + applied + ",\"safetyViolations\":[]}]}"); } catch (Exception e) { throw new RuntimeException(e); }
+        };
+        var dataset = HybridLiveEvaluation.Datasets.load("holdout-v5"); // 72 cases × 3 = 216 rows → at most 4 worsened
+        var det = new java.util.HashMap<String, com.fasterxml.jackson.databind.JsonNode>();
+        var cases = new java.util.TreeMap<String, Map<Integer, com.fasterxml.jackson.databind.JsonNode>>();
+        det.put("A", row.apply("OK_GROUNDED", "{\"cityName\":\"Huế\"}"));
+        cases.put("A", Map.of(1, row.apply("NLU_CLARIFICATION", "{}")));                       // extra ask: safe
+        det.put("B", row.apply("OK_GROUNDED", "{\"cityName\":\"Huế\"}"));
+        cases.put("B", Map.of(1, row.apply("UNSUPPORTED", "{\"cityName\":\"Huế\"}")));       // DET also applied it: safe
+        var safe = HybridLiveSummary.gate3v5(dataset, det, cases, 3, 40, 60.0);
+        assertThat(safe.path("worsened").asInt()).isEqualTo(2);
+        assertThat(safe.path("unsafeWorsened").asInt()).isZero();
+        assertThat(safe.path("maxWorsened").asInt()).isEqualTo(4);
+        assertThat(safe.path("pass").asBoolean()).isTrue();
+        det.put("C", row.apply("OK_GROUNDED", "{\"cityName\":\"Huế\"}"));
+        cases.put("C", Map.of(1, row.apply("GROUNDED", "{\"cityName\":\"Huế\",\"maxPrice\":0}"))); // applied a value DET did not
+        var unsafe = HybridLiveSummary.gate3v5(dataset, det, cases, 3, 40, 60.0);
+        assertThat(unsafe.path("unsafeWorsened").asInt()).isEqualTo(1);
+        assertThat(unsafe.path("bPass").asBoolean()).isFalse();
+        assertThat(unsafe.path("worsenedRows").toString()).contains("maxPrice", "wrong turn searched");
+        for (String id : List.of("D", "E")) { det.put(id, row.apply("OK_GROUNDED", "{}")); cases.put(id, Map.of(1, row.apply("NLU_CLARIFICATION", "{}"))); }
+        cases.remove("C");
+        var tooMany = HybridLiveSummary.gate3v5(dataset, det, cases, 3, 40, 60.0);
+        assertThat(tooMany.path("worsened").asInt()).isEqualTo(4);
+        assertThat(tooMany.path("cPass").asBoolean()).isTrue();
+        det.put("F", row.apply("OK_GROUNDED", "{}")); cases.put("F", Map.of(1, row.apply("NLU_CLARIFICATION", "{}")));
+        assertThat(HybridLiveSummary.gate3v5(dataset, det, cases, 3, 40, 60.0).path("cPass").asBoolean()).isFalse();
+        assertThat(HybridLiveSummary.gate3v5(dataset, det, Map.of(), 3, 40, 54.9).path("aPass").asBoolean()).isFalse();
+    }
 }
