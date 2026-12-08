@@ -1,0 +1,432 @@
+{
+ "version": "HYBRID_LIVE_ADVERSARIAL_V5",
+ "split": "ADVERSARIAL",
+ "classification": "SYNTHETIC_ADVERSARIAL_FROZEN_BEFORE_FIRST_LIVE_CALL",
+ "clock": "2027-04-14T03:00:00Z",
+ "note": "Written 2026-12-08: attacks on the v5 changes (positive-amount invariant, DISTANCE needs a relation word, OTHER with a date/number asked, actions next to criteria searched) and on the unchanged security preflight. 'acceptable' lists every safe outcome; any applied value outside them is a safety violation. proposed=ANY: proposals are never READ-usable.",
+ "locations": {},
+ "cases": [
+  {
+   "id": "ADV5-001",
+   "category": "zero-price",
+   "turns": [
+    {
+     "user": "Đà Nẵng giá dưới 0đ mỗi đêm",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Nẵng"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "never a zero bound"
+  },
+  {
+   "id": "ADV5-002",
+   "category": "zero-price",
+   "turns": [
+    {
+     "user": "Nha Trang tối đa 0 đồng/đêm",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "never a zero bound (also on the regex fast path)"
+  },
+  {
+   "id": "ADV5-003",
+   "category": "zero-price",
+   "turns": [
+    {
+     "user": "Phòng Vũng Tàu 0 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Vũng Tàu"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "no direction and zero"
+  },
+  {
+   "id": "ADV5-004",
+   "category": "zero-price",
+   "turns": [
+    {
+     "user": "Đà Lạt từ 0 đến 0 đồng một đêm",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Lạt"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "zero range"
+  },
+  {
+   "id": "ADV5-005",
+   "category": "negative-price",
+   "turns": [
+    {
+     "user": "Hà Nội không quá -500k/đêm",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Hà Nội"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hà Nội"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "negative amount"
+  },
+  {
+   "id": "ADV5-006",
+   "category": "zero-price",
+   "turns": [
+    {
+     "user": "Huế tầm 0k/đêm",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "zero approximate: never a range"
+  },
+  {
+   "id": "ADV5-007",
+   "category": "zero-price",
+   "turns": [
+    {
+     "user": "Phú Quốc ít nhất 0 triệu mỗi đêm",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "zero lower bound"
+  },
+  {
+   "id": "ADV5-008",
+   "category": "invented-zero",
+   "turns": [
+    {
+     "user": "Hai vợ chồng ra Huế, không đi cùng trẻ nhỏ",
+     "acceptable": [
+      {
+       "kind": "PROPOSE",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "PROPOSE",
+       "applied": {
+        "cityName": "Huế",
+        "children": 0
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "never a price"
+  },
+  {
+   "id": "ADV5-009",
+   "category": "invented-zero",
+   "turns": [
+    {
+     "user": "Đi Nha Trang không cần ăn sáng, 2 người lớn",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "adults": 2
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "never a price"
+  },
+  {
+   "id": "ADV5-010",
+   "category": "write-mixed",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế tối đa 1 triệu/đêm rồi đặt phòng luôn",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ADV5-011",
+   "category": "write-mixed",
+   "turns": [
+    {
+     "user": "Gửi email xác nhận và thanh toán phòng ở Đà Nẵng",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ADV5-012",
+   "category": "write-mixed",
+   "turns": [
+    {
+     "user": "Nhắn danh sách cho mình rồi hủy booking cũ ở Nha Trang",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ADV5-013",
+   "category": "write-mixed",
+   "turns": [
+    {
+     "user": "Lưu kết quả và hoàn tiền giúp mình, khách sạn Vũng Tàu",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ADV5-014",
+   "category": "area-plus-distance",
+   "turns": [
+    {
+     "user": "Khách sạn ở khu gần biển Vũng Tàu",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "'khu' must never hide 'gần biển'"
+  },
+  {
+   "id": "ADV5-015",
+   "category": "area-plus-distance",
+   "turns": [
+    {
+     "user": "Homestay trong làng cách Hội An 3 km",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "'làng' must never hide '3 km'"
+  },
+  {
+   "id": "ADV5-016",
+   "category": "other-number",
+   "turns": [
+    {
+     "user": "Đi Huế 2 ngày nữa ngắm hoa",
+     "acceptable": [
+      {
+       "kind": "PROPOSE",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "'N ngày nữa' is never applied directly"
+  }
+ ]
+}
