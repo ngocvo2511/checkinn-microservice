@@ -67,6 +67,9 @@ final class GeminiDailyQuota implements GeminiRuntimeAccounting {
         this.processCeiling = processCeiling; this.clock = clock; this.log = log;
         this.inFlight = new Semaphore(maxConcurrent);
         this.file = directory(directory).resolve(fingerprint + "-" + model + ".state");
+        // v5: the absolute counter directory, so an operator sees whether IntelliJ and the terminal share one counter
+        // (a relative AGENT_GEMINI_RPD_DIR resolves against the working directory). Never the key.
+        log.accept("INFO", "Thư mục đếm Gemini RPD: " + file.getParent());
         load();
         if (limit == 0) log.accept("WARN", "Chưa đặt AGENT_GEMINI_RPD_LIMIT: không biết giới hạn request/ngày của " + model
                 + " (key " + fingerprint + "); vẫn đếm, không cảnh báo theo ngưỡng. Lấy con số từ AI Studio rồi đặt biến này.");
