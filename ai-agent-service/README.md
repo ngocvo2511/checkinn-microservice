@@ -1,3 +1,36 @@
+## Current: Gemini chat runtime for HYBRID NLU (v4, 08/12/2026)
+
+`AGENT_NLU=HYBRID` sends only sentences the regex grammar could not read to Gemini; everything else costs 0 requests.
+The chat runtime (`checkinn.gemini-runtime.enabled=true`) changed for demo use:
+
+- **Per-turn fallback.** A timeout (10 s model cap unchanged), provider error, malformed answer or refused admission
+  affects only that turn, which is answered from the regex grammar (DETERMINISTIC). The next turn may call the model
+  again. There is no 60-request process cap and no one-hour window any more on this path (the live-evaluation harness
+  keeps its own campaign journal and guards). Token caps and concurrency 1 are unchanged; at most 11 requests per
+  rolling minute, beyond which the turn falls back instead of queueing.
+- **Requests per day (RPD).** Every request sent to Gemini is counted, failures and timeouts included, per key
+  fingerprint (first 8 hex digits of SHA-256 of the key; the key itself is never stored or logged) and model, per
+  quota day of Google (midnight America/Los_Angeles). Counters persist in the git-ignored
+  `.local/gemini-rpd/<fingerprint>-<model>.state` (day, count, flags only; no user text), relative to the working
+  directory, so a restart keeps the count.
+  - `AGENT_GEMINI_RPD_LIMIT`: the RPD AI Studio shows for the model (for example 500). Unset (0): one WARN at start-up,
+    still counted, and the old per-process USD exposure ceiling (`maxExposureUsd` / per-request reservation, about
+    133 requests with the current price bounds) stays in force. Set: that ceiling is off and the daily limit applies.
+  - `AGENT_GEMINI_RPD_WARN_RATIO` (default `0.8`): one WARN per key/model/day, e.g.
+    `Gemini RPD 80% (key ab12cd34, gemini-3.5-flash-lite): 400/500 — sắp hết quota ngày, chuẩn bị đổi key`.
+  - At the limit: one ERROR, then no more Gemini calls for that key/model until the Pacific day ends; every turn uses
+    the regex grammar. A 429 / `QUOTA_EXCEEDED` from Google marks the day exhausted the same way.
+  - `AGENT_GEMINI_RPD_DIR` (default `.local/gemini-rpd`) must stay below `.local/`.
+- **Status.** Log only: the current count is logged at start-up (`Gemini RPD (key …, model, ngày Pacific …): n/limit`)
+  together with the warnings above. There is no status endpoint (actuator exposes only `health`, and the service has
+  no ADMIN route to reuse).
+- **Changing the key.** Set the new value in the `GEMINI_API_KEY` user environment variable yourself, then restart the
+  service (and its parent terminal/IDE if it does not see the new variable). The new fingerprint counts from 0; the old
+  key's counter stays as it was. Never paste the key into chat, files, arguments or logs.
+- **No key / unusable provider.** With `AGENT_NLU=HYBRID` and `AGENT_PROVIDER=GEMINI`, a missing key or an unmet
+  configuration gate no longer stops start-up: the service logs a WARN and runs DETERMINISTIC (regex only); no model
+  call is attempted. `AGENT_NLU=DETERMINISTIC` with Gemini still fails fast as before.
+
 ## Current: Deterministic READ (Phases 1–3, 04/12/2026)
 
 Plan: [`AI_AGENT_DETERMINISTIC_READ_AND_HYBRID_NLU_PLAN_V1.md`](../Docs/ai-agent/AI_AGENT_DETERMINISTIC_READ_AND_HYBRID_NLU_PLAN_V1.md).

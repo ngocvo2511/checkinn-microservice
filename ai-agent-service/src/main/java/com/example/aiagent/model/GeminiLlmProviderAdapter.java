@@ -29,7 +29,7 @@ public final class GeminiLlmProviderAdapter implements LlmProviderAdapter, AutoC
     private final GeminiBudget budget;
     private final GeminiSyntheticSmoke.FirstCallPermit firstCall;
     private final GeminiSmokeDiagnostics diagnostics;
-    private final GeminiRuntimeBudget runtime;
+    private final GeminiRuntimeAccounting runtime;
     /** Reviewed runtime models; production wiring: the single pinned model. */
     private final java.util.Set<String> runtimeModels;
     /** Allowlist for the opt-in local live-evaluation harness only (test sources); never selectable by configuration. */
@@ -58,7 +58,7 @@ public final class GeminiLlmProviderAdapter implements LlmProviderAdapter, AutoC
     }
     GeminiLlmProviderAdapter(AgentProperties agent, GeminiProperties limits, MeterRegistry meters, String apiKey,
                              Exchange exchange, GeminiBudget budget, GeminiSyntheticSmoke.FirstCallPermit firstCall,
-                             GeminiSmokeDiagnostics diagnostics, GeminiRuntimeBudget runtime) {
+                             GeminiSmokeDiagnostics diagnostics, GeminiRuntimeAccounting runtime) {
         this(agent, limits, meters, apiKey, exchange, budget, firstCall, diagnostics, runtime, java.util.Set.of(GeminiSmokeApproval.MODEL));
     }
     /**
@@ -72,7 +72,7 @@ public final class GeminiLlmProviderAdapter implements LlmProviderAdapter, AutoC
     }
     private GeminiLlmProviderAdapter(AgentProperties agent, GeminiProperties limits, MeterRegistry meters, String apiKey,
                              Exchange exchange, GeminiBudget budget, GeminiSyntheticSmoke.FirstCallPermit firstCall,
-                             GeminiSmokeDiagnostics diagnostics, GeminiRuntimeBudget runtime, java.util.Set<String> runtimeModels) {
+                             GeminiSmokeDiagnostics diagnostics, GeminiRuntimeAccounting runtime, java.util.Set<String> runtimeModels) {
         this.runtimeModels = java.util.Set.copyOf(runtimeModels);
         if (runtime != null) limits.validateRuntime(agent, this.runtimeModels);
         else if (firstCall == null) limits.validate(agent); else firstCall.validate(agent, limits);
@@ -137,14 +137,16 @@ public final class GeminiLlmProviderAdapter implements LlmProviderAdapter, AutoC
             ProviderException safe = transport.failure != null ? transport.failure
                     : failure instanceof ProviderException typed ? typed : new ProviderException(ProviderException.Category.MALFORMED_RESPONSE);
             diagnostics.fail(safe.category().name());
-            if (runtime != null) runtime.stop(); // Any unaccounted/error outcome closes this campaign, no retry.
+            // Journal (harness): any unaccounted/error outcome closes the campaign. Daily quota (chat runtime, v4): only this
+            // turn falls back to the regex answer, except a quota answer, which stops calls for the rest of the Pacific day.
+            if (runtime != null) runtime.failed(safe.category());
             // Do not retain SDK causes/bodies/URLs; never retry or fallback.
             if (runtime == null && (safe.category() == ProviderException.Category.UNKNOWN_USAGE || safe.category() == ProviderException.Category.QUOTA_EXCEEDED
                     || safe.category() == ProviderException.Category.BUDGET_EXCEEDED)) budget.stop();
             meters.counter("agent.gemini.errors", "category", safe.category().name()).increment();
             if (safe.category() == ProviderException.Category.UNKNOWN_USAGE) meters.counter("agent.gemini.usage.unknown").increment();
             throw safe;
-        } finally { if (runtime == null) budget.release(); sample.stop(meters.timer("agent.gemini.duration")); }
+        } finally { if (runtime == null) budget.release(); else runtime.release(); sample.stop(meters.timer("agent.gemini.duration")); }
     }
     private final class GuardedSdkTransport implements HttpClientBuilder, HttpClient {
         private Duration connect, read;
