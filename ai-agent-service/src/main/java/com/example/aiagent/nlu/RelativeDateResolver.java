@@ -79,6 +79,23 @@ public final class RelativeDateResolver {
         return found;
     }
 
+    /**
+     * v5 (decision 08/12/2026, live-eval v4 HOLD4-012): true when the normalized span holds a digit or a date/time phrase
+     * this resolver or the regex grammar reads ("cuối tuần sau", "tối mai", "ngày kia", "hai ngày nữa", "2 đêm", "20/4",
+     * "tháng sau"). A model OTHER item with such a span is asked again, never dropped. A bare "mai" is not enough (a name:
+     * "hoa mai", "Mai Châu"); a false positive only asks again.
+     */
+    public static boolean mentionsDate(String span) {
+        String text = phrase(span);
+        if (RegexCache.matches(text, ".*[0-9].*")) return true;
+        for (var day : List.of(TODAY, TOMORROW, DAY_AFTER)) {
+            var m = Pattern.compile("(?<![a-z])(?:" + day.pattern() + ")(?![a-z])").matcher(text);
+            while (m.find()) if (!RegexCache.matches(m.group(), "(?:(?:bat dau )?(?:tu|vao) )?mai")) return true;
+        }
+        return THIS_WEEKEND.matcher(text).find() || NEXT_WEEKEND.matcher(text).find() || IN_DAYS.matcher(text).find()
+                || NIGHTS.matcher(text).find() || VietnameseParser.DATE_WORDS.matcher(text).find();
+    }
+
     /** Empty when the expression is ambiguous for today ("cuối tuần này" on a Saturday or Sunday). */
     public static Optional<Stay> relative(Relative relative, Integer days, LocalDate today) {
         return switch (relative) {

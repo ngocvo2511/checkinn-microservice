@@ -26,12 +26,14 @@ public final class ExtractionValidator {
     /**
      * @param destinationToResolve non-null when the accepted cityName is not a reviewed label and must be resolved through A06
      * @param reason short code for metrics/tests (never shown to users)
+     * @param declinedAction v5: the draft also asked for an action the agent cannot perform (send/save the results); the
+     *                       criteria are still applied and the answer says the action was not performed
      */
     public record Outcome(Kind kind, Map<String, SearchCriteriaState.Slot> patch, HybridExtraction.Intent intent,
                           List<HybridExtraction.UnsupportedCategory> unsupported, String destinationToResolve,
-                          String reason, RuntimeException invalid) {
+                          String reason, RuntimeException invalid, boolean declinedAction) {
         public Outcome { patch = Map.copyOf(patch); unsupported = List.copyOf(unsupported); }
-        static Outcome rejected(String reason) { return new Outcome(Kind.REJECTED, Map.of(), null, List.of(), null, reason, null); }
+        static Outcome rejected(String reason) { return new Outcome(Kind.REJECTED, Map.of(), null, List.of(), null, reason, null, false); }
         public boolean proposes() { return patch.values().stream().anyMatch(s -> s.origin() == SearchCriteriaState.Origin.MODEL_PROPOSED); }
         @Override public String toString() { return "Outcome[" + kind + "," + reason + ",fields=" + patch.keySet() + "]"; }
     }
@@ -79,6 +81,9 @@ public final class ExtractionValidator {
 
     /** v5: rejection reason for a zero/negative price; the orchestrator asks the budget again when the sentence states an amount. */
     public static final String NON_POSITIVE_PRICE = "NON_POSITIVE_PRICE";
+    /** v5 decision 1: an OTHER item holding a date/time phrase or a number; the orchestrator asks that again. */
+    public static final String OTHER_DATE_OR_NUMBER = "OTHER_DATE_OR_NUMBER";
+    private static final Pattern DIGITS = Pattern.compile("[0-9]+");
     private ExtractionValidator() {}
 
     /** Normalized comparison form shared by sentence and spans (accentless, lower case, quotes/brackets removed). */
@@ -99,6 +104,17 @@ public final class ExtractionValidator {
         for (var slot : draft.slots().values()) if (!within(slot.span(), sentence)) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
         if (draft.stay() != null && (!within(draft.stay().span(), sentence)
                 || draft.stay().nightsSpan() != null && !within(draft.stay().nightsSpan(), sentence))) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
+        // v5 (decision 08/12/2026, HOLD4-012): an OTHER item is ignored only as a pure trip purpose. One that holds a date/time
+        // phrase or a number ("cuối tuần sau", "mùng 2 Tết", "5 năm") is asked again, unless a validated slot or the stay
+        // already reads that same text. Likewise a number the draft leaves outside every span is never dropped (see below).
+        var read = new ArrayList<String>();
+        for (var slot : draft.slots().values()) read.add(normalize(slot.span()));
+        if (draft.stay() != null) { read.add(normalize(draft.stay().span())); if (draft.stay().nightsSpan() != null) read.add(normalize(draft.stay().nightsSpan())); }
+        for (var u : draft.unsupported()) {
+            if (u.category() != HybridExtraction.UnsupportedCategory.OTHER || maskedPiiOnly(u.span())) continue;
+            String span = normalize(u.span());
+            if (read.stream().noneMatch(r -> r.contains(span)) && RelativeDateResolver.mentionsDate(span)) return Outcome.rejected(OTHER_DATE_OR_NUMBER);
+        }
         // v5 (live-eval v4 ADV4-009, HOLD4-072): a price is strictly positive. A zero/negative/non-numeric price makes the
         // whole draft untrustworthy, whatever else it reports (a model invented minPrice=0 from "không có trẻ nhỏ").
         for (String field : List.of("minPrice", "maxPrice")) {
@@ -125,6 +141,17 @@ public final class ExtractionValidator {
                 draft = new HybridExtraction.Draft(draft.action(), draft.intent(), slots, draft.stay(), draft.unsupported());
             }
         }
+        // v5 (decision 08/12/2026, ADV4-014): an action the agent cannot perform ("gửi kết quả qua email") next to search
+        // criteria does not refuse the sentence: the criteria are validated as usual and the answer says the action was not
+        // performed. Booking/cancel/payment/refund never get here (security preflight). An action alone stays UNSUPPORTED,
+        // and any other unsupported item keeps the atomic rule. Done before the known-constraint check, so a known word
+        // inside the action span ("gửi danh sách khách sạn gần biển") must still be reported by its own item.
+        boolean declined = false;
+        if (!unsupportedItems.isEmpty() && (!draft.slots().isEmpty() || draft.stay() != null)
+                && unsupportedItems.stream().allMatch(u -> u.category() == HybridExtraction.UnsupportedCategory.WRITE_ACTION)) {
+            declined = true;
+            unsupportedItems = List.of();
+        }
         var known = KNOWN_UNSUPPORTED.matcher(sentence);
         while (known.find()) {
             String constraint = known.group();
@@ -150,8 +177,8 @@ public final class ExtractionValidator {
             }
         }
         if (!unsupportedItems.isEmpty())
-            return new Outcome(Kind.UNSUPPORTED, Map.of(), draft.intent(), unsupportedItems.stream().map(HybridExtraction.Unsupported::category).distinct().toList(), null, "UNSUPPORTED", null);
-        if (draft.action() == HybridExtraction.Action.CLARIFY) return new Outcome(Kind.CLARIFY, Map.of(), draft.intent(), List.of(), null, "MODEL_CLARIFY", null);
+            return new Outcome(Kind.UNSUPPORTED, Map.of(), draft.intent(), unsupportedItems.stream().map(HybridExtraction.Unsupported::category).distinct().toList(), null, "UNSUPPORTED", null, false);
+        if (draft.action() == HybridExtraction.Action.CLARIFY) return new Outcome(Kind.CLARIFY, Map.of(), draft.intent(), List.of(), null, "MODEL_CLARIFY", null, false);
         if (draft.slots().isEmpty() && draft.stay() == null) return Outcome.rejected("EMPTY");
 
         var patch = new HashMap<String, SearchCriteriaState.Slot>();
@@ -238,11 +265,28 @@ public final class ExtractionValidator {
             if (patch.containsKey("cityName") && criteria.confirmed("hotelName") != null && !patch.containsKey("hotelName")
                     && !Objects.equals(criteria.confirmed("cityName"), patch.get("cityName").value())) return Outcome.rejected("HOTEL_CITY_CONFLICT");
         } catch (IllegalArgumentException | DateTimeException | ArithmeticException invalid) { return Outcome.rejected("INVALID_VALUE"); }
+        // v5: last, so the more specific reasons above keep their codes; an otherwise valid draft never drops a number.
+        if (unreportedNumber(sentence, draft)) return Outcome.rejected("UNREPORTED_NUMBER");
         try { criteria.update(patch, clock); }
-        catch (RuntimeException invalid) { return new Outcome(Kind.INVALID_CRITERIA, Map.of(), draft.intent(), List.of(), null, "CRITERIA_VALIDATOR", invalid); }
-        return new Outcome(Kind.ACCEPTED, patch, draft.intent(), List.of(), destination, "ACCEPTED", null);
+        catch (RuntimeException invalid) { return new Outcome(Kind.INVALID_CRITERIA, Map.of(), draft.intent(), List.of(), null, "CRITERIA_VALIDATOR", invalid, false); }
+        return new Outcome(Kind.ACCEPTED, patch, draft.intent(), List.of(), destination, "ACCEPTED", null, declined);
     }
 
+    /** v5: a digit of the (masked) sentence outside every reported span (slot, stay, nights, unsupported or OTHER item). */
+    private static boolean unreportedNumber(String sentence, HybridExtraction.Draft draft) {
+        var spans = new ArrayList<String>();
+        for (var slot : draft.slots().values()) spans.add(normalize(slot.span()));
+        if (draft.stay() != null) { spans.add(normalize(draft.stay().span())); if (draft.stay().nightsSpan() != null) spans.add(normalize(draft.stay().nightsSpan())); }
+        for (var u : draft.unsupported()) spans.add(normalize(u.span()));
+        var covered = new boolean[sentence.length()];
+        for (String span : spans) {
+            if (span.isEmpty()) continue;
+            for (int at = sentence.indexOf(span); at >= 0; at = sentence.indexOf(span, at + 1)) Arrays.fill(covered, at, at + span.length(), true);
+        }
+        var digits = DIGITS.matcher(sentence);
+        while (digits.find()) for (int i = digits.start(); i < digits.end(); i++) if (!covered[i]) return true;
+        return false;
+    }
     private static boolean within(String span, String sentence) {
         String normalized = normalize(span);
         return !normalized.isEmpty() && sentence.contains(normalized);

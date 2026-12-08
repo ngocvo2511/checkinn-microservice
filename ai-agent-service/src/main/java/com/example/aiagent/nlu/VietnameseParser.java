@@ -31,6 +31,8 @@ public final class VietnameseParser {
     }
     /** Words the grammar consumes as carrying no search constraint (v4: also read by the HYBRID validator). */
     static final Set<String> FILLERS = Set.of("tim", "khach", "san", "phong", "o", "tai", "tu", "den", "cho", "minh", "toi", "xem", "kham", "pha", "co", "nao", "khong", "voi", "va", "can", "muon", "nhe", "a", "di", "dung");
+    /** Relative date words the grammar asks about instead of reading (v5: also read by {@link RelativeDateResolver#mentionsDate}). */
+    static final Pattern DATE_WORDS = Pattern.compile("cuoi tuan|thang sau|ngay kia");
     private static ExtractionProposal ask(Intent intent, String question) { return new ExtractionProposal(intent, Map.of(), question); }
     public ExtractionProposal extract(String raw, Clock clock) {
         if (raw == null || raw.isBlank() || raw.getBytes(StandardCharsets.UTF_8).length > 4096
@@ -64,7 +66,7 @@ public final class VietnameseParser {
                 : match("kham pha|cho minh xem", text).find() ? Intent.BROWSE
                 : match("tim |khach san|di da lat", text).find() ? Intent.SEARCH : Intent.CLARIFY;
         var fields = new HashMap<String, Change>();
-        if (match("cuoi tuan|thang sau|ngay kia", text).find()) return ask(intent,
+        if (DATE_WORDS.matcher(text).find()) return ask(intent,
                 match("[0-9]+ nguoi(?! lon)", text).find()
                         ? "Câu này chưa được áp dụng. Bạn gửi lại các thay đổi, ghi rõ ngày nhận/trả phòng có năm, số người lớn, trẻ em và phòng."
                         : "Câu này chưa được áp dụng. Bạn gửi lại các thay đổi kèm ngày nhận và trả phòng cụ thể, gồm cả năm.");

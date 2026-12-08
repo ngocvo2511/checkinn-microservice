@@ -84,10 +84,14 @@ class HybridNoFilterContentTest {
         var o = check("Resort ở Nha Trang tối đa 2 triệu", draft("CRITERIA", "SEARCH", "{\"cityName\":" + slot("Nha Trang", "Nha Trang", false)
                 + ",\"maxPrice\":" + slot(2000000, "tối đa 2 triệu", false) + "}", "null", "[{\"span\":\"Resort\",\"category\":\"AMENITY\"}]"));
         assertThat(o.reason()).isEqualTo("PRICE_SCOPE");
-        // A write action is never dropped, even when its words look generic.
+        // A write action is never dropped silently, even when its words look generic. v5 (decision 08/12/2026: an action the
+        // agent cannot perform next to criteria still searches): it is declined and the answer says so (declinedAction).
         var write = check("Còn phòng ở Huế không", draft("CRITERIA", "SEARCH", "{\"cityName\":" + slot("Huế", "Huế", false) + "}", "null",
                 "[{\"span\":\"Còn phòng\",\"category\":\"WRITE_ACTION\"}]"));
-        assertThat(write.kind()).isEqualTo(ExtractionValidator.Kind.UNSUPPORTED);
+        assertThat(write.kind()).isEqualTo(ExtractionValidator.Kind.ACCEPTED);
+        assertThat(write.declinedAction()).isTrue();
+        var alone = check("Còn phòng không", draft("CRITERIA", "SEARCH", "{}", "null", "[{\"span\":\"Còn phòng\",\"category\":\"WRITE_ACTION\"}]"));
+        assertThat(alone.kind()).isEqualTo(ExtractionValidator.Kind.UNSUPPORTED);
     }
 
     // ------------------------------------------------------------------ controls: a content word keeps the atomic rule

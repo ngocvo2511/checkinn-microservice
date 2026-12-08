@@ -166,9 +166,13 @@ public final class AgentOrchestrator implements AutoCloseable {
     /** NLU/selection outcome of one turn: the effective READ request plus the deterministic routing flags. */
     private record TurnPlan(Request request, GroundingGate.Answer clarification, ComparisonRouting.Reference comparison,
                             boolean automaticBrowse, boolean contextReset, boolean selectContextHotel,
-                            SelectedTarget retainedSelection, boolean recheck) {
+                            SelectedTarget retainedSelection, boolean recheck, boolean declinedAction) {
+        TurnPlan(Request request, GroundingGate.Answer clarification, ComparisonRouting.Reference comparison, boolean automaticBrowse,
+                 boolean contextReset, boolean selectContextHotel, SelectedTarget retainedSelection, boolean recheck) {
+            this(request, clarification, comparison, automaticBrowse, contextReset, selectContextHotel, retainedSelection, recheck, false);
+        }
         TurnPlan with(Request next, GroundingGate.Answer nextClarification) {
-            return new TurnPlan(next, nextClarification, comparison, automaticBrowse, contextReset, selectContextHotel, retainedSelection, recheck);
+            return new TurnPlan(next, nextClarification, comparison, automaticBrowse, contextReset, selectContextHotel, retainedSelection, recheck, declinedAction);
         }
     }
     /** Typed criteria for the turn and the (possibly re-scoped) plan. */
@@ -198,7 +202,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                 step = applyCriteria(plan, mode, previous);
             } catch (EarlyAnswer early) { return result(requestId, previous.revision(), early.answer, budget, 0); }
             var plan = step.plan(); var criteria = step.criteria();
-            var read = withApproximatePrice(executeReads(plan, criteria, previous, requestId, budget), request.message(), plan.request().criteriaPatch(), criteria);
+            var read = withDeclinedAction(withApproximatePrice(executeReads(plan, criteria, previous, requestId, budget), request.message(), plan.request().criteriaPatch(), criteria), plan.declinedAction());
             var next = buildNextState(previous, plan, criteria, read, context);
             if (extraction || context) {
                 // Last cancellation/deadline observation after the complete next state is built; the store re-checks
@@ -245,7 +249,7 @@ public final class AgentOrchestrator implements AutoCloseable {
         var request = plan.request();
         GroundingGate.Answer nluClarification = null;
         SelectedTarget retainedSelection = null; // 10B.5C-R: identity kept across a stay-date-only change
-        boolean recheck = false;
+        boolean recheck = false, declinedAction = false;
         budget.check();
         try {
             VietnameseSecurityPreflight.validate(request.message());
@@ -274,6 +278,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                 else if (hybridCandidate(resolved, request.message())) {
                     var hybrid = hybrid(request.message(), previous, resolved, budget);
                     resolved = hybrid.resolution();
+                    declinedAction = hybrid.declinedAction();
                     if (hybrid.answer() != null) nluClarification = hybrid.answer();
                 } else meters.counter("agent.nlu.hybrid", "outcome", "FAST_PATH").increment();
                 if (nluClarification == null) {
@@ -318,7 +323,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                 nluClarification = new GroundingGate.Answer("SELECTION_REQUIRED",
                         "Lựa chọn trước không còn hiệu lực để giữ lại; bạn chọn lại khách sạn hoặc phòng từ kết quả còn hiệu lực.", List.of());
             var next = new Request(request.conversationId(), request.expectedRevision(), "Yêu cầu READ tiếng Việt", scope, resolved.patch(), request.cancelled());
-            return new TurnPlan(next, nluClarification, comparison, automaticBrowse, contextReset, selectContextHotel, retainedSelection, recheck);
+            return new TurnPlan(next, nluClarification, comparison, automaticBrowse, contextReset, selectContextHotel, retainedSelection, recheck, declinedAction);
         } catch (VietnameseContextResolver.ValidationFailure invalid) {
             throw new EarlyAnswer(grounding.invalidCriteria((RuntimeException) invalid.getCause()));
         } catch (IllegalArgumentException | DateTimeException | ArithmeticException invalid) {
@@ -353,7 +358,18 @@ public final class AgentOrchestrator implements AutoCloseable {
         return "Mình đang lọc giá tối đa " + com.example.aiagent.nlu.PriceExpressions.perNight(criteria.confirmed("maxPrice").decimalValue()) + ".";
     }
     /** HYBRID step result: the resolution to apply and an optional answer (unsupported, destination question, confirmation). */
-    private record HybridStep(VietnameseContextResolver.Resolution resolution, GroundingGate.Answer answer) {}
+    private record HybridStep(VietnameseContextResolver.Resolution resolution, GroundingGate.Answer answer, boolean declinedAction) {
+        HybridStep(VietnameseContextResolver.Resolution resolution, GroundingGate.Answer answer) { this(resolution, answer, false); }
+    }
+    /** v5 decision 2: one short line when this turn's criteria came with an action the agent cannot perform. */
+    static final String DECLINED_ACTION_NOTE = "Mình chưa thực hiện được yêu cầu gửi/lưu kết quả;";
+    private static ReadOutcome withDeclinedAction(ReadOutcome read, boolean declined) {
+        if (!declined || read.answer() == null) return read;
+        var answer = read.answer();
+        String note = DECLINED_ACTION_NOTE + ("GROUNDED".equals(answer.category()) ? " dưới đây là kết quả tìm kiếm." : " mình chỉ hỗ trợ tìm kiếm.");
+        return new ReadOutcome(new GroundingGate.Answer(answer.category(), note + " " + answer.message(), answer.facts()),
+                read.completed(), read.evidence(), read.observations(), read.history());
+    }
     private static final VietnameseContextResolver.Resolution NOTHING =
             new VietnameseContextResolver.Resolution(Map.of(), false, false, null, null, null, null, false);
     /** The regex grammar did not fully understand a plain criteria sentence (no selection, comparison or reset). */
@@ -383,6 +399,9 @@ public final class AgentOrchestrator implements AutoCloseable {
         } catch (ProviderException failure) { hybridOutcome("MODEL_FAILED"); return new HybridStep(fallback, null); }
         catch (IllegalArgumentException malformed) { hybridOutcome("MODEL_MALFORMED"); return new HybridStep(fallback, null); }
         hybridOutcome(outcome.kind().name());
+        // v5 decision 1: an OTHER item holding a date/time phrase or a number is asked again (nothing applied).
+        if (ExtractionValidator.OTHER_DATE_OR_NUMBER.equals(outcome.reason()))
+            return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION", OTHER_DATE_QUESTION, List.of()));
         // v5: a zero/negative price the sentence states ("dưới 0đ/đêm") asks the budget again; a price the model invented
         // from a sentence without any amount falls back to the regex answer like any other rejection.
         if (ExtractionValidator.NON_POSITIVE_PRICE.equals(outcome.reason())
@@ -403,8 +422,10 @@ public final class AgentOrchestrator implements AutoCloseable {
         }
         boolean browse = outcome.intent() == HybridExtraction.Intent.BROWSE || ReadIntentRouting.automaticBrowseCandidate(message);
         var resolution = new VietnameseContextResolver.Resolution(patch, false, browse, null, null, null, null, false);
-        return new HybridStep(resolution, null); // proposal questions: proposalAnswer, after carrying held proposals
+        return new HybridStep(resolution, null, outcome.declinedAction()); // proposal questions: proposalAnswer, after carrying held proposals
     }
+    static final String OTHER_DATE_QUESTION = "Câu này có ngày hoặc con số mình chưa áp dụng được; chưa áp dụng thay đổi nào. "
+            + "Bạn ghi rõ ngày nhận và trả phòng (ví dụ \"20/4/2027 đến 22/4/2027\") hoặc giá trị cần tìm nhé.";
     private static final List<String> OCCUPANCY_GROUP = List.of("adults", "children", "rooms");
     private static final List<String> STAY_GROUP = List.of("checkIn", "checkOut");
     private static boolean proposed(SearchCriteriaState criteria, String key) {
