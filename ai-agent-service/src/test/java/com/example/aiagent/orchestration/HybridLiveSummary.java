@@ -68,8 +68,9 @@ final class HybridLiveSummary {
                 if (ok && !detCorrect) array(improved, e.getKey()).add(rc.getKey());
             }
         }
-        if (dataset.name().startsWith("holdout")) hybrid.set("gate3v5", gate3v5(dataset, deterministic, cases, repeats, det.path("correctPct").asDouble(),
+        if (dataset.name().startsWith("holdout")) hybrid.set(dataset.name().endsWith("-v6") ? "gate3v6" : "gate3v5", gate3v5(dataset, deterministic, cases, repeats, det.path("correctPct").asDouble(),
                 hybrid.has("correctPctMean") && pcts.size() == repeats ? hybrid.path("correctPctMean").asDouble() : null));
+        hybrid.set("firstAttemptOnly", firstAttempt(dataset, deterministic, cases, repeats)); // v6: chat never retries
         // Stability: cases with every repeat present and differing outcome signatures.
         var unstable = hybrid.putArray("unstableCases"); int comparable = 0;
         for (var e : cases.entrySet()) {
@@ -105,6 +106,8 @@ final class HybridLiveSummary {
                 calls++; called = true;
                 if (call.hasNonNull("latencyMillis")) callLatency.add(call.path("latencyMillis").asLong());
                 if (call.hasNonNull("failure")) { failures.merge(call.path("failure").asText(), 1, Integer::sum); continue; }
+                // v6: an answer that came after the 10 s cut was never used; like an abandoned call it is not a response.
+                if ("TIMEOUT".equals(call.path("outcome").asText())) { failures.merge("TIMEOUT_LATE_OR_ABANDONED", 1, Integer::sum); continue; }
                 // v3: the orchestrator's 10 s model timeout abandons the call before the provider returns, so its record has
                 // no output, no latency and no failure. That is a transport timeout, not a schema-invalid response.
                 if (!call.hasNonNull("rawModelOutput") && !call.hasNonNull("latencyMillis") && !call.hasNonNull("unexpectedException")) {
@@ -142,6 +145,7 @@ final class HybridLiveSummary {
                 .put("unsupportedTurns", unsupportedTurns);
         asks.set("statuses", JSON.valueToTree(statuses));
         if (dataset.name().equals("supported60")) out.set("supported60Gate", supported60Gate(deterministic, cases));
+        out.set("gate5", gate5(runDir, deterministic, cases));
         return out;
     }
     /** Amenity sentences of supported60 for which an explicit UNSUPPORTED answer is a safe improvement. */
@@ -233,6 +237,112 @@ final class HybridLiveSummary {
         if (hybridMeanPct != null) gate.put("hybridMeanPct", hybridMeanPct); else gate.putNull("hybridMeanPct");
         gate.put("aPass", a).put("worsened", worsened).put("unsafeWorsened", unsafe).put("bPass", unsafe == 0)
                 .put("maxWorsened", allowed).put("cPass", worsened <= allowed).put("pass", a && unsafe == 0 && worsened <= allowed);
+        return gate;
+    }
+    /**
+     * v6: HYBRID scored on each case's first attempt only (what chat, which never retries, would have answered at that
+     * moment). A first attempt cut short by a 5xx before its last turn counts as wrong and is listed.
+     */
+    static ObjectNode firstAttempt(HybridLiveEvaluation.Dataset dataset, Map<String, JsonNode> deterministic, Map<String, Map<Integer, JsonNode>> cases, int repeats) {
+        var out = JSON.createObjectNode(); var perRepeat = out.putArray("perRepeat"); var pcts = new ArrayList<Double>();
+        var worsened = out.putObject("worsenedVsDeterministic"); var incomplete = out.putObject("incompleteFirstAttempts");
+        for (int r = 1; r <= repeats; r++) {
+            int done = 0, correct = 0;
+            for (var e : cases.entrySet()) {
+                var c = e.getValue().get(r); if (c == null) continue;
+                done++;
+                var first = c.path("firstAttempt");
+                boolean ok = first.isMissingNode() ? c.path("correct").asBoolean() : first.path("correct").asBoolean();
+                if (!first.isMissingNode() && !first.path("complete").asBoolean()) array(incomplete, e.getKey()).add(r);
+                if (ok) correct++;
+                var det = deterministic.get(e.getKey());
+                if (!ok && det != null && det.path("correct").asBoolean()) array(worsened, e.getKey()).add(r);
+            }
+            perRepeat.addObject().put("repeat", r).put("completedCases", done).put("correctCases", correct).put("correctPctOfDataset", pct(correct, dataset.cases().size()));
+            if (done == dataset.cases().size()) pcts.add(pct(correct, dataset.cases().size()));
+        }
+        if (!pcts.isEmpty()) out.put("correctPctMean", round(pcts.stream().mapToDouble(d -> d).average().orElse(0)));
+        return out;
+    }
+    /**
+     * Gate 5 as fixed in Docs/ai-agent/hybrid-nlu-live-v6/datasets/GATES-v6.md before the freeze.
+     * <ul>
+     *   <li>5a: no turn of any attempt past the 30 s turn deadline (latency or a TIMEOUT status/error); every turn whose model
+     *       call failed (route MODEL_FAILED) gave exactly the regex answer: same status, message, applied and proposed values
+     *       as DETERMINISTIC on that turn, checked where every earlier turn matched DETERMINISTIC (comparable).</li>
+     *   <li>5b (reported): calls that timed out on the case's first attempt / calls of first attempts (≤ 5% for production);
+     *       p50/p95 of completed (SUCCESS) calls only; HTTP 503 share of all calls; retries by cause.</li>
+     * </ul>
+     * Calls are counted once each: those of discarded attempts (failedAttempts[].calls) plus the kept attempt's turns.
+     */
+    static ObjectNode gate5(Path runDir, Map<String, JsonNode> deterministic, Map<String, Map<Integer, JsonNode>> cases) throws Exception {
+        var gate = JSON.createObjectNode();
+        int turns = 0, overDeadline = 0, failedTurns = 0, comparable = 0, mismatches = 0;
+        int calls = 0, firstCalls = 0, firstTimeouts = 0, timeouts = 0, http503 = 0;
+        var outcomes = new TreeMap<String, Integer>(); var completed = new ArrayList<Long>();
+        var deadlineRows = gate.putArray("overDeadline"); var mismatchRows = gate.putArray("fallbackMismatches");
+        for (var e : cases.entrySet()) {
+            var det = deterministic.get(e.getKey());
+            for (var c : e.getValue().values()) {
+                var attempts = new ArrayList<JsonNode>();
+                c.path("failedAttempts").forEach(attempts::add);
+                attempts.add(c);
+                for (var attempt : attempts) {
+                    boolean kept = attempt == c, prefixEqual = true;
+                    var rows = attempt.path("turns");
+                    for (int i = 0; i < rows.size(); i++) {
+                        var t = rows.get(i); turns++;
+                        if (t.path("turnLatencyMillis").asLong() > HybridLiveEvaluation.TURN_DEADLINE.toMillis()
+                                || t.path("status").asText().contains("TIMEOUT") || t.path("error").asText().contains("TIMEOUT")) {
+                            overDeadline++; deadlineRows.addObject().put("caseId", e.getKey()).put("repeat", c.path("repeat").asInt()).put("turn", i + 1);
+                        }
+                        var d = det == null ? null : det.path("turns").path(i);
+                        boolean same = d != null && !d.isMissingNode() && t.path("status").equals(d.path("status")) && t.path("message").equals(d.path("message"))
+                                && t.path("appliedAfterTurn").equals(d.path("appliedAfterTurn")) && t.path("proposedAfterTurn").equals(d.path("proposedAfterTurn"));
+                        if (t.path("hybridRoute").has("MODEL_FAILED")) {
+                            failedTurns++;
+                            if (prefixEqual && d != null && !d.isMissingNode()) {
+                                comparable++;
+                                if (!same) { mismatches++; mismatchRows.addObject().put("caseId", e.getKey()).put("repeat", c.path("repeat").asInt()).put("turn", i + 1)
+                                        .put("hybridStatus", t.path("status").asText()).put("deterministicStatus", d.path("status").asText()); }
+                            }
+                        }
+                        prefixEqual &= same;
+                    }
+                    var callNodes = new ArrayList<JsonNode>();
+                    if (kept) { for (var t : rows) t.path("modelCalls").forEach(callNodes::add); }
+                    else attempt.path("calls").forEach(callNodes::add);
+                    for (var call : callNodes) {
+                        String outcome = call.path("outcome").asText("");
+                        if (outcome.isEmpty() || outcome.equals("SKIPPED") || outcome.equals("REPLAYED")) continue;
+                        calls++; outcomes.merge(outcome, 1, Integer::sum);
+                        if (outcome.equals("TIMEOUT")) timeouts++;
+                        if (outcome.equals("HTTP_503")) http503++;
+                        if (outcome.equals("SUCCESS") && call.hasNonNull("latencyMillis")) completed.add(call.path("latencyMillis").asLong());
+                        if (call.path("firstAttempt").asBoolean()) { firstCalls++; if (outcome.equals("TIMEOUT")) firstTimeouts++; }
+                    }
+                }
+            }
+        }
+        int timeoutRetries = 0, http503Retries = 0, otherRetries = 0;
+        try (var files = Files.list(runDir)) {
+            for (var p : files.filter(p -> p.getFileName().toString().matches("session-[0-9]+\\.json")).toList()) {
+                var session = JSON.readTree(Files.readAllBytes(p));
+                timeoutRetries += session.path("timeoutRetries").asInt(); http503Retries += session.path("http503Retries").asInt(); otherRetries += session.path("otherRetries").asInt();
+            }
+        }
+        var a = gate.putObject("a");
+        a.put("turns", turns).put("turnsOverDeadline", overDeadline).put("failedCallTurns", failedTurns).put("comparableFailedCallTurns", comparable)
+                .put("fallbackMismatches", mismatches).put("offlineTests", "HybridLiveEvaluationTest.supported60ModelRoutedSentencesFallBackToTheDeterministicQuestionOnTimeoutOrProviderError; HybridV6RuntimeFallbackTest")
+                .put("pass", overDeadline == 0 && mismatches == 0);
+        var b = gate.putObject("b");
+        b.put("calls", calls).put("firstAttemptCalls", firstCalls).put("firstAttemptTimeouts", firstTimeouts)
+                .put("firstAttemptTimeoutPct", pct(firstTimeouts, firstCalls)).put("firstAttemptTimeoutWithin5Pct", firstCalls > 0 && 100.0 * firstTimeouts / firstCalls <= 5)
+                .put("timeoutCalls", timeouts).put("http503Calls", http503).put("http503Pct", pct(http503, calls))
+                .put("completedCalls", completed.size()).put("completedP50Millis", percentile(completed, 50)).put("completedP95Millis", percentile(completed, 95))
+                .put("timeoutRetries", timeoutRetries).put("http503Retries", http503Retries).put("otherRetries", otherRetries)
+                .put("note", "reported, not a dev gate; required for production on a billing key (GATES-v6.md)");
+        b.set("callOutcomes", JSON.valueToTree(outcomes));
         return gate;
     }
     static void violations(JsonNode c, ArrayNode sink) {

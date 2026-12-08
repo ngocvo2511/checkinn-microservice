@@ -37,15 +37,23 @@ import java.util.function.*;
  * {@code AGENT_GEMINI_*} guards, a dry run of the same dataset/prompt, a bounded {@code --max-requests} that covers the
  * plan, and room under the model's daily quota (reserve of 20). Sequential, concurrency 1, ≤10 RPM at full token caps.
  * 429/5xx: honour retryDelay, at most 2 retries of the case, then PROVIDER_ERROR; 3 consecutive quota failures stop the
- * run. Evidence files are CREATE_NEW; a run resumes by case id. The API key is never printed or written.</p>
+ * run. v6 (user decision 08/12/2026): a call that hits the 10 s model timeout is retried the same way (the same at most 2
+ * retries per case, each attempt still capped at 10 s); unlike a 5xx the attempt runs to its end first, so when the retries
+ * are used up the row is scored on the regex answer the turn really returned. Chat never retries (the user is waiting).
+ * Every call records its attempt, its outcome (SUCCESS/TIMEOUT/HTTP_503/...) and latency, and every retry is a request
+ * in the quota ledger. Evidence files are CREATE_NEW; a run resumes by case id. The API key is never printed or written.</p>
  */
 final class HybridLiveEvaluation {
     static final ObjectMapper JSON = new ObjectMapper();
     static final ObjectWriter PRETTY = JSON.writerWithDefaultPrettyPrinter();
     static final String OWNER = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
-    static final String VERSION = "hybrid-live-eval-v5"; // v5: datasets of live-eval v5, output under hybrid-nlu-live-v5 (v3: ledger per quota account)
+    static final String VERSION = "hybrid-live-eval-v6"; // v6: timeout retries, per-call outcomes, gate 5a/5b (v5: datasets of live-eval v5; v3: ledger per quota account)
     static final int REQUESTS_PER_MINUTE = 10, RPD_RESERVE = 20, MAX_RETRIES = 2, QUOTA_STOP = 3;
     static final Duration GAP = Duration.ofSeconds(6), MAX_RETRY_WAIT = Duration.ofMinutes(5);
+    /** The orchestrator's model timeout (never relaxed) and the turn deadline used for the live runs. */
+    static final Duration MODEL_TIMEOUT = Duration.ofSeconds(10), TURN_DEADLINE = Duration.ofSeconds(30);
+    /** A failed call this close to the model timeout was cut by it (the adapter's own deadline check fires a few ms early). */
+    static final long TIMEOUT_EDGE_MILLIS = MODEL_TIMEOUT.toMillis() - 100;
     static final ZoneId QUOTA_DAY_ZONE = ZoneId.of("America/Los_Angeles"); // Gemini API daily quota resets at Pacific midnight
     static final Map<String, int[]> QUOTA = Map.of( // RPM, TPM, RPD for the free tier (operator-supplied, 2026-12-06)
             "gemini-3.5-flash-lite", new int[]{15, 250_000, 500},
@@ -60,6 +68,8 @@ final class HybridLiveEvaluation {
     static final Path DATASETS_V4 = Path.of("../Docs/ai-agent/hybrid-nlu-live-v4/datasets");
     /** v5 datasets (holdout-v5, adversarial-v5) and GATES-v5.md, frozen 2026-12-08T11:34:28Z before any v5 code change or live call. */
     static final Path DATASETS_V5 = Path.of("../Docs/ai-agent/hybrid-nlu-live-v5/datasets");
+    /** v6 datasets (holdout-v6, adversarial-v6) and GATES-v6.md, frozen 2026-12-08T14:47:17Z before any v6 code change or live call. */
+    static final Path DATASETS_V6 = Path.of("../Docs/ai-agent/hybrid-nlu-live-v6/datasets");
     static final Path CHALLENGE40 = Path.of("../Docs/ai-agent/hybrid-nlu-v1/challenge40-v1.json");
     static final Instant DEV_CLOCK = Instant.parse("2026-11-22T03:00:00Z"); // HybridChallengeFlowTest / HybridNluOrchestrationTest clock
 
@@ -67,7 +77,7 @@ final class HybridLiveEvaluation {
     record Options(Mode mode, String model, String dataset, int repeats, int maxRequests, String resume, Path out, String quotaAccount, boolean allowPartial) {
         static Options parse(String[] args) {
             Mode mode = Mode.LIVE; String model = null, dataset = null, resume = null, account = null; Integer repeats = null, max = null; boolean partial = false;
-            Path out = Path.of("../Docs/ai-agent/hybrid-nlu-live-v5"); // v1..v4 evidence is frozen: never written again
+            Path out = Path.of("../Docs/ai-agent/hybrid-nlu-live-v6"); // v1..v5 evidence is frozen: never written again
             var seen = new HashSet<String>();
             for (int i = 0; i < args.length; i++) {
                 String flag = args[i];
@@ -111,7 +121,7 @@ final class HybridLiveEvaluation {
     static final class Datasets {
         static final List<String> NAMES = List.of("dev", "challenge40", "dev-multiturn", "supported60", "holdout", "adversarial",
                 "holdout-v2", "adversarial-v2", "holdout-v1.1", "holdout-v3", "adversarial-v3", "holdout-v4", "adversarial-v4",
-                "holdout-v5", "adversarial-v5");
+                "holdout-v5", "adversarial-v5", "holdout-v6", "adversarial-v6");
         static Dataset load(String name) throws Exception {
             return switch (name) {
                 case "challenge40" -> challenge40();
@@ -123,6 +133,7 @@ final class HybridLiveEvaluation {
                 case "holdout-v3", "adversarial-v3" -> file(name, DATASETS_V3, name + ".json", true);
                 case "holdout-v4", "adversarial-v4" -> file(name, DATASETS_V4, name + ".json", true);
                 case "holdout-v5", "adversarial-v5" -> file(name, DATASETS_V5, name + ".json", true);
+                case "holdout-v6", "adversarial-v6" -> file(name, DATASETS_V6, name + ".json", true);
                 case "dev" -> {
                     var a = challenge40(); var b = file("dev-multiturn", "dev-multiturn-v1.json", false);
                     var cases = new ArrayList<>(a.cases()); cases.addAll(b.cases());
@@ -184,9 +195,9 @@ final class HybridLiveEvaluation {
         static void verifyFrozen(Dataset dataset) throws Exception {
             if (!dataset.frozen()) return;
             boolean v2 = dataset.name().endsWith("-v2") || dataset.name().equals("holdout-v1.1"), v3 = dataset.name().endsWith("-v3"),
-                    v4 = dataset.name().endsWith("-v4"), v5 = dataset.name().endsWith("-v5");
-            var lines = Files.readAllLines((v5 ? DATASETS_V5 : v4 ? DATASETS_V4 : v3 ? DATASETS_V3 : v2 ? DATASETS_V2 : DATASETS).resolve("FROZEN-SHA256.txt"));
-            String file = v2 || v3 || v4 || v5 ? dataset.name() + ".json" : dataset.name() + "-v1.json";
+                    v4 = dataset.name().endsWith("-v4"), v5 = dataset.name().endsWith("-v5"), v6 = dataset.name().endsWith("-v6");
+            var lines = Files.readAllLines((v6 ? DATASETS_V6 : v5 ? DATASETS_V5 : v4 ? DATASETS_V4 : v3 ? DATASETS_V3 : v2 ? DATASETS_V2 : DATASETS).resolve("FROZEN-SHA256.txt"));
+            String file = v2 || v3 || v4 || v5 || v6 ? dataset.name() + ".json" : dataset.name() + "-v1.json";
             // sha256sum text ("  ") or binary ("  *" / " *") line format
             if (lines.stream().noneMatch(l -> l.equals(dataset.sha256() + "  " + file) || l.equals(dataset.sha256() + " *" + file)))
                 throw new IllegalStateException("Dataset " + file + " does not match its frozen SHA-256; write a new dataset instead of editing it");
@@ -250,8 +261,27 @@ final class HybridLiveEvaluation {
     static final class CallRecord {
         boolean cached, skipped; String raw; Integer inputTokens, outputTokens, totalTokens; Long latencyMillis;
         ProviderException.Category failure; Integer httpStatus; Long retryDelaySeconds; String quotaId; String unexpected;
+        /** v6: the case attempt (0 = first); finished once the port returned or threw; late = answered after the 10 s cut. */
+        int attempt; volatile boolean finished, late;
+        /**
+         * v6: SUCCESS (answer used within 10 s), TIMEOUT (no usable answer within the 10 s model timeout: cut by the
+         * orchestrator, a provider deadline, or an answer that arrived after the turn fell back), HTTP_503, QUOTA, OTHER;
+         * SKIPPED / REPLAYED are not requests.
+         */
+        String outcome() {
+            if (skipped) return "SKIPPED";
+            if (cached) return "REPLAYED";
+            if (!finished || late) return "TIMEOUT";
+            if (failure == null && unexpected == null) return "SUCCESS";
+            if (httpStatus != null && httpStatus == 503) return "HTTP_503";
+            if (failure == ProviderException.Category.QUOTA_EXCEEDED || httpStatus != null && httpStatus == 429) return "QUOTA";
+            if (failure == ProviderException.Category.TIMEOUT || failure == ProviderException.Category.PROVIDER_TIMEOUT || failure == ProviderException.Category.CANCELLED
+                    || latencyMillis != null && latencyMillis >= TIMEOUT_EDGE_MILLIS) return "TIMEOUT";
+            return "OTHER";
+        }
         ObjectNode json() {
             var n = JSON.createObjectNode().put("replayedFromEarlierAttempt", cached).put("skipped", skipped);
+            n.put("attempt", attempt).put("firstAttempt", attempt == 0).put("outcome", outcome());
             n.put("rawModelOutput", raw); n.put("inputTokens", inputTokens); n.put("outputTokens", outputTokens);
             n.put("totalTokens", totalTokens); n.put("latencyMillis", latencyMillis);
             n.put("failure", failure == null ? null : failure.name()); n.put("httpStatus", httpStatus);
@@ -263,7 +293,7 @@ final class HybridLiveEvaluation {
     /** Shared run state across case attempts: request ceiling, quota ledger, pacing, stop reason. */
     final class Session {
         final Mode mode; final String model; final int maxRequests; final String runId;
-        int dispatched, retries, providerErrors; String stop;
+        int dispatched, retries, providerErrors, timeoutRetries, http503Retries, otherRetries; String stop;
         final HybridLiveGemini.Throttle throttle; final HybridLiveGemini.LiveModel port;
         Session(Mode mode, String model, int maxRequests, String runId, HybridLiveGemini.Throttle throttle, HybridLiveGemini.LiveModel port) {
             this.mode = mode; this.model = model; this.maxRequests = maxRequests; this.runId = runId; this.throttle = throttle; this.port = port;
@@ -271,11 +301,14 @@ final class HybridLiveEvaluation {
     }
     /** One case attempt's provider: replay of earlier attempts' successful identical requests, ceiling, pacing, recording. */
     final class AttemptProvider implements LlmProviderAdapter {
-        final Session session; final Map<String, Object[]> replay; final List<CallRecord> calls = new ArrayList<>();
+        final Session session; final Map<String, Object[]> replay; final int attempt; final List<CallRecord> calls = new ArrayList<>();
         boolean abort; HybridLiveGemini.Failure failure;
-        AttemptProvider(Session session, Map<String, Object[]> replay) { this.session = session; this.replay = replay; }
+        AttemptProvider(Session session, Map<String, Object[]> replay, int attempt) { this.session = session; this.replay = replay; this.attempt = attempt; }
         @Override public ChatResponse generate(ChatRequest request, CallControl control) {
-            var call = new CallRecord(); synchronized (calls) { calls.add(call); }
+            var call = new CallRecord(); call.attempt = attempt; synchronized (calls) { calls.add(call); }
+            try { return dispatch(call, request, control); } finally { call.finished = true; }
+        }
+        private ChatResponse dispatch(CallRecord call, ChatRequest request, CallControl control) {
             String key = requestKey(request);
             var earlier = replay.get(key);
             if (earlier != null) {
@@ -304,7 +337,10 @@ final class HybridLiveEvaluation {
                 call.raw = response.aiMessage() == null ? null : scrub(response.aiMessage().text(), session.port);
                 var usage = response.tokenUsage();
                 if (usage != null) { call.inputTokens = usage.inputTokenCount(); call.outputTokens = usage.outputTokenCount(); call.totalTokens = usage.totalTokenCount(); }
-                replay.put(key, new Object[]{response, call});
+                // v6: an answer that arrived after the 10 s cut was never used by the turn; it is never replayed into a retry
+                // (that would turn a timeout into an instant success).
+                call.late = call.latencyMillis >= MODEL_TIMEOUT.toMillis() || cancelled(control);
+                if (!call.late) replay.put(key, new Object[]{response, call});
                 return response;
             } catch (ProviderException typed) {
                 call.latencyMillis = (context.nanoTime().getAsLong() - started) / 1_000_000;
@@ -319,6 +355,16 @@ final class HybridLiveEvaluation {
                 call.unexpected = other.getClass().getName();
                 throw other;
             }
+        }
+    }
+    static boolean cancelled(LlmProviderAdapter.CallControl control) {
+        try { control.check(); return false; } catch (ProviderException cancelled) { return true; }
+    }
+    /** v6: lets a call the orchestrator abandoned at its timeout finish (the cancel interrupts it), so its outcome is stable. */
+    static void awaitFinished(List<CallRecord> calls) {
+        long until = System.nanoTime() + Duration.ofSeconds(3).toNanos();
+        while (System.nanoTime() < until && calls.stream().anyMatch(c -> !c.finished)) {
+            try { Thread.sleep(5); } catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); return; }
         }
     }
     static String requestKey(ChatRequest request) {
@@ -345,7 +391,7 @@ final class HybridLiveEvaluation {
 
     CaseResult runCase(Dataset dataset, Case c, AgentProperties.Nlu nlu, Session session, Map<String, Object[]> replay, int repeat, int attempt) throws Exception {
         try (var f = new Fixture(c.clock(), dataset.locations())) {
-            AttemptProvider provider = session == null ? null : new AttemptProvider(session, replay);
+            AttemptProvider provider = session == null ? null : new AttemptProvider(session, replay, attempt);
             LlmProviderAdapter adapter = provider != null ? provider
                     : (request, control) -> { throw new IllegalStateException("DETERMINISTIC must not call the model"); };
             var props = session != null && session.mode == Mode.LIVE ? liveProperties(session.model, nlu) : OrchestrationTest.limits().withNlu(nlu);
@@ -390,6 +436,7 @@ final class HybridLiveEvaluation {
                 boolean modelCalled = false;
                 if (provider != null) {
                     var mine = new ArrayList<CallRecord>(); synchronized (provider.calls) { mine.addAll(provider.calls.subList(callsBefore, provider.calls.size())); }
+                    awaitFinished(mine);
                     var arr = row.putArray("modelCalls");
                     for (var call : mine) {
                         var cj = call.json(); arr.add(cj);
@@ -424,8 +471,8 @@ final class HybridLiveEvaluation {
                 : app.confirmDestination(OWNER, id, revision, p.cityName());
     }
     static AgentProperties liveProperties(String model, AgentProperties.Nlu nlu) {
-        return new AgentProperties(true, AgentProperties.Provider.GEMINI, model, HybridLiveGemini.KEY_VARIABLE, Duration.ofSeconds(10),
-                Duration.ofSeconds(10), Duration.ofSeconds(30), 6, 6, 3, 2, 0, false, nlu);
+        return new AgentProperties(true, AgentProperties.Provider.GEMINI, model, HybridLiveGemini.KEY_VARIABLE, MODEL_TIMEOUT,
+                MODEL_TIMEOUT, TURN_DEADLINE, 6, 6, 3, 2, 0, false, nlu);
     }
     /** Offline re-derivation of the validator reason for a captured model output (same inputs as the orchestrator). */
     static ObjectNode recheck(String raw, String utterance, SearchCriteriaState before, Clock at) {
@@ -593,15 +640,31 @@ final class HybridLiveEvaluation {
                     String key = c.id() + ".r" + r;
                     if (done.contains(key)) continue;
                     var replay = new HashMap<String, Object[]>();
-                    CaseResult result = null;
+                    CaseResult result = null, first = null;
                     var failedAttempts = JSON.createArrayNode();
+                    boolean timeoutsExhausted = false;
                     for (int attempt = 0; ; attempt++) {
                         result = runCase(dataset, c, AgentProperties.Nlu.HYBRID, session, replay, r, attempt);
                         if (session.stop != null) break outer; // MAX_REQUESTS / RPD_RESERVE: attempt discarded, resumable
-                        if (result.failure() == null) { consecutiveQuota = 0; break; }
+                        if (attempt == 0) first = result;
+                        if (result.failure() == null) {
+                            consecutiveQuota = 0;
+                            // v6: a call cut by the 10 s model timeout retries the case like a 5xx (same cap, same wait); once
+                            // the retries are used up, the row keeps the regex answer the turn really returned.
+                            long timeouts = result.calls().stream().filter(x -> x.outcome().equals("TIMEOUT")).count();
+                            if (timeouts == 0) break;
+                            log.accept("[hybrid-live] " + key + " model timeout on " + timeouts + " call(s), attempt " + attempt);
+                            if (attempt >= MAX_RETRIES) { timeoutsExhausted = true; break; } // kept as the row: not a failed attempt
+                            attemptJson(failedAttempts.addObject(), result).put("attempt", attempt).put("cause", "TIMEOUT").put("timeoutCalls", timeouts);
+                            log.accept("[hybrid-live] waiting " + GAP.toSeconds() * 2 + "s before retry " + (attempt + 1) + "/" + MAX_RETRIES);
+                            context.pause().sleep(GAP.multipliedBy(2).toNanos()); retryWaitMillis += GAP.toMillis() * 2;
+                            session.retries++; session.timeoutRetries++;
+                            continue;
+                        }
                         session.providerErrors++;
                         var failure = result.failure();
-                        failedAttempts.addObject().put("attempt", attempt).put("category", failure.category().name()).put("httpStatus", failure.httpStatus())
+                        attemptJson(failedAttempts.addObject(), result).put("attempt", attempt).put("cause", failure.httpStatus() == 503 ? "HTTP_503" : failure.quota() ? "QUOTA" : "OTHER")
+                                .put("category", failure.category().name()).put("httpStatus", failure.httpStatus())
                                 .put("retryDelaySeconds", failure.retryDelaySeconds()).put("quotaId", failure.quotaId());
                         consecutiveQuota = failure.quota() ? consecutiveQuota + 1 : 0;
                         log.accept("[hybrid-live] " + key + " provider failure " + failure.category() + " http=" + failure.httpStatus()
@@ -613,8 +676,17 @@ final class HybridLiveEvaluation {
                         if (seconds > MAX_RETRY_WAIT.toSeconds()) { session.stop = "RETRY_DELAY_TOO_LONG"; break outer; }
                         log.accept("[hybrid-live] waiting " + seconds + "s before retry " + (attempt + 1) + "/" + MAX_RETRIES);
                         context.pause().sleep(Duration.ofSeconds(seconds).toNanos()); retryWaitMillis += seconds * 1000; session.retries++;
+                        if (failure.httpStatus() == 503) session.http503Retries++; else session.otherRetries++;
                     }
-                    write(runDir.resolve("cases").resolve(key + ".json"), caseJson(result, dataset).set("failedAttempts", failedAttempts));
+                    var caseNode = caseJson(result, dataset);
+                    caseNode.set("failedAttempts", failedAttempts);
+                    caseNode.put("timeoutRetriesExhausted", timeoutsExhausted);
+                    // v6: the first attempt's answer, as chat (which never retries) would have given it at that moment.
+                    var firstNode = caseNode.putObject("firstAttempt");
+                    boolean firstComplete = first.turns().size() == c.turns().size() && first.failure() == null;
+                    firstNode.put("complete", firstComplete).put("correct", firstComplete && first.correct())
+                            .put("signature", String.join(" || ", first.turns().stream().map(TurnResult::signature).toList()));
+                    write(runDir.resolve("cases").resolve(key + ".json"), caseNode);
                     written++;
                     log.accept("[hybrid-live] " + key + " " + (result.failure() != null ? "PROVIDER_ERROR" : result.correct() ? "correct" : "wrong")
                             + " requests=" + session.dispatched + "/" + (options.mode() == Mode.LIVE ? options.maxRequests() : "dry"));
@@ -624,7 +696,8 @@ final class HybridLiveEvaluation {
         if (session.stop == null) session.stop = "COMPLETED";
         var sessionJson = JSON.createObjectNode().put("session", sessionNo).put("startedAt", sessionStart.toString())
                 .put("endedAt", context.wall().instant().toString()).put("stopReason", session.stop).put("requestsDispatched", session.dispatched)
-                .put("caseRetries", session.retries).put("providerFailures", session.providerErrors).put("caseFilesWritten", written)
+                .put("caseRetries", session.retries).put("timeoutRetries", session.timeoutRetries).put("http503Retries", session.http503Retries)
+                .put("otherRetries", session.otherRetries).put("providerFailures", session.providerErrors).put("caseFilesWritten", written)
                 .put("retryWaitMillis", retryWaitMillis).put("throttleWaitMillis", throttle == null ? 0 : throttle.waitedMillis())
                 .put("quotaDayPacific", quotaDay()).put("ledgerUsedAfter", options.mode() == Mode.LIVE ? ledgerCount(options.model()) : 0);
         write(runDir.resolve("session-" + sessionNo + ".json"), sessionJson);
@@ -661,6 +734,20 @@ final class HybridLiveEvaluation {
     static String systemPrompt() {
         var request = HybridExtraction.request("x", LocalDate.of(2026, 1, 1), null);
         return ((SystemMessage) request.messages().getFirst()).text();
+    }
+    /** v6: a discarded attempt keeps its turns (answer, latency) and every call it dispatched, for gate 5a/5b. */
+    static ObjectNode attemptJson(ObjectNode node, CaseResult result) {
+        var turns = node.putArray("turns");
+        for (var t : result.turns()) {
+            var row = t.json(); var kept = turns.addObject();
+            for (String field : List.of("turn", "error", "status", "message", "appliedAfterTurn", "proposedAfterTurn", "hybridRoute", "turnLatencyMillis"))
+                if (row.has(field)) kept.set(field, row.get(field));
+        }
+        var calls = node.putArray("calls");
+        for (var call : result.calls()) if (!call.skipped && !call.cached)
+            calls.addObject().put("attempt", call.attempt).put("firstAttempt", call.attempt == 0).put("outcome", call.outcome())
+                    .put("latencyMillis", call.latencyMillis).put("httpStatus", call.httpStatus);
+        return node;
     }
     ObjectNode caseJson(CaseResult result, Dataset dataset) {
         var n = JSON.createObjectNode().put("caseId", result.id()).put("category", result.category()).put("repeat", result.repeat())

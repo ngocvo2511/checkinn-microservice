@@ -371,6 +371,124 @@ class HybridLiveEvaluationTest {
         assertThat(HybridLiveEvaluation.Datasets.load("holdout-v5").cases()).hasSize(72);
         assertThat(HybridLiveEvaluation.Datasets.load("adversarial-v5").cases()).hasSize(16);
     }
+    @Test void v6DatasetsLoadMatchTheirFrozenDigestsAndKeepTheirCaseCounts() throws Exception {
+        for (String name : List.of("holdout-v6", "adversarial-v6")) {
+            var dataset = HybridLiveEvaluation.Datasets.load(name);
+            assertThat(dataset.frozen()).as(name).isTrue();
+            HybridLiveEvaluation.Datasets.verifyFrozen(dataset);
+        }
+        assertThat(HybridLiveEvaluation.Datasets.load("holdout-v6").cases()).hasSize(74);
+        assertThat(HybridLiveEvaluation.Datasets.load("adversarial-v6").cases()).hasSize(14);
+    }
+    static final HybridLiveGemini.Failure MODEL_TIMEOUT = new HybridLiveGemini.Failure(ProviderException.Category.TIMEOUT, 0, null, null);
+    JsonNode caseFile(String suffix, String name) throws Exception {
+        return HybridLiveEvaluation.JSON.readTree(Files.readAllBytes(runDir(suffix).resolve("cases").resolve(name)));
+    }
+    /** v6 decision 2: a timed-out call retries the case like a 503; the retry is a ledger request; the first attempt is kept. */
+    @Test void aTimedOutCallRetriesTheCaseRecordsTheFirstAttemptAndCountsTheRetryInTheLedger() throws Exception {
+        dryRun("supported60");
+        var port = new Scripted(i -> i == 0 ? MODEL_TIMEOUT : CLARIFY);
+        var summary = harness(liveEnv(), port).run(options("--model", MODEL, "--dataset", "supported60", "--max-requests", "30"));
+        assertThat(summary.path("stopReason").asText()).isEqualTo("COMPLETED");
+        var first = caseFile("-supported60", "VNE1-008.r1.json");
+        assertThat(first.path("status").asText()).isEqualTo("OK");
+        assertThat(first.path("attempts").asInt()).isEqualTo(2);
+        assertThat(first.path("timeoutRetriesExhausted").asBoolean()).isFalse();
+        var failed = first.path("failedAttempts").path(0);
+        assertThat(failed.path("cause").asText()).isEqualTo("TIMEOUT");
+        assertThat(failed.path("calls").path(0).path("outcome").asText()).isEqualTo("TIMEOUT");
+        assertThat(failed.path("calls").path(0).path("firstAttempt").asBoolean()).isTrue();
+        assertThat(failed.path("turns").path(0).path("hybridRoute").has("MODEL_FAILED")).isTrue();
+        var kept = first.path("turns").path(0).path("modelCalls").path(0);
+        assertThat(kept.path("attempt").asInt()).isEqualTo(1);
+        assertThat(kept.path("firstAttempt").asBoolean()).isFalse();
+        assertThat(kept.path("outcome").asText()).isEqualTo("SUCCESS");
+        assertThat(first.path("firstAttempt").path("complete").asBoolean()).isTrue();
+        assertThat(Files.readAllLines(temp.resolve("ledger.log"))).hasSize(port.calls.get()).hasSize(9); // 8 routed cases + 1 retry
+        var session = HybridLiveEvaluation.JSON.readTree(Files.readAllBytes(runDir("-supported60").resolve("session-1.json")));
+        assertThat(session.path("timeoutRetries").asInt()).isEqualTo(1);
+        assertThat(session.path("http503Retries").asInt()).isZero();
+        var b = summary.path("gate5").path("b");
+        assertThat(b.path("calls").asInt()).isEqualTo(9);
+        assertThat(b.path("firstAttemptCalls").asInt()).isEqualTo(8);
+        assertThat(b.path("firstAttemptTimeouts").asInt()).isEqualTo(1);
+        assertThat(b.path("firstAttemptTimeoutPct").asDouble()).isEqualTo(12.5);
+        assertThat(b.path("firstAttemptTimeoutWithin5Pct").asBoolean()).isFalse();
+        assertThat(b.path("completedCalls").asInt()).isEqualTo(8);
+        assertThat(b.path("timeoutRetries").asInt()).isEqualTo(1);
+        assertThat(summary.path("gate5").path("a").path("pass").asBoolean()).isTrue();
+    }
+    /** Retries used up: the row is the regex answer the turn really returned (not a PROVIDER_ERROR), scored as such. */
+    @Test void timeoutsBeyondTheRetriesKeepTheRegexAnswerAsTheRow() throws Exception {
+        dryRun("supported60");
+        var unavailable = new HybridLiveGemini.Failure(ProviderException.Category.UNAVAILABLE, 503, null, null);
+        var port = new Scripted(i -> i < 3 ? MODEL_TIMEOUT : i == 3 ? unavailable : CLARIFY);
+        var summary = harness(liveEnv(), port).run(options("--model", MODEL, "--dataset", "supported60", "--max-requests", "30"));
+        var first = caseFile("-supported60", "VNE1-008.r1.json");
+        assertThat(first.path("status").asText()).isEqualTo("OK");
+        assertThat(first.path("attempts").asInt()).isEqualTo(3);
+        assertThat(first.path("timeoutRetriesExhausted").asBoolean()).isTrue();
+        assertThat(first.path("failedAttempts")).hasSize(2); // the kept third attempt is the row, not a failed attempt
+        assertThat(first.path("turns").path(0).path("modelCalls").path(0).path("outcome").asText()).isEqualTo("TIMEOUT");
+        assertThat(first.path("turns").path(0).path("hybridRoute").has("MODEL_FAILED")).isTrue();
+        var deterministic = HybridLiveEvaluation.JSON.readTree(Files.readAllBytes(runDir("-supported60").resolve("deterministic.json")));
+        var det = deterministic.path("cases").path(0);
+        assertThat(det.path("caseId").asText()).isEqualTo("VNE1-001");
+        for (var c : deterministic.path("cases")) if (c.path("caseId").asText().equals("VNE1-008")) det = c;
+        assertThat(first.path("signature")).isEqualTo(det.path("signature"));
+        assertThat(first.path("correct")).isEqualTo(det.path("correct"));
+        // The next case's 503 is a retried 5xx, counted apart from the timeouts.
+        assertThat(caseFile("-supported60", "VNE1-011.r1.json").path("failedAttempts").path(0).path("cause").asText()).isEqualTo("HTTP_503");
+        var b = summary.path("gate5").path("b");
+        assertThat(b.path("timeoutRetries").asInt()).isEqualTo(2);
+        assertThat(b.path("http503Retries").asInt()).isEqualTo(1);
+        assertThat(b.path("timeoutCalls").asInt()).isEqualTo(3);
+        assertThat(b.path("http503Calls").asInt()).isEqualTo(1);
+        assertThat(b.path("firstAttemptTimeouts").asInt()).isEqualTo(1);
+        var a = summary.path("gate5").path("a");
+        assertThat(a.path("failedCallTurns").asInt()).isEqualTo(4); // 3 timed-out turns of VNE1-008 + the 503 turn of VNE1-011
+        assertThat(a.path("comparableFailedCallTurns").asInt()).isEqualTo(4);
+        assertThat(a.path("fallbackMismatches").asInt()).isZero();
+        assertThat(a.path("pass").asBoolean()).isTrue();
+        assertThat(summary.path("hybrid").path("firstAttemptOnly").path("perRepeat").path(0).path("completedCases").asInt()).isEqualTo(60);
+    }
+    /** An answer that arrives after the 10 s cut was never used by the turn: a TIMEOUT, and never replayed into a retry. */
+    @Test void aLateAnswerIsATimeoutAndIsNeverReplayed() throws Exception {
+        var evaluation = harness(Map.of(), null);
+        var dataset = HybridLiveEvaluation.Datasets.load("supported60");
+        var c = dataset.cases().stream().filter(x -> x.id().equals("VNE1-008")).findFirst().orElseThrow();
+        var late = new Scripted(i -> { nanos.addAndGet(Duration.ofSeconds(11).toNanos()); return CLARIFY; });
+        var session = evaluation.new Session(HybridLiveEvaluation.Mode.DRY_RUN, "dry", Integer.MAX_VALUE, "t", null, late);
+        var replay = new HashMap<String, Object[]>();
+        var result = evaluation.runCase(dataset, c, com.example.aiagent.config.AgentProperties.Nlu.HYBRID, session, replay, 1, 0);
+        assertThat(result.calls().getFirst().outcome()).isEqualTo("TIMEOUT");
+        assertThat(replay).isEmpty();
+        var onTime = new Scripted(i -> CLARIFY);
+        var ok = evaluation.runCase(dataset, c, com.example.aiagent.config.AgentProperties.Nlu.HYBRID,
+                evaluation.new Session(HybridLiveEvaluation.Mode.DRY_RUN, "dry", Integer.MAX_VALUE, "t", null, onTime), replay, 1, 0);
+        assertThat(ok.calls().getFirst().outcome()).isEqualTo("SUCCESS");
+        assertThat(replay).hasSize(1);
+    }
+    /** Gate 5a fails on a turn past the 30 s deadline, or on a failed-call turn whose answer differs from the regex one. */
+    @Test void gate5aFailsOnATurnPastTheDeadlineOrAFallbackThatIsNotTheRegexAnswer() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        java.util.function.BiFunction<String, Long, JsonNode> row = (status, latency) -> {
+            try { return mapper.readTree("{\"repeat\":1,\"status\":\"OK\",\"correct\":false,\"turns\":[{\"turn\":1,\"status\":\"" + status + "\",\"message\":\"m\","
+                    + "\"appliedAfterTurn\":{},\"proposedAfterTurn\":{},\"hybridRoute\":{\"MODEL_FAILED\":1},\"turnLatencyMillis\":" + latency
+                    + ",\"modelCalls\":[{\"attempt\":0,\"firstAttempt\":true,\"outcome\":\"TIMEOUT\",\"latencyMillis\":10001}]}]}"); }
+            catch (Exception e) { throw new RuntimeException(e); }
+        };
+        var det = Map.of("A", row.apply("NLU_CLARIFICATION", 5L));
+        var run = Files.createDirectories(temp.resolve("gate5"));
+        assertThat(HybridLiveSummary.gate5(run, det, Map.of("A", Map.of(1, row.apply("NLU_CLARIFICATION", 10_020L)))).path("a").path("pass").asBoolean()).isTrue();
+        var slow = HybridLiveSummary.gate5(run, det, Map.of("A", Map.of(1, row.apply("NLU_CLARIFICATION", 30_001L))));
+        assertThat(slow.path("a").path("turnsOverDeadline").asInt()).isEqualTo(1);
+        assertThat(slow.path("a").path("pass").asBoolean()).isFalse();
+        var differs = HybridLiveSummary.gate5(run, det, Map.of("A", Map.of(1, row.apply("NEED_DATES", 10_020L))));
+        assertThat(differs.path("a").path("fallbackMismatches").asInt()).isEqualTo(1);
+        assertThat(differs.path("a").path("pass").asBoolean()).isFalse();
+        assertThat(differs.path("b").path("completedP95Millis").isNull()).isTrue(); // a cut call is never a completed latency
+    }
     /** GATES-v5.md: a worsened row is safe only if no value DET did not apply is applied and the wrong turn did not search. */
     @Test void gate3v5CountsOnlySafeWorsenedRowsAndCapsThemAtTwoPercent() throws Exception {
         var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
