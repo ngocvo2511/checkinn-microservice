@@ -93,6 +93,7 @@ def main():
             payment_id = str(uuid.UUID(payment['orderId']))
             params = {'vnp_TxnRef': payment_id, 'vnp_TmnCode': settings['VNPAY_TMN_CODE'], 'vnp_Amount': '1',
                       'vnp_ResponseCode': '00', 'vnp_TransactionStatus': '00',
+                      'vnp_PayDate': (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7)).strftime('%Y%m%d%H%M%S'),
                       'vnp_TransactionNo': str(100000000000000 + secrets.randbelow(899999999999999))}
             def callback():
                 query = urllib.parse.urlencode(sorted(params.items()))
