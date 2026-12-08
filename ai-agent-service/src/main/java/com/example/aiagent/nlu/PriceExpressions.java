@@ -19,7 +19,8 @@ import java.util.regex.*;
  * approximate word (digits, or number words only), and the unaccented "co"/"chung" are not approximate words.
  *
  * <p>Direction words for an exact bound: "tối đa / không quá / trở xuống" are only an upper bound; "từ / trên / ít nhất /
- * tối thiểu / trở lên" only a lower bound; "từ X đến Y" and "X–Y" are both. "dưới" keeps its own (strict) rule elsewhere.
+ * tối thiểu / trở lên" only a lower bound; "từ X đến Y" and "X–Y" are both. v4 (decision 08/12/2026): "dưới X" is an upper
+ * bound like "tối đa X" (direction {@link Direction#BELOW} stays distinct for callers that need it); "không dưới" never is.
  */
 public final class PriceExpressions {
     public enum Direction { MIN, MAX, RANGE, BELOW, NONE, CONFLICT }
@@ -67,6 +68,8 @@ public final class PriceExpressions {
     private static BigDecimal round(BigDecimal value) {
         return value.divide(STEP, 0, RoundingMode.HALF_UP).multiply(STEP);
     }
+    /** "1.000.000đ/đêm" */
+    public static String perNight(BigDecimal amount) { return format(amount) + "đ/đêm"; }
     static String format(BigDecimal amount) {
         var digits = amount.setScale(0, RoundingMode.UNNECESSARY).toPlainString();
         var out = new StringBuilder();
@@ -161,6 +164,11 @@ public final class PriceExpressions {
         return result;
     }
     private static boolean startsWithWord(String text, String word) { return text.equals(word) || text.startsWith(word + " "); }
+
+    /** v4: "không dưới" (a negated upper bound) anywhere in the normalized sentence; such a "dưới" is never maxPrice. */
+    public static boolean negatedBelow(String normalizedSentence) {
+        return Pattern.compile("(?<![a-z])khong duoi(?![a-z])").matcher(normalizedSentence).find();
+    }
 
     /** Direction of an exact (non-approximate) price phrase. */
     public static Direction direction(String phrase) {

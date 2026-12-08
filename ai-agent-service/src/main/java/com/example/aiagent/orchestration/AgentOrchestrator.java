@@ -329,16 +329,27 @@ public final class AgentOrchestrator implements AutoCloseable {
      * answer says which range is used so the user can restate an exact bound. Code-computed values only.
      */
     private static ReadOutcome withApproximatePrice(ReadOutcome read, String message, Map<String, SearchCriteriaState.Slot> patch, SearchCriteriaState criteria) {
-        if (read.answer() == null || !patch.containsKey("minPrice") || !patch.containsKey("maxPrice")) return read;
+        if (read.answer() == null) return read;
+        String note = belowNote(message, patch, criteria);
         var approximates = com.example.aiagent.nlu.PriceExpressions.approximate(message);
-        if (approximates.size() != 1) return read;
-        var range = approximates.getFirst().range();
-        var min = criteria.confirmed("minPrice"); var max = criteria.confirmed("maxPrice");
-        if (min == null || max == null || min.decimalValue().compareTo(range.min()) != 0 || max.decimalValue().compareTo(range.max()) != 0) return read;
+        if (note == null && patch.containsKey("minPrice") && patch.containsKey("maxPrice") && approximates.size() == 1) {
+            var range = approximates.getFirst().range();
+            var min = criteria.confirmed("minPrice"); var max = criteria.confirmed("maxPrice");
+            if (min != null && max != null && min.decimalValue().compareTo(range.min()) == 0 && max.decimalValue().compareTo(range.max()) == 0)
+                note = "Mình đang tìm với giá khoảng " + range.display() + " (quanh mức bạn nêu, ±20%). Muốn giới hạn khác, bạn gõ lại, ví dụ \"tối đa 900k/đêm\".";
+        }
+        if (note == null) return read;
         var answer = read.answer();
-        String note = "Mình đang tìm với giá khoảng " + range.display() + " (quanh mức bạn nêu, ±20%). Muốn giới hạn khác, bạn gõ lại, ví dụ \"tối đa 900k/đêm\".";
         return new ReadOutcome(new GroundingGate.Answer(answer.category(), note + " " + answer.message(), answer.facts()),
                 read.completed(), read.evidence(), read.observations(), read.history());
+    }
+    /** Decision 08/12/2026 (v4): "dưới X/đêm" was applied as maxPrice X; the answer states the inclusive filter used. */
+    private static String belowNote(String message, Map<String, SearchCriteriaState.Slot> patch, SearchCriteriaState criteria) {
+        if (!patch.containsKey("maxPrice") || patch.containsKey("minPrice") || criteria.confirmed("maxPrice") == null) return null;
+        String sentence = VietnameseParser.normalize(message);
+        if (com.example.aiagent.nlu.PriceExpressions.direction(sentence) != com.example.aiagent.nlu.PriceExpressions.Direction.BELOW
+                || com.example.aiagent.nlu.PriceExpressions.negatedBelow(sentence)) return null;
+        return "Mình đang lọc giá tối đa " + com.example.aiagent.nlu.PriceExpressions.perNight(criteria.confirmed("maxPrice").decimalValue()) + ".";
     }
     /** HYBRID step result: the resolution to apply and an optional answer (unsupported, destination question, confirmation). */
     private record HybridStep(VietnameseContextResolver.Resolution resolution, GroundingGate.Answer answer) {}

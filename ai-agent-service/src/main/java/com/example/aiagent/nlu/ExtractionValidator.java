@@ -239,7 +239,7 @@ public final class ExtractionValidator {
             String span = normalize(draftSlot.span());
             if (draftSlot.inferred()) return "INFERRED_PRICE";
             String phrase = PriceExpressions.phrase(span, sentence);
-            if (span.contains("duoi") || phrase.contains("duoi") || !PER_NIGHT.matcher(sentence).find()) return "PRICE_SCOPE";
+            if (!PER_NIGHT.matcher(sentence).find()) return "PRICE_SCOPE";
             var value = draftSlot.value().decimalValue();
             var near = approximateFor(span, sentence, approximates);
             if (near != null) {
@@ -251,7 +251,13 @@ public final class ExtractionValidator {
             exact = true;
             var direction = PriceExpressions.direction(phrase);
             switch (direction) {
-                case MIN, MAX -> {
+                case MIN, MAX, BELOW -> {
+                    // Decision 08/12/2026 (v4): "dưới X/đêm" is maxPrice X, like "tối đa X". "không dưới X" is never an upper
+                    // bound, and the separate "giá tham khảo dưới X" feature keeps its own (regex) rule.
+                    if (direction == PriceExpressions.Direction.BELOW) {
+                        if (sentence.contains("gia tham khao")) return "PRICE_SCOPE";
+                        if (PriceExpressions.negatedBelow(sentence)) return "PRICE_DIRECTION";
+                    }
                     if (!entry.getKey().equals(direction == PriceExpressions.Direction.MIN ? "minPrice" : "maxPrice")) return "PRICE_DIRECTION";
                     var amount = PriceExpressions.money(span);
                     if (amount == null || amount.compareTo(value) != 0) return "NUMBER_MISMATCH";
@@ -264,7 +270,6 @@ public final class ExtractionValidator {
                     range = true;
                     patch.put(entry.getKey(), new SearchCriteriaState.Slot(JSON.getNodeFactory().numberNode(amount), SearchCriteriaState.Origin.USER_PROVIDED));
                 }
-                case BELOW -> { return "PRICE_SCOPE"; }
                 default -> { return "PRICE_DIRECTION"; }
             }
         }

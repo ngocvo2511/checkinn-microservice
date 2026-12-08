@@ -79,9 +79,23 @@ class HybridPriceAndHotelNameRulesTest {
     // v3: the review bug. Unaccented "co" (có) was read as "cỡ" and any word before "triệu" as the amount, so the fast
     // path applied 1.6–2.4 million to "có phòng dưới hai triệu mỗi đêm". Never a range, never a bound from it.
     @Test void unaccentedCoIsNeverAnApproximatePriceOnTheFastPath() {
-        for (String sentence : List.of("tim khach san o da lat co phong duoi hai trieu moi dem", "co gia hai trieu moi dem o vung tau khong",
+        for (String sentence : List.of("co gia hai trieu moi dem o vung tau khong",
                 "toi co 1 trieu, tim ks o hue", "chung 2 trieu thi o nha trang co khong"))
             assertThat(regex(sentence)).as(sentence).containsKey("ASK").doesNotContainKeys("minPrice", "maxPrice");
+        // v4 (decision 08/12/2026): "có phòng dưới hai triệu mỗi đêm" is the upper bound 2 million, still never a 1.6–2.4M range.
+        assertThat(regex("tim khach san o da lat co phong duoi hai trieu moi dem")).containsEntry("maxPrice", "2000000").doesNotContainKeys("ASK", "minPrice");
+    }
+    // v4 (decision 08/12/2026): "dưới X/đêm" = maxPrice X on the fast path, the same path as "tối đa X".
+    @Test void belowPerNightIsAnUpperBoundOnTheFastPath() {
+        assertThat(regex("Nha Trang dưới 1 triệu/đêm")).containsEntry("maxPrice", "1000000").doesNotContainKeys("ASK", "minPrice");
+        assertThat(regex("tim khach san o vung tau duoi 2 trieu/dem")).containsEntry("maxPrice", "2000000").doesNotContainKeys("ASK", "minPrice");
+        assertThat(regex("Hà Nội giá dưới 1,5 triệu mỗi đêm")).containsEntry("maxPrice", "1500000").doesNotContainKeys("ASK", "minPrice");
+        // Kept rules: no per-night scope, hedged "tầm dưới", a negated "không dưới", a star bound and min above max are asked.
+        for (String sentence : List.of("Đà Nẵng dưới 1 triệu", "Huế tầm dưới 800k/đêm", "tam duoi 900k/dem o hue", "Nha Trang không dưới 800k/đêm",
+                "Phòng dưới 3 sao ở Huế, tối đa 1 triệu/đêm", "Đà Lạt dưới 1 triệu/đêm, trên 2 triệu/đêm", "Huế dưới 0đ/đêm"))
+            assertThat(regex(sentence)).as(sentence).containsKey("ASK").doesNotContainKeys("minPrice", "maxPrice", "starRatings");
+        // The separate reference-price feature is unchanged.
+        assertThat(regex("Tìm khách sạn ở Nha Trang giá tham khảo dưới 2 triệu")).containsEntry("maxPrice", "2000000").containsEntry("referencePriceExclusive", "true");
     }
     @Test void aPriceRangeWithMixedUnitsIsNotANegativeQuantity() {
         assertThat(regex("Tìm phòng ở Vũng Tàu 700k-1 triệu/đêm")).containsKey("ASK").doesNotContainKeys("minPrice", "maxPrice");
@@ -154,8 +168,9 @@ class HybridPriceAndHotelNameRulesTest {
         assertThat(check("Ở Đà Lạt 1 triệu/đêm trở lên", draft("CRITERIA", "SEARCH", "{\"maxPrice\":" + slot(1000000, "1 triệu/đêm", false) + "}", "null", "[]")).reason()).isEqualTo("PRICE_DIRECTION");
         assertThat(check("Ở Đà Lạt giá 1 triệu mỗi đêm", draft("CRITERIA", "SEARCH", "{\"maxPrice\":" + slot(1000000, "1 triệu mỗi đêm", false) + "}", "null", "[]")).reason()).isEqualTo("PRICE_DIRECTION");
         assertThat(check("Ở Đà Lạt từ 500k trở xuống mỗi đêm", draft("CRITERIA", "SEARCH", "{\"maxPrice\":" + slot(500000, "từ 500k trở xuống", false) + "}", "null", "[]")).reason()).isEqualTo("PRICE_DIRECTION");
-        // "dưới" keeps the existing rule.
-        assertThat(check("Ở Đà Lạt dưới 1 triệu mỗi đêm", draft("CRITERIA", "SEARCH", "{\"maxPrice\":" + slot(1000000, "1 triệu mỗi đêm", false) + "}", "null", "[]")).reason()).isEqualTo("PRICE_SCOPE");
+        // v4 (decision 08/12/2026): "dưới X" right before the span is an upper bound, never a lower one.
+        assertThat(check("Ở Đà Lạt dưới 1 triệu mỗi đêm", draft("CRITERIA", "SEARCH", "{\"maxPrice\":" + slot(1000000, "1 triệu mỗi đêm", false) + "}", "null", "[]")).kind()).isEqualTo(ExtractionValidator.Kind.ACCEPTED);
+        assertThat(check("Ở Đà Lạt dưới 1 triệu mỗi đêm", draft("CRITERIA", "SEARCH", "{\"minPrice\":" + slot(1000000, "dưới 1 triệu", false) + "}", "null", "[]")).reason()).isEqualTo("PRICE_DIRECTION");
     }
     @Test void rangesNeedBothBoundsAndAnOrder() {
         String sentence = "Ở Huế giá từ 500 nghìn đến 1 triệu một đêm";
@@ -238,8 +253,14 @@ class HybridPriceAndHotelNameRulesTest {
         for (String span : List.of("co phong duoi hai trieu moi dem", "hai trieu moi dem", "duoi hai trieu"))
             for (String field : List.of("maxPrice", "minPrice")) {
                 var o = check(sentence, draft("CRITERIA", "SEARCH", "{" + city("Đà Lạt", "da lat") + ",\"" + field + "\":" + slot(2000000, span, false) + "}", "null", "[]"));
-                assertThat(o.kind()).as(span + field).isEqualTo(ExtractionValidator.Kind.REJECTED);
-                assertThat(o.patch()).isEmpty();
+                if (field.equals("maxPrice")) { // v4: "dưới hai triệu" = maxPrice 2.000.000 only, never a range
+                    assertThat(o.kind()).as(span + field).isEqualTo(ExtractionValidator.Kind.ACCEPTED);
+                    assertThat(o.patch().get("maxPrice").value().decimalValue()).isEqualByComparingTo("2000000");
+                    assertThat(o.patch()).doesNotContainKey("minPrice");
+                } else {
+                    assertThat(o.kind()).as(span + field).isEqualTo(ExtractionValidator.Kind.REJECTED);
+                    assertThat(o.patch()).isEmpty();
+                }
             }
         var gia = check("co gia hai trieu moi dem", draft("CRITERIA", "SEARCH", "{\"maxPrice\":" + slot(2000000, "co gia hai trieu moi dem", false) + "}", "null", "[]"));
         assertThat(gia.reason()).isEqualTo("PRICE_DIRECTION");

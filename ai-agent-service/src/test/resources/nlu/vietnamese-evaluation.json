@@ -74,8 +74,8 @@
     "id": "VI09",
     "input": "giá dưới 1 triệu một đêm",
     "intent": "REFINE",
-    "criteria": {},
-    "clarification": true
+    "criteria": {"maxPrice": 1000000},
+    "clarification": false
   },
   {
     "id": "VI10",

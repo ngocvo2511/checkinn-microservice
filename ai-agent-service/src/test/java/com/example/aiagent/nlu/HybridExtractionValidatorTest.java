@@ -77,7 +77,13 @@ class HybridExtractionValidatorTest {
     @Test void moneyNeedsPerNightScopeAndNeverAStrictBoundOrInference() {
         String city = "\"cityName\":" + slot("Huế", "Huế", false);
         assertThat(check("Tìm khách sạn ở Huế giá không quá 2 triệu", draft("CRITERIA", "SEARCH", "{" + city + ",\"maxPrice\":" + slot(2000000, "không quá 2 triệu", false) + "}", "null", "[]")).reason()).isEqualTo("PRICE_SCOPE");
-        assertThat(check("Khách sạn ở Huế dưới 2 triệu mỗi đêm", draft("CRITERIA", "SEARCH", "{" + city + ",\"maxPrice\":" + slot(2000000, "dưới 2 triệu", false) + "}", "null", "[]")).reason()).isEqualTo("PRICE_SCOPE");
+        // Decision 08/12/2026 (v4): "dưới X/đêm" is maxPrice X (inclusive), like "tối đa X"; "không dưới X" never is.
+        var below = check("Khách sạn ở Huế dưới 2 triệu mỗi đêm", draft("CRITERIA", "SEARCH", "{" + city + ",\"maxPrice\":" + slot(2000000, "dưới 2 triệu", false) + "}", "null", "[]"));
+        assertThat(below.kind()).isEqualTo(ExtractionValidator.Kind.ACCEPTED);
+        assertThat(below.patch().get("maxPrice").value().decimalValue()).isEqualByComparingTo("2000000");
+        assertThat(below.patch()).doesNotContainKey("minPrice");
+        assertThat(check("Khách sạn ở Huế dưới 2 triệu", draft("CRITERIA", "SEARCH", "{" + city + ",\"maxPrice\":" + slot(2000000, "dưới 2 triệu", false) + "}", "null", "[]")).reason()).isEqualTo("PRICE_SCOPE");
+        assertThat(check("Khách sạn ở Huế không dưới 2 triệu mỗi đêm", draft("CRITERIA", "SEARCH", "{" + city + ",\"maxPrice\":" + slot(2000000, "dưới 2 triệu", false) + "}", "null", "[]")).reason()).isEqualTo("PRICE_DIRECTION");
         assertThat(check("Khách sạn ở Huế rẻ rẻ mỗi đêm", draft("CRITERIA", "SEARCH", "{" + city + ",\"maxPrice\":" + slot(500000, "rẻ rẻ", true) + "}", "null", "[]")).reason()).isEqualTo("INFERRED_PRICE");
     }
     @Test void datesAreComputedByCodeAndWrongModelDatesAreRejected() {

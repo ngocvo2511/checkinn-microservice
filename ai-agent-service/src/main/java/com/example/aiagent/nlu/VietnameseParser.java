@@ -135,16 +135,18 @@ public final class VietnameseParser {
         if (match("khong (?:co )?tre em", text).find()) put(fields, "children", 0);
         if (match("[0-9]+ nguoi(?! lon)", numbers).find()) return ask(intent, "Có bao nhiêu người lớn và trẻ em, và bạn cần mấy phòng?");
         if (match("(?<!k|tr|trieu|nghin|ngan)-[0-9]|[0-9]+[.,][0-9]+ (?:nguoi|tre em|phong)", numbers).find()) throw new IllegalArgumentException("Invalid quantity"); // v3: "700k-1 triệu" (after a money unit) is a price range, not a negative quantity
-        // Domain maxPrice is inclusive. A strict 'below' bound cannot silently become <=.
+        // Decision 08/12/2026 (v4): "dưới X/đêm" is the upper bound X, read on the same path as "tối đa X" (domain maxPrice is
+        // inclusive, as on a normal search page). "không dưới X" is never an upper bound: it stays unconsumed and is asked.
+        // A dated "giá tham khảo dưới X" keeps its own clarification (reference-price rule unchanged).
         boolean referenceBelow = text.contains("gia tham khao duoi") && dates.isEmpty();
-        if (text.contains("duoi") && !referenceBelow && match("trieu|nghin|ngan|vnd|dong|\\bgia\\b", text).find())
+        if (text.contains("gia tham khao duoi") && !referenceBelow)
             return ask(intent, "Bạn vui lòng xác nhận mức giá tối đa cho một phòng mỗi đêm (bao gồm mức giá đó).");
         if (referenceBelow) {
             text = text.replace("gia tham khao duoi", "gia toi da");
             numbers = numbers.replace("gia tham khao duoi", "gia toi da");
             put(fields, "referencePriceExclusive", true);
         }
-        var budget = match("(?:gia )?(toi da|khong qua|tu|den) ([0-9]+(?:[.,][0-9]+)?) (trieu|tr|nghin|ngan|k|vnd|dong)\\b", numbers);
+        var budget = match("(?:gia )?(toi da|khong qua|tu|den|(?<!khong )duoi) ([0-9]+(?:[.,][0-9]+)?) (trieu|tr|nghin|ngan|k|vnd|dong)\\b", numbers);
         while (budget.find()) {
             if (!referenceBelow && !text.contains("mot dem") && !text.contains("1 dem") && !text.contains("/dem") && !text.contains("moi dem"))
                 return ask(intent, "Ngân sách này tính cho một phòng mỗi đêm hay tổng chuyến đi?");
@@ -161,7 +163,7 @@ public final class VietnameseParser {
         remainder = RegexCache.replaceAll(destinations.remove(remainder), "(?:o|tai|doi sang) [\"“][^\"”]{1,120}[\"”]", " ");
         remainder = RegexCache.replaceAll(remainder, "(?:ngay )?[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}|ngay mai", " ");
         remainder = RegexCache.replaceAll(remainder, "[0-9]+ (?:nguoi lon|tre em|phong)|khong (?:co )?tre em|[0-9]+ sao", " ");
-        remainder = RegexCache.replaceAll(remainder, "(?:gia )?(?:toi da|khong qua|tu|den) [0-9]+(?:[.,][0-9]+)? (?:trieu|tr|nghin|ngan|k|vnd|dong)\\b", " ");
+        remainder = RegexCache.replaceAll(remainder, "(?:gia )?(?:toi da|khong qua|tu|den|(?<!khong )duoi) [0-9]+(?:[.,][0-9]+)? (?:trieu|tr|nghin|ngan|k|vnd|dong)\\b", " ");
         remainder = RegexCache.replaceAll(remainder, "(?:1|moi) dem|/phong/dem|/dem|(?:bo|xoa|khong can) (?:bo loc )?(?:dia diem|ten khach san|gia|so sao)|khong phai|doi sang|doi thanh|doi ngay|doi tu|giu lich va so khach|theo lich da xac nhan|theo cityid da xac nhan|gia co so|gia tham khao|(?:ngay )?(?:nhan|tra) phong|\\bsang\\b", " ");
         var fillers = Set.of("tim", "khach", "san", "phong", "o", "tai", "tu", "den", "cho", "minh", "toi", "xem", "kham", "pha", "co", "nao", "khong", "voi", "va", "can", "muon", "nhe", "a", "di", "dung");
         for (String token : RegexCache.split(remainder, "[\\s.,!?;:]+")) if (!token.isEmpty() && !fillers.contains(token))

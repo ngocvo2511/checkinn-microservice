@@ -67,7 +67,18 @@ class HybridPriceAndHotelNameOrchestrationTest {
         assertThat(criteria("picked").slots()).isEmpty();
     }
     @Test void unaccentedCoNeverAppliesARangeInEitherModeEvenWithAWrongModelValue() {
-        for (String sentence : java.util.List.of("tim khach san o da lat co phong duoi hai trieu moi dem", "co gia hai trieu moi dem o da lat")) {
+        // v4 (decision 08/12/2026): "có phòng dưới hai triệu mỗi đêm" is maxPrice 2.000.000 on the fast path in both modes
+        // (0 model requests), never the old 1.6–2.4M range.
+        for (var mode : java.util.List.of("d", "h")) {
+            String id = "below" + mode;
+            var below = turn(mode.equals("d") ? f.agent((r, c) -> { throw new AssertionError("fast path never calls the model"); }, limits())
+                    : hybrid(r -> { throw new AssertionError("fast path never calls the model"); }), id, "tim khach san o da lat co phong duoi hai trieu moi dem");
+            assertThat(below.budget().modelRequests()).isZero();
+            assertThat(criteria(id).confirmed("maxPrice").decimalValue()).isEqualByComparingTo("2000000");
+            assertThat(criteria(id).slots()).doesNotContainKey("minPrice");
+            assertThat(below.answer().message()).contains("tối đa 2.000.000đ/đêm");
+        }
+        for (String sentence : java.util.List.of("co gia hai trieu moi dem o da lat")) {
             String id = "co" + sentence.length();
             var det = turn(f.agent((r, c) -> { throw new AssertionError("DETERMINISTIC never calls the model"); }, limits()), id + "d", sentence);
             assertThat(det.budget().modelRequests()).isZero();
