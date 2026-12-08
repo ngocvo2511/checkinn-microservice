@@ -1,12 +1,14 @@
 """Initialize the local Test overlay's PostgreSQL volume with the canonical schema.
 
-Run from the backend root:  python -X utf8 docker/init-test-canonical.py [--place-dump FILE]
+Run from the backend root:  python -X utf8 docker/init-test-canonical.py [--place-dump FILE | --fixtures-only]
 
 - Touches only project checkinn-test and refuses unless postgres-test mounts the canonical volume.
 - user/hotel/booking/revenue/regulations: canonical V1 through Flyway 10.22 (same settings as
   CanonicalSmokeMigrate.java). An owner database that already has V1 history is left unchanged;
   any other non-empty owner database is refused.
 - hotel: inserts the reviewed Vietnam province/destination catalog (insert-only, idempotent).
+- hotel fixture: one synthetic APPROVED hotel with an approved room type, which the booking and
+  order-saga smoke scripts clone. Idempotent (fixed uuid5 ids); --fixtures-only runs just this step.
 - place: creates the empty database; place-service builds its own tables. --place-dump restores a
   pg_dump -Fc archive only while the database has no tables.
 - checkinn_social is created by the social-db-init container; its Flyway runs inside the service.
@@ -123,6 +125,33 @@ def seed_reference(name):
     print('hotel: reference catalog provinces/cities =', counts)
 
 
+def seed_fixtures(name):
+    # The hotel owner needs no user row: smoke scripts mint owner JWTs from the shared secret.
+    ns = 'checkinn/test-fixture/'
+    ids = {k: str(uuid.uuid5(uuid.NAMESPACE_URL, ns + k)) for k in ('owner', 'hotel', 'room', 'review')}
+    if psql(name, 'checkinn_hotel', "SELECT count(*) FROM cities") == '0':
+        raise SystemExit('hotel reference catalog is empty; run without --fixtures-only first.')
+    sql = f"""BEGIN;
+INSERT INTO hotels(id,owner_id,city_id,name,address,approved_status,is_active,business_license_number,accommodation_type,revision,created_at,updated_at)
+SELECT '{ids['hotel']}','{ids['owner']}',(SELECT id FROM cities ORDER BY name LIMIT 1),'Test fixture hotel',
+ '{{"street":"Synthetic","city":"Synthetic","country":"VN"}}'::jsonb,'APPROVED',true,'TEST-FIXTURE','HOTEL',0,now(),now()
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO room_types(id,hotel_id,name,base_price,capacity,amenities,is_active,total_rooms,created_at,updated_at)
+VALUES ('{ids['room']}','{ids['hotel']}','Test fixture room',1000000,'{{"adults":2,"children":1}}'::jsonb,'[]'::jsonb,true,10,now(),now())
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO room_inventory_review_requests(id,room_id,hotel_id,previous_quantity,proposed_quantity,source,requested_by,requested_at,status,reviewed_by,reviewed_at,review_reason)
+VALUES ('{ids['review']}','{ids['room']}','{ids['hotel']}',NULL,10,'test fixture','{ids['owner']}',now()-interval '1 minute','APPROVED','{ids['owner']}',now(),'test fixture')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO room_inventory_review_states(room_id,revision,latest_request_id,approved_request_id)
+VALUES ('{ids['room']}',2,'{ids['review']}','{ids['review']}') ON CONFLICT (room_id) DO NOTHING;
+COMMIT;
+"""
+    psql(name, 'checkinn_hotel', sql)
+    print('hotel: fixture hotels/room_types/review_states =', psql(
+        name, 'checkinn_hotel', "SELECT (SELECT count(*) FROM hotels) || '/' || (SELECT count(*) FROM room_types) || '/' || "
+        "(SELECT count(*) FROM room_inventory_review_states)"))
+
+
 def prepare_place(name, dump):
     ensure_database(name, 'checkinn_place')
     if dump is None:
@@ -143,13 +172,19 @@ def prepare_place(name, dump):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--place-dump', help='pg_dump -Fc archive of checkinn_place to restore into an empty database')
+    parser.add_argument('--fixtures-only', action='store_true',
+                        help='only seed the synthetic approved hotel fixture (databases must already be initialized)')
     args = parser.parse_args()
     secret = password()
     run(COMPOSE + ['up', '-d', '--wait', '--wait-timeout', '120', 'postgres-test'])
     name = container()
+    if args.fixtures_only:
+        seed_fixtures(name)
+        return
     for owner in OWNERS:
         migrate_owner(name, owner, secret)
     seed_reference(name)
+    seed_fixtures(name)
     prepare_place(name, args.place_dump)
     print('Test databases ready. Start the stack: ./stack.ps1 -Test -Action Up -Scope App')
 

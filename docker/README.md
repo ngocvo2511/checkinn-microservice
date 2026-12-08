@@ -44,6 +44,12 @@ It seeds the reviewed Vietnam catalog (34 provinces, 40 destinations, idempotent
 `checkinn_place`. `checkinn_social` is still created by `social-db-init`. Clone-based smoke scripts
 that expect legacy fixtures are not revalidated on this volume.
 
+08/12/2026: `init-test-canonical.py` also seeds one synthetic fixture in `checkinn_hotel` (ids are uuid5 under
+`checkinn/test-fixture/`): `Test fixture hotel` (active, APPROVED) with one active room type and its approved
+inventory review rows. `order-saga-smoke.py`, `booking-hold-verification-smoke.py`, `booking-events-smoke.py`
+and `booking-security-smoke.py` clone or read this hotel and depend on it. Seed an already initialized volume
+with `python -X utf8 docker/init-test-canonical.py --fixtures-only`; it is idempotent.
+
 ### Canonical schema follow-up migrations (04/12/2026)
 
 Supersedes "canonical is frozen at V1" wherever older sections, the canonical smoke text below or
