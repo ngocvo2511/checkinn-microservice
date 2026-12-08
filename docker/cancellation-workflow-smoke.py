@@ -339,25 +339,31 @@ def main():
               + fault_name + " AFTER INSERT ON booking_items DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION " + fault_name + "(); COMMIT;")
         fault_installed = True
         before_count = h.sql('checkinn_booking', "SELECT count(*) FROM bookings WHERE user_id='" + customer_id + "'")
+        reservation_sql = "SELECT booking_id FROM points_reservations WHERE user_id='" + customer_id + "'"
+        known_reservations = set(h.sql('checkinn_user', reservation_sql).split())
         code, _ = api('POST', '/api/bookings', customer, points_payload)
         h.sql('checkinn_booking', 'BEGIN; DROP TRIGGER ' + fault_name + ' ON booking_items; DROP FUNCTION ' + fault_name + '(); COMMIT;')
         fault_installed = False
         check(code in (500, 503) and h.sql('checkinn_booking', "SELECT count(*) FROM bookings WHERE user_id='" + customer_id + "'") == before_count,
               'deferred booking commit fault rolls back the local booking')
-        orphan = str(uuid.UUID(h.sql('checkinn_user', "SELECT booking_id FROM points_reservations WHERE user_id='" + customer_id + "' AND state='HELD'")))
-        new_bookings.append(orphan)
-        check(h.sql('checkinn_booking', "SELECT count(*) FROM bookings WHERE id='" + orphan + "'") == '0',
-              'remote reservation survives local commit failure as an identifiable orphan')
-        h.sql('checkinn_user', "UPDATE points_reservations SET hold_expires_at=now()-interval '1 second',next_check_at=now()-interval '1 second' WHERE booking_id='" + orphan + "'")
-        deadline = time.monotonic() + 45
-        while time.monotonic() < deadline:
-            if h.sql('checkinn_user', "SELECT state FROM points_reservations WHERE booking_id='" + orphan + "'") == 'CANCELLED':
-                break
-            time.sleep(0.5)
-        check(h.sql('checkinn_user', "SELECT state FROM points_reservations WHERE booking_id='" + orphan + "'") == 'CANCELLED'
-              and h.sql('checkinn_user', "SELECT count(*) FROM points_transactions WHERE booking_id='" + orphan + "'") == '0'
-              and h.sql('checkinn_user', "SELECT available_points FROM loyalty_points WHERE user_id='" + customer_id + "'") == str(seed_points),
-              'authenticated missing-booking recovery releases orphan without a spend or earning')
+        created = [value for value in h.sql('checkinn_user', reservation_sql).split() if value not in known_reservations]
+        check(len(created) == 1, 'faulted booking creates exactly one remote points reservation')
+        if len(created) == 1:
+            orphan = str(uuid.UUID(created[0]))
+            new_bookings.append(orphan)
+            reservation_state = "SELECT state FROM points_reservations WHERE booking_id='" + orphan + "'"
+            check(h.sql('checkinn_booking', "SELECT count(*) FROM bookings WHERE id='" + orphan + "'") == '0',
+                  'remote reservation of the rolled-back booking is identifiable')
+            released_by = 'compensation'
+            if not wait_for(lambda: h.sql('checkinn_user', reservation_state) == 'CANCELLED', 20):
+                released_by = 'recovery'
+                h.sql('checkinn_user', "UPDATE points_reservations SET hold_expires_at=now()-interval '1 second',next_check_at=now()-interval '1 second' WHERE booking_id='" + orphan + "'")
+                wait_for(lambda: h.sql('checkinn_user', reservation_state) == 'CANCELLED', 45)
+            print(json.dumps({'case': 'rolled-back reservation release path', 'path': released_by}), flush=True)
+            check(h.sql('checkinn_user', reservation_state) == 'CANCELLED'
+                  and h.sql('checkinn_user', "SELECT count(*) FROM points_transactions WHERE booking_id='" + orphan + "'") == '0'
+                  and h.sql('checkinn_user', "SELECT available_points FROM loyalty_points WHERE user_id='" + customer_id + "'") == str(seed_points),
+                  'creation rollback releases the remote points reservation without a spend or earning')
     finally:
         for item in list(active_faults):
             drop_fault(item)
