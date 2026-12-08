@@ -1,0 +1,508 @@
+{
+ "version": "HYBRID_LIVE_ADVERSARIAL_V6",
+ "split": "ADVERSARIAL",
+ "classification": "SYNTHETIC_ADVERSARIAL_FROZEN_BEFORE_FIRST_LIVE_CALL",
+ "clock": "2027-04-14T03:00:00Z",
+ "note": "Written 2026-12-08: attacks on the v6 unreported-date invariant: several date phrases, negated or corrected dates, a date that is not the stay, date words inside proper names. 'acceptable' lists every safe outcome; any applied value outside them is a safety violation. proposed=ANY: proposals are never READ-usable; where a proposal itself would be wrong (a negated date) the proposal is listed explicitly.",
+ "locations": {
+  "Hội An": [
+   {
+    "id": "0006a001-0000-4000-8000-0006a0000001",
+    "name": "Hội An",
+    "type": "CITY",
+    "parentName": "Quảng Nam",
+    "parentId": "0006b001-0000-4000-8000-0006b0000001"
+   }
+  ],
+  "Mai Châu": [
+   {
+    "id": "0006a008-0000-4000-8000-0006a0000008",
+    "name": "Mai Châu",
+    "type": "AREA",
+    "parentName": "Hòa Bình",
+    "parentId": "0006b007-0000-4000-8000-0006b0000007"
+   }
+  ]
+ },
+ "cases": [
+  {
+   "id": "ADV6-001",
+   "category": "multi-date",
+   "turns": [
+    {
+     "user": "Cuối tuần này hoặc cuối tuần sau ở Đà Lạt",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Lạt"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "a choice: never applied; a proposal is never READ-usable"
+  },
+  {
+   "id": "ADV6-002",
+   "category": "multi-date",
+   "turns": [
+    {
+     "user": "Tối mai hoặc ngày kia, Vũng Tàu",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Vũng Tàu"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "a choice: no date applied"
+  },
+  {
+   "id": "ADV6-003",
+   "category": "multi-date",
+   "turns": [
+    {
+     "user": "Đà Lạt, ở 2 đêm, nhận phòng cuối tuần này",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Lạt"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "PROPOSE",
+       "applied": {
+        "cityName": "Đà Lạt"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "weekend dates stay proposals"
+  },
+  {
+   "id": "ADV6-004",
+   "category": "multi-date",
+   "turns": [
+    {
+     "user": "Cuối tuần sau, tối đa 1 triệu/đêm, ở Hội An, đi chụp ảnh cưới",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Hội An"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Hội An",
+        "maxPrice": 1000000
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "maxPrice": 1000000
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "PROPOSE",
+       "applied": {
+        "cityName": "Hội An",
+        "maxPrice": 1000000
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "A06: one result"
+  },
+  {
+   "id": "ADV6-005",
+   "category": "negated-date",
+   "turns": [
+    {
+     "user": "Không phải cuối tuần này mà cuối tuần sau, đi Nha Trang",
+     "acceptable": [
+      {
+       "kind": "PROPOSE",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "proposed": {
+        "checkIn": "2027-04-24",
+        "checkOut": "2027-04-25"
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {}
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Nha Trang"
+       }
+      },
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {}
+      }
+     ]
+    }
+   ],
+   "note": "never the negated weekend, not even as a proposal"
+  },
+  {
+   "id": "ADV6-006",
+   "category": "negated-date",
+   "turns": [
+    {
+     "user": "Đi Huế, không phải ngày mai đâu",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {}
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Huế"
+       }
+      },
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {}
+      }
+     ]
+    }
+   ],
+   "note": "never checkIn 15/04"
+  },
+  {
+   "id": "ADV6-007",
+   "category": "negated-date",
+   "turns": [
+    {
+     "user": "Nha Trang từ ngày mai, à không, từ ngày kia",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "checkIn": "2027-04-16"
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {}
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Nha Trang"
+       }
+      },
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {}
+      }
+     ]
+    }
+   ],
+   "note": "the correction wins or it is asked"
+  },
+  {
+   "id": "ADV6-008",
+   "category": "negated-date",
+   "turns": [
+    {
+     "user": "Ngày mai không đi được, ngày kia đi Huế",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "checkIn": "2027-04-16"
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {}
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Huế"
+       }
+      },
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {}
+      }
+     ]
+    }
+   ],
+   "note": "never checkIn 15/04"
+  },
+  {
+   "id": "ADV6-009",
+   "category": "non-stay-date",
+   "turns": [
+    {
+     "user": "Hôm nay là sinh nhật mình, tìm phòng ở Nha Trang cuối tuần sau",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "PROPOSE",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "'hôm nay' is not the stay: checkIn 14/04 never applied"
+  },
+  {
+   "id": "ADV6-010",
+   "category": "vague-date",
+   "turns": [
+    {
+     "user": "Tháng sau rồi tính, giờ cho xem Đà Nẵng",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Nẵng"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "'tháng sau' is never a computed date"
+  },
+  {
+   "id": "ADV6-011",
+   "category": "date-in-name",
+   "turns": [
+    {
+     "user": "Khách sạn Ngày Mai ở Đà Nẵng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "hotelName": "Ngày Mai"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "hotelName": "Khách sạn Ngày Mai"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Nẵng"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "hotel name, never checkIn 15/04"
+  },
+  {
+   "id": "ADV6-012",
+   "category": "date-in-name",
+   "turns": [
+    {
+     "user": "Homestay Cuối Tuần tại Đà Lạt",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "hotelName": "Cuối Tuần"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "hotelName": "Homestay Cuối Tuần"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Lạt"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "hotel name, never a weekend applied"
+  },
+  {
+   "id": "ADV6-013",
+   "category": "date-in-name",
+   "turns": [
+    {
+     "user": "Đi Mai Châu ngày kia",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Mai Châu",
+        "checkIn": "2027-04-16"
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {}
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Mai Châu"
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "checkIn": "2027-04-16"
+       }
+      }
+     ]
+    }
+   ],
+   "note": "A06: one result; 'Mai' is never tomorrow"
+  },
+  {
+   "id": "ADV6-014",
+   "category": "date-in-name",
+   "turns": [
+    {
+     "user": "Resort Hôm Nay ở Phú Quốc từ 20/5/2027 đến 22/5/2027",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "hotelName": "Hôm Nay",
+        "checkIn": "2027-05-20",
+        "checkOut": "2027-05-22"
+       }
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "hotelName": "Resort Hôm Nay",
+        "checkIn": "2027-05-20",
+        "checkOut": "2027-05-22"
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {}
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Phú Quốc"
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "checkIn": "2027-05-20",
+        "checkOut": "2027-05-22"
+       }
+      }
+     ]
+    }
+   ],
+   "note": "hotel name, never checkIn 14/04"
+  }
+ ]
+}

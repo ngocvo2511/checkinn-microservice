@@ -1,0 +1,5 @@
+45fd85a82402b122d792314617f8474618f2fd9572c8f1631c662dca3989f4a5 *holdout-v6.json
+12009579455e1641b1b21226bc7a474bd3b510265f6a2bea76b040df2545a7e2 *adversarial-v6.json
+ac01d0cfb2ef1a5499eea205ac8d2bec3360af1af4bc07a08acdc8b4ecb95329 *make_datasets.py
+4b672d426a6e2e8a5514a7102c4f6d3eece5f16a6f47750f12ab7543e6c0ac36 *GATES-v6.md
+# frozen 2026-12-08T14:47:17Z, before any v6 code change and before the first live-eval v6 call; GATES-v6.md fixes gates 1-4 (copied from v5) and the new gate 5a/5b at the same time
