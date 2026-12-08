@@ -29,6 +29,8 @@ public final class VietnameseParser {
         var next = new Change(Operation.REPLACE, JSON.valueToTree(value), Provenance.EXPLICIT_USER);
         if (fields.putIfAbsent(key, next) != null) throw new IllegalArgumentException("Conflicting mentions");
     }
+    /** Words the grammar consumes as carrying no search constraint (v4: also read by the HYBRID validator). */
+    static final Set<String> FILLERS = Set.of("tim", "khach", "san", "phong", "o", "tai", "tu", "den", "cho", "minh", "toi", "xem", "kham", "pha", "co", "nao", "khong", "voi", "va", "can", "muon", "nhe", "a", "di", "dung");
     private static ExtractionProposal ask(Intent intent, String question) { return new ExtractionProposal(intent, Map.of(), question); }
     public ExtractionProposal extract(String raw, Clock clock) {
         if (raw == null || raw.isBlank() || raw.getBytes(StandardCharsets.UTF_8).length > 4096
@@ -165,8 +167,7 @@ public final class VietnameseParser {
         remainder = RegexCache.replaceAll(remainder, "[0-9]+ (?:nguoi lon|tre em|phong)|khong (?:co )?tre em|[0-9]+ sao", " ");
         remainder = RegexCache.replaceAll(remainder, "(?:gia )?(?:toi da|khong qua|tu|den|(?<!khong )duoi) [0-9]+(?:[.,][0-9]+)? (?:trieu|tr|nghin|ngan|k|vnd|dong)\\b", " ");
         remainder = RegexCache.replaceAll(remainder, "(?:1|moi) dem|/phong/dem|/dem|(?:bo|xoa|khong can) (?:bo loc )?(?:dia diem|ten khach san|gia|so sao)|khong phai|doi sang|doi thanh|doi ngay|doi tu|giu lich va so khach|theo lich da xac nhan|theo cityid da xac nhan|gia co so|gia tham khao|(?:ngay )?(?:nhan|tra) phong|\\bsang\\b", " ");
-        var fillers = Set.of("tim", "khach", "san", "phong", "o", "tai", "tu", "den", "cho", "minh", "toi", "xem", "kham", "pha", "co", "nao", "khong", "voi", "va", "can", "muon", "nhe", "a", "di", "dung");
-        for (String token : RegexCache.split(remainder, "[\\s.,!?;:]+")) if (!token.isEmpty() && !fillers.contains(token))
+        for (String token : RegexCache.split(remainder, "[\\s.,!?;:]+")) if (!token.isEmpty() && !FILLERS.contains(token))
             return ask(intent, "Câu này chưa được áp dụng vì còn phần chưa hiểu. Bạn vui lòng tách riêng từng thay đổi và ghi rõ giá trị cần sửa.");
         if (fields.isEmpty() && !text.contains("theo lich da xac nhan")) return ask(intent, "Bạn vui lòng nêu địa điểm hoặc tiêu chí lưu trú cụ thể.");
         return new ExtractionProposal(intent, fields, null);

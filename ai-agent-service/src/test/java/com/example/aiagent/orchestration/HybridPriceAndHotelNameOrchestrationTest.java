@@ -92,6 +92,17 @@ class HybridPriceAndHotelNameOrchestrationTest {
             }
         }
     }
+    // v4 (live-eval v3 §5): "resort" / "còn phòng" mislabelled AMENITY are dropped; the search still runs. A real amenity stays atomic.
+    @Test void accommodationWordsMislabelledAsAmenityNoLongerRefuseTheSearch() {
+        var search = turn(hybrid(r -> text(v2("{\"cityName\":" + slot("Phú Quốc", "Phú Quốc", false) + "}", "null",
+                "[{\"span\":\"resort\",\"category\":\"AMENITY\"},{\"span\":\"còn phòng\",\"category\":\"AMENITY\"}]"))), "resort", "Có resort nào ở Phú Quốc còn phòng không nhỉ");
+        assertThat(search.answer().category()).isNotEqualTo("UNSUPPORTED");
+        assertThat(criteria("resort").confirmed("cityName").asText()).isEqualTo("Phú Quốc");
+        var pool = turn(hybrid(r -> text(v2("{\"cityName\":" + slot("Phú Quốc", "Phú Quốc", false) + "}", "null",
+                "[{\"span\":\"resort\",\"category\":\"AMENITY\"},{\"span\":\"có hồ bơi\",\"category\":\"AMENITY\"}]"))), "pool", "Resort ở Phú Quốc có hồ bơi nhỉ");
+        assertThat(pool.answer().category()).isEqualTo("UNSUPPORTED");
+        assertThat(criteria("pool").slots()).isEmpty();
+    }
     @Test void tripPurposeIsIgnoredSilentlyWhileAnAmenityStaysUnsupported() {
         var purpose = turn(hybrid(r -> text(v2("{\"cityName\":" + slot("Đà Lạt", "Đà Lạt", false) + "}", "null",
                 "[{\"span\":\"hóng mát\",\"category\":\"OTHER\"}]"))), "purpose", "Muốn lên Đà Lạt hóng mát, tìm giúp khách sạn");

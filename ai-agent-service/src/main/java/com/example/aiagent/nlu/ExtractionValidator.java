@@ -60,6 +60,11 @@ public final class ExtractionValidator {
     /** Accommodation nouns a hotel name must directly follow (an optional "tên" allowed), with no place preposition between. */
     private static final String ACCOMMODATION = "khach san|ks|resort|homestay|villa|nha nghi|nha khach|hotel|motel|hostel|khu nghi duong|can ho";
     private static final Pattern LEADING_ACCOMMODATION = Pattern.compile("^(?:" + ACCOMMODATION + ")(?: ten)? ");
+    /**
+     * v4: words with no filter content of their own — an accommodation noun, a per-night scope phrase, "còn phòng"; the
+     * remaining words must be ones the regex grammar already consumes as carrying no constraint ({@link VietnameseParser#FILLERS}).
+     */
+    private static final Pattern NO_FILTER_CONTENT = Pattern.compile("(?<![a-z])(?:" + ACCOMMODATION + "|con phong)(?![a-z])|" + PER_NIGHT.pattern());
     /** Words that may surround a masked phone/e-mail in a span the model reported as unsupported (PII is not a search constraint). */
     private static final Set<String> PII_WORDS = Set.of("sdt", "so", "dien", "thoai", "email", "mail", "e", "lien", "he", "goi", "minh",
             "toi", "tui", "em", "la", "cua", "qua", "theo", "nhe", "nha", "ban");
@@ -84,6 +89,11 @@ public final class ExtractionValidator {
         for (var slot : draft.slots().values()) if (!within(slot.span(), sentence)) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
         if (draft.stay() != null && (!within(draft.stay().span(), sentence)
                 || draft.stay().nightsSpan() != null && !within(draft.stay().nightsSpan(), sentence))) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
+        // v4 (live-eval v3 §5): an unsupported item whose span carries no filter content of its own ("resort", "/đêm",
+        // "có phòng") is not a constraint the search lacks; it is dropped and the rest of the draft is validated as usual.
+        // One content word ("hồ bơi", "gần biển", "view") keeps the item and the atomic rule. A write action is never dropped.
+        unsupportedItems = unsupportedItems.stream()
+                .filter(u -> u.category() == HybridExtraction.UnsupportedCategory.WRITE_ACTION || !noFilterContent(normalize(u.span()))).toList();
         var known = KNOWN_UNSUPPORTED.matcher(sentence);
         while (known.find()) {
             String constraint = known.group();
@@ -97,6 +107,10 @@ public final class ExtractionValidator {
         for (var u : unsupportedItems) {
             if (u.category() == HybridExtraction.UnsupportedCategory.WRITE_ACTION) continue;
             String span = normalize(u.span());
+            // v4 (ADV3-009): a price is a supported criterion, so an "unsupported" span holding an amount and no known
+            // unsupported word ("tầm 1 triệu/đêm", "nhưng tối đa 900k") is the same contradiction: asked again.
+            var amounts = PriceExpressions.amounts(span);
+            if (amounts != null && !amounts.isEmpty() && !KNOWN_UNSUPPORTED.matcher(span).find()) return Outcome.rejected("SELF_CONTRADICTION");
             for (var key : List.of("minPrice", "maxPrice")) {
                 var slot = draft.slots().get(key);
                 if (slot == null || slot.span() == null) continue;
@@ -307,6 +321,16 @@ public final class ExtractionValidator {
         if (at < 0 || PEOPLE.matcher(span).find()) return span;
         var next = PEOPLE.matcher(sentence.substring(at + span.length()).stripLeading());
         return next.lookingAt() ? span + " " + next.group() : span;
+    }
+    /**
+     * v4: the span holds only words without filter content of their own. Deliberately NOT "the span lies inside another
+     * slot's span": a model could then hide a real amenity inside a wide cityName/price span ("Đà Nẵng có ban công") and
+     * the amenity would be dropped silently.
+     */
+    static boolean noFilterContent(String span) {
+        for (String token : NO_FILTER_CONTENT.matcher(span).replaceAll(" ").split("[\\s.,/]+"))
+            if (!token.isEmpty() && !VietnameseParser.FILLERS.contains(token)) return false;
+        return true;
     }
     private static boolean maskedPiiOnly(String span) {
         if (!span.contains(PiiRedactor.PHONE_MASK) && !span.contains(PiiRedactor.EMAIL_MASK)) return false;
