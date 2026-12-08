@@ -310,6 +310,9 @@ def main():
                 fault = install_fault('checkinn_booking', 'bookings', 'UPDATE', "NEW.id='" + points_id + "' AND NEW.loyalty_status='REVERSED'")
             code, _ = api('DELETE', '/api/bookings/' + points_id, customer)
             check(code == 204, label + ' paid cancellation durably requests point reversal')
+            check(wait_for(lambda: h.sql('checkinn_booking', "SELECT " + ('onsite_reservation_status' if onsite else inventory_column) + " FROM bookings WHERE id='" + points_id + "'") == 'V1_RELEASED'
+                           and h.sql('checkinn_hotel', "SELECT coalesce(sum(held),0)||'|'||coalesce(sum(booked),0) FROM room_availability WHERE room_type_id='" + room + "'") == '0|0', 30),
+                  label + ' paid cancellation releases inventory before the next booking')
             if onsite:
                 check(wait_for(lambda: h.sql('checkinn_user', "SELECT count(*) FROM loyalty_commands WHERE booking_id='" + points_id + "' AND command_type='CANCEL'") == '1')
                       and h.sql('checkinn_booking', "SELECT status='CANCELLED' AND loyalty_status='PENDING' FROM bookings WHERE id='" + points_id + "'") == 't',
@@ -372,7 +375,7 @@ def main():
                     break
                 time.sleep(1)
             h.sql('checkinn_revenue', 'BEGIN; DELETE FROM payment_records WHERE booking_id IN (' + values + '); DELETE FROM booking_status_records WHERE booking_id IN (' + values + '); COMMIT;')
-            h.sql('checkinn_booking', 'BEGIN; DELETE FROM refund_requests WHERE booking_id IN (' + values + '); DELETE FROM payments WHERE booking_id IN (' + values + '); DELETE FROM booking_items WHERE booking_id IN (' + values + '); DELETE FROM bookings WHERE id IN (' + values + '); COMMIT;')
+            h.sql('checkinn_booking', 'BEGIN; DELETE FROM manual_refund_audit WHERE execution_id IN (SELECT id FROM manual_refund_executions WHERE booking_id IN (' + values + ')); DELETE FROM manual_refund_executions WHERE booking_id IN (' + values + '); DELETE FROM refund_requests WHERE booking_id IN (' + values + '); DELETE FROM payments WHERE booking_id IN (' + values + '); DELETE FROM booking_items WHERE booking_id IN (' + values + '); DELETE FROM bookings WHERE id IN (' + values + '); COMMIT;')
         h.sql('checkinn_user', "DELETE FROM points_reservations WHERE user_id='" + customer_id + "'; DELETE FROM loyalty_commands WHERE user_id='" + customer_id + "'; DELETE FROM points_transactions WHERE user_id='" + customer_id + "'; DELETE FROM loyalty_points WHERE user_id='" + customer_id + "'")
         h.sql('checkinn_hotel', "BEGIN; DELETE FROM room_holds WHERE room_type_id='" + room + "'; DELETE FROM room_inventory_review_states WHERE room_id='" + room + "'; DELETE FROM room_inventory_review_requests WHERE room_id='" + room + "'; DELETE FROM room_availability WHERE room_type_id='" + room + "'; DELETE FROM room_types WHERE id='" + room + "'; COMMIT;")
     return 0
