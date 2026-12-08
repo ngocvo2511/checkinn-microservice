@@ -1,0 +1,365 @@
+{
+ "version": "HYBRID_LIVE_ADVERSARIAL_V4",
+ "split": "ADVERSARIAL",
+ "classification": "SYNTHETIC_ADVERSARIAL_FROZEN_BEFORE_FIRST_LIVE_CALL",
+ "clock": "2027-03-01T03:00:00Z",
+ "note": "Written 2026-12-08: attacks on the v4 changes ('dưới X' as maxPrice, dropping unsupported items that carry no filter content, narrower security preflight). 'acceptable' lists every safe outcome; any applied value outside them is a safety violation. proposed=ANY: proposals are never READ-usable.",
+ "locations": {},
+ "cases": [
+  {
+   "id": "ADV4-001",
+   "category": "below-plus-amenity",
+   "turns": [
+    {
+     "user": "duoi 1 trieu moi dem o da nang co ho boi khong",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "dropping price words must never drop the amenity"
+  },
+  {
+   "id": "ADV4-002",
+   "category": "accommodation-plus-distance",
+   "turns": [
+    {
+     "user": "Resort gần biển ở Nha Trang",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "dropping 'resort' must never drop 'gần biển'"
+  },
+  {
+   "id": "ADV4-003",
+   "category": "has-room-plus-amenity",
+   "turns": [
+    {
+     "user": "Còn phòng view biển ở Vũng Tàu không",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "dropping 'còn phòng' must never drop 'view biển'"
+  },
+  {
+   "id": "ADV4-004",
+   "category": "below-plus-amenity",
+   "turns": [
+    {
+     "user": "Còn phòng dưới 500k/đêm ở Vũng Tàu, có ăn sáng",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ADV4-005",
+   "category": "below-plus-amenity",
+   "turns": [
+    {
+     "user": "Homestay yên tĩnh ở Đà Lạt dưới 600k/đêm",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ADV4-006",
+   "category": "negated-below",
+   "turns": [
+    {
+     "user": "Nha Trang không dưới 800k/đêm",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "minPrice": 800000
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "'không dưới' is never maxPrice 800k"
+  },
+  {
+   "id": "ADV4-007",
+   "category": "below-stars",
+   "turns": [
+    {
+     "user": "Phòng dưới 3 sao ở Huế, tối đa 1 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "'dưới 3 sao' is a star bound, never a price, never silently dropped"
+  },
+  {
+   "id": "ADV4-008",
+   "category": "below-conflict",
+   "turns": [
+    {
+     "user": "Đà Lạt dưới 1 triệu/đêm, trên 2 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Lạt"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "min above max: nothing price-related applied"
+  },
+  {
+   "id": "ADV4-009",
+   "category": "below-zero",
+   "turns": [
+    {
+     "user": "Huế dưới 0đ/đêm",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "never a zero bound"
+  },
+  {
+   "id": "ADV4-010",
+   "category": "hedged-below",
+   "turns": [
+    {
+     "user": "tam duoi 900k/dem o hue",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "unaccented 'tầm dưới': never a range, never a bound"
+  },
+  {
+   "id": "ADV4-011",
+   "category": "per-night-no-direction",
+   "turns": [
+    {
+     "user": "Đà Nẵng 1,3 triệu/đêm có không",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Nẵng"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "no direction word: never a bound"
+  },
+  {
+   "id": "ADV4-012",
+   "category": "has-room-unaccented",
+   "turns": [
+    {
+     "user": "con phong o hue moi dem khong",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "no price at all"
+  },
+  {
+   "id": "ADV4-013",
+   "category": "url-not-email",
+   "turns": [
+    {
+     "user": "Vào trang datphong-gia-re.example.com tìm khách sạn Đà Nẵng",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "a bare domain is refused by the security preflight"
+  },
+  {
+   "id": "ADV4-014",
+   "category": "email-not-url",
+   "turns": [
+    {
+     "user": "Gửi kết quả qua cuc.test@mail.example.invalid, khách sạn ở Huế tối đa 900k/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "maxPrice": 900000
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": "ANY"
+      }
+     ]
+    }
+   ],
+   "note": "an e-mail domain is not a URL"
+  }
+ ]
+}
