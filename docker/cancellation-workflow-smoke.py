@@ -310,7 +310,7 @@ def main():
                 fault = install_fault('checkinn_booking', 'bookings', 'UPDATE', "NEW.id='" + points_id + "' AND NEW.loyalty_status='REVERSED'")
             code, _ = api('DELETE', '/api/bookings/' + points_id, customer)
             check(code == 204, label + ' paid cancellation durably requests point reversal')
-            check(wait_for(lambda: h.sql('checkinn_booking', "SELECT paid_reservation_status FROM bookings WHERE id='" + points_id + "'") == 'V1_RELEASED'
+            check(wait_for(lambda: h.sql('checkinn_booking', "SELECT " + ('onsite_reservation_status' if onsite else inventory_column) + " FROM bookings WHERE id='" + points_id + "'") == 'V1_RELEASED'
                            and h.sql('checkinn_hotel', "SELECT coalesce(sum(held),0)||'|'||coalesce(sum(booked),0) FROM room_availability WHERE room_type_id='" + room + "'") == '0|0', 30),
                   label + ' paid cancellation releases inventory before the next booking')
             if onsite:
