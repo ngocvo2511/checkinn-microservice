@@ -155,6 +155,8 @@ public final class VietnameseParser {
             if (budget.group(2).length() > 18) throw new IllegalArgumentException("Invalid budget size");
             var amount = new BigDecimal(budget.group(2).replace(',', '.'));
             amount = amount.multiply(switch (budget.group(3)) { case "trieu", "tr" -> BigDecimal.valueOf(1000000); case "nghin", "ngan", "k" -> BigDecimal.valueOf(1000); default -> BigDecimal.ONE; });
+            // v5: a price bound is strictly positive ("tối đa 0 đồng/đêm", "dưới 0 triệu/đêm" were applied as maxPrice 0).
+            if (amount.signum() <= 0) return ask(intent, PriceExpressions.POSITIVE_BUDGET_QUESTION);
             put(fields, budget.group(1).equals("tu") ? "minPrice" : "maxPrice", amount);
         }
         if (text.contains("gia") && !text.contains("gia tham khao") && !fields.containsKey("maxPrice") && !fields.containsKey("minPrice"))

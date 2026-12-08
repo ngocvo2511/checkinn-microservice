@@ -7,6 +7,7 @@ import com.example.aiagent.nlu.ExtractionProposal;
 import com.example.aiagent.nlu.ExtractionValidator;
 import com.example.aiagent.nlu.HybridExtraction;
 import com.example.aiagent.nlu.PiiRedactor;
+import com.example.aiagent.nlu.PriceExpressions;
 import com.example.aiagent.nlu.RelativeDateResolver;
 import com.example.aiagent.nlu.ReadIntentRouting;
 import com.example.aiagent.nlu.VietnameseContextResolver;
@@ -382,6 +383,11 @@ public final class AgentOrchestrator implements AutoCloseable {
         } catch (ProviderException failure) { hybridOutcome("MODEL_FAILED"); return new HybridStep(fallback, null); }
         catch (IllegalArgumentException malformed) { hybridOutcome("MODEL_MALFORMED"); return new HybridStep(fallback, null); }
         hybridOutcome(outcome.kind().name());
+        // v5: a zero/negative price the sentence states ("dưới 0đ/đêm") asks the budget again; a price the model invented
+        // from a sentence without any amount falls back to the regex answer like any other rejection.
+        if (ExtractionValidator.NON_POSITIVE_PRICE.equals(outcome.reason())
+                && !Objects.requireNonNullElse(PriceExpressions.amounts(VietnameseParser.normalize(PiiRedactor.redact(message))), List.of()).isEmpty())
+            return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION", PriceExpressions.POSITIVE_BUDGET_QUESTION, List.of()));
         switch (outcome.kind()) {
             case REJECTED, CLARIFY -> { return new HybridStep(fallback, null); }
             case INVALID_CRITERIA -> throw new VietnameseContextResolver.ValidationFailure(outcome.invalid());

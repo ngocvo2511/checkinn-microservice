@@ -59,6 +59,11 @@ public final class PriceExpressions {
     private static final List<String> PREFIXES = List.of("khong vuot qua", "khong qua", "toi da", "toi thieu", "it nhat", "tu", "tren", "duoi");
     private static final Pattern SUFFIX = Pattern.compile("^(?: ?(?:moi dem|/ ?dem|mot dem|1 dem|moi phong moi dem|/phong/dem))? (tro len|tro xuong)(?![a-z])");
     private PriceExpressions() {}
+    /**
+     * v5 (live-eval v4 ADV4-009): every applied minPrice/maxPrice is strictly positive. A zero or negative amount is never
+     * applied, on the regex fast path or from a model draft; the budget is asked again with this question.
+     */
+    public static final String POSITIVE_BUDGET_QUESTION = "Bạn vui lòng cho biết ngân sách tối đa cho một phòng mỗi đêm, ví dụ \"tối đa 900k/đêm\".";
 
     /** X × 0.8 and X × 1.2, each rounded half-up to the nearest 10.000 VND. */
     public static Range range(BigDecimal amount) {

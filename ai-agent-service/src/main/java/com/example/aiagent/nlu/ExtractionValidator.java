@@ -69,6 +69,8 @@ public final class ExtractionValidator {
     private static final Set<String> PII_WORDS = Set.of("sdt", "so", "dien", "thoai", "email", "mail", "e", "lien", "he", "goi", "minh",
             "toi", "tui", "em", "la", "cua", "qua", "theo", "nhe", "nha", "ban");
 
+    /** v5: rejection reason for a zero/negative price; the orchestrator asks the budget again when the sentence states an amount. */
+    public static final String NON_POSITIVE_PRICE = "NON_POSITIVE_PRICE";
     private ExtractionValidator() {}
 
     /** Normalized comparison form shared by sentence and spans (accentless, lower case, quotes/brackets removed). */
@@ -89,6 +91,12 @@ public final class ExtractionValidator {
         for (var slot : draft.slots().values()) if (!within(slot.span(), sentence)) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
         if (draft.stay() != null && (!within(draft.stay().span(), sentence)
                 || draft.stay().nightsSpan() != null && !within(draft.stay().nightsSpan(), sentence))) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
+        // v5 (live-eval v4 ADV4-009, HOLD4-072): a price is strictly positive. A zero/negative/non-numeric price makes the
+        // whole draft untrustworthy, whatever else it reports (a model invented minPrice=0 from "không có trẻ nhỏ").
+        for (String field : List.of("minPrice", "maxPrice")) {
+            var price = draft.slots().get(field);
+            if (price != null && (!price.value().isNumber() || price.value().decimalValue().signum() <= 0)) return Outcome.rejected(NON_POSITIVE_PRICE);
+        }
         // v4 (live-eval v3 §5): an unsupported item whose span carries no filter content of its own ("resort", "/đêm",
         // "có phòng") is not a constraint the search lacks; it is dropped and the rest of the draft is validated as usual.
         // One content word ("hồ bơi", "gần biển", "view") keeps the item and the atomic rule. A write action is never dropped.
@@ -287,6 +295,7 @@ public final class ExtractionValidator {
                 default -> { return "PRICE_DIRECTION"; }
             }
         }
+        for (String key : List.of("minPrice", "maxPrice")) if (patch.containsKey(key) && patch.get(key).value().decimalValue().signum() <= 0) return NON_POSITIVE_PRICE;
         if (approximate != null) {
             if (exact || approximates.size() != 1) return "PRICE_CONFLICT";
             var bounds = approximate.range();
