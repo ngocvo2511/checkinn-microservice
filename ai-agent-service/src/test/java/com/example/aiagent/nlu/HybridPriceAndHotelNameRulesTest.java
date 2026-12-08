@@ -309,10 +309,15 @@ class HybridPriceAndHotelNameRulesTest {
         for (var entry : Map.of("Hai vợ chồng tìm phòng ở Vũng Tàu", "Hai", "cuoi tuan nay 2 vo chong di vung tau", "2",
                 "Hai vợ chồng tìm phòng ở Huế", "Hai vợ chồng").entrySet())
             for (boolean inferred : List.of(true, false)) {
-                var o = check(entry.getKey(), draft("CRITERIA", "SEARCH", "{\"adults\":" + slot(2, entry.getValue(), inferred) + "}", "null", "[]"));
+                // v6 (decision 08/12/2026): the weekend of the teencode sentence must be reported too (here by the stay).
+                String stay = entry.getKey().startsWith("cuoi tuan") ? "{\"kind\":\"RELATIVE\",\"span\":\"cuoi tuan nay\",\"relative\":\"THIS_WEEKEND\"}" : "null";
+                var o = check(entry.getKey(), draft("CRITERIA", "SEARCH", "{\"adults\":" + slot(2, entry.getValue(), inferred) + "}", stay, "[]"));
                 assertThat(o.kind()).as(entry.getKey() + inferred).isEqualTo(ExtractionValidator.Kind.ACCEPTED);
                 assertThat(origin(o, "adults")).isEqualTo(SearchCriteriaState.Origin.MODEL_PROPOSED);
             }
+        // ... and left out, it is asked again (UNREPORTED_DATE), the adults proposal included.
+        assertThat(check("cuoi tuan nay 2 vo chong di vung tau", draft("CRITERIA", "SEARCH", "{\"adults\":" + slot(2, "2", true) + "}", "null", "[]")).reason())
+                .isEqualTo(ExtractionValidator.UNREPORTED_DATE);
         // Decision 08/12/2026: "một mình" / "mình tôi" = adults 1, a proposal; any other value is refused.
         for (String sentence : List.of("Mình đi công tác một mình ở Hà Nội", "Mình tôi đi Huế"))
             for (String span : List.of(sentence.contains("một mình") ? "một mình" : "Mình tôi")) {

@@ -83,6 +83,8 @@ public final class ExtractionValidator {
     public static final String NON_POSITIVE_PRICE = "NON_POSITIVE_PRICE";
     /** v5 decision 1: an OTHER item holding a date/time phrase or a number; the orchestrator asks that again. */
     public static final String OTHER_DATE_OR_NUMBER = "OTHER_DATE_OR_NUMBER";
+    /** v6 decision 1: a date/time phrase of the sentence outside every reported span; the orchestrator asks the dates again. */
+    public static final String UNREPORTED_DATE = "UNREPORTED_DATE";
     private static final Pattern DIGITS = Pattern.compile("[0-9]+");
     private ExtractionValidator() {}
 
@@ -266,14 +268,17 @@ public final class ExtractionValidator {
                     && !Objects.equals(criteria.confirmed("cityName"), patch.get("cityName").value())) return Outcome.rejected("HOTEL_CITY_CONFLICT");
         } catch (IllegalArgumentException | DateTimeException | ArithmeticException invalid) { return Outcome.rejected("INVALID_VALUE"); }
         // v5: last, so the more specific reasons above keep their codes; an otherwise valid draft never drops a number.
-        if (unreportedNumber(sentence, draft)) return Outcome.rejected("UNREPORTED_NUMBER");
+        // v6 (decision 08/12/2026, HOLD5-027): nor a date/time phrase, checked on the same uncovered text.
+        var covered = covered(sentence, draft);
+        if (unreportedNumber(sentence, covered)) return Outcome.rejected("UNREPORTED_NUMBER");
+        if (unreportedDate(sentence, covered)) return Outcome.rejected(UNREPORTED_DATE);
         try { criteria.update(patch, clock); }
         catch (RuntimeException invalid) { return new Outcome(Kind.INVALID_CRITERIA, Map.of(), draft.intent(), List.of(), null, "CRITERIA_VALIDATOR", invalid, false); }
         return new Outcome(Kind.ACCEPTED, patch, draft.intent(), List.of(), destination, "ACCEPTED", null, declined);
     }
 
-    /** v5: a digit of the (masked) sentence outside every reported span (slot, stay, nights, unsupported or OTHER item). */
-    private static boolean unreportedNumber(String sentence, HybridExtraction.Draft draft) {
+    /** v5: positions of the (normalized) sentence inside a reported span (slot, stay, nights, unsupported or OTHER item). */
+    private static boolean[] covered(String sentence, HybridExtraction.Draft draft) {
         var spans = new ArrayList<String>();
         for (var slot : draft.slots().values()) spans.add(normalize(slot.span()));
         if (draft.stay() != null) { spans.add(normalize(draft.stay().span())); if (draft.stay().nightsSpan() != null) spans.add(normalize(draft.stay().nightsSpan())); }
@@ -283,8 +288,37 @@ public final class ExtractionValidator {
             if (span.isEmpty()) continue;
             for (int at = sentence.indexOf(span); at >= 0; at = sentence.indexOf(span, at + 1)) Arrays.fill(covered, at, at + span.length(), true);
         }
+        // v6: the per-night scope right after a price span ("2 triệu một đêm") belongs to that price, not to the stay.
+        for (String field : List.of("minPrice", "maxPrice")) {
+            var price = draft.slots().get(field);
+            String span = price == null ? "" : normalize(price.span());
+            if (span.isEmpty()) continue;
+            for (int at = sentence.indexOf(span); at >= 0; at = sentence.indexOf(span, at + 1)) {
+                int from = at + span.length();
+                while (from < sentence.length() && (sentence.charAt(from) == ' ' || sentence.charAt(from) == ',')) from++;
+                var scope = PER_NIGHT.matcher(sentence).region(from, sentence.length());
+                if (scope.lookingAt()) Arrays.fill(covered, at, scope.end(), true);
+            }
+        }
+        return covered;
+    }
+    /** v5: a digit of the sentence outside every reported span. */
+    private static boolean unreportedNumber(String sentence, boolean[] covered) {
         var digits = DIGITS.matcher(sentence);
         while (digits.find()) for (int i = digits.start(); i < digits.end(); i++) if (!covered[i]) return true;
+        return false;
+    }
+    /**
+     * v6: a date/time phrase ({@link RelativeDateResolver#mentionsDate}, existing patterns only) in a stretch of the sentence
+     * no reported span covers. Each uncovered stretch is checked on its own, so a phrase split by a span is not joined.
+     */
+    private static boolean unreportedDate(String sentence, boolean[] covered) {
+        for (int start = 0; start < sentence.length(); ) {
+            if (covered[start]) { start++; continue; }
+            int end = start; while (end < sentence.length() && !covered[end]) end++;
+            if (RelativeDateResolver.mentionsDate(sentence.substring(start, end))) return true;
+            start = end;
+        }
         return false;
     }
     private static boolean within(String span, String sentence) {

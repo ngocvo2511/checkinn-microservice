@@ -402,6 +402,10 @@ public final class AgentOrchestrator implements AutoCloseable {
         // v5 decision 1: an OTHER item holding a date/time phrase or a number is asked again (nothing applied).
         if (ExtractionValidator.OTHER_DATE_OR_NUMBER.equals(outcome.reason()))
             return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION", OTHER_DATE_QUESTION, List.of()));
+        // v6 decision 1: a date/time phrase the draft left outside every span (HOLD5-027) asks the dates again, like the
+        // regex grammar does for a date word it does not read; nothing of the draft is applied.
+        if (ExtractionValidator.UNREPORTED_DATE.equals(outcome.reason()))
+            return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION", VietnameseParser.DATE_QUESTION, List.of()));
         // v5: a zero/negative price the sentence states ("dưới 0đ/đêm") asks the budget again; a price the model invented
         // from a sentence without any amount falls back to the regex answer like any other rejection.
         if (ExtractionValidator.NON_POSITIVE_PRICE.equals(outcome.reason())
