@@ -158,7 +158,13 @@ public final class VietnameseParser {
             put(fields, budget.group(1).equals("tu") ? "minPrice" : "maxPrice", amount);
         }
         if (text.contains("gia") && !text.contains("gia tham khao") && !fields.containsKey("maxPrice") && !fields.containsKey("minPrice"))
-            return ask(intent, "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm. Giá tối thiểu không được lớn hơn giá tối đa.");
+            // v4 (review v3): the question names the real reason. A range keeps the min/max explanation; an amount without
+            // "tối đa / dưới / từ..." is asked for its direction; otherwise the per-night budget is asked.
+            return ask(intent, match("\\btu\\b.*\\bden\\b|[0-9] ?[-–] ?[0-9]", numbers).find()
+                    ? "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm. Giá tối thiểu không được lớn hơn giá tối đa."
+                    : !Objects.requireNonNullElse(PriceExpressions.amounts(numbers), List.of()).isEmpty()
+                    ? "Mức giá này là tối đa hay tối thiểu cho một phòng mỗi đêm? Bạn ghi rõ, ví dụ \"tối đa 2 triệu/đêm\" hoặc \"từ 2 triệu/đêm\"."
+                    : "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm, ví dụ \"tối đa 900k/đêm\".");
         var stars = match("([0-9]+) sao", text); while (stars.find()) put(fields, "starRatings", List.of(Integer.parseInt(stars.group(1))));
         // Fail closed on unconsumed constraints instead of silently dropping an unknown filter.
         String remainder = RegexCache.replaceAll(numbers, "(?:khach san ten|khach san) [\"“][^\"”]{1,200}[\"”]", " ");
