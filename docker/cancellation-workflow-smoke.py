@@ -76,6 +76,7 @@ def main():
     if not created:
         raise RuntimeError('NEEDS_ENVIRONMENT: no active approved hotel fixture')
     hotel = str(uuid.UUID(created))
+    h.sql('checkinn_hotel', "WITH r AS (INSERT INTO room_inventory_review_requests(id,room_id,hotel_id,previous_quantity,proposed_quantity,source,requested_by,requested_at,status,reviewed_by,reviewed_at,review_reason) VALUES (gen_random_uuid(),'" + room + "','" + hotel + "',NULL,1,'smoke fixture','" + administrator_id + "',now()-interval '1 minute','APPROVED','" + administrator_id + "',now(),'smoke fixture') RETURNING id) INSERT INTO room_inventory_review_states(room_id,revision,latest_request_id,approved_request_id) SELECT '" + room + "',2,id,id FROM r")
     check_in = (datetime.date.today() + datetime.timedelta(days=10)).isoformat()
     check_out = (datetime.date.today() + datetime.timedelta(days=11)).isoformat()
     payload = {'hotelId': hotel, 'hotelName': 'client-name-must-not-be-trusted',
@@ -372,7 +373,7 @@ def main():
             h.sql('checkinn_revenue', 'BEGIN; DELETE FROM payment_records WHERE booking_id IN (' + values + '); DELETE FROM booking_status_records WHERE booking_id IN (' + values + '); COMMIT;')
             h.sql('checkinn_booking', 'BEGIN; DELETE FROM refund_requests WHERE booking_id IN (' + values + '); DELETE FROM payments WHERE booking_id IN (' + values + '); DELETE FROM booking_items WHERE booking_id IN (' + values + '); DELETE FROM bookings WHERE id IN (' + values + '); COMMIT;')
         h.sql('checkinn_user', "DELETE FROM points_reservations WHERE user_id='" + customer_id + "'; DELETE FROM loyalty_commands WHERE user_id='" + customer_id + "'; DELETE FROM points_transactions WHERE user_id='" + customer_id + "'; DELETE FROM loyalty_points WHERE user_id='" + customer_id + "'")
-        h.sql('checkinn_hotel', "BEGIN; DELETE FROM room_holds WHERE room_type_id='" + room + "'; DELETE FROM room_availability WHERE room_type_id='" + room + "'; DELETE FROM room_types WHERE id='" + room + "'; COMMIT;")
+        h.sql('checkinn_hotel', "BEGIN; DELETE FROM room_holds WHERE room_type_id='" + room + "'; DELETE FROM room_inventory_review_states WHERE room_id='" + room + "'; DELETE FROM room_inventory_review_requests WHERE room_id='" + room + "'; DELETE FROM room_availability WHERE room_type_id='" + room + "'; DELETE FROM room_types WHERE id='" + room + "'; COMMIT;")
     return 0
 
 
