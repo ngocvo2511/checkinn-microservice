@@ -1976,7 +1976,11 @@ rebuild/restart under `-Test` and for the script run (the script signs its own I
 reaches VNPay). It builds its own bus, tour and hotel fixtures and injects faults only through public means: a rival order takes the seat,
 a provider hold is aged in the provider's test database, hotel-service is stopped and restarted (`confirm-timeout`), the tour operator
 cancels a departure, the same IPN is replayed and the same `LegCancelledByProvider` message id is republished through the RabbitMQ
-management API. Run `tour-cancelled` before `duplicate-event`. Teardown and the start of each run remove every row of the
+management API. Run the stack wrapper from the backend checkout whose compose defines order-service (the worktree when the
+merge is not yet in the main checkout); a comma service list needs
+`pwsh -Command "./stack.ps1 -Test -Action Up -Scope App -Service order-service,booking-service"`. After re-Up of order-service
+wait for Eureka and the gateway (about 2 minutes; trip creation answers 503 until then).
+Run `tour-cancelled` before `duplicate-event`. Teardown and the start of each run remove every row of the
 "Order smoke coaches" / "Order smoke tours" operators, so rows from an interrupted run are cleaned up too.
 
 

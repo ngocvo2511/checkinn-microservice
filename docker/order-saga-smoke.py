@@ -328,7 +328,7 @@ def allocation_sum(order):
     return sum(leg['allocation']['netAmount'] for leg in order['legs'] if leg['allocation'])
 
 
-def complete_manual_refunds(env, order_id, label):
+def complete_manual_refunds(env, order_id, label, token=None):
     """Plays the admin: marks every pending manual refund of the order as paid out."""
     decided = []
 
@@ -343,8 +343,16 @@ def complete_manual_refunds(env, order_id, label):
         return bool(decided)
 
     env.check(c.wait_for(drain, 90, 2), f'{label}: manual refund requests are queued for the admin')
-    c.wait_for(drain, 10, 2)
-    return len(decided)
+    if token is None:
+        c.wait_for(drain, 10, 2)
+        return None
+
+    # compensation refunds are queued after the first one succeeds, so keep draining until the order settles
+    def settled(order):
+        drain()
+        return order['state'] == 'REFUNDED'
+
+    return wait_order(token, order_id, settled, 180)
 
 
 def seat_taken(env):
@@ -404,8 +412,7 @@ def hold_expired(env):
     check(bus['state'] == 'CONFIRM_FAILED' and bus['failureCode'] == 'HOLD_EXPIRED', f'{label}: the expired hold ends CONFIRM_FAILED/HOLD_EXPIRED')
     check(tour['state'] in ('CANCELLED', 'RELEASED') and (tour['state'] == 'RELEASED' or tour['cancelInitiator'] == 'COMPENSATION'),
           f'{label}: the other leg is compensated, not kept')
-    complete_manual_refunds(env, order_id, label)
-    order = wait_order(guest, order_id, lambda o: o['state'] == 'REFUNDED', 180)
+    order = complete_manual_refunds(env, order_id, label, guest)
     check(order is not None, f'{label}: the order becomes REFUNDED')
     check(order['refundedAmount'] == net and sum(r['amount'] for r in order['refunds'] if r['state'] == 'SUCCEEDED') == net,
           f'{label}: the full paid amount is refunded')
