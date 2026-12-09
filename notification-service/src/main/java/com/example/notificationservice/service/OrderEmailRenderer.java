@@ -85,17 +85,19 @@ class OrderEmailRenderer {
         OrderLegReminderLine leg = event.leg();
         String legType = leg == null ? null : leg.legType();
         String title = leg == null ? "" : orElse(leg.title(), "");
-        // Hotel startsAt is the check-in date, not a clock time, so an hour would be misleading.
+        // Hotel and tour startsAt is local midnight of the start day, not a clock time, so an hour would be misleading.
+        boolean dateOnly = "HOTEL".equals(legType) || "TOUR".equals(legType);
         Instant startsAt = leg == null ? null : leg.startsAt();
         String start = startsAt == null ? null
-                : "HOTEL".equals(legType) ? DATE.format(startsAt.atZone(ZONE)) : dateTime(startsAt);
+                : dateOnly ? DATE.format(startsAt.atZone(ZONE)) : dateTime(startsAt);
         Context context = base(event.userName(), event.orderId());
         context.setVariable("orderTitle", orElse(event.orderTitle(), "của bạn"));
         context.setVariable("leg", new LegView(legTypeLabel(legType), title, leg == null ? null : blankToNull(leg.subtitle()), null));
-        context.setVariable("startLabel", "HOTEL".equals(legType) ? "Ngày nhận phòng" : "Khởi hành");
+        context.setVariable("startLabel", "HOTEL".equals(legType) ? "Ngày nhận phòng" : dateOnly ? "Ngày khởi hành" : "Khởi hành");
         context.setVariable("start", start);
         context.setVariable("orderUrl", orderUrl(frontendBaseUrl, event.orderUrlPath()));
-        String subject = "Nhắc lịch: " + orElse(title, legTypeLabel(legType)) + " bắt đầu ngày mai - CheckInn";
+        String day = startsAt == null ? "" : " ngày " + DATE.format(startsAt.atZone(ZONE));
+        String subject = "Nhắc lịch: " + orElse(title, legTypeLabel(legType)) + day + " - CheckInn";
         return new Rendered(subject, templateEngine.process("order-leg-reminder", context));
     }
 

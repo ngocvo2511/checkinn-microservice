@@ -92,14 +92,14 @@ class OrderEmailRendererTest {
     @Test void busReminderShowsVietnamTimeAndOrderLinkWithoutAmounts() {
         var rendered = renderer.legReminder(reminder("BUS", XSS, "2 ghế", "2027-01-09T23:30:00Z"), "https://app.example.invalid/");
         var html = rendered.html();
-        assertThat(rendered.subject()).contains("Nhắc lịch").contains("ngày mai");
+        assertThat(rendered.subject()).contains("Nhắc lịch").contains("ngày 10/01/2027").doesNotContain("ngày mai");
         assertThat(html).contains("Xe khách", "2 ghế", "10/01/2027 06:30", "href=\"https://app.example.invalid/orders/o1\"");
         assertThat(html).doesNotContain("<script>", "VNĐ", "VND");
     }
 
-    @Test void tourReminderShowsDateAndTime() {
-        var html = renderer.legReminder(reminder("TOUR", "Tour Sapa", "3 người", "2027-01-10T01:00:00Z"), "https://app.example.invalid").html();
-        assertThat(html).contains("Tour", "Tour Sapa", "10/01/2027 08:00", "Khởi hành", "https://app.example.invalid/orders/o1");
+    @Test void tourReminderShowsDateOnly() {
+        var html = renderer.legReminder(reminder("TOUR", "Tour Sapa", "3 người", "2027-01-09T17:00:00Z"), "https://app.example.invalid").html();
+        assertThat(html).contains("Tour", "Tour Sapa", "10/01/2027", "Ngày khởi hành", "https://app.example.invalid/orders/o1").doesNotContain("00:00");
     }
 
     @Test void hotelReminderShowsDateOnlyInVietnamTime() {
