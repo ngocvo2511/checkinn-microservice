@@ -1,6 +1,9 @@
 # syntax=docker/dockerfile:1
 FROM maven:3.9.9-eclipse-temurin-21 AS build
 ARG SERVICE
+# Uncapped, every parallel Maven build sizes its heap to a quarter of the Docker VM.
+ARG MAVEN_OPTS="-Xmx512m -XX:+UseSerialGC -XX:TieredStopAtLevel=1"
+ENV MAVEN_OPTS=${MAVEN_OPTS}
 WORKDIR /workspace
 COPY ${SERVICE}/pom.xml ./pom.xml
 RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp dependency:go-offline

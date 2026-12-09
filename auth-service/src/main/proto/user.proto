@@ -11,6 +11,10 @@ service UserService {
   rpc GetUserById (GetUserRequest) returns (UserResponse);
   rpc LoginUser (LoginRequest) returns (UserResponse);
   rpc ResetPassword (ResetPasswordRequest) returns (google.protobuf.Empty);
+  // Review rewards: only the hotel-service service identity (HOTEL_SERVICE) may call these.
+  // UNAVAILABLE means retry; FAILED_PRECONDITION and INVALID_ARGUMENT mean park for review.
+  rpc GrantReviewReward (ReviewRewardRequest) returns (ReviewRewardResult);
+  rpc RevokeReviewReward (ReviewRewardRequest) returns (ReviewRewardResult);
 }
 
 enum UserRole {
@@ -48,4 +52,16 @@ message LoginRequest {
 message ResetPasswordRequest {
   string email = 1;
   string newPassword = 2;
+}
+
+message ReviewRewardRequest {
+  string bookingId = 1;
+  string userId = 2;
+  string reviewId = 3;
+}
+
+// outcome: GRANTED | ALREADY_GRANTED | BLOCKED_BY_REVOCATION | REVOKED | ALREADY_REVOKED | NOTHING_TO_REVOKE
+message ReviewRewardResult {
+  string outcome = 1;
+  int64 points = 2;
 }

@@ -7,6 +7,10 @@ x-java: &java
   restart: unless-stopped
   networks: [checkinn]
   extra_hosts: ["host.docker.internal:host-gateway"]
+  # On a 4-vCPU WSL VM one JVM starting up can take every core and starve the others' health checks.
+  # The cgroup CPU limit also makes the JVM size its GC/compiler thread pools to it.
+  cpus: ${JVM_CPUS:-1.0}
+  mem_limit: ${JVM_MEM_LIMIT:-640m}
   environment: &java-env
     SPRING_PROFILES_ACTIVE: docker
     SPRING_CLOUD_CONFIG_ENABLED: "false"
@@ -356,6 +360,38 @@ services:
       redis: {condition: service_healthy}
       rabbitmq: {condition: service_healthy}
       place-service: {condition: service_healthy}
+
+  order-service:
+    <<: *java
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args: {SERVICE: order-service}
+    image: checkinn/order-service:local
+    profiles: [app]
+    environment:
+      <<: *java-env
+      SERVER_PORT: "8090"
+      SPRING_DATASOURCE_URL: ${ORDER_DB_URL:-jdbc:postgresql://host.docker.internal:5432/checkinn_order}
+      SPRING_DATASOURCE_USERNAME: ${ORDER_DB_USERNAME:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${ORDER_DB_PASSWORD:-}
+      RABBIT_HOST: rabbitmq
+      RABBIT_USER: ${RABBIT_USER:-checkinn}
+      RABBIT_PASS: ${RABBIT_PASS:-local-development-only}
+      REDIS_HOST: redis
+      VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-}
+      VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-}
+      VNPAY_PAY_URL: ${VNPAY_PAY_URL:-https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+      ORDER_VNPAY_RETURN_URL: ${ORDER_VNPAY_RETURN_URL:-http://localhost:3000/orders/payment/return}
+      ORDER_HOLDING_DEADLINE: ${ORDER_HOLDING_DEADLINE:-10m}
+      ORDER_LEG_PROVIDER_DEADLINE: ${ORDER_LEG_PROVIDER_DEADLINE:-5s}
+    depends_on:
+      eureka-server: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+      booking-service: {condition: service_healthy}
+      transport-service: {condition: service_healthy}
+      tour-service: {condition: service_healthy}
 
   notification-service:
     <<: *java

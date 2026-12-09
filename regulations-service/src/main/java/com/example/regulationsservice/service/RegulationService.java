@@ -4,11 +4,14 @@ import com.example.regulationsservice.dto.CommissionRateDto;
 import com.example.regulationsservice.dto.PointsConversionDto;
 import com.example.regulationsservice.dto.RegulationDto;
 import com.example.regulationsservice.dto.RegulationSnapshotDto;
+import com.example.regulationsservice.dto.ReviewRewardDto;
 import com.example.regulationsservice.model.Regulation;
 import com.example.regulationsservice.model.RegulationSnapshot;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -22,6 +25,8 @@ public class RegulationService {
     private static final String COMMISSION_RATE_KEY = "COMMISSION_RATE";
     private static final String POINTS_EARN_CONVERSION_RATE_KEY = "POINTS_EARN_CONVERSION_RATE";
     private static final String POINTS_REDEMPTION_CONVERSION_RATE_KEY = "POINTS_REDEMPTION_CONVERSION_RATE";
+    private static final String REVIEW_REWARD_POINTS_KEY = "REVIEW_REWARD_POINTS";
+    private static final java.util.regex.Pattern WHOLE_NUMBER = java.util.regex.Pattern.compile("^\\d+$");
 
     private final RegulationProvider regulationProvider;
 
@@ -49,6 +54,11 @@ public class RegulationService {
 
     public RegulationDto upsertRegulation(String regulationKey, RegulationDto request, String changedBy) {
         log.info("[REGULATION_WRITE_REQUESTED]");
+        if (REVIEW_REWARD_POINTS_KEY.equals(regulationKey)
+                && (request.getValue() == null || !WHOLE_NUMBER.matcher(request.getValue().trim()).matches())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "REVIEW_REWARD_POINTS must be a whole number of points >= 0");
+        }
         Regulation regulation = new Regulation(
                 regulationKey,
                 request.getName(),
@@ -83,6 +93,28 @@ public class RegulationService {
         BigDecimal redemptionRate = getRegulationValueAsDecimal(POINTS_REDEMPTION_CONVERSION_RATE_KEY);
         log.debug("[REGULATION_SERVICE_TYPED_POINTS]");
         return new PointsConversionDto(earnRate, redemptionRate);
+    }
+
+    public ReviewRewardDto getReviewRewardDto() {
+        long points = regulationProvider.getRegulation(REVIEW_REWARD_POINTS_KEY)
+                .filter(Regulation::isActive)
+                .map(Regulation::getValue)
+                .map(this::parseRewardPoints)
+                .orElse(0L);
+        log.debug("[REGULATION_SERVICE_TYPED_REVIEW_REWARD]");
+        return new ReviewRewardDto(points);
+    }
+
+    private long parseRewardPoints(String value) {
+        String trimmed = value == null ? "" : value.trim();
+        if (!WHOLE_NUMBER.matcher(trimmed).matches()) {
+            throw new IllegalStateException("Regulation value is not a valid whole number");
+        }
+        try {
+            return Long.parseLong(trimmed);
+        } catch (NumberFormatException ex) {
+            throw new IllegalStateException("Regulation value is not a valid whole number");
+        }
     }
 
     public void refreshCache() {

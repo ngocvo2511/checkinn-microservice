@@ -1,0 +1,100 @@
+package com.example.orderservice.admin;
+
+import com.example.orderservice.domain.Allocation;
+import com.example.orderservice.domain.ManualRefundRequest;
+import com.example.orderservice.domain.ManualRefundState;
+import com.example.orderservice.domain.Order;
+import com.example.orderservice.domain.OrderPayment;
+import com.example.orderservice.domain.Refund;
+import com.example.orderservice.domain.RefundState;
+import com.example.orderservice.order.OrderViews;
+import com.example.orderservice.repository.AllocationRepository;
+import com.example.orderservice.repository.ManualRefundRequestRepository;
+import com.example.orderservice.repository.OrderPaymentRepository;
+import com.example.orderservice.repository.OrderRepository;
+import com.example.orderservice.repository.RefundRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/** Reads behind A1 (manual refund queue) and A4 (orders needing attention). */
+@Service
+@RequiredArgsConstructor
+public class OrderAdminQueryService {
+
+    private final ManualRefundRequestRepository requests;
+    private final RefundRepository refunds;
+    private final OrderRepository orders;
+    private final OrderPaymentRepository payments;
+    private final AllocationRepository allocations;
+    private final AttentionCauses causes;
+
+    @Transactional(readOnly = true)
+    public OrderViews.Page<AdminViews.AdminRefundItem> refundQueue(ManualRefundState state, int page, int size) {
+        Page<ManualRefundRequest> found = requests.findByStateOrderByCreatedAtAsc(state, PageRequest.of(page, size));
+        List<ManualRefundRequest> rows = found.getContent();
+        Map<UUID, Refund> refundById = byId(refunds.findAllById(ids(rows, ManualRefundRequest::getRefundId)), Refund::getId);
+        Collection<Refund> refundRows = refundById.values();
+        Map<UUID, Order> orderById = byId(orders.findAllById(ids(refundRows, Refund::getOrderId)), Order::getId);
+        Map<UUID, OrderPayment> paymentById = byId(payments.findAllById(ids(refundRows, Refund::getPaymentId)), OrderPayment::getId);
+        Map<UUID, Allocation> allocationById = byId(allocations.findAllById(ids(refundRows, Refund::getAllocationId)), Allocation::getId);
+        List<AdminViews.AdminRefundItem> items = rows.stream().map(request -> {
+            Refund refund = refundById.get(request.getRefundId());
+            Allocation allocation = refund.getAllocationId() == null ? null : allocationById.get(refund.getAllocationId());
+            return item(request, refund, orderById.get(refund.getOrderId()), paymentById.get(refund.getPaymentId()), allocation);
+        }).toList();
+        return new OrderViews.Page<>(items, page, size, found.getTotalElements());
+    }
+
+    public static AdminViews.AdminRefundItem item(ManualRefundRequest request, Refund refund, Order order, OrderPayment payment,
+                                                  Allocation allocation) {
+        return new AdminViews.AdminRefundItem(request.getId(), refund.getId(), refund.getOrderId(),
+                allocation == null ? null : allocation.getLegId(), order.getOwnerUserId(), request.getAmount(),
+                order.getCurrency(), refund.getReason(), request.getState(), refund.getState(), request.getExternalRef(),
+                request.getFailureReason(),
+                new AdminViews.RefundPayment(payment.getId(), payment.getPaidAt(), payment.getAmount(), payment.getProviderTransactionNo()),
+                request.getExecutionNo(), request.getCreatedAt(), request.getDecidedAt(), request.getDecidedBy());
+    }
+
+    @Transactional(readOnly = true)
+    public OrderViews.Page<AdminViews.AdminAttentionOrder> attention(int page, int size) {
+        Page<UUID> found = causes.listed(PageRequest.of(page, size));
+        List<UUID> ids = found.getContent();
+        Map<UUID, Order> orderById = byId(orders.findAllById(ids), Order::getId);
+        List<Order> ordered = ids.stream().map(orderById::get).filter(Objects::nonNull).toList();
+        List<AdminViews.AdminAttentionOrder> items = new ArrayList<>();
+        for (AttentionCauses.Facts facts : causes.of(ordered)) {
+            List<AdminViews.AttentionReason> reasons = causes.reasons(facts);
+            // Only a change committed between the id query and this read can leave an order without a reason.
+            if (!reasons.isEmpty()) items.add(attentionOrder(facts.order(), facts.refunds(), reasons));
+        }
+        return new OrderViews.Page<>(items, page, size, found.getTotalElements());
+    }
+
+    static AdminViews.AdminAttentionOrder attentionOrder(Order order, List<Refund> orderRefunds,
+                                                         List<AdminViews.AttentionReason> reasons) {
+        long refunded = orderRefunds.stream().filter(r -> r.getState() == RefundState.SUCCEEDED).mapToLong(Refund::getAmount).sum();
+        long open = orderRefunds.stream().filter(r -> r.getState() != RefundState.SUCCEEDED).mapToLong(Refund::getAmount).sum();
+        return new AdminViews.AdminAttentionOrder(order.getId(), order.getOwnerUserId(), order.getTitle(), order.getState(),
+                reasons, order.getReviewReason(), order.getNetAmount(), refunded, open, order.getUpdatedAt());
+    }
+
+    private static <T> List<UUID> ids(Collection<T> rows, Function<T, UUID> id) {
+        return rows.stream().map(id).filter(Objects::nonNull).distinct().toList();
+    }
+
+    private static <T> Map<UUID, T> byId(List<T> rows, Function<T, UUID> id) {
+        return rows.stream().collect(Collectors.toMap(id, Function.identity()));
+    }
+}

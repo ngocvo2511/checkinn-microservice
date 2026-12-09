@@ -44,6 +44,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-test:5432/checkinn_user
       SPRING_DATASOURCE_USERNAME: checkinn_test
       SPRING_DATASOURCE_PASSWORD: ${TEST_POSTGRES_PASSWORD:?Run clone-test-databases.py first}
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 4
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 1
     depends_on:
       postgres-test: {condition: service_healthy}
 
@@ -56,6 +58,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-test:5432/checkinn_hotel
       SPRING_DATASOURCE_USERNAME: checkinn_test
       SPRING_DATASOURCE_PASSWORD: ${TEST_POSTGRES_PASSWORD:?Run clone-test-databases.py first}
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 4
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 1
     depends_on:
       postgres-test: {condition: service_healthy}
 
@@ -71,6 +75,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-test:5432/checkinn_booking
       SPRING_DATASOURCE_USERNAME: checkinn_test
       SPRING_DATASOURCE_PASSWORD: ${TEST_POSTGRES_PASSWORD:?Run clone-test-databases.py first}
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 4
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 1
     depends_on:
       postgres-test: {condition: service_healthy}
 
@@ -83,6 +89,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-test:5432/checkinn_revenue
       SPRING_DATASOURCE_USERNAME: checkinn_test
       SPRING_DATASOURCE_PASSWORD: ${TEST_POSTGRES_PASSWORD:?Run clone-test-databases.py first}
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 4
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 1
     depends_on:
       postgres-test: {condition: service_healthy}
 
@@ -95,6 +103,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-test:5432/checkinn_regulations
       SPRING_DATASOURCE_USERNAME: checkinn_test
       SPRING_DATASOURCE_PASSWORD: ${TEST_POSTGRES_PASSWORD:?Run clone-test-databases.py first}
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 4
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 1
     depends_on:
       postgres-test: {condition: service_healthy}
 
@@ -103,6 +113,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-test:5432/checkinn_place
       SPRING_DATASOURCE_USERNAME: checkinn_test
       SPRING_DATASOURCE_PASSWORD: ${TEST_POSTGRES_PASSWORD:?Run clone-test-databases.py first}
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 4
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 1
     depends_on:
       postgres-test: {condition: service_healthy}
 
@@ -128,6 +140,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-test:5432/checkinn_social
       SPRING_DATASOURCE_USERNAME: checkinn_test
       SPRING_DATASOURCE_PASSWORD: ${TEST_POSTGRES_PASSWORD:?Run clone-test-databases.py first}
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 4
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 1
       SOCIAL_CLEANUP_DELAY_MS: "60000"
       SOCIAL_CLEANUP_INITIAL_DELAY_MS: "30000"
     depends_on:
@@ -145,7 +159,7 @@ services:
       - sh
       - -c
       - >-
-        for db in checkinn_transport checkinn_tour; do
+        for db in checkinn_transport checkinn_tour checkinn_order; do
         psql -h postgres-test -U checkinn_test -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = '$$db'" | grep -q 1
         || createdb -h postgres-test -U checkinn_test "$$db" || exit 1;
         done
@@ -157,6 +171,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-test:5432/checkinn_transport
       SPRING_DATASOURCE_USERNAME: checkinn_test
       SPRING_DATASOURCE_PASSWORD: ${TEST_POSTGRES_PASSWORD:?Run clone-test-databases.py first}
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 4
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 1
       TRANSPORT_SWEEPER_DELAY_MS: "15000"
     depends_on:
       postgres-test: {condition: service_healthy}
@@ -167,8 +183,22 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-test:5432/checkinn_tour
       SPRING_DATASOURCE_USERNAME: checkinn_test
       SPRING_DATASOURCE_PASSWORD: ${TEST_POSTGRES_PASSWORD:?Run clone-test-databases.py first}
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 4
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 1
       TOUR_SWEEPER_DELAY_MS: "15000"
       TOUR_CUTOFF_DELAY_MS: "30000"
+    depends_on:
+      postgres-test: {condition: service_healthy}
+      travel-db-init: {condition: service_completed_successfully}
+
+  order-service:
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-test:5432/checkinn_order
+      SPRING_DATASOURCE_USERNAME: checkinn_test
+      SPRING_DATASOURCE_PASSWORD: ${TEST_POSTGRES_PASSWORD:?Run clone-test-databases.py first}
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 4
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 1
+      ORDER_HOLDING_DEADLINE: 2m
     depends_on:
       postgres-test: {condition: service_healthy}
       travel-db-init: {condition: service_completed_successfully}

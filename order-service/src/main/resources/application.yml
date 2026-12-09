@@ -1,0 +1,120 @@
+server:
+  port: ${PORT:8090}
+
+spring:
+  application:
+    name: order-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/checkinn_order}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: false
+  flyway:
+    enabled: true
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    port: ${RABBIT_PORT:5672}
+    virtual-host: ${RABBIT_VHOST:checkinn}
+    username: ${RABBIT_USER:guest}
+    password: ${RABBIT_PASS:guest}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: ${REDIS_TIMEOUT:2s}
+  boot:
+    admin:
+      client:
+        url: http://localhost:9095
+
+# Channel names double as the callee's spring.application.name, which is the audience of the service JWT.
+grpc:
+  client:
+    booking-service:
+      address: ${BOOKING_GRPC_ADDRESS:discovery:///booking-service}
+      negotiation-type: plaintext
+    transport-service:
+      address: ${TRANSPORT_GRPC_ADDRESS:discovery:///transport-service}
+      negotiation-type: plaintext
+    tour-service:
+      address: ${TOUR_GRPC_ADDRESS:discovery:///tour-service}
+      negotiation-type: plaintext
+
+order:
+  leg-provider:
+    deadline: ${ORDER_LEG_PROVIDER_DEADLINE:5s}
+  saga:
+    holding-deadline: ${ORDER_HOLDING_DEADLINE:10m}
+    expiry-margin: ${ORDER_EXPIRY_MARGIN:2m}
+    max-attempts: ${ORDER_SAGA_MAX_ATTEMPTS:10}
+    retry-base: ${ORDER_SAGA_RETRY_BASE:2s}
+    retry-max: ${ORDER_SAGA_RETRY_MAX:5m}
+    lease: ${ORDER_SAGA_LEASE:60s}
+  refund:
+    provider: ${ORDER_REFUND_PROVIDER:manual}
+  loyalty:
+    enabled: ${ORDER_LOYALTY_ENABLED:true}
+    user-service-uri: ${ORDER_LOYALTY_USER_SERVICE_URI:http://user-service}
+    hold-grace: ${ORDER_LOYALTY_HOLD_GRACE:10m}
+  vnpay:
+    tmn-code: ${ORDER_VNPAY_TMN_CODE:${VNPAY_TMN_CODE:}}
+    hash-secret: ${ORDER_VNPAY_HASH_SECRET:${VNPAY_HASH_SECRET:}}
+    pay-url: ${ORDER_VNPAY_PAY_URL:${VNPAY_PAY_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}}
+    return-url: ${ORDER_VNPAY_RETURN_URL:http://localhost:3000/orders/payment/return}
+
+events:
+  exchange: leg.events
+  order-queue: order.leg-cancellations
+  hotel-exchange: ${RABBIT_EXCHANGE:hotel.events}
+  booking-status-queue: order.booking-status
+  booking-status-dlq: order.booking-status.dlq
+  booking-status-dead-routing-key: order.booking-status.dead
+  dead-letter-exchange: order.dlx
+  order-exchange: order.events
+
+app:
+  token-revocation:
+    key-prefix: ${TOKEN_REVOCATION_KEY_PREFIX:auth:revoked-token:}
+    user-generation-prefix: ${TOKEN_REVOCATION_USER_GENERATION_PREFIX:auth:session-generation:}
+    fail-open: ${TOKEN_REVOCATION_FAIL_OPEN:false}
+
+jwt:
+  secret: ${SECRET_KEY}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: never
+  metrics:
+    tags:
+      application: ${spring.application.name}:${random.uuid}
+
+logging:
+  pattern:
+    console: >
+      %d{yyyy-MM-dd HH:mm:ss}
+      %5p
+      [${spring.application.name}]
+      [traceId=%X{traceId:-}]
+      [userId=%X{userId:-anonymous}]
+      %logger
+      - %msg%n

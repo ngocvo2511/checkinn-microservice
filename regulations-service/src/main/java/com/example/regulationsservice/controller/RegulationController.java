@@ -4,6 +4,7 @@ import com.example.regulationsservice.dto.CommissionRateDto;
 import com.example.regulationsservice.dto.PointsConversionDto;
 import com.example.regulationsservice.dto.RegulationDto;
 import com.example.regulationsservice.dto.RegulationSnapshotDto;
+import com.example.regulationsservice.dto.ReviewRewardDto;
 import com.example.regulationsservice.service.RegulationService;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -67,6 +68,14 @@ public class RegulationController {
         log.info("[REGULATION_CONTROLLER_GET_POINTS] Fetch points conversion rates request received");
         PointsConversionDto dto = regulationService.getPointsConversionRatesDto();
         log.debug("[REGULATION_CONTROLLER_GET_POINTS_SUCCESS]");
+        return ResponseEntity.ok(dto);
+    }
+
+    @GetMapping("/typed/review-reward")
+    public ResponseEntity<ReviewRewardDto> getTypedReviewReward() {
+        log.info("[REGULATION_CONTROLLER_GET_REVIEW_REWARD] Fetch review reward request received");
+        ReviewRewardDto dto = regulationService.getReviewRewardDto();
+        log.debug("[REGULATION_CONTROLLER_GET_REVIEW_REWARD_SUCCESS]");
         return ResponseEntity.ok(dto);
     }
 

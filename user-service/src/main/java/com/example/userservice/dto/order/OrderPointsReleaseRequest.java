@@ -1,0 +1,11 @@
+package com.example.userservice.dto.order;
+
+import com.example.userservice.contract.UuidContract;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import java.util.UUID;
+
+/** POST /api/loyalty-points/orders/reservations/{reservationId}/release. */
+public record OrderPointsReleaseRequest(
+        @JsonDeserialize(using = UuidContract.Deserializer.class) UUID commandId,
+        @JsonDeserialize(using = UuidContract.Deserializer.class) UUID userId,
+        @JsonDeserialize(using = UuidContract.Deserializer.class) UUID orderId) {}

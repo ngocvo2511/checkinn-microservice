@@ -3,6 +3,7 @@ package com.example.tourservice.web;
 import com.example.tourservice.service.PublicTourService;
 import com.example.tourservice.web.dto.PageResponse;
 import com.example.tourservice.web.dto.TourDtos.PublicTour;
+import com.example.tourservice.web.dto.TourDtos.TourDepartureListing;
 import com.example.tourservice.web.dto.TourDtos.TourSummary;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -29,6 +30,11 @@ public class PublicTourController {
                                             @RequestParam(defaultValue = "0") int page,
                                             @RequestParam(defaultValue = "20") int size) {
         return catalog.search(destinationCityId, from, to, page, size);
+    }
+
+    @GetMapping("/departures/{departureId}")
+    public TourDepartureListing departure(@PathVariable UUID departureId) {
+        return catalog.departure(departureId);
     }
 
     @GetMapping("/{tourId}")

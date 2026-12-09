@@ -44,6 +44,73 @@ It seeds the reviewed Vietnam catalog (34 provinces, 40 destinations, idempotent
 `checkinn_place`. `checkinn_social` is still created by `social-db-init`. Clone-based smoke scripts
 that expect legacy fixtures are not revalidated on this volume.
 
+08/12/2026: `init-test-canonical.py` also seeds one synthetic fixture in `checkinn_hotel` (ids are uuid5 under
+`checkinn/test-fixture/`): `Test fixture hotel` (active, APPROVED) with one active room type and its approved
+inventory review rows. `order-saga-smoke.py`, `booking-hold-verification-smoke.py`, `booking-events-smoke.py`
+and `booking-security-smoke.py` clone or read this hotel and depend on it. Seed an already initialized volume
+with `python -X utf8 docker/init-test-canonical.py --fixtures-only`; it is idempotent.
+
+### Canonical schema follow-up migrations (04/12/2026)
+
+Supersedes "canonical is frozen at V1" wherever older sections, the canonical smoke text below or
+the Batch 5B/6B reports say so. Each owner's `src/main/resources/db/canonical` (user, hotel, booking,
+revenue, regulations) now holds an ordered chain `V1__canonical_schema.sql`, `V2__*.sql` … `V<n>__*.sql`.
+
+- Versions are contiguous integers from 1, one file per version, only `V<n>__<name>.sql` files (no
+  `R__`/`U__`, no `V2_1`, no padding). Never edit a file that has been applied anywhere; add `V<n+1>`.
+- Every `db/migration` change that affects a table, column, constraint or index validated by the
+  canonical profile (`ddl-auto: validate`) gets a matching canonical follow-up file in the same change.
+- All tooling now expects the full chain: `CanonicalSmokeMigrate.java` (executed count = file count,
+  history exactly V1..Vn, rerun no-op), `Docs/ai-agent/local-backend-runtime-integration-v1/local_cluster.py`
+  (applies every file in version order), `tools/supabase-runner` `HostedRunner` and `prepare-role-review.py`.
+
+Apply pending files to the Test overlay (`checkinn-test`, volume `checkinn-test_postgres-test-canonical-data`
+only; owner databases must already have canonical V1 history; a history that is not a successful V1..Vk
+prefix of the folder is refused). It runs Flyway 10.22 `migrate` then `validate` per owner with pending files
+and prints what it applied:
+
+```powershell
+python -X utf8 docker/migrate-test-canonical.py --dry-run   # list pending files per owner
+python -X utf8 docker/migrate-test-canonical.py
+.\docker\stack.ps1 -Test -Action Up -Scope App
+```
+
+Run `migrate-test-canonical.py` after `docker/init-test-canonical.py` on a fresh volume, and again
+whenever a new canonical file arrives. It is the step for databases that already have V1, because it
+runs `migrate` before `validate`. `init-test-canonical.py` only validates databases that already have
+V1, and that validate-only path fails while follow-up files are pending. Test services connect as the
+owning role, so no grants follow on the Test overlay.
+
+Hosted (`supabase-dev`) databases go through `tools/supabase-runner` `HostedRunner` only:
+
+- The target manifest keeps `<owner>.v1Sha256` and needs one reviewed hash per extra file:
+  `<owner>.v2Sha256=<sha256>`, `<owner>.v3Sha256=…`. A file without a matching hash stops with
+  `CANONICAL_UNAPPROVED_MIGRATION`; a gap stops with `CANONICAL_VERSION_GAP`; a manifest hash for a
+  missing file stops with `CANONICAL_MANIFEST_VERSION_MISSING`.
+- Fresh project: `preflight` / `migrate`, approval `operation=canonical-bootstrap`, `toVersion=<n>` and
+  `v1Sha256`..`v<n>Sha256` (`operation=canonical-v1` stays valid only while the folder holds V1 alone).
+- Project already at V1..Vk: `upgrade` with approval `operation=canonical-upgrade`, `fromVersion=<k>`,
+  `toVersion=<n>` and exactly `v<k+1>Sha256`..`v<n>Sha256`. History that is not a successful canonical
+  prefix stops with `HISTORY_NOT_CANONICAL_PREFIX`; an applied file whose Flyway checksum differs from
+  the folder stops with `HISTORY_CHECKSUM_MISMATCH`; live history other than `fromVersion` stops with
+  `APPROVAL_FROM_VERSION`.
+- `<owner>.upgradeInventorySha256` is a chain of provenance. It must equal the
+  `POSTMIGRATION inventorySha256=` printed by the previous successful `migrate`/`upgrade` of that
+  project, not whatever `preflight-upgrade` prints today. `preflight-upgrade` prints both the observed
+  hash and the pin and flags `UPGRADE_INVENTORY_PIN_MISMATCH_REVIEW_REQUIRED` when they differ; `upgrade`
+  refuses a missing pin (`UPGRADE_INVENTORY_PIN_REQUIRED`) or a mismatch (`INVENTORY_CHANGED_STOP`).
+  Reviewed steps after a run, such as the runtime grants below, change the inventory too: review the
+  difference, then pin the new hash with the approval record. Projects bootstrapped by an older runner
+  have no printed post-migration hash; their first pin is a reviewed `preflight-upgrade` hash.
+- `migrate`/`upgrade` copy the hashed bytes into a private temporary directory and Flyway runs only that
+  copy; after the run each history row's checksum must equal the checksum of the approved bytes.
+- After a file that adds tables, re-run the owner's runtime grants: regenerate and run
+  `03-postmigration-grants.sql` from `prepare-role-review.py` on hosted projects, or
+  `db/security/runtime-grants.sql` on any other database with a separate runtime role. New tables get
+  no automatic runtime DML. Every table created after V1 needs a reviewed entry in
+  `FOLLOW_UP_RIGHTS` in `prepare-role-review.py`, or rendering stops; a follow-up with
+  serial/identity/sequence DDL also stops until sequence grants are handled explicitly.
+
 ### Canonical disposable Gateway smoke (Batch 9C, 18/11/2026)
 
 The retained `checkinn-test` PostgreSQL volume is a pre-UUID developer clone
@@ -107,6 +174,15 @@ set `JVM_OPTS` in the env file to override it. On a default WSL2 VM (half of hos
 full App scope still leaves too little cache, so for routing tests stop the services routing
 does not use:
 `docker compose -p checkinn-test --env-file .env.test -f docker-compose.yml -f docker-compose.test.yml --profile app stop admin-server revenue-service regulations-service media-service travel-social-service booking-service notification-service`.
+Each JVM container is also capped by `JVM_CPUS` (default `1.0`) and `JVM_MEM_LIMIT` (default `640m`).
+The full App scope (16 JVMs) does not fit a default WSL2 VM on a 12 GB / 4-core host, so
+`stack.ps1 -Test` controls the load:
+- `-Action Build` builds images `-BuildParallel` at a time (default 2); each Maven build is capped by
+  the Dockerfile's `MAVEN_OPTS` (`-Xmx512m`).
+- `-Action Up -Scope App|Full` starts eureka/gateway/admin first, then the remaining services
+  `-StartBatch` at a time (default 3), waiting for each batch to become healthy.
+- `-Service a,b` limits Build/Up/Status/Logs to those services; Compose still starts their
+  `depends_on` services. Example: `./stack.ps1 -Test -Action Up -Scope App -Service booking-service,hotel-service,user-service`.
 Test Mailpit stays local; test external-provider values are placeholders.
 VNPay Sandbox NCB/OTP and real Storage upload/signing passed their provider
 follow-ups; see [VNPay acceptance](../Docs/BATCH6B_VNPAY_SANDBOX_ACCEPTANCE_2026-11-17.md).
@@ -1898,3 +1974,190 @@ Run the module tests from the backend root (`mvn -pl transport-service,tour-serv
 integration tests start a disposable `postgres:16-alpine` through Testcontainers 1.21.4 (1.20.x cannot talk to
 Docker Engine 29) and are skipped when Docker is not running. They never use the host or Test databases.
 
+
+Order saga check (test overlay only): `python -X utf8 docker/order-saga-smoke.py [--only seat-taken,duplicate-ipn]` with the App scope
+up and `VNPAY_TMN_CODE` / `VNPAY_HASH_SECRET` set in the Test overlay. The overlay leaves the secret empty, so the runner exports a
+throwaway `VNPAY_HASH_SECRET` (and `VNPAY_TMN_CODE`) in the shell, never in a file, for the order-service and booking-service
+rebuild/restart under `-Test` and for the script run (the script signs its own IPN callbacks with that secret; nothing
+reaches VNPay). It builds its own bus, tour and hotel fixtures and injects faults only through public means: a rival order takes the seat,
+a provider hold is aged in the provider's test database, hotel-service is stopped and restarted (`confirm-timeout`), the tour operator
+cancels a departure, the same IPN is replayed and the same `LegCancelledByProvider` message id is republished through the RabbitMQ
+management API. Run the stack wrapper from the backend checkout whose compose defines order-service (the worktree when the
+merge is not yet in the main checkout); a comma service list needs
+`pwsh -Command "./stack.ps1 -Test -Action Up -Scope App -Service order-service,booking-service"`. After re-Up of order-service
+wait for Eureka and the gateway (about 2 minutes; trip creation answers 503 until then).
+Run `tour-cancelled` before `duplicate-event`. Teardown and the start of each run remove every row of the
+"Order smoke coaches" / "Order smoke tours" operators, so rows from an interrupted run are cleaned up too.
+
+
+## Review loyalty rewards (05/12/2026)
+
+A published hotel review earns a flat number of loyalty points (`REVIEW_REWARD_POINTS`), once per booking.
+hotel-service writes a durable task (`review_reward_tasks`) in the same transaction as the review, and a worker
+calls user-service over gRPC (`GrantReviewReward` / `RevokeReviewReward`). Deleting the review revokes the points
+and may leave a negative available balance (debt). A rewritten review for the same booking earns nothing
+(`BLOCKED_BY_REVOCATION`). Booking points are unchanged.
+
+### Deploy order
+
+regulations-service, then user-service, then hotel-service, then the frontend. Each step is additive and can run
+before the next one ships: nothing reads the new regulation until user-service is deployed, user-service RPCs stay
+unused until hotel-service ships, and with `REVIEW_REWARD_POINTS` absent or `0` hotel-service records zero-point
+receipts. Roll the user-service image before hotel-service: a hotel worker that reaches an older user-service
+gets `UNIMPLEMENTED` and retries until user-service is upgraded.
+
+### Schema steps
+
+| Service | Legacy (`db/migration`) | Canonical (`db/canonical`) | Content |
+| --- | --- | --- | --- |
+| user-service | `V7__review_reward_commands.sql` (Flyway on the default profile) | `V2__review_reward_command_types.sql` | `loyalty_commands.command_type` accepts `REVIEW`, `REVIEW_REVOKE`; legacy `points_transactions.transaction_type` widened to `varchar(32)` |
+| hotel-service | `V7__Review_Reward_Tasks.sql`, applied manually like V4-V6 (hotel-service has no Flyway on the legacy runtime) | `V2__review_reward_tasks.sql` | new table `review_reward_tasks` |
+
+- Test overlay (canonical): apply the pending files before starting the services, then verify:
+  `python -X utf8 docker/migrate-test-canonical.py --dry-run` then `python -X utf8 docker/migrate-test-canonical.py`,
+  then `.\docker\stack.ps1 -Test -Action Up -Scope App`.
+- Hosted canonical projects go through `tools/supabase-runner` (reviewed hash `v2Sha256` per owner). After the
+  hotel-service file, re-run the runtime grants: `review_reward_tasks` needs DML for the runtime role
+  (`db/security/runtime-grants.sql`, regenerated by `prepare-role-review.py`).
+- Legacy hotel databases: apply `V7__Review_Reward_Tasks.sql` by hand before deploying hotel-service; the SQL is
+  `IF NOT EXISTS`, so a rerun is safe.
+- Tables are additive. No existing row is rewritten, and no backfill exists: reviews written before the release earn
+  nothing.
+
+### Enabling
+
+The seed value is `0` (off), and only empty regulation stores are seeded, so an existing environment has no key
+until an admin creates it. An ADMIN sets the launch amount (20 points = 10,000 VND at the default redemption rate)
+through the regulations admin API, with the current `version` from `GET /api/regulations/REVIEW_REWARD_POINTS`
+(a missing key is created with any version):
+
+```http
+PUT /api/regulations/REVIEW_REWARD_POINTS        (Authorization: Bearer <admin token>)
+{ "regulationKey": "REVIEW_REWARD_POINTS", "name": "Review Reward Points", "value": "20",
+  "description": "Loyalty points granted for a published review; 0 means off.", "active": true, "version": <current> }
+```
+
+The value must be a whole number >= 0; anything else is `400`. Check what the services see with the public
+`GET /api/regulations/typed/review-reward` (`{ "points": 20 }`; `0` when the key is missing or inactive). user-service
+reads the value on every grant, so the change applies to the next task without a restart. The amount is read when
+the task is processed, not when the review is written.
+
+### Worker properties (hotel-service)
+
+| Property | Default | Meaning |
+| --- | --- | --- |
+| `review-rewards.worker.enabled` | `true` (also when missing) | `false` does not create the worker: tasks stay `PENDING`, reviews still publish |
+| `review-rewards.worker.interval-ms` / `initial-delay-ms` | `5000` / `15000` | polling pass and first delay |
+| `review-rewards.worker.batch-size` | `20` | tasks per pass |
+| `review-rewards.worker.lease-seconds` | `120` | a claimed task is not due again until the lease ends (crash recovery); startup fails unless it exceeds 3 times `clients.user-grpc-deadline-ms` (default 5000) |
+| `review-rewards.worker.base-backoff-seconds` | `30` | first retry delay; doubles per attempt, capped at 1 hour |
+| `review-rewards.worker.purge-interval-ms` / `purge-initial-delay-ms` | `3600000` / `60000` | purge of `DONE` tasks older than 90 days |
+
+Set them as environment variables (relaxed binding), for example `REVIEW_REWARDS_WORKER_ENABLED=false`. Network
+errors and `UNAVAILABLE` retry without limit, so a grant is never dropped during a user-service outage.
+
+### Tasks that need review
+
+Ledger conflicts (`FAILED_PRECONDITION`: for example the booking key belongs to another user), malformed ids and
+unexpected outcomes park the task as `REVIEW_REQUIRED` with a reason code in `last_error`; it is kept until an
+operator resolves it. Read them from the hotel database (reason codes only, no free text):
+
+```sql
+SELECT id, kind, status, attempts, last_error, outcome, created_at, updated_at,
+       now() - updated_at AS parked_for
+FROM review_reward_tasks
+WHERE status = 'REVIEW_REQUIRED'
+ORDER BY updated_at;
+```
+
+For the same ids look at the user database: `loyalty_commands` (`command_type` `REVIEW` / `REVIEW_REVOKE`) and
+`points_transactions` (`REVIEW_REWARD`, `REVERSE_REVIEW_REWARD`) share the booking key. After fixing the cause, queue
+the task again; the RPC is idempotent, so it is safe to replay:
+
+```sql
+UPDATE review_reward_tasks
+SET status = 'PENDING', next_attempt_at = now(), last_error = NULL, updated_at = now()
+WHERE id = '<task id>' AND status = 'REVIEW_REQUIRED';
+```
+
+To inspect stuck work: `SELECT count(*), min(next_attempt_at) FROM review_reward_tasks WHERE status = 'PENDING' AND next_attempt_at < now() - interval '1 hour'`.
+
+### Metrics
+
+- hotel-service: counter `hotel.review_rewards{kind, result}` (`kind` `GRANT`/`REVOKE`, `result` `done`, `retry`,
+  `review_required`) and gauge `hotel.review_rewards.pending_stale` (`PENDING` tasks older than one hour; alert on > 0).
+- user-service: counter `loyalty.review_rewards{outcome}` with the RPC outcomes (`GRANTED`, `ALREADY_GRANTED`,
+  `BLOCKED_BY_REVOCATION`, `REVOKED`, `ALREADY_REVOKED`, `NOTHING_TO_REVOKE`).
+- Logs carry task ids, outcomes and reason codes. No line pairs a booking id with a user id.
+
+### Rollback
+
+1. Set `REVIEW_REWARD_POINTS` to `0` (same PUT with `"value": "0"`): new grants stop immediately. Receipts are still
+   recorded, so a later re-enable does not pay out retroactively.
+2. If needed, set `REVIEW_REWARDS_WORKER_ENABLED=false` on hotel-service: tasks stay `PENDING` and are delivered when
+   the worker is switched on again. Revocations still pending are not lost.
+3. Deploy the previous images. Migrations are additive and stay in place. Points already granted stay; deleting a review
+   after rollback of hotel-service does not revoke them.
+
+### Smoke test (Test overlay only)
+
+After the migrations and `.\docker\stack.ps1 -Test -Action Up -Scope App`:
+
+```powershell
+python -X utf8 docker/review-reward-smoke.py                 # all scenarios
+python -X utf8 docker/review-reward-smoke.py --skip-outage   # without stopping user-service
+```
+
+It sets `REVIEW_REWARD_POINTS` to 20 for the run and restores the previous value, writes synthetic reviews through the
+gateway and removes its fixtures. Scenarios: grant, replay, delete revokes, spend then delete (negative balance),
+rewrite blocked, user-service outage. The outage scenario runs `docker compose -p checkinn-test stop user-service` and
+starts it again, even on failure.
+
+## Trip order saga (06/12/2026)
+
+order-service coordinates package trips: hotel bookings (booking-service REST/gRPC), bus seats (transport-service) and
+tour slots (tour-service) are held and confirmed as legs of one order, paid once through VNPay.
+
+- **Port:** HTTP 8090, no gRPC server. Database `checkinn_order`, Flyway (`V1` and later) with `ddl-auto: validate`.
+- **Gateway:** `/api/trips/**`, `/api/orders/**`, `/api/admin/orders/**`, path passed through unchanged. The service is
+  excluded from automatic `/order-service/**` discovery routes.
+- **Compose:** profile `app`; waits for booking-, transport- and tour-service. Variables live in `.env.example`
+  (`ORDER_DB_*`, `ORDER_VNPAY_RETURN_URL`, optional `ORDER_HOLDING_DEADLINE`, `ORDER_LEG_PROVIDER_DEADLINE`). VNPay credentials reuse
+  `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` and `VNPAY_PAY_URL`.
+- **Test overlay pool cap:** `docker-compose.test.yml` sets `SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=4` and `SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE=1` on every SQL-backed service, because ~10 services with the default pool of 10 exhaust `postgres-test` (`max_connections=100`, "too many clients already").
+
+### Deploy order
+
+1. `transport-and-tour-catalog` (transport-service, tour-service).
+2. user-service with the order loyalty correlation.
+3. booking-service: Flyway adds `booking_mode` (default `STANDALONE`), `order_id` and `order_leg_id` (unique, nullable);
+   then the `LegProvider` server and guards. Re-run the existing booking smoke scripts.
+4. Create `checkinn_order`, deploy order-service, enable the gateway routes and register the VNPay URLs.
+5. Frontend trip builder and package checkout.
+
+### Schema step
+
+Create the empty database once (`createdb checkinn_order`); Flyway builds the schema on first start. The Test overlay
+creates it on `postgres-test` through `travel-db-init`, together with `checkinn_transport` and `checkinn_tour`, so
+`clone-test-databases.py` is unchanged (it clones only databases that already exist on the host).
+
+### VNPay URLs
+
+- Return page (browser): `ORDER_VNPAY_RETURN_URL`, default `http://localhost:3000/orders/payment/return`.
+- IPN (server to server): `<public gateway>/api/orders/payments/vnpay/ipn`. This route is public; the signature is
+  verified by order-service. Register it in the VNPay merchant portal next to the existing booking IPN.
+
+### Rollback
+
+Remove the order gateway routes and stop order-service. Orders already confirmed keep valid hotel bookings; the
+booking-service columns are additive and can stay. Do not drop `checkinn_order`.
+
+### Test overlay
+
+```powershell
+.\docker\stack.ps1 -Test -Action Validate -Scope App
+.\docker\stack.ps1 -Test -Action Up -Scope App
+.\docker\smoke.ps1 -Test -Scope App
+```
+
+`ORDER_HOLDING_DEADLINE` is `2m` in the overlay so hold expiry can be exercised quickly. Never use `down -v`.

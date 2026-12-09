@@ -86,6 +86,7 @@ def main():
     try:
         hotel = h.sql('checkinn_hotel', "WITH fixture AS (INSERT INTO room_types SELECT (jsonb_populate_record(NULL::room_types, to_jsonb(r) || jsonb_build_object('id','" + room + "','name','hold-gate-regression-" + room + "','total_rooms',10,'base_price',1000000,'is_active',true,'capacity',jsonb_build_object('adults',2,'children',0)))).* FROM room_types r JOIN hotels hotel ON hotel.id=r.hotel_id WHERE hotel.is_active=true AND hotel.approved_status='APPROVED' LIMIT 1 RETURNING hotel_id) SELECT hotel_id FROM fixture")
         hotel = str(uuid.UUID(hotel))
+        h.sql('checkinn_hotel', "WITH r AS (INSERT INTO room_inventory_review_requests(id,room_id,hotel_id,previous_quantity,proposed_quantity,source,requested_by,requested_at,status,reviewed_by,reviewed_at,review_reason) VALUES (gen_random_uuid(),'" + room + "','" + hotel + "',NULL,10,'smoke fixture','" + guest + "',now()-interval '1 minute','APPROVED','" + guest + "',now(),'smoke fixture') RETURNING id) INSERT INTO room_inventory_review_states(room_id,revision,latest_request_id,approved_request_id) SELECT '" + room + "',2,id,id FROM r")
         # Service health precedes convergence of the booking JVM's Eureka cache.
         # Probe a read-only owner check; do not retry booking POST to establish readiness.
         wait_for_catalog(hotel)
@@ -217,7 +218,7 @@ def main():
             ids = "','".join(bookings)
             h.sql('checkinn_revenue', "DELETE FROM payment_records WHERE booking_id IN ('" + ids + "'); DELETE FROM booking_status_records WHERE booking_id IN ('" + ids + "')")
             h.sql('checkinn_booking', "DELETE FROM payments WHERE booking_id IN ('" + ids + "'); DELETE FROM booking_items WHERE booking_id IN ('" + ids + "'); DELETE FROM bookings WHERE id IN ('" + ids + "') AND user_id='" + guest + "'")
-        h.sql('checkinn_hotel', "DELETE FROM room_holds WHERE room_type_id='" + room + "'; DELETE FROM room_availability WHERE room_type_id='" + room + "'; DELETE FROM room_types WHERE id='" + room + "' AND name='hold-gate-regression-" + room + "'")
+        h.sql('checkinn_hotel', "DELETE FROM room_holds WHERE room_type_id='" + room + "'; DELETE FROM room_inventory_review_states WHERE room_id='" + room + "'; DELETE FROM room_inventory_review_requests WHERE room_id='" + room + "'; DELETE FROM room_availability WHERE room_type_id='" + room + "'; DELETE FROM room_types WHERE id='" + room + "' AND name='hold-gate-regression-" + room + "'")
         check(h.sql('checkinn_hotel', "SELECT count(*) FROM room_types WHERE id='" + room + "'") == '0', 'synthetic fixture cleanup')
     if failures:
         raise SystemExit(1)
