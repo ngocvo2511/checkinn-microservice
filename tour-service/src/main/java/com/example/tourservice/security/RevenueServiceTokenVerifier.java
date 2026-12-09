@@ -36,11 +36,12 @@ public class RevenueServiceTokenVerifier {
         } catch (JwtException invalid) {
             return Result.UNAUTHENTICATED;
         }
+        boolean identity = SUBJECT.equals(jwt.getSubject()) && ROLE.equals(jwt.getClaimAsString("role"));
+        if (!identity) return Result.FORBIDDEN;
         Instant issued = jwt.getIssuedAt(), expires = jwt.getExpiresAt();
         if (issued == null || expires == null) return Result.UNAUTHENTICATED;
         if (Duration.between(issued, expires).compareTo(MAX_LIFETIME) > 0
                 || issued.isAfter(Instant.now().plus(SKEW))) return Result.UNAUTHENTICATED;
-        boolean identity = SUBJECT.equals(jwt.getSubject()) && ROLE.equals(jwt.getClaimAsString("role"));
-        return identity ? Result.ACCEPTED : Result.FORBIDDEN;
+        return Result.ACCEPTED;
     }
 }

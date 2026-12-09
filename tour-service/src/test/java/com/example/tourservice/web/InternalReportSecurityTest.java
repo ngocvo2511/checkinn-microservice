@@ -62,8 +62,10 @@ class InternalReportSecurityTest {
         String[][] others = {{"order-service", "ORDER_SERVICE"}, {UUID.randomUUID().toString(), "TOUR_OPERATOR"},
                 {UUID.randomUUID().toString(), "ADMIN"}, {"revenue-service", "ORDER_SERVICE"}};
         for (String[] other : others) {
-            mvc.perform(get(SUMMARY).param("from", "2027-03-01").param("to", "2027-03-31")
-                    .header("Authorization", token(other[0], other[1], 300))).andExpect(status().isForbidden());
+            for (long lifetime : new long[]{300, 86_400}) {
+                mvc.perform(get(SUMMARY).param("from", "2027-03-01").param("to", "2027-03-31")
+                        .header("Authorization", token(other[0], other[1], lifetime))).andExpect(status().isForbidden());
+            }
         }
         mvc.perform(get(SUMMARY).param("from", "2027-03-01").param("to", "2027-03-31")).andExpect(status().isUnauthorized());
         mvc.perform(get(SUMMARY).param("from", "2027-03-01").param("to", "2027-03-31")
