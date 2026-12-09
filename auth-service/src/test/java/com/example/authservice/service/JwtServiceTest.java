@@ -52,7 +52,7 @@ class JwtServiceTest {
         var request = new LoginRequestDto();
         request.setUsernameOrEmail("synthetic-user");
         request.setPassword("synthetic-password");
-        var response = new AuthService(client, jwt, mock(TokenRevocationService.class)).login(request);
+        var response = new AuthService(client, jwt, mock(TokenRevocationService.class),mock(RefreshTokenStore.class)).login(request).response();
         assertThat(response.getExpiresIn()).isEqualTo(900);
     }
 }

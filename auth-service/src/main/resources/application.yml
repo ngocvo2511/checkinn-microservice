@@ -25,6 +25,9 @@ app:
     idle-ttl: ${REFRESH_IDLE_TTL:P7D}
     max-ttl: ${REFRESH_MAX_TTL:P30D}
     grace: ${REFRESH_GRACE:PT30S}
+  cookies:
+    secure: ${APP_COOKIES_SECURE:true}
+  frontend-origins: ${APP_FRONTEND_ORIGINS:http://localhost:3000,http://127.0.0.1:3000}
   token-revocation:
     key-prefix: ${TOKEN_REVOCATION_KEY_PREFIX:auth:revoked-token:}
 
