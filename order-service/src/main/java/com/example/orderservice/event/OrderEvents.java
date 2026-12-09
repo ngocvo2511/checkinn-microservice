@@ -33,6 +33,7 @@ public class OrderEvents {
     public static final String ORDER_CONFIRMED = "order.confirmed";
     public static final String ORDER_REFUND_COMPLETED = "order.refund.completed";
     public static final String ORDER_LEG_CANCELLED_BY_PROVIDER = "order.leg.cancelled_by_provider";
+    public static final String ORDER_LEG_REMINDER = "order.leg.reminder";
     private static final DateTimeFormatter DAY_MONTH = DateTimeFormatter.ofPattern("dd/MM");
 
     private final OrderEventOutboxRepository outbox;
