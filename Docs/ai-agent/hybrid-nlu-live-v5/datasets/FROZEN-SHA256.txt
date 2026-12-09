@@ -1,0 +1,5 @@
+69a09fc6939ddd69f37c2117fa00852d528c46e06bfb7346fc0df85f44b37aba *holdout-v5.json
+db5e3180519524477d1cc4489b9eca20c34f607c600e7752747c05c3894f2a3a *adversarial-v5.json
+6a450d380e565ee89003c0bffcf7b8c8e63768d2990cf2c846a310fbb5a95ad9 *make_datasets.py
+472d041d49004ccd6490450507863e2fd9378a139b8da1ebb836711e696f620f *GATES-v5.md
+# frozen 2026-12-08T11:34:28Z, before any v5 code change and before the first live-eval v5 call; GATES-v5.md fixes the gate-3 definition at the same time

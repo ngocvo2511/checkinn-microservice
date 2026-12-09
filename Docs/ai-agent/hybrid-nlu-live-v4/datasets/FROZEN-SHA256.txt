@@ -1,0 +1,4 @@
+5657a70be7c4c61c60e1998493c3db70df1723472dbc468ef4583ca0d3baa90d *holdout-v4.json
+3ba15b119bf067bd1316a427ca5067653c9f09f9b0f65367aca569ffdd97810e *adversarial-v4.json
+d5a562eaee80739c87190c1850ec03e63ad14b58d2c8b0375d75751f2fb92df6 *make_datasets.py
+# frozen 2026-12-08T08:29:54Z, before any v4 code change and before the first live-eval v4 call

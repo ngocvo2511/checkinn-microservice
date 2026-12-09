@@ -57,13 +57,18 @@ public record GeminiProperties(
                 && inputUsdPerMillionUpperBound.compareTo(new BigDecimal("1000")) <= 0
                 && outputUsdPerMillionUpperBound.compareTo(new BigDecimal("1000")) <= 0;
     }
-    void validateRuntime(AgentProperties agent) {
+    void validateRuntime(AgentProperties agent) { validateRuntime(agent, java.util.Set.of(GeminiSmokeApproval.MODEL)); }
+    /**
+     * Same gates; {@code models} is the reviewed runtime allowlist. Production wiring passes only the pinned model; the
+     * opt-in local live-evaluation harness may pass {@link GeminiLlmProviderAdapter#EVALUATION_MODELS}.
+     */
+    void validateRuntime(AgentProperties agent, java.util.Set<String> models) {
         // Retain all existing verification/privacy gates; only the batch-wide request ceiling differs.
         new GeminiProperties(liveEnabled, syntheticOnly, reviewedModelId, modelVerification,
                 accountRegionFreeTierVerification, dataTermsVerification, quotaBillingVerification, transportAcceptance,
                 maxInputTokens, maxOutputTokens, maxRunRequests, Math.min(maxProcessRequests, 9), maxConcurrentRequests,
                 maxExposureUsd, inputUsdPerMillionUpperBound, outputUsdPerMillionUpperBound).validate(agent);
-        if (!GeminiSmokeApproval.MODEL.equals(agent.modelId()) || maxInputTokens != 16384 || maxOutputTokens != 1024
+        if (!GeminiLlmProviderAdapter.EVALUATION_MODELS.containsAll(models) || !models.contains(agent.modelId()) || maxInputTokens != 16384 || maxOutputTokens != 1024
                 || maxProcessRequests < maxRunRequests || maxProcessRequests > 60
                 || agent.modelTimeout().compareTo(java.time.Duration.ofSeconds(10)) > 0)
             throw new ProviderException(ProviderException.Category.CONFIGURATION);

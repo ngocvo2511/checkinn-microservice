@@ -12,20 +12,37 @@ public class ProviderConfiguration {
     public ProviderConfiguration() { this(new GeminiRuntimeProperties(false, "", false)); }
     @org.springframework.beans.factory.annotation.Autowired
     public ProviderConfiguration(GeminiRuntimeProperties runtime) { this.runtime = runtime; }
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(ProviderConfiguration.class);
     @Bean
     public LlmProviderAdapter llmProviderAdapter(AgentProperties properties, GeminiProperties gemini, MeterRegistry meters) {
+        if (properties.nlu() != AgentProperties.Nlu.HYBRID || properties.provider() != AgentProperties.Provider.GEMINI)
+            return configuredAdapter(properties, gemini, meters);
+        try { return configuredAdapter(properties, gemini, meters); }
+        catch (ProviderException unusable) {
+            // v4: HYBRID without a usable Gemini provider (no key, or a gate not met) starts as DETERMINISTIC instead of
+            // failing; OrchestrationConfiguration sees this adapter and routes every turn through the regex grammar.
+            LOG.warn("AGENT_NLU=HYBRID nhưng không dùng được Gemini ({}): {} chưa đặt hoặc cấu hình chưa đạt; service chạy "
+                    + "ở chế độ DETERMINISTIC (chỉ regex). Đặt key rồi khởi động lại để bật HYBRID.",
+                    unusable.category(), properties.apiKeyEnvironmentVariable());
+            return new UnavailableNluProvider(unusable.category());
+        }
+    }
+    private LlmProviderAdapter configuredAdapter(AgentProperties properties, GeminiProperties gemini, MeterRegistry meters) {
         if (runtime.enabled() && properties.provider() != AgentProperties.Provider.GEMINI)
             throw new ProviderException(ProviderException.Category.CONFIGURATION);
         if (properties.provider() == AgentProperties.Provider.GEMINI) {
             if (runtime.enabled()) {
                 gemini.validateRuntime(properties);
-                var accounting = new GeminiRuntimeBudget(runtime.journal(), Math.min(gemini.maxProcessRequests(),
-                        gemini.maxExposureUsd().divideToIntegralValue(gemini.reservation()).intValueExact()),
-                        java.time.Clock.systemUTC(), runtime.syntheticDiagnostics());
-                try {
-                    return new GeminiLlmProviderAdapter(properties, gemini, meters, System.getenv(properties.apiKeyEnvironmentVariable()),
-                            new GeminiHttpTransport(), GeminiBudget.PROCESS, null, new GeminiSmokeDiagnostics(), accounting);
-                } catch (RuntimeException failure) { accounting.close(); throw failure; }
+                String key = apiKey(properties.apiKeyEnvironmentVariable());
+                // v4 chat runtime: per-day count per key fingerprint and model, no 60-request / one-hour batch. The USD
+                // exposure ceiling (maxExposureUsd / per-request reservation) stays per process only while the daily
+                // limit is unknown; with AGENT_GEMINI_RPD_LIMIT set, the provider's own daily quota is the bound.
+                Integer exposureCeiling = runtime.rpdLimit() > 0 ? null
+                        : gemini.maxExposureUsd().divideToIntegralValue(gemini.reservation()).intValueExact();
+                var accounting = GeminiDailyQuota.production(java.nio.file.Path.of(runtime.rpdDirectory()), key, properties.modelId(),
+                        runtime.rpdLimit(), runtime.rpdWarnRatio(), gemini.maxConcurrentRequests(), exposureCeiling);
+                return new GeminiLlmProviderAdapter(properties, gemini, meters, key,
+                        exchange(), GeminiBudget.PROCESS, null, new GeminiSmokeDiagnostics(), accounting);
             }
             gemini.validate(properties); // Missing gates fail initialization BEFORE secret lookup/transport construction.
             return new GeminiLlmProviderAdapter(properties, gemini, meters, System.getenv(properties.apiKeyEnvironmentVariable()));
@@ -34,6 +51,12 @@ public class ProviderConfiguration {
             throw new ProviderException(ProviderException.Category.CONFIGURATION);
         return llmProviderAdapter(properties, meters);
     }
+    /**
+     * v5 package-owned seams for the offline start-up smoke (a same-package test subclass supplies a synthetic key and
+     * transport). Production: the configured environment variable and the real transport. Not a property, endpoint or bean.
+     */
+    String apiKey(String variable) { return System.getenv(variable); }
+    GeminiLlmProviderAdapter.Exchange exchange() { return new GeminiHttpTransport(); }
     /** Existing fake-only factory retained for internal foundation tests. */
     public LlmProviderAdapter llmProviderAdapter(AgentProperties properties, MeterRegistry meters) {
         if (properties.provider() != AgentProperties.Provider.FAKE || !properties.isWithinApprovedLimits())

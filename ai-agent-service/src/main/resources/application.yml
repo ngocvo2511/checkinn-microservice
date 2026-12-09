@@ -57,6 +57,13 @@ checkinn:
     max-exposure-usd: ${AGENT_GEMINI_MAX_EXPOSURE_USD:0}
     input-usd-per-million-upper-bound: ${AGENT_GEMINI_INPUT_USD_PER_MILLION_UPPER_BOUND:0}
     output-usd-per-million-upper-bound: ${AGENT_GEMINI_OUTPUT_USD_PER_MILLION_UPPER_BOUND:0}
+  # Gemini chat runtime (opt-in, process-local). v4: requests per Pacific day per key fingerprint + model, counted in
+  # git-ignored files below .local/ (no key, no user text). RPD limit: the number AI Studio shows for the model; unset (0)
+  # = WARN once, still counted. Swap keys: set the new GEMINI_API_KEY and restart.
+  gemini-runtime:
+    rpd-limit: ${AGENT_GEMINI_RPD_LIMIT:0}
+    rpd-warn-ratio: ${AGENT_GEMINI_RPD_WARN_RATIO:0.8}
+    rpd-directory: ${AGENT_GEMINI_RPD_DIR:.local/gemini-rpd}
   # Only the standalone smoke configuration binds this section; normal application never obtains a permit.
   gemini-smoke:
     offline-transport-safety: ${AGENT_GEMINI_SMOKE_OFFLINE_TRANSPORT_SAFETY:NOT_VERIFIED}

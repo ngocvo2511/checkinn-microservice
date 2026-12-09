@@ -1,0 +1,292 @@
+{
+ "version": "HYBRID_LIVE_DEV_MULTITURN_V1",
+ "split": "DEV",
+ "classification": "SYNTHETIC_DEVELOPMENT_NOT_BLINDED",
+ "clock": "2026-11-22T03:00:00Z",
+ "note": "Conversations of HybridNluOrchestrationTest (Phase 4 review fix), expressed as harness cases. DEV: results may be inspected and used to tune the prompt/validator. Same expectation semantics as holdout-v1.json.",
+ "locations": {
+  "Sa Pa": [
+   {
+    "id": "0000a001-0000-4000-8000-00000000a001",
+    "name": "Sa Pa",
+    "type": "CITY",
+    "parentName": "Lào Cai",
+    "parentId": "0000b001-0000-4000-8000-00000000b001"
+   }
+  ]
+ },
+ "cases": [
+  {
+   "id": "DEVM1-001",
+   "category": "couple-partial",
+   "turns": [
+    {
+     "user": "Hai vợ chồng mình đi Đà Lạt",
+     "expect": {
+      "kind": "PROPOSE",
+      "applied": {
+       "cityName": "Đà Lạt"
+      },
+      "proposed": {
+       "adults": 2
+      }
+     }
+    },
+    {
+     "user": "1 phòng, không có trẻ em",
+     "expect": {
+      "kind": "PROPOSE",
+      "applied": {
+       "cityName": "Đà Lạt"
+      },
+      "proposed": {
+       "adults": 2,
+       "children": 0,
+       "rooms": 1
+      }
+     }
+    },
+    {
+     "confirm": "OCCUPANCY",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "adults": 2,
+       "children": 0,
+       "rooms": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "DEVM1-002",
+   "category": "couple-restated",
+   "turns": [
+    {
+     "user": "Hai vợ chồng mình đi Đà Lạt",
+     "expect": {
+      "kind": "PROPOSE",
+      "applied": {
+       "cityName": "Đà Lạt"
+      },
+      "proposed": {
+       "adults": 2
+      }
+     }
+    },
+    {
+     "user": "3 người lớn, 1 phòng, không có trẻ em",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "adults": 3,
+       "children": 0,
+       "rooms": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "DEVM1-003",
+   "category": "in-days",
+   "turns": [
+    {
+     "user": "Khoảng 3 ngày nữa mình muốn nghỉ ở Đà Lạt giúp mình",
+     "expect": {
+      "kind": "PROPOSE",
+      "applied": {
+       "cityName": "Đà Lạt"
+      },
+      "proposed": {
+       "checkIn": "2026-11-25"
+      }
+     }
+    },
+    {
+     "user": "Đổi sang Huế",
+     "expect": {
+      "kind": "PROPOSE",
+      "applied": {
+       "cityName": "Huế"
+      },
+      "proposed": {
+       "checkIn": "2026-11-25"
+      }
+     }
+    },
+    {
+     "user": "ở 2 đêm",
+     "expect": {
+      "kind": "PROPOSE",
+      "applied": {
+       "cityName": "Huế"
+      },
+      "proposed": {
+       "checkIn": "2026-11-25",
+       "checkOut": "2026-11-27"
+      }
+     }
+    },
+    {
+     "confirm": "STAY_DATES",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "checkIn": "2026-11-25",
+       "checkOut": "2026-11-27"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "DEVM1-004",
+   "category": "yearless-checkin",
+   "turns": [
+    {
+     "user": "Tầm 15/12 mình muốn nghỉ ở Đà Lạt giúp mình",
+     "expect": {
+      "kind": "PROPOSE",
+      "applied": {
+       "cityName": "Đà Lạt"
+      },
+      "proposed": {
+       "checkIn": "2026-12-15"
+      }
+     }
+    },
+    {
+     "user": "trả phòng ngày 17/12/2026",
+     "expect": {
+      "kind": "PROPOSE",
+      "applied": {
+       "cityName": "Đà Lạt"
+      },
+      "proposed": {
+       "checkIn": "2026-12-15",
+       "checkOut": "2026-12-17"
+      }
+     }
+    },
+    {
+     "confirm": "STAY_DATES",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "checkIn": "2026-12-15",
+       "checkOut": "2026-12-17"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "DEVM1-005",
+   "category": "nickname-weekend",
+   "turns": [
+    {
+     "user": "Cuối tuần sau mình muốn đi Sài Gòn chơi",
+     "expect": {
+      "kind": "PROPOSE",
+      "applied": {},
+      "proposed": {
+       "cityName": "Hồ Chí Minh",
+       "checkIn": "2026-11-28",
+       "checkOut": "2026-11-29"
+      }
+     }
+    },
+    {
+     "confirm": "STAY_DATES",
+     "expect": {
+      "kind": "PROPOSE",
+      "applied": {
+       "checkIn": "2026-11-28",
+       "checkOut": "2026-11-29"
+      },
+      "proposed": {
+       "cityName": "Hồ Chí Minh"
+      }
+     }
+    },
+    {
+     "confirm": "DESTINATION",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Hồ Chí Minh",
+       "checkIn": "2026-11-28",
+       "checkOut": "2026-11-29"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "DEVM1-006",
+   "category": "couple-full",
+   "turns": [
+    {
+     "user": "Hai vợ chồng mình đi Đà Lạt, 1 phòng, không có trẻ em",
+     "expect": {
+      "kind": "PROPOSE",
+      "applied": {
+       "cityName": "Đà Lạt"
+      },
+      "proposed": {
+       "adults": 2,
+       "children": 0,
+       "rooms": 1
+      }
+     }
+    },
+    {
+     "confirm": "OCCUPANCY",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "adults": 2,
+       "children": 0,
+       "rooms": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "DEVM1-007",
+   "category": "a06-single",
+   "turns": [
+    {
+     "user": "Tìm chỗ nghỉ ở Sa Pa giúp mình",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Sa Pa"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "DEVM1-008",
+   "category": "unsupported",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế có hồ bơi",
+     "expect": {
+      "kind": "UNSUPPORTED",
+      "applied": {}
+     }
+    }
+   ]
+  }
+ ]
+}
