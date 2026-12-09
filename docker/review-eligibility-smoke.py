@@ -91,7 +91,7 @@ def main():
             check(surface + ' no rejected review persisted', int(h.sql('checkinn_hotel', "SELECT count(*) FROM hotel_reviews WHERE guest_id='" + guest + "'")), 0 if direct else 1)
             h.sql('checkinn_booking', "UPDATE bookings SET status='CHECKED_OUT' WHERE id='" + booking + "'")
             check(surface + ' checked out guest', create(url, booking), 201)
-            check(surface + ' duplicate', create(url, booking), 400)
+            check(surface + ' duplicate', create(url, booking), 409)
         check('one review per eligible booking', int(h.sql('checkinn_hotel', "SELECT count(*) FROM hotel_reviews WHERE guest_id='" + guest + "'")), 2)
     finally:
         h.sql('checkinn_hotel', "DELETE FROM hotel_reviews WHERE guest_id='" + guest + "'")
