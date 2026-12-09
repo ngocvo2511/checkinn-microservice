@@ -1,4 +1,21 @@
-## Current: enabling HYBRID with Gemini in chat (v5, 08/12/2026)
+## Current: HYBRID enabled for development by user decision (v6, 09/12/2026)
+
+Live evaluation v6 ([report](../Docs/ai-agent/hybrid-nlu-live-v6/LIVE_EVAL_REPORT_V6.md)) did **not** pass the
+frozen gates 3 and 4: 7 worsened rows (cap 4) and 22.2% rejections (cap 20%). Gates 1 (no wrong value applied), 2 and
+5a (every timeout/provider error answers exactly like regex) passed. After reading those results, the user decided on
+09/12/2026 to enable HYBRID for development and demos anyway. This is a recorded user decision, not a gate pass:
+HOLDOUT-v6 shows 82.0% correct for HYBRID vs 58.1% for DETERMINISTIC, and the remaining misses re-ask instead of
+applying wrong values.
+
+- Start locally with `.\run-hybrid-dev.ps1 [-RpdLimit <n>]` from this folder. It applies the checklist below for that
+  process only, refuses to start until you have set the five operator attestations yourself, and never sets or prints
+  the key. Without a key the service still starts DETERMINISTIC. The default in `application.yml` stays DETERMINISTIC.
+- Expect uneven demos on the free tier: at measurement time 45% of first model calls hit the 10 s timeout or a 503 and
+  that turn was answered by regex.
+- **Before production** (not met): gates 1–4 on a new frozen HOLDOUT and gate 5b (first-attempt timeout ≤ 5%) measured
+  on a billing key.
+
+## Enabling HYBRID with Gemini in chat (v5, 08/12/2026)
 
 Start-up now logs the absolute RPD counter directory (no key): `Thư mục đếm Gemini RPD: C:\...\.local\gemini-rpd`.
 `AGENT_GEMINI_RPD_DIR` is resolved **relative to the working directory** and must stay below `<working dir>\.local\`
