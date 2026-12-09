@@ -30,8 +30,8 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
- * Legacy Flyway chain V1..V8 (V1 is a test stand-in for the baselined schema) and canonical V1..Vn on a disposable
- * PostgreSQL, with the order-loyalty constraints on both. Hibernate validate runs on the canonical chain only: the
+ * Legacy Flyway chain V1..V9 (V1 is a test stand-in for the baselined schema) and canonical V1..Vn on a disposable
+ * PostgreSQL, with the order-loyalty and review-subject constraints on both. Hibernate validate runs on the canonical chain only: the
  * legacy chain's V3/V4 create booking_id as VARCHAR, which never matched the UUID entities. Opt-in because it starts a container:
  * set CHECKINN_USER_DB_TEST=true with Docker available.
  */
@@ -50,14 +50,14 @@ class OrderLoyaltySchemaTest {
 
     @AfterEach void close() { if (factory != null) factory.destroy(); }
 
-    @Test void legacyChainAppliesV8AndEnforcesOrderConstraints() throws Exception {
+    @Test void legacyChainAppliesV9AndEnforcesOrderConstraints() throws Exception {
         DataSource ds = database("legacy_chain");
         var flyway = Flyway.configure().dataSource(ds).locations("classpath:db/legacy-baseline", "classpath:db/migration")
                 .cleanDisabled(true).load();
-        assertThat(flyway.migrate().migrationsExecuted).isEqualTo(8);
+        assertThat(flyway.migrate().migrationsExecuted).isEqualTo(9);
         assertThat(flyway.migrate().migrationsExecuted).isZero();
         var jdbc = new JdbcTemplate(ds);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE version='8' AND success", Long.class)).isEqualTo(1L);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE version='9' AND success", Long.class)).isEqualTo(1L);
         assertOrderConstraints(jdbc);
     }
 
@@ -65,7 +65,7 @@ class OrderLoyaltySchemaTest {
         DataSource ds = database("canonical_chain");
         var flyway = Flyway.configure().dataSource(ds).locations("classpath:db/canonical").defaultSchema("public")
                 .schemas("public").baselineOnMigrate(false).cleanDisabled(true).validateOnMigrate(true).load();
-        assertThat(flyway.migrate().migrationsExecuted).isGreaterThanOrEqualTo(3);
+        assertThat(flyway.migrate().migrationsExecuted).isGreaterThanOrEqualTo(4);
         var jdbc = new JdbcTemplate(ds);
         assertOrderConstraints(jdbc);
 
@@ -113,6 +113,25 @@ class OrderLoyaltySchemaTest {
         assertThatThrownBy(() -> insertCommand(jdbc, "BOGUS")).isInstanceOf(DataIntegrityViolationException.class);
         assertThat(jdbc.queryForObject("SELECT character_maximum_length FROM information_schema.columns "
                 + "WHERE table_schema=current_schema() AND table_name='loyalty_commands' AND column_name='parent_ref'", Integer.class)).isEqualTo(128);
+        assertReviewSubjectConstraint(jdbc);
+    }
+
+    private static void assertReviewSubjectConstraint(JdbcTemplate jdbc) {
+        for (String subject : List.of("HOTEL_BOOKING", "ORDER_LEG")) {
+            insertReviewReceipt(jdbc, "REVIEW", subject);
+            insertReviewReceipt(jdbc, "REVIEW_REVOKE", subject);
+        }
+        insertReviewReceipt(jdbc, "REVIEW", null);
+        assertThatThrownBy(() -> insertReviewReceipt(jdbc, "REVIEW", "BOGUS"))
+                .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("loyalty_commands_review_subject");
+        assertThatThrownBy(() -> insertReviewReceipt(jdbc, "EARN", "ORDER_LEG"))
+                .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("loyalty_commands_review_subject");
+    }
+
+    private static void insertReviewReceipt(JdbcTemplate jdbc, String type, String subject) {
+        UUID key = UUID.randomUUID();
+        jdbc.update("INSERT INTO loyalty_commands (command_key,booking_id,command_type,user_id,review_subject,result_points,created_at) "
+                + "VALUES (?,CAST(? AS uuid),?,?,?,0,now())", key + "|" + type, key.toString(), type, UUID.randomUUID(), subject);
     }
 
     private static void insertReservation(JdbcTemplate jdbc, UUID id, UUID user, String correlation, UUID order, String state,
