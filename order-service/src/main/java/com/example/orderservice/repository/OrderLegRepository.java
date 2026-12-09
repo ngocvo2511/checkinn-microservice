@@ -65,15 +65,16 @@ public interface OrderLegRepository extends JpaRepository<OrderLeg, UUID> {
                                   @Param("from") Instant from, @Param("until") Instant until, Pageable pageable);
 
     /**
-     * Locks only the leg, never the order: the saga locks the order before the legs, so taking the order lock after
-     * this one could deadlock. SKIP LOCKED leaves a leg the saga or another instance is working on for the next run.
+     * Locks the leg and its order in one statement without waiting. The saga locks the order before the legs, and the
+     * reminder's outbox insert needs a key-share lock on the order for its foreign key, so waiting for either row
+     * could deadlock with a saga transaction. A leg or order someone else holds is left for the next run.
      */
     @Query(value = """
             select l.* from order_legs l join orders o on o.id = l.order_id
             where l.id = :id and l.state = 'CONFIRMED' and l.reminder_queued_at is null
               and l.service_starts_at > :from and l.service_starts_at <= :until
               and o.state in ('CONFIRMED', 'PARTIALLY_CONFIRMED')
-            for update of l skip locked
+            for update of l, o skip locked
             """, nativeQuery = true)
     Optional<OrderLeg> claimForReminder(@Param("id") UUID id, @Param("from") Instant from, @Param("until") Instant until);
 

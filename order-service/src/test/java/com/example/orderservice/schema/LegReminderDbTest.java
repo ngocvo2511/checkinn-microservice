@@ -30,8 +30,10 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Container;
@@ -42,6 +44,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -105,6 +108,7 @@ class LegReminderDbTest {
     @Autowired OrderEventOutboxRepository outbox;
     @Autowired LegReminderService reminders;
     @Autowired JdbcTemplate jdbc;
+    @Autowired PlatformTransactionManager transactions;
 
     private final ObjectMapper json = new ObjectMapper();
 
@@ -188,6 +192,37 @@ class LegReminderDbTest {
                 assertThat(rows).isEqualTo(1);
             }
         } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    void aLegWhoseOrderIsLockedIsLeftForTheNextRunWithoutWaiting() throws Exception {
+        OrderLeg leg = confirmedLeg(Duration.ofHours(6), Duration.ofDays(3));
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        CountDownLatch locked = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        try {
+            Future<?> saga = pool.submit(() -> new TransactionTemplate(transactions).executeWithoutResult(tx -> {
+                assertThat(orders.findByIdForUpdate(leg.getOrderId())).isPresent();
+                locked.countDown();
+                try {
+                    release.await(30, TimeUnit.SECONDS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }));
+            assertThat(locked.await(30, TimeUnit.SECONDS)).isTrue();
+
+            Future<Result> reminder = pool.submit(() -> reminders.remind(leg.getId()));
+            assertThat(reminder.get(10, TimeUnit.SECONDS)).isEqualTo(Result.NOT_CLAIMED);
+            assertThat(outbox.existsById(CommandIds.event(leg.getId(), OrderEvents.ORDER_LEG_REMINDER))).isFalse();
+
+            release.countDown();
+            saga.get(30, TimeUnit.SECONDS);
+            assertThat(reminders.remind(leg.getId())).isEqualTo(Result.QUEUED);
+        } finally {
+            release.countDown();
             pool.shutdownNow();
         }
     }
