@@ -8,7 +8,8 @@ import java.util.regex.*;
 final class VietnameseNumbers {
     private static final Map<String, Integer> DIGITS = Map.of("khong", 0, "mot", 1, "hai", 2, "ba", 3, "bon", 4,
             "nam", 5, "sau", 6, "bay", 7, "tam", 8, "chin", 9);
-    private static final String WORD = "(?:khong|mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi|tram|nghin|ngan|le|linh|lam|tu)";
+    /** Accentless number words (also used by {@link PriceExpressions} to read an amount written in words). */
+    static final String WORD = "(?:khong|mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi|tram|nghin|ngan|le|linh|lam|tu)";
     private static final String NUMBER = "(?:[0-9]{1,4}|" + WORD + "(?: " + WORD + "){0,14})";
     private VietnameseNumbers() {}
     static int integer(String value) {

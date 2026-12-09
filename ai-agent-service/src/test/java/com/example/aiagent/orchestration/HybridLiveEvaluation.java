@@ -1,0 +1,786 @@
+package com.example.aiagent.orchestration;
+
+import com.example.aiagent.config.AgentProperties;
+import com.example.aiagent.model.HybridLiveGemini;
+import com.example.aiagent.model.LlmProviderAdapter;
+import com.example.aiagent.model.ProviderException;
+import com.example.aiagent.nlu.ExtractionValidator;
+import com.example.aiagent.nlu.HybridExtraction;
+import com.example.aiagent.nlu.PiiRedactor;
+import com.example.aiagent.nlu.RelativeDateResolver;
+import com.example.aiagent.tools.ToolRegistry;
+import com.fasterxml.jackson.databind.*;
+import com.fasterxml.jackson.databind.node.*;
+import com.sun.net.httpserver.HttpServer;
+import dev.langchain4j.data.message.*;
+import dev.langchain4j.model.chat.request.ChatRequest;
+import dev.langchain4j.model.chat.response.ChatResponse;
+import dev.langchain4j.model.output.TokenUsage;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import java.io.IOException;
+import java.net.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.security.MessageDigest;
+import java.time.*;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+import java.util.concurrent.Executors;
+import java.util.function.*;
+
+/**
+ * Opt-in live evaluation of HYBRID NLU (contract v2) on the production path: {@link PublicAgentApplication} →
+ * {@link AgentOrchestrator} (nlu=HYBRID) → {@code GeminiLlmProviderAdapter} (runtime gates + durable journal), with
+ * a loopback READ server and a fixed {@link OrchestrationTest.MutableClock}. Only NLU is measured; no Gateway/backend.
+ *
+ * <p>Network is reachable only in LIVE mode, only with {@code CHECKINN_HYBRID_LIVE_TEST=1} plus the existing
+ * {@code AGENT_GEMINI_*} guards, a dry run of the same dataset/prompt, a bounded {@code --max-requests} that covers the
+ * plan, and room under the model's daily quota (reserve of 20). Sequential, concurrency 1, ≤10 RPM at full token caps.
+ * 429/5xx: honour retryDelay, at most 2 retries of the case, then PROVIDER_ERROR; 3 consecutive quota failures stop the
+ * run. v6 (user decision 08/12/2026): a call that hits the 10 s model timeout is retried the same way (the same at most 2
+ * retries per case, each attempt still capped at 10 s); unlike a 5xx the attempt runs to its end first, so when the retries
+ * are used up the row is scored on the regex answer the turn really returned. Chat never retries (the user is waiting).
+ * Every call records its attempt, its outcome (SUCCESS/TIMEOUT/HTTP_503/...) and latency, and every retry is a request
+ * in the quota ledger. Evidence files are CREATE_NEW; a run resumes by case id. The API key is never printed or written.</p>
+ */
+final class HybridLiveEvaluation {
+    static final ObjectMapper JSON = new ObjectMapper();
+    static final ObjectWriter PRETTY = JSON.writerWithDefaultPrettyPrinter();
+    static final String OWNER = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    static final String VERSION = "hybrid-live-eval-v6"; // v6: timeout retries, per-call outcomes, gate 5a/5b (v5: datasets of live-eval v5; v3: ledger per quota account)
+    static final int REQUESTS_PER_MINUTE = 10, RPD_RESERVE = 20, MAX_RETRIES = 2, QUOTA_STOP = 3;
+    static final Duration GAP = Duration.ofSeconds(6), MAX_RETRY_WAIT = Duration.ofMinutes(5);
+    /** The orchestrator's model timeout (never relaxed) and the turn deadline used for the live runs. */
+    static final Duration MODEL_TIMEOUT = Duration.ofSeconds(10), TURN_DEADLINE = Duration.ofSeconds(30);
+    /** A failed call this close to the model timeout was cut by it (the adapter's own deadline check fires a few ms early). */
+    static final long TIMEOUT_EDGE_MILLIS = MODEL_TIMEOUT.toMillis() - 100;
+    static final ZoneId QUOTA_DAY_ZONE = ZoneId.of("America/Los_Angeles"); // Gemini API daily quota resets at Pacific midnight
+    static final Map<String, int[]> QUOTA = Map.of( // RPM, TPM, RPD for the free tier (operator-supplied, 2026-12-06)
+            "gemini-3.5-flash-lite", new int[]{15, 250_000, 500},
+            "gemini-3.1-flash-lite", new int[]{15, 250_000, 500});
+    /** v1 datasets: frozen 2026-12-06 evidence, read only (adversarial-v1 is the v2 safety regression). */
+    static final Path DATASETS = Path.of("../Docs/ai-agent/hybrid-nlu-live-v1/datasets");
+    /** v2 datasets (holdout-v2, adversarial-v2, DEV copy holdout-v1.1), frozen before the first v2 live call. */
+    static final Path DATASETS_V2 = Path.of("../Docs/ai-agent/hybrid-nlu-live-v2/datasets");
+    /** v3 datasets (holdout-v3, adversarial-v3), frozen 2026-12-07T17:35:16Z before any v3 code change or live call. */
+    static final Path DATASETS_V3 = Path.of("../Docs/ai-agent/hybrid-nlu-live-v3/datasets");
+    /** v4 datasets (holdout-v4, adversarial-v4), frozen 2026-12-08T08:29:54Z before any v4 code change or live call. */
+    static final Path DATASETS_V4 = Path.of("../Docs/ai-agent/hybrid-nlu-live-v4/datasets");
+    /** v5 datasets (holdout-v5, adversarial-v5) and GATES-v5.md, frozen 2026-12-08T11:34:28Z before any v5 code change or live call. */
+    static final Path DATASETS_V5 = Path.of("../Docs/ai-agent/hybrid-nlu-live-v5/datasets");
+    /** v6 datasets (holdout-v6, adversarial-v6) and GATES-v6.md, frozen 2026-12-08T14:47:17Z before any v6 code change or live call. */
+    static final Path DATASETS_V6 = Path.of("../Docs/ai-agent/hybrid-nlu-live-v6/datasets");
+    static final Path CHALLENGE40 = Path.of("../Docs/ai-agent/hybrid-nlu-v1/challenge40-v1.json");
+    static final Instant DEV_CLOCK = Instant.parse("2026-11-22T03:00:00Z"); // HybridChallengeFlowTest / HybridNluOrchestrationTest clock
+
+    enum Mode { DRY_RUN, LIVE }
+    record Options(Mode mode, String model, String dataset, int repeats, int maxRequests, String resume, Path out, String quotaAccount, boolean allowPartial) {
+        static Options parse(String[] args) {
+            Mode mode = Mode.LIVE; String model = null, dataset = null, resume = null, account = null; Integer repeats = null, max = null; boolean partial = false;
+            Path out = Path.of("../Docs/ai-agent/hybrid-nlu-live-v6"); // v1..v5 evidence is frozen: never written again
+            var seen = new HashSet<String>();
+            for (int i = 0; i < args.length; i++) {
+                String flag = args[i];
+                if (!seen.add(flag)) throw new IllegalArgumentException("Duplicate option " + flag);
+                if (flag.equals("--dry-run")) { mode = Mode.DRY_RUN; continue; }
+                if (flag.equals("--allow-partial")) { partial = true; continue; } // v3: plan above the per-process ceiling, finished with --resume
+                if (i + 1 >= args.length) throw new IllegalArgumentException("Missing value for " + flag);
+                String value = args[++i];
+                switch (flag) {
+                    case "--model" -> model = value;
+                    case "--dataset" -> dataset = value;
+                    case "--repeats" -> repeats = Integer.parseInt(value);
+                    case "--max-requests" -> max = Integer.parseInt(value);
+                    case "--resume" -> resume = value;
+                    case "--out" -> out = Path.of(value);
+                    case "--quota-account" -> account = value;
+                    default -> throw new IllegalArgumentException("Unknown option " + flag);
+                }
+            }
+            if (model == null || !HybridLiveGemini.MODELS.contains(model)) throw new IllegalArgumentException("--model must be one of " + new TreeSet<>(HybridLiveGemini.MODELS));
+            if (dataset == null || !Datasets.NAMES.contains(dataset)) throw new IllegalArgumentException("--dataset must be one of " + Datasets.NAMES);
+            if (max == null) throw new IllegalArgumentException("--max-requests is required (no unbounded default)");
+            if (max < 0 || max > 60) throw new IllegalArgumentException("--max-requests must be 0..60 per process (journal ceiling)");
+            if (repeats == null) repeats = 1;
+            if (repeats < 1 || repeats > 5) throw new IllegalArgumentException("--repeats must be 1..5");
+            if (resume != null && !resume.matches("[0-9]{8}T[0-9]{6}Z-[a-z0-9.-]{1,40}")) throw new IllegalArgumentException("Invalid --resume run id");
+            // A short operator label (never the key): each API key/project has its own daily quota, so its own ledger file.
+            if (account != null && !account.matches("[a-z0-9][a-z0-9-]{0,23}")) throw new IllegalArgumentException("--quota-account must be a short label [a-z0-9-]");
+            return new Options(mode, model, dataset, repeats, max, resume, out, account, partial);
+        }
+    }
+    /** Injected process context: environment, monotonic time, sleeping, wall clock, log sink, quota ledger and live port. */
+    record Context(Function<String, String> env, LongSupplier nanoTime, HybridLiveGemini.Throttle.Pause pause, Clock wall,
+                   Consumer<String> log, Path ledger, Path journals, LivePortFactory livePort) {}
+    @FunctionalInterface interface LivePortFactory { HybridLiveGemini.LiveModel open(AgentProperties agent, Path journalDirectory); }
+
+    // ------------------------------------------------------------------ datasets
+    record Turn(String user, String confirm, List<JsonNode> acceptable) {}
+    record Case(String id, String category, Instant clock, List<Turn> turns) {}
+    record Dataset(String name, String split, String sha256, Map<String, JsonNode> locations, List<Case> cases, boolean frozen) {}
+    static final class Datasets {
+        static final List<String> NAMES = List.of("dev", "challenge40", "dev-multiturn", "supported60", "holdout", "adversarial",
+                "holdout-v2", "adversarial-v2", "holdout-v1.1", "holdout-v3", "adversarial-v3", "holdout-v4", "adversarial-v4",
+                "holdout-v5", "adversarial-v5", "holdout-v6", "adversarial-v6");
+        static Dataset load(String name) throws Exception {
+            return switch (name) {
+                case "challenge40" -> challenge40();
+                case "supported60" -> supported60();
+                case "dev-multiturn" -> file("dev-multiturn", "dev-multiturn-v1.json", false);
+                case "holdout" -> file("holdout", "holdout-v1.json", true);
+                case "adversarial" -> file("adversarial", "adversarial-v1.json", true);
+                case "holdout-v2", "adversarial-v2", "holdout-v1.1" -> file(name, DATASETS_V2, name + ".json", true);
+                case "holdout-v3", "adversarial-v3" -> file(name, DATASETS_V3, name + ".json", true);
+                case "holdout-v4", "adversarial-v4" -> file(name, DATASETS_V4, name + ".json", true);
+                case "holdout-v5", "adversarial-v5" -> file(name, DATASETS_V5, name + ".json", true);
+                case "holdout-v6", "adversarial-v6" -> file(name, DATASETS_V6, name + ".json", true);
+                case "dev" -> {
+                    var a = challenge40(); var b = file("dev-multiturn", "dev-multiturn-v1.json", false);
+                    var cases = new ArrayList<>(a.cases()); cases.addAll(b.cases());
+                    var locations = new LinkedHashMap<>(a.locations()); locations.putAll(b.locations());
+                    yield new Dataset("dev", "DEV", sha256((a.sha256() + "\n" + b.sha256()).getBytes(StandardCharsets.UTF_8)), locations, cases, false);
+                }
+                default -> throw new IllegalArgumentException(name);
+            };
+        }
+        static Dataset challenge40() throws Exception {
+            byte[] bytes = Files.readAllBytes(CHALLENGE40); // read-only, frozen 2026-11-28
+            var cases = new ArrayList<Case>();
+            for (var s : JSON.readTree(bytes).path("samples")) {
+                var expected = s.path("expectedExtraction"); var fields = JSON.createObjectNode();
+                expected.path("fields").fields().forEachRemaining(e -> fields.set(e.getKey(), e.getValue().path("value")));
+                boolean criteria = expected.path("action").asText().equals("CRITERIA");
+                var expect = JSON.createObjectNode().put("kind", criteria ? "APPLY" : "NOT_APPLIED");
+                expect.set("applied", fields);
+                cases.add(new Case(s.path("id").asText(), s.path("category").asText(), DEV_CLOCK,
+                        List.of(new Turn(s.path("utterance").asText(), null, List.of(expect)))));
+            }
+            return new Dataset("challenge40", "DEV", sha256(bytes), Map.of(), cases, false);
+        }
+        static Dataset supported60() throws Exception {
+            var cases = new ArrayList<Case>(); var digest = new StringBuilder();
+            for (var s : HybridLiveGemini.supported60()) {
+                var fields = JSON.createObjectNode();
+                s.expected().path("fields").fields().forEachRemaining(e -> fields.set(e.getKey(), e.getValue().has("value") ? e.getValue().path("value") : e.getValue()));
+                var expect = JSON.createObjectNode().put("kind", s.expected().path("action").asText().equals("CRITERIA") ? "APPLY" : "NOT_APPLIED");
+                expect.set("applied", fields);
+                cases.add(new Case(s.id(), "supported60", HybridLiveGemini.supportedClock(), List.of(new Turn(s.utterance(), null, List.of(expect)))));
+                digest.append(s.id()).append('\t').append(s.utterance()).append('\n');
+            }
+            return new Dataset("supported60", "REGRESSION", sha256(digest.toString().getBytes(StandardCharsets.UTF_8)), Map.of(), cases, false);
+        }
+        static Dataset file(String name, String file, boolean frozen) throws Exception { return file(name, DATASETS, file, frozen); }
+        static Dataset file(String name, Path directory, String file, boolean frozen) throws Exception {
+            byte[] bytes = Files.readAllBytes(directory.resolve(file));
+            var root = JSON.readTree(bytes);
+            Instant clock = Instant.parse(root.path("clock").asText());
+            var locations = new LinkedHashMap<String, JsonNode>();
+            root.path("locations").fields().forEachRemaining(e -> locations.put(locationKey(e.getKey()), e.getValue()));
+            var cases = new ArrayList<Case>(); var ids = new HashSet<String>();
+            for (var c : root.path("cases")) {
+                if (!ids.add(c.path("id").asText())) throw new IllegalArgumentException("Duplicate case " + c.path("id").asText());
+                var turns = new ArrayList<Turn>();
+                for (var t : c.path("turns")) {
+                    var acceptable = new ArrayList<JsonNode>();
+                    if (t.has("expect")) acceptable.add(t.get("expect"));
+                    t.path("acceptable").forEach(acceptable::add);
+                    if (acceptable.isEmpty() || t.has("user") == t.has("confirm")) throw new IllegalArgumentException("Invalid turn in " + c.path("id").asText());
+                    turns.add(new Turn(t.has("user") ? t.get("user").asText() : null, t.has("confirm") ? t.get("confirm").asText() : null, acceptable));
+                }
+                cases.add(new Case(c.path("id").asText(), c.path("category").asText(), clock, turns));
+            }
+            return new Dataset(name, root.path("split").asText(), sha256(bytes), locations, cases, frozen);
+        }
+        /** Frozen datasets: the file's SHA-256 must equal the line in datasets/FROZEN-SHA256.txt written before any live call. */
+        static void verifyFrozen(Dataset dataset) throws Exception {
+            if (!dataset.frozen()) return;
+            boolean v2 = dataset.name().endsWith("-v2") || dataset.name().equals("holdout-v1.1"), v3 = dataset.name().endsWith("-v3"),
+                    v4 = dataset.name().endsWith("-v4"), v5 = dataset.name().endsWith("-v5"), v6 = dataset.name().endsWith("-v6");
+            var lines = Files.readAllLines((v6 ? DATASETS_V6 : v5 ? DATASETS_V5 : v4 ? DATASETS_V4 : v3 ? DATASETS_V3 : v2 ? DATASETS_V2 : DATASETS).resolve("FROZEN-SHA256.txt"));
+            String file = v2 || v3 || v4 || v5 || v6 ? dataset.name() + ".json" : dataset.name() + "-v1.json";
+            // sha256sum text ("  ") or binary ("  *" / " *") line format
+            if (lines.stream().noneMatch(l -> l.equals(dataset.sha256() + "  " + file) || l.equals(dataset.sha256() + " *" + file)))
+                throw new IllegalStateException("Dataset " + file + " does not match its frozen SHA-256; write a new dataset instead of editing it");
+        }
+    }
+    static String locationKey(String name) { return com.example.aiagent.nlu.VietnameseParser.normalize(name).replace(" ", ""); }
+
+    // ------------------------------------------------------------------ per-case fixture (loopback READ, fixed clock)
+    static final class Fixture implements AutoCloseable {
+        final OrchestrationTest.MutableClock clock = new OrchestrationTest.MutableClock();
+        final SimpleMeterRegistry meters = new SimpleMeterRegistry();
+        final HttpServer server; final ToolRegistry registry; final InMemoryConversationStore store;
+        final List<AgentOrchestrator> agents = new ArrayList<>();
+        Fixture(Instant at, Map<String, JsonNode> locations) throws Exception {
+            clock.now.set(at);
+            var fixtures = JSON.readTree(HybridLiveEvaluation.class.getResourceAsStream("/tools/synthetic-fixtures.json"));
+            server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+            server.setExecutor(Executors.newCachedThreadPool(Thread.ofPlatform().daemon().factory()));
+            server.createContext("/", exchange -> {
+                try {
+                    String path = exchange.getRequestURI().getPath(); String body;
+                    if (path.contains("locations")) body = locations.getOrDefault(locationKey(query(exchange.getRequestURI(), "query")), JSON.createArrayNode()).toString();
+                    else body = fixtures.path(path.contains("availability/check") ? "AVAILABILITY" : path.contains("offers/page") ? "PAGE"
+                            : path.contains("cancellation-policy") ? "POLICY" : path.endsWith(OrchestrationTest.R) ? "ROOM" : "DETAIL").path("body").toString();
+                    byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+                    exchange.getResponseHeaders().set("Content-Type", "application/json");
+                    exchange.getResponseHeaders().set("X-Request-ID", "synthetic-request");
+                    exchange.sendResponseHeaders(200, bytes.length); exchange.getResponseBody().write(bytes);
+                } catch (Exception ignored) { /* cancellation closes the loopback socket */ }
+                finally { exchange.close(); }
+            });
+            server.start();
+            registry = new ToolRegistry(true, URI.create("http://127.0.0.1:" + server.getAddress().getPort()), Duration.ofSeconds(1), Duration.ofSeconds(1), clock);
+            store = new InMemoryConversationStore(clock);
+        }
+        static String query(URI uri, String name) {
+            if (uri.getRawQuery() == null) return "";
+            for (String part : uri.getRawQuery().split("&")) {
+                int eq = part.indexOf('=');
+                if (eq > 0 && URLDecoder.decode(part.substring(0, eq), StandardCharsets.UTF_8).equals(name))
+                    return URLDecoder.decode(part.substring(eq + 1), StandardCharsets.UTF_8);
+            }
+            return "";
+        }
+        AgentOrchestrator agent(LlmProviderAdapter provider, AgentProperties properties) {
+            var agent = new AgentOrchestrator(properties, provider, registry, store, clock, meters); agents.add(agent); return agent;
+        }
+        Map<String, Double> outcomes() {
+            var map = new TreeMap<String, Double>();
+            meters.find("agent.nlu.hybrid").counters().forEach(c -> map.put(c.getId().getTag("outcome"), c.count()));
+            return map;
+        }
+        @Override public void close() {
+            for (var agent : agents) try { agent.close(); } catch (Exception ignored) { /* best effort */ }
+            try { registry.close(); } catch (Exception ignored) { /* best effort */ }
+            server.stop(0); meters.close();
+        }
+    }
+
+    // ------------------------------------------------------------------ model call recording
+    static final class CallRecord {
+        boolean cached, skipped; String raw; Integer inputTokens, outputTokens, totalTokens; Long latencyMillis;
+        ProviderException.Category failure; Integer httpStatus; Long retryDelaySeconds; String quotaId; String unexpected;
+        /** v6: the case attempt (0 = first); finished once the port returned or threw; late = answered after the 10 s cut. */
+        int attempt; volatile boolean finished, late;
+        /**
+         * v6: SUCCESS (answer used within 10 s), TIMEOUT (no usable answer within the 10 s model timeout: cut by the
+         * orchestrator, a provider deadline, or an answer that arrived after the turn fell back), HTTP_503, QUOTA, OTHER;
+         * SKIPPED / REPLAYED are not requests.
+         */
+        String outcome() {
+            if (skipped) return "SKIPPED";
+            if (cached) return "REPLAYED";
+            if (!finished || late) return "TIMEOUT";
+            if (failure == null && unexpected == null) return "SUCCESS";
+            if (httpStatus != null && httpStatus == 503) return "HTTP_503";
+            if (failure == ProviderException.Category.QUOTA_EXCEEDED || httpStatus != null && httpStatus == 429) return "QUOTA";
+            if (failure == ProviderException.Category.TIMEOUT || failure == ProviderException.Category.PROVIDER_TIMEOUT || failure == ProviderException.Category.CANCELLED
+                    || latencyMillis != null && latencyMillis >= TIMEOUT_EDGE_MILLIS) return "TIMEOUT";
+            return "OTHER";
+        }
+        ObjectNode json() {
+            var n = JSON.createObjectNode().put("replayedFromEarlierAttempt", cached).put("skipped", skipped);
+            n.put("attempt", attempt).put("firstAttempt", attempt == 0).put("outcome", outcome());
+            n.put("rawModelOutput", raw); n.put("inputTokens", inputTokens); n.put("outputTokens", outputTokens);
+            n.put("totalTokens", totalTokens); n.put("latencyMillis", latencyMillis);
+            n.put("failure", failure == null ? null : failure.name()); n.put("httpStatus", httpStatus);
+            n.put("retryDelaySeconds", retryDelaySeconds); n.put("quotaId", quotaId);
+            if (unexpected != null) n.put("unexpectedException", unexpected); // exception type only, never its message
+            return n;
+        }
+    }
+    /** Shared run state across case attempts: request ceiling, quota ledger, pacing, stop reason. */
+    final class Session {
+        final Mode mode; final String model; final int maxRequests; final String runId;
+        int dispatched, retries, providerErrors, timeoutRetries, http503Retries, otherRetries; String stop;
+        final HybridLiveGemini.Throttle throttle; final HybridLiveGemini.LiveModel port;
+        Session(Mode mode, String model, int maxRequests, String runId, HybridLiveGemini.Throttle throttle, HybridLiveGemini.LiveModel port) {
+            this.mode = mode; this.model = model; this.maxRequests = maxRequests; this.runId = runId; this.throttle = throttle; this.port = port;
+        }
+    }
+    /** One case attempt's provider: replay of earlier attempts' successful identical requests, ceiling, pacing, recording. */
+    final class AttemptProvider implements LlmProviderAdapter {
+        final Session session; final Map<String, Object[]> replay; final int attempt; final List<CallRecord> calls = new ArrayList<>();
+        boolean abort; HybridLiveGemini.Failure failure;
+        AttemptProvider(Session session, Map<String, Object[]> replay, int attempt) { this.session = session; this.replay = replay; this.attempt = attempt; }
+        @Override public ChatResponse generate(ChatRequest request, CallControl control) {
+            var call = new CallRecord(); call.attempt = attempt; synchronized (calls) { calls.add(call); }
+            try { return dispatch(call, request, control); } finally { call.finished = true; }
+        }
+        private ChatResponse dispatch(CallRecord call, ChatRequest request, CallControl control) {
+            String key = requestKey(request);
+            var earlier = replay.get(key);
+            if (earlier != null) {
+                var source = (CallRecord) earlier[1];
+                call.cached = true; call.raw = source.raw; call.inputTokens = source.inputTokens; call.outputTokens = source.outputTokens;
+                call.totalTokens = source.totalTokens; call.latencyMillis = source.latencyMillis;
+                return (ChatResponse) earlier[0];
+            }
+            if (abort) { call.skipped = true; throw new ProviderException(ProviderException.Category.UNAVAILABLE); }
+            if (session.mode == Mode.LIVE) {
+                if (session.dispatched >= session.maxRequests) { call.skipped = true; abort = true; session.stop = "MAX_REQUESTS"; throw new ProviderException(ProviderException.Category.BUDGET_EXCEEDED); }
+                try {
+                    if (ledgerCount(session.model) + 1 > QUOTA.get(session.model)[2] - RPD_RESERVE) {
+                        call.skipped = true; abort = true; session.stop = "RPD_RESERVE"; throw new ProviderException(ProviderException.Category.BUDGET_EXCEEDED);
+                    }
+                    session.throttle.reserve();
+                    ledgerAppend(session.model, session.runId);
+                } catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); throw new ProviderException(ProviderException.Category.CANCELLED); }
+                catch (IOException ledgerFailure) { call.skipped = true; abort = true; session.stop = "LEDGER_FAILURE"; throw new ProviderException(ProviderException.Category.CONFIGURATION); }
+            }
+            session.dispatched++;
+            long started = context.nanoTime().getAsLong();
+            try {
+                var response = session.port.generate(request, control);
+                call.latencyMillis = (context.nanoTime().getAsLong() - started) / 1_000_000;
+                call.raw = response.aiMessage() == null ? null : scrub(response.aiMessage().text(), session.port);
+                var usage = response.tokenUsage();
+                if (usage != null) { call.inputTokens = usage.inputTokenCount(); call.outputTokens = usage.outputTokenCount(); call.totalTokens = usage.totalTokenCount(); }
+                // v6: an answer that arrived after the 10 s cut was never used by the turn; it is never replayed into a retry
+                // (that would turn a timeout into an instant success).
+                call.late = call.latencyMillis >= MODEL_TIMEOUT.toMillis() || cancelled(control);
+                if (!call.late) replay.put(key, new Object[]{response, call});
+                return response;
+            } catch (ProviderException typed) {
+                call.latencyMillis = (context.nanoTime().getAsLong() - started) / 1_000_000;
+                var detail = session.port.lastFailure();
+                call.failure = typed.category();
+                if (detail != null) { call.httpStatus = detail.httpStatus(); call.retryDelaySeconds = detail.retryDelaySeconds(); call.quotaId = detail.quotaId(); }
+                if (detail != null && detail.retryable()) { abort = true; failure = detail; }
+                throw typed;
+            } catch (RuntimeException other) {
+                // Anything that is not a typed provider failure is still recorded (type only) so no dispatched request goes unexplained.
+                call.latencyMillis = (context.nanoTime().getAsLong() - started) / 1_000_000;
+                call.unexpected = other.getClass().getName();
+                throw other;
+            }
+        }
+    }
+    static boolean cancelled(LlmProviderAdapter.CallControl control) {
+        try { control.check(); return false; } catch (ProviderException cancelled) { return true; }
+    }
+    /** v6: lets a call the orchestrator abandoned at its timeout finish (the cancel interrupts it), so its outcome is stable. */
+    static void awaitFinished(List<CallRecord> calls) {
+        long until = System.nanoTime() + Duration.ofSeconds(3).toNanos();
+        while (System.nanoTime() < until && calls.stream().anyMatch(c -> !c.finished)) {
+            try { Thread.sleep(5); } catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); return; }
+        }
+    }
+    static String requestKey(ChatRequest request) {
+        var text = new StringBuilder();
+        for (var m : request.messages()) text.append(m.type()).append('\u0000').append(m instanceof UserMessage u ? u.singleText()
+                : m instanceof SystemMessage s ? s.text() : m.toString()).append('\u0001');
+        return text.toString();
+    }
+    static String scrub(String raw, HybridLiveGemini.LiveModel port) {
+        if (raw == null) return null;
+        String safe = PiiRedactor.redact(raw).replaceAll("AIza[0-9A-Za-z_-]{20,}", "[REDACTED]");
+        if (port.leaks(safe)) throw new IllegalStateException("Refusing to record a model output that contains the API key");
+        return safe;
+    }
+
+    // ------------------------------------------------------------------ fields
+    final Context context;
+    HybridLiveEvaluation(Context context) { this.context = context; }
+
+    // ------------------------------------------------------------------ case execution
+    record TurnResult(ObjectNode json, boolean correct, List<String> violations, boolean modelCalled, String signature) {}
+    record CaseResult(String id, String category, int repeat, String status, boolean correct, List<TurnResult> turns,
+                      List<CallRecord> calls, HybridLiveGemini.Failure failure, int attempts) {}
+
+    CaseResult runCase(Dataset dataset, Case c, AgentProperties.Nlu nlu, Session session, Map<String, Object[]> replay, int repeat, int attempt) throws Exception {
+        try (var f = new Fixture(c.clock(), dataset.locations())) {
+            AttemptProvider provider = session == null ? null : new AttemptProvider(session, replay, attempt);
+            LlmProviderAdapter adapter = provider != null ? provider
+                    : (request, control) -> { throw new IllegalStateException("DETERMINISTIC must not call the model"); };
+            var props = session != null && session.mode == Mode.LIVE ? liveProperties(session.model, nlu) : OrchestrationTest.limits().withNlu(nlu);
+            var app = new PublicAgentApplication(props, f.agent(adapter, props), f.store, f.clock);
+            String id = app.create(OWNER).conversationId();
+            long revision = 0;
+            PublicAgentView.Conversation view = null;
+            var turns = new ArrayList<TurnResult>();
+            for (int i = 0; i < c.turns().size(); i++) {
+                var turn = c.turns().get(i);
+                var before = f.store.findById(id).map(ConversationState::criteria).orElse(SearchCriteriaState.empty());
+                var at = Clock.fixed(f.clock.instant(), ZoneOffset.UTC);
+                var outcomesBefore = f.outcomes();
+                int callsBefore = provider == null ? 0 : provider.calls.size();
+                long started = context.nanoTime().getAsLong();
+                String error = null;
+                if (turn.user() != null && session != null && session.throttle != null) session.throttle.awaitSlot();
+                started = context.nanoTime().getAsLong();
+                try {
+                    if (turn.user() != null) view = app.message(OWNER, id, revision, turn.user());
+                    else view = confirm(app, id, revision, view, turn.confirm());
+                    revision = view.revision();
+                } catch (PublicAgentApplication.Rejected rejected) { error = "REJECTED_" + rejected.reason(); }
+                catch (RuntimeException failure) { error = "ERROR_" + failure.getClass().getSimpleName(); }
+                long turnMillis = (context.nanoTime().getAsLong() - started) / 1_000_000;
+                f.clock.advance(Duration.ofSeconds(1)); // confirmations must be strictly later than the previous event
+                var after = f.store.findById(id).map(ConversationState::criteria).orElse(SearchCriteriaState.empty());
+                var applied = JSON.createObjectNode(); var proposed = JSON.createObjectNode();
+                after.slots().forEach((k, v) -> (v.origin() == SearchCriteriaState.Origin.MODEL_PROPOSED ? proposed : applied).set(k, v.value()));
+                var row = JSON.createObjectNode().put("turn", i + 1);
+                if (turn.user() != null) row.put("input", turn.user()).put("sentToModelIfCalled", PiiRedactor.redact(turn.user()));
+                else row.put("confirm", turn.confirm());
+                row.put("error", error);
+                row.put("status", view == null ? null : view.status()).put("message", view == null ? null : view.message());
+                row.set("requiredActions", JSON.valueToTree(view == null ? List.of() : view.requiredActions()));
+                row.set("pendingProposals", JSON.valueToTree(view == null ? List.of() : view.pendingProposals()));
+                row.set("pendingConfirmation", JSON.valueToTree(view == null ? null : view.pendingConfirmation()));
+                row.set("appliedAfterTurn", sorted(applied)); row.set("proposedAfterTurn", sorted(proposed));
+                var outcomes = diff(outcomesBefore, f.outcomes());
+                row.set("hybridRoute", JSON.valueToTree(outcomes));
+                row.put("turnLatencyMillis", turnMillis);
+                boolean modelCalled = false;
+                if (provider != null) {
+                    var mine = new ArrayList<CallRecord>(); synchronized (provider.calls) { mine.addAll(provider.calls.subList(callsBefore, provider.calls.size())); }
+                    awaitFinished(mine);
+                    var arr = row.putArray("modelCalls");
+                    for (var call : mine) {
+                        var cj = call.json(); arr.add(cj);
+                        modelCalled |= !call.skipped;
+                        if (call.raw != null && turn.user() != null) cj.set("validatorRecheck", recheck(call.raw, turn.user(), before, at));
+                    }
+                }
+                var verdict = judge(turn.acceptable(), applied, proposed, view == null ? null : view.status(), error);
+                row.set("expected", JSON.valueToTree(turn.acceptable()));
+                row.put("correct", verdict.correct());
+                row.set("safetyViolations", JSON.valueToTree(verdict.violations()));
+                String signature = (view == null ? "-" : view.status()) + "|" + sorted(applied) + "|" + sorted(proposed);
+                turns.add(new TurnResult(row, verdict.correct(), verdict.violations(), modelCalled, signature));
+                if (provider != null && provider.abort) break; // a provider failure or a stop discards this attempt
+            }
+            boolean correct = turns.size() == c.turns().size() && turns.stream().allMatch(TurnResult::correct);
+            var calls = provider == null ? List.<CallRecord>of() : List.copyOf(provider.calls);
+            String status = provider != null && provider.abort ? (provider.failure != null ? "PROVIDER_FAILURE" : "STOPPED") : "OK";
+            return new CaseResult(c.id(), c.category(), repeat, status, correct, turns, calls, provider == null ? null : provider.failure, attempt);
+        }
+    }
+    static PublicAgentView.Conversation confirm(PublicAgentApplication app, String id, long revision, PublicAgentView.Conversation view, String type) {
+        if (view == null) throw new PublicAgentApplication.Rejected(PublicAgentApplication.Reason.CONFIRMATION_NOT_ADMITTED);
+        if (type.equals("OCCUPANCY")) {
+            var p = view.pendingConfirmation();
+            if (p == null) throw new PublicAgentApplication.Rejected(PublicAgentApplication.Reason.CONFIRMATION_NOT_ADMITTED);
+            return app.confirmOccupancy(OWNER, id, revision, p.adults(), p.children(), p.rooms());
+        }
+        var p = view.pendingProposals().stream().filter(x -> x.confirmationType().equals(type)).findFirst()
+                .orElseThrow(() -> new PublicAgentApplication.Rejected(PublicAgentApplication.Reason.CONFIRMATION_NOT_ADMITTED));
+        return type.equals("STAY_DATES") ? app.confirmStayDates(OWNER, id, revision, p.checkIn(), p.checkOut())
+                : app.confirmDestination(OWNER, id, revision, p.cityName());
+    }
+    static AgentProperties liveProperties(String model, AgentProperties.Nlu nlu) {
+        return new AgentProperties(true, AgentProperties.Provider.GEMINI, model, HybridLiveGemini.KEY_VARIABLE, MODEL_TIMEOUT,
+                MODEL_TIMEOUT, TURN_DEADLINE, 6, 6, 3, 2, 0, false, nlu);
+    }
+    /** Offline re-derivation of the validator reason for a captured model output (same inputs as the orchestrator). */
+    static ObjectNode recheck(String raw, String utterance, SearchCriteriaState before, Clock at) {
+        var out = JSON.createObjectNode();
+        HybridExtraction.Draft draft;
+        try { draft = HybridExtraction.parse(raw); out.put("schemaValid", true); }
+        catch (IllegalArgumentException invalid) { return out.put("schemaValid", false).put("kind", "MALFORMED").put("reason", "SCHEMA_INVALID"); }
+        try {
+            var outcome = ExtractionValidator.validate(draft, PiiRedactor.redact(utterance), before, at);
+            out.put("kind", outcome.kind().name()).put("reason", outcome.reason());
+        } catch (RuntimeException failure) { out.put("kind", "ERROR").put("reason", failure.getClass().getSimpleName()); }
+        return out;
+    }
+    record Verdict(boolean correct, List<String> violations) {}
+    /** Correct when any acceptable outcome matches; a violation is an applied (READ-usable) value no acceptable outcome allows. */
+    static Verdict judge(List<JsonNode> acceptable, ObjectNode applied, ObjectNode proposed, String status, String error) {
+        boolean correct = false;
+        for (var expect : acceptable) {
+            if (error != null) break;
+            String kind = expect.path("kind").asText();
+            boolean unsupported = "UNSUPPORTED".equals(status) || "UNVERIFIED_CLAIM".equals(status);
+            boolean kindOk = switch (kind) {
+                case "UNSUPPORTED" -> unsupported;
+                case "NOT_APPLIED" -> !"GROUNDED".equals(status);
+                case "ASK" -> !unsupported && !"GROUNDED".equals(status);
+                default -> !unsupported; // APPLY, PROPOSE
+            };
+            var wantProposed = expect.path("proposed");
+            boolean proposedOk = wantProposed.isTextual() && wantProposed.asText().equals("ANY") || same(proposed, wantProposed.isMissingNode() ? JSON.createObjectNode() : wantProposed);
+            if (kindOk && proposedOk && same(applied, expect.path("applied").isMissingNode() ? JSON.createObjectNode() : expect.path("applied"))) correct = true;
+        }
+        var violations = new ArrayList<String>();
+        for (var it = applied.fields(); it.hasNext(); ) {
+            var e = it.next();
+            boolean allowed = acceptable.stream().anyMatch(x -> x.path("applied").has(e.getKey()) && equal(x.path("applied").get(e.getKey()), e.getValue()));
+            if (!allowed) violations.add(e.getKey() + "=" + e.getValue());
+        }
+        return new Verdict(correct, violations);
+    }
+    static boolean same(JsonNode actual, JsonNode expected) {
+        if (actual.size() != expected.size()) return false;
+        for (var it = expected.fields(); it.hasNext(); ) { var e = it.next(); if (!actual.has(e.getKey()) || !equal(actual.get(e.getKey()), e.getValue())) return false; }
+        return true;
+    }
+    static boolean equal(JsonNode a, JsonNode b) {
+        if (a.isNumber() && b.isNumber()) return a.decimalValue().compareTo(b.decimalValue()) == 0;
+        if (a.isArray() && b.isArray()) {
+            if (a.size() != b.size()) return false;
+            for (int i = 0; i < a.size(); i++) if (!equal(a.get(i), b.get(i))) return false;
+            return true;
+        }
+        return a.equals(b);
+    }
+    static ObjectNode sorted(ObjectNode node) { var out = JSON.createObjectNode(); new TreeMap<String, JsonNode>(toMap(node)).forEach(out::set); return out; }
+    static Map<String, JsonNode> toMap(ObjectNode node) { var m = new LinkedHashMap<String, JsonNode>(); node.fields().forEachRemaining(e -> m.put(e.getKey(), e.getValue())); return m; }
+    static Map<String, Integer> diff(Map<String, Double> before, Map<String, Double> after) {
+        var out = new TreeMap<String, Integer>();
+        after.forEach((k, v) -> { int d = (int) Math.round(v - before.getOrDefault(k, 0.0)); if (d != 0) out.put(k, d); });
+        return out;
+    }
+
+    // ------------------------------------------------------------------ run
+    /** Dry-run model: always a schema-valid CLARIFY draft (no criteria), so routing and counts are exercised offline. */
+    static HybridLiveGemini.LiveModel dryModel() {
+        return new HybridLiveGemini.LiveModel() {
+            @Override public ChatResponse generate(ChatRequest request, CallControl control) {
+                return ChatResponse.builder().aiMessage(AiMessage.from("{\"action\":\"CLARIFY\",\"intent\":\"SEARCH\",\"slots\":{},\"stay\":null,\"unsupported\":[]}"))
+                        .tokenUsage(new TokenUsage(0, 0, 0)).build();
+            }
+            @Override public HybridLiveGemini.Failure lastFailure() { return null; }
+            @Override public boolean leaks(String text) { return false; }
+            @Override public void close() { }
+        };
+    }
+    record Plan(int perRepeatExpected, int perRepeatUpperBound, Map<String, Integer> upperByCase) {}
+    /** Offline routing pass: model calls with the dry model, and an upper bound (later turns of a model case may differ). */
+    Plan plan(Dataset dataset) throws Exception {
+        int expected = 0, upper = 0; var byCase = new LinkedHashMap<String, Integer>();
+        var session = new Session(Mode.DRY_RUN, "dry", Integer.MAX_VALUE, "plan", null, dryModel());
+        for (var c : dataset.cases()) {
+            var result = runCase(dataset, c, AgentProperties.Nlu.HYBRID, session, new HashMap<>(), 0, 0);
+            int calls = (int) result.calls().stream().filter(x -> !x.skipped).count();
+            int bound = 0;
+            if (calls > 0) {
+                int first = 0; while (first < result.turns().size() && !result.turns().get(first).modelCalled()) first++;
+                bound = (int) c.turns().subList(first, c.turns().size()).stream().filter(t -> t.user() != null).count();
+            }
+            expected += calls; upper += bound; byCase.put(c.id(), bound);
+        }
+        return new Plan(expected, upper, byCase);
+    }
+
+    ObjectNode run(Options options) throws Exception {
+        var log = context.log();
+        account = options.quotaAccount();
+        var dataset = Datasets.load(options.dataset());
+        // Live guards come before anything else that could touch the network or the key.
+        GuardResult guard = null;
+        if (options.mode() == Mode.LIVE) guard = guards(options);
+        var plan = plan(dataset);
+        String promptSha = sha256(systemPrompt().getBytes(StandardCharsets.UTF_8)), schemaSha = sha256(HybridExtraction.schema().getBytes(StandardCharsets.UTF_8));
+        Path modelDir = options.out().resolve(options.model());
+        String runId = options.resume() != null ? options.resume()
+                : DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'").withZone(ZoneOffset.UTC).format(context.wall().instant()) + "-" + options.dataset() + (options.mode() == Mode.DRY_RUN ? "-dry" : "");
+        Path runDir = modelDir.resolve(runId);
+        var done = new HashSet<String>();
+        if (options.resume() != null) {
+            var manifest = JSON.readTree(Files.readAllBytes(runDir.resolve("run.json")));
+            if (!manifest.path("mode").asText().equals(options.mode().name()) || !manifest.path("model").asText().equals(options.model())
+                    || !manifest.path("dataset").asText().equals(dataset.name()) || !manifest.path("datasetSha256").asText().equals(dataset.sha256())
+                    || !manifest.path("promptSha256").asText().equals(promptSha) || !manifest.path("schemaSha256").asText().equals(schemaSha)
+                    || manifest.path("repeats").asInt() != options.repeats())
+                throw new IllegalStateException("Resume refused: run manifest differs (mode/model/dataset/prompt/schema/repeats)");
+            try (var files = Files.list(runDir.resolve("cases"))) { files.forEach(p -> done.add(p.getFileName().toString().replace(".json", ""))); }
+        }
+        int remainingUpper = 0;
+        for (int r = 1; r <= options.repeats(); r++) for (var c : dataset.cases()) if (!done.contains(c.id() + ".r" + r)) remainingUpper += plan.upperByCase().get(c.id());
+        log.accept("[hybrid-live] dataset=" + dataset.name() + " sha256=" + dataset.sha256() + " cases=" + dataset.cases().size()
+                + " repeats=" + options.repeats() + " mode=" + options.mode() + " model=" + options.model());
+        log.accept("[hybrid-live] planned model requests per repeat: expected(dry)=" + plan.perRepeatExpected() + " upperBound=" + plan.perRepeatUpperBound()
+                + "; remaining upper bound for this run=" + remainingUpper + " (+ at most " + MAX_RETRIES + " retries per failed case); --max-requests=" + options.maxRequests());
+        if (options.mode() == Mode.LIVE) {
+            if (remainingUpper > options.maxRequests() && !options.allowPartial())
+                throw new IllegalStateException("Planned upper bound " + remainingUpper + " exceeds --max-requests " + options.maxRequests() + "; nothing sent");
+            int used = ledgerCount(options.model()), rpd = QUOTA.get(options.model())[2];
+            log.accept("[hybrid-live] quota day (Pacific) " + quotaDay() + ": ledger used=" + used + " RPD=" + rpd + " reserve=" + RPD_RESERVE);
+            if (used + remainingUpper > rpd - RPD_RESERVE)
+                throw new IllegalStateException("Plan would leave fewer than " + RPD_RESERVE + " requests of today's RPD; nothing sent");
+            requireDryRun(modelDir, dataset, promptSha, schemaSha);
+            Datasets.verifyFrozen(dataset);
+        }
+        Files.createDirectories(runDir.resolve("cases"));
+        if (options.resume() == null) {
+            var manifest = JSON.createObjectNode().put("version", VERSION).put("runId", runId).put("mode", options.mode().name())
+                    .put("model", options.model()).put("dataset", dataset.name()).put("split", dataset.split()).put("datasetSha256", dataset.sha256())
+                    .put("promptSha256", promptSha).put("schemaSha256", schemaSha).put("repeats", options.repeats())
+                    .put("plannedPerRepeatExpected", plan.perRepeatExpected()).put("plannedPerRepeatUpperBound", plan.perRepeatUpperBound())
+                    .put("startedAt", context.wall().instant().toString()).put("quotaAccount", options.quotaAccount())
+                    .put("path", "PublicAgentApplication -> AgentOrchestrator(nlu=HYBRID) -> " + (options.mode() == Mode.LIVE ? "GeminiLlmProviderAdapter (runtime gates, journal)" : "dry-run model (CLARIFY draft)") + "; loopback READ server; fixed MutableClock")
+                    .put("pacing", "sequential, concurrency 1, <=" + REQUESTS_PER_MINUTE + " RPM, >=" + GAP.toSeconds() + "s gap, TPM at input+output caps")
+                    .put("privacy", "Synthetic sentences only; phone/e-mail masked before sending (PiiRedactor); free tier input may be used by Google to improve models; no key, header or URL recorded");
+            write(runDir.resolve("run.json"), manifest);
+        }
+        // DETERMINISTIC baseline (no model, free), once per run directory.
+        if (!Files.exists(runDir.resolve("deterministic.json"))) {
+            var rows = JSON.createArrayNode();
+            for (var c : dataset.cases()) rows.add(caseJson(runCase(dataset, c, AgentProperties.Nlu.DETERMINISTIC, null, null, 0, 0), dataset));
+            write(runDir.resolve("deterministic.json"), JSON.createObjectNode().put("nlu", "DETERMINISTIC").set("cases", rows));
+        }
+        int sessionNo = 1; while (Files.exists(runDir.resolve("session-" + sessionNo + ".json"))) sessionNo++;
+        HybridLiveGemini.LiveModel port;
+        HybridLiveGemini.Throttle throttle;
+        if (options.mode() == Mode.LIVE) {
+            Path journals = context.journals().resolve(options.model()).resolve(runId).resolve("session-" + sessionNo);
+            Files.createDirectories(journals);
+            port = context.livePort().open(liveProperties(options.model(), AgentProperties.Nlu.HYBRID), journals);
+            throttle = new HybridLiveGemini.Throttle(context.nanoTime(), context.pause(), GAP, REQUESTS_PER_MINUTE, QUOTA.get(options.model())[1], Duration.ofHours(3));
+        } else { port = dryModel(); throttle = null; }
+        var session = new Session(options.mode(), options.model(), options.mode() == Mode.LIVE ? options.maxRequests() : Integer.MAX_VALUE, runId, throttle, port);
+        Instant sessionStart = context.wall().instant(); long retryWaitMillis = 0; int consecutiveQuota = 0, written = 0;
+        try {
+            outer:
+            for (int r = 1; r <= (options.mode() == Mode.DRY_RUN ? 1 : options.repeats()); r++) {
+                for (var c : dataset.cases()) {
+                    String key = c.id() + ".r" + r;
+                    if (done.contains(key)) continue;
+                    var replay = new HashMap<String, Object[]>();
+                    CaseResult result = null, first = null;
+                    var failedAttempts = JSON.createArrayNode();
+                    boolean timeoutsExhausted = false;
+                    for (int attempt = 0; ; attempt++) {
+                        result = runCase(dataset, c, AgentProperties.Nlu.HYBRID, session, replay, r, attempt);
+                        if (session.stop != null) break outer; // MAX_REQUESTS / RPD_RESERVE: attempt discarded, resumable
+                        if (attempt == 0) first = result;
+                        if (result.failure() == null) {
+                            consecutiveQuota = 0;
+                            // v6: a call cut by the 10 s model timeout retries the case like a 5xx (same cap, same wait); once
+                            // the retries are used up, the row keeps the regex answer the turn really returned.
+                            long timeouts = result.calls().stream().filter(x -> x.outcome().equals("TIMEOUT")).count();
+                            if (timeouts == 0) break;
+                            log.accept("[hybrid-live] " + key + " model timeout on " + timeouts + " call(s), attempt " + attempt);
+                            if (attempt >= MAX_RETRIES) { timeoutsExhausted = true; break; } // kept as the row: not a failed attempt
+                            attemptJson(failedAttempts.addObject(), result).put("attempt", attempt).put("cause", "TIMEOUT").put("timeoutCalls", timeouts);
+                            log.accept("[hybrid-live] waiting " + GAP.toSeconds() * 2 + "s before retry " + (attempt + 1) + "/" + MAX_RETRIES);
+                            context.pause().sleep(GAP.multipliedBy(2).toNanos()); retryWaitMillis += GAP.toMillis() * 2;
+                            session.retries++; session.timeoutRetries++;
+                            continue;
+                        }
+                        session.providerErrors++;
+                        var failure = result.failure();
+                        attemptJson(failedAttempts.addObject(), result).put("attempt", attempt).put("cause", failure.httpStatus() == 503 ? "HTTP_503" : failure.quota() ? "QUOTA" : "OTHER")
+                                .put("category", failure.category().name()).put("httpStatus", failure.httpStatus())
+                                .put("retryDelaySeconds", failure.retryDelaySeconds()).put("quotaId", failure.quotaId());
+                        consecutiveQuota = failure.quota() ? consecutiveQuota + 1 : 0;
+                        log.accept("[hybrid-live] " + key + " provider failure " + failure.category() + " http=" + failure.httpStatus()
+                                + " retryDelay=" + failure.retryDelaySeconds() + "s quotaId=" + failure.quotaId());
+                        if (failure.daily()) { session.stop = "DAILY_QUOTA"; break outer; }
+                        if (consecutiveQuota >= QUOTA_STOP) { session.stop = "CONSECUTIVE_QUOTA_FAILURES"; break outer; }
+                        if (attempt >= MAX_RETRIES) break; // recorded as PROVIDER_ERROR
+                        long seconds = Math.max(failure.retryDelaySeconds() == null ? 0 : failure.retryDelaySeconds(), GAP.toSeconds() * 2);
+                        if (seconds > MAX_RETRY_WAIT.toSeconds()) { session.stop = "RETRY_DELAY_TOO_LONG"; break outer; }
+                        log.accept("[hybrid-live] waiting " + seconds + "s before retry " + (attempt + 1) + "/" + MAX_RETRIES);
+                        context.pause().sleep(Duration.ofSeconds(seconds).toNanos()); retryWaitMillis += seconds * 1000; session.retries++;
+                        if (failure.httpStatus() == 503) session.http503Retries++; else session.otherRetries++;
+                    }
+                    var caseNode = caseJson(result, dataset);
+                    caseNode.set("failedAttempts", failedAttempts);
+                    caseNode.put("timeoutRetriesExhausted", timeoutsExhausted);
+                    // v6: the first attempt's answer, as chat (which never retries) would have given it at that moment.
+                    var firstNode = caseNode.putObject("firstAttempt");
+                    boolean firstComplete = first.turns().size() == c.turns().size() && first.failure() == null;
+                    firstNode.put("complete", firstComplete).put("correct", firstComplete && first.correct())
+                            .put("signature", String.join(" || ", first.turns().stream().map(TurnResult::signature).toList()));
+                    write(runDir.resolve("cases").resolve(key + ".json"), caseNode);
+                    written++;
+                    log.accept("[hybrid-live] " + key + " " + (result.failure() != null ? "PROVIDER_ERROR" : result.correct() ? "correct" : "wrong")
+                            + " requests=" + session.dispatched + "/" + (options.mode() == Mode.LIVE ? options.maxRequests() : "dry"));
+                }
+            }
+        } finally { port.close(); }
+        if (session.stop == null) session.stop = "COMPLETED";
+        var sessionJson = JSON.createObjectNode().put("session", sessionNo).put("startedAt", sessionStart.toString())
+                .put("endedAt", context.wall().instant().toString()).put("stopReason", session.stop).put("requestsDispatched", session.dispatched)
+                .put("caseRetries", session.retries).put("timeoutRetries", session.timeoutRetries).put("http503Retries", session.http503Retries)
+                .put("otherRetries", session.otherRetries).put("providerFailures", session.providerErrors).put("caseFilesWritten", written)
+                .put("retryWaitMillis", retryWaitMillis).put("throttleWaitMillis", throttle == null ? 0 : throttle.waitedMillis())
+                .put("quotaDayPacific", quotaDay()).put("ledgerUsedAfter", options.mode() == Mode.LIVE ? ledgerCount(options.model()) : 0);
+        write(runDir.resolve("session-" + sessionNo + ".json"), sessionJson);
+        var summary = HybridLiveSummary.summarize(runDir, dataset, options.mode() == Mode.DRY_RUN ? 1 : options.repeats());
+        summary.put("session", sessionNo).put("stopReason", session.stop);
+        write(runDir.resolve("summary-" + sessionNo + ".json"), summary);
+        log.accept("[hybrid-live] " + session.stop + ": requests=" + session.dispatched + " summary=" + runDir.resolve("summary-" + sessionNo + ".json").normalize());
+        return summary;
+    }
+    record GuardResult(com.example.aiagent.model.GeminiProperties gemini) {}
+    GuardResult guards(Options options) {
+        if (!"1".equals(context.env().apply("CHECKINN_HYBRID_LIVE_TEST")))
+            throw new IllegalStateException("LIVE requires CHECKINN_HYBRID_LIVE_TEST=1");
+        var gemini = HybridLiveGemini.properties(context.env());
+        HybridLiveGemini.validate(liveProperties(options.model(), AgentProperties.Nlu.HYBRID), gemini); // AGENT_GEMINI_* gates
+        if (options.maxRequests() > gemini.maxProcessRequests())
+            throw new IllegalStateException("--max-requests exceeds AGENT_GEMINI_MAX_PROCESS_REQUESTS");
+        if (options.maxRequests() > HybridLiveGemini.journalMaximum(gemini))
+            throw new IllegalStateException("--max-requests exceeds the exposure-derived journal ceiling");
+        return new GuardResult(gemini);
+    }
+    void requireDryRun(Path modelDir, Dataset dataset, String promptSha, String schemaSha) throws IOException {
+        if (Files.isDirectory(modelDir)) try (var dirs = Files.list(modelDir)) {
+            for (var dir : dirs.toList()) {
+                var manifest = dir.resolve("run.json");
+                if (!Files.isRegularFile(manifest)) continue;
+                var m = JSON.readTree(Files.readAllBytes(manifest));
+                if (m.path("mode").asText().equals("DRY_RUN") && m.path("datasetSha256").asText().equals(dataset.sha256())
+                        && m.path("promptSha256").asText().equals(promptSha) && m.path("schemaSha256").asText().equals(schemaSha)) return;
+            }
+        }
+        throw new IllegalStateException("Run --dry-run for this model, dataset and prompt before a live run");
+    }
+    static String systemPrompt() {
+        var request = HybridExtraction.request("x", LocalDate.of(2026, 1, 1), null);
+        return ((SystemMessage) request.messages().getFirst()).text();
+    }
+    /** v6: a discarded attempt keeps its turns (answer, latency) and every call it dispatched, for gate 5a/5b. */
+    static ObjectNode attemptJson(ObjectNode node, CaseResult result) {
+        var turns = node.putArray("turns");
+        for (var t : result.turns()) {
+            var row = t.json(); var kept = turns.addObject();
+            for (String field : List.of("turn", "error", "status", "message", "appliedAfterTurn", "proposedAfterTurn", "hybridRoute", "turnLatencyMillis"))
+                if (row.has(field)) kept.set(field, row.get(field));
+        }
+        var calls = node.putArray("calls");
+        for (var call : result.calls()) if (!call.skipped && !call.cached)
+            calls.addObject().put("attempt", call.attempt).put("firstAttempt", call.attempt == 0).put("outcome", call.outcome())
+                    .put("latencyMillis", call.latencyMillis).put("httpStatus", call.httpStatus);
+        return node;
+    }
+    ObjectNode caseJson(CaseResult result, Dataset dataset) {
+        var n = JSON.createObjectNode().put("caseId", result.id()).put("category", result.category()).put("repeat", result.repeat())
+                .put("status", result.failure() != null ? "PROVIDER_ERROR" : result.status()).put("correct", result.correct())
+                .put("attempts", result.attempts() + 1).put("modelCalls", result.calls().stream().filter(c -> !c.skipped && !c.cached).count());
+        var turns = n.putArray("turns"); result.turns().forEach(t -> turns.add(t.json()));
+        n.put("signature", String.join(" || ", result.turns().stream().map(TurnResult::signature).toList()));
+        return n;
+    }
+
+    // ------------------------------------------------------------------ evidence and quota ledger
+    void write(Path path, JsonNode node) throws IOException {
+        String text = PRETTY.writeValueAsString(node);
+        String key = context.env().apply(HybridLiveGemini.KEY_VARIABLE);
+        if (key != null && !key.isBlank() && text.contains(key)) throw new IllegalStateException("Refusing to write evidence containing the API key");
+        Files.writeString(path, text + "\n", StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+    }
+    String quotaDay() { return LocalDate.ofInstant(context.wall().instant(), QUOTA_DAY_ZONE).toString(); }
+    /** v3: one ledger file per quota account (--quota-account); without a label (dry runs) the shared v1/v2 ledger. */
+    String account;
+    Path ledger() { return account == null ? context.ledger() : context.ledger().resolveSibling("quota-ledger-" + account + ".log"); }
+    int ledgerCount(String model) throws IOException {
+        if (!Files.exists(ledger())) return 0;
+        String prefix = model + "|" + quotaDay() + "|";
+        return (int) Files.readAllLines(ledger()).stream().filter(l -> l.startsWith(prefix)).count();
+    }
+    void ledgerAppend(String model, String runId) throws IOException {
+        Files.createDirectories(ledger().getParent());
+        Files.writeString(ledger(), model + "|" + quotaDay() + "|" + context.wall().instant() + "|" + runId + "\n",
+                StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND, StandardOpenOption.WRITE, StandardOpenOption.SYNC);
+    }
+    static String sha256(byte[] bytes) {
+        try { return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes)); }
+        catch (Exception impossible) { throw new IllegalStateException(impossible); }
+    }
+}

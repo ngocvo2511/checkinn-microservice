@@ -45,9 +45,9 @@ public final class RelativeDateResolver {
     /** True only when the normalized span literally says the named expression (and the same day count). */
     public static boolean expresses(Relative relative, Integer days, String span) {
         return switch (relative) {
-            case TODAY -> days == null && TODAY.matcher(phrase(span)).matches();
-            case TOMORROW -> days == null && TOMORROW.matcher(phrase(span)).matches();
-            case DAY_AFTER_TOMORROW -> days == null && DAY_AFTER.matcher(phrase(span)).matches();
+            case TODAY -> days == null && (TODAY.matcher(phrase(span)).matches() || dayInside(span) == Relative.TODAY);
+            case TOMORROW -> days == null && (TOMORROW.matcher(phrase(span)).matches() || dayInside(span) == Relative.TOMORROW);
+            case DAY_AFTER_TOMORROW -> days == null && (DAY_AFTER.matcher(phrase(span)).matches() || dayInside(span) == Relative.DAY_AFTER_TOMORROW);
             case THIS_WEEKEND -> days == null && THIS_WEEKEND.matcher(span).find();
             case NEXT_WEEKEND -> days == null && NEXT_WEEKEND.matcher(span).find();
             case IN_DAYS -> {
@@ -58,6 +58,57 @@ public final class RelativeDateResolver {
     }
 
     private static String phrase(String span) { return span.replaceAll("[\\s.,!?;:]+", " ").strip(); }
+
+    /**
+     * v3: a span longer than the day phrase (a model may copy the whole sentence) still names a day when it contains
+     * exactly one of the same expressions with "ngày"/"hôm" or ending in "nay" ("ngày mai", "ngày kia", "hôm nay", "tối nay").
+     * A bare or part-of-day "mai" counts only as the whole span, so "Mai Châu" / "tới Mai Châu" is never tomorrow.
+     */
+    private static Relative dayInside(String span) {
+        String text = phrase(span);
+        Relative found = null;
+        for (var entry : List.of(Map.entry(TODAY, Relative.TODAY), Map.entry(TOMORROW, Relative.TOMORROW), Map.entry(DAY_AFTER, Relative.DAY_AFTER_TOMORROW))) {
+            var m = Pattern.compile("(?<![a-z])(?:" + entry.getKey().pattern() + ")(?![a-z])").matcher(text);
+            while (m.find()) {
+                // "ngày mai", "ngày kia", "hôm nay", "tối nay": yes. "tối mai" could be "tới Mai Châu": only as the whole span.
+                if (!RegexCache.matches(m.group(), ".*\\b(?:ngay|hom) .*|.* nay")) continue;
+                if (found != null && found != entry.getValue()) return null;
+                found = entry.getValue();
+            }
+        }
+        return found;
+    }
+
+    /**
+     * v5 (decision 08/12/2026, live-eval v4 HOLD4-012): true when the normalized span holds a digit or a date/time phrase
+     * this resolver or the regex grammar reads ("cuối tuần sau", "tối mai", "ngày kia", "hai ngày nữa", "2 đêm", "20/4",
+     * "tháng sau"). A model OTHER item with such a span is asked again, never dropped. A bare "mai" is not enough (a name:
+     * "hoa mai", "Mai Châu"); a false positive only asks again.
+     */
+    public static boolean mentionsDate(String span) {
+        String text = phrase(span);
+        if (RegexCache.matches(text, ".*[0-9].*")) return true;
+        for (var day : List.of(TODAY, TOMORROW, DAY_AFTER)) {
+            var m = Pattern.compile("(?<![a-z])(?:" + day.pattern() + ")(?![a-z])").matcher(text);
+            while (m.find()) if (!RegexCache.matches(m.group(), "(?:(?:bat dau )?(?:tu|vao) )?mai")) return true;
+        }
+        return THIS_WEEKEND.matcher(text).find() || NEXT_WEEKEND.matcher(text).find() || IN_DAYS.matcher(text).find()
+                || NIGHTS.matcher(text).find() || VietnameseParser.DATE_WORDS.matcher(text).find();
+    }
+
+    /**
+     * v6 (ADV6-011, a fault of the default regex path): a day phrase of this resolver (today / tomorrow / the day after,
+     * without "từ"/"vào") standing right after one of the given nouns, optionally "tên" or an opening quote ("Khách sạn
+     * Ngày Mai", "Homestay Hôm Nay") may be a name. Only a phrase that names a day on its own counts (same rule as
+     * {@code dayInside}: with "ngày"/"hôm" or ending in "nay"), so "Khách sạn Mai Hương" is not one. Callers ask again.
+     */
+    public static boolean dayRightAfter(String normalized, String nouns) {
+        for (var day : List.of(TODAY, TOMORROW, DAY_AFTER)) {
+            var m = Pattern.compile("(?<![a-z])(?:" + nouns + ")(?: ten)? [\"“]?(" + day.pattern().substring(FROM.length()) + ")(?![a-z])").matcher(normalized);
+            while (m.find()) if (RegexCache.matches(m.group(1), ".*\\b(?:ngay|hom) .*|.* nay")) return true;
+        }
+        return false;
+    }
 
     /** Empty when the expression is ambiguous for today ("cuối tuần này" on a Saturday or Sunday). */
     public static Optional<Stay> relative(Relative relative, Integer days, LocalDate today) {

@@ -169,7 +169,15 @@ public final class GeminiLocalEvaluation {
         final LongSupplier time; final Pause pause; long deadline;
         final ArrayDeque<Long> reservations = new ArrayDeque<>();
         long last = Long.MIN_VALUE, waited; int reserved;
-        Limiter(LongSupplier time, Pause pause) { this.time = time; this.pause = pause; deadline = time.getAsLong() + Duration.ofMinutes(60).toNanos(); }
+        private final long gapNanos, tokensPerMinute, tokensPerRequest; private final int perMinute;
+        Limiter(LongSupplier time, Pause pause) { this(time, pause, Duration.ofSeconds(5), 12, 200000, INPUT_CAP + OUTPUT_CAP, Duration.ofMinutes(60)); }
+        /** Same rolling-window rules with explicit limits (local live-evaluation harness: stricter client-side RPM). */
+        Limiter(LongSupplier time, Pause pause, Duration gap, int perMinute, long tokensPerMinute, long tokensPerRequest, Duration lifetime) {
+            if (gap.isNegative() || perMinute < 1 || tokensPerRequest < 1 || tokensPerMinute < tokensPerRequest || lifetime.isNegative() || lifetime.isZero())
+                throw denied();
+            this.time = time; this.pause = pause; deadline = time.getAsLong() + lifetime.toNanos();
+            gapNanos = gap.toNanos(); this.perMinute = perMinute; this.tokensPerMinute = tokensPerMinute; this.tokensPerRequest = tokensPerRequest;
+        }
         void check() {
             if (Thread.currentThread().isInterrupted()) throw new ProviderException(ProviderException.Category.CANCELLED);
             if (time.getAsLong() >= deadline) throw new ProviderException(ProviderException.Category.TIMEOUT);
@@ -183,8 +191,8 @@ public final class GeminiLocalEvaluation {
             for (;;) {
                 check(); long now = time.getAsLong(), minute = Duration.ofSeconds(60).toNanos();
                 while (!reservations.isEmpty() && now - reservations.peekFirst() >= minute) reservations.removeFirst();
-                long wait = last == Long.MIN_VALUE ? 0 : Math.max(0, Duration.ofSeconds(5).toNanos() - (now - last));
-                if (reservations.size() >= 12 || (reservations.size() + 1L) * (INPUT_CAP + OUTPUT_CAP) > 200000)
+                long wait = last == Long.MIN_VALUE ? 0 : Math.max(0, gapNanos - (now - last));
+                if (reservations.size() >= perMinute || (reservations.size() + 1L) * tokensPerRequest > tokensPerMinute)
                     wait = Math.max(wait, minute - (now - reservations.peekFirst()));
                 if (wait == 0) return;
                 long slice = Math.min(wait, Duration.ofMillis(100).toNanos()); pause.sleep(slice); waited += slice;

@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
 public final class PiiRedactor {
     public static final String EMAIL_MASK = "[EMAIL]";
     public static final String PHONE_MASK = "[SĐT]";
-    private static final Pattern EMAIL = Pattern.compile("(?iu)[\\p{L}0-9._%+-]{1,64}@[\\p{L}0-9-]{1,63}(?:\\.[\\p{L}0-9-]{1,63})+");
+    static final Pattern EMAIL = Pattern.compile("(?iu)[\\p{L}0-9._%+-]{1,64}@[\\p{L}0-9-]{1,63}(?:\\.[\\p{L}0-9-]{1,63})+");
     /** Vietnamese and international numbers: 9–15 digits, optional +, separated by spaces, dots or dashes. */
     private static final Pattern PHONE = Pattern.compile("(?<![0-9/])(?:\\+|00)?[0-9](?:[ .-]?[0-9]){8,14}(?![0-9/])");
     private PiiRedactor() {}

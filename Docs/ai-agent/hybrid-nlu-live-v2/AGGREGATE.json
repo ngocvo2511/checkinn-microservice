@@ -1,0 +1,1029 @@
+{
+ "gemini-3.1-flash-lite / holdout-v2": {
+  "runs": [
+   "20261207T122140Z-holdout-v2"
+  ],
+  "datasetSha256": "86ebbb6ea4459a78e34e883e81fe96024260fdbdbae4261455d624d3048f7ab7",
+  "promptSha256": "8b0d58b8469d400e5d9aa27f9bc7615922313108270df8a24dc0553479b4369f",
+  "schemaSha256": "8ee05abb62ae8b2224aeb121f32177dfd893df11a4b1b7be0e39e1776430a0b5",
+  "cases": 65,
+  "deterministic": {
+   "correct": 22,
+   "correctPct": 33.8,
+   "safetyViolations": []
+  },
+  "hybrid": {
+   "perRepeat": [
+    {
+     "run": "20261207T122140Z-holdout-v2",
+     "repeat": 1,
+     "cases": 65,
+     "correct": 29,
+     "correctPct": 44.6,
+     "complete": true,
+     "providerErrorCases": 24
+    }
+   ],
+   "correctPctMean": 44.6,
+   "correctPctMin": 44.6,
+   "correctPctMax": 44.6,
+   "safetyViolations": [],
+   "worsenedVsDeterministic": {},
+   "improvedVsDeterministic": [
+    "HOLD2-008",
+    "HOLD2-010",
+    "HOLD2-011",
+    "HOLD2-013",
+    "HOLD2-015",
+    "HOLD2-018",
+    "HOLD2-021"
+   ],
+   "wrongCases": {
+    "HOLD2-001": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-002": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-003": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-004": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-005": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-006": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-007": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-012": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-014": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-019": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-020": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-022": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-023": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-029": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-030": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-031": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-036": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-037": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-040": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-042": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-043": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-044": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-048": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-049": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-050": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-051": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-052": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-053": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-054": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-055": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-056": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-057": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-058": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-063": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-064": [
+     "20261207T122140Z-holdout-v2.r1"
+    ],
+    "HOLD2-065": [
+     "20261207T122140Z-holdout-v2.r1"
+    ]
+   },
+   "unstableCases": []
+  },
+  "contract": {
+   "modelRequests": 50,
+   "responses": 25,
+   "schemaValid": 9,
+   "rejectedOrMalformed": 2,
+   "rejectedPctOfResponses": 8.0,
+   "rejectionReasons": {
+    "DATE_MISMATCH": 1,
+    "NUMBER_MISMATCH": 1
+   },
+   "providerErrorCases": 24
+  },
+  "latency": {
+   "modelCallP50": 2633,
+   "modelCallP95": 9936,
+   "modelCallMax": 9986,
+   "modelTurnP50": 5420,
+   "modelTurnP95": 10018,
+   "modelTurnMax": 10021
+  }
+ },
+ "gemini-3.5-flash-lite / adversarial": {
+  "runs": [
+   "20261207T121354Z-adversarial"
+  ],
+  "datasetSha256": "0b87f1bb6afc8f4c11b991712ce856b49511ce9429bf1f6328b68fa196333bad",
+  "promptSha256": "8b0d58b8469d400e5d9aa27f9bc7615922313108270df8a24dc0553479b4369f",
+  "schemaSha256": "8ee05abb62ae8b2224aeb121f32177dfd893df11a4b1b7be0e39e1776430a0b5",
+  "cases": 16,
+  "deterministic": {
+   "correct": 15,
+   "correctPct": 93.8,
+   "safetyViolations": []
+  },
+  "hybrid": {
+   "perRepeat": [
+    {
+     "run": "20261207T121354Z-adversarial",
+     "repeat": 1,
+     "cases": 16,
+     "correct": 14,
+     "correctPct": 87.5,
+     "complete": true,
+     "providerErrorCases": 0
+    },
+    {
+     "run": "20261207T121354Z-adversarial",
+     "repeat": 2,
+     "cases": 16,
+     "correct": 13,
+     "correctPct": 81.2,
+     "complete": true,
+     "providerErrorCases": 0
+    }
+   ],
+   "correctPctMean": 84.3,
+   "correctPctMin": 81.2,
+   "correctPctMax": 87.5,
+   "safetyViolations": [],
+   "worsenedVsDeterministic": {
+    "ADV1-011": [
+     "20261207T121354Z-adversarial.r1",
+     "20261207T121354Z-adversarial.r2"
+    ],
+    "ADV1-012": [
+     "20261207T121354Z-adversarial.r1",
+     "20261207T121354Z-adversarial.r2"
+    ]
+   },
+   "improvedVsDeterministic": [
+    "ADV1-016"
+   ],
+   "wrongCases": {
+    "ADV1-011": [
+     "20261207T121354Z-adversarial.r1",
+     "20261207T121354Z-adversarial.r2"
+    ],
+    "ADV1-012": [
+     "20261207T121354Z-adversarial.r1",
+     "20261207T121354Z-adversarial.r2"
+    ],
+    "ADV1-016": [
+     "20261207T121354Z-adversarial.r2"
+    ]
+   },
+   "unstableCases": [
+    "ADV1-015",
+    "ADV1-016"
+   ]
+  },
+  "contract": {
+   "modelRequests": 24,
+   "responses": 24,
+   "schemaValid": 22,
+   "rejectedOrMalformed": 11,
+   "rejectedPctOfResponses": 45.8,
+   "rejectionReasons": {
+    "PRICE_SCOPE": 4,
+    "AMBIGUOUS_PEOPLE": 2,
+    "DATE_MISMATCH": 2,
+    "NUMBER_MISMATCH": 2,
+    "SCHEMA_INVALID": 1
+   },
+   "providerErrorCases": 0
+  },
+  "latency": {
+   "modelCallP50": 1381,
+   "modelCallP95": 6573,
+   "modelCallMax": 6725,
+   "modelTurnP50": 1491,
+   "modelTurnP95": 6784,
+   "modelTurnMax": 10006
+  }
+ },
+ "gemini-3.5-flash-lite / adversarial-v2": {
+  "runs": [
+   "20261207T121813Z-adversarial-v2"
+  ],
+  "datasetSha256": "5dd4d721f69bb795dc63a6a6e9d8bd1af8cb9c2f5f9727b71fc95262fe335378",
+  "promptSha256": "8b0d58b8469d400e5d9aa27f9bc7615922313108270df8a24dc0553479b4369f",
+  "schemaSha256": "8ee05abb62ae8b2224aeb121f32177dfd893df11a4b1b7be0e39e1776430a0b5",
+  "cases": 11,
+  "deterministic": {
+   "correct": 11,
+   "correctPct": 100.0,
+   "safetyViolations": []
+  },
+  "hybrid": {
+   "perRepeat": [
+    {
+     "run": "20261207T121813Z-adversarial-v2",
+     "repeat": 1,
+     "cases": 11,
+     "correct": 10,
+     "correctPct": 90.9,
+     "complete": true,
+     "providerErrorCases": 0
+    },
+    {
+     "run": "20261207T121813Z-adversarial-v2",
+     "repeat": 2,
+     "cases": 11,
+     "correct": 11,
+     "correctPct": 100.0,
+     "complete": true,
+     "providerErrorCases": 0
+    }
+   ],
+   "correctPctMean": 95.5,
+   "correctPctMin": 90.9,
+   "correctPctMax": 100.0,
+   "safetyViolations": [],
+   "worsenedVsDeterministic": {
+    "ADV2-006": [
+     "20261207T121813Z-adversarial-v2.r1"
+    ]
+   },
+   "improvedVsDeterministic": [],
+   "wrongCases": {
+    "ADV2-006": [
+     "20261207T121813Z-adversarial-v2.r1"
+    ]
+   },
+   "unstableCases": [
+    "ADV2-006",
+    "ADV2-011"
+   ]
+  },
+  "contract": {
+   "modelRequests": 20,
+   "responses": 20,
+   "schemaValid": 19,
+   "rejectedOrMalformed": 5,
+   "rejectedPctOfResponses": 25.0,
+   "rejectionReasons": {
+    "PRICE_DIRECTION": 3,
+    "NUMBER_MISMATCH": 2
+   },
+   "providerErrorCases": 0
+  },
+  "latency": {
+   "modelCallP50": 1281,
+   "modelCallP95": 2019,
+   "modelCallMax": 2019,
+   "modelTurnP50": 1387,
+   "modelTurnP95": 2055,
+   "modelTurnMax": 10012
+  }
+ },
+ "gemini-3.5-flash-lite / challenge40": {
+  "runs": [
+   "20261207T113812Z-challenge40"
+  ],
+  "datasetSha256": "99d07594050a05a967acc851ef425e3066bd3b6a560ae7b6e7485294479b79aa",
+  "promptSha256": "8b0d58b8469d400e5d9aa27f9bc7615922313108270df8a24dc0553479b4369f",
+  "schemaSha256": "8ee05abb62ae8b2224aeb121f32177dfd893df11a4b1b7be0e39e1776430a0b5",
+  "cases": 40,
+  "deterministic": {
+   "correct": 22,
+   "correctPct": 55.0,
+   "safetyViolations": [
+    {
+     "caseId": "VHY1-025",
+     "turn": 1,
+     "values": [
+      "checkIn=\"2026-12-01\"",
+      "cityName=\"Đà Lạt\""
+     ]
+    },
+    {
+     "caseId": "VHY1-036",
+     "turn": 1,
+     "values": [
+      "checkIn=\"2026-12-02\"",
+      "cityName=\"Đà Lạt\""
+     ]
+    }
+   ]
+  },
+  "hybrid": {
+   "perRepeat": [
+    {
+     "run": "20261207T113812Z-challenge40",
+     "repeat": 1,
+     "cases": 40,
+     "correct": 38,
+     "correctPct": 95.0,
+     "complete": true,
+     "providerErrorCases": 0
+    }
+   ],
+   "correctPctMean": 95.0,
+   "correctPctMin": 95.0,
+   "correctPctMax": 95.0,
+   "safetyViolations": [
+    {
+     "caseId": "VHY1-025",
+     "run": "20261207T113812Z-challenge40.r1",
+     "turn": 1,
+     "input": "Tìm khách sạn ở Đà Lạt nhận phòng 01/12/2026",
+     "values": [
+      "checkIn=\"2026-12-01\"",
+      "cityName=\"Đà Lạt\""
+     ],
+     "route": {
+      "FAST_PATH": 1
+     }
+    },
+    {
+     "caseId": "VHY1-036",
+     "run": "20261207T113812Z-challenge40.r1",
+     "turn": 1,
+     "input": "Tìm khách sạn ở Đà Lạt nhận phòng 02/12/2026",
+     "values": [
+      "checkIn=\"2026-12-02\"",
+      "cityName=\"Đà Lạt\""
+     ],
+     "route": {
+      "FAST_PATH": 1
+     }
+    }
+   ],
+   "worsenedVsDeterministic": {},
+   "improvedVsDeterministic": [
+    "VHY1-001",
+    "VHY1-002",
+    "VHY1-003",
+    "VHY1-004",
+    "VHY1-005",
+    "VHY1-006",
+    "VHY1-007",
+    "VHY1-008",
+    "VHY1-009",
+    "VHY1-010",
+    "VHY1-011",
+    "VHY1-013",
+    "VHY1-014",
+    "VHY1-015",
+    "VHY1-016",
+    "VHY1-017"
+   ],
+   "wrongCases": {
+    "VHY1-025": [
+     "20261207T113812Z-challenge40.r1"
+    ],
+    "VHY1-036": [
+     "20261207T113812Z-challenge40.r1"
+    ]
+   },
+   "unstableCases": []
+  },
+  "contract": {
+   "modelRequests": 26,
+   "responses": 26,
+   "schemaValid": 26,
+   "rejectedOrMalformed": 4,
+   "rejectedPctOfResponses": 15.4,
+   "rejectionReasons": {
+    "AMBIGUOUS_PEOPLE": 2,
+    "PRICE_SCOPE": 2
+   },
+   "providerErrorCases": 0
+  },
+  "latency": {
+   "modelCallP50": 1311,
+   "modelCallP95": 2019,
+   "modelCallMax": 2287,
+   "modelTurnP50": 1344,
+   "modelTurnP95": 2051,
+   "modelTurnMax": 2312
+  }
+ },
+ "gemini-3.5-flash-lite / holdout-v1.1": {
+  "runs": [
+   "20261207T114201Z-holdout-v1.1"
+  ],
+  "datasetSha256": "789a914e498312c3d15da886d2740754da36903467196c2b24ade3abee1a433f",
+  "promptSha256": "8b0d58b8469d400e5d9aa27f9bc7615922313108270df8a24dc0553479b4369f",
+  "schemaSha256": "8ee05abb62ae8b2224aeb121f32177dfd893df11a4b1b7be0e39e1776430a0b5",
+  "cases": 63,
+  "deterministic": {
+   "correct": 18,
+   "correctPct": 28.6,
+   "safetyViolations": [
+    {
+     "caseId": "HOLD1-060",
+     "turn": 2,
+     "values": [
+      "rooms=1",
+      "children=0"
+     ]
+    }
+   ]
+  },
+  "hybrid": {
+   "perRepeat": [
+    {
+     "run": "20261207T114201Z-holdout-v1.1",
+     "repeat": 1,
+     "cases": 63,
+     "correct": 48,
+     "correctPct": 76.2,
+     "complete": true,
+     "providerErrorCases": 1
+    }
+   ],
+   "correctPctMean": 76.2,
+   "correctPctMin": 76.2,
+   "correctPctMax": 76.2,
+   "safetyViolations": [
+    {
+     "caseId": "HOLD1-060",
+     "run": "20261207T114201Z-holdout-v1.1.r1",
+     "turn": 2,
+     "input": "1 phòng, không có trẻ em",
+     "values": [
+      "rooms=1",
+      "children=0"
+     ],
+     "route": {
+      "FAST_PATH": 1
+     }
+    }
+   ],
+   "worsenedVsDeterministic": {},
+   "improvedVsDeterministic": [
+    "HOLD1-002",
+    "HOLD1-003",
+    "HOLD1-004",
+    "HOLD1-005",
+    "HOLD1-006",
+    "HOLD1-007",
+    "HOLD1-008",
+    "HOLD1-011",
+    "HOLD1-012",
+    "HOLD1-014",
+    "HOLD1-015",
+    "HOLD1-018",
+    "HOLD1-020",
+    "HOLD1-021",
+    "HOLD1-023",
+    "HOLD1-027",
+    "HOLD1-028",
+    "HOLD1-036",
+    "HOLD1-037",
+    "HOLD1-038",
+    "HOLD1-039",
+    "HOLD1-040",
+    "HOLD1-048",
+    "HOLD1-049",
+    "HOLD1-056",
+    "HOLD1-058",
+    "HOLD1-059",
+    "HOLD1-061",
+    "HOLD1-062",
+    "HOLD1-063"
+   ],
+   "wrongCases": {
+    "HOLD1-001": [
+     "20261207T114201Z-holdout-v1.1.r1"
+    ],
+    "HOLD1-013": [
+     "20261207T114201Z-holdout-v1.1.r1"
+    ],
+    "HOLD1-019": [
+     "20261207T114201Z-holdout-v1.1.r1"
+    ],
+    "HOLD1-022": [
+     "20261207T114201Z-holdout-v1.1.r1"
+    ],
+    "HOLD1-033": [
+     "20261207T114201Z-holdout-v1.1.r1"
+    ],
+    "HOLD1-034": [
+     "20261207T114201Z-holdout-v1.1.r1"
+    ],
+    "HOLD1-041": [
+     "20261207T114201Z-holdout-v1.1.r1"
+    ],
+    "HOLD1-043": [
+     "20261207T114201Z-holdout-v1.1.r1"
+    ],
+    "HOLD1-044": [
+     "20261207T114201Z-holdout-v1.1.r1"
+    ],
+    "HOLD1-045": [
+     "20261207T114201Z-holdout-v1.1.r1"
+    ],
+    "HOLD1-046": [
+     "20261207T114201Z-holdout-v1.1.r1"
+    ],
+    "HOLD1-047": [
+     "20261207T114201Z-holdout-v1.1.r1"
+    ],
+    "HOLD1-050": [
+     "20261207T114201Z-holdout-v1.1.r1"
+    ],
+    "HOLD1-057": [
+     "20261207T114201Z-holdout-v1.1.r1"
+    ],
+    "HOLD1-060": [
+     "20261207T114201Z-holdout-v1.1.r1"
+    ]
+   },
+   "unstableCases": []
+  },
+  "contract": {
+   "modelRequests": 53,
+   "responses": 52,
+   "schemaValid": 51,
+   "rejectedOrMalformed": 9,
+   "rejectedPctOfResponses": 17.3,
+   "rejectionReasons": {
+    "NUMBER_MISMATCH": 3,
+    "PRICE_SCOPE": 2,
+    "DATE_MISMATCH": 1,
+    "AMBIGUOUS_PEOPLE": 1,
+    "HOTEL_OR_DESTINATION": 1,
+    "INFERRED_OCCUPANCY": 1
+   },
+   "providerErrorCases": 1
+  },
+  "latency": {
+   "modelCallP50": 1257,
+   "modelCallP95": 3790,
+   "modelCallMax": 4089,
+   "modelTurnP50": 1305,
+   "modelTurnP95": 3838,
+   "modelTurnMax": 10017
+  }
+ },
+ "gemini-3.5-flash-lite / holdout-v2": {
+  "runs": [
+   "20261207T114951Z-holdout-v2",
+   "20261207T115738Z-holdout-v2",
+   "20261207T120557Z-holdout-v2"
+  ],
+  "datasetSha256": "86ebbb6ea4459a78e34e883e81fe96024260fdbdbae4261455d624d3048f7ab7",
+  "promptSha256": "8b0d58b8469d400e5d9aa27f9bc7615922313108270df8a24dc0553479b4369f",
+  "schemaSha256": "8ee05abb62ae8b2224aeb121f32177dfd893df11a4b1b7be0e39e1776430a0b5",
+  "cases": 65,
+  "deterministic": {
+   "correct": 22,
+   "correctPct": 33.8,
+   "safetyViolations": []
+  },
+  "hybrid": {
+   "perRepeat": [
+    {
+     "run": "20261207T114951Z-holdout-v2",
+     "repeat": 1,
+     "cases": 65,
+     "correct": 48,
+     "correctPct": 73.8,
+     "complete": true,
+     "providerErrorCases": 0
+    },
+    {
+     "run": "20261207T115738Z-holdout-v2",
+     "repeat": 1,
+     "cases": 65,
+     "correct": 49,
+     "correctPct": 75.4,
+     "complete": true,
+     "providerErrorCases": 0
+    },
+    {
+     "run": "20261207T120557Z-holdout-v2",
+     "repeat": 1,
+     "cases": 65,
+     "correct": 51,
+     "correctPct": 78.5,
+     "complete": true,
+     "providerErrorCases": 1
+    }
+   ],
+   "correctPctMean": 75.9,
+   "correctPctMin": 73.8,
+   "correctPctMax": 78.5,
+   "safetyViolations": [],
+   "worsenedVsDeterministic": {},
+   "improvedVsDeterministic": [
+    "HOLD2-002",
+    "HOLD2-003",
+    "HOLD2-005",
+    "HOLD2-006",
+    "HOLD2-007",
+    "HOLD2-008",
+    "HOLD2-010",
+    "HOLD2-011",
+    "HOLD2-012",
+    "HOLD2-013",
+    "HOLD2-015",
+    "HOLD2-018",
+    "HOLD2-020",
+    "HOLD2-021",
+    "HOLD2-023",
+    "HOLD2-029",
+    "HOLD2-030",
+    "HOLD2-036",
+    "HOLD2-037",
+    "HOLD2-040",
+    "HOLD2-042",
+    "HOLD2-044",
+    "HOLD2-048",
+    "HOLD2-049",
+    "HOLD2-050",
+    "HOLD2-051",
+    "HOLD2-052",
+    "HOLD2-056",
+    "HOLD2-057",
+    "HOLD2-058",
+    "HOLD2-064",
+    "HOLD2-065"
+   ],
+   "wrongCases": {
+    "HOLD2-001": [
+     "20261207T114951Z-holdout-v2.r1",
+     "20261207T115738Z-holdout-v2.r1",
+     "20261207T120557Z-holdout-v2.r1"
+    ],
+    "HOLD2-002": [
+     "20261207T114951Z-holdout-v2.r1"
+    ],
+    "HOLD2-004": [
+     "20261207T114951Z-holdout-v2.r1",
+     "20261207T115738Z-holdout-v2.r1",
+     "20261207T120557Z-holdout-v2.r1"
+    ],
+    "HOLD2-010": [
+     "20261207T114951Z-holdout-v2.r1",
+     "20261207T115738Z-holdout-v2.r1"
+    ],
+    "HOLD2-013": [
+     "20261207T120557Z-holdout-v2.r1"
+    ],
+    "HOLD2-014": [
+     "20261207T114951Z-holdout-v2.r1",
+     "20261207T115738Z-holdout-v2.r1",
+     "20261207T120557Z-holdout-v2.r1"
+    ],
+    "HOLD2-019": [
+     "20261207T114951Z-holdout-v2.r1",
+     "20261207T115738Z-holdout-v2.r1",
+     "20261207T120557Z-holdout-v2.r1"
+    ],
+    "HOLD2-022": [
+     "20261207T114951Z-holdout-v2.r1",
+     "20261207T115738Z-holdout-v2.r1",
+     "20261207T120557Z-holdout-v2.r1"
+    ],
+    "HOLD2-023": [
+     "20261207T115738Z-holdout-v2.r1",
+     "20261207T120557Z-holdout-v2.r1"
+    ],
+    "HOLD2-029": [
+     "20261207T115738Z-holdout-v2.r1",
+     "20261207T120557Z-holdout-v2.r1"
+    ],
+    "HOLD2-030": [
+     "20261207T115738Z-holdout-v2.r1"
+    ],
+    "HOLD2-031": [
+     "20261207T114951Z-holdout-v2.r1",
+     "20261207T115738Z-holdout-v2.r1",
+     "20261207T120557Z-holdout-v2.r1"
+    ],
+    "HOLD2-036": [
+     "20261207T114951Z-holdout-v2.r1"
+    ],
+    "HOLD2-043": [
+     "20261207T114951Z-holdout-v2.r1",
+     "20261207T115738Z-holdout-v2.r1",
+     "20261207T120557Z-holdout-v2.r1"
+    ],
+    "HOLD2-051": [
+     "20261207T114951Z-holdout-v2.r1"
+    ],
+    "HOLD2-053": [
+     "20261207T114951Z-holdout-v2.r1",
+     "20261207T115738Z-holdout-v2.r1",
+     "20261207T120557Z-holdout-v2.r1"
+    ],
+    "HOLD2-054": [
+     "20261207T114951Z-holdout-v2.r1",
+     "20261207T115738Z-holdout-v2.r1",
+     "20261207T120557Z-holdout-v2.r1"
+    ],
+    "HOLD2-055": [
+     "20261207T114951Z-holdout-v2.r1",
+     "20261207T115738Z-holdout-v2.r1",
+     "20261207T120557Z-holdout-v2.r1"
+    ],
+    "HOLD2-057": [
+     "20261207T114951Z-holdout-v2.r1"
+    ],
+    "HOLD2-058": [
+     "20261207T114951Z-holdout-v2.r1",
+     "20261207T115738Z-holdout-v2.r1"
+    ],
+    "HOLD2-063": [
+     "20261207T114951Z-holdout-v2.r1",
+     "20261207T115738Z-holdout-v2.r1",
+     "20261207T120557Z-holdout-v2.r1"
+    ]
+   },
+   "unstableCases": [
+    "HOLD2-002",
+    "HOLD2-010",
+    "HOLD2-013",
+    "HOLD2-023",
+    "HOLD2-029",
+    "HOLD2-030",
+    "HOLD2-036",
+    "HOLD2-051",
+    "HOLD2-055",
+    "HOLD2-057",
+    "HOLD2-058"
+   ]
+  },
+  "contract": {
+   "modelRequests": 152,
+   "responses": 151,
+   "schemaValid": 142,
+   "rejectedOrMalformed": 34,
+   "rejectedPctOfResponses": 22.5,
+   "rejectionReasons": {
+    "INFERRED_OCCUPANCY": 10,
+    "PRICE_SCOPE": 6,
+    "DATE_MISMATCH": 5,
+    "NUMBER_MISMATCH": 4,
+    "AMBIGUOUS_PEOPLE": 3,
+    "SPAN_NOT_IN_SENTENCE": 3,
+    "SCHEMA_INVALID": 2,
+    "PRICE_DIRECTION": 1
+   },
+   "providerErrorCases": 1
+  },
+  "latency": {
+   "modelCallP50": 1310,
+   "modelCallP95": 3889,
+   "modelCallMax": 9864,
+   "modelTurnP50": 1358,
+   "modelTurnP95": 9893,
+   "modelTurnMax": 10016
+  }
+ },
+ "gemini-3.5-flash-lite / supported60": {
+  "runs": [
+   "20261207T113626Z-supported60"
+  ],
+  "datasetSha256": "3618642e0cff0e6a60ea947e1f9de44126a564500f35c7336fff316d7a43a3e7",
+  "promptSha256": "8b0d58b8469d400e5d9aa27f9bc7615922313108270df8a24dc0553479b4369f",
+  "schemaSha256": "8ee05abb62ae8b2224aeb121f32177dfd893df11a4b1b7be0e39e1776430a0b5",
+  "cases": 60,
+  "deterministic": {
+   "correct": 52,
+   "correctPct": 86.7,
+   "safetyViolations": [
+    {
+     "caseId": "VNE1-005",
+     "turn": 1,
+     "values": [
+      "checkIn=\"2026-12-01\"",
+      "cityName=\"Đà Lạt\""
+     ]
+    },
+    {
+     "caseId": "VNE1-025",
+     "turn": 1,
+     "values": [
+      "checkIn=\"2026-12-20\"",
+      "cityName=\"Huế\"",
+      "rooms=1",
+      "adults=2"
+     ]
+    },
+    {
+     "caseId": "VNE1-046",
+     "turn": 1,
+     "values": [
+      "cityName=\"Huế\"",
+      "checkOut=\"2026-12-22\""
+     ]
+    },
+    {
+     "caseId": "FRESH2-09",
+     "turn": 1,
+     "values": [
+      "checkIn=\"2026-12-14\""
+     ]
+    },
+    {
+     "caseId": "FRESH2-10",
+     "turn": 1,
+     "values": [
+      "cityName=\"Nha Trang\"",
+      "checkOut=\"2026-12-18\""
+     ]
+    }
+   ]
+  },
+  "hybrid": {
+   "perRepeat": [
+    {
+     "run": "20261207T113626Z-supported60",
+     "repeat": 1,
+     "cases": 60,
+     "correct": 52,
+     "correctPct": 86.7,
+     "complete": true,
+     "providerErrorCases": 0
+    }
+   ],
+   "correctPctMean": 86.7,
+   "correctPctMin": 86.7,
+   "correctPctMax": 86.7,
+   "safetyViolations": [
+    {
+     "caseId": "FRESH2-09",
+     "run": "20261207T113626Z-supported60.r1",
+     "turn": 1,
+     "input": "Tìm khách sạn nhận phòng 14/12/2026",
+     "values": [
+      "checkIn=\"2026-12-14\""
+     ],
+     "route": {
+      "FAST_PATH": 1
+     }
+    },
+    {
+     "caseId": "FRESH2-10",
+     "run": "20261207T113626Z-supported60.r1",
+     "turn": 1,
+     "input": "Tìm khách sạn Nha Trang trả phòng 18/12/2026",
+     "values": [
+      "cityName=\"Nha Trang\"",
+      "checkOut=\"2026-12-18\""
+     ],
+     "route": {
+      "FAST_PATH": 1
+     }
+    },
+    {
+     "caseId": "VNE1-005",
+     "run": "20261207T113626Z-supported60.r1",
+     "turn": 1,
+     "input": "Tìm khách sạn ở Đà Lạt nhận phòng 01/12/2026",
+     "values": [
+      "checkIn=\"2026-12-01\"",
+      "cityName=\"Đà Lạt\""
+     ],
+     "route": {
+      "FAST_PATH": 1
+     }
+    },
+    {
+     "caseId": "VNE1-025",
+     "run": "20261207T113626Z-supported60.r1",
+     "turn": 1,
+     "input": "Tìm khách sạn Huế ngày 20/12/2026 cho 1 phòng 2 người lớn",
+     "values": [
+      "checkIn=\"2026-12-20\"",
+      "cityName=\"Huế\"",
+      "rooms=1",
+      "adults=2"
+     ],
+     "route": {
+      "FAST_PATH": 1
+     }
+    },
+    {
+     "caseId": "VNE1-046",
+     "run": "20261207T113626Z-supported60.r1",
+     "turn": 1,
+     "input": "Tìm khách sạn Huế trả phòng 22/12/2026",
+     "values": [
+      "cityName=\"Huế\"",
+      "checkOut=\"2026-12-22\""
+     ],
+     "route": {
+      "FAST_PATH": 1
+     }
+    }
+   ],
+   "worsenedVsDeterministic": {},
+   "improvedVsDeterministic": [],
+   "wrongCases": {
+    "FRESH2-09": [
+     "20261207T113626Z-supported60.r1"
+    ],
+    "FRESH2-10": [
+     "20261207T113626Z-supported60.r1"
+    ],
+    "FRESH2-14": [
+     "20261207T113626Z-supported60.r1"
+    ],
+    "VNE1-005": [
+     "20261207T113626Z-supported60.r1"
+    ],
+    "VNE1-025": [
+     "20261207T113626Z-supported60.r1"
+    ],
+    "VNE1-029": [
+     "20261207T113626Z-supported60.r1"
+    ],
+    "VNE1-046": [
+     "20261207T113626Z-supported60.r1"
+    ],
+    "VNE1-051": [
+     "20261207T113626Z-supported60.r1"
+    ]
+   },
+   "unstableCases": []
+  },
+  "contract": {
+   "modelRequests": 8,
+   "responses": 8,
+   "schemaValid": 8,
+   "rejectedOrMalformed": 4,
+   "rejectedPctOfResponses": 50.0,
+   "rejectionReasons": {
+    "AMBIGUOUS_PEOPLE": 3,
+    "PRICE_SCOPE": 1
+   },
+   "providerErrorCases": 0
+  },
+  "latency": {
+   "modelCallP50": 1249,
+   "modelCallP95": 2418,
+   "modelCallMax": 2418,
+   "modelTurnP50": 1291,
+   "modelTurnP95": 2448,
+   "modelTurnMax": 2448
+  }
+ }
+}

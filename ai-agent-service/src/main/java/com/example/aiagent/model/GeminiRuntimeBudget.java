@@ -8,7 +8,7 @@ import java.time.*;
 import java.util.*;
 
 /** Durable one-batch accounting. Resume requires complete known usage; counters/deadline never reset. */
-final class GeminiRuntimeBudget implements AutoCloseable {
+final class GeminiRuntimeBudget implements GeminiRuntimeAccounting {
     private final FileChannel file;
     private final FileLock lock;
     private final Deque<Instant> recent = new ArrayDeque<>();
@@ -84,7 +84,7 @@ final class GeminiRuntimeBudget implements AutoCloseable {
         firstNanos = System.nanoTime() - Duration.between(first, clock.instant()).toNanos();
         file.position(file.size());
     }
-    void reserve(LlmProviderAdapter.CallControl control) {
+    @Override public void reserve(LlmProviderAdapter.CallControl control) {
         while (true) {
             control.check();
             synchronized (this) {
@@ -104,10 +104,10 @@ final class GeminiRuntimeBudget implements AutoCloseable {
             catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); throw denied(); }
         }
     }
-    synchronized void complete(int input, int output, int total) {
+    @Override public synchronized void complete(int input, int output, int total) {
         append("USAGE|" + attempts + "|" + input + "|" + output + "|" + total + "\n"); active = false;
     }
-    synchronized void response(String raw) {
+    @Override public synchronized void response(String raw) {
         if (diagnostics == null) return;
         if (!active || raw == null || raw.getBytes(StandardCharsets.UTF_8).length > GeminiHttpTransport.MAX_RESPONSE_BYTES) throw denied();
         Path target = diagnostics.resolveSibling(diagnostics.getFileName() + ".response-" + attempts + ".json");
@@ -117,13 +117,15 @@ final class GeminiRuntimeBudget implements AutoCloseable {
             output.force(true);
         } catch (Exception failure) { stopped = true; throw denied(); }
     }
-    synchronized Duration remaining() {
+    @Override public synchronized Duration remaining() {
         if (stopped || first == null) throw denied();
         long nanos = Math.min(Duration.between(clock.instant(), first.plusSeconds(3600)).toNanos(),
                 Duration.ofHours(1).toNanos() - (System.nanoTime() - firstNanos));
         if (nanos <= 0) throw denied();
         return Duration.ofNanos(nanos);
     }
+    /** Batch semantics: any unaccounted or error outcome closes this journal, no retry. */
+    @Override public void failed(ProviderException.Category category) { stop(); }
     synchronized void stop() { if (!stopped) { stopped = true; append("STOP|" + attempts + "\n"); } }
     private void append(String line) {
         try {

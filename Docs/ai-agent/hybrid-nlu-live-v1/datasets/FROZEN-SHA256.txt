@@ -1,0 +1,4 @@
+# Frozen 2026-12-06T11:42:30Z, before any live Gemini call. Do not edit the files below; write a new -v2 dataset instead.
+cde3bfdaf829d590949bdbddf610c181d6e9fd9e3cbd93e369808ba0d720ad89  holdout-v1.json
+0b87f1bb6afc8f4c11b991712ce856b49511ce9429bf1f6328b68fa196333bad  adversarial-v1.json
+3563be5a265a8dbe70f5a6a4dee2c1c892aeb191f13efa7a2cdc431ee53a2407  dev-multiturn-v1.json

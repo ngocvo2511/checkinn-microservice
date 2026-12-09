@@ -1,3 +1,116 @@
+## Current: HYBRID enabled for development by user decision (v6, 09/12/2026)
+
+Live evaluation v6 ([report](../Docs/ai-agent/hybrid-nlu-live-v6/LIVE_EVAL_REPORT_V6.md)) did **not** pass the
+frozen gates 3 and 4: 7 worsened rows (cap 4) and 22.2% rejections (cap 20%). Gates 1 (no wrong value applied), 2 and
+5a (every timeout/provider error answers exactly like regex) passed. After reading those results, the user decided on
+09/12/2026 to enable HYBRID for development and demos anyway. This is a recorded user decision, not a gate pass:
+HOLDOUT-v6 shows 82.0% correct for HYBRID vs 58.1% for DETERMINISTIC, and the remaining misses re-ask instead of
+applying wrong values.
+
+- Start locally with `.\run-hybrid-dev.ps1 [-RpdLimit <n>]` from this folder. It applies the checklist below for that
+  process only, refuses to start until you have set the five operator attestations yourself, and never sets or prints
+  the key. Without a key the service still starts DETERMINISTIC. The default in `application.yml` stays DETERMINISTIC.
+- Expect uneven demos on the free tier: at measurement time 45% of first model calls hit the 10 s timeout or a 503 and
+  that turn was answered by regex.
+- **Before production** (not met): gates 1–4 on a new frozen HOLDOUT and gate 5b (first-attempt timeout ≤ 5%) measured
+  on a billing key.
+
+## Enabling HYBRID with Gemini in chat (v5, 08/12/2026)
+
+Start-up now logs the absolute RPD counter directory (no key): `Thư mục đếm Gemini RPD: C:\...\.local\gemini-rpd`.
+`AGENT_GEMINI_RPD_DIR` is resolved **relative to the working directory** and must stay below `<working dir>\.local\`
+(the guard is unchanged). Run the service with working directory `checkinn\ai-agent-service` (IntelliJ: Run
+configuration → Working directory) and prefer an absolute value inside that folder, for example
+`C:\Users\<user>\IdeaProjects\DA1\checkinn\ai-agent-service\.local\gemini-rpd`. With another working directory that
+absolute path is outside its `.local\` and start-up is refused; a relative value would silently start a new counter there.
+
+Checklist, read from `application.yml`, `AgentProperties`, `GeminiProperties.validateRuntime` and
+`ProviderConfiguration`. Every row is required; a missing or different value makes HYBRID start as DETERMINISTIC with
+one WARN (an invalid RPD directory fails start-up). The offline test `HybridRuntimeStartupSmokeTest` applies exactly
+this list with a synthetic key and a synthetic transport.
+
+| Variable | Value | Property / gate |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | your key, set by you in the user environment | `checkinn.agent.api-key-environment-variable` (default name) |
+| `AGENT_ENABLED` | `true` | `checkinn.agent.enabled` |
+| `AGENT_PROVIDER` | `GEMINI` | `checkinn.agent.provider` |
+| `GEMINI_MODEL_ID` | `gemini-3.5-flash-lite` | `checkinn.agent.model-id`; the pinned runtime model |
+| `AGENT_NLU` | `HYBRID` | `checkinn.agent.nlu` |
+| `CHECKINN_GEMINIRUNTIME_ENABLED` | `true` | `checkinn.gemini-runtime.enabled` (no `AGENT_*` alias in application.yml) |
+| `AGENT_GEMINI_LIVE_ENABLED` | `true` | `checkinn.gemini.live-enabled` |
+| `AGENT_GEMINI_SYNTHETIC_ONLY` | `true` | `checkinn.gemini.synthetic-only` |
+| `AGENT_GEMINI_REVIEWED_MODEL_ID` | `gemini-3.5-flash-lite` | must equal `GEMINI_MODEL_ID` |
+| `AGENT_GEMINI_MODEL_VERIFICATION`, `AGENT_GEMINI_ACCOUNT_REGION_FREE_TIER_VERIFICATION`, `AGENT_GEMINI_DATA_TERMS_VERIFICATION`, `AGENT_GEMINI_QUOTA_BILLING_VERIFICATION`, `AGENT_GEMINI_TRANSPORT_ACCEPTANCE` | `VERIFIED` | operator attestations: set each only after you reviewed that point; never merely to make start-up succeed |
+| `AGENT_GEMINI_MAX_INPUT_TOKENS` | `16384` | exactly 16384 |
+| `AGENT_GEMINI_MAX_OUTPUT_TOKENS` | `1024` | exactly 1024 |
+| `AGENT_GEMINI_MAX_RUN_REQUESTS` | `1` | 1..3 |
+| `AGENT_GEMINI_MAX_PROCESS_REQUESTS` | `60` | ≥ run cap, ≤ 60 |
+| `AGENT_GEMINI_MAX_CONCURRENT_REQUESTS` | `1` | exactly 1 |
+| `AGENT_GEMINI_MAX_EXPOSURE_USD` | `1` | > 0, ≤ 1 |
+| `AGENT_GEMINI_INPUT_USD_PER_MILLION_UPPER_BOUND` | `0.30` | > 0, ≤ 1000, must cover the model price |
+| `AGENT_GEMINI_OUTPUT_USD_PER_MILLION_UPPER_BOUND` | `2.50` | > 0, ≤ 1000, including billed thinking |
+| `AGENT_GEMINI_RPD_LIMIT` | the RPD AI Studio shows, e.g. `500` | `checkinn.gemini-runtime.rpd-limit` |
+| `AGENT_GEMINI_RPD_DIR` | absolute path below `ai-agent-service\.local\` | `checkinn.gemini-runtime.rpd-directory` |
+
+Model and turn timeouts keep their defaults (a model timeout above 10 s fails the gate). PowerShell, current terminal
+only. The key is not set here: it stays in your user environment; `<YOUR_KEY>` is a placeholder and never belongs in a
+file, argument, log or chat.
+
+```powershell
+[bool][Environment]::GetEnvironmentVariable('GEMINI_API_KEY','User')   # prints True/False only, never the value
+$env:AGENT_ENABLED='true'; $env:AGENT_PROVIDER='GEMINI'; $env:GEMINI_MODEL_ID='gemini-3.5-flash-lite'; $env:AGENT_NLU='HYBRID'
+$env:CHECKINN_GEMINIRUNTIME_ENABLED='true'; $env:AGENT_GEMINI_LIVE_ENABLED='true'; $env:AGENT_GEMINI_SYNTHETIC_ONLY='true'
+$env:AGENT_GEMINI_REVIEWED_MODEL_ID='gemini-3.5-flash-lite'
+# Attestations: only after your own review of model, account/region/free tier, data terms, quota/billing and transport.
+$env:AGENT_GEMINI_MODEL_VERIFICATION='VERIFIED'; $env:AGENT_GEMINI_ACCOUNT_REGION_FREE_TIER_VERIFICATION='VERIFIED'
+$env:AGENT_GEMINI_DATA_TERMS_VERIFICATION='VERIFIED'; $env:AGENT_GEMINI_QUOTA_BILLING_VERIFICATION='VERIFIED'
+$env:AGENT_GEMINI_TRANSPORT_ACCEPTANCE='VERIFIED'
+$env:AGENT_GEMINI_MAX_INPUT_TOKENS='16384'; $env:AGENT_GEMINI_MAX_OUTPUT_TOKENS='1024'; $env:AGENT_GEMINI_MAX_RUN_REQUESTS='1'
+$env:AGENT_GEMINI_MAX_PROCESS_REQUESTS='60'; $env:AGENT_GEMINI_MAX_CONCURRENT_REQUESTS='1'; $env:AGENT_GEMINI_MAX_EXPOSURE_USD='1'
+$env:AGENT_GEMINI_INPUT_USD_PER_MILLION_UPPER_BOUND='0.30'; $env:AGENT_GEMINI_OUTPUT_USD_PER_MILLION_UPPER_BOUND='2.50'
+$env:AGENT_GEMINI_RPD_LIMIT='500'
+$env:AGENT_GEMINI_RPD_DIR="$PWD\.local\gemini-rpd"   # run from checkinn\ai-agent-service
+# Swapping the key: set it yourself, e.g. $env:GEMINI_API_KEY='<YOUR_KEY>' in your own terminal, then restart.
+```
+
+Disable: `AGENT_NLU=DETERMINISTIC` (or unset it; DETERMINISTIC is the default) and restart. A missing key with the rest
+of the list keeps the v4 behaviour: one WARN, DETERMINISTIC, no model call. Start-up check: the log shows the counter
+directory and `Gemini RPD (key <8 hex>, gemini-3.5-flash-lite, …): n/500`, and no WARN
+`AGENT_NLU=HYBRID nhưng không dùng được Gemini`.
+
+## Current: Gemini chat runtime for HYBRID NLU (v4, 08/12/2026)
+
+`AGENT_NLU=HYBRID` sends only sentences the regex grammar could not read to Gemini; everything else costs 0 requests.
+The chat runtime (`checkinn.gemini-runtime.enabled=true`) changed for demo use:
+
+- **Per-turn fallback.** A timeout (10 s model cap unchanged), provider error, malformed answer or refused admission
+  affects only that turn, which is answered from the regex grammar (DETERMINISTIC). The next turn may call the model
+  again. There is no 60-request process cap and no one-hour window any more on this path (the live-evaluation harness
+  keeps its own campaign journal and guards). Token caps and concurrency 1 are unchanged; at most 11 requests per
+  rolling minute, beyond which the turn falls back instead of queueing.
+- **Requests per day (RPD).** Every request sent to Gemini is counted, failures and timeouts included, per key
+  fingerprint (first 8 hex digits of SHA-256 of the key; the key itself is never stored or logged) and model, per
+  quota day of Google (midnight America/Los_Angeles). Counters persist in the git-ignored
+  `.local/gemini-rpd/<fingerprint>-<model>.state` (day, count, flags only; no user text), relative to the working
+  directory, so a restart keeps the count.
+  - `AGENT_GEMINI_RPD_LIMIT`: the RPD AI Studio shows for the model (for example 500). Unset (0): one WARN at start-up,
+    still counted, and the old per-process USD exposure ceiling (`maxExposureUsd` / per-request reservation, about
+    133 requests with the current price bounds) stays in force. Set: that ceiling is off and the daily limit applies.
+  - `AGENT_GEMINI_RPD_WARN_RATIO` (default `0.8`): one WARN per key/model/day, e.g.
+    `Gemini RPD 80% (key ab12cd34, gemini-3.5-flash-lite): 400/500 — sắp hết quota ngày, chuẩn bị đổi key`.
+  - At the limit: one ERROR, then no more Gemini calls for that key/model until the Pacific day ends; every turn uses
+    the regex grammar. A 429 / `QUOTA_EXCEEDED` from Google marks the day exhausted the same way.
+  - `AGENT_GEMINI_RPD_DIR` (default `.local/gemini-rpd`) must stay below `.local/`.
+- **Status.** Log only: the current count is logged at start-up (`Gemini RPD (key …, model, ngày Pacific …): n/limit`)
+  together with the warnings above. There is no status endpoint (actuator exposes only `health`, and the service has
+  no ADMIN route to reuse).
+- **Changing the key.** Set the new value in the `GEMINI_API_KEY` user environment variable yourself, then restart the
+  service (and its parent terminal/IDE if it does not see the new variable). The new fingerprint counts from 0; the old
+  key's counter stays as it was. Never paste the key into chat, files, arguments or logs.
+- **No key / unusable provider.** With `AGENT_NLU=HYBRID` and `AGENT_PROVIDER=GEMINI`, a missing key or an unmet
+  configuration gate no longer stops start-up: the service logs a WARN and runs DETERMINISTIC (regex only); no model
+  call is attempted. `AGENT_NLU=DETERMINISTIC` with Gemini still fails fast as before.
+
 ## Current: Deterministic READ (Phases 1–3, 04/12/2026)
 
 Plan: [`AI_AGENT_DETERMINISTIC_READ_AND_HYBRID_NLU_PLAN_V1.md`](../Docs/ai-agent/AI_AGENT_DETERMINISTIC_READ_AND_HYBRID_NLU_PLAN_V1.md).

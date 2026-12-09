@@ -125,6 +125,7 @@ __pycache__/
 /Docs/ai-agent/semantic-quality-v2/source-*.json
 /Docs/ai-agent/**/generated/
 /Docs/ai-agent/**/runs/
+/Docs/ai-agent/hybrid-nlu-live-v*/gemini-*/
 /Docs/ai-agent/context-aware-nlu-v1/effective-operation-observations-v3.json
 /Docs/ai-agent/context-aware-nlu-v1/final-observations-v3.json
 /Docs/ai-agent/context-aware-nlu-v1/formal-observations-v1.json
