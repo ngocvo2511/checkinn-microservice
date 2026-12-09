@@ -131,6 +131,8 @@ public final class PublicAgentApplication {
             var rejection = switch (result.answer().category()) {
                 case "NOT_FOUND", "REVISION_CONFLICT", "SESSION_BUSY", "DISABLED", "INVALID_REQUEST", "SESSION_CAPACITY", "CANCELLED",
                      "SUPERSEDED", "EXPIRED" -> rejection(result.answer().category());
+                // The store refused to persist the next state (Redis size ceiling): nothing committed, same 503 as UI turns.
+                case "STATE_TOO_LARGE", "STATE_NOT_STORABLE" -> new Rejected(Reason.UNAVAILABLE);
                 default -> null;
             };
             if (rejection != null) throw rejection;

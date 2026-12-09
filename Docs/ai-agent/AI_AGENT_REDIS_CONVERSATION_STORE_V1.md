@@ -49,6 +49,11 @@ lời sẽ được lưu là `[SĐT]`.
 → **Trần = 1 MiB (1 048 576 byte)**, gấp khoảng 2,8 lần mức đo. Vượt trần thì commit bị từ chối bằng
 `TurnBudget.Stop("STATE_TOO_LARGE")`, không cắt bớt. Lượt đó trả 503 `UNAVAILABLE`, state cũ giữ nguyên.
 
+> **Sửa sau review (10/12/2026).** Bản đầu chỉ đúng câu trên với lượt chọn/xác nhận. Với lượt tin nhắn,
+> `runTurn` bắt `STATE_TOO_LARGE` / `STATE_NOT_STORABLE` và trả 200 kèm câu chung "Chưa đủ dữ liệu…" (không commit).
+> Nay `PublicAgentApplication.turnView` đổi hai mã này thành `UNAVAILABLE` (503) cho mọi loại lượt.
+> Test `StoreCommitRefusalTest` (2 ca) fail khi gỡ bản sửa và đạt khi có.
+
 ## 3. Thiết kế đã làm
 
 - **Key** (database 0, chỉ dưới hằng số `agent:conversation:`, dựng qua một hàm `key()` có kiểm tra regex):
@@ -93,6 +98,7 @@ hệt commit; không file nào bị sửa hay commit.
 | --- | --- | --- | --- | --- | --- |
 | Baseline (master `f0cd873`, chưa sửa, sau khi sửa line ending) | `mvn -o -B -ntp -f ai-agent-service/pom.xml test` (đã xoá `TEST-*.xml` trước) | 1712 | 0 | 0 | 7 |
 | Sau thay đổi | như trên | 1814 | 0 | 0 | 43 |
+| Sau sửa review (`StoreCommitRefusalTest`, 10/12) | như trên | 1816 | 0 | 0 | 43 |
 | Opt-in Redis thật | `CHECKINN_AGENT_REDIS_TEST=true CHECKINN_AGENT_REDIS_PORT=16390 mvn ... -Dtest=RealRedisConversationStoreContractTest,OrderedIngressRealRedisTest` | 36 | 0 | 0 | 0 |
 
 Chênh lệch so với baseline: +102 test mới (66 chạy mặc định: contract InMemory 17, contract FakeRedis 22, offline 9, chọn store 3, OrderedIngress với FakeRedis 14, API khi Redis lỗi 1; 36 ca Redis thật bị skip nếu không bật). Skipped 7 → 43 đúng bằng 36 ca opt-in. 1712 test cũ vẫn xanh, không có failure hay error mới. `BUILD SUCCESS`.
