@@ -98,3 +98,14 @@ logging:
       [user=%X{username:-anonymous}]
       %logger
       - %msg%n
+
+transport:
+  service:
+    url: ${TRANSPORT_SERVICE_URL:http://transport-service}
+tour:
+  service:
+    url: ${TOUR_SERVICE_URL:http://tour-service}
+revenue:
+  sales-client:
+    connect-timeout-ms: ${SALES_CLIENT_CONNECT_TIMEOUT_MS:2000}
+    read-timeout-ms: ${SALES_CLIENT_READ_TIMEOUT_MS:5000}
