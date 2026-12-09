@@ -101,4 +101,10 @@ public class OrderLeg extends AuditedEntity {
 
     @Column(name = "completed_at")
     private Instant completedAt;
+
+    @Column(name = "reminder_queued_at")
+    private Instant reminderQueuedAt;
+
+    @Column(name = "reminder_skip_reason", length = 32)
+    private String reminderSkipReason;
 }
