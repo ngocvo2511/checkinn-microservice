@@ -58,9 +58,13 @@ class InternalReportSecurityTest {
     @MockBean SalesReportService reports;
 
     static String bearer(String subject, String role) throws Exception {
+        return bearer(subject, role, 300);
+    }
+
+    static String bearer(String subject, String role, long lifetimeSeconds) throws Exception {
         Instant now = Instant.now();
         SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), new JWTClaimsSet.Builder()
-                .subject(subject).claim("role", role).issueTime(Date.from(now)).expirationTime(Date.from(now.plusSeconds(300))).build());
+                .subject(subject).claim("role", role).issueTime(Date.from(now)).expirationTime(Date.from(now.plusSeconds(lifetimeSeconds))).build());
         jwt.sign(new MACSigner(SECRET.getBytes(StandardCharsets.UTF_8)));
         return "Bearer " + jwt.serialize();
     }
@@ -84,6 +88,16 @@ class InternalReportSecurityTest {
             mvc.perform(get(SUMMARY).header("Authorization", bearer(who[0], who[1]))).andExpect(status().isForbidden());
         }
         verifyNoInteractions(reports);
+    }
+
+    @Test
+    void longLivedUserTokensAreForbiddenNotUnauthorized() throws Exception {
+        mvc.perform(get(SALES).header("Authorization", bearer(UUID.randomUUID().toString(), "ADMIN", 86_400)))
+                .andExpect(status().isForbidden());
+        mvc.perform(get(SUMMARY).header("Authorization", bearer(UUID.randomUUID().toString(), "TRANSPORT_OPERATOR", 86_400)))
+                .andExpect(status().isForbidden());
+        mvc.perform(get(SUMMARY).header("Authorization", bearer("revenue-service", "REVENUE_SERVICE", 86_400)))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
