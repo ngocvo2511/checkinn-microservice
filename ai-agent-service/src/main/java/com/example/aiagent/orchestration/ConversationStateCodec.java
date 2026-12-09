@@ -1,0 +1,250 @@
+package com.example.aiagent.orchestration;
+
+import com.example.aiagent.tools.ToolId;
+import com.example.aiagent.tools.ToolResult;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.*;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.time.Instant;
+import java.util.*;
+
+/**
+ * Versioned JSON envelope of one stored conversation for {@link RedisConversationStore}:
+ * <pre>{"v":1,"owner":"&lt;sha256 hex&gt;","revision":n,"expiresAtMs":n,"state":{...}}</pre>
+ * The four header fields are always written first and in this order, so the Redis scripts can read them with one
+ * anchored pattern without decoding the state. {@link Instant}s are ISO-8601 text, enums are names. Embedded
+ * {@link JsonNode} values (criteria slots, evidence facts) are written in a tagged form that keeps the exact node type
+ * (text, int, long, decimal with its scale, double, ...), so a state read back is equal to the state written.
+ * <p>Any missing field, wrong type, unknown version or inconsistent header is {@link Corrupt}; the store then treats the
+ * conversation as not found. No message text, owner or ID is ever put in an exception.
+ */
+final class ConversationStateCodec {
+    static final int VERSION = 1;
+    private static final ObjectMapper JSON = new ObjectMapper();
+    private ConversationStateCodec() {}
+
+    /** Decoding failure. {@code code} is a fixed category for logs. */
+    static final class Corrupt extends RuntimeException {
+        private final String code;
+        Corrupt(String code) { super(code, null, false, false); this.code = code; }
+        String code() { return code; }
+    }
+    /** Stored owner binding (SHA-256 hex of the verified subject, never the subject itself) and the state. */
+    record Envelope(String ownerHash, ConversationState state) {
+        @Override public String toString() { return "Envelope[revision=" + state.revision() + "]"; }
+    }
+
+    static String header(String ownerHash, long revision, long expiresAtMs) {
+        return "{\"v\":" + VERSION + ",\"owner\":\"" + ownerHash + "\",\"revision\":" + revision + ",\"expiresAtMs\":" + expiresAtMs + ",\"state\":";
+    }
+
+    static String encode(String ownerHash, ConversationState state) {
+        if (ownerHash == null || !ownerHash.matches("[0-9a-f]{64}")) throw new IllegalArgumentException("Owner hash required");
+        try {
+            return header(ownerHash, state.revision(), state.expiresAt().toEpochMilli()) + JSON.writeValueAsString(state(state)) + "}";
+        } catch (com.fasterxml.jackson.core.JsonProcessingException failure) { throw new IllegalArgumentException("State not serializable"); }
+    }
+
+    static Envelope decode(String raw, String expectedId) {
+        if (raw == null) throw new Corrupt("MISSING");
+        JsonNode root;
+        try { root = JSON.readTree(raw); } catch (Exception malformed) { throw new Corrupt("MALFORMED_JSON"); }
+        if (root == null || !root.isObject()) throw new Corrupt("NOT_OBJECT");
+        if (!root.path("v").isIntegralNumber() || root.path("v").longValue() != VERSION) throw new Corrupt("VERSION");
+        if (root.size() != 5) throw new Corrupt("ENVELOPE_FIELDS");
+        String owner = text(root, "owner", false);
+        if (!owner.matches("[0-9a-f]{64}")) throw new Corrupt("OWNER");
+        long revision = integer(root, "revision"), expiresAtMs = integer(root, "expiresAtMs");
+        // The scripts read the header by its fixed prefix; Java must see the same header.
+        if (!raw.startsWith(header(owner, revision, expiresAtMs))) throw new Corrupt("HEADER");
+        ConversationState state;
+        try { state = state(object(root, "state")); }
+        catch (Corrupt corrupt) { throw corrupt; }
+        catch (RuntimeException invalid) { throw new Corrupt("INVALID_STATE"); }
+        if (state.revision() != revision || state.expiresAt().toEpochMilli() != expiresAtMs) throw new Corrupt("HEADER_MISMATCH");
+        if (expectedId != null && !expectedId.equals(state.conversationId())) throw new Corrupt("ID_MISMATCH");
+        return new Envelope(owner, state);
+    }
+
+    // ------------------------------------------------------------------ writing
+    private static ObjectNode state(ConversationState s) {
+        var n = JSON.createObjectNode();
+        n.put("id", s.conversationId()).put("revision", s.revision()).put("totalMessages", s.totalMessages());
+        var messages = n.putArray("recentMessages");
+        for (var m : s.recentMessages()) messages.addObject().put("user", m.user()).put("text", m.text());
+        n.set("criteria", criteria(s.criteria()));
+        var evidence = n.putArray("evidence");
+        for (var r : s.evidence()) evidence.add(record(r));
+        instant(n, "lastActivity", s.lastActivity()); instant(n, "expiresAt", s.expiresAt());
+        n.set("selection", s.selection() == null ? NullNode.instance : selection(s.selection()));
+        n.set("resultSet", s.resultSet() == null ? NullNode.instance : resultSet(s.resultSet()));
+        var receipts = n.putArray("confirmationEvents"); s.confirmationEvents().forEach(receipts::add);
+        instant(n, "lastConfirmationAt", s.lastConfirmationAt());
+        var p = s.pendingClarification();
+        if (p == null) n.putNull("pendingClarification");
+        else n.putObject("pendingClarification").put("conversationId", p.conversationId()).put("revision", p.revision())
+                .put("criteriaRevision", p.criteriaRevision()).put("slot", p.slot() == null ? null : p.slot().name());
+        return n;
+    }
+    private static ObjectNode criteria(SearchCriteriaState c) {
+        var n = JSON.createObjectNode().put("revision", c.revision());
+        var slots = n.putObject("slots");
+        new TreeMap<>(c.slots()).forEach((k, v) -> slots.putObject(k).put("origin", v.origin().name()).set("value", tagged(v.value())));
+        return n;
+    }
+    private static ObjectNode record(EvidenceLedger.Record r) {
+        var n = JSON.createObjectNode().put("id", r.id()).put("toolId", r.toolId() == null ? null : r.toolId().name())
+                .put("fingerprint", r.fingerprint()).put("sourceRoute", r.sourceRoute()).put("requestId", r.requestId());
+        instant(n, "retrievedAt", r.retrievedAt()); instant(n, "checkedAt", r.checkedAt());
+        n.put("criteriaRevision", r.criteriaRevision());
+        var hotels = n.putArray("hotelIds"); new TreeSet<>(r.hotelIds()).forEach(hotels::add);
+        var rooms = n.putObject("roomHotels"); new TreeMap<>(r.roomHotels()).forEach(rooms::put);
+        n.set("facts", tagged(r.facts()));
+        n.put("status", r.status() == null ? null : r.status().name()).put("turnId", r.turnId());
+        return n;
+    }
+    private static ObjectNode selection(SelectedTarget t) {
+        var n = JSON.createObjectNode().put("conversationId", t.conversationId()).put("evidenceId", t.evidenceId())
+                .put("hotelId", t.hotelId()).put("roomTypeId", t.roomTypeId())
+                .put("identityRevision", t.identityRevision()).put("criteriaRevision", t.criteriaRevision());
+        instant(n, "expiresAt", t.expiresAt());
+        return n;
+    }
+    private static ObjectNode resultSet(ResultSetReferences r) {
+        var n = JSON.createObjectNode().put("session", r.session()).put("criteriaRevision", r.criteriaRevision());
+        instant(n, "expiresAt", r.expiresAt());
+        var entries = n.putArray("entries");
+        for (var e : r.entries()) entries.addObject().put("hotelId", e.hotelId()).put("name", e.name()).put("ordinal", e.ordinal());
+        return n;
+    }
+    private static void instant(ObjectNode n, String field, Instant value) { if (value == null) n.putNull(field); else n.put(field, value.toString()); }
+
+    /**
+     * Type-preserving form of an embedded JSON value: objects, arrays, booleans and null stay native; every scalar string
+     * or number becomes a string with a one-letter type prefix ({@code "s:text"}, {@code "i:5"}, {@code "m:1.50"}, ...).
+     */
+    static JsonNode tagged(JsonNode node) {
+        return switch (node) {
+            case ObjectNode o -> { var out = JSON.createObjectNode(); o.fields().forEachRemaining(e -> out.set(e.getKey(), tagged(e.getValue()))); yield out; }
+            case ArrayNode a -> { var out = JSON.createArrayNode(); a.forEach(item -> out.add(tagged(item))); yield out; }
+            case BooleanNode b -> b;
+            case NullNode n -> n;
+            case TextNode t -> TextNode.valueOf("s:" + t.textValue());
+            case IntNode i -> TextNode.valueOf("i:" + i.intValue());
+            case LongNode l -> TextNode.valueOf("l:" + l.longValue());
+            case ShortNode h -> TextNode.valueOf("h:" + h.shortValue());
+            case BigIntegerNode g -> TextNode.valueOf("g:" + g.bigIntegerValue());
+            case DecimalNode m -> TextNode.valueOf("m:" + m.decimalValue());
+            case DoubleNode d -> TextNode.valueOf("d:" + d.doubleValue());
+            case FloatNode f -> TextNode.valueOf("f:" + f.floatValue());
+            default -> throw new IllegalArgumentException("Unsupported JSON node");
+        };
+    }
+
+    // ------------------------------------------------------------------ reading
+    private static ConversationState state(JsonNode n) {
+        var messages = new ArrayList<ConversationState.Message>();
+        for (var m : array(n, "recentMessages")) {
+            if (!m.path("user").isBoolean()) throw new Corrupt("MESSAGE");
+            messages.add(new ConversationState.Message(m.get("user").booleanValue(), text(m, "text", true)));
+        }
+        var evidence = new ArrayList<EvidenceLedger.Record>();
+        for (var r : array(n, "evidence")) evidence.add(record(r));
+        var receipts = new ArrayList<String>();
+        for (var e : array(n, "confirmationEvents")) { if (!e.isTextual()) throw new Corrupt("RECEIPT"); receipts.add(e.textValue()); }
+        var p = n.get("pendingClarification");
+        if (p == null) throw new Corrupt("FIELD");
+        var pending = p.isNull() ? null : new PendingClarification(text(p, "conversationId", true), integer(p, "revision"),
+                integer(p, "criteriaRevision"), enumValue(PendingClarification.Slot.class, text(p, "slot", true)));
+        var selection = n.get("selection"); var results = n.get("resultSet");
+        if (selection == null || results == null) throw new Corrupt("FIELD");
+        return new ConversationState(text(n, "id", false), integer(n, "revision"), integer(n, "totalMessages"), messages,
+                criteria(object(n, "criteria")), evidence, instant(n, "lastActivity", true), instant(n, "expiresAt", false),
+                selection.isNull() ? null : selection(selection), results.isNull() ? null : resultSet(results),
+                receipts, instant(n, "lastConfirmationAt", true), pending);
+    }
+    private static SearchCriteriaState criteria(JsonNode n) {
+        var slots = new HashMap<String, SearchCriteriaState.Slot>();
+        var fields = object(n, "slots").fields();
+        while (fields.hasNext()) {
+            var e = fields.next();
+            if (!e.getValue().isObject()) throw new Corrupt("SLOT");
+            slots.put(e.getKey(), new SearchCriteriaState.Slot(untagged(e.getValue().get("value")),
+                    enumValue(SearchCriteriaState.Origin.class, text(e.getValue(), "origin", false))));
+        }
+        return new SearchCriteriaState(slots, integer(n, "revision"));
+    }
+    private static EvidenceLedger.Record record(JsonNode n) {
+        var hotels = new HashSet<String>();
+        for (var h : array(n, "hotelIds")) { if (!h.isTextual()) throw new Corrupt("HOTEL_IDS"); hotels.add(h.textValue()); }
+        var rooms = new HashMap<String, String>();
+        var entries = object(n, "roomHotels").fields();
+        while (entries.hasNext()) { var e = entries.next(); if (!e.getValue().isTextual()) throw new Corrupt("ROOM_HOTELS"); rooms.put(e.getKey(), e.getValue().textValue()); }
+        String tool = text(n, "toolId", true), status = text(n, "status", true);
+        return new EvidenceLedger.Record(text(n, "id", true), tool == null ? null : enumValue(ToolId.class, tool), text(n, "fingerprint", true),
+                text(n, "sourceRoute", true), text(n, "requestId", true), instant(n, "retrievedAt", true), instant(n, "checkedAt", true),
+                integer(n, "criteriaRevision"), hotels, rooms, untagged(n.get("facts")),
+                status == null ? null : enumValue(ToolResult.Status.class, status), text(n, "turnId", true));
+    }
+    private static SelectedTarget selection(JsonNode n) {
+        return SelectedTarget.restore(text(n, "conversationId", true), text(n, "evidenceId", true), text(n, "hotelId", true),
+                text(n, "roomTypeId", true), integer(n, "identityRevision"), integer(n, "criteriaRevision"), instant(n, "expiresAt", true));
+    }
+    private static ResultSetReferences resultSet(JsonNode n) {
+        var entries = new ArrayList<ResultSetReferences.Identity>();
+        for (var e : array(n, "entries")) {
+            if (!e.path("ordinal").isInt()) throw new Corrupt("ENTRY");
+            entries.add(new ResultSetReferences.Identity(text(e, "hotelId", true), text(e, "name", true), e.get("ordinal").intValue()));
+        }
+        return ResultSetReferences.restore(text(n, "session", true), integer(n, "criteriaRevision"), instant(n, "expiresAt", true), entries);
+    }
+    static JsonNode untagged(JsonNode n) {
+        if (n == null) throw new Corrupt("TAGGED_VALUE");
+        if (n.isObject()) { var o = JsonNodeFactory.instance.objectNode(); n.fields().forEachRemaining(e -> o.set(e.getKey(), untagged(e.getValue()))); return o; }
+        if (n.isArray()) { var a = JsonNodeFactory.instance.arrayNode(); n.forEach(item -> a.add(untagged(item))); return a; }
+        if (n.isBoolean()) return BooleanNode.valueOf(n.booleanValue());
+        if (n.isNull()) return NullNode.instance;
+        String v = n.isTextual() ? n.textValue() : "";
+        if (v.length() < 2 || v.charAt(1) != ':') throw new Corrupt("TAGGED_VALUE");
+        String value = v.substring(2);
+        try {
+            return switch (v.charAt(0)) {
+                case 's' -> TextNode.valueOf(value);
+                case 'i' -> IntNode.valueOf(Integer.parseInt(value));
+                case 'l' -> LongNode.valueOf(Long.parseLong(value));
+                case 'h' -> ShortNode.valueOf(Short.parseShort(value));
+                case 'g' -> BigIntegerNode.valueOf(new BigInteger(value));
+                case 'm' -> DecimalNode.valueOf(new BigDecimal(value));
+                case 'd' -> DoubleNode.valueOf(Double.parseDouble(value));
+                case 'f' -> FloatNode.valueOf(Float.parseFloat(value));
+                default -> throw new Corrupt("TAGGED_VALUE");
+            };
+        } catch (NumberFormatException invalid) { throw new Corrupt("TAGGED_VALUE"); }
+    }
+    private static String text(JsonNode n, String field, boolean nullable) {
+        var v = n.get(field);
+        if (v == null || v.isNull() && !nullable || !v.isNull() && !v.isTextual()) throw new Corrupt("FIELD");
+        return v.isNull() ? null : v.textValue();
+    }
+    private static long integer(JsonNode n, String field) {
+        var v = n.get(field);
+        if (v == null || !v.isIntegralNumber() || !v.canConvertToLong()) throw new Corrupt("FIELD");
+        return v.longValue();
+    }
+    private static Instant instant(JsonNode n, String field, boolean nullable) {
+        String value = text(n, field, nullable);
+        try { return value == null ? null : Instant.parse(value); } catch (RuntimeException invalid) { throw new Corrupt("INSTANT"); }
+    }
+    private static JsonNode object(JsonNode n, String field) {
+        var v = n.get(field); if (v == null || !v.isObject()) throw new Corrupt("FIELD"); return v;
+    }
+    private static JsonNode array(JsonNode n, String field) {
+        var v = n.get(field); if (v == null || !v.isArray()) throw new Corrupt("FIELD"); return v;
+    }
+    private static <E extends Enum<E>> E enumValue(Class<E> type, String name) {
+        if (name == null) return null;
+        try { return Enum.valueOf(type, name); } catch (IllegalArgumentException unknown) { throw new Corrupt("ENUM"); }
+    }
+}
