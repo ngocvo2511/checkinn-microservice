@@ -2,6 +2,7 @@ package com.example.aiagent.config;
 
 import jakarta.validation.constraints.AssertTrue;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.ConstructorBinding;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.validation.annotation.Validated;
 import java.time.Duration;
@@ -22,8 +23,34 @@ public record AgentProperties(
         @DefaultValue("3") int modelRequests,
         @DefaultValue("2") int toolRounds,
         @DefaultValue("0") int automaticRetries,
-        @DefaultValue("false") boolean logPayloads) {
+        @DefaultValue("false") boolean logPayloads,
+        @DefaultValue("DETERMINISTIC") Nlu nlu) {
     public enum Provider { FAKE, GEMINI, OPENAI }
+    /**
+     * Phase 4 NLU routing. DETERMINISTIC (default): regex grammar only, no model call on the public path. HYBRID: the
+     * regex safety filter and fast path first; only an utterance the grammar could not fully interpret is sent (current
+     * sentence only, phone/e-mail masked) to the v2 extraction contract, whose output is re-checked by code.
+     */
+    public enum Nlu { DETERMINISTIC, HYBRID }
+
+    @ConstructorBinding
+    public AgentProperties {
+        if (nlu == null) nlu = Nlu.DETERMINISTIC;
+    }
+
+    /** Pre-Phase-4 shape: deterministic NLU. */
+    public AgentProperties(boolean enabled, Provider provider, String modelId, String apiKeyEnvironmentVariable,
+                           Duration modelTimeout, Duration toolTimeout, Duration turnDeadline, int httpAttempts,
+                           int toolProposals, int modelRequests, int toolRounds, int automaticRetries, boolean logPayloads) {
+        this(enabled, provider, modelId, apiKeyEnvironmentVariable, modelTimeout, toolTimeout, turnDeadline, httpAttempts,
+                toolProposals, modelRequests, toolRounds, automaticRetries, logPayloads, Nlu.DETERMINISTIC);
+    }
+
+    /** Same limits with another NLU mode. */
+    public AgentProperties withNlu(Nlu mode) {
+        return new AgentProperties(enabled, provider, modelId, apiKeyEnvironmentVariable, modelTimeout, toolTimeout, turnDeadline,
+                httpAttempts, toolProposals, modelRequests, toolRounds, automaticRetries, logPayloads, mode);
+    }
 
     @AssertTrue(message = "Agent configuration violates approved limits or provider/model selection")
     public boolean isWithinApprovedLimits() {
@@ -45,6 +72,6 @@ public record AgentProperties(
     }
 
     @Override public String toString() {
-        return "AgentProperties[enabled=" + enabled + ", provider=" + provider + ", payloadLogging=false]";
+        return "AgentProperties[enabled=" + enabled + ", provider=" + provider + ", nlu=" + nlu + ", payloadLogging=false]";
     }
 }

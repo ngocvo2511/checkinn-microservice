@@ -27,7 +27,11 @@ final class AgentApiRequests {
         @Override public String toString() { return "MessageRequest[revision=" + expectedRevision + "]"; }
     }
     record Selection(long expectedRevision, String reference) {}
-    record OccupancyConfirmation(long expectedRevision, int adults, int children, int rooms) {}
+    /** One of the closed confirmation shapes; the confirmationType selects an exact key allowlist. */
+    sealed interface Confirmation permits OccupancyConfirmation, StayDatesConfirmation, DestinationConfirmation {}
+    record OccupancyConfirmation(long expectedRevision, int adults, int children, int rooms) implements Confirmation {}
+    record StayDatesConfirmation(long expectedRevision, String checkIn, String checkOut) implements Confirmation {}
+    record DestinationConfirmation(long expectedRevision, String cityName) implements Confirmation {}
 
     static void emptyCreate(byte[] body) {
         if (body == null || body.length == 0) return;
@@ -56,6 +60,42 @@ final class AgentApiRequests {
         fields(occupancy, Set.of("adults", "children", "rooms"));
         return new OccupancyConfirmation(revision(root), bounded(occupancy, "adults", 1, 40), bounded(occupancy, "children", 0, 40),
                 bounded(occupancy, "rooms", 1, 20));
+    }
+
+    /**
+     * Phase 4: OCCUPANCY (unchanged contract), STAY_DATES {@code {stay:{checkIn,checkOut}}} or DESTINATION
+     * {@code {destination:{cityName}}}. Any other type keeps the original OCCUPANCY validation and error codes.
+     */
+    static Confirmation confirmation(byte[] body) {
+        JsonNode root;
+        try { root = body == null || body.length == 0 ? null : STRICT.readTree(body); }
+        catch (java.io.IOException | RuntimeException malformed) { throw new Invalid("MALFORMED_JSON"); }
+        var type = root != null && root.isObject() ? root.get("confirmationType") : null;
+        String kind = type != null && type.isTextual() ? type.textValue() : "";
+        return switch (kind) {
+            case "STAY_DATES" -> {
+                var stay = object(body, Set.of("expectedRevision", "confirmationType", "stay")).get("stay");
+                if (stay == null || !stay.isObject()) throw new Invalid("VALIDATION_ERROR");
+                fields(stay, Set.of("checkIn", "checkOut"));
+                yield new StayDatesConfirmation(revision(root), civilDate(stay.get("checkIn")), civilDate(stay.get("checkOut")));
+            }
+            case "DESTINATION" -> {
+                var destination = object(body, Set.of("expectedRevision", "confirmationType", "destination")).get("destination");
+                if (destination == null || !destination.isObject()) throw new Invalid("VALIDATION_ERROR");
+                fields(destination, Set.of("cityName"));
+                var city = destination.get("cityName");
+                if (city == null || !city.isTextual() || city.textValue().isBlank() || city.textValue().length() > 120
+                        || city.textValue().codePoints().anyMatch(c -> Character.isISOControl(c) || Character.getType(c) == Character.FORMAT))
+                    throw new Invalid("VALIDATION_ERROR");
+                yield new DestinationConfirmation(revision(root), city.textValue());
+            }
+            default -> occupancy(body);
+        };
+    }
+    private static String civilDate(JsonNode value) {
+        if (value == null || !value.isTextual() || !value.textValue().matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")) throw new Invalid("VALIDATION_ERROR");
+        try { java.time.LocalDate.parse(value.textValue()); } catch (java.time.DateTimeException invalid) { throw new Invalid("VALIDATION_ERROR"); }
+        return value.textValue();
     }
 
     private static JsonNode object(byte[] body, Set<String> keys) {

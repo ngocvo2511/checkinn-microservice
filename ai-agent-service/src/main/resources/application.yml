@@ -38,6 +38,8 @@ checkinn:
     enabled: ${AGENT_ENABLED:false}
     provider: ${AGENT_PROVIDER:FAKE}
     model-id: ${GEMINI_MODEL_ID:fake-v1}
+    # Phase 4: DETERMINISTIC (regex only, default) or HYBRID (regex fast path, then v2 model extraction re-checked by code).
+    nlu: ${AGENT_NLU:DETERMINISTIC}
   gemini:
     live-enabled: ${AGENT_GEMINI_LIVE_ENABLED:false}
     synthetic-only: ${AGENT_GEMINI_SYNTHETIC_ONLY:false}

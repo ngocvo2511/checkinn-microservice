@@ -52,8 +52,11 @@ class AgentApiController {
     @PostMapping(path = "/{conversationId}/confirmations", consumes = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<PublicAgentView.Conversation> confirm(@AuthenticationPrincipal Jwt jwt, @PathVariable String conversationId, @RequestBody byte[] body) {
         String owner = owner(jwt), id = id(conversationId);
-        var request = AgentApiRequests.occupancy(body);
-        return respond(HttpStatus.OK, application.confirmOccupancy(owner, id, request.expectedRevision(), request.adults(), request.children(), request.rooms()));
+        return respond(HttpStatus.OK, switch (AgentApiRequests.confirmation(body)) {
+            case AgentApiRequests.OccupancyConfirmation r -> application.confirmOccupancy(owner, id, r.expectedRevision(), r.adults(), r.children(), r.rooms());
+            case AgentApiRequests.StayDatesConfirmation r -> application.confirmStayDates(owner, id, r.expectedRevision(), r.checkIn(), r.checkOut());
+            case AgentApiRequests.DestinationConfirmation r -> application.confirmDestination(owner, id, r.expectedRevision(), r.cityName());
+        });
     }
 
     /** Validated by the decoder (canonical UUID {@code sub}); normalized so owner comparison is exact. */

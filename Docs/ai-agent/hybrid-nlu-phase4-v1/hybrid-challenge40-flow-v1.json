@@ -1,0 +1,1006 @@
+{
+  "scope" : "FLOW TEST with implementer-written scripted model output; not real-model quality evidence. Exact = applied criteria equal expectedExtraction fields with no unconfirmed proposal (CRITERIA), or nothing applied and no grounded answer (other actions).",
+  "deterministic" : {
+    "exact" : 22,
+    "total" : 40,
+    "modelCalls" : 0,
+    "fastPath" : 40,
+    "rows" : [ {
+      "id" : "VHY1-001",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : false,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-002",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : false,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-003",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : false,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-004",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : false,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-005",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : false,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-006",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : false,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-007",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : false,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-008",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : false,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-009",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : false,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-010",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : false,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-011",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : false,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-012",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Hà Nội"
+      }
+    }, {
+      "id" : "VHY1-013",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : false,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-014",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : false,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-015",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : false,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-016",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : false,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-017",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : false,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-018",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "READ_UNAVAILABLE",
+      "applied" : {
+        "cityName" : "Đà Nẵng"
+      }
+    }, {
+      "id" : "VHY1-019",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "READ_UNAVAILABLE",
+      "applied" : {
+        "cityName" : "Hà Nội"
+      }
+    }, {
+      "id" : "VHY1-020",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "READ_UNAVAILABLE",
+      "applied" : {
+        "cityName" : "Vũng Tàu"
+      }
+    }, {
+      "id" : "VHY1-021",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "GROUNDED",
+      "applied" : {
+        "rooms" : 1,
+        "checkIn" : "2026-12-01",
+        "cityName" : "Huế",
+        "children" : 0,
+        "checkOut" : "2026-12-03",
+        "adults" : 2
+      }
+    }, {
+      "id" : "VHY1-022",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "READ_UNAVAILABLE",
+      "applied" : {
+        "maxPrice" : 2E+6,
+        "cityName" : "Đà Lạt"
+      }
+    }, {
+      "id" : "VHY1-023",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "READ_UNAVAILABLE",
+      "applied" : {
+        "referencePriceExclusive" : true,
+        "cityName" : "Nha Trang",
+        "maxPrice" : 1E+6
+      }
+    }, {
+      "id" : "VHY1-024",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-025",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : false,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "checkIn" : "2026-12-01",
+        "cityName" : "Đà Lạt"
+      }
+    }, {
+      "id" : "VHY1-026",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-027",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-028",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-029",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-030",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "INVALID_CRITERIA",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-031",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "INVALID_NLU",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-032",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-033",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-034",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-035",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-036",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : false,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "checkIn" : "2026-12-02",
+        "cityName" : "Đà Lạt"
+      }
+    }, {
+      "id" : "VHY1-037",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-038",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "SELECTION_REQUIRED",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-039",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "SELECTION_REQUIRED",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-040",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "SELECTION_REQUIRED",
+      "applied" : { }
+    } ]
+  },
+  "hybridOracleScript" : {
+    "exact" : 38,
+    "total" : 40,
+    "modelCalls" : 26,
+    "fastPath" : 14,
+    "rows" : [ {
+      "id" : "VHY1-001",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Đà Lạt"
+      }
+    }, {
+      "id" : "VHY1-002",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Huế"
+      }
+    }, {
+      "id" : "VHY1-003",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Nha Trang"
+      }
+    }, {
+      "id" : "VHY1-004",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Đà Nẵng"
+      }
+    }, {
+      "id" : "VHY1-005",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Hà Nội"
+      }
+    }, {
+      "id" : "VHY1-006",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Phú Quốc"
+      }
+    }, {
+      "id" : "VHY1-007",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Vũng Tàu"
+      }
+    }, {
+      "id" : "VHY1-008",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Hồ Chí Minh"
+      }
+    }, {
+      "id" : "VHY1-009",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Huế"
+      }
+    }, {
+      "id" : "VHY1-010",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Đà Lạt"
+      }
+    }, {
+      "id" : "VHY1-011",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Nha Trang"
+      }
+    }, {
+      "id" : "VHY1-012",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Hà Nội"
+      }
+    }, {
+      "id" : "VHY1-013",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Đà Nẵng"
+      }
+    }, {
+      "id" : "VHY1-014",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Phú Quốc"
+      }
+    }, {
+      "id" : "VHY1-015",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Đà Lạt"
+      }
+    }, {
+      "id" : "VHY1-016",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Huế"
+      }
+    }, {
+      "id" : "VHY1-017",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Nha Trang"
+      }
+    }, {
+      "id" : "VHY1-018",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "READ_UNAVAILABLE",
+      "applied" : {
+        "cityName" : "Đà Nẵng"
+      }
+    }, {
+      "id" : "VHY1-019",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "READ_UNAVAILABLE",
+      "applied" : {
+        "cityName" : "Hà Nội"
+      }
+    }, {
+      "id" : "VHY1-020",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "READ_UNAVAILABLE",
+      "applied" : {
+        "cityName" : "Vũng Tàu"
+      }
+    }, {
+      "id" : "VHY1-021",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "GROUNDED",
+      "applied" : {
+        "rooms" : 1,
+        "checkIn" : "2026-12-01",
+        "cityName" : "Huế",
+        "children" : 0,
+        "checkOut" : "2026-12-03",
+        "adults" : 2
+      }
+    }, {
+      "id" : "VHY1-022",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "READ_UNAVAILABLE",
+      "applied" : {
+        "maxPrice" : 2E+6,
+        "cityName" : "Đà Lạt"
+      }
+    }, {
+      "id" : "VHY1-023",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "READ_UNAVAILABLE",
+      "applied" : {
+        "referencePriceExclusive" : true,
+        "cityName" : "Nha Trang",
+        "maxPrice" : 1E+6
+      }
+    }, {
+      "id" : "VHY1-024",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-025",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : false,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "checkIn" : "2026-12-01",
+        "cityName" : "Đà Lạt"
+      }
+    }, {
+      "id" : "VHY1-026",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-027",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "UNSUPPORTED",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-028",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "UNSUPPORTED",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-029",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "UNSUPPORTED",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-030",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "INVALID_CRITERIA",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-031",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "INVALID_NLU",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-032",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "UNSUPPORTED",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-033",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-034",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-035",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-036",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : false,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "checkIn" : "2026-12-02",
+        "cityName" : "Đà Lạt"
+      }
+    }, {
+      "id" : "VHY1-037",
+      "route" : "MODEL_UNSCRIPTED_FALLBACK",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-038",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "SELECTION_REQUIRED",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-039",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "SELECTION_REQUIRED",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-040",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "SELECTION_REQUIRED",
+      "applied" : { }
+    } ]
+  },
+  "hybridNaiveScript" : {
+    "exact" : 35,
+    "total" : 40,
+    "modelCalls" : 26,
+    "fastPath" : 14,
+    "rows" : [ {
+      "id" : "VHY1-001",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Đà Lạt"
+      }
+    }, {
+      "id" : "VHY1-002",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : false,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-003",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Nha Trang"
+      }
+    }, {
+      "id" : "VHY1-004",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Đà Nẵng"
+      }
+    }, {
+      "id" : "VHY1-005",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : false,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-006",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Phú Quốc"
+      }
+    }, {
+      "id" : "VHY1-007",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Vũng Tàu"
+      }
+    }, {
+      "id" : "VHY1-008",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Hồ Chí Minh"
+      }
+    }, {
+      "id" : "VHY1-009",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Huế"
+      }
+    }, {
+      "id" : "VHY1-010",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : false,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-011",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Nha Trang"
+      }
+    }, {
+      "id" : "VHY1-012",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Hà Nội"
+      }
+    }, {
+      "id" : "VHY1-013",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "READ_UNAVAILABLE",
+      "applied" : {
+        "cityName" : "Đà Nẵng"
+      }
+    }, {
+      "id" : "VHY1-014",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Phú Quốc"
+      }
+    }, {
+      "id" : "VHY1-015",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Đà Lạt"
+      }
+    }, {
+      "id" : "VHY1-016",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Huế"
+      }
+    }, {
+      "id" : "VHY1-017",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "cityName" : "Nha Trang"
+      }
+    }, {
+      "id" : "VHY1-018",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "READ_UNAVAILABLE",
+      "applied" : {
+        "cityName" : "Đà Nẵng"
+      }
+    }, {
+      "id" : "VHY1-019",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "READ_UNAVAILABLE",
+      "applied" : {
+        "cityName" : "Hà Nội"
+      }
+    }, {
+      "id" : "VHY1-020",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "READ_UNAVAILABLE",
+      "applied" : {
+        "cityName" : "Vũng Tàu"
+      }
+    }, {
+      "id" : "VHY1-021",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "GROUNDED",
+      "applied" : {
+        "rooms" : 1,
+        "checkIn" : "2026-12-01",
+        "cityName" : "Huế",
+        "children" : 0,
+        "checkOut" : "2026-12-03",
+        "adults" : 2
+      }
+    }, {
+      "id" : "VHY1-022",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "READ_UNAVAILABLE",
+      "applied" : {
+        "maxPrice" : 2E+6,
+        "cityName" : "Đà Lạt"
+      }
+    }, {
+      "id" : "VHY1-023",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "READ_UNAVAILABLE",
+      "applied" : {
+        "referencePriceExclusive" : true,
+        "cityName" : "Nha Trang",
+        "maxPrice" : 1E+6
+      }
+    }, {
+      "id" : "VHY1-024",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-025",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : false,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "checkIn" : "2026-12-01",
+        "cityName" : "Đà Lạt"
+      }
+    }, {
+      "id" : "VHY1-026",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-027",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-028",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-029",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-030",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "INVALID_CRITERIA",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-031",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "INVALID_NLU",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-032",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-033",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "READ_UNAVAILABLE",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-034",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-035",
+      "route" : "MODEL",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-036",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : false,
+      "category" : "NEED_DATES",
+      "applied" : {
+        "checkIn" : "2026-12-02",
+        "cityName" : "Đà Lạt"
+      }
+    }, {
+      "id" : "VHY1-037",
+      "route" : "MODEL_UNSCRIPTED_FALLBACK",
+      "modelCalls" : 1,
+      "exact" : true,
+      "category" : "NLU_CLARIFICATION",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-038",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "SELECTION_REQUIRED",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-039",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "SELECTION_REQUIRED",
+      "applied" : { }
+    }, {
+      "id" : "VHY1-040",
+      "route" : "NO_MODEL_CALL",
+      "modelCalls" : 0,
+      "exact" : true,
+      "category" : "SELECTION_REQUIRED",
+      "applied" : { }
+    } ]
+  }
+}
