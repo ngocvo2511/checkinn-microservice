@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+import "google/protobuf/empty.proto";
+
+option java_multiple_files = true;
+option java_package = "com.checkinn.user.grpc";
+option java_outer_classname = "UserProto";
+
+service UserService {
+  rpc RegisterUser (RegisterRequest) returns (UserResponse);
+  rpc GetUserById (GetUserRequest) returns (UserResponse);
+  rpc LoginUser (LoginRequest) returns (UserResponse);
+  rpc ResetPassword (ResetPasswordRequest) returns (google.protobuf.Empty);
+  // Review rewards: only the hotel-service service identity (HOTEL_SERVICE) may call these.
+  // UNAVAILABLE means retry; FAILED_PRECONDITION and INVALID_ARGUMENT mean park for review.
+  rpc GrantReviewReward (ReviewRewardRequest) returns (ReviewRewardResult);
+  rpc RevokeReviewReward (ReviewRewardRequest) returns (ReviewRewardResult);
+}
+
+enum UserRole {
+  USER = 0;
+  OWNER = 1;
+}
+
+message RegisterRequest {
+  string username = 1;
+  string email = 2;
+  string password = 3;
+  string fullName = 4;
+  UserRole role = 5;
+}
+
+message GetUserRequest {
+  string id = 1;
+}
+
+message UserResponse {
+  string id = 1;
+  string username = 2;
+  string email = 3;
+  string fullName = 4;
+  string role = 5;
+  // Captured during credential validation; empty for the initial legacy session family.
+  string session_generation = 6;
+}
+
+message LoginRequest {
+  string usernameOrEmail = 1;
+  string password = 2;
+}
+
+message ResetPasswordRequest {
+  string email = 1;
+  string newPassword = 2;
+}
+
+// UNSPECIFIED is what older hotel-service builds send, so it must keep meaning a hotel booking.
+enum ReviewSubject {
+  REVIEW_SUBJECT_UNSPECIFIED = 0;
+  ORDER_LEG = 1;
+}
+
+message ReviewRewardRequest {
+  string bookingId = 1;
+  string userId = 2;
+  string reviewId = 3;
+  ReviewSubject subject = 4;
+}
+
+// outcome: GRANTED | ALREADY_GRANTED | BLOCKED_BY_REVOCATION | REVOKED | ALREADY_REVOKED | NOTHING_TO_REVOKE
+message ReviewRewardResult {
+  string outcome = 1;
+  int64 points = 2;
+}
