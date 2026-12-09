@@ -141,5 +141,6 @@ public class RegulationCacheProvider implements RegulationProvider {
         saveRegulation(new Regulation("COMMISSION_RATE", "Commission Rate", "0.10", "Default commission rate used by revenue calculation.", true, 1), "system");
         saveRegulation(new Regulation("POINTS_EARN_CONVERSION_RATE", "Points Earn Conversion Rate", "10000", "Default loyalty points earn conversion rate.", true, 1), "system");
         saveRegulation(new Regulation("POINTS_REDEMPTION_CONVERSION_RATE", "Points Redemption Conversion Rate", "500", "Default loyalty points redemption conversion rate.", true, 1), "system");
+        saveRegulation(new Regulation("REVIEW_REWARD_POINTS", "Review Reward Points", "0", "Loyalty points granted for a published review; 0 means off.", true, 1), "system");
     }
 }

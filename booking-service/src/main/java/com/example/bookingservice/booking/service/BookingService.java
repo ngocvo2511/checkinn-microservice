@@ -6,6 +6,7 @@ import com.example.bookingservice.booking.dto.BookingResponse;
 import com.example.bookingservice.booking.dto.CreateBookingRequest;
 import com.example.bookingservice.booking.entity.Booking;
 import com.example.bookingservice.booking.entity.BookingItem;
+import com.example.bookingservice.booking.enums.BookingMode;
 import com.example.bookingservice.booking.enums.BookingStatus;
 import com.example.bookingservice.booking.repository.BookingItemRepository;
 import com.example.bookingservice.booking.repository.BookingRepository;
@@ -355,6 +356,32 @@ public class BookingService {
         }
     }
 
+    public record OrderLegOffer(HotelCatalogClient.Hotel hotel, HotelCatalogClient.Room room, int nights,
+                                BigDecimal unitPrice, BigDecimal totalAmount) {}
+
+    /**
+     * Prices an order leg with the same stay limits and catalog checks as a standalone booking.
+     * IllegalArgumentException means the offer is not sellable as requested.
+     */
+    public OrderLegOffer priceOrderLeg(UUID hotelId, UUID roomTypeId, LocalDate checkIn, LocalDate checkOut,
+                                       int quantity, int adults, int children) {
+        var item = com.example.bookingservice.booking.dto.CreateBookingItemRequest.builder()
+                .roomTypeId(text(roomTypeId)).checkInDate(checkIn).checkOutDate(checkOut).quantity(quantity)
+                .unitPrice(BigDecimal.ONE).build();
+        CreateBookingRequest request = CreateBookingRequest.builder().hotelId(text(hotelId))
+                .checkInDate(checkIn).checkOutDate(checkOut).adults(adults).children(children)
+                .items(List.of(item)).build();
+        validateBookingInput(request);
+        HotelCatalogClient.Room room = catalogClient.getRoom(text(roomTypeId));
+        HotelCatalogClient.Hotel hotel = catalogClient.getHotel(text(hotelId));
+        if (room == null || room.basePrice() == null) throw new IllegalArgumentException("Room has no sellable price");
+        item.setUnitPrice(room.basePrice());
+        validateCatalogOffer(request, room, hotel);
+        int nights = Math.toIntExact(ChronoUnit.DAYS.between(checkIn, checkOut));
+        BigDecimal total = room.basePrice().multiply(BigDecimal.valueOf(quantity)).multiply(BigDecimal.valueOf(nights));
+        return new OrderLegOffer(hotel, room, nights, room.basePrice(), total);
+    }
+
     @Transactional(readOnly = true)
     public BookingResponse getBooking(UUID bookingId) {
         log.debug("[GET_BOOKING] Fetching booking - bookingId: {}", bookingId);
@@ -427,6 +454,7 @@ public class BookingService {
         log.debug("[CANCEL_BOOKING] Cancelling booking - bookingId: {}", bookingId);
         Booking booking = bookingRepository.findByIdForUpdate(bookingId)
                 .orElseThrow(() -> new IllegalArgumentException("Booking not found: " + bookingId));
+        OrderBackedBookings.requireStandalone(booking);
         if (booking.getStatus() == BookingStatus.CANCELLED) {
             if (reviewed) retryCancelledInventoryAfterReview(booking, actorId, reason);
             reverseBookingPoints(booking);
@@ -536,11 +564,14 @@ public class BookingService {
 
     /** Persist intent in the caller's booking/payment transaction; no remote ledger effect before commit. */
     public void settleLoyaltyPoints(Booking booking) {
+        // Order-backed points are redeemed and earned by order-service per order and leg.
+        if (booking.isOrderBacked()) return;
         if ("SETTLED".equals(booking.getLoyaltyStatus()) || "REVIEW_REQUIRED".equals(booking.getLoyaltyStatus())) return;
         queueLoyalty(booking);
     }
 
     private void reverseBookingPoints(Booking booking) {
+        if (booking.isOrderBacked()) return;
         if ("REVERSED".equals(booking.getLoyaltyStatus())) return;
         queueLoyalty(booking);
     }
@@ -707,6 +738,8 @@ public class BookingService {
                 .cancellationPolicyVersion(booking.getCancellationPolicyVersion())
                 .checkInAt(booking.getCheckInAt())
                 .freeCancellationUntil(booking.getFreeCancellationUntil())
+                .bookingMode(booking.isOrderBacked() ? BookingMode.ORDER_BACKED : BookingMode.STANDALONE)
+                .orderId(booking.isOrderBacked() ? booking.getOrderId() : null)
                 .items(itemResponses)
                 .createdAt(booking.getCreatedAt())
                 .updatedAt(booking.getUpdatedAt())

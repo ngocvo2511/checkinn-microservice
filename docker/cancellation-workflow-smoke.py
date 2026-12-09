@@ -76,6 +76,7 @@ def main():
     if not created:
         raise RuntimeError('NEEDS_ENVIRONMENT: no active approved hotel fixture')
     hotel = str(uuid.UUID(created))
+    h.sql('checkinn_hotel', "WITH r AS (INSERT INTO room_inventory_review_requests(id,room_id,hotel_id,previous_quantity,proposed_quantity,source,requested_by,requested_at,status,reviewed_by,reviewed_at,review_reason) VALUES (gen_random_uuid(),'" + room + "','" + hotel + "',NULL,1,'smoke fixture','" + administrator_id + "',now()-interval '1 minute','APPROVED','" + administrator_id + "',now(),'smoke fixture') RETURNING id) INSERT INTO room_inventory_review_states(room_id,revision,latest_request_id,approved_request_id) SELECT '" + room + "',2,id,id FROM r")
     check_in = (datetime.date.today() + datetime.timedelta(days=10)).isoformat()
     check_out = (datetime.date.today() + datetime.timedelta(days=11)).isoformat()
     payload = {'hotelId': hotel, 'hotelName': 'client-name-must-not-be-trusted',
@@ -92,6 +93,7 @@ def main():
             payment_id = str(uuid.UUID(payment['orderId']))
             params = {'vnp_TxnRef': payment_id, 'vnp_TmnCode': settings['VNPAY_TMN_CODE'], 'vnp_Amount': '1',
                       'vnp_ResponseCode': '00', 'vnp_TransactionStatus': '00',
+                      'vnp_PayDate': (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7)).strftime('%Y%m%d%H%M%S'),
                       'vnp_TransactionNo': str(100000000000000 + secrets.randbelow(899999999999999))}
             def callback():
                 query = urllib.parse.urlencode(sorted(params.items()))
@@ -308,6 +310,9 @@ def main():
                 fault = install_fault('checkinn_booking', 'bookings', 'UPDATE', "NEW.id='" + points_id + "' AND NEW.loyalty_status='REVERSED'")
             code, _ = api('DELETE', '/api/bookings/' + points_id, customer)
             check(code == 204, label + ' paid cancellation durably requests point reversal')
+            check(wait_for(lambda: h.sql('checkinn_booking', "SELECT " + ('onsite_reservation_status' if onsite else inventory_column) + " FROM bookings WHERE id='" + points_id + "'") == 'V1_RELEASED'
+                           and h.sql('checkinn_hotel', "SELECT coalesce(sum(held),0)||'|'||coalesce(sum(booked),0) FROM room_availability WHERE room_type_id='" + room + "'") == '0|0', 30),
+                  label + ' paid cancellation releases inventory before the next booking')
             if onsite:
                 check(wait_for(lambda: h.sql('checkinn_user', "SELECT count(*) FROM loyalty_commands WHERE booking_id='" + points_id + "' AND command_type='CANCEL'") == '1')
                       and h.sql('checkinn_booking', "SELECT status='CANCELLED' AND loyalty_status='PENDING' FROM bookings WHERE id='" + points_id + "'") == 't',
@@ -334,25 +339,31 @@ def main():
               + fault_name + " AFTER INSERT ON booking_items DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION " + fault_name + "(); COMMIT;")
         fault_installed = True
         before_count = h.sql('checkinn_booking', "SELECT count(*) FROM bookings WHERE user_id='" + customer_id + "'")
+        reservation_sql = "SELECT booking_id FROM points_reservations WHERE user_id='" + customer_id + "'"
+        known_reservations = set(h.sql('checkinn_user', reservation_sql).split())
         code, _ = api('POST', '/api/bookings', customer, points_payload)
         h.sql('checkinn_booking', 'BEGIN; DROP TRIGGER ' + fault_name + ' ON booking_items; DROP FUNCTION ' + fault_name + '(); COMMIT;')
         fault_installed = False
         check(code in (500, 503) and h.sql('checkinn_booking', "SELECT count(*) FROM bookings WHERE user_id='" + customer_id + "'") == before_count,
               'deferred booking commit fault rolls back the local booking')
-        orphan = str(uuid.UUID(h.sql('checkinn_user', "SELECT booking_id FROM points_reservations WHERE user_id='" + customer_id + "' AND state='HELD'")))
-        new_bookings.append(orphan)
-        check(h.sql('checkinn_booking', "SELECT count(*) FROM bookings WHERE id='" + orphan + "'") == '0',
-              'remote reservation survives local commit failure as an identifiable orphan')
-        h.sql('checkinn_user', "UPDATE points_reservations SET hold_expires_at=now()-interval '1 second',next_check_at=now()-interval '1 second' WHERE booking_id='" + orphan + "'")
-        deadline = time.monotonic() + 45
-        while time.monotonic() < deadline:
-            if h.sql('checkinn_user', "SELECT state FROM points_reservations WHERE booking_id='" + orphan + "'") == 'CANCELLED':
-                break
-            time.sleep(0.5)
-        check(h.sql('checkinn_user', "SELECT state FROM points_reservations WHERE booking_id='" + orphan + "'") == 'CANCELLED'
-              and h.sql('checkinn_user', "SELECT count(*) FROM points_transactions WHERE booking_id='" + orphan + "'") == '0'
-              and h.sql('checkinn_user', "SELECT available_points FROM loyalty_points WHERE user_id='" + customer_id + "'") == str(seed_points),
-              'authenticated missing-booking recovery releases orphan without a spend or earning')
+        created = [value for value in h.sql('checkinn_user', reservation_sql).split() if value not in known_reservations]
+        check(len(created) == 1, 'faulted booking creates exactly one remote points reservation')
+        if len(created) == 1:
+            orphan = str(uuid.UUID(created[0]))
+            new_bookings.append(orphan)
+            reservation_state = "SELECT state FROM points_reservations WHERE booking_id='" + orphan + "'"
+            check(h.sql('checkinn_booking', "SELECT count(*) FROM bookings WHERE id='" + orphan + "'") == '0',
+                  'remote reservation of the rolled-back booking is identifiable')
+            released_by = 'compensation'
+            if not wait_for(lambda: h.sql('checkinn_user', reservation_state) == 'CANCELLED', 20):
+                released_by = 'recovery'
+                h.sql('checkinn_user', "UPDATE points_reservations SET hold_expires_at=now()-interval '1 second',next_check_at=now()-interval '1 second' WHERE booking_id='" + orphan + "'")
+                wait_for(lambda: h.sql('checkinn_user', reservation_state) == 'CANCELLED', 45)
+            print(json.dumps({'case': 'rolled-back reservation release path', 'path': released_by}), flush=True)
+            check(h.sql('checkinn_user', reservation_state) == 'CANCELLED'
+                  and h.sql('checkinn_user', "SELECT count(*) FROM points_transactions WHERE booking_id='" + orphan + "'") == '0'
+                  and h.sql('checkinn_user', "SELECT available_points FROM loyalty_points WHERE user_id='" + customer_id + "'") == str(seed_points),
+                  'creation rollback releases the remote points reservation without a spend or earning')
     finally:
         for item in list(active_faults):
             drop_fault(item)
@@ -370,9 +381,9 @@ def main():
                     break
                 time.sleep(1)
             h.sql('checkinn_revenue', 'BEGIN; DELETE FROM payment_records WHERE booking_id IN (' + values + '); DELETE FROM booking_status_records WHERE booking_id IN (' + values + '); COMMIT;')
-            h.sql('checkinn_booking', 'BEGIN; DELETE FROM refund_requests WHERE booking_id IN (' + values + '); DELETE FROM payments WHERE booking_id IN (' + values + '); DELETE FROM booking_items WHERE booking_id IN (' + values + '); DELETE FROM bookings WHERE id IN (' + values + '); COMMIT;')
+            h.sql('checkinn_booking', 'BEGIN; DELETE FROM manual_refund_audit WHERE execution_id IN (SELECT id FROM manual_refund_executions WHERE booking_id IN (' + values + ')); DELETE FROM manual_refund_executions WHERE booking_id IN (' + values + '); DELETE FROM refund_requests WHERE booking_id IN (' + values + '); DELETE FROM payments WHERE booking_id IN (' + values + '); DELETE FROM booking_items WHERE booking_id IN (' + values + '); DELETE FROM bookings WHERE id IN (' + values + '); COMMIT;')
         h.sql('checkinn_user', "DELETE FROM points_reservations WHERE user_id='" + customer_id + "'; DELETE FROM loyalty_commands WHERE user_id='" + customer_id + "'; DELETE FROM points_transactions WHERE user_id='" + customer_id + "'; DELETE FROM loyalty_points WHERE user_id='" + customer_id + "'")
-        h.sql('checkinn_hotel', "BEGIN; DELETE FROM room_holds WHERE room_type_id='" + room + "'; DELETE FROM room_availability WHERE room_type_id='" + room + "'; DELETE FROM room_types WHERE id='" + room + "'; COMMIT;")
+        h.sql('checkinn_hotel', "BEGIN; DELETE FROM room_holds WHERE room_type_id='" + room + "'; DELETE FROM room_inventory_review_states WHERE room_id='" + room + "'; DELETE FROM room_inventory_review_requests WHERE room_id='" + room + "'; DELETE FROM room_availability WHERE room_type_id='" + room + "'; DELETE FROM room_types WHERE id='" + room + "'; COMMIT;")
     return 0
 
 

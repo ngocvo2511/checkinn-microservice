@@ -26,6 +26,16 @@ public class RegulationClient {
     public BigDecimal getEarnConversionRate() { return rate("POINTS_EARN_CONVERSION_RATE", true); }
     public BigDecimal getRedemptionConversionRate() { return rate("POINTS_REDEMPTION_CONVERSION_RATE", false); }
 
+    /** Zero means rewards are off; regulations-service already maps a missing or inactive key to zero. */
+    public long getReviewRewardPoints() {
+        try {
+            ReviewRewardResponse response = restTemplate.getForObject(regulationsBaseUrl + "/api/regulations/typed/review-reward",
+                    ReviewRewardResponse.class);
+            if (response != null && response.points != null && response.points >= 0) return response.points;
+        } catch (org.springframework.web.client.RestClientException ignored) { /* No invented fallback amount. */ }
+        throw new RegulationUnavailableException("Review reward amount unavailable");
+    }
+
     private BigDecimal rate(String key, boolean earn) {
         // Event caches are advisory: an old positive rate must not authorize a financial command.
         try {
@@ -37,6 +47,10 @@ public class RegulationClient {
             }
         } catch (org.springframework.web.client.RestClientException ignored) { /* No invented fallback rate. */ }
         throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Points conversion rate unavailable");
+    }
+
+    private static class ReviewRewardResponse {
+        public Long points;
     }
 
     private static class PointsResponse {

@@ -281,6 +281,38 @@ class BookingServiceTest {
     }
 
     @Test
+    void guestBookingListMarksOrderBackedBookingsWithTheirOrderOnly() throws Exception {
+        var orderId = id("order-1");
+        var standalone = Booking.builder().id(id("standalone")).userId(id("guest")).status(BookingStatus.CONFIRMED)
+                .items(List.of()).build();
+        var legacy = Booking.builder().id(id("legacy")).userId(id("guest")).status(BookingStatus.CONFIRMED)
+                .items(List.of()).build();
+        legacy.setBookingMode(null);
+        var orderBacked = Booking.builder().id(id("order-backed")).userId(id("guest")).status(BookingStatus.CONFIRMED)
+                .bookingMode(com.example.bookingservice.booking.enums.BookingMode.ORDER_BACKED).orderId(orderId)
+                .items(List.of()).build();
+        when(bookingRepository.findByUserId(id("guest"))).thenReturn(List.of(standalone, legacy, orderBacked));
+        when(bookingRepository.findById(id("order-backed"))).thenReturn(Optional.of(orderBacked));
+
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules();
+        var list = mapper.readTree(mapper.writeValueAsString(bookingService.getUserBookings(id("guest"))));
+        var detail = mapper.readTree(mapper.writeValueAsString(bookingService.getBooking(id("order-backed"))));
+
+        assertThat(list.get(0).get("bookingMode").asText()).isEqualTo("STANDALONE");
+        assertThat(list.get(0).get("orderId").isNull()).isTrue();
+        assertThat(list.get(1).get("bookingMode").asText()).isEqualTo("STANDALONE");
+        assertThat(list.get(1).get("orderId").isNull()).isTrue();
+        assertThat(list.get(2).get("bookingMode").asText()).isEqualTo("ORDER_BACKED");
+        assertThat(list.get(2).get("orderId").asText()).isEqualTo(orderId.toString());
+        assertThat(detail.get("bookingMode").asText()).isEqualTo("ORDER_BACKED");
+        assertThat(detail.get("orderId").asText()).isEqualTo(orderId.toString());
+        for (var node : List.of(list.get(2), detail)) {
+            assertThat(node.has("legRef")).isFalse();
+            assertThat(node.has("commandId")).isFalse();
+        }
+    }
+
+    @Test
     void bookingResponseSerializesHoldExpiryAsAnAbsoluteInstantInAnyServerZone() throws Exception {
         var originalZone = java.util.TimeZone.getDefault();
         try {

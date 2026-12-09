@@ -76,4 +76,37 @@ class RegulationClientTest {
         verify(cache).put("POINTS_REDEMPTION_CONVERSION_RATE", "700");
         server.verify();
     }
+    @Test void reviewRewardAmountIsReadOnEveryGrantAndZeroMeansOff() {
+        var client = new RegulationClient(mock(RegulationLocalCache.class), "http://regulations", new org.springframework.boot.web.client.RestTemplateBuilder());
+        var server = MockRestServiceServer.bindTo((RestTemplate) ReflectionTestUtils.getField(client, "restTemplate")).build();
+        server.expect(requestTo("http://regulations/api/regulations/typed/review-reward"))
+                .andRespond(withSuccess("{\"points\":20}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://regulations/api/regulations/typed/review-reward"))
+                .andRespond(withSuccess("{\"points\":0}", MediaType.APPLICATION_JSON));
+        assertThat(client.getReviewRewardPoints()).isEqualTo(20L);
+        assertThat(client.getReviewRewardPoints()).isZero();
+        server.verify();
+    }
+
+    @Test void unreadableReviewRewardIsRetryableAndNeverAnInventedAmount() {
+        var client = new RegulationClient(mock(RegulationLocalCache.class), "http://regulations", new org.springframework.boot.web.client.RestTemplateBuilder());
+        var server = MockRestServiceServer.bindTo((RestTemplate) ReflectionTestUtils.getField(client, "restTemplate")).build();
+        server.expect(requestTo("http://regulations/api/regulations/typed/review-reward")).andRespond(withServerError());
+        server.expect(requestTo("http://regulations/api/regulations/typed/review-reward")).andRespond(withResourceNotFound());
+        server.expect(requestTo("http://regulations/api/regulations/typed/review-reward"))
+                .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://regulations/api/regulations/typed/review-reward"))
+                .andRespond(withSuccess("{\"points\":-5}", MediaType.APPLICATION_JSON));
+        for (int attempt = 0; attempt < 4; attempt++) {
+            assertThatThrownBy(client::getReviewRewardPoints).isInstanceOf(RegulationUnavailableException.class);
+        }
+        server.verify();
+    }
+
+    @Test void unreachableRegulationsServiceIsRetryable() throws Exception {
+        int port;
+        try (var socket = new java.net.ServerSocket(0)) { port = socket.getLocalPort(); }
+        var client = new RegulationClient(mock(RegulationLocalCache.class), "http://127.0.0.1:" + port, new org.springframework.boot.web.client.RestTemplateBuilder());
+        assertThatThrownBy(client::getReviewRewardPoints).isInstanceOf(RegulationUnavailableException.class);
+    }
 }

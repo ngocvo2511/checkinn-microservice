@@ -38,6 +38,10 @@ public final class TourDtos {
     public record PublicDeparture(UUID id, LocalDate startDate, LocalDate cutoffDate, long price, String currency,
                                   int capacity, int availableSlots, int minGroupSize, boolean guaranteed) {}
 
+    public record TourDepartureListing(UUID departureId, UUID tourId, String title, String operatorName, LocalDate startDate,
+                                       int durationDays, long price, String currency, int remainingSeats,
+                                       List<String> imageUrls) {}
+
     public record TourSummary(UUID id, String title, String operatorName, UUID destinationCityId, String destinationCityName,
                               int durationDays, String coverImageUrl, long priceFrom, String currency,
                               List<LocalDate> nextStartDates) {}

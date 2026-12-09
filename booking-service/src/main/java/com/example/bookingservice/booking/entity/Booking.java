@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import com.example.bookingservice.booking.enums.BookingMode;
 import com.example.bookingservice.booking.enums.BookingStatus;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -17,7 +18,8 @@ import java.math.BigDecimal;
         @Index(name = "bookings_paid_reservation_due", columnList = "paid_reservation_status,paid_reservation_next_attempt_at"),
         @Index(name = "bookings_onsite_due", columnList = "onsite_reservation_status,onsite_next_attempt_at"),
         @Index(name = "bookings_loyalty_due", columnList = "loyalty_status,loyalty_next_attempt_at"),
-        @Index(name = "bookings_idempotency_key_hash_unique", columnList = "idempotency_key_hash", unique = true)})
+        @Index(name = "bookings_idempotency_key_hash_unique", columnList = "idempotency_key_hash", unique = true),
+        @Index(name = "bookings_order_leg_id_unique", columnList = "order_leg_id", unique = true)})
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -129,6 +131,24 @@ public class Booking {
     private String inventoryReviewReason;
     private java.time.Instant inventoryReviewedAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "booking_mode", nullable = false, length = 16)
+    @Builder.Default
+    private BookingMode bookingMode = BookingMode.STANDALONE;
+
+    @Column(name = "order_id")
+    private UUID orderId;
+
+    @Column(name = "order_leg_id", updatable = false)
+    private UUID orderLegId;
+
+    // Set once order-service released or cancelled the leg, so an expired-but-unreleased hold can still be re-held on Confirm.
+    @Column(name = "order_leg_closed_at")
+    private java.time.Instant orderLegClosedAt;
+
+    @Column(name = "order_refundable_amount")
+    private BigDecimal orderRefundableAmount;
+
     @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<BookingItem> items;
 
@@ -149,6 +169,13 @@ public class Booking {
         if (paidAmount == null) {
             paidAmount = BigDecimal.ZERO;
         }
+        if (bookingMode == null) {
+            bookingMode = BookingMode.STANDALONE;
+        }
+    }
+
+    public boolean isOrderBacked() {
+        return bookingMode == BookingMode.ORDER_BACKED;
     }
 
     @PreUpdate

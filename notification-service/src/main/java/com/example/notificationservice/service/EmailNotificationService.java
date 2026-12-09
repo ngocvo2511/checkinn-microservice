@@ -1,6 +1,9 @@
 package com.example.notificationservice.service;
 
 import com.example.notificationservice.model.BookingNotificationEvent;
+import com.example.notificationservice.model.order.OrderConfirmedNotification;
+import com.example.notificationservice.model.order.OrderLegCancelledNotification;
+import com.example.notificationservice.model.order.OrderRefundCompletedNotification;
 import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +23,7 @@ public class EmailNotificationService {
 
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
+    private final OrderEmailRenderer orderEmails;
 
     @Value("${notification.from-email}")
     private String fromEmail;
@@ -30,6 +34,7 @@ public class EmailNotificationService {
     public EmailNotificationService(JavaMailSender mailSender, TemplateEngine templateEngine) {
         this.mailSender = mailSender;
         this.templateEngine = templateEngine;
+        this.orderEmails = new OrderEmailRenderer(templateEngine);
     }
 
     public void sendBookingConfirmation(BookingNotificationEvent event) {
@@ -135,6 +140,36 @@ public class EmailNotificationService {
         } catch (Exception e) {
             logger.error("[NOTIFICATION_PAYMENT_SUCCESS_EMAIL_ERROR]");
             throw new IllegalStateException("Payment notification delivery failed");
+        }
+    }
+
+    public void sendOrderConfirmed(OrderConfirmedNotification event) {
+        sendOrderEmail("ORDER_CONFIRMED", event.userEmail(), () -> orderEmails.confirmed(event));
+    }
+
+    public void sendOrderLegCancelled(OrderLegCancelledNotification event) {
+        sendOrderEmail("ORDER_LEG_CANCELLED", event.userEmail(), () -> orderEmails.legCancelled(event));
+    }
+
+    public void sendOrderRefundCompleted(OrderRefundCompletedNotification event) {
+        sendOrderEmail("ORDER_REFUND_COMPLETED", event.userEmail(), () -> orderEmails.refundCompleted(event));
+    }
+
+    private void sendOrderEmail(String kind, String to, java.util.function.Supplier<OrderEmailRenderer.Rendered> rendered) {
+        try {
+            logger.info("[NOTIFICATION_{}_EMAIL_SEND]", kind);
+            OrderEmailRenderer.Rendered email = rendered.get();
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            helper.setFrom(fromEmail, fromName);
+            helper.setTo(to);
+            helper.setSubject(email.subject());
+            helper.setText(email.html(), true);
+            mailSender.send(message);
+            logger.info("[NOTIFICATION_{}_EMAIL_SENT]", kind);
+        } catch (Exception e) {
+            logger.error("[NOTIFICATION_{}_EMAIL_ERROR]", kind);
+            throw new IllegalStateException("Order notification delivery failed");
         }
     }
 

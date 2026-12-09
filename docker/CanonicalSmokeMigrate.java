@@ -5,7 +5,7 @@ import java.nio.file.Path;
 import java.sql.DriverManager;
 
 /**
- * Test-only canonical V1 migrator for the disposable canonical smoke stack.
+ * Test-only canonical V1..Vn migrator for the disposable canonical smoke stack.
  * Refuses any target other than the loopback smoke port and the expected owner database,
  * applies only {@code <owner>-service/src/main/resources/db/canonical} with the same Flyway settings
  * as the canonical acceptance tests, proves an immediate rerun is a no-op, then grants the
@@ -25,6 +25,10 @@ public class CanonicalSmokeMigrate {
             if (password == null || password.length() < 24) throw new IllegalStateException("Missing generated migrator password for " + owner);
             Path location = Path.of(owner + "-service/src/main/resources/db/canonical").toAbsolutePath();
             if (!Files.isRegularFile(location.resolve("V1__canonical_schema.sql"))) throw new IllegalStateException("Canonical V1 missing: " + location);
+            long files;
+            try (var listing = Files.list(location)) {
+                files = listing.filter(f -> f.getFileName().toString().matches("V[1-9][0-9]{0,3}__[A-Za-z0-9_]+\\.sql")).count();
+            }
             try (var c = DriverManager.getConnection(url, migrator, password); var s = c.createStatement()) {
                 var r = s.executeQuery("SELECT current_database(), (SELECT count(*) FROM information_schema.tables WHERE table_schema='public'), "
                         + "(SELECT setting FROM pg_settings WHERE name='cluster_name')");
@@ -36,7 +40,7 @@ public class CanonicalSmokeMigrate {
                     .defaultSchema("public").schemas("public").baselineOnMigrate(false).cleanDisabled(true)
                     .outOfOrder(false).validateOnMigrate(true).load();
             int first = flyway.migrate().migrationsExecuted, second = flyway.migrate().migrationsExecuted;
-            if (first != 1 || second != 0) throw new IllegalStateException(owner + " migrate counts " + first + "/" + second);
+            if (first != files || second != 0) throw new IllegalStateException(owner + " migrate counts " + first + "/" + second + " expected " + files + "/0");
             flyway.validate();
             try (var c = DriverManager.getConnection(url, migrator, password); var s = c.createStatement()) {
                 s.execute("GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO " + app);
@@ -47,9 +51,12 @@ public class CanonicalSmokeMigrate {
                 var r = s.executeQuery("SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name<>'flyway_schema_history'");
                 r.next();
                 long tables = r.getLong(1);
-                r = s.executeQuery("SELECT count(*) FROM flyway_schema_history WHERE version='1' AND success AND type='SQL'");
+                r = s.executeQuery("SELECT count(*), count(*) FILTER (WHERE success AND type='SQL' AND CASE WHEN version ~ '^[1-9][0-9]{0,3}$' THEN version::int END BETWEEN 1 AND " + files + "), "
+                        + "count(DISTINCT version) FROM flyway_schema_history");
                 r.next();
-                System.out.println("MIGRATED " + owner + " tables=" + tables + " v1History=" + r.getLong(1) + " rerunExecuted=" + second);
+                if (r.getLong(1) != files || r.getLong(2) != files || r.getLong(3) != files)
+                    throw new IllegalStateException(owner + " history is not exactly V1..V" + files);
+                System.out.println("MIGRATED " + owner + " tables=" + tables + " versions=" + files + " rerunExecuted=" + second);
             }
         }
     }
