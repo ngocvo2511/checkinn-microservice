@@ -51,6 +51,7 @@ public class AuthService {
 
             return AuthResponseDto.builder()
                     .token(token)
+                    .expiresIn(jwtService.getAccessTtlSeconds())
                     .userId(UUID.fromString(user.getId()))
                     .email(user.getEmail())
                     .fullName(user.getFullName())
@@ -96,6 +97,7 @@ public class AuthService {
 
             return AuthResponseDto.builder()
                     .token(token)
+                    .expiresIn(jwtService.getAccessTtlSeconds())
                     .userId(UUID.fromString(user.getId()))
                     .email(user.getEmail())
                     .fullName(user.getFullName())

@@ -17,9 +17,14 @@ server:
 
 jwt:
   secret: ${SECRET_KEY}
-  expiration: 86400000
 
 app:
+  jwt:
+    access-ttl: ${JWT_ACCESS_TTL:PT15M}
+  refresh:
+    idle-ttl: ${REFRESH_IDLE_TTL:P7D}
+    max-ttl: ${REFRESH_MAX_TTL:P30D}
+    grace: ${REFRESH_GRACE:PT30S}
   token-revocation:
     key-prefix: ${TOKEN_REVOCATION_KEY_PREFIX:auth:revoked-token:}
 
