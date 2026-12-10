@@ -1,6 +1,7 @@
 package com.example.transportservice.security;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -25,6 +26,7 @@ public class ServiceTokenProvider {
     private final JwtEncoder encoder;
     private final Clock clock;
 
+    @Autowired
     public ServiceTokenProvider(@Value("${jwt.secret}") String secret) {
         this(secret, Clock.systemUTC());
     }
