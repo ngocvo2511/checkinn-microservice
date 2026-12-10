@@ -5,6 +5,7 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import com.checkinn.user.grpc.*;
+import com.example.userservice.model.ReviewRewardSubject;
 import com.example.userservice.regulations.RegulationUnavailableException;
 import com.example.userservice.service.*;
 import io.grpc.*;
@@ -75,6 +76,15 @@ class ReviewRewardRpcTest {
         return assertThrows(StatusRuntimeException.class, () -> caller.revokeReviewReward(request())).getStatus().getCode();
     }
 
+    private ReviewRewardRequest legRequest() {
+        return request().toBuilder().setSubject(ReviewSubject.ORDER_LEG).build();
+    }
+
+    private double counted(String outcome, String subject) {
+        var counter = meters.find("loyalty.review_rewards").tag("outcome", outcome).tag("subject", subject).counter();
+        return counter == null ? 0 : counter.count();
+    }
+
     private double counted(String outcome) {
         var counter = meters.find("loyalty.review_rewards").tag("outcome", outcome).counter();
         return counter == null ? 0 : counter.count();
@@ -99,8 +109,8 @@ class ReviewRewardRpcTest {
         });
         verifyNoInteractions(loyalty);
 
-        when(loyalty.grantReviewReward(guest, booking)).thenReturn(new ReviewRewardOutcome(ReviewRewardOutcome.Kind.GRANTED, 20));
-        when(loyalty.revokeReviewReward(guest, booking)).thenReturn(new ReviewRewardOutcome(ReviewRewardOutcome.Kind.REVOKED, 20));
+        when(loyalty.grantReviewReward(guest, booking, ReviewRewardSubject.HOTEL_BOOKING)).thenReturn(new ReviewRewardOutcome(ReviewRewardOutcome.Kind.GRANTED, 20));
+        when(loyalty.revokeReviewReward(guest, booking, ReviewRewardSubject.HOTEL_BOOKING)).thenReturn(new ReviewRewardOutcome(ReviewRewardOutcome.Kind.REVOKED, 20));
         var hotel = as("hotel-service", "HOTEL_SERVICE");
         var granted = hotel.grantReviewReward(request());
         assertThat(granted.getOutcome()).isEqualTo("GRANTED");
@@ -132,7 +142,7 @@ class ReviewRewardRpcTest {
 
     @Test void dependencyOutagesAreRetryableAndLedgerConflictsAreParked() {
         var hotel = as("hotel-service", "HOTEL_SERVICE");
-        when(loyalty.grantReviewReward(guest, booking))
+        when(loyalty.grantReviewReward(guest, booking, ReviewRewardSubject.HOTEL_BOOKING))
                 .thenThrow(new RegulationUnavailableException("synthetic"))
                 .thenThrow(new org.springframework.dao.DataAccessResourceFailureException("synthetic"))
                 .thenThrow(new org.springframework.dao.CannotAcquireLockException("synthetic"))
@@ -143,7 +153,7 @@ class ReviewRewardRpcTest {
         assertThat(grantCode(hotel, request())).isEqualTo(Status.Code.UNAVAILABLE);
         assertThat(grantCode(hotel, request())).isEqualTo(Status.Code.FAILED_PRECONDITION);
         assertThat(grantCode(hotel, request())).isEqualTo(Status.Code.FAILED_PRECONDITION);
-        when(loyalty.revokeReviewReward(any(), any())).thenThrow(new ResponseStatusException(HttpStatus.CONFLICT, "synthetic"));
+        when(loyalty.revokeReviewReward(any(), any(), any())).thenThrow(new ResponseStatusException(HttpStatus.CONFLICT, "synthetic"));
         assertThat(revokeCode(hotel)).isEqualTo(Status.Code.FAILED_PRECONDITION);
         assertThat(counted("UNAVAILABLE")).isEqualTo(3);
         assertThat(counted("FAILED_PRECONDITION")).isEqualTo(3);
@@ -151,7 +161,7 @@ class ReviewRewardRpcTest {
 
     @Test void noLogLineNamesTheBookingOrTheGuest() {
         var hotel = as("hotel-service", "HOTEL_SERVICE");
-        when(loyalty.grantReviewReward(guest, booking)).thenReturn(new ReviewRewardOutcome(ReviewRewardOutcome.Kind.GRANTED, 20))
+        when(loyalty.grantReviewReward(guest, booking, ReviewRewardSubject.HOTEL_BOOKING)).thenReturn(new ReviewRewardOutcome(ReviewRewardOutcome.Kind.GRANTED, 20))
                 .thenThrow(new ResponseStatusException(HttpStatus.CONFLICT, "synthetic"))
                 .thenThrow(new IllegalStateException("synthetic " + booking + " " + guest));
         hotel.grantReviewReward(request());
@@ -159,5 +169,52 @@ class ReviewRewardRpcTest {
         assertThat(grantCode(hotel, request())).isEqualTo(Status.Code.INTERNAL);
         String logs = captured.list.stream().map(ILoggingEvent::getFormattedMessage).collect(Collectors.joining("\n"));
         assertThat(logs).contains("GRANTED").doesNotContain(booking.toString(), guest.toString(), review.toString());
+    }
+
+    @Test void transportAndTourServicesCanSettleLegRewardsWithTheirExactIdentity() {
+        when(loyalty.grantReviewReward(guest, booking, ReviewRewardSubject.ORDER_LEG)).thenReturn(new ReviewRewardOutcome(ReviewRewardOutcome.Kind.GRANTED, 20));
+        when(loyalty.revokeReviewReward(guest, booking, ReviewRewardSubject.ORDER_LEG)).thenReturn(new ReviewRewardOutcome(ReviewRewardOutcome.Kind.REVOKED, 20));
+        for (var caller : List.of(as("transport-service", "TRANSPORT_SERVICE"), as("tour-service", "TOUR_SERVICE"))) {
+            assertThat(caller.grantReviewReward(legRequest()).getOutcome()).isEqualTo("GRANTED");
+            assertThat(caller.revokeReviewReward(legRequest()).getOutcome()).isEqualTo("REVOKED");
+        }
+        verify(loyalty, times(2)).grantReviewReward(guest, booking, ReviewRewardSubject.ORDER_LEG);
+        verify(loyalty, times(2)).revokeReviewReward(guest, booking, ReviewRewardSubject.ORDER_LEG);
+        assertThat(counted("GRANTED", "ORDER_LEG")).isEqualTo(2);
+        assertThat(counted("REVOKED", "ORDER_LEG")).isEqualTo(2);
+        assertThat(counted("GRANTED", "HOTEL_BOOKING")).isZero();
+    }
+
+    @Test void mismatchedProviderIdentitiesAndOtherCallersAreDeniedLegRewards() {
+        var denied = List.of(Map.entry("tour-service", "TRANSPORT_SERVICE"), Map.entry("transport-service", "TOUR_SERVICE"),
+                Map.entry("transport-service", "HOTEL_SERVICE"), Map.entry("hotel-service", "TOUR_SERVICE"),
+                Map.entry("order-service", "TRANSPORT_SERVICE"), Map.entry("booking-service", "BOOKING_SERVICE"),
+                Map.entry(guest.toString(), "CUSTOMER"), Map.entry(UUID.randomUUID().toString(), "OPERATOR"),
+                Map.entry(UUID.randomUUID().toString(), "TRANSPORT_OPERATOR"), Map.entry(UUID.randomUUID().toString(), "TOUR_OPERATOR"),
+                Map.entry(UUID.randomUUID().toString(), "ADMIN"));
+        denied.forEach(entry -> {
+            String subject = entry.getKey(), role = entry.getValue();
+            var caller = as(subject, role);
+            assertThat(grantCode(caller, legRequest())).as(subject + "/" + role).isEqualTo(Status.Code.PERMISSION_DENIED);
+            assertThat(assertThrows(StatusRuntimeException.class, () -> caller.revokeReviewReward(legRequest())).getStatus().getCode())
+                    .as(subject + "/" + role).isEqualTo(Status.Code.PERMISSION_DENIED);
+        });
+        verifyNoInteractions(loyalty);
+    }
+
+    @Test void eachCallerMustSendTheSubjectItOwns() {
+        var hotel = as("hotel-service", "HOTEL_SERVICE");
+        assertThat(grantCode(hotel, legRequest())).isEqualTo(Status.Code.INVALID_ARGUMENT);
+        assertThat(assertThrows(StatusRuntimeException.class, () -> hotel.revokeReviewReward(legRequest())).getStatus().getCode())
+                .isEqualTo(Status.Code.INVALID_ARGUMENT);
+        for (var provider : List.of(as("transport-service", "TRANSPORT_SERVICE"), as("tour-service", "TOUR_SERVICE"))) {
+            assertThat(grantCode(provider, request())).isEqualTo(Status.Code.INVALID_ARGUMENT);
+            assertThat(revokeCode(provider)).isEqualTo(Status.Code.INVALID_ARGUMENT);
+            assertThat(grantCode(provider, request().toBuilder().setSubjectValue(7).build())).isEqualTo(Status.Code.INVALID_ARGUMENT);
+        }
+        verifyNoInteractions(loyalty);
+        assertThat(counted("INVALID_ARGUMENT", "ORDER_LEG")).isEqualTo(2);
+        assertThat(counted("INVALID_ARGUMENT", "HOTEL_BOOKING")).isEqualTo(4);
+        assertThat(counted("INVALID_ARGUMENT", "UNRECOGNIZED")).isEqualTo(2);
     }
 }

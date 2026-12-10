@@ -15,6 +15,8 @@ public class LoyaltyCommand {
     @Column(nullable = false, length = 16) private String commandType;
     @Column(nullable = false) private UUID userId;
     @Column(length = 128) private String parentRef;
+    /** Null on receipts that predate the column; a null review receipt is a hotel booking's. */
+    @Enumerated(EnumType.STRING) @Column(length = 16) private ReviewRewardSubject reviewSubject;
     private BigDecimal inputAmount;
     private Long inputPoints;
     private BigDecimal resultAmount;

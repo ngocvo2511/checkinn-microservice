@@ -1,5 +1,7 @@
 syntax = "proto3";
 
+import "google/protobuf/empty.proto";
+
 option java_multiple_files = true;
 option java_package = "com.checkinn.user.grpc";
 option java_outer_classname = "UserProto";
@@ -8,6 +10,7 @@ service UserService {
   rpc RegisterUser (RegisterRequest) returns (UserResponse);
   rpc GetUserById (GetUserRequest) returns (UserResponse);
   rpc LoginUser (LoginRequest) returns (UserResponse);
+  rpc ResetPassword (ResetPasswordRequest) returns (google.protobuf.Empty);
   // Review rewards: only the hotel-service service identity (HOTEL_SERVICE) may call these.
   // UNAVAILABLE means retry; FAILED_PRECONDITION and INVALID_ARGUMENT mean park for review.
   rpc GrantReviewReward (ReviewRewardRequest) returns (ReviewRewardResult);
@@ -46,10 +49,22 @@ message LoginRequest {
   string password = 2;
 }
 
+message ResetPasswordRequest {
+  string email = 1;
+  string newPassword = 2;
+}
+
+// UNSPECIFIED is what older hotel-service builds send, so it must keep meaning a hotel booking.
+enum ReviewSubject {
+  REVIEW_SUBJECT_UNSPECIFIED = 0;
+  ORDER_LEG = 1;
+}
+
 message ReviewRewardRequest {
   string bookingId = 1;
   string userId = 2;
   string reviewId = 3;
+  ReviewSubject subject = 4;
 }
 
 // outcome: GRANTED | ALREADY_GRANTED | BLOCKED_BY_REVOCATION | REVOKED | ALREADY_REVOKED | NOTHING_TO_REVOKE
