@@ -46,6 +46,8 @@ class AgentApiConversationStoreFailureTest {
         String body = response.getContentAsString(StandardCharsets.UTF_8);
         assertThat(response.getStatus()).as(body).isEqualTo(503);
         assertThat(JSON.readTree(body).path("code").asText()).isEqualTo("DEPENDENCY_UNAVAILABLE");
+        assertThat(JSON.readTree(body).path("retryable").isBoolean()).as(body).isTrue();
+        assertThat(JSON.readTree(body).path("retryable").booleanValue()).as("Phase 6A: store outage is retryable").isTrue();
         assertThat(body).doesNotContain(token, Integer.toString(PORT), "127.0.0.1", "edis", "Exception", "agent:conversation", USERS.get("A"));
         assertThat(MODEL_CALLS.get()).isEqualTo(models); assertThat(DISPATCHES.size()).isEqualTo(dispatches);
     }

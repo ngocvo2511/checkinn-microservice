@@ -163,11 +163,11 @@ class GatewayOrderedIngressE2ETest {
         var values = r.headers().getOrDefault("cache-control", List.of());
         return !values.isEmpty() && values.stream().allMatch(v -> v.trim().equals("no-store"));
     }
-    /** Envelope keys only: a superseded/rejected response carries no turn content. */
+    /** Envelope keys only (Phase 6A adds the boolean retryable): a superseded/rejected response carries no turn content. */
     static boolean contentFree(Http r) {
         if (r.json() == null) return false;
         var names = new HashSet<String>(); r.json().fieldNames().forEachRemaining(names::add);
-        return Set.of("timestamp", "status", "error", "code", "message", "path", "requestId").containsAll(names) && !r.body().contains("ref_");
+        return Set.of("timestamp", "status", "error", "code", "message", "path", "retryable", "requestId").containsAll(names) && !r.body().contains("ref_");
     }
     static boolean leakFree(String body) {
         if (body == null || body.isEmpty()) return true;

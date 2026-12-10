@@ -32,4 +32,16 @@ class PublicAgentApiDisabledTest {
         assertThat(out.path("scenarios").size()).isGreaterThanOrEqualTo(2);
         PublicAgentApiAcceptanceTest.assertAllPass(out);
     }
+
+    /** Phase 6A: AGENT_DISABLED keeps its 503 and code, and is not advertised as retryable (its own user-visible case). */
+    @Test void disabledEnvelopeIsNotRetryable() throws Exception {
+        var response = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/agent/conversations")
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON).content("{}")
+                .header("Authorization", "Bearer " + PublicApiHarness.token("VALID", "A"))).andReturn().getResponse();
+        var body = PublicApiHarness.JSON.readTree(response.getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
+        assertThat(response.getStatus()).isEqualTo(503);
+        assertThat(body.path("code").asText()).isEqualTo("AGENT_DISABLED");
+        assertThat(body.path("retryable").isBoolean()).isTrue();
+        assertThat(body.path("retryable").booleanValue()).isFalse();
+    }
 }
