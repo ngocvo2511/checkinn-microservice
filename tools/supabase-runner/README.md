@@ -151,7 +151,7 @@ First hosted upgrade (10/12/2026, user V1→V3, hotel V1→V2, booking V1→V2),
   every connection stops at `EVENT_TRIGGER_DRIFT_STOP` until the event-trigger policy is reviewed again. Compare the
   reviewed and live definitions read-only, have the change reviewed, write a new policy file and update
   `<owner>.eventTriggerReviewFile`/`Sha256`. Never generate the policy from the live database unreviewed.
-  Revenue and regulations still carry the old policy.
+  Revenue had the same change and was re-reviewed the same day; regulations did not change.
 - Projects bootstrapped before post-migration hashes have no `<owner>.upgradeInventorySha256`; the first pin is the
   reviewed `preflight-upgrade` hash. Re-pin after the upgrade and after the runtime grants.
 - A follow-up that adds tables needs the runtime grants again: regenerate `03-postmigration-grants.sql` with

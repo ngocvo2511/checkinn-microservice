@@ -166,8 +166,8 @@ Gemini: không gọi. Chạy Docker với key và xác nhận đã gỡ khỏi m
   nên frontend coi là `false` và dùng luồng tải lại trạng thái như trước.
 - DB test hiện có lệch schema với `origin/master` (mục 5). Stack Test đầy đủ không lên được cho tới khi chạy
   `docker/migrate-test-canonical.py`. Ba DB hosted (user, hotel, booking) đã migrate ở mục 8.
-- Policy event trigger của revenue và regulations chưa cập nhật theo bản watcher PostgREST mới của Supabase: mọi lệnh
-  `HostedRunner` tới hai project này sẽ dừng ở `EVENT_TRIGGER_DRIFT_STOP` cho tới khi duyệt lại như user/booking.
+- Supabase có thể tiếp tục đổi các hàm watcher PostgREST trên project của mình. Khi đó lệnh `HostedRunner` dừng ở
+  `EVENT_TRIGGER_DRIFT_STOP` và policy phải được duyệt lại như mục 8.
 - Luồng xác nhận đề xuất của HYBRID (`/confirmations`) chưa có bằng chứng trong Docker (mục 9, kịch bản E).
 
 ## 7. Sửa sau review (2 lỗi)
@@ -214,7 +214,8 @@ hai dòng đó; key chỉ còn trong môi trường User. Sau đó gặp lần l
    `pgrst_ddl_watch` và `pgrst_drop_watch` khác. Supabase đã cập nhật hai watcher PostgREST (bỏ qua thêm các schema
    `auth`, `realtime`, `_realtime`, `storage`; lấy schema của trigger/rule theo bảng). Thân vẫn chỉ `NOTIFY pgrst`; owner,
    ACL, security definer, config, tag, event không đổi. Người dùng duyệt; ghi policy mới cho user và booking (file cũ giữ
-   nguyên). Revenue và regulations cũng đã nhận bản cập nhật này nhưng không cần migrate, nên chưa đổi policy (xem rủi ro).
+   nguyên). Sau đó kiểm tra thêm: revenue cũng lệch đúng như vậy (nội dung live giống hệt từng byte bản đã duyệt của user),
+   đã duyệt và ghi policy mới; regulations không lệch. `preflight-upgrade` revenue PASS (V1, không có gì chờ áp).
 3. Ghim `upgradeInventorySha256` lần đầu từ `preflight-upgrade` đã duyệt (các project được dựng bằng runner cũ).
 4. File approval `canonical-upgrade` cho từng DB: đúng hash file chờ áp, 6 mục người dùng đồng ý trong chat, hạn 6 giờ,
    không có container ứng dụng nào chạy. `upgrade` cả 3: exit 0. `preflight-upgrade` sau đó: hotel `appliedVersion=2`,
@@ -265,8 +266,8 @@ Kiểm tra rò rỉ: log của cả 12 container không có chuỗi dạng key G
 **Dọn dữ liệu test:**
 - Supabase user DB: xóa 3 dòng của tài khoản tổng hợp (`otps`, `user_profiles`, `users`) bằng công cụ xóa có guard
   (chỉ `DELETE … WHERE`, số dòng phải đúng dự kiến), có bản sao lưu riêng tư trước khi xóa. Quét lại user, hotel,
-  booking: 0 dòng nhắc tới tài khoản. Revenue và regulations không quét được (chặn bởi drift event trigger ở trên);
-  agent chỉ đọc và không đặt phòng nên không có sự kiện tài chính hay quy định nào sinh ra.
+  booking: 0 dòng nhắc tới tài khoản. Revenue và regulations (quét sau khi duyệt policy revenue):
+  0 dòng.
 - Redis của session: xóa 9 khóa `agent:conversation:*` (toàn bộ do lần chạy này tạo; sau đó `dbsize=0`).
 - Mailpit: xóa 1 thư OTP.
 
