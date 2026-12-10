@@ -2246,3 +2246,26 @@ python -X utf8 docker/order-saga-smoke.py                     # needs VNPAY_TMN_
 editing departure times on the test clone, sets `REVIEW_REWARD_POINTS` to 20 for the run and restores it, and removes its
 fixtures. It also checks that `/api/tours/legs/{id}/review` and `/api/tours/reviews/{id}` are not shadowed by
 `/api/tours/{tourId}`.
+## Trip leg reminders (09/12/2026)
+
+order-service queues one `order.leg.reminder` per confirmed leg once its service starts within the next 24 h;
+notification-service emails it to the order contact. A leg confirmed less than 24 h before it starts is marked
+`LATE_CONFIRMATION` and gets no reminder (the guest has just seen the confirmation). Cancelled legs and legs that already started are never reminded.
+
+- **Deploy order:** notification-service first (it learns the `order.leg.reminder` route and template), then order-service
+  (Flyway `V6` adds `order_legs.reminder_queued_at` and `reminder_skip_reason`).
+- **Switch:** `ORDER_REMINDERS_ENABLED` (`order.reminders.enabled`, default `true`); `false` stops the job without a redeploy of other services.
+- **Cadence:** `ORDER_REMINDERS_FIXED_DELAY` (`order.reminders.fixed-delay`, default `PT5M`). The Test overlay sets `PT5S`.
+- **Link base:** `FRONTEND_BASE_URL` for notification-service (default `http://localhost:3000`) builds the order link in the email.
+- **Metric:** `order.leg_reminders{result=queued|skipped_late}`.
+- **Skipped legs:**
+
+```sql
+SELECT id, order_id, service_starts_at, reminder_skip_reason FROM order_legs
+WHERE reminder_queued_at IS NOT NULL AND reminder_skip_reason IS NOT NULL;
+```
+
+Check (test overlay only): rebuild and Up notification-service, then order-service (with the throwaway `VNPAY_*` shell variables from the order saga
+section), then `python -X utf8 docker/trip-reminder-smoke.py`. It confirms real orders, then edits only the order-service test clone
+(confirmation transition moved back 2 days, leg start 23 h ahead) and counts reminder emails in Mailpit: one reminder, none for a late
+confirmation, none for a cancelled leg, still one after more job runs.

@@ -33,6 +33,7 @@ public class OrderEvents {
     public static final String ORDER_CONFIRMED = "order.confirmed";
     public static final String ORDER_REFUND_COMPLETED = "order.refund.completed";
     public static final String ORDER_LEG_CANCELLED_BY_PROVIDER = "order.leg.cancelled_by_provider";
+    public static final String ORDER_LEG_REMINDER = "order.leg.reminder";
     private static final DateTimeFormatter DAY_MONTH = DateTimeFormatter.ofPattern("dd/MM");
 
     private final OrderEventOutboxRepository outbox;
@@ -104,6 +105,24 @@ public class OrderEvents {
         payload.put("refundAmount", refund == null ? 0 : refund.getAmount());
         payload.put("pointsReturned", refund == null ? 0 : refund.getPointsReturned());
         save(eventId, order, ORDER_LEG_CANCELLED_BY_PROVIDER, payload, now);
+    }
+
+    /**
+     * Once per leg. Returns false when the entry already exists, which happens when an earlier run wrote it but did
+     * not get to mark the leg.
+     */
+    public boolean legReminder(Order order, OrderLeg leg) {
+        UUID eventId = CommandIds.event(leg.getId(), ORDER_LEG_REMINDER);
+        if (outbox.existsById(eventId)) return false;
+        Instant now = clock.instant();
+        ObjectNode payload = common(eventId, "OrderLegReminder", now, order);
+        payload.put("orderTitle", order.getTitle());
+        payload.put("orderUrlPath", "/orders/" + order.getId());
+        ObjectNode line = legLine(leg, 0);
+        line.remove("netAmount");
+        payload.set("leg", line);
+        save(eventId, order, ORDER_LEG_REMINDER, payload, now);
+        return true;
     }
 
     private void save(UUID eventId, Order order, String routingKey, ObjectNode payload, Instant now) {

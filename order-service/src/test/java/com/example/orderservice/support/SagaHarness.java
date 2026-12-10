@@ -8,6 +8,8 @@ import com.example.orderservice.loyalty.LoyaltyCommands;
 import com.example.orderservice.loyalty.LoyaltyDispatcher;
 import com.example.orderservice.loyalty.LoyaltyProperties;
 import com.example.orderservice.order.OrderPointsService;
+import com.example.orderservice.reminder.LegReminderService;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import com.example.orderservice.repository.OrderLoyaltyCommandRepository;
 import com.example.orderservice.admin.AdminAttentionService;
 import com.example.orderservice.admin.AdminLoyaltyService;
@@ -163,6 +165,8 @@ public final class SagaHarness {
     public final LoyaltyDispatcher loyaltyDispatcher;
     public final LegCompletionService completions;
     public final OrderPointsService points;
+    public final SimpleMeterRegistry meters = new SimpleMeterRegistry();
+    public final LegReminderService reminders;
 
     public SagaHarness() {
         orders = db.repository(OrderRepository.class, Order.class, Map.of(
@@ -183,7 +187,12 @@ public final class SagaHarness {
                 "findAttentionIds", a -> page(rows(Order.class)
                         .filter(this::needsAttention)
                         .sorted(Comparator.comparing(Order::getUpdatedAt)).map(Order::getId).toList(), (Pageable) a[2])));
-        legs = db.repository(OrderLegRepository.class, OrderLeg.class, Map.of(
+        legs = db.repository(OrderLegRepository.class, OrderLeg.class, merged(Map.of(
+                "findDueForReminder", a -> rows(OrderLeg.class).filter(l -> reminderDue(l, (Collection<?>) a[0], (Instant) a[1], (Instant) a[2]))
+                        .sorted(Comparator.comparing(OrderLeg::getServiceStartsAt)).map(OrderLeg::getId).toList(),
+                "claimForReminder", a -> find(OrderLeg.class, a[0])
+                        .filter(l -> reminderDue(l, List.of(OrderState.CONFIRMED, OrderState.PARTIALLY_CONFIRMED), (Instant) a[1], (Instant) a[2]))
+                        .map(l -> locked("reminderLeg", l))), Map.of(
                 "findByOrderIdForUpdate", a -> locked("legs", rows(OrderLeg.class).filter(l -> l.getOrderId().equals(a[0]))
                         .sorted(Comparator.comparing(l -> l.getId().toString())).toList()),
                 "findByOrderIdOrderByCreatedAtAsc", a -> rows(OrderLeg.class).filter(l -> l.getOrderId().equals(a[0]))
@@ -204,7 +213,7 @@ public final class SagaHarness {
                         .filter(l -> !((Collection<?>) a[1]).contains(find(Order.class, l.getOrderId()).orElseThrow().getState()))
                         .filter(l -> l.getState() != LegState.DROPPED && l.getState() != LegState.CANCELLED
                                 && l.getState() != LegState.CONFIRM_FAILED)
-                        .map(OrderLeg::getTripItemId).toList()));
+                        .map(OrderLeg::getTripItemId).toList())));
         allocations = db.repository(AllocationRepository.class, Allocation.class, Map.of(
                 "findByOrderIdForUpdate", a -> locked("allocations", byOrder(Allocation.class, Allocation::getOrderId, a[0])),
                 "findByOrderId", a -> byOrder(Allocation.class, Allocation::getOrderId, a[0])));
@@ -245,6 +254,9 @@ public final class SagaHarness {
         transitions = db.repository(OrderTransitionRepository.class, OrderTransition.class, Map.of(
                 "findByOrderIdOrderByIdDesc", a -> rows(OrderTransition.class).filter(t -> t.getOrderId().equals(a[0]))
                         .sorted(Comparator.comparing(OrderTransition::getId).reversed()).limit(((Pageable) a[1]).getPageSize()).toList(),
+                "findFirstByOrderIdAndEntityAndToStateInOrderByIdAsc", a -> rows(OrderTransition.class)
+                        .filter(t -> t.getOrderId().equals(a[0]) && t.getEntity() == a[1] && ((Collection<?>) a[2]).contains(t.getToState()))
+                        .min(Comparator.comparing(OrderTransition::getId)),
                 "findByOrderIdInAndReasonIn", a -> rows(OrderTransition.class)
                         .filter(t -> ((Collection<?>) a[0]).contains(t.getOrderId()) && ((Collection<?>) a[1]).contains(t.getReason()))
                         .toList()));
@@ -307,8 +319,22 @@ public final class SagaHarness {
         loyaltyDispatcher = new LoyaltyDispatcher(loyaltyCommands, loyaltyRecords, locks, ledger, engine, orderEvents, userLoyalty,
                 new NoTransactions(), properties, LoyaltyProperties.defaults(), clock);
         completions = new LegCompletionService(legs, locks, loyalty, processedEvents, clock);
+        reminders = new LegReminderService(legs, orders, transitions, orderEvents, meters, clock);
         points = new OrderPointsService(locks, loyalty, loyaltyRecords, loyaltyDispatcher, loyaltyCommands, ledger, queries,
                 new NoTransactions());
+    }
+
+    private static <K, V> Map<K, V> merged(Map<K, V> first, Map<K, V> second) {
+        Map<K, V> all = new HashMap<>(first);
+        all.putAll(second);
+        return all;
+    }
+
+    private boolean reminderDue(OrderLeg leg, Collection<?> orderStates, Instant from, Instant until) {
+        Instant start = leg.getServiceStartsAt();
+        return leg.getState() == LegState.CONFIRMED && leg.getReminderQueuedAt() == null && start != null
+                && start.isAfter(from) && !start.isAfter(until)
+                && orderStates.contains(find(Order.class, leg.getOrderId()).orElseThrow().getState());
     }
 
     private boolean needsAttention(Order order) {

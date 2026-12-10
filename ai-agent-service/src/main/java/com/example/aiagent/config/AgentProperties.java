@@ -24,7 +24,8 @@ public record AgentProperties(
         @DefaultValue("2") int toolRounds,
         @DefaultValue("0") int automaticRetries,
         @DefaultValue("false") boolean logPayloads,
-        @DefaultValue("DETERMINISTIC") Nlu nlu) {
+        @DefaultValue("DETERMINISTIC") Nlu nlu,
+        @DefaultValue("IN_MEMORY") String conversationStore) {
     public enum Provider { FAKE, GEMINI, OPENAI }
     /**
      * Phase 4 NLU routing. DETERMINISTIC (default): regex grammar only, no model call on the public path. HYBRID: the
@@ -32,24 +33,42 @@ public record AgentProperties(
      * sentence only, phone/e-mail masked) to the v2 extraction contract, whose output is re-checked by code.
      */
     public enum Nlu { DETERMINISTIC, HYBRID }
+    /**
+     * Phase 5 step 1: where conversations live. IN_MEMORY (default) loses them on restart; REDIS keeps them in the CheckInn
+     * Redis (single service instance only). Any other value, including other spellings, stops startup: never guessed.
+     */
+    public enum ConversationStoreType { IN_MEMORY, REDIS }
 
     @ConstructorBinding
     public AgentProperties {
         if (nlu == null) nlu = Nlu.DETERMINISTIC;
+        if (conversationStore == null) conversationStore = ConversationStoreType.IN_MEMORY.name();
+        if (!conversationStore.equals(ConversationStoreType.IN_MEMORY.name()) && !conversationStore.equals(ConversationStoreType.REDIS.name()))
+            throw new IllegalArgumentException("checkinn.agent.conversation-store must be IN_MEMORY or REDIS");
     }
+
+    /** Phase 4 shape: in-memory conversations. */
+    public AgentProperties(boolean enabled, Provider provider, String modelId, String apiKeyEnvironmentVariable,
+                           Duration modelTimeout, Duration toolTimeout, Duration turnDeadline, int httpAttempts,
+                           int toolProposals, int modelRequests, int toolRounds, int automaticRetries, boolean logPayloads, Nlu nlu) {
+        this(enabled, provider, modelId, apiKeyEnvironmentVariable, modelTimeout, toolTimeout, turnDeadline, httpAttempts,
+                toolProposals, modelRequests, toolRounds, automaticRetries, logPayloads, nlu, ConversationStoreType.IN_MEMORY.name());
+    }
+
+    public ConversationStoreType conversationStoreType() { return ConversationStoreType.valueOf(conversationStore); }
 
     /** Pre-Phase-4 shape: deterministic NLU. */
     public AgentProperties(boolean enabled, Provider provider, String modelId, String apiKeyEnvironmentVariable,
                            Duration modelTimeout, Duration toolTimeout, Duration turnDeadline, int httpAttempts,
                            int toolProposals, int modelRequests, int toolRounds, int automaticRetries, boolean logPayloads) {
         this(enabled, provider, modelId, apiKeyEnvironmentVariable, modelTimeout, toolTimeout, turnDeadline, httpAttempts,
-                toolProposals, modelRequests, toolRounds, automaticRetries, logPayloads, Nlu.DETERMINISTIC);
+                toolProposals, modelRequests, toolRounds, automaticRetries, logPayloads, Nlu.DETERMINISTIC, ConversationStoreType.IN_MEMORY.name());
     }
 
     /** Same limits with another NLU mode. */
     public AgentProperties withNlu(Nlu mode) {
         return new AgentProperties(enabled, provider, modelId, apiKeyEnvironmentVariable, modelTimeout, toolTimeout, turnDeadline,
-                httpAttempts, toolProposals, modelRequests, toolRounds, automaticRetries, logPayloads, mode);
+                httpAttempts, toolProposals, modelRequests, toolRounds, automaticRetries, logPayloads, mode, conversationStore);
     }
 
     @AssertTrue(message = "Agent configuration violates approved limits or provider/model selection")

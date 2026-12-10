@@ -19,13 +19,13 @@ import static org.assertj.core.api.Assertions.*;
  */
 class OrderedIngressTest {
     static final String A = USERS.get("A"), B = USERS.get("B");
-    InMemoryConversationStore inner; ConversationStore store; AgentOrchestrator agent; PublicAgentApplication app; ToolRegistry registry;
+    IngressStore inner; ConversationStore store; AgentOrchestrator agent; PublicAgentApplication app; ToolRegistry registry;
     final ExecutorService pool = Executors.newCachedThreadPool(Thread.ofPlatform().daemon().factory());
     final SimpleMeterRegistry meters = new SimpleMeterRegistry();
 
     @BeforeEach void start() {
         reset(); HookedConversationStore.clearHooks(); CLOCK.advance(Duration.ofHours(1));
-        inner = new InMemoryConversationStore(CLOCK); store = new HookedConversationStore(inner);
+        inner = newInner(); store = new HookedConversationStore(inner.store());
         var limits = OrchestrationTest.limits();
         registry = new ToolRegistry(true, URI.create("http://127.0.0.1:" + SERVER.getAddress().getPort()), Duration.ofSeconds(1), Duration.ofSeconds(5), CLOCK);
         agent = new AgentOrchestrator(limits, (request, control) -> {
@@ -37,6 +37,37 @@ class OrderedIngressTest {
         var release = gateRelease; if (release != null) release.countDown();
         HookedConversationStore.clearHooks(); pool.shutdownNow(); agent.close(); registry.close(); meters.close(); reset();
     }
+
+    /**
+     * Phase 5: the store under test plus its package-private ordering diagnostics. In memory here; subclasses run every
+     * case unchanged against the Redis store (offline emulator, and opt-in real Redis).
+     */
+    interface IngressStore {
+        ConversationStore store();
+        Optional<ConversationState> findById(String id);
+        long ingressGeneration(String id);
+        boolean messagePending(String id);
+        int coordinationEntries();
+        static IngressStore of(InMemoryConversationStore s) {
+            return new IngressStore() {
+                public ConversationStore store() { return s; }
+                public Optional<ConversationState> findById(String id) { return s.findById(id); }
+                public long ingressGeneration(String id) { return s.ingressGeneration(id); }
+                public boolean messagePending(String id) { return s.messagePending(id); }
+                public int coordinationEntries() { return s.coordinationEntries(); }
+            };
+        }
+        static IngressStore of(RedisConversationStore s) {
+            return new IngressStore() {
+                public ConversationStore store() { return s; }
+                public Optional<ConversationState> findById(String id) { return s.findById(id); }
+                public long ingressGeneration(String id) { return s.ingressGeneration(id); }
+                public boolean messagePending(String id) { return s.messagePending(id); }
+                public int coordinationEntries() { return s.coordinationEntries(); }
+            };
+        }
+    }
+    IngressStore newInner() { return IngressStore.of(new InMemoryConversationStore(CLOCK)); }
 
     Future<Object> send(String owner, String id, long revision, String text) {
         return pool.submit(() -> { try { return app.message(owner, id, revision, text); } catch (PublicAgentApplication.Rejected r) { return r.reason(); } });
