@@ -48,6 +48,7 @@ public class OperatorRevenueController {
             @RequestParam(required = false) String groupBy,
             @AuthenticationPrincipal Jwt actor) {
         requireAdmin(actor);
+        com.example.revenueservice.contract.UuidContract.required(operatorId);
         return service.revenue(Vertical.operatorVertical(vertical), operatorId, from, to, GroupBy.fromString(groupBy));
     }
 

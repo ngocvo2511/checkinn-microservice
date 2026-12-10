@@ -26,7 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(value = OperatorRevenueController.class, properties = {"spring.cloud.config.enabled=false", "spring.cloud.discovery.enabled=false"})
 @org.springframework.context.annotation.Import(SecurityConfig.class)
 class OperatorReportAuthorizationTest {
-    static final String ME = "operator-1", OTHER = "operator-2";
+    static final String ME = "operator-1", OTHER = "6f1b2c3d-1111-4222-8333-444455556666";
     static final String RANGE = "?from=2027-03-01&to=2027-03-31";
     @Autowired MockMvc mvc;
     @MockBean JwtDecoder decoder;
@@ -106,6 +106,12 @@ class OperatorReportAuthorizationTest {
                 .andExpect(status().isBadRequest());
         mvc.perform(get("/api/reports/admin/operators/" + OTHER + "/revenue" + RANGE).header("Authorization", "Bearer admin"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test void adminOperatorIdMustBeUuid() throws Exception {
+        mvc.perform(get("/api/reports/admin/operators/not-a-uuid/revenue" + RANGE + "&vertical=BUS").header("Authorization", "Bearer admin"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(service);
     }
 
     @Test void nonAdminsCannotUseAdminEndpoints() throws Exception {

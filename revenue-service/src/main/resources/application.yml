@@ -101,10 +101,10 @@ logging:
 
 transport:
   service:
-    url: ${TRANSPORT_SERVICE_URL:http://transport-service}
+    url: ${TRANSPORT_SERVICE_URL:http://transport-service:8093}
 tour:
   service:
-    url: ${TOUR_SERVICE_URL:http://tour-service}
+    url: ${TOUR_SERVICE_URL:http://tour-service:8094}
 revenue:
   sales-client:
     connect-timeout-ms: ${SALES_CLIENT_CONNECT_TIMEOUT_MS:2000}

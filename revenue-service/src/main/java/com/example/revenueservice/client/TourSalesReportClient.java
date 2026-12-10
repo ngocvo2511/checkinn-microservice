@@ -12,7 +12,7 @@ import java.time.Duration;
 public class TourSalesReportClient extends InternalSalesReportClient {
     @Autowired
     public TourSalesReportClient(RestTemplateBuilder builder,
-                                  @Value("${tour.service.url:http://tour-service}") String base,
+                                  @Value("${tour.service.url:http://tour-service:8094}") String base,
                                   @Value("${jwt.secret:${SECRET_KEY}}") String secret,
                                   @Value("${revenue.sales-client.connect-timeout-ms:2000}") long connectMs,
                                   @Value("${revenue.sales-client.read-timeout-ms:5000}") long readMs) {
