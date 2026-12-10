@@ -32,6 +32,12 @@ if ($Environment -eq 'Supabase') {
 # Test never reads the main Supabase .env or silently falls back to an example.
 $envFile = Join-Path $PSScriptRoot '.env.test'
 if (!(Test-Path -LiteralPath $envFile)) { throw 'Configure docker/.env.test from .env.test.example first.' }
+# The agent's Gemini key and operator attestations come only from the shell: an env file must not define them.
+# Names only (-Quiet): no value is read into output.
+$shellOnly = '^\s*(GEMINI_API_KEY|AGENT_GEMINI_MODEL_VERIFICATION|AGENT_GEMINI_ACCOUNT_REGION_FREE_TIER_VERIFICATION|AGENT_GEMINI_DATA_TERMS_VERIFICATION|AGENT_GEMINI_QUOTA_BILLING_VERIFICATION|AGENT_GEMINI_TRANSPORT_ACCEPTANCE)\s*='
+if (Select-String -LiteralPath $envFile -Pattern $shellOnly -Quiet) {
+    throw 'Remove the Gemini key/attestations from docker/.env.test; set them only in the shell environment.'
+}
 $composeArgs = @('compose', '--project-directory', $PSScriptRoot, '--env-file', $envFile,
     '-p', 'checkinn-test', '-f', (Join-Path $PSScriptRoot 'docker-compose.yml'),
     '-f', (Join-Path $PSScriptRoot 'docker-compose.test.yml'))

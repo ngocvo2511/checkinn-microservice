@@ -4,3 +4,7 @@ ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
 ARG SERVICE
 COPY --chown=app:app ${SERVICE}/target/*.jar /app/app.jar
+# An older :local base may predate /app/.local; the agent's named RPD volume must be owned by app, not root.
+USER root
+RUN mkdir -p /app/.local && chown app:app /app/.local
+USER app
