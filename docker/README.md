@@ -24,6 +24,42 @@ merely by selecting a mode. Check schema/source compatibility before rebuilding
 against a historical local test clone. Test runtime was configuration-validated
 during consolidation, not started against that retained clone.
 
+### Chat agent `ai-agent-service` in both modes (phase 6A, 10/12/2026)
+
+Both modes now start `ai-agent-service` (Test: profile `app`; Supabase: generated private compose). It has no
+database, no gRPC, no Eureka client and **no host port**: clients reach it only through the Gateway route
+`/api/agent/conversations` (`AGENT_SERVICE_URI=http://ai-agent-service:8092`; Gateway filters, 45 s route timeout
+and the discovery-locator exclusion are unchanged). Its READ calls go back through `http://api-gateway:8080`.
+
+| Variable (shell, optional) | Default in Docker | Meaning |
+| --- | --- | --- |
+| `AGENT_NLU` | `HYBRID` (user decision 09/12/2026) | `DETERMINISTIC` = regex only. `application.yml` default stays `DETERMINISTIC`. |
+| `AGENT_CONVERSATION_STORE` | `REDIS` | Conversations survive an agent restart. `IN_MEMORY` also accepted; any other value stops startup. |
+| `AGENT_GEMINI_RPD_LIMIT` | `500` | Requests per Pacific day per key/model, counted in volume `ai-agent-rpd` (`/app/.local`). |
+| `GEMINI_API_KEY` + 5 `AGENT_GEMINI_*` attestations | empty / `NOT_VERIFIED` | **Shell environment only.** |
+
+- The key and the five attestations (`AGENT_GEMINI_MODEL_VERIFICATION`,
+  `AGENT_GEMINI_ACCOUNT_REGION_FREE_TIER_VERIFICATION`, `AGENT_GEMINI_DATA_TERMS_VERIFICATION`,
+  `AGENT_GEMINI_QUOTA_BILLING_VERIFICATION`, `AGENT_GEMINI_TRANSPORT_ACCEPTANCE`) are never written to a file:
+  `stack.ps1` refuses them in `docker/.env.test`, and the Supabase runner refuses them in `docker/.env` and the private
+  session env (its generated compose holds only `${...}` references). Without them the agent starts
+  **DETERMINISTIC** with one WARN (`AGENT_NLU=HYBRID nhưng không dùng được Gemini`). See
+  `ai-agent-service/README.md` → "Chạy trong Docker" for enabling HYBRID.
+- Do not run `docker compose ... config` without `--quiet` while the key is set: it prints resolved values.
+- Smoke (running stack; prints case results only, never tokens or bodies):
+
+  ```powershell
+  python docker/agent-smoke.py                              # Test stack (project checkinn-test)
+  python docker/agent-smoke.py --project <session>-apps     # Supabase stack
+  ```
+
+  It checks the Gateway → agent route (401 envelope with `retryable=false`) and that the agent has no host port.
+  With `AGENT_SMOKE_LOGIN` / `AGENT_SMOKE_PASSWORD` set in the shell to an **existing** account of that stack it also
+  creates a conversation, sends one regex-complete sentence (no Gemini request) and restarts only the agent container
+  to check the conversation is still there (Redis store). It never creates accounts.
+- Host mode (`run-local-stack.py`) is unchanged: run the agent on the host with `ai-agent-service/run-hybrid-dev.ps1`
+  (the Gateway default `AGENT_SERVICE_URI` is `http://127.0.0.1:8092`).
+
 ### Test environment on the canonical schema (21/11/2026)
 
 Supersedes the clone-based Test setup below for daily work. The Test overlay now mounts
@@ -531,6 +567,7 @@ Không module nào có Dockerfile trước thay đổi này. Một Dockerfile d�
 | travel-social-service | 8089 | — | PostgreSQL `checkinn_social`, Redis, RabbitMQ, user-service REST, media and booking gRPC, place-service REST (`PLACE_SERVICE_URL`), hotel-service REST (`HOTEL_SERVICE_URL`) |
 | transport-service | 8093 | 9100 | PostgreSQL `checkinn_transport`, Redis (token revocation), RabbitMQ (`leg.events`), hotel-service REST (cities) |
 | tour-service | 8094 | 9101 | PostgreSQL `checkinn_tour`, Redis (token revocation), RabbitMQ (`leg.events`), hotel-service REST (cities), place-service REST |
+| ai-agent-service | 8092 (không mở ra host) | — | Redis (session + hội thoại), Gateway (READ); không DB, không Eureka; Gemini tùy chọn, key chỉ từ shell |
 | frontend (profile web) | 3000 | — | Next.js 16 / React 19, Gateway, NextAuth; Google OAuth tùy chọn |
 | redis / rabbitmq | 6379 / 5672 | — | Named volumes; RabbitMQ management 15672 |
 

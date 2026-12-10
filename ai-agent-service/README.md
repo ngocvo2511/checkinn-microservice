@@ -1,3 +1,29 @@
+## Chạy trong Docker (giai đoạn 6A, 10/12/2026)
+
+Báo cáo: [AI_AGENT_PHASE6A_DOCKER_AND_ERRORS_V1.md](../Docs/ai-agent/AI_AGENT_PHASE6A_DOCKER_AND_ERRORS_V1.md).
+
+- Cả hai chế độ `docker/stack.ps1` đều chạy agent: Test (`-Environment Test -Scope App|Full`) và Supabase (compose
+  riêng do `tools/supabase-runner/run-docker-stack.py` sinh ra). Agent không mở port ra host, chỉ đi qua Gateway
+  `/api/agent/conversations`. Không DB, không gRPC, không Eureka.
+- Mặc định trong Docker: `AGENT_NLU=HYBRID`, `AGENT_CONVERSATION_STORE=REDIS` (restart không mất chat),
+  `AGENT_GEMINI_RPD_LIMIT=500`, bộ đếm RPD trong volume `ai-agent-rpd`. Có thể đổi bằng biến shell cùng tên.
+- **Key và 5 xác nhận chỉ lấy từ shell** khi chạy `-Action Up`; không ghi vào `.env*` (script từ chối). Thiếu bất kỳ
+  cái nào thì agent chạy **DETERMINISTIC** và log một WARN. Bật HYBRID thật (người vận hành tự làm, sau khi tự rà
+  soát từng mục như checklist ở trên):
+
+  ```powershell
+  # Cùng một cửa sổ PowerShell; key không in ra màn hình.
+  $env:GEMINI_API_KEY = [Environment]::GetEnvironmentVariable('GEMINI_API_KEY','User')
+  # Năm biến AGENT_GEMINI_*: đặt VERIFIED trong shell này chỉ khi bạn đã tự xác nhận.
+  .\docker\stack.ps1 -Environment Test -Scope App -Action Up
+  ```
+
+  Kiểm tra log agent: có dòng `Gemini RPD (key ...)` và không có WARN `AGENT_NLU=HYBRID nhưng không dùng được Gemini`.
+- Smoke: `python docker/agent-smoke.py` (xem `docker/README.md`). Câu smoke đọc trọn bằng regex nên không tốn request Gemini.
+- Lỗi có `retryable` (giai đoạn 6A): envelope lỗi và lượt trả lời có thêm boolean `retryable`, lấy từ bảng cố định
+  `orchestration/RetryClassification`. Chỉ là gợi ý cho nút "Thử lại" do người dùng bấm; backend không tự thử lại,
+  không đổi status code, `code`, `category`, `outcome` hay `status`.
+
 ## Current: Redis conversation store (phase 5 step 1, 09/12/2026)
 
 Conversations can now survive a service restart. Report: [AI_AGENT_REDIS_CONVERSATION_STORE_V1.md](../Docs/ai-agent/AI_AGENT_REDIS_CONVERSATION_STORE_V1.md).
