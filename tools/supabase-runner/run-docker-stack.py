@@ -28,21 +28,24 @@ AGENT_SHELL_ONLY=('GEMINI_API_KEY','AGENT_GEMINI_MODEL_VERIFICATION','AGENT_GEMI
 def run(args, **kwargs):
     return subprocess.run(args,check=True,**kwargs)
 
-def agent_service(v,state):
-    """Same agent variables as the Test compose. Returned unescaped: its ${...} entries are Compose shell references."""
+def agent_service(v,state,escape):
+    """Same agent variables as the Test compose. Fixed values go through escape() like every other service; only the
+    ${...} entries added afterwards stay unescaped, because they are Compose references read from the `up` shell."""
     gateway=state.get('ports',{}).get('gateway',8080)
     env=dict(SECRET_KEY=v['SECRET_KEY'],JAVA_TOOL_OPTIONS='-Xmx256m -Duser.timezone=UTC',
              SPRING_CLOUD_CONFIG_ENABLED='false',SPRING_CONFIG_IMPORT='',SPRING_BOOT_ADMIN_CLIENT_ENABLED='false',
              SERVER_PORT=str(AGENT_PORT),AGENT_SERVER_ADDRESS='0.0.0.0',AGENT_GATEWAY_ORIGIN='http://api-gateway:'+str(gateway),
              REDIS_HOST='redis',REDIS_PORT='6379',SPRING_DATA_REDIS_HOST='redis',SPRING_DATA_REDIS_PORT='6379',
-             SPRING_DATA_REDIS_DATABASE='0',SPRING_DATA_REDIS_PASSWORD='',
-             AGENT_ENABLED='true',AGENT_CONVERSATION_STORE='${AGENT_CONVERSATION_STORE:-REDIS}',AGENT_NLU='${AGENT_NLU:-HYBRID}',
+             SPRING_DATA_REDIS_DATABASE='0',SPRING_DATA_REDIS_PASSWORD='',AGENT_ENABLED='true',
              AGENT_PROVIDER='GEMINI',GEMINI_MODEL_ID='gemini-3.5-flash-lite',CHECKINN_GEMINIRUNTIME_ENABLED='true',
              AGENT_GEMINI_LIVE_ENABLED='true',AGENT_GEMINI_SYNTHETIC_ONLY='true',AGENT_GEMINI_REVIEWED_MODEL_ID='gemini-3.5-flash-lite',
              AGENT_GEMINI_MAX_INPUT_TOKENS='16384',AGENT_GEMINI_MAX_OUTPUT_TOKENS='1024',AGENT_GEMINI_MAX_RUN_REQUESTS='1',
              AGENT_GEMINI_MAX_PROCESS_REQUESTS='60',AGENT_GEMINI_MAX_CONCURRENT_REQUESTS='1',AGENT_GEMINI_MAX_EXPOSURE_USD='1',
              AGENT_GEMINI_INPUT_USD_PER_MILLION_UPPER_BOUND='0.30',AGENT_GEMINI_OUTPUT_USD_PER_MILLION_UPPER_BOUND='2.50',
-             AGENT_GEMINI_RPD_LIMIT='${AGENT_GEMINI_RPD_LIMIT:-500}',AGENT_GEMINI_RPD_DIR='/app/.local/gemini-rpd')
+             AGENT_GEMINI_RPD_DIR='/app/.local/gemini-rpd')
+    env=escape(env)
+    env.update(AGENT_CONVERSATION_STORE='${AGENT_CONVERSATION_STORE:-REDIS}',AGENT_NLU='${AGENT_NLU:-HYBRID}',
+               AGENT_GEMINI_RPD_LIMIT='${AGENT_GEMINI_RPD_LIMIT:-500}')
     env['GEMINI_API_KEY']='${GEMINI_API_KEY:-}'
     for name in AGENT_SHELL_ONLY[1:]:env[name]='${'+name+':-NOT_VERIFIED}'
     return dict(image='checkinn/'+AGENT+':supabase-dev',
@@ -150,8 +153,9 @@ def prepare(require_healthy=False):
         if isinstance(x,list):return [escape(value) for value in x]
         return x
     config=escape(dict(name=state['composeProject']+'-apps',services=services,networks={'session':dict(external=True,name=network)}))
-    # Added after escaping: its ${...} references must stay Compose shell interpolation (no value is written here).
-    config['services'][AGENT]=agent_service(v,state)
+    # Added after escaping the other services: agent_service escapes its fixed values itself and keeps only its ${...}
+    # references as Compose shell interpolation (no key or attestation value is written here).
+    config['services'][AGENT]=agent_service(v,state,escape)
     config['volumes']={'ai-agent-rpd':{}}
     COMPOSE.write_text(json.dumps(config,indent=2)+'\n',encoding='utf-8')
     print('Prepared private Docker config: '+str(len(local.MODULES)+1)+' JVM services (including '+AGENT+') + frontend; '

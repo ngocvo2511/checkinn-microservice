@@ -49,7 +49,8 @@ class RuntimeConfigTest(unittest.TestCase):
         docker_spec.loader.exec_module(stack)
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            runtime = dict(SECRET_KEY='s' * 32, NEXTAUTH_SECRET='synthetic', CHECKINN_ENVIRONMENT='supabase', **(runtime_extra or {}))
+            runtime = dict(SECRET_KEY='s' * 32, NEXTAUTH_SECRET='synthetic', CHECKINN_ENVIRONMENT='supabase')
+            runtime.update(runtime_extra or {})
             values = dict(runtime, SUPABASE_DEV_DATABASES_READY='true', SUPABASE_DEV_INFRA_ISOLATED='true',
                           SUPABASE_DEV_RABBIT_USERNAME='synthetic', SUPABASE_DEV_RABBIT_PASSWORD='synthetic',
                           SUPABASE_DEV_RABBIT_VHOST='test', **(values_extra or {}))
@@ -94,6 +95,18 @@ class RuntimeConfigTest(unittest.TestCase):
         self.assertIn('8092/actuator/health', agent['healthcheck']['test'][1])
         # Other services keep the literal-dollar escaping of secrets.
         self.assertEqual(config['services']['api-gateway']['environment']['SECRET_KEY'], 's' * 32)
+
+    def test_agent_fixed_values_are_escaped_like_other_services(self):
+        secret = 'a$b' + 's' * 30
+        config = self._prepare_agent(runtime_extra={'SECRET_KEY': secret})
+        agent_env = config['services']['ai-agent-service']['environment']
+        gateway_env = config['services']['api-gateway']['environment']
+        self.assertEqual(gateway_env['SECRET_KEY'], 'a$$b' + 's' * 30)
+        self.assertEqual(agent_env['SECRET_KEY'], gateway_env['SECRET_KEY'])
+        # Only the designed shell references stay unescaped.
+        self.assertEqual(agent_env['GEMINI_API_KEY'], '${GEMINI_API_KEY:-}')
+        self.assertEqual(agent_env['AGENT_NLU'], '${AGENT_NLU:-HYBRID}')
+        self.assertEqual(agent_env['AGENT_GEMINI_TRANSPORT_ACCEPTANCE'], '${AGENT_GEMINI_TRANSPORT_ACCEPTANCE:-NOT_VERIFIED}')
 
     def test_agent_refuses_gemini_values_in_env_files(self):
         for source in ('runtime', 'values'):
