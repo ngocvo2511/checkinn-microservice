@@ -92,6 +92,12 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
         try {
             User user = userService.getUserById(UUID.fromString(request.getId()));
 
+            // Refresh must not mint a token for a locked account; other callers keep the existing contract.
+            if (com.example.userservice.security.UserRpcAccess.isAuthService() && !Boolean.TRUE.equals(user.getIsActive())) {
+                responseObserver.onError(Status.FAILED_PRECONDITION.withDescription("User inactive").asRuntimeException());
+                return;
+            }
+
             UserResponse response = UserResponse.newBuilder()
                     .setId(String.valueOf(user.getId()))
                     .setUsername(user.getUsername())

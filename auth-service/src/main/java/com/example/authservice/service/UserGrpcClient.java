@@ -46,6 +46,10 @@ public class UserGrpcClient {
         return authenticated().registerUser(request);
     }
 
+    public UserResponse getUserById(java.util.UUID userId) {
+        return authenticated().getUserById(GetUserRequest.newBuilder().setId(userId.toString()).build());
+    }
+
     public void resetPassword(String email, String newPassword) {
         ResetPasswordRequest request = ResetPasswordRequest.newBuilder()
                 .setEmail(email)

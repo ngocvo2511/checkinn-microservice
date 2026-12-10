@@ -15,9 +15,9 @@ class SessionTokenIssuanceTest {
     @Test void delayedCredentialResultRetainsItsCapturedFamilyInsteadOfGettingNewResetPrivileges() {
         UUID id=UUID.randomUUID();String captured=UUID.randomUUID().toString();var client=mock(UserGrpcClient.class);var jwt=signer();
         when(client.login("synthetic-user","synthetic-password")).thenReturn(UserResponse.newBuilder().setId(id.toString()).setRole("CUSTOMER").setSessionGeneration(captured).build());
-        var auth=new AuthService(client,jwt,mock(TokenRevocationService.class));
+        var auth=new AuthService(client,jwt,mock(TokenRevocationService.class),mock(RefreshTokenStore.class));
         var request=new LoginRequestDto();request.setUsernameOrEmail("synthetic-user");request.setPassword("synthetic-password");
-        var result=auth.login(request);
+        var result=auth.login(request).response();
         assertTrue(captured.equals(jwt.parseToken(result.getToken()).getBody().get("sessionGeneration",String.class)));
     }
     @Test void separateLoginsHaveDifferentTokenIdsEvenWithinOneClockSecond() {

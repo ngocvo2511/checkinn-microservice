@@ -20,7 +20,7 @@ class AuthServiceTest {
         userGrpcClient = mock(UserGrpcClient.class);
         JwtService jwtService = mock(JwtService.class);
         TokenRevocationService tokenRevocationService = mock(TokenRevocationService.class);
-        authService = new AuthService(userGrpcClient, jwtService, tokenRevocationService);
+        authService = new AuthService(userGrpcClient, jwtService, tokenRevocationService, mock(RefreshTokenStore.class));
     }
 
     @Test

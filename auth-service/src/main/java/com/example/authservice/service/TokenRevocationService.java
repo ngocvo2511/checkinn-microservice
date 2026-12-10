@@ -41,6 +41,23 @@ public class TokenRevocationService {
         }
     }
 
+    /** Empty for an account whose sessions were never rotated (legacy family). */
+    public String currentGeneration(java.util.UUID userId) {
+        String current;
+        try {
+            current=redisTemplate.opsForValue().get(userGenerationPrefix+userId);
+        } catch(RuntimeException error) {
+            throw new SessionStoreUnavailableException();
+        }
+        if(current==null)return "";
+        try {
+            java.util.UUID.fromString(current);
+            return current;
+        } catch(IllegalArgumentException error) {
+            throw new SessionStoreUnavailableException();
+        }
+    }
+
     public void revoke(String token, Date expiresAt) {
         Duration ttl = Duration.between(Instant.now(), expiresAt.toInstant());
         if (ttl.isNegative() || ttl.isZero()) {

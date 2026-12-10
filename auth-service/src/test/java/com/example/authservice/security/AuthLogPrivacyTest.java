@@ -48,21 +48,22 @@ class AuthLogPrivacyTest {
     }
     @Test void successfulHttpLoginLogsOutcomeWithoutIdentityOrCredentials() {
         var auth=mock(AuthService.class);var request=request();
-        when(auth.login(request)).thenReturn(AuthResponseDto.builder().userId(UUID.randomUUID()).email(email).token(credential).role("USER").build());
-        assertThat(new AuthController(auth,mock(OtpService.class)).login(request).getStatusCode().value()).isEqualTo(200);
+        when(auth.login(request)).thenReturn(new AuthenticatedSession(AuthResponseDto.builder().userId(UUID.randomUUID()).email(email).token(credential).role("USER").build(),
+                new RefreshTokenStore.IssuedToken(credential,"synthetic-family",java.time.Instant.now().plusSeconds(60))));
+        assertThat(new AuthController(auth,mock(OtpService.class),mock(com.example.authservice.service.SessionService.class),new com.example.authservice.controller.RefreshCookies(true)).login(request).getStatusCode().value()).isEqualTo(200);
         safeLogs();
     }
     @Test void failedHttpLoginDoesNotLogExceptionMessagesOrNestedCredentialCauses() {
         var auth=mock(AuthService.class);var request=request();var failure=new IllegalStateException(payload+email,new RuntimeException(credential));
         when(auth.login(request)).thenThrow(failure);
-        assertThatThrownBy(()->new AuthController(auth,mock(OtpService.class)).login(request)).isSameAs(failure);
+        assertThatThrownBy(()->new AuthController(auth,mock(OtpService.class),mock(com.example.authservice.service.SessionService.class),new com.example.authservice.controller.RefreshCookies(true)).login(request)).isSameAs(failure);
         safeLogs();
     }
     @Test void debugServiceLoginKeepsTokenResponseButNotIdentityInLogs() {
         var users=mock(UserGrpcClient.class);var jwt=mock(JwtService.class);var request=request();UUID id=UUID.randomUUID();
         var user=com.checkinn.user.grpc.UserResponse.newBuilder().setId(id.toString()).setUsername(email).setEmail(email).setRole("USER").build();
         when(users.login(email,credential)).thenReturn(user);when(jwt.generateToken(id,"USER","")).thenReturn(credential);
-        assertThat(new AuthService(users,jwt,mock(TokenRevocationService.class)).login(request).getToken()).isEqualTo(credential);
+        assertThat(new AuthService(users,jwt,mock(TokenRevocationService.class),mock(RefreshTokenStore.class)).login(request).response().getToken()).isEqualTo(credential);
         safeLogs();
     }
     @Test void grpcLoginNeverLogsUsernameEmailOrReturnedToken() {

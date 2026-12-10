@@ -4,7 +4,6 @@ import com.checkinn.user.grpc.*;
 import com.example.authservice.dto.AuthResponseDto;
 import com.example.authservice.dto.LoginRequestDto;
 import com.example.authservice.dto.RegisterRequestDto;
-import io.jsonwebtoken.JwtException;
 import io.grpc.StatusRuntimeException;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -26,8 +25,9 @@ public class AuthService {
     private final UserGrpcClient userGrpcClient;
     private final JwtService jwtService;
     private final TokenRevocationService tokenRevocationService;
+    private final RefreshTokenStore refreshTokenStore;
 
-    public AuthResponseDto register(RegisterRequestDto request, UserRole userRole) {
+    public AuthenticatedSession register(RegisterRequestDto request, UserRole userRole) {
         logger.debug("[REGISTER] User registration attempt - role: {}", userRole);
         try {
             validatePassword(request.getPassword(), "REGISTER", request.getEmail());
@@ -46,17 +46,19 @@ public class AuthService {
 
             logger.debug("[REGISTER] Generating JWT token for userId: {}", user.getId());
             String token = jwtService.generateToken(UUID.fromString(user.getId()), user.getRole(), user.getSessionGeneration());
+            RefreshTokenStore.IssuedToken refresh = refreshTokenStore.issue(UUID.fromString(user.getId()), user.getSessionGeneration());
 
             logger.debug("[REGISTER] Registration successful - userId: {}", user.getId());
 
-            return AuthResponseDto.builder()
+            return new AuthenticatedSession(AuthResponseDto.builder()
                     .token(token)
+                    .expiresIn(jwtService.getAccessTtlSeconds())
                     .userId(UUID.fromString(user.getId()))
                     .email(user.getEmail())
                     .fullName(user.getFullName())
                     .role(user.getRole())
                     .emailVerified(false)
-                    .build();
+                    .build(), refresh);
 
         } catch (StatusRuntimeException e) {
             if(accountUnavailable(e))
@@ -74,7 +76,7 @@ public class AuthService {
         }
     }
 
-    public AuthResponseDto login(LoginRequestDto request) {
+    public AuthenticatedSession login(LoginRequestDto request) {
         if (request == null || request.getUsernameOrEmail() == null || request.getUsernameOrEmail().isBlank()
                 || request.getPassword() == null || request.getPassword().isEmpty())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Login identity and password are required");
@@ -91,16 +93,18 @@ public class AuthService {
 
             logger.debug("[LOGIN] Generating JWT token for userId: {}", user.getId());
             String token = jwtService.generateToken(UUID.fromString(user.getId()), user.getRole(), user.getSessionGeneration());
+            RefreshTokenStore.IssuedToken refresh = refreshTokenStore.issue(UUID.fromString(user.getId()), user.getSessionGeneration());
 
             logger.debug("[LOGIN] Login successful - userId: {}", user.getId());
 
-            return AuthResponseDto.builder()
+            return new AuthenticatedSession(AuthResponseDto.builder()
                     .token(token)
+                    .expiresIn(jwtService.getAccessTtlSeconds())
                     .userId(UUID.fromString(user.getId()))
                     .email(user.getEmail())
                     .fullName(user.getFullName())
                     .role(user.getRole())
-                    .build();
+                    .build(), refresh);
 
         } catch (StatusRuntimeException e) {
             if(accountUnavailable(e))
@@ -137,30 +141,6 @@ public class AuthService {
         } catch (Exception e) {
             logger.error("[RESET_PASSWORD] Password reset failed - errorType: {}", e.getClass().getSimpleName());
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Authentication temporarily unavailable");
-        }
-    }
-
-    public void logout(String authHeader) {
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Missing bearer token");
-        }
-
-        String token = authHeader.substring(7);
-        java.util.Date expiresAt;
-        try {
-            expiresAt = jwtService.extractExpiration(token);
-        } catch (JwtException | IllegalArgumentException e) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid bearer token", e);
-        }
-
-        try {
-            tokenRevocationService.revoke(token, expiresAt);
-        } catch (ResponseStatusException e) {
-            throw e;
-        } catch (Exception e) {
-            logger.error("[LOGOUT] Failed to revoke token - errorType: {}", e.getClass().getSimpleName());
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "Logout is temporarily unavailable because token revocation storage cannot be reached", e);
         }
     }
 
