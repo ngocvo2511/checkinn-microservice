@@ -60,5 +60,11 @@ public final class ResultSetReferences {
     Instant expiresAt() { return expiresAt; }
     /** Package-internal inspection of issued identities (evaluation evidence); never a resolution path. */
     List<Identity> entries() { return entries; }
+    /** Package-internal storage accessor (RedisConversationStore envelope). */
+    String session() { return session; }
+    /** Rebuilds references exactly as stored by this application; {@link #resolve} re-checks scope, revision and TTL. */
+    static ResultSetReferences restore(String session, long revision, Instant expiresAt, List<Identity> entries) {
+        return new ResultSetReferences(session, revision, expiresAt, entries);
+    }
     @Override public String toString() { return "ResultSetReferences[revision=" + criteriaRevision + ", count=" + entries.size() + "]"; }
 }
