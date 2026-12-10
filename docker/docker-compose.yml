@@ -387,6 +387,8 @@ services:
       ORDER_VNPAY_RETURN_URL: ${ORDER_VNPAY_RETURN_URL:-http://localhost:3000/orders/payment/return}
       ORDER_HOLDING_DEADLINE: ${ORDER_HOLDING_DEADLINE:-10m}
       ORDER_LEG_PROVIDER_DEADLINE: ${ORDER_LEG_PROVIDER_DEADLINE:-5s}
+      ORDER_REMINDERS_ENABLED: ${ORDER_REMINDERS_ENABLED:-true}
+      ORDER_REMINDERS_FIXED_DELAY: ${ORDER_REMINDERS_FIXED_DELAY:-PT5M}
     depends_on:
       eureka-server: {condition: service_healthy}
       redis: {condition: service_healthy}
@@ -417,6 +419,7 @@ services:
       SPRING_MAIL_USERNAME: ${MAIL_USERNAME:-}
       SPRING_MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       MAIL_USERNAME: ${MAIL_USERNAME:-}
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-http://localhost:3000}
     depends_on:
       eureka-server: {condition: service_healthy}
       redis: {condition: service_healthy}

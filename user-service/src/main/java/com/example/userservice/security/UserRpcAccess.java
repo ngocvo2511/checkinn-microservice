@@ -1,5 +1,6 @@
 package com.example.userservice.security;
 
+import com.example.userservice.model.ReviewRewardSubject;
 import io.grpc.*;
 import net.devh.boot.grpc.server.interceptor.GrpcGlobalServerInterceptor;
 import java.util.Set;
@@ -17,8 +18,14 @@ public class UserRpcAccess implements ServerInterceptor {
         return actor!=null && subject.equals(actor.subject()) && role.equals(actor.role());
     }
     /** The request's userId is data only; the caller's own identity decides who may move points. */
-    public static boolean isHotelService() { return service(ACTOR.get(),"hotel-service","HOTEL_SERVICE"); }
     public static boolean isAuthService() { return service(ACTOR.get(),"auth-service","AUTH_SERVICE"); }
+    /** The review subject the calling service owns, or null when it may not grant or revoke review rewards. */
+    public static ReviewRewardSubject reviewSubjectOwnedByCaller() { return reviewSubjectOwnedBy(ACTOR.get()); }
+    private static ReviewRewardSubject reviewSubjectOwnedBy(Actor actor) {
+        if(service(actor,"hotel-service","HOTEL_SERVICE")) return ReviewRewardSubject.HOTEL_BOOKING;
+        if(service(actor,"transport-service","TRANSPORT_SERVICE") || service(actor,"tour-service","TOUR_SERVICE")) return ReviewRewardSubject.ORDER_LEG;
+        return null;
+    }
     public static boolean canRead(String userId) {
         Actor actor=ACTOR.get();
         if(actor==null) return false;
@@ -47,7 +54,7 @@ public class UserRpcAccess implements ServerInterceptor {
         boolean allowed=switch(method) {
             case "RegisterUser","LoginUser","ResetPassword" -> service(actor,"auth-service","AUTH_SERVICE");
             case "GetUserById" -> service(actor,"hotel-service","HOTEL_SERVICE") || service(actor,"auth-service","AUTH_SERVICE") || Set.of("ADMIN","CUSTOMER","OWNER").contains(actor.role());
-            case "GrantReviewReward","RevokeReviewReward" -> service(actor,"hotel-service","HOTEL_SERVICE");
+            case "GrantReviewReward","RevokeReviewReward" -> reviewSubjectOwnedBy(actor)!=null;
             default -> false;
         };
         if(!allowed) {

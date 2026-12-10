@@ -187,6 +187,11 @@ public class RabbitMQConfig {
     }
 
     @Bean
+    public Binding orderLegReminderBinding(Queue orderQueue, TopicExchange orderExchange) {
+        return BindingBuilder.bind(orderQueue).to(orderExchange).with(OrderNotificationRoutes.LEG_REMINDER);
+    }
+
+    @Bean
     public Binding orderDeadLetterBinding(Queue orderDeadLetterQueue, TopicExchange deadLetterExchange) {
         return BindingBuilder.bind(orderDeadLetterQueue).to(deadLetterExchange)
                 .with(OrderNotificationRoutes.DEAD_LETTER_ROUTING_KEY);
