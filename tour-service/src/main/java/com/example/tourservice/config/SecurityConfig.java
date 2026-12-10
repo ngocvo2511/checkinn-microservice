@@ -1,6 +1,7 @@
 package com.example.tourservice.config;
 
 import com.example.tourservice.security.Actor;
+import com.example.tourservice.security.RevenueServiceTokenVerifier;
 import com.example.tourservice.security.TokenRevocationService;
 import com.example.tourservice.web.dto.ErrorResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -24,6 +25,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
@@ -39,7 +41,8 @@ import java.nio.charset.StandardCharsets;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http, ObjectMapper objectMapper) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, ObjectMapper objectMapper,
+                                           @Value("${jwt.secret}") String secret) throws Exception {
         AuthorizationManager<RequestAuthorizationContext> adminOnly = (authentication, context) ->
                 new AuthorizationDecision(hasRole(authentication.get(), "ADMIN"));
         AuthorizationManager<RequestAuthorizationContext> operatorOrAdmin = (authentication, context) ->
@@ -61,11 +64,14 @@ public class SecurityConfig {
                         .anyRequest().permitAll())
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> { })
+                        .bearerTokenResolver(request -> request.getRequestURI().startsWith("/internal/reports/")
+                                ? null : new DefaultBearerTokenResolver().resolve(request))
                         .authenticationEntryPoint(unauthorized)
                         .accessDeniedHandler(forbidden))
                 .exceptionHandling(handling -> handling
                         .authenticationEntryPoint(unauthorized)
                         .accessDeniedHandler(forbidden))
+                .addFilterBefore(new RevenueReportAuthFilter(new RevenueServiceTokenVerifier(secret), objectMapper), BearerTokenAuthenticationFilter.class)
                 .addFilterAfter((request, response, chain) -> {
                     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
                     try {
