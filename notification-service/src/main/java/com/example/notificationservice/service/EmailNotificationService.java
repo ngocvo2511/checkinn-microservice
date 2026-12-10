@@ -3,6 +3,7 @@ package com.example.notificationservice.service;
 import com.example.notificationservice.model.BookingNotificationEvent;
 import com.example.notificationservice.model.order.OrderConfirmedNotification;
 import com.example.notificationservice.model.order.OrderLegCancelledNotification;
+import com.example.notificationservice.model.order.OrderLegReminderNotification;
 import com.example.notificationservice.model.order.OrderRefundCompletedNotification;
 import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
@@ -30,6 +31,9 @@ public class EmailNotificationService {
 
     @Value("${notification.from-name}")
     private String fromName;
+
+    @Value("${notification.frontend-base-url:http://localhost:3000}")
+    private String frontendBaseUrl;
 
     public EmailNotificationService(JavaMailSender mailSender, TemplateEngine templateEngine) {
         this.mailSender = mailSender;
@@ -153,6 +157,10 @@ public class EmailNotificationService {
 
     public void sendOrderRefundCompleted(OrderRefundCompletedNotification event) {
         sendOrderEmail("ORDER_REFUND_COMPLETED", event.userEmail(), () -> orderEmails.refundCompleted(event));
+    }
+
+    public void sendOrderLegReminder(OrderLegReminderNotification event) {
+        sendOrderEmail("ORDER_LEG_REMINDER", event.userEmail(), () -> orderEmails.legReminder(event, frontendBaseUrl));
     }
 
     private void sendOrderEmail(String kind, String to, java.util.function.Supplier<OrderEmailRenderer.Rendered> rendered) {

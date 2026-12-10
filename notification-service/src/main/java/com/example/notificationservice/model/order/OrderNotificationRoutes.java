@@ -15,4 +15,5 @@ public final class OrderNotificationRoutes {
     public static final String ORDER_CONFIRMED = "order.confirmed";
     public static final String LEG_CANCELLED_BY_PROVIDER = "order.leg.cancelled_by_provider";
     public static final String REFUND_COMPLETED = "order.refund.completed";
+    public static final String LEG_REMINDER = "order.leg.reminder";
 }

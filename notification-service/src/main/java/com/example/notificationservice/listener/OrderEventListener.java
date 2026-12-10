@@ -2,6 +2,7 @@ package com.example.notificationservice.listener;
 
 import com.example.notificationservice.model.order.OrderConfirmedNotification;
 import com.example.notificationservice.model.order.OrderLegCancelledNotification;
+import com.example.notificationservice.model.order.OrderLegReminderNotification;
 import com.example.notificationservice.model.order.OrderNotificationRoutes;
 import com.example.notificationservice.model.order.OrderRefundCompletedNotification;
 import com.example.notificationservice.service.EmailNotificationService;
@@ -37,6 +38,7 @@ public class OrderEventListener {
                 case OrderConfirmedNotification e -> emailNotificationService.sendOrderConfirmed(e);
                 case OrderLegCancelledNotification e -> emailNotificationService.sendOrderLegCancelled(e);
                 case OrderRefundCompletedNotification e -> emailNotificationService.sendOrderRefundCompleted(e);
+                case OrderLegReminderNotification e -> emailNotificationService.sendOrderLegReminder(e);
                 default -> throw new IllegalStateException("Unsupported order event");
             }
             logger.info("[NOTIFICATION_ORDER_EVENT_PROCESSED]");
@@ -70,6 +72,7 @@ public class OrderEventListener {
             case OrderNotificationRoutes.ORDER_CONFIRMED -> OrderConfirmedNotification.class;
             case OrderNotificationRoutes.LEG_CANCELLED_BY_PROVIDER -> OrderLegCancelledNotification.class;
             case OrderNotificationRoutes.REFUND_COMPLETED -> OrderRefundCompletedNotification.class;
+            case OrderNotificationRoutes.LEG_REMINDER -> OrderLegReminderNotification.class;
             default -> null;
         };
     }
@@ -79,6 +82,7 @@ public class OrderEventListener {
             case OrderConfirmedNotification e -> e.userEmail();
             case OrderLegCancelledNotification e -> e.userEmail();
             case OrderRefundCompletedNotification e -> e.userEmail();
+            case OrderLegReminderNotification e -> e.userEmail();
             default -> null;
         };
     }

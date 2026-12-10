@@ -73,6 +73,7 @@ server:
 notification:
   from-email: ${MAIL_USERNAME:checkinn@service.com}
   from-name: ${MAIL_FROM_NAME:CheckInn Hotel Booking}
+  frontend-base-url: ${FRONTEND_BASE_URL:http://localhost:3000}
 
 # Logging Configuration
 logging:
