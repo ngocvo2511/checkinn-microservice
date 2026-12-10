@@ -2246,3 +2246,7 @@ python -X utf8 docker/order-saga-smoke.py                     # needs VNPAY_TMN_
 editing departure times on the test clone, sets `REVIEW_REWARD_POINTS` to 20 for the run and restores it, and removes its
 fixtures. It also checks that `/api/tours/legs/{id}/review` and `/api/tours/reviews/{id}` are not shadowed by
 `/api/tours/{tourId}`.
+
+## Operator roles smoke (10/12/2026)
+
+- `python -X utf8 docker/operator-roles-smoke.py [--keep STATE.json]` (branch `fix/canonical-operator-roles`, runs on `smoke/all-four`): needs canonical V5 applied (`docker/migrate-test-canonical.py`). Registers synthetic accounts, promotes a TRANSPORT_OPERATOR and a TOUR_OPERATOR through `PUT /api/user/admin/users/{id}/role`, and checks the operator APIs, the operator revenue reports, cross-vertical denial and the admin verticals/summary reports. `--keep` leaves the accounts for browser journeys.
