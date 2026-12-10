@@ -52,6 +52,7 @@ class ReviewControllerTest {
     @Autowired MockMvc mvc;
     @MockBean TokenRevocationService revocations;
     @MockBean ReviewService reviews;
+    @MockBean com.example.transportservice.security.RevenueServiceTokenVerifier revenueVerifier;
 
     static String bearer(String role) throws Exception {
         SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), new JWTClaimsSet.Builder()
