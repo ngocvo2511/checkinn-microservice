@@ -18,7 +18,8 @@ import time
 import urllib.error
 import urllib.request
 
-SENTENCE = 'Tìm khách sạn ở Đà Lạt từ 20/12/2026 đến 22/12/2026 cho 2 người lớn 1 phòng'
+# Complete for the regex: destination, both dates and the whole occupancy group (adults, children, rooms).
+SENTENCE = 'Tìm khách sạn ở Đà Lạt từ 20/12/2026 đến 22/12/2026, 2 người lớn, 0 trẻ em, 1 phòng'
 BASE = '/api/agent/conversations'
 
 
