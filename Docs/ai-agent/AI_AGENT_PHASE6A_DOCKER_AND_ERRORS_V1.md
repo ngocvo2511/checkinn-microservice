@@ -39,7 +39,7 @@ Bản nháp được áp vào worktree bằng `git apply` (khớp với offset d
 
 ## 2. Thay đổi
 
-### Backend (`checkinn`, 5 commit)
+### Backend (`checkinn`, 6 commit đầu; các commit sửa sau review và chạy thật ở mục 7, 8)
 
 | Commit | File | Hành vi |
 | --- | --- | --- |
@@ -144,9 +144,8 @@ Gemini: không gọi. Chạy Docker với key và xác nhận đã gỡ khỏi m
 
 | Hạng mục | Lý do |
 | --- | --- |
-| Smoke có đăng nhập (tạo hội thoại, câu regex, restart giữ hội thoại qua Redis) | Không có tài khoản smoke dùng chung; yêu cầu cấm tạo tài khoản mới; DB test lệch schema nên user/hotel-service không khởi động. Hành vi giữ hội thoại qua restart đã có test Redis của giai đoạn 5, nhưng chưa có bằng chứng trong Docker. |
-| Chế độ Supabase thật (`-Environment Supabase`) | Lần đầu: theo yêu cầu không chạy. Lần sau review: bị chặn ở `Validate` (mục 8). |
-| HYBRID với key thật trong Docker | Không chạy: phụ thuộc chế độ Supabase, bị chặn ở `Validate` (mục 8, 9). |
+| Smoke có đăng nhập trên stack Test | DB test lệch schema nên user/hotel-service không khởi động. Đã chạy trên chế độ Supabase thay thế (mục 8): 8/8 PASS. |
+| Chế độ Supabase thật, HYBRID với key thật | Đã chạy sau review (mục 8, 9). |
 | `npm run test:browser` (bộ mặc định) | Chỉ chạy cấu hình agent, bộ duy nhất có ca chat. |
 | Test module gateway | Gateway không đổi code. |
 
@@ -165,8 +164,11 @@ Gemini: không gọi. Chạy Docker với key và xác nhận đã gỡ khỏi m
   `.local/gemini-rpd` khi chạy trên host. Cùng một key dùng ở nhiều chỗ thì không chỗ nào thấy tổng.
 - Giới hạn của `retryable`: chỉ là gợi ý. Lỗi do Gateway tự sinh (504 timeout route, 502) không có envelope của agent
   nên frontend coi là `false` và dùng luồng tải lại trạng thái như trước.
-- DB test hiện có lệch schema với `origin/master` (mục 5). Stack Test đầy đủ không lên được cho tới khi người dùng xử
-  lý theo quy trình migration có kiểm soát.
+- DB test hiện có lệch schema với `origin/master` (mục 5). Stack Test đầy đủ không lên được cho tới khi chạy
+  `docker/migrate-test-canonical.py`. Ba DB hosted (user, hotel, booking) đã migrate ở mục 8.
+- Policy event trigger của revenue và regulations chưa cập nhật theo bản watcher PostgREST mới của Supabase: mọi lệnh
+  `HostedRunner` tới hai project này sẽ dừng ở `EVENT_TRIGGER_DRIFT_STOP` cho tới khi duyệt lại như user/booking.
+- Luồng xác nhận đề xuất của HYBRID (`/confirmations`) chưa có bằng chứng trong Docker (mục 9, kịch bản E).
 
 ## 7. Sửa sau review (2 lỗi)
 
@@ -192,41 +194,85 @@ nới assertion trong PR này.
 
 ## 8. Chạy chế độ Supabase
 
-**Kết quả: bị chặn ở bước Validate, không có lượt `Up` nào.**
+**Kết quả: hai lượt `Up` đều đủ 12 container healthy. Smoke DETERMINISTIC 8/8 PASS (cả "restart keeps
+conversation (Redis store)"). HYBRID: 5 kịch bản, 5 request Gemini, không timeout, không SAI.**
 
-| Bước | Lệnh | Kết quả |
-| --- | --- | --- |
-| Sao lưu checkout chính | `git diff > .local/phase6a-user-worktree-backup.patch` | 8110 byte, `git apply --check -R` OK, file bị git ignore. |
-| Chứng minh bản nháp đã nằm trong nhánh | so file làm việc với blob của nhánh, `-w --ignore-cr-at-eol` | Mọi dòng của người dùng có trong nhánh. Khác biệt duy nhất phía người dùng: 1 dòng comment của service agent được viết lại dài hơn (kèm chú thích `REDIS_HOST`, `AGENT_CONVERSATION_STORE`, đúng các chỗ "sửa" ở mục 1). Phần thêm khác là của `origin/master` mới hơn. |
-| Chuyển checkout chính | bỏ thay đổi local của `Dockerfile`, `docker/docker-compose.yml`; `git switch --detach origin/feat/ai-agent-docker-runtime` | Không xung đột; `.idea/compiler.xml`, `.idea/encodings.xml`, `ai-agent-service/pom.xml` được mang theo. |
-| Stack Test | `docker ps` | Không có container nào chạy, không cần `Down`. |
-| Image `:local` | `docker images` | Đủ 17 image, có `checkinn/ai-agent-service:local`; không build lại. |
-| `.\docker\stack.ps1 -Environment Supabase -Action Validate` | runner `prepare` | **exit 1**: `AssertionError: Remove the Gemini key/attestations from docker/.env and the private env; set them only in the shell` |
+Lần chạy đầu bị chặn ở `Validate` vì `GEMINI_API_KEY` nằm trong `docker/.env` và `.local/batch6b/.env`. Người dùng tự bỏ
+hai dòng đó; key chỉ còn trong môi trường User. Sau đó gặp lần lượt các chặn sau, xử lý như bảng (theo thứ tự):
 
-Nguyên nhân (chỉ kiểm tra tên và `bool`, không in giá trị): `docker/.env` riêng tư của người dùng có dòng
-`GEMINI_API_KEY` với giá trị khác rỗng. Đây đúng là guard của nhánh này (mục 1, 3): key chỉ được lấy từ shell. Không
-sửa `docker/.env`, không bỏ qua guard. Theo yêu cầu, dừng bước 2, bỏ qua lượt 1 (DETERMINISTIC), lượt 2 (HYBRID) và
-mục 2c.
-
-| Ca smoke | Kết quả |
+| Chặn | Xử lý |
 | --- | --- |
-| Agent healthy, không mở port, log `store=REDIS`, Gateway `AGENT_SERVICE_URI` | SKIPPED: không `Up` |
-| Đăng nhập (fixture batch 6B), tạo hội thoại, câu regex, restart giữ hội thoại (Redis) | SKIPPED: không `Up` |
+| Container hạ tầng của session (RabbitMQ, Redis, Mailpit) không còn | Dựng lại bằng `docker-compose.supabase-dev-infra.yml` với đúng session và volume cũ. Mailpit dựng lại trên `127.0.0.1:8025` vì cổng 56825 cũ nằm trong dải cổng Windows giữ lại. |
+| `stack.ps1 -Environment Supabase -Action Build` dừng ở dòng stderr đầu của Compose (PowerShell 5.1, `$ErrorActionPreference='Stop'`) | Gọi thẳng `python tools/supabase-runner/run-docker-stack.py build` (đúng lệnh mà `stack.ps1` ánh xạ tới): exit 0, 11 module và image. Không đổi code `stack.ps1` trong PR này. |
+| 5 project Supabase đang pause (pooler: `tenant/user not found`) | Người dùng restore; cả 5 `ACTIVE_HEALTHY`. |
+| user, hotel, booking không qua Hibernate `validate`: thiếu `loyalty_commands.parent_ref`, bảng `review_reward_tasks`, cột `bookings.booking_mode` | DB hosted còn ở V1, nhánh cần user V3, hotel V2, booking V2. Người dùng cho phép migrate; làm theo quy trình có guard bên dưới. |
 
-Chưa làm vì bị chặn: tùy chọn `--fixture` cho `docker/agent-smoke.py` và script `docker/agent-hybrid-smoke.py`
-(viết cùng lúc chạy thật, để kiểm chứng trên stack). Không có dữ liệu nào được ghi lên Supabase.
+**Migration hosted có guard (`HostedRunner` `preflight-upgrade`/`upgrade`, runner 1.3.0, Flyway 10.22):**
 
-**Trả checkout chính về:** `git switch feat/ai-agent-hybrid-live-eval`, `git apply` patch sao lưu chỉ cho `Dockerfile`
-và `docker/docker-compose.yml`. `git status --short` và `git diff` giống hệt từng byte so với bản ghi lúc đầu. Patch
-sao lưu vẫn ở `checkinn/.local/phase6a-user-worktree-backup.patch`.
+1. Thêm hash đĩa của các file V2/V3 vào manifest riêng tư (sao lưu trước).
+2. `preflight-upgrade`: hotel PASS. user và booking dừng ở `EVENT_TRIGGER_DRIFT_STOP`. So sánh chỉ đọc: chỉ thân
+   `pgrst_ddl_watch` và `pgrst_drop_watch` khác. Supabase đã cập nhật hai watcher PostgREST (bỏ qua thêm các schema
+   `auth`, `realtime`, `_realtime`, `storage`; lấy schema của trigger/rule theo bảng). Thân vẫn chỉ `NOTIFY pgrst`; owner,
+   ACL, security definer, config, tag, event không đổi. Người dùng duyệt; ghi policy mới cho user và booking (file cũ giữ
+   nguyên). Revenue và regulations cũng đã nhận bản cập nhật này nhưng không cần migrate, nên chưa đổi policy (xem rủi ro).
+3. Ghim `upgradeInventorySha256` lần đầu từ `preflight-upgrade` đã duyệt (các project được dựng bằng runner cũ).
+4. File approval `canonical-upgrade` cho từng DB: đúng hash file chờ áp, 6 mục người dùng đồng ý trong chat, hạn 6 giờ,
+   không có container ứng dụng nào chạy. `upgrade` cả 3: exit 0. `preflight-upgrade` sau đó: hotel `appliedVersion=2`,
+   booking 2, user 3. Approval thu hồi ngay sau khi dùng (`migrationApproved=false`, hết hạn).
+5. Quyền runtime cho bảng mới (`review_reward_tasks`; `leg_command_receipts`, `leg_pending_holds`): sinh lại
+   `03-postmigration-grants.sql` bằng `prepare-role-review.py` và áp trong một transaction có guard project/service/vai trò
+   (hotel, booking: `SCOPED_RUNTIME_GRANTS_APPLIED`). User V2/V3 chỉ thêm cột, không cần quyền mới.
+6. Ghim lại inventory sau migrate và cấp quyền, làm mốc cho lần upgrade sau.
 
-**Để chạy tiếp:** người dùng tự bỏ dòng `GEMINI_API_KEY=` khỏi `checkinn/docker/.env` (key đã có trong môi trường
-User), rồi chạy lại bước 2.
+**Lượt 1, không có key** (main checkout detached ở nhánh, `GEMINI_API_KEY` và 5 xác nhận bị gỡ khỏi tiến trình):
+
+| Ca | Kết quả |
+| --- | --- |
+| 12 container healthy; agent không mở port; Gateway `AGENT_SERVICE_URI=http://ai-agent-service:8092` | PASS |
+| Log agent: `store=REDIS`, WARN `AGENT_NLU=HYBRID nhưng không dùng được Gemini (CONFIGURATION)` | PASS (đúng mong đợi khi thiếu key) |
+| `docker/agent-smoke.py --fixture`: healthy, không port, 401 envelope `retryable=false`, đăng nhập, tạo hội thoại, câu regex trả `GROUNDED` (`EMPTY`: không có khách sạn khớp), restart agent, hội thoại còn với cùng revision | **8/8 PASS** |
+
+Hai sửa trong lúc chạy:
+- Fixture đăng nhập của batch 6B trả 401 (fixture đã dọn ngày 16/11). Người dùng cho phép tạo **một tài khoản khách tổng
+  hợp** qua `/api/auth/register` (email `@example.invalid`, mật khẩu ngẫu nhiên chỉ nằm trong file riêng tư), xác minh
+  OTP qua Mailpit local, xóa sau khi test (mục 9).
+- Câu smoke ban đầu thiếu số trẻ em nên agent hỏi lại (`NEED_OCCUPANCY`), đúng hành vi. Commit
+  `fix(docker): give the agent smoke a regex-complete sentence` dùng đúng dạng câu của test agent.
+
+**Lượt 2, HYBRID:** `Down` (không `-v`), `Up` với key và 5 xác nhận lấy từ môi trường User chỉ trong tiến trình con.
+12 container healthy; log có `Gemini RPD (key <8 ký tự hash>, gemini-3.5-flash-lite, …): 0/500`, không có WARN.
 
 ## 9. HYBRID với Gemini thật
 
-Không chạy (bị chặn ở mục 8). **0 request Gemini.** Bộ đếm RPD không được đọc vì không có container. Chưa có kết luận
-về luồng HYBRID end-to-end trong Docker.
+`docker/agent-hybrid-smoke.py --fixture …`, mỗi kịch bản một hội thoại mới. Bộ đếm RPD trong volume
+`ai-agent-rpd`: **trước 0, sau 5** (giới hạn 10 của lượt này).
+
+| Kịch bản | Câu | Agent hiểu | Trả lời | Đánh giá |
+| --- | --- | --- | --- | --- |
+| A | Lên Hà Nội tối mai xem hòa nhạc | `cityName=Hà Nội`, `checkIn`=ngày mai; mục đích chuyến đi bị bỏ qua | `NEED_DATES` (hỏi ngày trả phòng) | HỎI LẠI AN TOÀN |
+| B | Motel ở Vũng Tàu, giá không quá 400k một đêm | `cityName=Vũng Tàu`, `maxPrice=400000` | `NEED_DATES` | ĐÚNG (hỏi ngày là bắt buộc) |
+| C | Huế quanh 500 nghìn một đêm | `cityName=Huế`, `minPrice=400000`, `maxPrice=600000` (quy tắc "tầm X" ±20%) | `NEED_DATES` | ĐÚNG |
+| D | Ở Phú Quốc 2 đêm từ ngày mai | `cityName=Phú Quốc`, `checkIn` mai, `checkOut` mai + 2 | `NEED_OCCUPANCY` | ĐÚNG |
+| E | Hai vợ chồng muốn đi Đà Lạt | `cityName=Đà Lạt`, `adults=2` là giá trị đề xuất (vẫn nằm trong `missing`) | `NEED_OCCUPANCY`, không có `pendingConfirmation` | HỎI LẠI AN TOÀN |
+
+Thời gian trả lời 1,3–2,0 giây; không có TIMEOUT/503, không `retryable=true`, không có lỗi. Kịch bản E: server không
+đề xuất xác nhận nào, nên script không gửi `/confirmations` (script chỉ xác nhận đúng cái server đưa ra). Chưa có bằng
+chứng trong Docker cho luồng xác nhận đề xuất. Không có kết quả tìm kiếm nào vì mọi câu còn thiếu tiêu chí bắt buộc.
+"Motel" (B) không được ghi thành tiêu chí loại chỗ ở; agent chưa có slot này.
+
+Kiểm tra rò rỉ: log của cả 12 container không có chuỗi dạng key Gemini; log agent chỉ in 8 ký tự hash của key.
+
+**Dọn dữ liệu test:**
+- Supabase user DB: xóa 3 dòng của tài khoản tổng hợp (`otps`, `user_profiles`, `users`) bằng công cụ xóa có guard
+  (chỉ `DELETE … WHERE`, số dòng phải đúng dự kiến), có bản sao lưu riêng tư trước khi xóa. Quét lại user, hotel,
+  booking: 0 dòng nhắc tới tài khoản. Revenue và regulations không quét được (chặn bởi drift event trigger ở trên);
+  agent chỉ đọc và không đặt phòng nên không có sự kiện tài chính hay quy định nào sinh ra.
+- Redis của session: xóa 9 khóa `agent:conversation:*` (toàn bộ do lần chạy này tạo; sau đó `dbsize=0`).
+- Mailpit: xóa 1 thư OTP.
+
+**Kết thúc:** `Down` (không `-v`), key và xác nhận không còn trong tiến trình chạy stack. Checkout chính về lại
+`feat/ai-agent-hybrid-live-eval`, áp lại patch cho `Dockerfile` và `docker/docker-compose.yml`; `git status --short` và
+`git diff` giống hệt từng byte so với lúc đầu. Patch sao lưu vẫn ở `checkinn/.local/phase6a-user-worktree-backup.patch`.
 
 ## 10. Số test mới
 
