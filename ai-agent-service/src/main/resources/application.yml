@@ -40,6 +40,9 @@ checkinn:
     model-id: ${GEMINI_MODEL_ID:fake-v1}
     # Phase 4: DETERMINISTIC (regex only, default) or HYBRID (regex fast path, then v2 model extraction re-checked by code).
     nlu: ${AGENT_NLU:DETERMINISTIC}
+    # Phase 5 step 1: IN_MEMORY (default; restart loses conversations) or REDIS (agent:conversation:* keys in the Redis
+    # above, single service instance only; Redis outage = 503 DEPENDENCY_UNAVAILABLE). Any other value stops startup.
+    conversation-store: ${AGENT_CONVERSATION_STORE:IN_MEMORY}
   gemini:
     live-enabled: ${AGENT_GEMINI_LIVE_ENABLED:false}
     synthetic-only: ${AGENT_GEMINI_SYNTHETIC_ONLY:false}
