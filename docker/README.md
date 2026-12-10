@@ -2422,3 +2422,9 @@ and missing `Origin`, password reset, logout (with and without an access token) 
 
 The canonical Test schema's `users_role_check` allows only ADMIN, STAFF, CUSTOMER and OWNER (legacy `V6__operator_roles.sql`
 is not part of the canonical folder), so an operator account cannot be created on the Test stack.
+
+## Operator roles and VNPay return smokes (10/12/2026)
+
+- `python -X utf8 docker/operator-roles-smoke.py [--keep STATE.json]` (branch `fix/canonical-operator-roles`, runs on `smoke/all-four`): needs canonical V5 applied (`docker/migrate-test-canonical.py`). Registers synthetic accounts, promotes a TRANSPORT_OPERATOR and a TOUR_OPERATOR through `PUT /api/user/admin/users/{id}/role`, and checks the operator APIs, the operator revenue reports, cross-vertical denial and the admin verticals/summary reports. `--keep` leaves the accounts for browser journeys.
+- `python -X utf8 docker/vnpay-return-smoke.py` (branch `fix/revenue-review-receipts`, runs on `smoke/all-four`): signed simulated VNPay return for a hotel booking (tampered signature rejected, correct signature confirms, PAYMENT receipt APPLIED, owner report, Mailpit). Start booking-service with throwaway `VNPAY_TMN_CODE` / `VNPAY_HASH_SECRET` shell exports and keep them exported for the script. It keeps `vnpay-smoke-fixture-hotel` between runs on purpose.
+- Fixtures that delete a hotel while revenue rows still reference it (for example `paid-reservation-smoke.py`) make `/api/reports/admin/summary` and `/api/reports/owner/summary` answer 503 and the admin reports page show only its error state, because one unreadable hotel fails the whole report. Re-create the hotel row (same id) before reading those reports.

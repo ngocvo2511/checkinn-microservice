@@ -76,6 +76,7 @@ def main():
     try:
         assert h.sql('checkinn_hotel',"WITH added AS (INSERT INTO hotels SELECT (jsonb_populate_record(NULL::hotels,to_jsonb(h)||jsonb_build_object('id','"+hotel+"','owner_id','"+owner+"','name','paid-recovery-fixture-"+hotel+"','approved_status','APPROVED','is_active',true))).* FROM hotels h LIMIT 1 RETURNING id) SELECT count(*) FROM added")=='1'
         h.sql('checkinn_hotel',"INSERT INTO room_types SELECT (jsonb_populate_record(NULL::room_types,to_jsonb(r)||jsonb_build_object('id','"+room+"','hotel_id','"+hotel+"','name','paid-recovery-room','is_active',true,'base_price',1000000,'total_rooms',20,'capacity',jsonb_build_object('adults',2,'children',0)))).* FROM room_types r LIMIT 1")
+        h.sql('checkinn_hotel',"WITH r AS (INSERT INTO room_inventory_review_requests(id,room_id,hotel_id,previous_quantity,proposed_quantity,source,requested_by,requested_at,status,reviewed_by,reviewed_at,review_reason) VALUES (gen_random_uuid(),'"+room+"','"+hotel+"',NULL,20,'smoke fixture','"+owner+"',now()-interval '1 minute','APPROVED','"+owner+"',now(),'smoke fixture') RETURNING id) INSERT INTO room_inventory_review_states(room_id,revision,latest_request_id,approved_request_id) SELECT '"+room+"',2,id,id FROM r")
         deadline=time.monotonic()+120
         while True:
             ready,_=api('GET','/api/bookings/hotel/'+hotel,actor=owner,role='OWNER')
@@ -157,7 +158,7 @@ def main():
             h.sql('checkinn_booking',"DELETE FROM refund_requests WHERE booking_id IN ('"+values+"'); DELETE FROM payments WHERE booking_id IN ('"+values+"'); DELETE FROM booking_items WHERE booking_id IN ('"+values+"'); DELETE FROM bookings WHERE id IN ('"+values+"')")
             h.sql('checkinn_user',"DELETE FROM points_reservations WHERE user_id='"+guest+"'; DELETE FROM loyalty_commands WHERE user_id='"+guest+"'; DELETE FROM points_transactions WHERE user_id='"+guest+"'; DELETE FROM loyalty_points WHERE user_id='"+guest+"'")
             h.sql('checkinn_revenue',"DELETE FROM payment_records WHERE booking_id IN ('"+values+"'); DELETE FROM booking_status_records WHERE booking_id IN ('"+values+"')")
-        h.sql('checkinn_hotel',"DELETE FROM room_holds WHERE room_type_id='"+room+"'; DELETE FROM room_availability WHERE room_type_id='"+room+"'; DELETE FROM room_types WHERE id='"+room+"' AND hotel_id='"+hotel+"'; DELETE FROM hotels WHERE id='"+hotel+"' AND owner_id='"+owner+"'")
+        h.sql('checkinn_hotel',"DELETE FROM room_holds WHERE room_type_id='"+room+"'; DELETE FROM room_inventory_review_states WHERE room_id='"+room+"'; DELETE FROM room_inventory_review_requests WHERE room_id='"+room+"'; DELETE FROM room_availability WHERE room_type_id='"+room+"'; DELETE FROM room_types WHERE id='"+room+"' AND hotel_id='"+hotel+"'; DELETE FROM hotels WHERE id='"+hotel+"' AND owner_id='"+owner+"'")
         check(h.sql('checkinn_booking',"SELECT count(*) FROM bookings WHERE hotel_id='"+hotel+"'")=='0','synthetic paid recovery fixture cleanup')
 
 if __name__=='__main__':main()
