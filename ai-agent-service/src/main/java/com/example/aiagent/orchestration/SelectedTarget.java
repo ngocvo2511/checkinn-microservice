@@ -22,6 +22,16 @@ public final class SelectedTarget {
     String hotelId() { return hotelId; }
     String roomTypeId() { return roomTypeId; }
     long criteriaRevision() { return criteriaRevision; }
+    // Package-private storage accessors (RedisConversationStore envelope); never a resolution or binding path.
+    String conversationId() { return conversationId; }
+    String evidenceId() { return evidenceId; }
+    long identityRevision() { return identityRevision; }
+    Instant expiresAt() { return expiresAt; }
+    /** Rebuilds a binding exactly as it was stored by this application; {@link #scope} re-checks it against evidence. */
+    static SelectedTarget restore(String conversationId, String evidenceId, String hotelId, String roomTypeId,
+                                  long identityRevision, long criteriaRevision, Instant expiresAt) {
+        return new SelectedTarget(conversationId, evidenceId, hotelId, roomTypeId, identityRevision, criteriaRevision, expiresAt);
+    }
     /** Internal selection event: an evidence reference + zero-based public projection ordinal, never a target ID. */
     static SelectedTarget bind(ConversationState state, String evidenceId, Type type, int ordinal, Clock clock) {
         if (type == null || ordinal < 0 || ordinal >= 5) throw new IllegalArgumentException("Invalid selection");
