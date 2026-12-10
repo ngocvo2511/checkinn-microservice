@@ -51,7 +51,7 @@ services:
 
   auth-service:
     environment:
-      JWT_ACCESS_TTL: PT1M
+      JWT_ACCESS_TTL: ${AUTH_TEST_ACCESS_TTL:-PT1M}
       REFRESH_GRACE: PT10S
 
   hotel-service:
