@@ -6,8 +6,8 @@ vào cả hai chế độ Docker, và thêm `retryable` để người dùng ph�
 
 | Repo | Nhánh | Tách từ | Trạng thái |
 | --- | --- | --- | --- |
-| `checkinn` | `feat/ai-agent-docker-runtime` | `origin/master` (`637527b`, đã có #50, #52) | commit local, chưa push |
-| `checkinn-frontend` | `feat/agent-retryable-errors` | `origin/main` (`fb37730`) | commit local, chưa push |
+| `checkinn` | `feat/ai-agent-docker-runtime` | `origin/master` (`637527b`, đã có #50, #52) | đã push, có PR |
+| `checkinn-frontend` | `feat/agent-retryable-errors` | `origin/main` (`fb37730`) | đã push, có PR |
 
 Cả hai làm trong worktree riêng (`checkinn-worktrees/phase6a-backend`, `checkinn-worktrees/phase6a-frontend`), checkout
 với `core.autocrlf=false`. Bản commit đầu của `Dockerfile` bị CRLF ở cả 22 dòng (repo lưu LF), đã sửa sau review
@@ -71,8 +71,9 @@ Agent chỉ READ, không có khóa idempotency. Luồng đặt phòng và khóa 
 - Service sinh ra: không có biến DB/CA (`*_DB_*`, `sslrootcert`), gRPC, Eureka, RabbitMQ hay Supabase; không mở port;
   healthcheck `curl :8092/actuator/health`; volume `ai-agent-rpd`; các biến agent giống chế độ Test.
 - Key và 5 xác nhận nằm trong file sinh ra dưới dạng tham chiếu (`${GEMINI_API_KEY:-}`,
-  `${AGENT_GEMINI_...:-NOT_VERIFIED}`), không có giá trị. Service agent được thêm **sau** bước escape `$`→`$$` để
-  Compose còn nội suy được từ shell. Runner chỉ so tên và từ chối nếu `docker/.env` hoặc env riêng tư của session định
+  `${AGENT_GEMINI_...:-NOT_VERIFIED}`), không có giá trị. Giá trị cố định của agent (gồm `SECRET_KEY`) được escape
+  `$`→`$$` như các service khác; chỉ các tham chiếu `${...}` thêm vào sau đó là để Compose nội suy từ shell (sửa sau
+  review, mục 7). Runner chỉ so tên và từ chối nếu `docker/.env` hoặc env riêng tư của session định
   nghĩa một trong 6 biến đó (Compose tự đọc `.env` cạnh file sinh ra, nên chỗ đó cũng phải sạch).
 - Gateway nhận `AGENT_SERVICE_URI=http://ai-agent-service:8092`. Dòng in đổi thành
   `<len(MODULES)+1> JVM services (including ai-agent-service) + frontend` (hiện là 11).
@@ -124,7 +125,7 @@ tạm thời); `READ_UNAVAILABLE` do upstream trả JSON hỏng (`INVALID_RESPON
 | Baseline (trước khi sửa) `mvn -o -B -ntp -f ai-agent-service/pom.xml test` | 1816 tests, 0 failures, 0 errors, 43 skipped, BUILD SUCCESS (98 file `TEST-*.xml`) |
 | Sau khi sửa, cùng lệnh, đã xóa `target/surefire-reports/TEST-*.xml` trước | **1830 tests, 0 failures, 0 errors, 43 skipped**, BUILD SUCCESS. +14 = `RetryClassificationTest` 8, `AgentApiRetryableTest` 5, `PublicAgentApiDisabledTest` +1. 43 skipped là các suite opt-in như baseline (Redis thật, Gateway E2E, live). |
 | Module gateway | Không chạy: gateway không đổi code hay `application.yml` (chỉ biến môi trường trong compose). |
-| `python -m unittest test_runtime_config` / `test_provider_config` (`tools/supabase-runner`) | 4 OK (trước: 2) / 8 OK |
+| `python -m unittest test_runtime_config` / `test_provider_config` (`tools/supabase-runner`) | 4 OK (trước: 2) / 8 OK; sau sửa review: 5 OK / 8 OK |
 | `.\docker\stack.ps1 -Environment Test -Action Validate` (Full) và `-Scope App` | exit 0 |
 | Cấu hình đã resolve (in có chọn lọc, không in secret) | agent: không `ports`; volume `ai-agent-rpd->/app/.local`; `AGENT_CONVERSATION_STORE=REDIS`, `AGENT_NLU=HYBRID`, RPD 500; xác nhận `NOT_VERIFIED`; không biến DB/gRPC; gateway `AGENT_SERVICE_URI=http://ai-agent-service:8092` |
 | `.\docker\stack.ps1 -Environment Test -Scope App -Action Build` | exit 0, 17 image (gồm `checkinn/ai-agent-service:local`) |
@@ -144,8 +145,8 @@ Gemini: không gọi. Chạy Docker với key và xác nhận đã gỡ khỏi m
 | Hạng mục | Lý do |
 | --- | --- |
 | Smoke có đăng nhập (tạo hội thoại, câu regex, restart giữ hội thoại qua Redis) | Không có tài khoản smoke dùng chung; yêu cầu cấm tạo tài khoản mới; DB test lệch schema nên user/hotel-service không khởi động. Hành vi giữ hội thoại qua restart đã có test Redis của giai đoạn 5, nhưng chưa có bằng chứng trong Docker. |
-| Chế độ Supabase thật (`-Environment Supabase`) | Cần trạng thái vận hành riêng tư; theo yêu cầu không chạy. |
-| HYBRID với key thật trong Docker | Theo yêu cầu, người dùng tự làm. |
+| Chế độ Supabase thật (`-Environment Supabase`) | Lần đầu: theo yêu cầu không chạy. Lần sau review: bị chặn ở `Validate` (mục 8). |
+| HYBRID với key thật trong Docker | Không chạy: phụ thuộc chế độ Supabase, bị chặn ở `Validate` (mục 8, 9). |
 | `npm run test:browser` (bộ mặc định) | Chỉ chạy cấu hình agent, bộ duy nhất có ca chat. |
 | Test module gateway | Gateway không đổi code. |
 
@@ -166,3 +167,69 @@ Gemini: không gọi. Chạy Docker với key và xác nhận đã gỡ khỏi m
   nên frontend coi là `false` và dùng luồng tải lại trạng thái như trước.
 - DB test hiện có lệch schema với `origin/master` (mục 5). Stack Test đầy đủ không lên được cho tới khi người dùng xử
   lý theo quy trình migration có kiểm soát.
+
+## 7. Sửa sau review (2 lỗi)
+
+| Lỗi | Sửa | Kiểm chứng |
+| --- | --- | --- |
+| `Dockerfile` bị commit dạng CRLF ở cả 22 dòng (repo lưu LF), diff thành thay đổi toàn file. Câu "không file nào ở `w/crlf`" ở đầu báo cáo sai với file này; đã sửa câu đó. | Commit `fix(docker): keep the Dockerfile LF`: đưa về LF. | `git diff origin/master -- Dockerfile`: 2 dòng thêm, 1 dòng bỏ (comment và `mkdir` của `/app/.local`). Mọi file đổi của cả hai nhánh: số dòng CRLF của blob mới bằng blob gốc (file mới: 0). Backend 18 file, frontend 5 file, 0 lệch. |
+| Runner Supabase không escape giá trị cố định của agent: service agent được thêm sau bước `$`→`$$`, nên `SECRET_KEY` chứa `$` bị Compose nội suy nhầm, agent nhận sai secret và mọi request vào agent thành 401. | Commit `fix(docker): escape the agent's fixed values in the generated Supabase compose`: `agent_service` dựng env cố định, áp `escape(...)` (cùng hàm của các service khác), rồi mới thêm các tham chiếu shell (`AGENT_CONVERSATION_STORE`, `AGENT_NLU`, `AGENT_GEMINI_RPD_LIMIT`, key, 5 xác nhận). | Test mới `test_agent_fixed_values_are_escaped_like_other_services` với `SECRET_KEY = 'a$b' + 's'*30` (tổng hợp). **Trước khi sửa: FAIL** (`'a$bsss…' != 'a$$bsss…'`). **Sau khi sửa: PASS**. Giá trị của agent bằng của `api-gateway` (`a$$b…`); `GEMINI_API_KEY` vẫn là `${GEMINI_API_KEY:-}`. |
+
+Chạy lại sau khi sửa:
+
+| Lệnh | Kết quả |
+| --- | --- |
+| `mvn -o -B -ntp -f ai-agent-service/pom.xml test` (đã xóa `TEST-*.xml` trước) | Lần 1: 1830 / **1 failure** / 0 / 43. Lần 2: **1830 / 0 / 0 / 43**, BUILD SUCCESS (100 file `TEST-*.xml`). Xem ghi chú test chập chờn bên dưới. |
+| `python -m unittest test_runtime_config test_provider_config` | 13 OK (5 + 8) |
+| `.\docker\stack.ps1 -Environment Test -Action Validate` | exit 0. Chạy từ checkout chính khi đang ở đúng commit `891623c` của nhánh (worktree không có `docker/.env.test` riêng tư và không được chép sang). |
+
+**Test chập chờn có từ trước (không do nhánh này, không sửa):** `AgentApiSessionRevocationTest` fail ngẫu nhiên
+khoảng 1/5 lần chạy, mỗi lần ở một ca khác nhau (`rev03…`, `rev07…`, `rev10…`). Nguyên nhân đã xác định bằng một dòng
+in tạm thời (đã gỡ, không commit): `leakFree` cấm chuỗi con `"6379"` (port Redis), còn trường `timestamp` của envelope
+lỗi có phần nano giây ngẫu nhiên, ví dụ `…25.637997600Z`, đôi khi chứa `6379`. Trường `timestamp` và luật `6379` đều có
+trên `master`; `retryable` không liên quan. Cần sửa riêng (ví dụ so khớp port có ranh giới, không phải chuỗi con), không
+nới assertion trong PR này.
+
+## 8. Chạy chế độ Supabase
+
+**Kết quả: bị chặn ở bước Validate, không có lượt `Up` nào.**
+
+| Bước | Lệnh | Kết quả |
+| --- | --- | --- |
+| Sao lưu checkout chính | `git diff > .local/phase6a-user-worktree-backup.patch` | 8110 byte, `git apply --check -R` OK, file bị git ignore. |
+| Chứng minh bản nháp đã nằm trong nhánh | so file làm việc với blob của nhánh, `-w --ignore-cr-at-eol` | Mọi dòng của người dùng có trong nhánh. Khác biệt duy nhất phía người dùng: 1 dòng comment của service agent được viết lại dài hơn (kèm chú thích `REDIS_HOST`, `AGENT_CONVERSATION_STORE`, đúng các chỗ "sửa" ở mục 1). Phần thêm khác là của `origin/master` mới hơn. |
+| Chuyển checkout chính | bỏ thay đổi local của `Dockerfile`, `docker/docker-compose.yml`; `git switch --detach origin/feat/ai-agent-docker-runtime` | Không xung đột; `.idea/compiler.xml`, `.idea/encodings.xml`, `ai-agent-service/pom.xml` được mang theo. |
+| Stack Test | `docker ps` | Không có container nào chạy, không cần `Down`. |
+| Image `:local` | `docker images` | Đủ 17 image, có `checkinn/ai-agent-service:local`; không build lại. |
+| `.\docker\stack.ps1 -Environment Supabase -Action Validate` | runner `prepare` | **exit 1**: `AssertionError: Remove the Gemini key/attestations from docker/.env and the private env; set them only in the shell` |
+
+Nguyên nhân (chỉ kiểm tra tên và `bool`, không in giá trị): `docker/.env` riêng tư của người dùng có dòng
+`GEMINI_API_KEY` với giá trị khác rỗng. Đây đúng là guard của nhánh này (mục 1, 3): key chỉ được lấy từ shell. Không
+sửa `docker/.env`, không bỏ qua guard. Theo yêu cầu, dừng bước 2, bỏ qua lượt 1 (DETERMINISTIC), lượt 2 (HYBRID) và
+mục 2c.
+
+| Ca smoke | Kết quả |
+| --- | --- |
+| Agent healthy, không mở port, log `store=REDIS`, Gateway `AGENT_SERVICE_URI` | SKIPPED: không `Up` |
+| Đăng nhập (fixture batch 6B), tạo hội thoại, câu regex, restart giữ hội thoại (Redis) | SKIPPED: không `Up` |
+
+Chưa làm vì bị chặn: tùy chọn `--fixture` cho `docker/agent-smoke.py` và script `docker/agent-hybrid-smoke.py`
+(viết cùng lúc chạy thật, để kiểm chứng trên stack). Không có dữ liệu nào được ghi lên Supabase.
+
+**Trả checkout chính về:** `git switch feat/ai-agent-hybrid-live-eval`, `git apply` patch sao lưu chỉ cho `Dockerfile`
+và `docker/docker-compose.yml`. `git status --short` và `git diff` giống hệt từng byte so với bản ghi lúc đầu. Patch
+sao lưu vẫn ở `checkinn/.local/phase6a-user-worktree-backup.patch`.
+
+**Để chạy tiếp:** người dùng tự bỏ dòng `GEMINI_API_KEY=` khỏi `checkinn/docker/.env` (key đã có trong môi trường
+User), rồi chạy lại bước 2.
+
+## 9. HYBRID với Gemini thật
+
+Không chạy (bị chặn ở mục 8). **0 request Gemini.** Bộ đếm RPD không được đọc vì không có container. Chưa có kết luận
+về luồng HYBRID end-to-end trong Docker.
+
+## 10. Số test mới
+
+- Backend Java: +14 (mục 5), không đổi sau review.
+- Runner Python: `test_runtime_config` 2 → 5 (+2 ở 6A, +1 sau review: escape `SECRET_KEY`).
+- Frontend: `agent-session.test.mjs` 20 → 27; Playwright agent 12 → 13.
