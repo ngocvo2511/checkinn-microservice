@@ -60,6 +60,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/transport/admin/**").access(adminOnly)
                         .requestMatchers("/api/transport/operator/**").access(operatorOrAdmin)
+                        .requestMatchers(HttpMethod.GET, "/api/transport/legs/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/transport/**").permitAll()
                         .requestMatchers("/api/transport/**").authenticated()
                         .anyRequest().permitAll())
