@@ -2184,3 +2184,8 @@ booking-service columns are additive and can stay. Do not drop `checkinn_order`.
 ```
 
 `ORDER_HOLDING_DEADLINE` is `2m` in the overlay so hold expiry can be exercised quickly. Never use `down -v`.
+
+## VNPay return smoke (10/12/2026)
+
+- `python -X utf8 docker/vnpay-return-smoke.py` (branch `fix/revenue-review-receipts`, runs on `smoke/all-four`): signed simulated VNPay return for a hotel booking (tampered signature rejected, correct signature confirms, PAYMENT receipt APPLIED, owner report, Mailpit). Start booking-service with throwaway `VNPAY_TMN_CODE` / `VNPAY_HASH_SECRET` shell exports and keep them exported for the script. It keeps `vnpay-smoke-fixture-hotel` between runs on purpose.
+- Fixtures that delete a hotel while revenue rows still reference it (for example `paid-reservation-smoke.py`) make `/api/reports/admin/summary` and `/api/reports/owner/summary` answer 503 and the admin reports page show only its error state, because one unreadable hotel fails the whole report. Re-create the hotel row (same id) before reading those reports.
