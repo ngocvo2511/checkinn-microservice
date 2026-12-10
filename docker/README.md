@@ -1931,6 +1931,29 @@ ledger/report reads, without contacting VNPay. Official field contract:
 [GET/hash fields](https://sandbox.vnpayment.vn/apis/docs/chuyen-doi-thuat-toan/changeTypeHash.html)
 and [transaction time spec](https://sandbox.vnpayment.vn/apis/files/VNPAY%20Payment%20Gateway_Techspec%20Post%20method%202.1.0-VN.pdf).
 
+#### Clearing parked payment receipts (test overlay only)
+
+A `revenue_event_receipts` row with `kind='PAYMENT'`, `disposition='REVIEW_REQUIRED'` makes every revenue report
+in its hotel scope (all hotels for admin) answer 503 `REPORT_RECONCILIATION_REQUIRED`; there is no API to resolve
+it. `MISSING_TRANSACTION_FACTS` with a VNPAY/COMPLETED payload and no `transactionAt` means the callback carried no
+`vnp_PayDate`, which fixtures must always send. List first (reason codes and ids only, no payload):
+
+```sql
+SELECT id, booking_id, reason, received_at FROM revenue_event_receipts
+WHERE kind = 'PAYMENT' AND disposition = 'REVIEW_REQUIRED';
+```
+
+On the cloned test database `checkinn_revenue` only, after confirming the bookings are fixtures:
+
+```sql
+UPDATE revenue_event_receipts SET disposition = 'IGNORED', reason = 'TEST_FIXTURE_NO_PAY_DATE'
+WHERE kind = 'PAYMENT' AND disposition = 'REVIEW_REQUIRED' AND reason = 'MISSING_TRANSACTION_FACTS'
+  AND id IN ('<receipt id>', ...);
+```
+
+Never do this on real data: the cash movement was never recorded, so a real payment needs a reviewed
+reconciliation instead.
+
 
 ### Final event/reporting review
 

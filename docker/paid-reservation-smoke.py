@@ -44,8 +44,11 @@ def main():
         code,b=api('POST','/api/bookings',body);check(code==201,'create isolated paid recovery booking');ids.append(str(uuid.UUID(b['id'])));return b
     def init(b):
         code,p=api('POST','/api/payments/vnpay/create?bookingId='+b['id']);check(code==200,'initiate local provider order without contacting provider');return str(uuid.UUID(p['orderId']))
+    pay_dates={}
     def callback(payment,txn,amount='100000000',valid=True):
-        params={'vnp_TxnRef':payment,'vnp_TmnCode':settings['VNPAY_TMN_CODE'],'vnp_Amount':amount,'vnp_ResponseCode':'00','vnp_TransactionStatus':'00','vnp_TransactionNo':txn}
+        # A missing vnp_PayDate parks the payment receipt as REVIEW_REQUIRED and blocks revenue reports; replays must reuse the same instant.
+        pay_date=pay_dates.setdefault(payment,(datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(hours=7)).strftime('%Y%m%d%H%M%S'))
+        params={'vnp_PayDate':pay_date,'vnp_TxnRef':payment,'vnp_TmnCode':settings['VNPAY_TMN_CODE'],'vnp_Amount':amount,'vnp_ResponseCode':'00','vnp_TransactionStatus':'00','vnp_TransactionNo':txn}
         query=urllib.parse.urlencode(sorted(params.items()));signature=hmac.new(settings['VNPAY_HASH_SECRET'].encode(),query.encode(),hashlib.sha512).hexdigest() if valid else 'invalid'
         return api('GET','/api/payments/vnpay/return?'+query+'&vnp_SecureHash='+signature,actor=None)
     def txn():return str(100000000000000+secrets.randbelow(899999999999999))
