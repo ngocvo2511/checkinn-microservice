@@ -32,6 +32,8 @@ if ($Environment -eq 'Supabase') {
 # Test never reads the main Supabase .env or silently falls back to an example.
 $envFile = Join-Path $PSScriptRoot '.env.test'
 if (!(Test-Path -LiteralPath $envFile)) { throw 'Configure docker/.env.test from .env.test.example first.' }
+# Test services start faster with two cores; set JVM_CPUS in the shell to override.
+if ($Test -and -not $env:JVM_CPUS) { $env:JVM_CPUS = '2' }
 $composeArgs = @('compose', '--project-directory', $PSScriptRoot, '--env-file', $envFile,
     '-p', 'checkinn-test', '-f', (Join-Path $PSScriptRoot 'docker-compose.yml'),
     '-f', (Join-Path $PSScriptRoot 'docker-compose.test.yml'))
