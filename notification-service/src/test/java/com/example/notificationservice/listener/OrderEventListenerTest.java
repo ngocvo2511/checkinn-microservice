@@ -61,6 +61,11 @@ class OrderEventListenerTest {
         verify(service).sendOrderRefundCompleted(any(OrderRefundCompletedNotification.class));
     }
 
+    @Test void legReminderRoutesByKey() {
+        listener.handleOrderEvent(message("order.leg.reminder", "{\"userEmail\":\"" + PRIVATE + "\",\"orderUrlPath\":\"/orders/o1\"}"));
+        verify(service).sendOrderLegReminder(any(com.example.notificationservice.model.order.OrderLegReminderNotification.class));
+    }
+
     @Test void malformedUnknownKeyOrMissingRecipientRejectWithoutRequeue(CapturedOutput output) {
         assertThatThrownBy(() -> listener.handleOrderEvent(message("order.confirmed", "{not json " + PRIVATE)))
                 .isInstanceOf(AmqpRejectAndDontRequeueException.class);
@@ -81,7 +86,7 @@ class OrderEventListenerTest {
         assertThat(output.getAll()).doesNotContain(PRIVATE);
     }
 
-    @Test void topologyBindsThreeKeysAndDeadLettersToOrderDlq() {
+    @Test void topologyBindsFourKeysAndDeadLettersToOrderDlq() {
         var config = new RabbitMQConfig();
         Queue queue = config.orderQueue();
         TopicExchange exchange = config.orderExchange();
@@ -92,8 +97,8 @@ class OrderEventListenerTest {
         assertThat(queue.getArguments()).containsEntry("x-dead-letter-exchange", "notification.dlx")
                 .containsEntry("x-dead-letter-routing-key", "notification.order.dead");
         List<String> keys = List.of(config.orderConfirmedBinding(queue, exchange), config.orderLegCancelledBinding(queue, exchange),
-                config.orderRefundCompletedBinding(queue, exchange)).stream().map(Binding::getRoutingKey).toList();
-        assertThat(keys).containsExactlyInAnyOrder("order.confirmed", "order.leg.cancelled_by_provider", "order.refund.completed");
+                config.orderRefundCompletedBinding(queue, exchange), config.orderLegReminderBinding(queue, exchange)).stream().map(Binding::getRoutingKey).toList();
+        assertThat(keys).containsExactlyInAnyOrder("order.confirmed", "order.leg.cancelled_by_provider", "order.refund.completed", "order.leg.reminder");
         Binding dead = config.orderDeadLetterBinding(config.orderDeadLetterQueue(), config.deadLetterExchange());
         assertThat(dead.getDestination()).isEqualTo("notification.order.dlq");
         assertThat(dead.getExchange()).isEqualTo("notification.dlx");
