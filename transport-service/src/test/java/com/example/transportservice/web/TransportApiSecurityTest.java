@@ -47,6 +47,7 @@ class TransportApiSecurityTest {
 
     @Autowired MockMvc mvc;
     @MockBean TokenRevocationService revocations;
+    @MockBean com.example.transportservice.security.RevenueServiceTokenVerifier revenueVerifier;
     @MockBean RouteService routes;
     @MockBean VehicleService vehicles;
     @MockBean DepartureService departures;

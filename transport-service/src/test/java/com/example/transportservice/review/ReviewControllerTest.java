@@ -1,6 +1,7 @@
 package com.example.transportservice.review;
 
 import com.example.transportservice.config.SecurityConfig;
+import com.example.transportservice.security.RevenueServiceTokenVerifier;
 import com.example.transportservice.security.TokenRevocationService;
 import com.example.transportservice.service.ReviewService;
 import com.example.transportservice.web.ApiException;
@@ -51,6 +52,7 @@ class ReviewControllerTest {
 
     @Autowired MockMvc mvc;
     @MockBean TokenRevocationService revocations;
+    @MockBean RevenueServiceTokenVerifier revenueVerifier;
     @MockBean ReviewService reviews;
 
     static String bearer(String role) throws Exception {

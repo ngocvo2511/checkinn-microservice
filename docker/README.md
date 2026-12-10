@@ -2161,6 +2161,66 @@ booking-service columns are additive and can stay. Do not drop `checkinn_order`.
 ```
 
 `ORDER_HOLDING_DEADLINE` is `2m` in the overlay so hold expiry can be exercised quickly. Never use `down -v`.
+## Operator revenue reports (operator-revenue-reports, 10/12/2026)
+
+Bus and tour operators read their own revenue, commission and net revenue; admins read any operator and a hotel/bus/tour
+summary. revenue-service pulls raw sales facts from transport-service and tour-service on demand and applies the rule:
+`revenue = confirmedAmount + (guestCancelledAmount - guestRefundedAmount)`; provider and compensation cancellations count
+0. Commission is `round(revenue * rate, HALF_UP)` in whole VND with the existing commission regulation (`commissionRate` in
+the response); `net = revenue - commission`. Listing commissions are rounded separately and may not sum to the total.
+No new tables in revenue-service and no new events.
+
+Endpoints in revenue-service (gateway `/api/reports/**`, path unchanged):
+
+- `GET /api/reports/operator/revenue?from&to&groupBy=DAY|MONTH|YEAR` and `GET /api/reports/operator/summary?from&to`:
+  role `TRANSPORT_OPERATOR` reads BUS, `TOUR_OPERATOR` reads TOUR; the operator is the JWT `sub`.
+- `GET /api/reports/admin/operators/{operatorId}/revenue?vertical=BUS|TOUR&from&to&groupBy` (ADMIN).
+- `GET /api/reports/admin/verticals?from&to` (ADMIN): one line per HOTEL, BUS, TOUR. A failing vertical returns
+  `unavailable: true` with null amounts and the others are still served. The hotel line comes from the unchanged hotel admin
+  aggregation, so it is unavailable whenever `/api/reports/admin/summary` answers 503 (for example
+  `REPORT_RECONCILIATION_REQUIRED` on a clone with historical cash rows).
+- Ranges: `from <= to`, at most 366 days, else 400. Provider down or commission regulation unavailable: 503 for operator
+  reports.
+
+Provider facts (internal, never routed by the gateway): `GET /internal/reports/operators/{operatorId}/sales` and
+`GET /internal/reports/sales/summary` on transport-service (8093) and tour-service (8094). They accept only a service JWT with
+`sub=revenue-service`, role `REVENUE_SERVICE`, lifetime of at most 5 minutes (shared `SECRET_KEY`); anything else is 401 or
+403. revenue-service reaches them at `TRANSPORT_SERVICE_URL` / `TOUR_SERVICE_URL` (defaults `http://transport-service:8093`
+and `http://tour-service:8094`, no override in Compose). Service dates are Asia/Ho_Chi_Minh dates (bus `departure_at`, tour
+`start_date`).
+
+### Deploy order
+
+1. transport-service and tour-service (Flyway `V3` adds the service-date indexes, after the review migrations `V2`).
+2. revenue-service.
+3. Frontend operator and admin report pages.
+
+Until step 2 the new revenue endpoints do not exist; until step 1 they answer 503. Existing hotel reports are unaffected.
+
+### Rollback
+
+Deploy the previous revenue-service (removes the endpoints) and frontend. The `V3` indexes are additive and can stay.
+Nothing is written to revenue-service data.
+
+### Test overlay
+
+```powershell
+.\docker\stack.ps1 -Test -Action Build -Scope App -Service transport-service
+.\docker\stack.ps1 -Test -Action Build -Scope App -Service tour-service
+.\docker\stack.ps1 -Test -Action Build -Scope App -Service revenue-service
+.\docker\stack.ps1 -Test -Action Up -Scope App -Service transport-service
+.\docker\stack.ps1 -Test -Action Up -Scope App -Service tour-service
+.\docker\stack.ps1 -Test -Action Up -Scope App -Service revenue-service
+python -X utf8 docker/operator-revenue-smoke.py
+python -X utf8 docker/revenue-broker-smoke.py          # hotel revenue pipeline unchanged
+python -X utf8 docker/revenue-history-gap-smoke.py
+```
+
+`operator-revenue-smoke.py` builds legs through the LegProvider gRPC ports (no payment): a confirmed bus seat, a seat the guest
+cancels 10 hours before departure (BUS_STANDARD_V1 refunds half), and a tour departure cancelled by its operator next to one
+that stays confirmed. It checks the provider facts through `docker exec ... curl` with a synthetic service token, then the
+operator, admin and vertical endpoints, and removes its fixtures. Clones that already hold the review migrations need the
+transport-tour-reviews code in the same build, otherwise Flyway validation fails.
 
 
 ## Bus and tour reviews (transport-tour-reviews, 10/12/2026)
