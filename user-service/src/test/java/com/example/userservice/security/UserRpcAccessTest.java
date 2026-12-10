@@ -69,6 +69,20 @@ class UserRpcAccessTest {
         assertEquals(Status.Code.PERMISSION_DENIED,assertThrows(StatusRuntimeException.class,()->other.getUserById(request)).getStatus().getCode());
         verify(users,times(3)).getUserById(id);
     }
+    @Test void authServiceMayReadUsersButOnlyWithExactIdentity() {
+        var request=GetUserRequest.newBuilder().setId(id.toString()).build();
+        assertEquals(id.toString(),as("auth-service","AUTH_SERVICE").getUserById(request).getId());
+        for(var forged:List.of(as("auth-service","CUSTOMER"),as("other-service","AUTH_SERVICE"))) {
+            assertEquals(Status.Code.PERMISSION_DENIED,assertThrows(StatusRuntimeException.class,()->forged.getUserById(request)).getStatus().getCode());
+        }
+    }
+    @Test void inactiveUserIsFailedPreconditionForAuthServiceOnly() {
+        var locked=UUID.randomUUID();
+        when(users.getUserById(locked)).thenReturn(User.builder().id(locked).username("locked").email("locked@example.invalid").role(Role.CUSTOMER).isActive(false).build());
+        var request=GetUserRequest.newBuilder().setId(locked.toString()).build();
+        assertEquals(Status.Code.FAILED_PRECONDITION,assertThrows(StatusRuntimeException.class,()->as("auth-service","AUTH_SERVICE").getUserById(request)).getStatus().getCode());
+        assertEquals(locked.toString(),as("hotel-service","HOTEL_SERVICE").getUserById(request).getId());
+    }
     @Test void revokedServiceTokenNeverReachesPasswordMutation() {
         when(revoked.isRevoked(anyString())).thenReturn(true);
         var caller=as("auth-service","AUTH_SERVICE");

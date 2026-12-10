@@ -2161,6 +2161,72 @@ booking-service columns are additive and can stay. Do not drop `checkinn_order`.
 ```
 
 `ORDER_HOLDING_DEADLINE` is `2m` in the overlay so hold expiry can be exercised quickly. Never use `down -v`.
+## Refresh-token sessions (refresh-token-sessions, 10/12/2026)
+
+auth-service issues a short-lived access JWT in the response body and a rotating refresh token in an HttpOnly cookie.
+Refresh tokens live in Redis (hash only); `POST /api/auth/refresh` rotates the cookie and re-checks the account through
+user-service `GetUserById`. Redis or user-service failure gives 503 and never consumes the rotation.
+
+### Properties (auth-service)
+
+| Property | Env | Default | Meaning |
+| --- | --- | --- | --- |
+| `app.jwt.access-ttl` | `JWT_ACCESS_TTL` | `PT15M` | Access token lifetime; also returned as `expiresIn` (seconds) |
+| `app.refresh.idle-ttl` | `REFRESH_IDLE_TTL` | `P7D` | Refresh token lifetime since last rotation |
+| `app.refresh.max-ttl` | `REFRESH_MAX_TTL` | `P30D` | Absolute family lifetime |
+| `app.refresh.grace` | `REFRESH_GRACE` | `PT30S` | A just-rotated token replayed inside this window returns the same successor pair; later replay revokes the family |
+| `app.cookies.secure` | `APP_COOKIES_SECURE` | `true` | `Secure` attribute of the cookie; `docker-compose.yml` sets `false` because the local and Test stacks use plain http |
+| `app.frontend-origins` | `APP_FRONTEND_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | `Origin` values accepted on `/refresh` and `/logout`; a missing or foreign `Origin` gives 403 |
+
+Cookie: `rt=<value>; HttpOnly; SameSite=Strict; Path=/api/auth; Max-Age=<remaining>`. auth-service has no CORS
+configuration of its own any more; the gateway `globalcors` is the only source of CORS headers (verified: one
+`Access-Control-Allow-Origin` and one `Access-Control-Allow-Credentials` on a credentialed preflight and request).
+
+### Same-site requirement
+
+`SameSite=Strict` means the frontend and the API must be same-site. In development open the frontend and call the
+gateway with the same host name: `http://localhost:3000` with `NEXT_PUBLIC_API_BASE_URL=http://localhost:8080`. Do not mix
+`127.0.0.1` and `localhost`: the browser treats them as different sites and drops the cookie. In production serve both
+under one registrable domain over https and keep `APP_COOKIES_SECURE=true`.
+
+### Redis
+
+The refresh store and the revocation keys are in the same Redis. It must keep AOF on (`--appendonly yes`, already set in
+`docker-compose.yml`). Losing Redis state signs every user out; a Redis outage makes refresh, login and logout return 503.
+
+### Deploy order
+
+user-service first (auth-service allowed on `GetUserById`; a role grant no longer rotates the session generation), then
+auth-service together with the gateway and the frontend. Until the frontend is deployed set `JWT_ACCESS_TTL=PT24H`.
+
+### Rollback
+
+Set `JWT_ACCESS_TTL=PT24H` (the previous lifetime) and deploy the previous frontend; the refresh endpoints and cookie are
+additive. Existing refresh keys expire on their own.
+
+### Test overlay
+
+`docker-compose.test.yml` sets `JWT_ACCESS_TTL=PT1M` and `REFRESH_GRACE=PT10S` for auth-service so expiry is observable
+in a minute.
+
+```powershell
+.\docker\stack.ps1 -Test -Action Build -Scope App -Service user-service
+.\docker\stack.ps1 -Test -Action Build -Scope App -Service auth-service
+.\docker\stack.ps1 -Test -Action Up -Scope App -Service user-service
+.\docker\stack.ps1 -Test -Action Up -Scope App -Service auth-service
+python -X utf8 docker/session-refresh-smoke.py     # takes about 2 minutes (waits out the 1 minute TTL and the grace)
+python -X utf8 docker/auth-session-smoke.py
+python -X utf8 docker/booking-security-smoke.py
+```
+
+`session-refresh-smoke.py` talks to the gateway on `localhost:8080` with `Origin: http://localhost:3000`. It covers
+login cookie attributes, rotation, grace replay, access expiry then refresh, reuse after grace revoking the family, foreign
+and missing `Origin`, password reset, logout (with and without an access token) and single CORS headers.
+`auth-session-smoke.py` now sends the `Origin` header on `/logout`.
+
+The canonical Test schema's `users_role_check` allows only ADMIN, STAFF, CUSTOMER and OWNER (legacy `V6__operator_roles.sql`
+is not part of the canonical folder), so an operator account cannot be created on the Test stack.
+
 ## Operator revenue reports (operator-revenue-reports, 10/12/2026)
 
 Bus and tour operators read their own revenue, commission and net revenue; admins read any operator and a hotel/bus/tour

@@ -355,12 +355,14 @@ public class UserService {
         User user = userRepository.findByIdForUpdate(userId).orElseThrow(() -> new com.example.userservice.exception.UserBusinessException("Không tìm thấy người dùng"));
         if (!OPERATOR_ASSIGNABLE.contains(user.getRole())) throw new com.example.userservice.exception.UserBusinessException("Không thể đổi vai trò của tài khoản này");
         if (user.getRole() != target) {
-            // Rotating before the write fails closed when Redis is down. A login between that rotation and the
-            // commit still reads the old role, so a second rotation after commit revokes that token too.
-            sessions.rotateUserSessions(user.getId());
+            // A grant keeps sessions: refresh re-reads the role and the short access token picks it up. Removal must
+            // end sessions at once. Rotating before the write fails closed when Redis is down, and a login between that
+            // rotation and the commit still reads the old role, so a second rotation after commit revokes that token too.
+            boolean revokesAccess = user.getRole() != com.example.userservice.model.Role.CUSTOMER;
+            if (revokesAccess) sessions.rotateUserSessions(user.getId());
             user.setRole(target);
             userRepository.save(user);
-            rotateAgainAfterCommit(user.getId());
+            if (revokesAccess) rotateAgainAfterCommit(user.getId());
         }
         return toUserResponse(user);
     }

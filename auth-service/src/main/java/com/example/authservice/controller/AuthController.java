@@ -6,8 +6,13 @@ import com.example.authservice.dto.RegisterRequestDto;
 import com.example.authservice.dto.AuthResponseDto;
 import com.example.authservice.dto.VerifyOtpRequest;
 import com.example.authservice.dto.OtpVerificationResponse;
+import com.example.authservice.api.ApiErrorSupport;
 import com.example.authservice.service.AuthService;
+import com.example.authservice.service.AuthenticatedSession;
 import com.example.authservice.service.OtpService;
+import com.example.authservice.service.SessionRejectedException;
+import com.example.authservice.service.SessionService;
+import org.springframework.http.HttpHeaders;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -20,20 +25,21 @@ import java.util.Map;
 @RestController
 @RequestMapping("")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 @Slf4j
 public class AuthController {
 
     private final AuthService authService;
     private final OtpService otpService;
+    private final SessionService sessionService;
+    private final RefreshCookies refreshCookies;
 
     @PostMapping("/register")
     public ResponseEntity<AuthResponseDto> register(@RequestBody RegisterRequestDto request) {
         log.info("[REGISTER] Received user registration request");
         try {
-            AuthResponseDto response = authService.register(request, UserRole.USER);
-            log.info("[REGISTER] User registration completed - userId: {}", response.getUserId());
-            return ResponseEntity.ok(response);
+            AuthenticatedSession session = authService.register(request, UserRole.USER);
+            log.info("[REGISTER] User registration completed - userId: {}", session.response().getUserId());
+            return withSession(session);
         } catch (Exception e) {
             log.error("[REGISTER] User registration failed - errorType: {}", e.getClass().getSimpleName());
             throw e;
@@ -41,12 +47,12 @@ public class AuthController {
     }
 
     @PostMapping("/register-owner")
-    public ResponseEntity<?> registerOwner(@RequestBody RegisterRequestDto request) {
+    public ResponseEntity<AuthResponseDto> registerOwner(@RequestBody RegisterRequestDto request) {
         log.info("[REGISTER_OWNER] Received owner registration request");
         try {
-            AuthResponseDto response = authService.register(request, UserRole.OWNER);
-            log.info("[REGISTER_OWNER] Owner registration completed - userId: {}", response.getUserId());
-            return ResponseEntity.ok(response);
+            AuthenticatedSession session = authService.register(request, UserRole.OWNER);
+            log.info("[REGISTER_OWNER] Owner registration completed - userId: {}", session.response().getUserId());
+            return withSession(session);
         } catch (Exception e) {
             log.error("[REGISTER_OWNER] Owner registration failed - errorType: {}", e.getClass().getSimpleName());
             throw e;
@@ -57,23 +63,41 @@ public class AuthController {
     public ResponseEntity<AuthResponseDto> login(@RequestBody LoginRequestDto request) {
         log.info("[LOGIN] Received login request");
         try {
-            AuthResponseDto response = authService.login(request);
-            log.info("[LOGIN] Login completed - userId: {}", response.getUserId());
-            return ResponseEntity.ok(response);
+            AuthenticatedSession session = authService.login(request);
+            log.info("[LOGIN] Login completed - userId: {}", session.response().getUserId());
+            return withSession(session);
         } catch (Exception e) {
             log.error("[LOGIN] Login failed - errorType: {}", e.getClass().getSimpleName());
             throw e;
         }
     }
 
+    @PostMapping("/refresh")
+    public ResponseEntity<?> refresh(@RequestHeader(value = HttpHeaders.ORIGIN, required = false) String origin,
+                                     @CookieValue(name = RefreshCookies.NAME, required = false) String refreshToken) {
+        try {
+            return withSession(sessionService.refresh(origin, refreshToken));
+        } catch (SessionRejectedException e) {
+            return rejected(e);
+        }
+    }
+
     @PostMapping("/logout")
-    public ResponseEntity<Map<String, Object>> logout(@RequestHeader(value = "Authorization", required = false) String authHeader) {
+    public ResponseEntity<Map<String, Object>> logout(@RequestHeader(value = HttpHeaders.ORIGIN, required = false) String origin,
+                                                      @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
+                                                      @CookieValue(name = RefreshCookies.NAME, required = false) String refreshToken) {
         log.info("[LOGOUT] Received logout request");
-        authService.logout(authHeader);
-        return ResponseEntity.ok(Map.of(
-                "success", true,
-                "message", "Logged out successfully"
-        ));
+        try {
+            sessionService.logout(origin, authHeader, refreshToken);
+        } catch (SessionRejectedException e) {
+            return rejected(e);
+        }
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, refreshCookies.clear())
+                .body(Map.of(
+                        "success", true,
+                        "message", "Logged out successfully"
+                ));
     }
 
     @PostMapping("/otp/verify")
@@ -159,6 +183,20 @@ public class AuthController {
             log.error("[RESET_PASSWORD] Reset password failed - errorType: {}", e.getClass().getSimpleName());
             return failure(e);
         }
+    }
+
+    private ResponseEntity<AuthResponseDto> withSession(AuthenticatedSession session) {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, refreshCookies.issue(session.refreshToken()))
+                .body(session.response());
+    }
+
+    private ResponseEntity<Map<String, Object>> rejected(SessionRejectedException error) {
+        int status = error.getStatusCode().value();
+        var body = ApiErrorSupport.body(status, null, error.getReason());
+        var response = ResponseEntity.status(status).header("X-Request-ID", String.valueOf(body.get("requestId")));
+        if (error.clearCookie()) response.header(HttpHeaders.SET_COOKIE, refreshCookies.clear());
+        return response.body(body);
     }
 
     private ResponseEntity<Map<String,Object>> failure(Exception error) {

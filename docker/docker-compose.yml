@@ -169,6 +169,8 @@ services:
     environment:
       <<: *java-env
       SERVER_PORT: "8081"
+      # Local stack is served over plain http://localhost.
+      APP_COOKIES_SECURE: "false"
     depends_on:
       eureka-server: {condition: service_healthy}
       redis: {condition: service_healthy}
