@@ -56,7 +56,12 @@ and the discovery-locator exclusion are unchanged). Its READ calls go back throu
   It checks the Gateway → agent route (401 envelope with `retryable=false`) and that the agent has no host port.
   With `AGENT_SMOKE_LOGIN` / `AGENT_SMOKE_PASSWORD` set in the shell to an **existing** account of that stack it also
   creates a conversation, sends one regex-complete sentence (no Gemini request) and restarts only the agent container
-  to check the conversation is still there (Redis store). It never creates accounts.
+  to check the conversation is still there (Redis store). It never creates accounts. `--fixture <file>` reads the
+  account from a private JSON file (`email`, `password`) instead, in-process, without printing it.
+  `python docker/agent-hybrid-smoke.py --fixture <file>` (agent started with the Gemini key and the five attestations in
+  the shell) sends five synthetic sentences that go to the model, one Gemini request each, in new conversations, and
+  confirms the proposals of scenario E through `/confirmations`. It prints only statuses, applied criteria, proposals,
+  result counts and latency.
 - Host mode (`run-local-stack.py`) is unchanged: run the agent on the host with `ai-agent-service/run-hybrid-dev.ps1`
   (the Gateway default `AGENT_SERVICE_URI` is `http://127.0.0.1:8092`).
 

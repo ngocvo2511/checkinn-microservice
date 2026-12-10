@@ -4,7 +4,8 @@ Checks: the Gateway route reaches the agent (401 envelope with retryable=false);
 agent creates a conversation, answers one regex-complete sentence (no Gemini request: the deterministic fast path
 reads every slot) and, after a restart of the agent container only, still returns the same conversation (Redis store).
 
-Credentials: an EXISTING account of the target stack, taken from the shell (AGENT_SMOKE_LOGIN, AGENT_SMOKE_PASSWORD).
+Credentials: an EXISTING account of the target stack, either from a private JSON fixture (--fixture, fields email and
+password, read in-process and never printed or written) or from the shell (AGENT_SMOKE_LOGIN, AGENT_SMOKE_PASSWORD).
 No account is created. Without them only the unauthenticated part runs and the rest is reported as SKIPPED.
 Output: case names, PASS/FAIL/SKIPPED and HTTP statuses/codes only; never tokens, keys, ids or response bodies.
 """
@@ -39,6 +40,25 @@ def http(gateway, method, path, body=None, token=None, timeout=60):
     except ValueError:
         value = None
     return status, value
+
+
+def credentials(fixture):
+    """(login, password) from the fixture file, else from the shell; (None, None) when neither is set."""
+    if fixture:
+        with open(fixture, encoding='utf-8-sig') as source:
+            value = json.load(source)
+        login, password = value.get('email'), value.get('password')
+        if not isinstance(login, str) or not isinstance(password, str) or not login or not password:
+            raise SystemExit('The fixture needs non-empty string fields email and password')
+        return login, password
+    return os.environ.get('AGENT_SMOKE_LOGIN'), os.environ.get('AGENT_SMOKE_PASSWORD')
+
+
+def login_token(gateway, login, password):
+    """Bearer token of an existing account, or None; returns (token, http status)."""
+    status, value = http(gateway, 'POST', '/api/auth/login', {'usernameOrEmail': login, 'password': password})
+    token = value.get('token') if status == 200 and isinstance(value, dict) else None
+    return (token if isinstance(token, str) and token.count('.') == 2 else None), status
 
 
 def report(case, ok, **facts):
@@ -77,6 +97,7 @@ def main():
     parser.add_argument('--gateway', default='http://127.0.0.1:8080')
     parser.add_argument('--project', default='checkinn-test', help='Compose project label of the running stack')
     parser.add_argument('--no-restart', action='store_true', help='Skip the restart/persistence step')
+    parser.add_argument('--fixture', help='Private JSON file with email and password of an existing account (never printed)')
     args = parser.parse_args()
     gateway = args.gateway.rstrip('/')
 
@@ -90,14 +111,13 @@ def main():
            status == 401 and isinstance(value, dict) and value.get('code') == 'UNAUTHORIZED' and value.get('retryable') is False,
            http=status, code=(value or {}).get('code'), retryable=(value or {}).get('retryable'))
 
-    login, password = os.environ.get('AGENT_SMOKE_LOGIN'), os.environ.get('AGENT_SMOKE_PASSWORD')
+    login, password = credentials(args.fixture)
     if not login or not password:
         for case in ('login', 'create conversation', 'regex-complete message', 'restart keeps conversation'):
-            skipped(case, 'set AGENT_SMOKE_LOGIN and AGENT_SMOKE_PASSWORD (existing account of this stack) in the shell')
+            skipped(case, 'pass --fixture or set AGENT_SMOKE_LOGIN and AGENT_SMOKE_PASSWORD (existing account of this stack)')
         return
-    status, value = http(gateway, 'POST', '/api/auth/login', {'usernameOrEmail': login, 'password': password})
-    token = value.get('token') if status == 200 and isinstance(value, dict) else None
-    report('login with existing account', isinstance(token, str) and token.count('.') == 2, http=status)
+    token, status = login_token(gateway, login, password)
+    report('login with existing account', token is not None, http=status)
 
     status, created = http(gateway, 'POST', BASE, {}, token)
     ok = status == 201 and isinstance(created, dict) and created.get('revision') == 0 and created.get('retryable') is False
