@@ -16,6 +16,7 @@ def main():
         base='http://api-gateway:8080' if gateway else 'http://localhost:'+port
         if gateway and service=='auth-service':path='/api/auth'+path
         command=h.COMPOSE+['exec','-T',service,'curl','-sS','--max-time','20','-X',method,'-w','\n%{http_code}']
+        if path.endswith('/logout'):command+=['-H','Origin: http://localhost:3000']
         data=None
         if body is not None:command+=['-H','Content-Type: application/json','--data-binary','@-'];data=json.dumps(body)
         elif token:command+=['-H','@-'];data='Authorization: Bearer '+token+'\n'
