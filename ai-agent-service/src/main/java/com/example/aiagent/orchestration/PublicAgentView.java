@@ -20,7 +20,19 @@ public final class PublicAgentView {
                                Criteria criteria, List<String> missingCriteria, String pendingClarification,
                                PendingConfirmation pendingConfirmation, Selection selection, List<Card> results,
                                List<String> requiredActions, List<String> disclosures, List<String> errors,
-                               Long ingressGeneration, List<PendingProposal> pendingProposals) {
+                               Long ingressGeneration, List<PendingProposal> pendingProposals, boolean retryable) {
+        /**
+         * Phase 6A shape without {@code retryable}: false. {@code retryable} is true only for a returned turn without verified
+         * data (or a PARTIAL one) whose cause was transient; see {@link RetryClassification}. Never set for snapshots.
+         */
+        public Conversation(String conversationId, long revision, String status, String outcome, String message,
+                            Criteria criteria, List<String> missingCriteria, String pendingClarification,
+                            PendingConfirmation pendingConfirmation, Selection selection, List<Card> results,
+                            List<String> requiredActions, List<String> disclosures, List<String> errors,
+                            Long ingressGeneration, List<PendingProposal> pendingProposals) {
+            this(conversationId, revision, status, outcome, message, criteria, missingCriteria, pendingClarification, pendingConfirmation,
+                    selection, results, requiredActions, disclosures, errors, ingressGeneration, pendingProposals, false);
+        }
         /** Pre-Phase-4 shape: no model-proposed values awaiting confirmation. */
         public Conversation(String conversationId, long revision, String status, String outcome, String message,
                             Criteria criteria, List<String> missingCriteria, String pendingClarification,
@@ -37,7 +49,12 @@ public final class PublicAgentView {
     static Conversation withIngress(Conversation c, long generation) {
         return new Conversation(c.conversationId(), c.revision(), c.status(), c.outcome(), c.message(), c.criteria(), c.missingCriteria(),
                 c.pendingClarification(), c.pendingConfirmation(), c.selection(), c.results(), c.requiredActions(), c.disclosures(), c.errors(),
-                generation, c.pendingProposals());
+                generation, c.pendingProposals(), c.retryable());
+    }
+    private static Conversation withRetryable(Conversation c, boolean retryable) {
+        return new Conversation(c.conversationId(), c.revision(), c.status(), c.outcome(), c.message(), c.criteria(), c.missingCriteria(),
+                c.pendingClarification(), c.pendingConfirmation(), c.selection(), c.results(), c.requiredActions(), c.disclosures(), c.errors(),
+                c.ingressGeneration(), c.pendingProposals(), retryable);
     }
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Criteria(String cityName, String cityId, String provinceId, String hotelName, String checkIn, String checkOut,
@@ -116,10 +133,11 @@ public final class PublicAgentView {
         var cards = new ArrayList<Card>();
         for (var fact : result.answer().facts()) cards.addAll(cards(fact, candidates));
         var answer = result.answer();
+        boolean retryable = RetryClassification.turn(answer.category(), result.semantics().status().name(), result.semantics().errors());
         if (committed == null) return new Conversation(state == null ? null : state.conversationId(), revision, answer.category(),
                 result.semantics().status().name(), answer.message(), null, List.of(), null, null, null, List.copyOf(cards),
-                List.of(), disclosures(answer, cards), errors(result), null);
-        return build(committed, answer.category(), result, answer.message(), cards, clock);
+                List.of(), disclosures(answer, cards), errors(result), null, List.of(), retryable);
+        return withRetryable(build(committed, answer.category(), result, answer.message(), cards, clock), retryable);
     }
 
     private static Conversation build(ConversationState state, String status, AgentOrchestrator.Result result, String message,
