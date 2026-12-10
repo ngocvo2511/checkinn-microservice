@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit;
  * under the same monitor and is removed together with the conversation; it is never consulted for authorization. */
 public final class InMemoryConversationStore implements ConversationStore {
     /** Maximum concurrently live public conversations per authenticated owner (bounded memory per user). */
-    public static final int OWNER_CAPACITY = 10;
+    public static final int OWNER_CAPACITY = ConversationCommitRules.OWNER_CAPACITY;
     private record Entry(String owner, ConversationState state) {
         @Override public String toString() { return "ConversationEntry[owned=" + (owner != null) + "]"; }
     }
@@ -28,10 +28,9 @@ public final class InMemoryConversationStore implements ConversationStore {
     private final Clock clock;
     private final Duration ttl;
     private final int capacity;
-    public InMemoryConversationStore(Clock clock) { this(clock, Duration.ofMinutes(30), 1000); }
+    public InMemoryConversationStore(Clock clock) { this(clock, ConversationCommitRules.MAX_TTL, ConversationCommitRules.MAX_CAPACITY); }
     public InMemoryConversationStore(Clock clock, Duration ttl, int capacity) {
-        if (ttl.isNegative() || ttl.isZero() || ttl.compareTo(Duration.ofMinutes(30)) > 0 || capacity < 1 || capacity > 1000)
-            throw new IllegalArgumentException("Unsafe state bounds");
+        ConversationCommitRules.checkBounds(ttl, capacity);
         this.clock = clock; this.ttl = ttl; this.capacity = capacity;
     }
     private void expire() {
@@ -47,11 +46,9 @@ public final class InMemoryConversationStore implements ConversationStore {
         if (occupied() >= capacity) throw new TurnBudget.Stop("SESSION_CAPACITY");
         if (states.values().stream().filter(e -> owner.equals(e.owner())).count() >= OWNER_CAPACITY) throw new TurnBudget.Stop("OWNER_CAPACITY");
         String id;
-        do {
-            var bytes = new byte[16]; random.nextBytes(bytes);
-            id = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes); // 22 chars, 128-bit, server-generated
-        } while (states.containsKey(id) || busy.containsKey(id) || ingress.containsKey(id));
-        var state = new ConversationState(id, 0, 0, List.of(), SearchCriteriaState.empty(), List.of(), clock.instant(), clock.instant().plus(ttl));
+        do id = ConversationCommitRules.newId(random);
+        while (states.containsKey(id) || busy.containsKey(id) || ingress.containsKey(id));
+        var state = ConversationCommitRules.fresh(id, clock.instant(), ttl);
         states.put(id, new Entry(owner, state));
         return state;
     }
@@ -61,14 +58,14 @@ public final class InMemoryConversationStore implements ConversationStore {
         return entry != null && owner.equals(entry.owner()) ? Optional.of(entry.state()) : Optional.empty();
     }
     @Override public synchronized Lease begin(String id, long expectedRevision) {
-        if (id == null || !id.matches("[A-Za-z0-9_-]{1,100}")) throw new IllegalArgumentException("Invalid local conversation ID");
+        if (!ConversationCommitRules.validId(id)) throw new IllegalArgumentException("Invalid local conversation ID");
         expire();
         // Owned public conversations are reachable only through owner-checked admission.
         if (states.containsKey(id) && states.get(id).owner() != null) throw new TurnBudget.Stop("NOT_FOUND");
         return admit(id, null, expectedRevision, true, null);
     }
     @Override public synchronized Lease beginOwned(String id, String owner, long expectedRevision) {
-        if (id == null || owner == null || !id.matches("[A-Za-z0-9_-]{1,100}")) throw new TurnBudget.Stop("NOT_FOUND");
+        if (owner == null || !ConversationCommitRules.validId(id)) throw new TurnBudget.Stop("NOT_FOUND");
         expire();
         var entry = states.get(id);
         if (entry == null || !owner.equals(entry.owner())) throw new TurnBudget.Stop("NOT_FOUND");
@@ -78,7 +75,7 @@ public final class InMemoryConversationStore implements ConversationStore {
         return admit(id, owner, expectedRevision, false, null);
     }
     @Override public synchronized Lease beginOwnedMessage(String id, String owner, long expectedRevision, MessageIngress ticket) {
-        if (id == null || owner == null || ticket == null || !id.matches("[A-Za-z0-9_-]{1,100}")) throw new TurnBudget.Stop("NOT_FOUND");
+        if (owner == null || ticket == null || !ConversationCommitRules.validId(id)) throw new TurnBudget.Stop("NOT_FOUND");
         expire();
         var entry = states.get(id);
         // Authority checks first: a foreign, missing, expired or stale request changes no ordering state.
@@ -129,7 +126,7 @@ public final class InMemoryConversationStore implements ConversationStore {
         if ((existing == null ? 0 : existing.revision()) != expectedRevision) throw new TurnBudget.Stop("REVISION_CONFLICT");
         if (existing == null && (!mayCreate || occupied() >= capacity))
             throw new TurnBudget.Stop(mayCreate ? "SESSION_CAPACITY" : "NOT_FOUND");
-        var state = existing == null ? new ConversationState(id, 0, 0, List.of(), SearchCriteriaState.empty(), List.of(), clock.instant(), clock.instant().plus(ttl)) : existing;
+        var state = existing == null ? ConversationCommitRules.fresh(id, clock.instant(), ttl) : existing;
         var token = new Object();
         busy.put(id, token);
         return new Lease() {
@@ -143,16 +140,14 @@ public final class InMemoryConversationStore implements ConversationStore {
                         if (ticket != null) ticket.event("COMMIT_REJECTED_CANCELLED");
                         throw new TurnBudget.Stop("CANCELLED");
                     }
-                    if (closed || committed || busy.get(id) != token || !next.conversationId().equals(id) || next.revision() != expectedRevision + 1
-                            || next.recentMessages().size() > 8 || next.evidence().size() > 24)
+                    if (closed || committed || busy.get(id) != token || !ConversationCommitRules.admissible(id, expectedRevision, next))
                         throw new TurnBudget.Stop("REVISION_CONFLICT");
                     // An ordered message turn never resurrects a conversation whose TTL elapsed during execution.
                     if (ticket != null && !clock.instant().isBefore(state.expiresAt())) {
                         ticket.event("COMMIT_REJECTED_EXPIRED"); throw new TurnBudget.Stop("EXPIRED");
                     }
                     // The owner is carried from admission, never from the next state or the caller.
-                    states.put(id, new Entry(owner, new ConversationState(id, next.revision(), next.totalMessages(), next.recentMessages(), next.criteria(),
-                            next.evidence(), clock.instant(), clock.instant().plus(ttl), next.selection(), next.resultSet(), next.confirmationEvents(), next.lastConfirmationAt(), next.pendingClarification())));
+                    states.put(id, new Entry(owner, ConversationCommitRules.committed(id, next, clock.instant(), ttl)));
                     committed = true;
                     if (ticket != null) ticket.markCommitted();
                 }

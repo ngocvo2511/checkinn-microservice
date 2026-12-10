@@ -75,6 +75,13 @@ class AgentApiErrors {
         log.info("agent_api outcome=REJECTED reason={}", rejected.reason());
         return respond(request, response, status(rejected.reason()), rejected.reason().name());
     }
+    /** Conversation store (Redis) outage: fail closed like the session store, never 2xx, never 404. */
+    @ExceptionHandler(com.example.aiagent.orchestration.ConversationStoreUnavailable.class)
+    ResponseEntity<Map<String, Object>> storeUnavailable(com.example.aiagent.orchestration.ConversationStoreUnavailable unavailable,
+            HttpServletRequest request, HttpServletResponse response) {
+        log.warn("agent_api outcome=DEPENDENCY_UNAVAILABLE dependency=conversation_store category={}", unavailable.category());
+        return respond(request, response, 503, "DEPENDENCY_UNAVAILABLE");
+    }
     @ExceptionHandler(AgentApiRequests.Invalid.class)
     ResponseEntity<Map<String, Object>> invalid(AgentApiRequests.Invalid invalid, HttpServletRequest request, HttpServletResponse response) {
         return respond(request, response, 400, invalid.code());

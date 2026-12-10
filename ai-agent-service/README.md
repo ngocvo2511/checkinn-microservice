@@ -1,3 +1,42 @@
+## Current: Redis conversation store (phase 5 step 1, 09/12/2026)
+
+Conversations can now survive a service restart. Report: [AI_AGENT_REDIS_CONVERSATION_STORE_V1.md](../Docs/ai-agent/AI_AGENT_REDIS_CONVERSATION_STORE_V1.md).
+
+- **Selection**: `AGENT_CONVERSATION_STORE` (`checkinn.agent.conversation-store`) = `IN_MEMORY` (default, unchanged:
+  restart loses conversations) or `REDIS`. Any other value, including `redis` or `in-memory`, stops startup.
+  `REDIS` logs one INFO line at startup (store, key prefix, single instance).
+- **Redis**: the same Boot `StringRedisTemplate` the session check uses (same `REDIS_*` variables, database 0, 2 s
+  command and connect timeouts). No new connection settings, no new dependency.
+- **Keys** (constant prefix, nothing else in Redis is read or written, no `SCAN`/`KEYS`/`FLUSH*`):
+  `agent:conversation:s:{id}` versioned JSON envelope (`{"v":1,"owner":<sha256 of the subject>,"revision",...,"state"}`),
+  `agent:conversation:l:{id}` lease token, `agent:conversation:o:{sha256(owner)}` owner ZSET (cap 10),
+  `agent:conversation:index` global ZSET (cap 1000). Owner IDs never appear in keys or values, only their SHA-256.
+- **TTL**: 30 min sliding (unchanged). **Lease TTL**: 60 s per turn (30 s turn deadline + 10 s max handoff + 2 × 2 s
+  Redis timeout, plus margin). A live process never loses a lease within a turn; the TTL only recovers a lease left by
+  a process that died mid-turn. A busy conversation never expires mid-turn.
+- **Atomic**: create, admission (lease), commit (lease token + revision check, then write) and release are one Lua
+  script each. A commit with a lost/expired lease or a changed revision fails (`STALE_REVISION`) and never overwrites.
+- **Single instance only**: message ordering (generation, pending/active, bounded handoff) stays in the process.
+  Do not run two `ai-agent-service` instances against one Redis with `REDIS` (step 2, not done).
+- **Redis down**: every conversation operation answers **503 `DEPENDENCY_UNAVAILABLE`**. Never 2xx, never 404, never
+  a fallback to memory. A stored state that cannot be read (bad JSON, unknown version) is treated as not found (404,
+  like an expired conversation) with one WARN carrying a code only, and is left for its TTL.
+- **Privacy**: phone numbers and e-mail addresses in stored message text are masked (`PiiRedactor`) before the write.
+  Stored user messages are already intent summaries (`Yêu cầu READ: …`), not prose. The CheckInn Redis in
+  `docker/docker-compose.yml` runs `appendonly yes`, so the (masked) state is written to disk.
+- **Opt-in real Redis tests** (loopback only, never 6379, never a Redis holding real data; each run uses and then
+  deletes only its own `agent:conversation:test-<random>:` keys):
+
+  ```powershell
+  docker run -d --rm --name checkinn-agent-store-test -p 127.0.0.1:16390:6379 redis:7-alpine redis-server --save "" --appendonly no
+  $env:CHECKINN_AGENT_REDIS_TEST = "true"; $env:CHECKINN_AGENT_REDIS_PORT = "16390"
+  mvn -o -B -ntp -f ai-agent-service/pom.xml test "-Dtest=RealRedisConversationStoreContractTest,OrderedIngressRealRedisTest"
+  docker stop checkinn-agent-store-test
+  ```
+
+  The default suite runs the same contract against the in-memory store and against the Redis store over an offline
+  script emulator.
+
 ## Current: HYBRID enabled for development by user decision (v6, 09/12/2026)
 
 Live evaluation v6 ([report](../Docs/ai-agent/hybrid-nlu-live-v6/LIVE_EVAL_REPORT_V6.md)) did **not** pass the
