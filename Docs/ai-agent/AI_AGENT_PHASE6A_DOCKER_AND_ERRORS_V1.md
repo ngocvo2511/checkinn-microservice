@@ -10,7 +10,8 @@ vào cả hai chế độ Docker, và thêm `retryable` để người dùng ph�
 | `checkinn-frontend` | `feat/agent-retryable-errors` | `origin/main` (`fb37730`) | commit local, chưa push |
 
 Cả hai làm trong worktree riêng (`checkinn-worktrees/phase6a-backend`, `checkinn-worktrees/phase6a-frontend`), checkout
-với `core.autocrlf=false` (không file nào ở `w/crlf`). Checkout chính `checkinn/` (thay đổi local của người dùng) chỉ
+với `core.autocrlf=false`. Bản commit đầu của `Dockerfile` bị CRLF ở cả 22 dòng (repo lưu LF), đã sửa sau review
+(mục 7); sau khi sửa, mọi file đổi trong hai nhánh có số dòng CRLF bằng blob gốc. Checkout chính `checkinn/` (thay đổi local của người dùng) chỉ
 được đọc diff, không sửa, không reset, không stash.
 
 ## 1. Đánh giá bản nháp Docker của người dùng
