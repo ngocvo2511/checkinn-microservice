@@ -246,21 +246,19 @@ public class LoyaltyPointsService {
      * or the account lock. Receipts are immutable, so the decision is re-made here and a stale read is discarded.
      */
     @Transactional
-    public ReviewRewardOutcome grantReviewReward(UUID userId, UUID bookingId, Long amount) {
-        validateCommand(userId, bookingId);
+    public ReviewRewardOutcome grantReviewReward(UUID userId, UUID bookingId, ReviewRewardSubject subject, Long amount) {
+        validateReviewCommand(userId, bookingId, subject);
         if (amount != null && amount < 0) throw new IllegalArgumentException("Reward amount must be nonnegative");
         commandLock.acquire(bookingId, userId);
-        for (String bookingCommand : List.of("EARN", "USE", "CANCEL")) {
-            commands.findById(key(bookingId, bookingCommand)).ifPresent(previous -> requireOwner(previous, userId));
-        }
+        requireBookingCommandsCompatible(userId, bookingId, subject);
         var revoked = commands.findById(key(bookingId, REVIEW_REVOKE));
         if (revoked.isPresent()) {
-            requireOwner(revoked.get(), userId);
+            requireReviewOwner(revoked.get(), userId, subject);
             return new ReviewRewardOutcome(ReviewRewardOutcome.Kind.BLOCKED_BY_REVOCATION, 0);
         }
         var granted = commands.findById(key(bookingId, REVIEW));
         if (granted.isPresent()) {
-            requireOwner(granted.get(), userId);
+            requireReviewOwner(granted.get(), userId, subject);
             return new ReviewRewardOutcome(ReviewRewardOutcome.Kind.ALREADY_GRANTED, granted.get().getResultPoints());
         }
         if (amount == null) throw new RegulationUnavailableException("Review reward amount was not read");
@@ -269,36 +267,37 @@ public class LoyaltyPointsService {
             var account = account(userId);
             account.setTotalPoints(Math.addExact(account.getTotalPoints(), amount));
             saveAccount(account);
-            append(userId, bookingId, REVIEW_REWARD, amount, "Review reward for booking " + bookingId);
+            append(userId, bookingId, REVIEW_REWARD, amount, "Review reward for " + describe(subject) + " " + bookingId);
         }
         // A zero-point receipt keeps a later enablement of the reward from paying this booking retroactively.
-        receipt(userId, bookingId, REVIEW, null, null, amount, null);
+        reviewReceipt(userId, bookingId, REVIEW, subject, amount);
         return new ReviewRewardOutcome(ReviewRewardOutcome.Kind.GRANTED, amount);
     }
 
     /** Always leaves a REVIEW_REVOKE tombstone so a grant that arrives later, or a rewritten review, earns nothing. */
     @Transactional
-    public ReviewRewardOutcome revokeReviewReward(UUID userId, UUID bookingId) {
-        validateCommand(userId, bookingId);
+    public ReviewRewardOutcome revokeReviewReward(UUID userId, UUID bookingId, ReviewRewardSubject subject) {
+        validateReviewCommand(userId, bookingId, subject);
         commandLock.acquire(bookingId, userId);
+        if (subject != ReviewRewardSubject.HOTEL_BOOKING) requireBookingCommandsCompatible(userId, bookingId, subject);
         var revoked = commands.findById(key(bookingId, REVIEW_REVOKE));
         if (revoked.isPresent()) {
-            requireOwner(revoked.get(), userId);
+            requireReviewOwner(revoked.get(), userId, subject);
             return new ReviewRewardOutcome(ReviewRewardOutcome.Kind.ALREADY_REVOKED, revoked.get().getResultPoints());
         }
         var granted = commands.findById(key(bookingId, REVIEW));
-        if (granted.isPresent()) requireOwner(granted.get(), userId);
+        if (granted.isPresent()) requireReviewOwner(granted.get(), userId, subject);
         long points = granted.map(LoyaltyCommand::getResultPoints).orElse(0L);
         if (points <= 0) {
-            receipt(userId, bookingId, REVIEW_REVOKE, null, null, 0, null);
+            reviewReceipt(userId, bookingId, REVIEW_REVOKE, subject, 0);
             return new ReviewRewardOutcome(ReviewRewardOutcome.Kind.NOTHING_TO_REVOKE, 0);
         }
         var account = account(userId);
         // Like a booking reversal, spent reward points become debt that later earnings repay first.
         account.setTotalPoints(Math.subtractExact(account.getTotalPoints(), points));
         saveAccount(account);
-        append(userId, bookingId, REVERSE_REVIEW_REWARD, points, "Reversed review reward for booking " + bookingId);
-        receipt(userId, bookingId, REVIEW_REVOKE, null, null, points, null);
+        append(userId, bookingId, REVERSE_REVIEW_REWARD, points, "Reversed review reward for " + describe(subject) + " " + bookingId);
+        reviewReceipt(userId, bookingId, REVIEW_REVOKE, subject, points);
         return new ReviewRewardOutcome(ReviewRewardOutcome.Kind.REVOKED, points);
     }
 
@@ -412,6 +411,36 @@ public class LoyaltyPointsService {
     private void receipt(UUID userId, UUID bookingId, String type, BigDecimal amount, Long points, long result, BigDecimal discount) {
         commands.save(LoyaltyCommand.builder().commandKey(key(bookingId, type)).bookingId(bookingId).commandType(type)
                 .userId(userId).inputAmount(amount).inputPoints(points).resultPoints(result).resultAmount(discount).build());
+    }
+
+    private void reviewReceipt(UUID userId, UUID bookingId, String type, ReviewRewardSubject subject, long result) {
+        commands.save(LoyaltyCommand.builder().commandKey(key(bookingId, type)).bookingId(bookingId).commandType(type)
+                .userId(userId).reviewSubject(subject).resultPoints(result).build());
+    }
+
+    private void validateReviewCommand(UUID userId, UUID bookingId, ReviewRewardSubject subject) {
+        validateCommand(userId, bookingId);
+        if (subject == null) throw new IllegalArgumentException("Review subject required");
+    }
+
+    /** A provider must never settle a hotel booking's reward by reusing its ID as a leg ID, nor the reverse. */
+    private void requireReviewOwner(LoyaltyCommand previous, UUID userId, ReviewRewardSubject subject) {
+        requireOwner(previous, userId);
+        var recorded = previous.getReviewSubject() == null ? ReviewRewardSubject.HOTEL_BOOKING : previous.getReviewSubject();
+        if (recorded != subject) throw conflict("Review reward key belongs to another review subject");
+    }
+
+    private void requireBookingCommandsCompatible(UUID userId, UUID bookingId, ReviewRewardSubject subject) {
+        for (String bookingCommand : List.of("EARN", "USE", "CANCEL")) {
+            commands.findById(key(bookingId, bookingCommand)).ifPresent(previous -> {
+                requireOwner(previous, userId);
+                if (subject != ReviewRewardSubject.HOTEL_BOOKING) throw conflict("Review reward key belongs to a hotel booking");
+            });
+        }
+    }
+
+    private static String describe(ReviewRewardSubject subject) {
+        return subject == ReviewRewardSubject.ORDER_LEG ? "order leg" : "booking";
     }
 
     private void append(UUID userId, UUID bookingId, String type, long points, String description) {

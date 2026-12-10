@@ -54,10 +54,17 @@ message ResetPasswordRequest {
   string newPassword = 2;
 }
 
+// UNSPECIFIED is what older hotel-service builds send, so it must keep meaning a hotel booking.
+enum ReviewSubject {
+  REVIEW_SUBJECT_UNSPECIFIED = 0;
+  ORDER_LEG = 1;
+}
+
 message ReviewRewardRequest {
   string bookingId = 1;
   string userId = 2;
   string reviewId = 3;
+  ReviewSubject subject = 4;
 }
 
 // outcome: GRANTED | ALREADY_GRANTED | BLOCKED_BY_REVOCATION | REVOKED | ALREADY_REVOKED | NOTHING_TO_REVOKE

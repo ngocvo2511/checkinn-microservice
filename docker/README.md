@@ -2162,6 +2162,90 @@ booking-service columns are additive and can stay. Do not drop `checkinn_order`.
 
 `ORDER_HOLDING_DEADLINE` is `2m` in the overlay so hold expiry can be exercised quickly. Never use `down -v`.
 
+
+## Bus and tour reviews (transport-tour-reviews, 10/12/2026)
+
+Travellers review a finished bus or tour leg (`order_leg_id`). transport-service stores `route_reviews`, tour-service
+stores `tour_reviews`. Each writes a durable `review_reward_tasks` row in the same transaction as the review (GRANT on
+create, REVOKE on delete) and a worker calls user-service over gRPC (`GrantReviewReward` / `RevokeReviewReward`) with
+`subject = ORDER_LEG` and `bookingId = order_leg_id`. Rewards follow the existing `REVIEW_REWARD_POINTS` regulation;
+an edit grants nothing, delete revokes, and a rewritten review earns nothing (`BLOCKED_BY_REVOCATION`).
+
+Endpoints (gateway passes both prefixes unchanged): `POST|GET /api/transport/legs/{legId}/review`,
+`PUT|DELETE /api/transport/reviews/{id}`, `GET /api/transport/routes/{id}/reviews`,
+`GET /api/transport/operator/routes/{id}/reviews`, and the same under `/api/tours` (`/api/tours/{id}/reviews`,
+`/api/tours/operator/tours/{id}/reviews`). A bus leg is reviewable once `now >= arrival_at`; a tour leg once
+`now >= (start_date + duration_days) 00:00 Asia/Ho_Chi_Minh`.
+
+### Deploy order
+
+user-service (with V4), then transport-service and tour-service, then the frontend. Until user-service is upgraded the
+provider workers get `PERMISSION_DENIED` and retry (backoff capped at 1 hour), so reviews publish and points arrive
+later. hotel-service is unaffected.
+
+### Migrations
+
+| Service | Migration | Content |
+| --- | --- | --- |
+| user-service | legacy `V9__review_reward_subject.sql`, canonical `V4__review_reward_subject.sql` | `loyalty_commands.review_subject` (NULL = hotel) and its check |
+| transport-service | `V2__route_reviews.sql` (Flyway) | `route_reviews`, `review_reward_tasks` |
+| tour-service | `V2__tour_reviews.sql` (Flyway) | `tour_reviews`, `review_reward_tasks` |
+
+user-service runs `ddl-auto: validate`, so it refuses to start without the column
+(`Schema-validation: missing column [review_subject] in table [loyalty_commands]`). On the Test clone the canonical file is
+applied by the migration script, not by the service:
+
+```powershell
+python -X utf8 docker/migrate-test-canonical.py --dry-run   # expect: user: pending V4__review_reward_subject.sql
+python -X utf8 docker/migrate-test-canonical.py
+.\docker\stack.ps1 -Test -Action Build -Scope App -Service user-service,transport-service,tour-service
+.\docker\stack.ps1 -Test -Action Up -Scope App -Service user-service,transport-service,tour-service
+```
+
+`-Service` takes a comma-separated list. Transport and tour migrations run on service start.
+
+### Worker properties (transport-service and tour-service)
+
+Same names and meanings as the hotel-service table in "Review loyalty rewards": `review-rewards.worker.enabled`
+(env `REVIEW_REWARDS_WORKER_ENABLED`, `false` leaves tasks `PENDING`), `interval-ms`, `initial-delay-ms`, `batch-size`,
+`lease-seconds`, `base-backoff-seconds`, purge settings, and `clients.user-grpc-deadline-ms`. The gRPC target is
+`discovery:///user-service`; the service JWT uses the shared `SECRET_KEY` (sub `transport-service` / `tour-service`,
+role `TRANSPORT_SERVICE` / `TOUR_SERVICE`, audience `user-service`).
+
+### Tasks that need review
+
+`FAILED_PRECONDITION` (for example the leg id already has a hotel receipt, or a different subject) and
+`INVALID_ARGUMENT` park the task as `REVIEW_REQUIRED` with a reason code in `last_error`. Read them in
+`checkinn_transport` or `checkinn_tour`:
+
+```sql
+SELECT id, kind, status, attempts, last_error, outcome, created_at, updated_at
+FROM review_reward_tasks WHERE status = 'REVIEW_REQUIRED' ORDER BY updated_at;
+```
+
+After fixing the cause, requeue with `UPDATE review_reward_tasks SET status = 'PENDING', next_attempt_at = now(),
+last_error = NULL, updated_at = now() WHERE id = '<task id>' AND status = 'REVIEW_REQUIRED'` (the RPC is idempotent).
+In user-service compare `loyalty_commands` (`command_type` `REVIEW` / `REVIEW_REVOKE`, `review_subject` `ORDER_LEG`).
+
+### Rollback
+
+1. Set `REVIEW_REWARD_POINTS` to `0` to stop new grants, or `REVIEW_REWARDS_WORKER_ENABLED=false` on the providers to
+   keep tasks `PENDING`.
+2. Deploy the previous provider images. Tables and the user-service column are additive and stay; points already
+   granted stay, and deleting a review after the rollback does not revoke them.
+
+### Smoke test (Test overlay only)
+
+```powershell
+python -X utf8 docker/transport-tour-review-smoke.py
+python -X utf8 docker/review-reward-smoke.py --skip-outage    # hotel rewards unchanged
+python -X utf8 docker/order-saga-smoke.py                     # needs VNPAY_TMN_CODE / VNPAY_HASH_SECRET for most scenarios
+```
+
+`transport-tour-review-smoke.py` builds legs through the LegProvider gRPC port (no payment), simulates a finished leg by
+editing departure times on the test clone, sets `REVIEW_REWARD_POINTS` to 20 for the run and restores it, and removes its
+fixtures. It also checks that `/api/tours/legs/{id}/review` and `/api/tours/reviews/{id}` are not shadowed by
+`/api/tours/{tourId}`.
 ## Trip leg reminders (09/12/2026)
 
 order-service queues one `order.leg.reminder` per confirmed leg once its service starts within the next 24 h;

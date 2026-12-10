@@ -15,6 +15,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class LoyaltyPointsServiceTest {
+    static final ReviewRewardSubject HOTEL = ReviewRewardSubject.HOTEL_BOOKING, LEG = ReviewRewardSubject.ORDER_LEG;
     final UUID user = UUID.randomUUID();
     final LoyaltyPointsRepository accounts = mock(LoyaltyPointsRepository.class);
     final PointsTransactionRepository ledger = mock(PointsTransactionRepository.class);
@@ -309,9 +310,9 @@ class LoyaltyPointsServiceTest {
 
     @Test void firstReviewGrantAddsTheRewardOnceAndReplaysReportTheExistingGrant() {
         when(rates.getReviewRewardPoints()).thenReturn(20L);
-        assertThat(rewards.grantReviewReward(user, id("reviewed"))).isEqualTo(granted(20));
+        assertThat(rewards.grantReviewReward(user, id("reviewed"), HOTEL)).isEqualTo(granted(20));
         when(rates.getReviewRewardPoints()).thenReturn(50L);
-        assertThat(rewards.grantReviewReward(user, id("reviewed")))
+        assertThat(rewards.grantReviewReward(user, id("reviewed"), HOTEL))
                 .isEqualTo(new ReviewRewardOutcome(ReviewRewardOutcome.Kind.ALREADY_GRANTED, 20));
         assertThat(account.getTotalPoints()).isEqualTo(1020L);
         assertThat(account.getAvailablePoints()).isEqualTo(1020L);
@@ -325,10 +326,10 @@ class LoyaltyPointsServiceTest {
 
     @Test void reviewGrantForABookingKeyHeldByAnotherUserIsALedgerConflict() {
         when(rates.getReviewRewardPoints()).thenReturn(20L);
-        rewards.grantReviewReward(user, id("reviewed"));
+        rewards.grantReviewReward(user, id("reviewed"), HOTEL);
         UUID other = UUID.randomUUID();
-        conflict(() -> rewards.grantReviewReward(other, id("reviewed")));
-        conflict(() -> rewards.revokeReviewReward(other, id("reviewed")));
+        conflict(() -> rewards.grantReviewReward(other, id("reviewed"), HOTEL));
+        conflict(() -> rewards.revokeReviewReward(other, id("reviewed"), HOTEL));
         assertThat(account.getTotalPoints()).isEqualTo(1020L);
         assertThat(rows).hasSize(1);
         verify(accounts, never()).findAllByUserId(other);
@@ -336,10 +337,10 @@ class LoyaltyPointsServiceTest {
 
     @Test void rewardOffRecordsAZeroReceiptThatEnablingTheRewardLaterNeverTopsUp() {
         when(rates.getReviewRewardPoints()).thenReturn(0L);
-        assertThat(rewards.grantReviewReward(user, id("early"))).isEqualTo(granted(0));
+        assertThat(rewards.grantReviewReward(user, id("early"), HOTEL)).isEqualTo(granted(0));
         assertThat(receipts.get(id("early") + "|REVIEW").getResultPoints()).isZero();
         when(rates.getReviewRewardPoints()).thenReturn(20L);
-        assertThat(rewards.grantReviewReward(user, id("early")))
+        assertThat(rewards.grantReviewReward(user, id("early"), HOTEL))
                 .isEqualTo(new ReviewRewardOutcome(ReviewRewardOutcome.Kind.ALREADY_GRANTED, 0));
         assertThat(rows).isEmpty();
         assertThat(account.getTotalPoints()).isEqualTo(1000L);
@@ -348,7 +349,7 @@ class LoyaltyPointsServiceTest {
 
     @Test void unreadableRewardAmountRecordsNothingAndTakesNoLock() {
         when(rates.getReviewRewardPoints()).thenThrow(new com.example.userservice.regulations.RegulationUnavailableException("synthetic"));
-        assertThatThrownBy(() -> rewards.grantReviewReward(user, id("outage")))
+        assertThatThrownBy(() -> rewards.grantReviewReward(user, id("outage"), HOTEL))
                 .isInstanceOf(com.example.userservice.regulations.RegulationUnavailableException.class);
         assertThat(receipts).isEmpty();
         assertThat(rows).isEmpty();
@@ -359,11 +360,11 @@ class LoyaltyPointsServiceTest {
     @Test void revokingAnAvailableRewardRestoresTheBalanceOnce() {
         account.setTotalPoints(50L); account.setAvailablePoints(50L);
         when(rates.getReviewRewardPoints()).thenReturn(20L);
-        rewards.grantReviewReward(user, id("reviewed"));
+        rewards.grantReviewReward(user, id("reviewed"), HOTEL);
         assertThat(service.getLoyaltyPoints(user).getAvailablePoints()).isEqualTo(70L);
-        assertThat(rewards.revokeReviewReward(user, id("reviewed")))
+        assertThat(rewards.revokeReviewReward(user, id("reviewed"), HOTEL))
                 .isEqualTo(new ReviewRewardOutcome(ReviewRewardOutcome.Kind.REVOKED, 20));
-        assertThat(rewards.revokeReviewReward(user, id("reviewed")))
+        assertThat(rewards.revokeReviewReward(user, id("reviewed"), HOTEL))
                 .isEqualTo(new ReviewRewardOutcome(ReviewRewardOutcome.Kind.ALREADY_REVOKED, 20));
         assertThat(service.getLoyaltyPoints(user).getAvailablePoints()).isEqualTo(50L);
         assertThat(rows).extracting(PointsTransaction::getTransactionType).containsExactly("REVIEW_REWARD", "REVERSE_REVIEW_REWARD");
@@ -373,9 +374,9 @@ class LoyaltyPointsServiceTest {
     @Test void revokingASpentRewardLeavesDebtThatBlocksRedemptionUntilLaterEarningsRepayIt() {
         account.setTotalPoints(0L); account.setAvailablePoints(0L);
         when(rates.getReviewRewardPoints()).thenReturn(20L);
-        rewards.grantReviewReward(user, id("reviewed"));
+        rewards.grantReviewReward(user, id("reviewed"), HOTEL);
         service.usePoints(use("spent", 20));
-        rewards.revokeReviewReward(user, id("reviewed"));
+        rewards.revokeReviewReward(user, id("reviewed"), HOTEL);
         assertThat(account.getAvailablePoints()).isEqualTo(-20L);
         assertThat(service.getLoyaltyPoints(user).getAvailablePoints()).isEqualTo(-20L);
         assertThatThrownBy(() -> service.usePoints(use("blocked", 1))).isInstanceOf(IllegalArgumentException.class);
@@ -387,11 +388,11 @@ class LoyaltyPointsServiceTest {
 
     @Test void revokingAZeroPointGrantChangesNoBalanceButStillBlocksAnyLaterGrant() {
         when(rates.getReviewRewardPoints()).thenReturn(0L);
-        rewards.grantReviewReward(user, id("early"));
-        assertThat(rewards.revokeReviewReward(user, id("early")))
+        rewards.grantReviewReward(user, id("early"), HOTEL);
+        assertThat(rewards.revokeReviewReward(user, id("early"), HOTEL))
                 .isEqualTo(new ReviewRewardOutcome(ReviewRewardOutcome.Kind.NOTHING_TO_REVOKE, 0));
         when(rates.getReviewRewardPoints()).thenReturn(20L);
-        assertThat(rewards.grantReviewReward(user, id("early"))).isEqualTo(blocked());
+        assertThat(rewards.grantReviewReward(user, id("early"), HOTEL)).isEqualTo(blocked());
         assertThat(rows).isEmpty();
         assertThat(account.getTotalPoints()).isEqualTo(1000L);
         verify(accounts, never()).save(any());
@@ -399,10 +400,10 @@ class LoyaltyPointsServiceTest {
 
     @Test void revocationDeliveredBeforeItsGrantLeavesATombstoneThatBlocksTheGrant() {
         when(rates.getReviewRewardPoints()).thenReturn(20L);
-        assertThat(rewards.revokeReviewReward(user, id("overtaken")))
+        assertThat(rewards.revokeReviewReward(user, id("overtaken"), HOTEL))
                 .isEqualTo(new ReviewRewardOutcome(ReviewRewardOutcome.Kind.NOTHING_TO_REVOKE, 0));
         assertThat(receipts).containsKey(id("overtaken") + "|REVIEW_REVOKE");
-        assertThat(rewards.grantReviewReward(user, id("overtaken"))).isEqualTo(blocked());
+        assertThat(rewards.grantReviewReward(user, id("overtaken"), HOTEL)).isEqualTo(blocked());
         assertThat(rows).isEmpty();
         assertThat(receipts).doesNotContainKey(id("overtaken") + "|REVIEW");
         verify(rates, never()).getReviewRewardPoints();
@@ -410,9 +411,9 @@ class LoyaltyPointsServiceTest {
 
     @Test void rewrittenReviewAfterRevocationEarnsNothing() {
         when(rates.getReviewRewardPoints()).thenReturn(20L);
-        rewards.grantReviewReward(user, id("rewritten"));
-        rewards.revokeReviewReward(user, id("rewritten"));
-        assertThat(rewards.grantReviewReward(user, id("rewritten"))).isEqualTo(blocked());
+        rewards.grantReviewReward(user, id("rewritten"), HOTEL);
+        rewards.revokeReviewReward(user, id("rewritten"), HOTEL);
+        assertThat(rewards.grantReviewReward(user, id("rewritten"), HOTEL)).isEqualTo(blocked());
         assertThat(account.getTotalPoints()).isEqualTo(1000L);
         assertThat(rows).hasSize(2);
     }
@@ -421,10 +422,10 @@ class LoyaltyPointsServiceTest {
         when(rates.getReviewRewardPoints()).thenReturn(20L);
         var raced = new java.util.concurrent.atomic.AtomicBoolean();
         doAnswer(call -> {
-            if (raced.compareAndSet(false, true)) rewards.revokeReviewReward(user, id("race"));
+            if (raced.compareAndSet(false, true)) rewards.revokeReviewReward(user, id("race"), HOTEL);
             return null;
         }).when(lock).acquire(id("race"), user);
-        assertThat(rewards.grantReviewReward(user, id("race"))).isEqualTo(blocked());
+        assertThat(rewards.grantReviewReward(user, id("race"), HOTEL)).isEqualTo(blocked());
         verify(rates).getReviewRewardPoints();
         assertThat(rows).isEmpty();
         assertThat(account.getTotalPoints()).isEqualTo(1000L);
@@ -433,8 +434,8 @@ class LoyaltyPointsServiceTest {
 
     @Test void grantThatWinsTheBookingLockIsRevokedByTheWaitingRevocation() {
         when(rates.getReviewRewardPoints()).thenReturn(20L);
-        assertThat(rewards.grantReviewReward(user, id("race"))).isEqualTo(granted(20));
-        assertThat(rewards.revokeReviewReward(user, id("race")).kind()).isEqualTo(ReviewRewardOutcome.Kind.REVOKED);
+        assertThat(rewards.grantReviewReward(user, id("race"), HOTEL)).isEqualTo(granted(20));
+        assertThat(rewards.revokeReviewReward(user, id("race"), HOTEL).kind()).isEqualTo(ReviewRewardOutcome.Kind.REVOKED);
         assertThat(account.getTotalPoints()).isEqualTo(1000L);
         var order = inOrder(lock, commands);
         order.verify(lock).acquire(id("race"), user);
@@ -445,7 +446,7 @@ class LoyaltyPointsServiceTest {
 
     @Test void bookingEarnAfterAReviewGrantSettlesWithoutAnAmbiguousLedger() {
         when(rates.getReviewRewardPoints()).thenReturn(20L);
-        rewards.grantReviewReward(user, id("stay"));
+        rewards.grantReviewReward(user, id("stay"), HOTEL);
         assertThat(service.earnPoints(user, id("stay"), new BigDecimal("10000")).getAwardedPoints()).isEqualTo(100L);
         assertThat(account.getTotalPoints()).isEqualTo(1120L);
     }
@@ -453,11 +454,11 @@ class LoyaltyPointsServiceTest {
     @Test void bookingCancellationReversesOnlyBookingEntriesAndKeepsTheReviewReward() {
         service.earnPoints(user, id("stay"), new BigDecimal("10000"));
         when(rates.getReviewRewardPoints()).thenReturn(20L);
-        rewards.grantReviewReward(user, id("stay"));
+        rewards.grantReviewReward(user, id("stay"), HOTEL);
         service.refundPoints(user, id("stay"));
         assertThat(account.getTotalPoints()).isEqualTo(1020L);
         assertThat(rows).extracting(PointsTransaction::getTransactionType).containsExactly("EARN", "REVIEW_REWARD", "REVERSE_EARN");
-        assertThat(rewards.revokeReviewReward(user, id("stay")).kind()).isEqualTo(ReviewRewardOutcome.Kind.REVOKED);
+        assertThat(rewards.revokeReviewReward(user, id("stay"), HOTEL).kind()).isEqualTo(ReviewRewardOutcome.Kind.REVOKED);
         assertThat(account.getTotalPoints()).isEqualTo(1000L);
     }
 
@@ -473,13 +474,13 @@ class LoyaltyPointsServiceTest {
         when(accounts.findAllByUserId(other)).thenReturn(List.of());
         service.earnPoints(user, id("stay"), new BigDecimal("10000"));
         when(rates.getReviewRewardPoints()).thenReturn(20L);
-        conflict(() -> rewards.grantReviewReward(other, id("stay")));
+        conflict(() -> rewards.grantReviewReward(other, id("stay"), HOTEL));
         assertThat(receipts).doesNotContainKey(id("stay") + "|REVIEW");
         assertThat(rows).hasSize(1);
     }
 
     @Test void undecidedGrantWithoutAnAmountIsRetryableAndRecordsNothing() {
-        assertThatThrownBy(() -> service.grantReviewReward(user, id("unread"), null))
+        assertThatThrownBy(() -> service.grantReviewReward(user, id("unread"), HOTEL, null))
                 .isInstanceOf(com.example.userservice.regulations.RegulationUnavailableException.class);
         assertThat(receipts).isEmpty();
         assertThat(rows).isEmpty();
@@ -493,10 +494,89 @@ class LoyaltyPointsServiceTest {
         }
         var order = inOrder(commands, rates, lock);
         when(rates.getReviewRewardPoints()).thenReturn(20L);
-        rewards.grantReviewReward(user, id("ordered"));
+        rewards.grantReviewReward(user, id("ordered"), HOTEL);
         order.verify(commands).existsById(id("ordered") + "|REVIEW_REVOKE");
         order.verify(rates).getReviewRewardPoints();
         order.verify(lock).acquire(id("ordered"), user);
+    }
+
+    @Test void legRewardIsGrantedOnceByLegKeyAndRecordsItsSubject() {
+        when(rates.getReviewRewardPoints()).thenReturn(20L);
+        assertThat(rewards.grantReviewReward(user, id("bus-leg"), LEG)).isEqualTo(granted(20));
+        when(rates.getReviewRewardPoints()).thenReturn(50L);
+        assertThat(rewards.grantReviewReward(user, id("bus-leg"), LEG))
+                .isEqualTo(new ReviewRewardOutcome(ReviewRewardOutcome.Kind.ALREADY_GRANTED, 20));
+        assertThat(account.getTotalPoints()).isEqualTo(1020L);
+        assertThat(rows).singleElement().satisfies(row -> {
+            assertThat(row.getTransactionType()).isEqualTo("REVIEW_REWARD");
+            assertThat(row.getBookingId()).isEqualTo(id("bus-leg"));
+        });
+        var receipt = receipts.get(id("bus-leg") + "|REVIEW");
+        assertThat(receipt.getReviewSubject()).isEqualTo(LEG);
+        assertThat(receipt.getResultPoints()).isEqualTo(20L);
+    }
+
+    @Test void revokingASpentLegRewardLeavesDebtAndTheRewrittenReviewEarnsNothing() {
+        account.setTotalPoints(0L); account.setAvailablePoints(0L);
+        when(rates.getReviewRewardPoints()).thenReturn(20L);
+        rewards.grantReviewReward(user, id("tour-leg"), LEG);
+        service.usePoints(use("spent", 20));
+        assertThat(rewards.revokeReviewReward(user, id("tour-leg"), LEG))
+                .isEqualTo(new ReviewRewardOutcome(ReviewRewardOutcome.Kind.REVOKED, 20));
+        assertThat(service.getLoyaltyPoints(user).getAvailablePoints()).isEqualTo(-20L);
+        assertThat(receipts.get(id("tour-leg") + "|REVIEW_REVOKE").getReviewSubject()).isEqualTo(LEG);
+        assertThat(rewards.revokeReviewReward(user, id("tour-leg"), LEG))
+                .isEqualTo(new ReviewRewardOutcome(ReviewRewardOutcome.Kind.ALREADY_REVOKED, 20));
+        assertThat(rewards.grantReviewReward(user, id("tour-leg"), LEG)).isEqualTo(blocked());
+        assertThat(service.getLoyaltyPoints(user).getAvailablePoints()).isEqualTo(-20L);
+        assertThat(rows).extracting(PointsTransaction::getTransactionType)
+                .containsExactly("REVIEW_REWARD", "USE", "REVERSE_REVIEW_REWARD");
+    }
+
+    @Test void bookingRewardAndLegRewardForTheSameUserStayIndependent() {
+        when(rates.getReviewRewardPoints()).thenReturn(20L);
+        assertThat(rewards.grantReviewReward(user, id("stay"), HOTEL)).isEqualTo(granted(20));
+        assertThat(rewards.grantReviewReward(user, id("bus-leg"), LEG)).isEqualTo(granted(20));
+        assertThat(account.getTotalPoints()).isEqualTo(1040L);
+        assertThat(rewards.revokeReviewReward(user, id("bus-leg"), LEG).kind()).isEqualTo(ReviewRewardOutcome.Kind.REVOKED);
+        assertThat(account.getTotalPoints()).isEqualTo(1020L);
+        assertThat(rewards.grantReviewReward(user, id("stay"), HOTEL))
+                .isEqualTo(new ReviewRewardOutcome(ReviewRewardOutcome.Kind.ALREADY_GRANTED, 20));
+        assertThat(receipts).doesNotContainKey(id("stay") + "|REVIEW_REVOKE");
+        assertThat(receipts.get(id("stay") + "|REVIEW").getReviewSubject()).isEqualTo(HOTEL);
+    }
+
+    @Test void aLegSubjectCannotSettleAHotelBookingKeyOrTheReverse() {
+        when(rates.getReviewRewardPoints()).thenReturn(20L);
+        rewards.grantReviewReward(user, id("stay"), HOTEL);
+        conflict(() -> rewards.grantReviewReward(user, id("stay"), LEG));
+        conflict(() -> rewards.revokeReviewReward(user, id("stay"), LEG));
+        rewards.grantReviewReward(user, id("bus-leg"), LEG);
+        conflict(() -> rewards.revokeReviewReward(user, id("bus-leg"), HOTEL));
+        service.earnPoints(user, id("earned-stay"), new BigDecimal("10000"));
+        conflict(() -> rewards.grantReviewReward(user, id("earned-stay"), LEG));
+        conflict(() -> rewards.revokeReviewReward(user, id("earned-stay"), LEG));
+        assertThat(receipts).doesNotContainKeys(id("stay") + "|REVIEW_REVOKE", id("bus-leg") + "|REVIEW_REVOKE",
+                id("earned-stay") + "|REVIEW", id("earned-stay") + "|REVIEW_REVOKE");
+        assertThat(account.getTotalPoints()).isEqualTo(1140L);
+    }
+
+    @Test void preColumnReviewReceiptsCountAsHotelBookings() {
+        receipts.put(id("old-stay") + "|REVIEW", LoyaltyCommand.builder().commandKey(id("old-stay") + "|REVIEW").bookingId(id("old-stay"))
+                .commandType("REVIEW").userId(user).resultPoints(20L).build());
+        account.setTotalPoints(1020L);
+        assertThat(rewards.grantReviewReward(user, id("old-stay"), HOTEL))
+                .isEqualTo(new ReviewRewardOutcome(ReviewRewardOutcome.Kind.ALREADY_GRANTED, 20));
+        conflict(() -> rewards.revokeReviewReward(user, id("old-stay"), LEG));
+        assertThat(rewards.revokeReviewReward(user, id("old-stay"), HOTEL).kind()).isEqualTo(ReviewRewardOutcome.Kind.REVOKED);
+        assertThat(account.getTotalPoints()).isEqualTo(1000L);
+    }
+
+    @Test void reviewCommandWithoutASubjectWritesNothing() {
+        assertThatThrownBy(() -> service.grantReviewReward(user, id("bus-leg"), null, 20L)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.revokeReviewReward(user, id("bus-leg"), null)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(receipts).isEmpty();
+        verify(lock, never()).acquire(any(), any());
     }
 
     ReviewRewardOutcome granted(long points) { return new ReviewRewardOutcome(ReviewRewardOutcome.Kind.GRANTED, points); }
