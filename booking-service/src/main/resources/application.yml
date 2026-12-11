@@ -98,7 +98,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,prometheus
+        include: health,info,prometheus,circuitbreakers
   endpoint:
     health:
       show-details: never
@@ -130,3 +130,39 @@ vnpay:
   hashSecret: ${VNPAY_HASH_SECRET:}
   returnUrl: ${VNPAY_RETURN_URL:http://localhost:3000/booking/payment/return}
   payUrl: ${VNPAY_PAY_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+
+checkinn:
+  resilience:
+    circuit-breakers:
+      enabled: ${CIRCUIT_BREAKERS_ENABLED:true}
+
+booking:
+  hold-admission:
+    enabled: ${HOLD_ADMISSION_ENABLED:true}
+    wait: ${HOLD_ADMISSION_WAIT:2s}
+    lease: ${HOLD_ADMISSION_LEASE:10s}
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: ${CB_WINDOW_SIZE:20}
+        minimum-number-of-calls: ${CB_MINIMUM_CALLS:10}
+        failure-rate-threshold: ${CB_FAILURE_RATE:50}
+        slow-call-duration-threshold: ${CB_SLOW_CALL_THRESHOLD:3s}
+        slow-call-rate-threshold: ${CB_SLOW_CALL_RATE:80}
+        wait-duration-in-open-state: ${CB_OPEN_DURATION:15s}
+        permitted-number-of-calls-in-half-open-state: ${CB_HALF_OPEN_CALLS:3}
+        automatic-transition-from-open-to-half-open-enabled: true
+        register-health-indicator: false
+    instances:
+      hotel-catalog:
+        base-config: default
+      hotel-inventory:
+        base-config: default
+      user-loyalty:
+        base-config: default
+      hold-admission-store:
+        base-config: default
+        slow-call-duration-threshold: ${HOLD_ADMISSION_STORE_SLOW_CALL:200ms}

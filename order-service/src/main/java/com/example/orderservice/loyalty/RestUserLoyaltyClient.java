@@ -12,6 +12,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
+import com.example.orderservice.resilience.CircuitBreakers;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
@@ -33,9 +34,10 @@ public class RestUserLoyaltyClient implements UserLoyaltyClient {
     private final LoyaltyProperties properties;
     private final OrderServiceTokenProvider tokens;
     private final ObjectMapper json;
+    private final CircuitBreakers breakers;
 
     public RestUserLoyaltyClient(LoyaltyProperties properties, LoadBalancerClient loadBalancer, OrderServiceTokenProvider tokens,
-                                 ObjectMapper json) {
+                                 ObjectMapper json, CircuitBreakers breakers) {
         HttpClient httpClient = HttpClient.newBuilder().connectTimeout(properties.connectTimeout()).build();
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(httpClient);
         factory.setReadTimeout(properties.readTimeout());
@@ -45,11 +47,30 @@ public class RestUserLoyaltyClient implements UserLoyaltyClient {
         this.properties = properties;
         this.tokens = tokens;
         this.json = json;
+        this.breakers = breakers;
     }
 
     @Override
     public LoyaltyCallResult send(LoyaltyRequest request) {
         String path = path(request);
+        try {
+            return breakers.call(CircuitBreakers.USER_LOYALTY, () -> post(request, path), result -> false,
+                    RestUserLoyaltyClient::outage, () -> new LoyaltyCallResult.Unknown(CIRCUIT_OPEN));
+        } catch (RestClientResponseException answered) {
+            return new LoyaltyCallResult.Unknown("HTTP_" + answered.getStatusCode().value());
+        } catch (RuntimeException unreachable) {
+            return new LoyaltyCallResult.Unknown(unreachable.getClass().getSimpleName());
+        }
+    }
+
+    static final String CIRCUIT_OPEN = "CIRCUIT_OPEN";
+
+    /** Only transport errors and 5xx count against the breaker; 4xx answers come from a working user-service. */
+    static boolean outage(RuntimeException error) {
+        return !(error instanceof RestClientResponseException answered) || answered.getStatusCode().is5xxServerError();
+    }
+
+    private LoyaltyCallResult post(LoyaltyRequest request, String path) {
         try {
             JsonNode body = client.post().uri(properties.userServiceUri() + path)
                     .header(HttpHeaders.AUTHORIZATION, tokens.tokenFor(AUDIENCE))
@@ -62,12 +83,13 @@ public class RestUserLoyaltyClient implements UserLoyaltyClient {
             int status = answered.getStatusCode().value();
             if (status >= 500 || !answered.getStatusCode().is4xxClientError() || UNKNOWN_4XX.contains(status)) {
                 log.warn("[ORDER_LOYALTY_CALL] user-service answered {} for {}", status, path);
+                if (answered.getStatusCode().is5xxServerError()) throw answered;
                 return new LoyaltyCallResult.Unknown("HTTP_" + status);
             }
             return new LoyaltyCallResult.Rejected(status, code(answered, status));
         } catch (RuntimeException unreachable) {
             log.warn("[ORDER_LOYALTY_CALL] user-service unreachable for {}: {}", path, unreachable.getClass().getSimpleName());
-            return new LoyaltyCallResult.Unknown(unreachable.getClass().getSimpleName());
+            throw unreachable;
         }
     }
 

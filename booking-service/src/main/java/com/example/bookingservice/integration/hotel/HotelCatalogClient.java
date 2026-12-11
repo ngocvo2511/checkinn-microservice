@@ -1,6 +1,8 @@
 package com.example.bookingservice.integration.hotel;
 
 import java.util.UUID;
+import com.example.bookingservice.resilience.CircuitBreakers;
+import com.example.bookingservice.resilience.CircuitOpenException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -17,6 +19,7 @@ import java.math.BigDecimal;
 @RequiredArgsConstructor
 public class HotelCatalogClient {
     private final RestTemplate restTemplate;
+    private final CircuitBreakers breakers;
     @Value("${hotel.service.url:http://hotel-service}")
     private String hotelServiceUrl;
 
@@ -30,9 +33,11 @@ public class HotelCatalogClient {
 
     private <T> T get(String path, String id, Class<T> type) {
         try {
-            T response = restTemplate.getForObject(hotelServiceUrl + path, type, id);
+            T response = breakers.call(CircuitBreakers.HOTEL_CATALOG, () -> restTemplate.getForObject(hotelServiceUrl + path, type, id));
             if (response == null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Catalog response is empty");
             return response;
+        } catch (CircuitOpenException open) {
+            throw open.toResponse();
         } catch (HttpClientErrorException.NotFound ex) {
             throw new IllegalArgumentException("Catalog resource not found");
         } catch (HttpClientErrorException ex) {

@@ -149,6 +149,7 @@ public class BookingService {
             holdResponse = availabilityClient.holdRooms(holdRequest);
             log.debug("[CREATE_BOOKING] Inventory hold request returned");
         } catch (Exception e) {
+            if (e instanceof com.example.bookingservice.resilience.CircuitOpenException open) throw open.toResponse();
             log.error("Failed to hold rooms", e);
             if (e instanceof org.springframework.web.client.HttpClientErrorException conflict
                     && conflict.getStatusCode().value() == 409) {
@@ -229,6 +230,11 @@ public class BookingService {
                 booking.setPointsDiscountAmount(quote.discountAmount());
                 booking.setTotalAmount(totalAmount.subtract(voucherDiscount).subtract(quote.discountAmount()));
             } catch (feign.FeignException ex) {
+                var open = com.example.bookingservice.resilience.CircuitOpenException.in(ex);
+                if (open.isPresent()) {
+                    compensation.pointsNeverSent();
+                    throw open.get().toResponse();
+                }
                 if (ex.status() == 400 || ex.status() == 409) {
                     throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.valueOf(ex.status()),
                             "Points reservation rejected");

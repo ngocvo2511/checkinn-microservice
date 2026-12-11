@@ -34,6 +34,11 @@ class LegProviderClientConfigTest {
         OrderServiceTokenProvider orderServiceTokenProvider() {
             return new OrderServiceTokenProvider("0123456789abcdef0123456789abcdef", Clock.systemUTC());
         }
+
+        @Bean
+        com.example.orderservice.resilience.CircuitBreakers circuitBreakers() {
+            return com.example.orderservice.resilience.CircuitBreakers.disabled();
+        }
     }
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()

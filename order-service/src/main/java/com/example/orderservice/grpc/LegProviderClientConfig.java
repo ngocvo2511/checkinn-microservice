@@ -21,11 +21,12 @@ public class LegProviderClientConfig {
      */
     @Bean
     public LegProviderClients legProviderClients(NameResolverRegistration nameResolvers, GrpcChannelFactory channelFactory,
-                                                 OrderServiceTokenProvider tokens, LegProviderProperties properties) {
+                                                 OrderServiceTokenProvider tokens, LegProviderProperties properties,
+                                                 com.example.orderservice.resilience.CircuitBreakers breakers) {
         Map<LegType, Channel> channels = new EnumMap<>(LegType.class);
         for (LegType type : LegType.values()) {
             channels.put(type, channelFactory.createChannel(LegProviderClients.serviceName(type)));
         }
-        return new LegProviderClients(channels, tokens, properties.deadline());
+        return new LegProviderClients(channels, tokens, properties.deadline(), breakers);
     }
 }

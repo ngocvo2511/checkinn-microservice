@@ -37,7 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(value = {BookingController.class, PaymentController.class, com.example.bookingservice.payment.refund.RefundRequestController.class}, properties = {
         "spring.cloud.config.enabled=false", "spring.cloud.discovery.enabled=false",
         "spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration"})
-@Import({SecurityConfig.class, JwtFilter.class, BookingAccess.class, com.example.bookingservice.booking.service.CancellationPolicy.class})
+@Import({com.example.bookingservice.admission.DisabledAdmissionConfig.class, SecurityConfig.class, JwtFilter.class, BookingAccess.class, com.example.bookingservice.booking.service.CancellationPolicy.class})
 class BookingAuthorizationTest {
     @Test void uppercaseUuidPathUsesTypedLookupAndCanonicalJson() throws Exception {
         mvc.perform(get("/api/bookings/"+wire("booking-1").toUpperCase(java.util.Locale.ROOT)).header("Authorization","Bearer customer"))

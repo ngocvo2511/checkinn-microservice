@@ -52,6 +52,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 class LegProviderGrpcServerTest {
 
@@ -73,7 +74,7 @@ class LegProviderGrpcServerTest {
             return receipt;
         });
         grpc = new LegProviderGrpcServer(legs, new LegCommandReceipts(receiptRepository, Clock.systemUTC()),
-                new TransactionTemplate(mock(PlatformTransactionManager.class)));
+                new TransactionTemplate(mock(PlatformTransactionManager.class)), com.example.bookingservice.admission.TestAdmission.disabled());
     }
 
     static final class Capture<T> implements StreamObserver<T> {
@@ -111,6 +112,60 @@ class LegProviderGrpcServerTest {
     private void held() {
         doReturn(new HotelLegService.HoldResult(HotelLegService.HoldOutcome.HELD, id("booking"), EXPIRES,
                 new HotelLegService.Quote(500_000, 1_500_000, "VND", "STANDARD_24H_V1", 1, EXPIRES))).when(legs).hold(any());
+    }
+
+    private LegProviderGrpcServer withAdmission(com.example.bookingservice.admission.InMemoryLockStore store,
+                                               PlatformTransactionManager transactions) {
+        var admission = new com.example.bookingservice.admission.HoldAdmission(store,
+                com.example.bookingservice.resilience.TestBreakers.enabled(),
+                new io.micrometer.core.instrument.simple.SimpleMeterRegistry(), true, java.time.Duration.ZERO, java.time.Duration.ofSeconds(10));
+        return new LegProviderGrpcServer(legs, new LegCommandReceipts(receiptRepository, Clock.systemUTC()),
+                new TransactionTemplate(transactions), admission);
+    }
+
+    @Test
+    void busyRoomTypeIsRetryableUnavailableAndOpensNoTransaction() {
+        var store = new com.example.bookingservice.admission.InMemoryLockStore();
+        store.tryAcquire("booking:hold-admission:room-type:" + id("room"), "other", java.time.Duration.ofSeconds(30));
+        var transactions = mock(PlatformTransactionManager.class);
+        held();
+        Capture<HoldResponse> busy = call(withAdmission(store, transactions)::hold, hold(wire("command"), 1));
+        assertThat(busy.code()).isEqualTo(Status.Code.UNAVAILABLE);
+        assertThat(busy.description()).isEqualTo("INVENTORY_BUSY");
+        verifyNoInteractions(transactions);
+        verify(legs, never()).hold(any());
+        assertThat(stored).isEmpty();
+    }
+
+    @Test
+    void holdTakesTheRoomTypeLockBeforeOpeningTheTransactionAndReleasesItAfter() {
+        var store = new com.example.bookingservice.admission.InMemoryLockStore();
+        String key = "booking:hold-admission:room-type:" + id("room");
+        var transactions = mock(PlatformTransactionManager.class);
+        when(transactions.getTransaction(any())).thenAnswer(call -> {
+            assertThat(store.holder(key)).as("lock is held before the transaction begins").isNotNull();
+            return new org.springframework.transaction.support.SimpleTransactionStatus(true);
+        });
+        held();
+        Capture<HoldResponse> response = call(withAdmission(store, transactions)::hold, hold(wire("command"), 1));
+        assertThat(response.error).isNull();
+        assertThat(response.value.getOutcome()).isEqualTo(HoldOutcome.HOLD_OUTCOME_HELD);
+        verify(transactions).getTransaction(any());
+        assertThat(store.holder(key)).isNull();
+    }
+
+    @Test
+    void retryWithTheSameCommandAfterBusyBehavesLikeAFirstAttempt() {
+        var store = new com.example.bookingservice.admission.InMemoryLockStore();
+        String key = "booking:hold-admission:room-type:" + id("room");
+        store.tryAcquire(key, "other", java.time.Duration.ofSeconds(30));
+        held();
+        var grpc = withAdmission(store, mock(PlatformTransactionManager.class));
+        assertThat(call(grpc::hold, hold(wire("command"), 1)).code()).isEqualTo(Status.Code.UNAVAILABLE);
+        store.release(key, "other");
+        Capture<HoldResponse> retried = call(grpc::hold, hold(wire("command"), 1));
+        assertThat(retried.value.getOutcome()).isEqualTo(HoldOutcome.HOLD_OUTCOME_HELD);
+        verify(legs, times(1)).hold(any());
     }
 
     @Test

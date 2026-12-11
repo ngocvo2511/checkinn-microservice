@@ -5,6 +5,7 @@ import com.example.bookingservice.booking.dto.BookingItemResponse;
 import com.example.bookingservice.booking.dto.BookingResponse;
 import com.example.bookingservice.booking.dto.CreateBookingItemRequest;
 import com.example.bookingservice.booking.dto.CreateBookingRequest;
+import com.example.bookingservice.admission.HoldAdmission;
 import com.example.bookingservice.booking.service.BookingService;
 import com.example.bookingservice.security.BookingAccess;
 import com.example.bookingservice.grpc.interceptor.GrpcAccess;
@@ -26,10 +27,12 @@ public class BookingGrpcServer extends BookingGrpcServiceGrpc.BookingGrpcService
 
     private final BookingService bookingService;
     private final BookingAccess access;
+    private final HoldAdmission admission;
 
-    public BookingGrpcServer(BookingService bookingService, BookingAccess access) {
+    public BookingGrpcServer(BookingService bookingService, BookingAccess access, HoldAdmission admission) {
         this.bookingService = bookingService;
         this.access = access;
+        this.admission = admission;
     }
 
     @Override
@@ -67,7 +70,8 @@ public class BookingGrpcServer extends BookingGrpcServiceGrpc.BookingGrpcService
                             .build()).collect(Collectors.toList()))
                     .build();
 
-            BookingResponse booking = bookingService.createBooking(create);
+            String roomTypeId = create.getItems().isEmpty() ? null : create.getItems().get(0).getRoomTypeId();
+            BookingResponse booking = admission.withRoomType(roomTypeId, () -> bookingService.createBooking(create));
             log.info("[gRPC_CREATE_BOOKING] Booking created successfully - bookingId: {}, userId: {}, hotelId: {}",
                     booking.getId(), booking.getUserId(), booking.getHotelId());
             responseObserver.onNext(toProto(booking));

@@ -85,6 +85,8 @@ class LegProviderClientsTest {
     private final Map<LegType, Server> servers = new EnumMap<>(LegType.class);
     private final Map<LegType, ManagedChannel> channels = new EnumMap<>(LegType.class);
     private LegProviderClients clients;
+    private final io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry registry =
+            com.example.orderservice.resilience.TestBreakers.registry();
 
     @BeforeEach
     void start() throws Exception {
@@ -107,7 +109,7 @@ class LegProviderClientsTest {
         Map<LegType, Channel> asChannels = new EnumMap<>(channels);
         clients = new LegProviderClients(asChannels,
                 new OrderServiceTokenProvider("unit-only-order-signing-key-not-production-0123456789", Clock.systemUTC()),
-                Duration.ofMillis(300));
+                Duration.ofMillis(300), new com.example.orderservice.resilience.CircuitBreakers(registry, true));
     }
 
     @AfterEach
@@ -118,6 +120,63 @@ class LegProviderClientsTest {
 
     private static HoldRequest hold(String commandId) {
         return HoldRequest.newBuilder().setCommandId(commandId).build();
+    }
+
+    private io.github.resilience4j.circuitbreaker.CircuitBreaker.State state(LegType type) {
+        return registry.circuitBreaker(LegProviderClients.breakerName(type)).getState();
+    }
+
+    @Test
+    void providerOutageOpensOnlyThatProvidersBreakerAndLaterCallsAreNotSent() {
+        for (int i = 0; i < 10; i++) {
+            providers.get(LegType.BUS).failures.put("down" + i, Status.UNAVAILABLE.withDescription("down"));
+            clients.hold(LegType.BUS, hold("down" + i));
+        }
+        assertThat(state(LegType.BUS)).isEqualTo(io.github.resilience4j.circuitbreaker.CircuitBreaker.State.OPEN);
+        seenAuthorization.clear();
+
+        var rejected = (LegCallResult.Failure<HoldResponse>) clients.hold(LegType.BUS, hold("after-open"));
+        assertThat(rejected.kind()).isEqualTo(LegCallFailure.RETRYABLE_TRANSPORT);
+        assertThat(rejected.code()).isEqualTo(Status.Code.UNAVAILABLE);
+        assertThat(rejected.description()).isEqualTo(LegProviderClients.CIRCUIT_OPEN);
+        assertThat(seenAuthorization).doesNotContainKey(LegType.BUS);
+
+        assertThat(clients.hold(LegType.HOTEL, hold("hotel-ok"))).isInstanceOf(LegCallResult.Success.class);
+        assertThat(clients.hold(LegType.TOUR, hold("tour-ok"))).isInstanceOf(LegCallResult.Success.class);
+        assertThat(state(LegType.HOTEL)).isEqualTo(io.github.resilience4j.circuitbreaker.CircuitBreaker.State.CLOSED);
+    }
+
+    @Test
+    void businessRejectionsNeverOpenTheBreaker() {
+        Status[] business = {Status.FAILED_PRECONDITION, Status.ALREADY_EXISTS.withDescription("IDEMPOTENCY_CONFLICT"),
+                Status.NOT_FOUND, Status.INVALID_ARGUMENT};
+        for (int i = 0; i < 40; i++) {
+            providers.get(LegType.TOUR).failures.put("b" + i, business[i % business.length]);
+            clients.hold(LegType.TOUR, hold("b" + i));
+        }
+        assertThat(state(LegType.TOUR)).isEqualTo(io.github.resilience4j.circuitbreaker.CircuitBreaker.State.CLOSED);
+    }
+
+    @Test
+    void inventoryBusyIsRetryableButDoesNotOpenTheHotelBreaker() {
+        for (int i = 0; i < 30; i++) {
+            providers.get(LegType.HOTEL).failures.put("busy" + i, Status.UNAVAILABLE.withDescription("INVENTORY_BUSY"));
+            var busy = (LegCallResult.Failure<HoldResponse>) clients.hold(LegType.HOTEL, hold("busy" + i));
+            assertThat(busy.kind()).isEqualTo(LegCallFailure.RETRYABLE_TRANSPORT);
+        }
+        assertThat(state(LegType.HOTEL)).isEqualTo(io.github.resilience4j.circuitbreaker.CircuitBreaker.State.CLOSED);
+    }
+
+    @Test
+    void breakersOffSendEveryCall() {
+        var off = new LegProviderClients(new EnumMap<>(channels),
+                new OrderServiceTokenProvider("unit-only-order-signing-key-not-production-0123456789", Clock.systemUTC()),
+                Duration.ofMillis(300), com.example.orderservice.resilience.CircuitBreakers.disabled());
+        for (int i = 0; i < 25; i++) {
+            providers.get(LegType.BUS).failures.put("off" + i, Status.UNAVAILABLE.withDescription("down"));
+            var failure = (LegCallResult.Failure<HoldResponse>) off.hold(LegType.BUS, hold("off" + i));
+            assertThat(failure.description()).isEqualTo("down");
+        }
     }
 
     @Test
@@ -206,6 +265,6 @@ class LegProviderClientsTest {
     void everyLegTypeNeedsAChannel() {
         assertThatThrownBy(() -> new LegProviderClients(Map.of(LegType.BUS, channels.get(LegType.BUS)),
                 new OrderServiceTokenProvider("unit-only-order-signing-key-not-production-0123456789", Clock.systemUTC()),
-                Duration.ofSeconds(5))).isInstanceOf(IllegalArgumentException.class);
+                Duration.ofSeconds(5), com.example.orderservice.resilience.CircuitBreakers.disabled())).isInstanceOf(IllegalArgumentException.class);
     }
 }
