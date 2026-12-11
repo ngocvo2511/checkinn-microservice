@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
+import com.example.orderservice.resilience.CircuitBreakers;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
@@ -30,11 +31,14 @@ public class RestListingCatalog implements ListingCatalog {
     private final RestClient client;
     private final CatalogProperties properties;
     private final ObjectMapper mapper;
+    private final CircuitBreakers breakers;
 
-    public RestListingCatalog(@Qualifier("catalogRestClient") RestClient client, CatalogProperties properties, ObjectMapper mapper) {
+    public RestListingCatalog(@Qualifier("catalogRestClient") RestClient client, CatalogProperties properties, ObjectMapper mapper,
+                              CircuitBreakers breakers) {
         this.client = client;
         this.properties = properties;
         this.mapper = mapper;
+        this.breakers = breakers;
     }
 
     @Override
@@ -98,7 +102,8 @@ public class RestListingCatalog implements ListingCatalog {
 
     private JsonNode get(String url) {
         try {
-            JsonNode body = client.get().uri(url).retrieve().body(JsonNode.class);
+            JsonNode body = breakers.call(CircuitBreakers.LISTING_CATALOG, () -> client.get().uri(url).retrieve().body(JsonNode.class),
+                    result -> false, RestListingCatalog::outage, () -> { throw new CircuitOpen(); });
             if (body == null || body.isNull()) throw listingNotFound();
             return body;
         } catch (RestClientResponseException ex) {
@@ -108,6 +113,8 @@ public class RestListingCatalog implements ListingCatalog {
             }
             log.warn("[TRIP_CATALOG] Provider answered {} for {}", status.value(), url);
             throw unavailable();
+        } catch (CircuitOpen open) {
+            throw unavailable();
         } catch (IllegalStateException noInstance) {
             log.warn("[TRIP_CATALOG] No provider instance for {}", url);
             throw unavailable();
@@ -115,6 +122,16 @@ public class RestListingCatalog implements ListingCatalog {
             log.warn("[TRIP_CATALOG] Provider unreachable for {}: {}", url, ex.getClass().getSimpleName());
             throw unavailable();
         }
+    }
+
+    private static final class CircuitOpen extends RuntimeException {
+        CircuitOpen() { super("Circuit breaker listing-catalog is open", null, false, false); }
+    }
+
+    /** Only transport errors and 5xx count against the breaker; 4xx answers come from a working provider. */
+    static boolean outage(RuntimeException error) {
+        if (error instanceof RestClientResponseException answered) return answered.getStatusCode().is5xxServerError();
+        return error instanceof RestClientException || error instanceof IllegalStateException;
     }
 
     private Instant instant(JsonNode node, String field) {

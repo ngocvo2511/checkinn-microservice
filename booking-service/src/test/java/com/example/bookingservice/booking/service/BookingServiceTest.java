@@ -30,6 +30,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -740,6 +741,67 @@ class BookingServiceTest {
         verify(loyaltyPointsClient).refundPoints(id("user-1"), id("booking-1"));
         verify(availabilityClient).releaseHold(id("hold-1"));
         verify(eventPublisher, never()).publishBookingStatus(any());
+    }
+
+    @Test void openCatalogBreakerFailsFastWithoutHoldingOrSaving() {
+        String room = UUID.randomUUID().toString();
+        when(catalogClient.getRoom(room)).thenThrow(new com.example.bookingservice.resilience.CircuitOpenException(
+                "hotel-catalog", java.time.Duration.ofSeconds(15)).toResponse());
+        var request = baseBookingRequest(List.of(item(room, 1, new BigDecimal("1000000"))));
+        assertThatThrownBy(() -> bookingService.createBooking(request)).isInstanceOfSatisfying(
+                com.example.bookingservice.resilience.DependencyUnavailableException.class,
+                error -> assertThat(error.getHeaders().getFirst("Retry-After")).isEqualTo("15"));
+        verify(availabilityClient, never()).holdRooms(any());
+        verify(bookingRepository, never()).save(any());
+        verifyNoInteractions(loyaltyPointsClient);
+    }
+
+    @Test void openInventoryBreakerAnswersRetryAfterAndCreatesNothing() {
+        String room = UUID.randomUUID().toString();
+        stubCatalog(room, "11111111-1111-4111-8111-111111111111", 2, true);
+        when(availabilityClient.holdRooms(any())).thenThrow(new com.example.bookingservice.resilience.CircuitOpenException(
+                "hotel-inventory", java.time.Duration.ofSeconds(15)));
+        var request = baseBookingRequest(List.of(item(room, 1, new BigDecimal("1000000"))));
+        request.setPointsToUse(100L);
+        assertThatThrownBy(() -> bookingService.createBooking(request)).isInstanceOfSatisfying(
+                com.example.bookingservice.resilience.DependencyUnavailableException.class, error -> {
+                    assertThat(error.getStatusCode().value()).isEqualTo(503);
+                    assertThat(error.getHeaders().getFirst("Retry-After")).isEqualTo("15");
+                });
+        verify(bookingRepository, never()).save(any());
+        verify(availabilityClient, never()).releaseHold(any());
+        verifyNoInteractions(loyaltyPointsClient);
+    }
+
+    @Test void openLoyaltyBreakerReleasesTheHoldButDoesNotRefundPointsThatWereNeverReserved() {
+        String room = UUID.randomUUID().toString();
+        stubCatalog(room, "11111111-1111-4111-8111-111111111111", 2, true);
+        when(availabilityClient.holdRooms(any())).thenReturn(new HoldResponse(id("hold-1"), "HELD", Instant.now().plusSeconds(900).toString()));
+        when(bookingRepository.save(any())).thenAnswer(call -> { Booking booking = call.getArgument(0); booking.setId(id("booking-1")); return booking; });
+        var request = feign.Request.create(feign.Request.HttpMethod.POST, "http://user-service/api/loyalty-points/reserve",
+                java.util.Map.of(), null, java.nio.charset.StandardCharsets.UTF_8, null);
+        when(loyaltyPointsClient.reserve(any())).thenThrow(new feign.RetryableException(-1, "open", feign.Request.HttpMethod.POST,
+                new com.example.bookingservice.resilience.CircuitOpenException("user-loyalty", java.time.Duration.ofSeconds(15)),
+                (Long) null, request));
+        var booking = baseBookingRequest(List.of(item(room, 1, new BigDecimal("1000000"))));
+        booking.setPointsToUse(100L);
+        assertThatThrownBy(() -> bookingService.createBooking(booking)).isInstanceOfSatisfying(
+                com.example.bookingservice.resilience.DependencyUnavailableException.class,
+                error -> assertThat(error.getHeaders().getFirst("Retry-After")).isEqualTo("15"));
+        verify(availabilityClient).releaseHold(id("hold-1"));
+        verify(loyaltyPointsClient, never()).refundPoints(any(), any());
+    }
+
+    @Test void bookingWithoutPointsSucceedsWhileOnlyTheLoyaltyBreakerIsOpen() {
+        String room = UUID.randomUUID().toString();
+        stubCatalog(room, "11111111-1111-4111-8111-111111111111", 2, true);
+        when(availabilityClient.holdRooms(any())).thenReturn(new HoldResponse(id("hold-1"), "HELD", Instant.now().plusSeconds(900).toString()));
+        when(bookingRepository.save(any())).thenAnswer(call -> { Booking booking = call.getArgument(0); booking.setId(id("booking-1")); return booking; });
+        when(bookingItemRepository.saveAll(any())).thenAnswer(call -> call.getArgument(0));
+        when(loyaltyPointsClient.reserve(any())).thenThrow(new IllegalStateException("must not be called"));
+        var response = bookingService.createBooking(baseBookingRequest(List.of(item(room, 1, new BigDecimal("1000000")))));
+        assertThat(response.getStatus()).isEqualTo(BookingStatus.PENDING);
+        verify(loyaltyPointsClient, never()).reserve(any());
     }
 
     @Test void pointsReserveRequiresAnActualInventoryDeadlineRatherThanFallbackMinutes() {

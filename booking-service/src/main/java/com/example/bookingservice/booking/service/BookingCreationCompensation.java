@@ -20,6 +20,7 @@ final class BookingCreationCompensation implements TransactionSynchronization,Ru
         this.inventory=inventory;this.points=points;this.hold=hold;this.userId=userId;
     }
     void reservedPointsFor(UUID id) {pointsBookingId=id;}
+    void pointsNeverSent() {pointsBookingId=null;}
     @Override public void afterCompletion(int status) {
         // UNKNOWN may have committed: never release another valid reservation on that assumption.
         if(status==STATUS_ROLLED_BACK)run();

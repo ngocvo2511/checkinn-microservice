@@ -2395,3 +2395,79 @@ Check (test overlay only): rebuild and Up notification-service, then order-servi
 section), then `python -X utf8 docker/trip-reminder-smoke.py`. It confirms real orders, then edits only the order-service test clone
 (confirmation transition moved back 2 days, leg start 23 h ahead) and counts reminder emails in Mailpit: one reminder, none for a late
 confirmation, none for a cancelled leg, still one after more job runs.
+
+## Booking resilience (booking-resilience, 11/12/2026)
+
+Circuit breakers (Resilience4j 2.2) protect booking-service calls to hotel-service (`hotel-catalog`, `hotel-inventory`)
+and user-service loyalty (`user-loyalty`), the Redis lock store (`hold-admission-store`), and order-service calls to the
+leg providers (`leg-hotel`, `leg-bus`, `leg-tour`), the listing catalog (`listing-catalog`) and loyalty (`user-loyalty`).
+Only outages count: timeouts, connection errors, 5xx, a service with no instance left in discovery, and gRPC
+`UNAVAILABLE`/`DEADLINE_EXCEEDED`/`INTERNAL`/`UNKNOWN`. Every 4xx and business code (sold out, `FAILED_PRECONDITION`,
+`ALREADY_EXISTS`, `INVENTORY_BUSY`) is a successful call.
+
+booking-service also takes a Redis lock per room type (`booking:hold-admission:room-type:<roomTypeId>`) around hold
+creation on REST `POST /api/bookings`, gRPC `CreateBooking` and LegProvider `Hold`. The lock only queues callers; hotel-service row
+locks still decide inventory. If Redis is down or slow the lock fails open and bookings go ahead without it.
+
+| API answer | Meaning | Client |
+| --- | --- | --- |
+| 503 `DEPENDENCY_UNAVAILABLE` + `Retry-After` (seconds) | a breaker is open, or the dependency failed | keep the form and the idempotency key; retry later |
+| 429 `INVENTORY_BUSY` + `Retry-After: 1` | another booking holds the room-type lock for longer than the wait | the web app retries once with the same key |
+| gRPC `UNAVAILABLE`, description `INVENTORY_BUSY` | same, for order-service | counted as `RETRYABLE_TRANSPORT`, never opens `leg-hotel` |
+
+The gateway exposes `Retry-After` to the browser (`exposedHeaders` in its CORS config).
+
+### Switches and defaults
+
+| Env | Default | Effect |
+| --- | --- | --- |
+| `CIRCUIT_BREAKERS_ENABLED` (booking, order) | `true` | `false` calls dependencies directly, as before this change |
+| `HOLD_ADMISSION_ENABLED` (booking) | `true` | `false` skips the lock |
+| `HOLD_ADMISSION_WAIT` / `HOLD_ADMISSION_LEASE` | `2s` / `10s` | how long a caller waits for the lock / when a crashed holder's lock expires |
+| `CB_WINDOW_SIZE`, `CB_MINIMUM_CALLS`, `CB_FAILURE_RATE`, `CB_SLOW_CALL_THRESHOLD`, `CB_SLOW_CALL_RATE`, `CB_OPEN_DURATION`, `CB_HALF_OPEN_CALLS` | 20, 10, 50, 3s, 80, 15s, 3 | breaker thresholds |
+| `HOLD_ADMISSION_STORE_SLOW_CALL` | `200ms` | a Redis call slower than this counts as slow |
+| `ORDER_LEG_PROVIDER_DEADLINE` (order) | `5s` | also the slow-call threshold of the `leg-*` breakers |
+
+The compose file passes the first three (and `CIRCUIT_BREAKERS_ENABLED` for order-service); set them in `.env` / `.env.test`.
+
+### Reading the state
+
+```powershell
+docker compose -p checkinn-test --project-directory docker --env-file docker/.env.test -f docker/docker-compose.yml -f docker/docker-compose.test.yml --profile app exec -T booking-service curl -sS http://localhost:8084/actuator/circuitbreakers
+docker compose -p checkinn-test --project-directory docker --env-file docker/.env.test -f docker/docker-compose.yml -f docker/docker-compose.test.yml --profile app exec -T order-service curl -sS http://localhost:8090/actuator/circuitbreakers
+docker compose -p checkinn-test --project-directory docker --env-file docker/.env.test -f docker/docker-compose.yml -f docker/docker-compose.test.yml --profile app exec -T redis redis-cli --scan --pattern 'booking:hold-admission:*'
+```
+
+Prometheus (`/actuator/prometheus`): `resilience4j_circuitbreaker_state`, `resilience4j_circuitbreaker_calls_seconds_count`,
+`booking_hold_admission_total{result="acquired|busy|fail_open"}` (registered with the first booking after a start),
+`booking_hold_admission_wait_seconds`. State changes
+are logged at WARN (`Circuit breaker <name> changed state ...`); a fail-open lock logs a WARN at most once a minute.
+A lock key exists only while a booking is being created; if the holder crashes, Redis expires it after the lease.
+
+After a dependency comes back, bookings recover once discovery lists it again (Eureka fetch every 30 s) plus at most
+one open period (15 s). On the Test overlay that was 37–54 s after hotel-service reported healthy.
+
+### Rollback
+
+1. `CIRCUIT_BREAKERS_ENABLED=false` and/or `HOLD_ADMISSION_ENABLED=false`, then recreate the service. Nothing is stored
+   in the database, so no data needs to change.
+2. Or deploy the previous images. The frontend tolerates both answers: without this change it never sees
+   `INVENTORY_BUSY`.
+
+### Smoke and load (Test overlay only, hold the stack lease)
+
+```powershell
+.\docker\stack.ps1 -Test -Action Build -Scope App -Service booking-service,order-service,api-gateway
+.\docker\stack.ps1 -Test -Action Up -Scope App -Service booking-service,order-service,api-gateway
+python -X utf8 docker/booking-resilience-smoke.py                  # stops and restarts hotel-service
+python -X utf8 docker/booking-resilience-smoke.py --skip-outage    # only the 50-request admission burst
+python -X utf8 docker/booking-hold-burst.py                        # k6 burst, lock on then off (needs grafana/k6)
+python -X utf8 docker/booking-security-smoke.py
+python -X utf8 docker/order-saga-smoke.py
+```
+
+`booking-resilience-smoke.py` checks: exactly the free rooms are held in a 50-request burst, the rest are 409 or 429,
+no lock key remains, the `hotel-catalog` breaker opens while hotel-service is stopped and then answers 503 with
+`Retry-After` in under 200 ms without writing bookings, and bookings succeed again after the restart. Its
+payment-during-outage case and most `order-saga-smoke.py` scenarios need `VNPAY_TMN_CODE` / `VNPAY_HASH_SECRET` in
+`.env.test` and report `NEEDS_ENVIRONMENT` otherwise. Results are in `performance/README.md`.

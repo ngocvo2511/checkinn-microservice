@@ -23,7 +23,7 @@ class GrpcBookingAuthorizationTest {
     @Test void authenticatedMalformedRequiredUuidIsInvalidArgumentWithoutLookup() {
         var actor = new UsernamePasswordAuthenticationToken("hotel-service", null, List.of(new SimpleGrantedAuthority("ROLE_HOTEL_SERVICE")));
         StreamObserver<com.example.bookingservice.grpc.ReviewEligibilityResponse> response = mock(StreamObserver.class);
-        Context.current().withValue(UserContextInterceptor.ACTOR, actor).run(() -> new BookingGrpcServer(bookings, access)
+        Context.current().withValue(UserContextInterceptor.ACTOR, actor).run(() -> new BookingGrpcServer(bookings, access, com.example.bookingservice.admission.TestAdmission.disabled())
             .checkReviewEligibility(com.example.bookingservice.grpc.ReviewEligibilityRequest.newBuilder()
                 .setBookingId("1-1-1-1-1").setGuestId(wire("guest")).setHotelId(wire("hotel")).build(), response));
         verify(response).onError(argThat(error -> Status.fromThrowable(error).getCode() == Status.Code.INVALID_ARGUMENT));
@@ -36,7 +36,7 @@ class GrpcBookingAuthorizationTest {
         var actor = new UsernamePasswordAuthenticationToken(subject, null, List.of(new SimpleGrantedAuthority("ROLE_" + role)));
         StreamObserver<com.example.bookingservice.grpc.LoyaltyBookingStateResponse> response = mock(StreamObserver.class);
         when(bookings.getLoyaltyBookingState(id("booking"), id("guest"))).thenReturn("ACTIVE");
-        Context.current().withValue(UserContextInterceptor.ACTOR, actor).run(() -> new BookingGrpcServer(bookings, access)
+        Context.current().withValue(UserContextInterceptor.ACTOR, actor).run(() -> new BookingGrpcServer(bookings, access, com.example.bookingservice.admission.TestAdmission.disabled())
                 .getLoyaltyBookingState(com.example.bookingservice.grpc.LoyaltyBookingStateRequest.newBuilder()
                         .setBookingId(wire("booking")).setUserId(wire("guest")).build(), response));
         if (allowed) {
@@ -59,7 +59,7 @@ class GrpcBookingAuthorizationTest {
         StreamObserver<com.example.bookingservice.grpc.CompletedStayResponse> response = mock(StreamObserver.class);
         when(bookings.findCompletedStay(id("booking"))).thenReturn(java.util.Optional.of(new BookingService.CompletedStay(
                 id("guest"), id("hotel"), java.time.LocalDate.of(2026, 11, 1), java.time.LocalDate.of(2026, 11, 3))));
-        Context.current().withValue(UserContextInterceptor.ACTOR, actor).run(() -> new BookingGrpcServer(bookings, access)
+        Context.current().withValue(UserContextInterceptor.ACTOR, actor).run(() -> new BookingGrpcServer(bookings, access, com.example.bookingservice.admission.TestAdmission.disabled())
                 .getCompletedStay(com.example.bookingservice.grpc.CompletedStayRequest.newBuilder()
                         .setBookingId(wire("booking")).build(), response));
         if (allowed) {
@@ -78,7 +78,7 @@ class GrpcBookingAuthorizationTest {
                 List.of(new SimpleGrantedAuthority("ROLE_TRAVEL_SOCIAL_SERVICE")));
         StreamObserver<com.example.bookingservice.grpc.CompletedStayResponse> response = mock(StreamObserver.class);
         when(bookings.findCompletedStay(id("booking"))).thenReturn(java.util.Optional.empty());
-        Context.current().withValue(UserContextInterceptor.ACTOR, actor).run(() -> new BookingGrpcServer(bookings, access)
+        Context.current().withValue(UserContextInterceptor.ACTOR, actor).run(() -> new BookingGrpcServer(bookings, access, com.example.bookingservice.admission.TestAdmission.disabled())
                 .getCompletedStay(com.example.bookingservice.grpc.CompletedStayRequest.newBuilder()
                         .setBookingId(wire("booking")).build(), response));
         verify(response).onError(argThat(error -> Status.fromThrowable(error).getCode() == Status.Code.NOT_FOUND));
@@ -87,7 +87,7 @@ class GrpcBookingAuthorizationTest {
 
     @Test void anonymousCannotLookUpCompletedStay() {
         StreamObserver<com.example.bookingservice.grpc.CompletedStayResponse> response = mock(StreamObserver.class);
-        new BookingGrpcServer(bookings, access).getCompletedStay(
+        new BookingGrpcServer(bookings, access, com.example.bookingservice.admission.TestAdmission.disabled()).getCompletedStay(
                 com.example.bookingservice.grpc.CompletedStayRequest.getDefaultInstance(), response);
         verifyNoInteractions(bookings);
         verify(response).onError(argThat(error -> Status.fromThrowable(error).getCode() == Status.Code.UNAUTHENTICATED));
@@ -99,7 +99,7 @@ class GrpcBookingAuthorizationTest {
         StreamObserver<com.example.bookingservice.grpc.ReviewEligibilityResponse> eligibility = mock(StreamObserver.class);
         StreamObserver<com.example.bookingservice.grpc.LoyaltyBookingStateResponse> loyalty = mock(StreamObserver.class);
         Context.current().withValue(UserContextInterceptor.ACTOR, actor).run(() -> {
-            var server = new BookingGrpcServer(bookings, access);
+            var server = new BookingGrpcServer(bookings, access, com.example.bookingservice.admission.TestAdmission.disabled());
             server.checkReviewEligibility(com.example.bookingservice.grpc.ReviewEligibilityRequest.newBuilder()
                     .setBookingId(wire("booking")).setGuestId(wire("guest")).setHotelId(wire("hotel")).build(), eligibility);
             server.getLoyaltyBookingState(com.example.bookingservice.grpc.LoyaltyBookingStateRequest.newBuilder()
@@ -116,7 +116,7 @@ class GrpcBookingAuthorizationTest {
     private final StreamObserver<com.example.bookingservice.grpc.BookingResponse> observer = mock(StreamObserver.class);
 
     @Test void directBookingRpcWithoutVerifiedContextDoesNotReadData() {
-        new BookingGrpcServer(bookings, access).getBooking(GetBookingRequest.newBuilder().setId(wire("booking-1")).build(), observer);
+        new BookingGrpcServer(bookings, access, com.example.bookingservice.admission.TestAdmission.disabled()).getBooking(GetBookingRequest.newBuilder().setId(wire("booking-1")).build(), observer);
         verify(observer).onError(argThat(error -> Status.fromThrowable(error).getCode() == Status.Code.UNAUTHENTICATED));
         verifyNoInteractions(bookings);
     }
@@ -128,7 +128,7 @@ class GrpcBookingAuthorizationTest {
         var actor = new UsernamePasswordAuthenticationToken(subject, null, List.of(new SimpleGrantedAuthority("ROLE_" + role)));
         StreamObserver<com.example.bookingservice.grpc.ReviewEligibilityResponse> response = mock(StreamObserver.class);
         when(bookings.isReviewEligible(id("booking"), id("guest"), id("hotel"))).thenReturn(true);
-        Context.current().withValue(UserContextInterceptor.ACTOR, actor).run(() -> new BookingGrpcServer(bookings, access)
+        Context.current().withValue(UserContextInterceptor.ACTOR, actor).run(() -> new BookingGrpcServer(bookings, access, com.example.bookingservice.admission.TestAdmission.disabled())
                 .checkReviewEligibility(com.example.bookingservice.grpc.ReviewEligibilityRequest.newBuilder()
                         .setBookingId(wire("booking")).setGuestId(wire("guest")).setHotelId(wire("hotel")).build(), response));
         if (allowed) {
@@ -143,7 +143,7 @@ class GrpcBookingAuthorizationTest {
 
     @Test void anonymousCannotCheckEligibility() {
         StreamObserver<com.example.bookingservice.grpc.ReviewEligibilityResponse> response = mock(StreamObserver.class);
-        new BookingGrpcServer(bookings, access).checkReviewEligibility(
+        new BookingGrpcServer(bookings, access, com.example.bookingservice.admission.TestAdmission.disabled()).checkReviewEligibility(
                 com.example.bookingservice.grpc.ReviewEligibilityRequest.getDefaultInstance(), response);
         verifyNoInteractions(bookings);
         verify(response).onError(argThat(error -> Status.fromThrowable(error).getCode() == Status.Code.UNAUTHENTICATED));
@@ -152,7 +152,7 @@ class GrpcBookingAuthorizationTest {
     @Test void authenticatedCrossBookingRpcDoesNotReadData() {
         var actor = new UsernamePasswordAuthenticationToken("other", null, List.of(new SimpleGrantedAuthority("ROLE_CUSTOMER")));
         Context.current().withValue(UserContextInterceptor.ACTOR, actor).run(() ->
-                new BookingGrpcServer(bookings, access).getBooking(GetBookingRequest.newBuilder().setId(wire("booking-1")).build(), observer));
+                new BookingGrpcServer(bookings, access, com.example.bookingservice.admission.TestAdmission.disabled()).getBooking(GetBookingRequest.newBuilder().setId(wire("booking-1")).build(), observer));
         verify(access).canRead(actor, wire("booking-1"));
         verify(observer).onError(argThat(error -> Status.fromThrowable(error).getCode() == Status.Code.PERMISSION_DENIED));
         verifyNoInteractions(bookings);

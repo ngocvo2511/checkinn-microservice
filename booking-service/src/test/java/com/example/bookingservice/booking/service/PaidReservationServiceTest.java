@@ -44,6 +44,15 @@ class PaidReservationServiceTest {
         assertThat(b.getPaidAmount()).isEqualByComparingTo(BigDecimal.TEN);assertThat(b.getPaidReservationStatus()).isEqualTo("V1_PENDING");
         assertThat(b.getPaidReservationNextAttemptAt()).isAfter(LocalDateTime.now());verifyNoInteractions(bookingService);
     }
+    @Test void openInventoryBreakerDefersThePaidReservationAndItCompletesOnceClosed() {
+        doThrow(new com.example.bookingservice.resilience.CircuitOpenException("hotel-inventory", java.time.Duration.ofSeconds(15))).doNothing().when(inventory).confirmHold(id("hold"));
+        assertThat(service.process(id("booking"))).isNull();
+        assertThat(b.getStatus()).isEqualTo(BookingStatus.PENDING_PAYMENT);assertThat(b.getPaidReservationStatus()).isEqualTo("V1_PENDING");
+        assertThat(b.getPaidReservationNextAttemptAt()).isAfter(LocalDateTime.now());assertThat(b.getPaidAmount()).isEqualByComparingTo(BigDecimal.TEN);
+        b.setPaidReservationNextAttemptAt(LocalDateTime.now().minusSeconds(1));
+        service.process(id("booking"));
+        assertThat(b.getStatus()).isEqualTo(BookingStatus.CONFIRMED);assertThat(b.getPaidReservationStatus()).isEqualTo("V1_CONFIRMED");
+    }
     @Test void expiredOrMissingHoldNeedsReviewWithoutDiscardingMoneyOrBuyingReplacementRooms() {
         doThrow(new org.springframework.web.client.HttpClientErrorException(org.springframework.http.HttpStatus.CONFLICT)).when(inventory).confirmHold(id("hold"));
         service.process(id("booking"));assertThat(b.getPaidReservationStatus()).isEqualTo("V1_REVIEW_REQUIRED");

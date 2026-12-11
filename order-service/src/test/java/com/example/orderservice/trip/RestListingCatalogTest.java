@@ -20,7 +20,7 @@ class RestListingCatalogTest {
             "http://transport-service", "http://tour-service", Duration.ofSeconds(1), Duration.ofSeconds(1));
 
     RestListingCatalog catalogAnswering(ClientHttpRequestInterceptor interceptor) {
-        return new RestListingCatalog(RestClient.builder().requestInterceptor(interceptor).build(), PROPERTIES, TripFixtures.MAPPER);
+        return new RestListingCatalog(RestClient.builder().requestInterceptor(interceptor).build(), PROPERTIES, TripFixtures.MAPPER, com.example.orderservice.resilience.CircuitBreakers.disabled());
     }
 
     ApiException placeFails(RestListingCatalog catalog) {

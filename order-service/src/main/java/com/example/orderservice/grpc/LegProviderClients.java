@@ -1,5 +1,6 @@
 package com.example.orderservice.grpc;
 
+import com.example.orderservice.resilience.CircuitBreakers;
 import com.checkinn.leg.v1.CancelRequest;
 import com.checkinn.leg.v1.CancelResponse;
 import com.checkinn.leg.v1.ConfirmRequest;
@@ -30,19 +31,26 @@ import java.util.function.BiFunction;
 public class LegProviderClients {
 
     public static final String IDEMPOTENCY_CONFLICT = "IDEMPOTENCY_CONFLICT";
+    public static final String CIRCUIT_OPEN = "CIRCUIT_OPEN";
+    public static final String INVENTORY_BUSY = "INVENTORY_BUSY";
+    private static final java.util.Set<Status.Code> OUTAGE_CODES = java.util.EnumSet.of(
+            Status.Code.UNAVAILABLE, Status.Code.DEADLINE_EXCEEDED, Status.Code.INTERNAL, Status.Code.UNKNOWN);
     private static final Metadata.Key<String> AUTHORIZATION = Metadata.Key.of("authorization", Metadata.ASCII_STRING_MARSHALLER);
 
     private final Map<LegType, Channel> channels;
     private final OrderServiceTokenProvider tokens;
     private final Duration deadline;
+    private final CircuitBreakers breakers;
 
-    public LegProviderClients(Map<LegType, Channel> channels, OrderServiceTokenProvider tokens, Duration deadline) {
+    public LegProviderClients(Map<LegType, Channel> channels, OrderServiceTokenProvider tokens, Duration deadline,
+                              CircuitBreakers breakers) {
         for (LegType type : LegType.values()) {
             if (!channels.containsKey(type)) throw new IllegalArgumentException("No leg provider channel for " + type);
         }
         this.channels = new EnumMap<>(channels);
         this.tokens = tokens;
         this.deadline = deadline;
+        this.breakers = breakers;
     }
 
     /** gRPC client name and service JWT audience: the provider's spring.application.name. */
@@ -74,7 +82,24 @@ public class LegProviderClients {
         return call(type, request, LegProviderBlockingStub::cancel);
     }
 
+    public static String breakerName(LegType type) {
+        return "leg-" + type.name().toLowerCase(java.util.Locale.ROOT);
+    }
+
     private <Q, R> LegCallResult<R> call(LegType type, Q request, BiFunction<LegProviderBlockingStub, Q, R> method) {
+        return breakers.call(breakerName(type), () -> send(type, request, method), LegProviderClients::providerFailed,
+                unexpected -> false,
+                () -> new LegCallResult.Failure<>(LegCallFailure.RETRYABLE_TRANSPORT, Status.Code.UNAVAILABLE, CIRCUIT_OPEN));
+    }
+
+    /** INVENTORY_BUSY is the provider shedding load on one room type, not a provider outage. */
+    static boolean providerFailed(LegCallResult<?> result) {
+        return result instanceof LegCallResult.Failure<?> failure
+                && OUTAGE_CODES.contains(failure.code())
+                && !INVENTORY_BUSY.equals(failure.description());
+    }
+
+    private <Q, R> LegCallResult<R> send(LegType type, Q request, BiFunction<LegProviderBlockingStub, Q, R> method) {
         Metadata headers = new Metadata();
         headers.put(AUTHORIZATION, tokens.tokenFor(serviceName(type)));
         LegProviderBlockingStub stub = LegProviderGrpc.newBlockingStub(channels.get(type))

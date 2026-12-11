@@ -18,7 +18,7 @@ class HotelCatalogClientTest {
         rest.setInterceptors(java.util.List.of((request, body, execution) -> {
             throw new IllegalArgumentException("Service Instance cannot be null, serviceId: hotel-service");
         }));
-        var client = new HotelCatalogClient(rest);
+        var client = new HotelCatalogClient(rest, com.example.bookingservice.resilience.TestBreakers.disabled());
         ReflectionTestUtils.setField(client, "hotelServiceUrl", "http://hotel-service");
         assertThatThrownBy(() -> client.getRoom("room-1")).isInstanceOfSatisfying(ResponseStatusException.class,
                 error -> assertThat(error.getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE));
@@ -26,7 +26,7 @@ class HotelCatalogClientTest {
     @Test void readsAuthoritativeRoomOfferAndIgnoresUnrelatedMetadata() {
         RestTemplate rest = new RestTemplate();
         var server = MockRestServiceServer.bindTo(rest).build();
-        var client = new HotelCatalogClient(rest);
+        var client = new HotelCatalogClient(rest, com.example.bookingservice.resilience.TestBreakers.disabled());
         ReflectionTestUtils.setField(client, "hotelServiceUrl", "http://hotel.test");
         server.expect(requestTo("http://hotel.test/api/v1/room-1")).andRespond(withSuccess(
                 "{\"id\":\"room-1\",\"hotelId\":\""+wire("hotel-1")+"\",\"basePrice\":1000000,\"isActive\":true,\"totalRooms\":2,\"capacity\":{\"adults\":2,\"children\":1},\"mediaAssets\":[]}", MediaType.APPLICATION_JSON));
@@ -37,7 +37,7 @@ class HotelCatalogClientTest {
     }
     @Test void unapprovedCatalogInventoryIsBusinessConflictNotDependencyOutage() {
         var rest=new RestTemplate();var server=MockRestServiceServer.bindTo(rest).build();
-        var client=new HotelCatalogClient(rest);ReflectionTestUtils.setField(client,"hotelServiceUrl","http://hotel.test");
+        var client=new HotelCatalogClient(rest, com.example.bookingservice.resilience.TestBreakers.disabled());ReflectionTestUtils.setField(client,"hotelServiceUrl","http://hotel.test");
         server.expect(requestTo("http://hotel.test/api/v1/room-1"))
                 .andRespond(withStatus(HttpStatus.CONFLICT).contentType(MediaType.APPLICATION_JSON)
                         .body("{\"code\":\"INVENTORY_APPROVAL_REQUIRED\",\"message\":\"private evidence\"}"));
@@ -48,7 +48,7 @@ class HotelCatalogClientTest {
     @Test void dependencyOutageIsNotAnEmptyOfferOrSoldOutResult() {
         RestTemplate rest = new RestTemplate();
         var server = MockRestServiceServer.bindTo(rest).build();
-        var client = new HotelCatalogClient(rest);
+        var client = new HotelCatalogClient(rest, com.example.bookingservice.resilience.TestBreakers.disabled());
         ReflectionTestUtils.setField(client, "hotelServiceUrl", "http://hotel.test");
         server.expect(requestTo("http://hotel.test/hotels/hotel-1")).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
         assertThatThrownBy(() -> client.getHotel("hotel-1")).isInstanceOfSatisfying(ResponseStatusException.class,

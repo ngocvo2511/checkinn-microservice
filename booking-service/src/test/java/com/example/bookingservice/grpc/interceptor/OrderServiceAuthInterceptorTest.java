@@ -61,7 +61,7 @@ class OrderServiceAuthInterceptorTest {
         legs = mock(HotelLegService.class);
         when(legs.quote(any())).thenReturn(Optional.empty());
         var grpc = new LegProviderGrpcServer(legs, new LegCommandReceipts(mock(LegCommandReceiptRepository.class), Clock.systemUTC()),
-                new TransactionTemplate(mock(PlatformTransactionManager.class)));
+                new TransactionTemplate(mock(PlatformTransactionManager.class)), com.example.bookingservice.admission.TestAdmission.disabled());
         var verifier = new OrderServiceTokenVerifier(SECRET, "booking-service", Clock.systemUTC());
         String name = InProcessServerBuilder.generateName();
         server = InProcessServerBuilder.forName(name).directExecutor()

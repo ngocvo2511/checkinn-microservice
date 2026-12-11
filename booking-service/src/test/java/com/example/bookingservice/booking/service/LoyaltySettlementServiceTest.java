@@ -66,6 +66,20 @@ class LoyaltySettlementServiceTest {
         assertThat(booking.getEarnedPoints()).isNull();
         verify(points, never()).earnPoints(any(), any(), any());
     }
+    @Test void openLoyaltyBreakerDefersSettlementAndItSettlesOnceClosed() {
+        var request = feign.Request.create(feign.Request.HttpMethod.POST, "http://user-service/api/loyalty-points/use",
+                java.util.Map.of(), null, java.nio.charset.StandardCharsets.UTF_8, null);
+        when(points.usePoints(any())).thenThrow(new feign.RetryableException(-1, "open", feign.Request.HttpMethod.POST,
+                new com.example.bookingservice.resilience.CircuitOpenException("user-loyalty", java.time.Duration.ofSeconds(15)),
+                (Long) null, request)).thenReturn(new BigDecimal("5000"));
+        service.process(id("booking"));
+        assertThat(booking.getLoyaltyStatus()).isEqualTo("PENDING");
+        assertThat(booking.getLoyaltyLastError()).isEqualTo("LOYALTY_UNAVAILABLE");
+        assertThat(booking.getLoyaltyNextAttemptAt()).isAfter(LocalDateTime.now());
+        booking.setLoyaltyNextAttemptAt(LocalDateTime.now().minusSeconds(1));
+        service.process(id("booking"));
+        assertThat(booking.getLoyaltyStatus()).isEqualTo("SETTLED");
+    }
     @Test void earnUnknownOutcomeRetriesBothReceiptsAfterBackoff() {
         when(points.earnPoints(any(), any(), any())).thenThrow(new IllegalStateException("lost response"));
         service.process(id("booking"));

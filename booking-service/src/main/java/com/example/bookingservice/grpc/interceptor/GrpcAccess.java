@@ -19,6 +19,8 @@ public final class GrpcAccess {
 
     public static Throwable error(Exception error) {
         if (error instanceof io.grpc.StatusRuntimeException || error instanceof io.grpc.StatusException) return error;
+        if (error instanceof com.example.bookingservice.admission.InventoryBusyException)
+            return Status.UNAVAILABLE.withDescription(com.example.bookingservice.admission.InventoryBusyException.CODE).asRuntimeException();
         if (error instanceof ResponseStatusException response) {
             return switch (response.getStatusCode().value()) {
                 case 404 -> Status.NOT_FOUND.asRuntimeException();

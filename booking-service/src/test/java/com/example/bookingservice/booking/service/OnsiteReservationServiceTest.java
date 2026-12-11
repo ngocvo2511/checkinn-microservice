@@ -46,6 +46,15 @@ class OnsiteReservationServiceTest {
         assertThat(b.getOnsiteReservationStatus()).isEqualTo("V1_PENDING");
         assertThat(b.getOnsiteNextAttemptAt()).isAfter(LocalDateTime.now());
     }
+    @Test void openInventoryBreakerDefersOnsiteConfirmationUntilItCloses() {
+        doThrow(new com.example.bookingservice.resilience.CircuitOpenException("hotel-inventory", java.time.Duration.ofSeconds(15))).doNothing().when(inventory).confirmHold(id("hold"));
+        assertThat(service.process(id("booking"))).isNull();
+        assertThat(b.getOnsiteReservationStatus()).isEqualTo("V1_PENDING");
+        assertThat(b.getOnsiteNextAttemptAt()).isAfter(LocalDateTime.now());
+        b.setOnsiteNextAttemptAt(LocalDateTime.now().minusSeconds(1));
+        service.process(id("booking"));
+        assertThat(b.getOnsiteReservationStatus()).isEqualTo("V1_CONFIRMED");
+    }
     @Test void terminalHoldRequiresReviewWithoutDiscardingAcceptedPaymentChoice() {
         doThrow(new org.springframework.web.client.HttpClientErrorException(org.springframework.http.HttpStatus.CONFLICT)).when(inventory).confirmHold(id("hold"));
         service.process(id("booking"));

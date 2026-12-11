@@ -235,6 +235,9 @@ services:
       VNPAY_PAY_URL: ${VNPAY_PAY_URL:-https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
       # Opt-in only: Sandbox Internal Refund remains disabled unless explicitly enabled.
       REFUND_INTERNAL_ENABLED: ${REFUND_INTERNAL_ENABLED:-false}
+      CIRCUIT_BREAKERS_ENABLED: ${CIRCUIT_BREAKERS_ENABLED:-true}
+      HOLD_ADMISSION_ENABLED: ${HOLD_ADMISSION_ENABLED:-true}
+      HOLD_ADMISSION_WAIT: ${HOLD_ADMISSION_WAIT:-2s}
     depends_on:
       eureka-server: {condition: service_healthy}
       redis: {condition: service_healthy}
@@ -387,6 +390,7 @@ services:
       ORDER_VNPAY_RETURN_URL: ${ORDER_VNPAY_RETURN_URL:-http://localhost:3000/orders/payment/return}
       ORDER_HOLDING_DEADLINE: ${ORDER_HOLDING_DEADLINE:-10m}
       ORDER_LEG_PROVIDER_DEADLINE: ${ORDER_LEG_PROVIDER_DEADLINE:-5s}
+      CIRCUIT_BREAKERS_ENABLED: ${CIRCUIT_BREAKERS_ENABLED:-true}
       ORDER_REMINDERS_ENABLED: ${ORDER_REMINDERS_ENABLED:-true}
       ORDER_REMINDERS_FIXED_DELAY: ${ORDER_REMINDERS_FIXED_DELAY:-PT5M}
     depends_on:

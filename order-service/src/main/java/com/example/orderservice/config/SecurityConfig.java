@@ -59,7 +59,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/orders/payments/vnpay/ipn", "/api/orders/payments/vnpay/return").permitAll()
                         .requestMatchers("/api/admin/orders/**").access(adminOnly)
                         .requestMatchers("/api/trips", "/api/trips/**", "/api/orders", "/api/orders/**").access(userOnly)
-                        .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info", "/actuator/prometheus").permitAll()
+                        .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info", "/actuator/prometheus", "/actuator/circuitbreakers").permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth2 -> oauth2
