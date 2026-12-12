@@ -465,6 +465,8 @@ services:
       GEMINI_MODEL_ID: gemini-3.5-flash-lite
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       CHECKINN_GEMINIRUNTIME_ENABLED: "true"
+      # Phase 7 HYBRID contract v3 (question types, catalog filters); off until the phase 7 gates are accepted.
+      CHECKINN_HYBRID_V3_ENABLED: ${CHECKINN_HYBRID_V3_ENABLED:-false}
       AGENT_GEMINI_LIVE_ENABLED: "true"
       AGENT_GEMINI_SYNTHETIC_ONLY: "true"
       AGENT_GEMINI_REVIEWED_MODEL_ID: gemini-3.5-flash-lite
