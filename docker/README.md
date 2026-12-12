@@ -2556,7 +2556,8 @@ python -X utf8 docker/cancellation-workflow-smoke.py
 exit 2 (NEEDS_ENVIRONMENT) when it cannot create its synthetic booking.
 
 Smoke result (12/12/2026, integration @ 7ac6c6d, Test overlay): PASS. `--stay` 25 assertions (20 baseline + 5 stay:
-BEFORE_ARRIVAL refusal, owner DELETE 403, manual check-in, auto check-out, no-show); cancellation-workflow-smoke.py
+two BEFORE_ARRIVAL refusals (NO_SHOW and check-in before arrival), two booking-stays-CONFIRMED assertions
+(refused NO_SHOW, owner cancel attempt), owner DELETE 403); cancellation-workflow-smoke.py
 76 assertions (provider settlement NOT_RUN, onsite fallback passed). The stay/VNPay synthetic rooms now seed an
 effective inventory approval (harness fix 94dd447); the product guard is unchanged.
 
