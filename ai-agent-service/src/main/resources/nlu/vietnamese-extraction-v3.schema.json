@@ -1,6 +1,5 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Vietnamese READ extraction v3 (span-bound; question types and catalog filter phrases)",
+  "title": "Vietnamese READ extraction v3",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -142,36 +141,10 @@
       }
     },
     "accommodationTypes": {
-      "type": "array",
-      "maxItems": 3,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "span"
-        ],
-        "properties": {
-          "span": {
-            "$ref": "#/$defs/span"
-          }
-        }
-      }
+      "$ref": "#/$defs/phrases3"
     },
     "amenities": {
-      "type": "array",
-      "maxItems": 5,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "span"
-        ],
-        "properties": {
-          "span": {
-            "$ref": "#/$defs/span"
-          }
-        }
-      }
+      "$ref": "#/$defs/phrases5"
     }
   },
   "$defs": {
@@ -273,6 +246,32 @@
         },
         "inferred": {
           "type": "boolean"
+        }
+      }
+    },
+    "phrases3": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/phrase"
+      }
+    },
+    "phrases5": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "$ref": "#/$defs/phrase"
+      }
+    },
+    "phrase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "span"
+      ],
+      "properties": {
+        "span": {
+          "$ref": "#/$defs/span"
         }
       }
     }
