@@ -25,13 +25,13 @@ public class RoomTypeServiceImpl implements RoomTypeService {
     private final HotelRepository hotelRepository;
     private final ObjectMapper objectMapper;
     private final RoomInventoryReviewService inventoryReview;
+    private final com.example.hotelservice.Hotel.service.HotelRevision hotelRevision;
 
     @Override
     @Transactional
     public RoomType createRoomType(RoomTypeCreateRequest request, UUID ownerId) {
         com.example.hotelservice.validation.InputValidation.require(request);
-        Hotel hotel = hotelRepository.findForUpdate(request.hotelId())
-                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy khách sạn"));
+        Hotel hotel = hotelRevision.touch(request.hotelId());
 
         if (!hotel.getOwnerId().equals(ownerId))
             throw new SecurityException("Bạn không có quyền tạo loại phòng cho khách sạn này.");
@@ -74,13 +74,7 @@ public class RoomTypeServiceImpl implements RoomTypeService {
     @Transactional
     public RoomType updateRoomType(UUID roomTypeId, RoomTypeUpdateRequest request, UUID ownerId) {
         com.example.hotelservice.validation.InputValidation.require(request);
-        RoomType rt = getByIdForUpdate(roomTypeId);
-
-        Hotel hotel = hotelRepository.findById(rt.getHotelId())
-                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy khách sạn"));
-
-        if (!hotel.getOwnerId().equals(ownerId))
-            throw new SecurityException("Không có quyền cập nhật loại phòng");
+        RoomType rt = lockOwnedRoom(roomTypeId, ownerId, "Không có quyền cập nhật loại phòng");
 
         if (request.name() != null) rt.setName(request.name());
         // Partial-update compatibility: omitted/null leaves existing text; empty string explicitly clears it.
@@ -104,15 +98,13 @@ public class RoomTypeServiceImpl implements RoomTypeService {
 
     @Override @Transactional
     public void activateRoomType(UUID roomTypeId, UUID ownerId) {
-        RoomType rt = getByIdForUpdate(roomTypeId);
-        authorizeOwner(rt.getHotelId(), ownerId);
+        RoomType rt = lockOwnedRoom(roomTypeId, ownerId, "Không có quyền thực hiện thao tác này.");
         rt.setIsActive(true);
     }
 
     @Override @Transactional
     public void deactivateRoomType(UUID roomTypeId, UUID ownerId) {
-        RoomType rt = getByIdForUpdate(roomTypeId);
-        authorizeOwner(rt.getHotelId(), ownerId);
+        RoomType rt = lockOwnedRoom(roomTypeId, ownerId, "Không có quyền thực hiện thao tác này.");
         rt.setIsActive(false);
     }
 
@@ -156,11 +148,14 @@ public class RoomTypeServiceImpl implements RoomTypeService {
             throw new org.springframework.security.access.AccessDeniedException("Không có quyền xem loại phòng");
     }
 
-    private void authorizeOwner(UUID hotelId, UUID ownerId) {
-        Hotel hotel = hotelRepository.findById(hotelId)
-                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy khách sạn"));
+    /** Hotel row first (revision bump), then the inventory row, matching the media mutation lock order. */
+    private RoomType lockOwnedRoom(UUID roomTypeId, UUID ownerId, String deniedMessage) {
+        UUID hotelId = roomTypeRepository.findHotelIdById(roomTypeId)
+                .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy loại phòng"));
+        Hotel hotel = hotelRevision.touch(hotelId);
         if (!hotel.getOwnerId().equals(ownerId))
-            throw new SecurityException("Không có quyền thực hiện thao tác này.");
+            throw new SecurityException(deniedMessage);
+        return getByIdForUpdate(roomTypeId);
     }
 
     private String writeJson(Object obj) {
