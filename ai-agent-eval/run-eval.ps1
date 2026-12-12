@@ -24,6 +24,16 @@ param(
     [switch]$Build
 )
 $ErrorActionPreference = 'Stop'
+
+# Windows PowerShell 5.1 turns every stderr line of a native command into a terminating error under 'Stop' when
+# output is redirected (Maven warnings, JVM notices). Forward stderr unchanged and let the exit code decide.
+function Invoke-Native {
+    $ErrorActionPreference = 'Continue'
+    $exe, $rest = $args
+    & $exe @rest 2>&1 | ForEach-Object {
+        if ($_ -is [System.Management.Automation.ErrorRecord]) { [Console]::Error.WriteLine($_.ToString()) } else { $_ }
+    }
+}
 $root = Split-Path -Parent $PSScriptRoot
 $eval = Join-Path $root 'ai-agent-eval'
 $classpathFile = Join-Path $eval 'target\eval-classpath.txt'
@@ -34,13 +44,13 @@ if ($MainClass -notmatch '\.') { $MainClass = "com.example.aiagent.model.$MainCl
 Push-Location $root
 try {
     if ($Build -or -not (Test-Path $classpathFile) -or -not (Test-Path (Join-Path $eval 'target\classes'))) {
-        & mvn -o -B -ntp -q -pl ai-agent-eval -am -DskipTests package dependency:build-classpath `
+        Invoke-Native mvn -o -B -ntp -q -pl ai-agent-eval -am -DskipTests package dependency:build-classpath `
             '-Dmdep.outputFile=target/eval-classpath.txt' '-DincludeScope=runtime'
         if ($LASTEXITCODE -ne 0) { throw "Maven build failed (exit $LASTEXITCODE)" }
     }
     $dependencies = (Get-Content -Raw $classpathFile).Trim()
     $classpath = (Join-Path $eval 'target\classes') + [IO.Path]::PathSeparator + $dependencies
-    & java -cp $classpath $MainClass @Arguments
+    Invoke-Native java -cp $classpath $MainClass @Arguments
     exit $LASTEXITCODE
 } finally {
     Pop-Location
