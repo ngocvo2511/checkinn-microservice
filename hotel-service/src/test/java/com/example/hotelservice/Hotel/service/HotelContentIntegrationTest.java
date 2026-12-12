@@ -37,7 +37,7 @@ class HotelContentIntegrationTest {
   }
   @Bean JpaTransactionManager transactionManager(jakarta.persistence.EntityManagerFactory factory,DriverManagerDataSource source){var tx=new JpaTransactionManager(factory);tx.setDataSource(source);return tx;}
   @Bean JdbcTemplate jdbc(DriverManagerDataSource source){return new JdbcTemplate(source);}
-  @Bean HotelServiceImpl service(HotelRepository hotels,QuestionRepository questions,HotelPolicyRepository policies,PolicyCategoryTypeRepository categories){
+  @Bean HotelServiceImpl service(HotelRepository hotels,QuestionRepository questions,HotelPolicyRepository policies,PolicyCategoryTypeRepository categories,jakarta.persistence.EntityManagerFactory emf){
    // Widen the old delete-before-insert race; persistence and transactions remain real.
    var slowQuestions=mock(QuestionRepository.class,call->{
     if(call.getMethod().getName().equals("save")){
@@ -51,10 +51,11 @@ class HotelContentIntegrationTest {
     if(call.getMethod().getName().equals("save")&&call.getArgument(0,com.example.hotelservice.Policy.entity.HotelPolicy.class).getContent().startsWith("Concurrent"))Thread.sleep(300);
     try{return call.getMethod().invoke(policies,call.getArguments());}catch(java.lang.reflect.InvocationTargetException failure){throw failure.getCause();}
    });
-   return new HotelServiceImpl(new AccommodationTypeService(hotels,mock(AccommodationTypeChangeRepository.class)),
+   var types=new AccommodationTypeService(hotels,mock(AccommodationTypeChangeRepository.class));
+   return new HotelServiceImpl(types,
     mock(UserGrpcClient.class),mock(com.example.hotelservice.MediaAsset.service.MediaClient.class),hotels,slowPolicies,categories,slowQuestions,
     mock(com.example.hotelservice.Amenity.repository.HotelAmenityCategoryRepository.class),mock(com.example.hotelservice.Amenity.repository.HotelAmenityRepository.class),
-    mock(com.example.hotelservice.City.repository.CityRepository.class),new com.fasterxml.jackson.databind.ObjectMapper(),mock(HotelMapper.class),mock(com.example.hotelservice.MediaAsset.repository.MediaAssetRepository.class));
+    mock(com.example.hotelservice.City.repository.CityRepository.class),new com.fasterxml.jackson.databind.ObjectMapper(),mock(HotelMapper.class),mock(com.example.hotelservice.MediaAsset.repository.MediaAssetRepository.class),new HotelRevision(types,org.springframework.orm.jpa.SharedEntityManagerCreator.createSharedEntityManager(emf)));
   }
  }
  static QuestionRequest question(String text){var q=new QuestionRequest();q.setQuestion(text);q.setAnswer("Synthetic answer");return q;}

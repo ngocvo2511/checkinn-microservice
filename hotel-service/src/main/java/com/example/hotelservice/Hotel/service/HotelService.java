@@ -62,7 +62,7 @@ public interface HotelService {
 
     void approveHotel(UUID hotelId, long expectedRevision);
 
-    void rejectHotel(UUID hotelId, String note);
+    void rejectHotel(UUID hotelId, Long expectedRevision, String note);
 
     com.example.hotelservice.Hotel.dto.response.HotelVerificationDocumentsResponse getVerificationDocuments(UUID hotelId, UUID requesterId, boolean isAdmin);
 

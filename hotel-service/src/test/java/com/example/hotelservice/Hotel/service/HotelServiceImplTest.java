@@ -162,6 +162,7 @@ class HotelServiceImplTest {
     private MediaAssetRepository mediaAssetRepository;
 
     private AccommodationTypeService accommodationTypes;
+    private jakarta.persistence.EntityManager entityManager;
     private HotelServiceImpl hotelService;
 
     @BeforeEach
@@ -179,6 +180,7 @@ class HotelServiceImplTest {
         hotelMapper = mock(HotelMapper.class);
         mediaAssetRepository = mock(MediaAssetRepository.class);
 
+        entityManager = mock(jakarta.persistence.EntityManager.class);
         accommodationTypes = new AccommodationTypeService(hotelRepository, mock(com.example.hotelservice.Hotel.repository.AccommodationTypeChangeRepository.class));
         when(hotelRepository.findForUpdate(any())).thenAnswer(inv -> hotelRepository.findById(inv.getArgument(0)));
         hotelService = new HotelServiceImpl(
@@ -194,7 +196,8 @@ class HotelServiceImplTest {
                 cityRepository,
                 objectMapper,
                 hotelMapper,
-                mediaAssetRepository
+                mediaAssetRepository,
+                new HotelRevision(accommodationTypes, entityManager)
         );
     }
 
