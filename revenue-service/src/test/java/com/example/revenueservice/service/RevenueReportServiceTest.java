@@ -25,7 +25,7 @@ class RevenueReportServiceTest {
         when(flows.read(any(), any(), any())).thenReturn(List.of());
         when(hotels.getHotelById(anyString())).thenReturn(com.example.revenueservice.grpc.GetHotelByIdResponse.newBuilder()
                 .addRoomTypes(com.example.revenueservice.grpc.RoomTypeBasic.newBuilder().setTotal(5)).build());
-        service = new RevenueReportService(flows, bookings, mock(HotelCapacityClient.class), hotels, regulation);
+        service = new RevenueReportService(flows, bookings, mock(HotelCapacityClient.class), hotels, regulation, "Asia/Ho_Chi_Minh");
     }
 
     PaymentRecord payment(String hotel, String booking, String amount, String status) {
@@ -91,6 +91,16 @@ class RevenueReportServiceTest {
         assertThat(summary.topHotels()).extracting(com.example.revenueservice.dto.TopHotelItem::hotelName).containsExactly("Known", "Khách sạn không xác định");
         var revenue = service.adminRevenue(LocalDate.of(2027, 3, 1), LocalDate.of(2027, 3, 31), com.example.revenueservice.dto.GroupBy.DAY);
         assertThat(revenue.hotelBreakdown()).extracting(com.example.revenueservice.dto.HotelRevenueSeries::hotelName).contains("Khách sạn không xác định");
+    }
+
+    @Test void unknownHotelIsLookedUpOnceAcrossRowsAndSections() {
+        when(flows.read(isNull(), any(), any())).thenReturn(List.of(payment("gone", "b1", "10", "COMPLETED"), payment("gone", "b2", "10", "COMPLETED")));
+        var notFound = new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND);
+        when(hotels.getHotelInfo(wire("gone"))).thenThrow(notFound);
+        when(hotels.getHotelById(wire("gone"))).thenThrow(notFound);
+        service.adminSummary(LocalDate.of(2027, 3, 1), LocalDate.of(2027, 3, 31));
+        verify(hotels, times(1)).getHotelInfo(wire("gone"));
+        verify(hotels, times(1)).getHotelById(wire("gone"));
     }
 
     @Test void adminSummaryLooksUpEachDistinctHotelOnce() {

@@ -59,14 +59,6 @@ public class RevenueReportService {
     private static final String UNKNOWN_HOTEL = "Khách sạn không xác định";
     private final ZoneId zone;
 
-    public RevenueReportService(RevenueCashFlows cashFlows,
-                                BookingStatusRecordRepository bookingStatusRecordRepository,
-                                HotelCapacityClient hotelCapacityClient,
-                                HotelGrpcClient hotelGrpcClient,
-                                com.example.revenueservice.regulations.RegulationClient regulationClient) {
-        this(cashFlows, bookingStatusRecordRepository, hotelCapacityClient, hotelGrpcClient, regulationClient, "Asia/Ho_Chi_Minh");
-    }
-
     @org.springframework.beans.factory.annotation.Autowired
     public RevenueReportService(RevenueCashFlows cashFlows,
                                 BookingStatusRecordRepository bookingStatusRecordRepository,
@@ -98,7 +90,9 @@ public class RevenueReportService {
                 return info(hotelId);
             } catch (org.springframework.web.server.ResponseStatusException ex) {
                 if (ex.getStatusCode() != org.springframework.http.HttpStatus.NOT_FOUND) throw ex;
-                return new HotelGrpcClient.HotelOwnerInfo(UNKNOWN_HOTEL, null, null);
+                var unknown = new HotelGrpcClient.HotelOwnerInfo(UNKNOWN_HOTEL, null, null);
+                infos.put(hotelId, unknown);
+                return unknown;
             }
         }
 
@@ -116,6 +110,7 @@ public class RevenueReportService {
                 return occupancyRate(hotelId);
             } catch (org.springframework.web.server.ResponseStatusException ex) {
                 if (ex.getStatusCode() != org.springframework.http.HttpStatus.NOT_FOUND) throw ex;
+                occupancies.put(hotelId, 0.0);
                 return 0.0;
             }
         }

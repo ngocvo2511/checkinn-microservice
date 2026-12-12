@@ -56,6 +56,17 @@ class ReportAuthorizationTest {
             .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.occupancyRate").value(org.hamcrest.Matchers.nullValue()))
             .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.cancellationRate").value(0.25));
     }
+    @Test void ownerGetsSame403ForUnknownAndForeignHotel() throws Exception {
+        when(hotels.getHotelInfo(HOTEL)).thenThrow(new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
+        mvc.perform(get(dates("/api/reports/revenue")+"&hotelId="+HOTEL).header("Authorization","Bearer owner")).andExpect(status().isForbidden());
+        doReturn(new HotelGrpcClient.HotelOwnerInfo("synthetic",OTHER,null)).when(hotels).getHotelInfo(HOTEL);
+        mvc.perform(get(dates("/api/reports/revenue")+"&hotelId="+HOTEL).header("Authorization","Bearer owner")).andExpect(status().isForbidden());
+        verifyNoInteractions(reports);
+    }
+    @Test void adminOwnerReportWithNonUuidOwnerIsBadRequest() throws Exception {
+        mvc.perform(get(dates("/api/reports/owner/summary")+"&ownerId=not-a-uuid").header("Authorization","Bearer admin"))
+            .andExpect(status().isBadRequest()); verifyNoInteractions(reports);
+    }
     @Test void ownerCannotOmitHotelForSystemWideRevenue() throws Exception {
         mvc.perform(get(dates("/api/reports/revenue")).header("Authorization","Bearer owner"))
             .andExpect(status().isForbidden()); verifyNoInteractions(reports);
