@@ -2522,7 +2522,10 @@ python -X utf8 docker/booking-security-smoke.py --vnpay    # NEEDS_ENVIRONMENT (
 python -X utf8 docker/paid-reservation-smoke.py
 ```
 
-Smoke result: pending
+Smoke result (12/12/2026, integration branch `agent/fix-2026-12-integration` @ 7ac6c6d, Test overlay): PASS.
+booking-security-smoke.py 20/20; `--vnpay` 39 assertions (20 baseline + 19 VNPay: IPN-only confirmation, replay,
+replacement/refund parking, late payment) with sandbox VNPAY_TMN_CODE/VNPAY_HASH_SECRET in the test env file;
+paid-reservation-smoke.py 44/44 with exact cleanup. Logs: `.worktrees/logs/smoke-fix-2026-12-*.log`.
 
 ## Stay lifecycle guards (stay-lifecycle-guards, 12/12/2026)
 
@@ -2552,7 +2555,10 @@ python -X utf8 docker/cancellation-workflow-smoke.py
 `--stay` checks: owner NO_SHOW before arrival is refused with `BEFORE_ARRIVAL`, owner DELETE returns 403. It returns
 exit 2 (NEEDS_ENVIRONMENT) when it cannot create its synthetic booking.
 
-Smoke result: pending
+Smoke result (12/12/2026, integration @ 7ac6c6d, Test overlay): PASS. `--stay` 25 assertions (20 baseline + 5 stay:
+BEFORE_ARRIVAL refusal, owner DELETE 403, manual check-in, auto check-out, no-show); cancellation-workflow-smoke.py
+76 assertions (provider settlement NOT_RUN, onsite fallback passed). The stay/VNPay synthetic rooms now seed an
+effective inventory approval (harness fix 94dd447); the product guard is unchanged.
 
 ## Hotel approval integrity (hotel-approval-integrity, 12/12/2026)
 
@@ -2591,7 +2597,9 @@ python -X utf8 docker/hotel-publication-smoke.py
 New steps: a PENDING hotel's policy edit makes a stale approve fail; rejecting an APPROVED hotel gives 409; a legal
 change on an APPROVED hotel keeps the hotel public with the old value until approved, then shows the new one.
 
-Smoke result: pending
+Smoke result (12/12/2026, integration @ 7ac6c6d, Test overlay): PASS. hotel-publication-smoke.py 101/101 including
+the new revision/legal-change steps (stale approve fails after a PENDING policy edit; reject APPROVED gives 409;
+legal change keeps the hotel public until approved) and cleanup.
 
 ## Hotel revenue report correctness (hotel-revenue-report-correctness, 12/12/2026)
 
@@ -2620,7 +2628,7 @@ python -X utf8 docker/revenue-history-gap-smoke.py
 
 New checks: admin summary without a hotel is 200 with null occupancy; owner report with a foreign unknown hotel id present.
 
-Smoke result: pending
+Smoke result (12/12/2026, integration @ 7ac6c6d, Test overlay): PASS. revenue-history-gap-smoke.py 6/6 with cleanup.
 
 ## Account security hardening (account-security-hardening, 12/12/2026)
 
@@ -2668,4 +2676,9 @@ is rejected; REGISTER verify on an already verified account returns no token; a 
 accepted by booking-service. `canonical-smoke.py` and `publication-completion-smoke.py` now expect 404 for `/internal`
 calls made through the gateway.
 
-Smoke result: pending
+Smoke result (12/12/2026, integration @ 7ac6c6d, Test overlay): PASS. user-otp-boundary-smoke.py 17/17;
+auth-session-smoke.py 46/46 (REGISTER replay/reset generation, scoped cleanup; fixture logins paced/direct so the
+gateway auth rate limit is respected, harness fix 94dd447); canonical-smoke.py full sequence 140 passed / 0 failed
+(chain assertions now derive n/n: user 6/6, hotel 3/3, booking 3/3); publication-completion-smoke.py 526/526.
+Canonical migrations applied before the run: booking V3, hotel V3, user V6 (after operator V5). Evidence:
+`Docs/evidence/batch-9c-canonical-smoke/results.json`.
