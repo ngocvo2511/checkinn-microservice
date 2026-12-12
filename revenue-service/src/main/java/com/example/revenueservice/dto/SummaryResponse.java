@@ -5,6 +5,6 @@ import java.math.BigDecimal;
 public record SummaryResponse(
         BigDecimal totalRevenue,
         BigDecimal averageRevenue,
-        double occupancyRate,
+        Double occupancyRate,
         double cancellationRate
 ) {}

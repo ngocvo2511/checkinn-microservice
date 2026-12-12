@@ -49,6 +49,24 @@ class ReportAuthorizationTest {
         mvc.perform(get(dates("/api/reports/admin/summary")).header("Authorization","Bearer admin"))
             .andExpect(status().isOk()); verify(reports).adminSummary(any(),any());
     }
+    @Test void adminSummaryWithoutHotelReturnsNullOccupancy() throws Exception {
+        when(reports.summary(isNull(),any(),any())).thenReturn(new com.example.revenueservice.dto.SummaryResponse(java.math.BigDecimal.TEN,java.math.BigDecimal.ONE,null,0.25));
+        mvc.perform(get(dates("/api/reports/summary")).header("Authorization","Bearer admin"))
+            .andExpect(status().isOk())
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.occupancyRate").value(org.hamcrest.Matchers.nullValue()))
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.cancellationRate").value(0.25));
+    }
+    @Test void ownerGetsSame403ForUnknownAndForeignHotel() throws Exception {
+        when(hotels.getHotelInfo(HOTEL)).thenThrow(new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
+        mvc.perform(get(dates("/api/reports/revenue")+"&hotelId="+HOTEL).header("Authorization","Bearer owner")).andExpect(status().isForbidden());
+        doReturn(new HotelGrpcClient.HotelOwnerInfo("synthetic",OTHER,null)).when(hotels).getHotelInfo(HOTEL);
+        mvc.perform(get(dates("/api/reports/revenue")+"&hotelId="+HOTEL).header("Authorization","Bearer owner")).andExpect(status().isForbidden());
+        verifyNoInteractions(reports);
+    }
+    @Test void adminOwnerReportWithNonUuidOwnerIsBadRequest() throws Exception {
+        mvc.perform(get(dates("/api/reports/owner/summary")+"&ownerId=not-a-uuid").header("Authorization","Bearer admin"))
+            .andExpect(status().isBadRequest()); verifyNoInteractions(reports);
+    }
     @Test void ownerCannotOmitHotelForSystemWideRevenue() throws Exception {
         mvc.perform(get(dates("/api/reports/revenue")).header("Authorization","Bearer owner"))
             .andExpect(status().isForbidden()); verifyNoInteractions(reports);

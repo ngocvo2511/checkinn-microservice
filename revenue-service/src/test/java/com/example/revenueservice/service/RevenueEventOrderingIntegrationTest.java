@@ -80,7 +80,7 @@ class RevenueEventOrderingIntegrationTest {
             var reports=new RevenueReportService(flows,repositories.getRepository(BookingStatusRecordRepository.class),
                     org.mockito.Mockito.mock(com.example.revenueservice.client.HotelCapacityClient.class),
                     org.mockito.Mockito.mock(com.example.revenueservice.client.HotelGrpcClient.class),
-                    org.mockito.Mockito.mock(com.example.revenueservice.regulations.RegulationClient.class));
+                    org.mockito.Mockito.mock(com.example.revenueservice.regulations.RegulationClient.class),"Asia/Ho_Chi_Minh");
             var feb=reports.revenue(hotel,LocalDate.of(2027,2,1),LocalDate.of(2027,2,28),com.example.revenueservice.dto.GroupBy.MONTH);
             assertThat(feb.data()).hasSize(1);assertThat(feb.data().getFirst().amount()).isEqualByComparingTo("100");
             var march=reports.revenue(hotel,LocalDate.of(2027,3,1),LocalDate.of(2027,3,1),com.example.revenueservice.dto.GroupBy.DAY);

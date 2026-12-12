@@ -35,6 +35,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
@@ -55,11 +56,17 @@ public class RevenueReportService {
 
             private static final Logger logger = LoggerFactory.getLogger(RevenueReportService.class);
 
+    private static final String UNKNOWN_HOTEL = "Khách sạn không xác định";
+    private final ZoneId zone;
+
+    @org.springframework.beans.factory.annotation.Autowired
     public RevenueReportService(RevenueCashFlows cashFlows,
                                 BookingStatusRecordRepository bookingStatusRecordRepository,
                                 HotelCapacityClient hotelCapacityClient,
                                 HotelGrpcClient hotelGrpcClient,
-                                com.example.revenueservice.regulations.RegulationClient regulationClient) {
+                                com.example.revenueservice.regulations.RegulationClient regulationClient,
+                                @org.springframework.beans.factory.annotation.Value("${reporting.zone:Asia/Ho_Chi_Minh}") String zone) {
+        this.zone = ZoneId.of(zone);
         this.cashFlows = cashFlows;
         this.bookingStatusRecordRepository = bookingStatusRecordRepository;
         this.hotelCapacityClient = hotelCapacityClient;
@@ -67,11 +74,67 @@ public class RevenueReportService {
         this.regulationClient = regulationClient;
     }
 
+    private final class HotelLookup {
+        private final Map<String, HotelGrpcClient.HotelOwnerInfo> infos = new HashMap<>();
+        private final Map<String, Double> occupancies = new HashMap<>();
+        private final LocalDate from;
+        private final LocalDate to;
+        HotelLookup(LocalDate from, LocalDate to) { this.from = from; this.to = to; }
+
+        HotelGrpcClient.HotelOwnerInfo info(String hotelId) {
+            return infos.computeIfAbsent(hotelId, id -> hotelGrpcClient.getHotelInfo(id));
+        }
+
+        HotelGrpcClient.HotelOwnerInfo infoOrUnknown(String hotelId) {
+            try {
+                return info(hotelId);
+            } catch (org.springframework.web.server.ResponseStatusException ex) {
+                if (ex.getStatusCode() != org.springframework.http.HttpStatus.NOT_FOUND) throw ex;
+                var unknown = new HotelGrpcClient.HotelOwnerInfo(UNKNOWN_HOTEL, null, null);
+                infos.put(hotelId, unknown);
+                return unknown;
+            }
+        }
+
+        double occupancyRate(String hotelId) {
+            Double cached = occupancies.get(hotelId);
+            if (cached == null) {
+                cached = occupancy(hotelId, from, to).occupancyRate();
+                occupancies.put(hotelId, cached);
+            }
+            return cached;
+        }
+
+        double occupancyRateOrZero(String hotelId) {
+            try {
+                return occupancyRate(hotelId);
+            } catch (org.springframework.web.server.ResponseStatusException ex) {
+                if (ex.getStatusCode() != org.springframework.http.HttpStatus.NOT_FOUND) throw ex;
+                occupancies.put(hotelId, 0.0);
+                return 0.0;
+            }
+        }
+    }
+
+    // The repository BETWEEN is inclusive on both ends; the window is half-open so 00:00 of the next day belongs to the next period.
+    private List<BookingStatusRecord> withinWindow(List<BookingStatusRecord> records, LocalDateTime start, LocalDateTime end) {
+        return new ArrayList<>(records.stream()
+                .filter(r -> r.getEventAt() != null && !r.getEventAt().isBefore(start) && r.getEventAt().isBefore(end)).toList());
+    }
+
+    private LocalDateTime windowStart(LocalDate from) {
+        return from.atStartOfDay(zone).toLocalDateTime();
+    }
+
+    private LocalDateTime windowEnd(LocalDate to) {
+        return to.plusDays(1).atStartOfDay(zone).toLocalDateTime();
+    }
+
     @Transactional(readOnly = true)
     public RevenueResponse revenue(String hotelId, LocalDate from, LocalDate to, GroupBy groupBy) {
         logger.info("Calculating revenue hotelId={} from={} to={} groupBy={}", hotelId, from, to, groupBy);
-        LocalDateTime start = from.atStartOfDay();
-        LocalDateTime end = to.plusDays(1).atStartOfDay();
+        LocalDateTime start = windowStart(from);
+        LocalDateTime end = windowEnd(to);
         List<PaymentRecord> payments = hotelId == null
                 ? cashFlows.read(null, from, to)
                 : cashFlows.read(hotelId, from, to);
@@ -95,8 +158,8 @@ public class RevenueReportService {
     @Transactional(readOnly = true)
     public SummaryResponse summary(String hotelId, LocalDate from, LocalDate to) {
         logger.info("Calculating summary hotelId={} from={} to={}", hotelId, from, to);
-        LocalDateTime start = from.atStartOfDay();
-        LocalDateTime end = to.plusDays(1).atStartOfDay();
+        LocalDateTime start = windowStart(from);
+        LocalDateTime end = windowEnd(to);
 
         List<PaymentRecord> payments = hotelId == null
             ? cashFlows.read(null, from, to)
@@ -119,9 +182,9 @@ public class RevenueReportService {
                 : BigDecimal.ZERO;
 
         double cancellationRate = calculateCancellationRate(hotelId, start, end);
-        OccupancyResponse occupancy = occupancy(hotelId, from, to);
+        Double occupancyRate = hotelId == null ? null : occupancy(hotelId, from, to).occupancyRate();
 
-        return new SummaryResponse(totalRevenue, averageRevenue, occupancy.occupancyRate(), cancellationRate);
+        return new SummaryResponse(totalRevenue, averageRevenue, occupancyRate, cancellationRate);
     }
 
     @Transactional(readOnly = true)
@@ -170,9 +233,9 @@ public class RevenueReportService {
 
 
     private double calculateCancellationRate(String hotelId, LocalDateTime start, LocalDateTime end) {
-        List<BookingStatusRecord> records = hotelId == null
+        List<BookingStatusRecord> records = withinWindow(hotelId == null
                 ? bookingStatusRecordRepository.findByEventAtBetween(start, end)
-                : bookingStatusRecordRepository.findByHotelIdAndEventAtBetween(required(hotelId), start, end);
+                : bookingStatusRecordRepository.findByHotelIdAndEventAtBetween(required(hotelId), start, end), start, end);
         Map<String, BookingStatusRecord> latestByBooking = new HashMap<>();
         records.sort(Comparator.comparing(BookingStatusRecord::getEventAt));
         for (BookingStatusRecord record : records) {
@@ -204,13 +267,14 @@ public class RevenueReportService {
 
     @Transactional(readOnly = true)
     public OwnerRevenueResponse ownerRevenue(String ownerId, LocalDate from, LocalDate to, GroupBy groupBy) {
-        LocalDateTime start = from.atStartOfDay();
-        LocalDateTime end = to.plusDays(1).atStartOfDay();
+        LocalDateTime start = windowStart(from);
+        LocalDateTime end = windowEnd(to);
         List<PaymentRecord> payments = cashFlows.readOwner(ownerId, from, to);
+        HotelLookup lookup = new HotelLookup(from, to);
 
         Map<String, List<PaymentRecord>> byHotel = new HashMap<>();
         for (PaymentRecord record : payments) {
-            HotelGrpcClient.HotelOwnerInfo info = hotelGrpcClient.getHotelInfo(text(record.getHotelId()));
+            HotelGrpcClient.HotelOwnerInfo info = lookup.info(text(record.getHotelId()));
             // include when owner matches (case-insensitive) and owner id is present
             if (info.ownerId() != null && ownerId != null && info.ownerId().equalsIgnoreCase(ownerId)) {
                 byHotel.computeIfAbsent(text(record.getHotelId()), k -> new ArrayList<>()).add(record);
@@ -221,7 +285,7 @@ public class RevenueReportService {
         BigDecimal total = BigDecimal.ZERO;
         for (Map.Entry<String, List<PaymentRecord>> entry : byHotel.entrySet()) {
             String hid = entry.getKey();
-            HotelGrpcClient.HotelOwnerInfo info = hotelGrpcClient.getHotelInfo(hid);
+            HotelGrpcClient.HotelOwnerInfo info = lookup.info(hid);
             RevenueResponse revenue = buildRevenueFromRecords(entry.getValue(), groupBy);
             BigDecimal hotelSum = revenue.data().stream()
                     .map(RevenuePoint::amount)
@@ -236,26 +300,27 @@ public class RevenueReportService {
     @Transactional(readOnly = true)
     public OwnerSummaryResponse ownerSummary(String ownerId, LocalDate from, LocalDate to) {
         BigDecimal reportCommissionRate=regulationClient.getCommissionRate();
-        LocalDateTime start = from.atStartOfDay();
-        LocalDateTime end = to.plusDays(1).atStartOfDay();
+        LocalDateTime start = windowStart(from);
+        LocalDateTime end = windowEnd(to);
         List<PaymentRecord> payments = cashFlows.readOwner(ownerId, from, to);
+        HotelLookup lookup = new HotelLookup(from, to);
 
         Map<String, List<PaymentRecord>> paymentsByHotel = new HashMap<>();
         Map<String, List<BookingStatusRecord>> statusByHotel = new HashMap<>();
 
         for (PaymentRecord record : payments) {
-            HotelGrpcClient.HotelOwnerInfo info = hotelGrpcClient.getHotelInfo(text(record.getHotelId()));
+            HotelGrpcClient.HotelOwnerInfo info = lookup.info(text(record.getHotelId()));
             logger.debug("OwnerId: {} , Hotel OwnerId: {}", ownerId, info.ownerId());
             if (info.ownerId() != null && info.ownerId().equalsIgnoreCase(ownerId)) {
                 paymentsByHotel.computeIfAbsent(text(record.getHotelId()), k -> new ArrayList<>()).add(record);
             }
         }
 
-        List<BookingStatusRecord> statuses = bookingStatusRecordRepository.findByEventAtBetween(start, end);
+        List<BookingStatusRecord> statuses = withinWindow(bookingStatusRecordRepository.findByEventAtBetween(start, end), start, end);
         for (BookingStatusRecord record : statuses) {
-            HotelGrpcClient.HotelOwnerInfo info = hotelGrpcClient.getHotelInfo(text(record.getHotelId()));
-            if (info.ownerId() != null && ownerId != null && info.ownerId().equalsIgnoreCase(ownerId)) {
-                statusByHotel.computeIfAbsent(text(record.getHotelId()), k -> new ArrayList<>()).add(record);
+            String statusHotelId = text(record.getHotelId());
+            if (paymentsByHotel.containsKey(statusHotelId)) {
+                statusByHotel.computeIfAbsent(statusHotelId, k -> new ArrayList<>()).add(record);
             }
         }
 
@@ -264,7 +329,7 @@ public class RevenueReportService {
 
         for (Map.Entry<String, List<PaymentRecord>> entry : paymentsByHotel.entrySet()) {
             String hid = entry.getKey();
-            HotelGrpcClient.HotelOwnerInfo info = hotelGrpcClient.getHotelInfo(hid);
+            HotelGrpcClient.HotelOwnerInfo info = lookup.info(hid);
 
             BigDecimal hotelRevenue = BigDecimal.ZERO;
             int completedCount = 0;
@@ -291,7 +356,7 @@ public class RevenueReportService {
             BigDecimal platformCommission = hotelRevenue.multiply(commissionRate);
             BigDecimal netRevenue = hotelRevenue.multiply(BigDecimal.ONE.subtract(commissionRate));
 
-            double occupancyRate = occupancy(hid, from, to).occupancyRate();
+            double occupancyRate = lookup.occupancyRate(hid);
 
             items.add(new HotelSummaryItem(
                     hid, 
@@ -357,11 +422,11 @@ public class RevenueReportService {
     @Transactional(readOnly = true)
     public AdminSummaryResponse adminSummary(LocalDate from, LocalDate to) {
         BigDecimal reportCommissionRate=regulationClient.getCommissionRate();
-        LocalDateTime start = from.atStartOfDay();
-        LocalDateTime end = to.plusDays(1).atStartOfDay();
+        LocalDateTime start = windowStart(from);
+        LocalDateTime end = windowEnd(to);
         
         List<PaymentRecord> allPayments = cashFlows.read(null, from, to);
-        List<BookingStatusRecord> allStatuses = bookingStatusRecordRepository.findByEventAtBetween(start, end);
+        List<BookingStatusRecord> allStatuses = withinWindow(bookingStatusRecordRepository.findByEventAtBetween(start, end), start, end);
         
         BigDecimal totalRevenue = BigDecimal.ZERO;
         long totalBookings = 0;
@@ -383,11 +448,13 @@ public class RevenueReportService {
         }
         
         double systemCancellationRate = calculateCancellationRateInternal(allStatuses);
-        List<TopHotelItem> topHotels = getTopHotels(from, to, 10);
-        List<RegionalRevenue> regionalBreakdown = getRegionalBreakdown(from, to);
-        GrowthMetrics monthlyGrowth = calculateMonthlyGrowth(from);
-        GrowthMetrics yearlyGrowth = calculateYearlyGrowth(from);
-        CustomerAnalytics customerAnalytics = calculateCustomerAnalytics(allPayments);
+        HotelLookup lookup = new HotelLookup(from, to);
+        List<TopHotelItem> topHotels = topHotels(allPayments, 10, lookup, from, to);
+        List<RegionalRevenue> regionalBreakdown = getRegionalBreakdown(allPayments, lookup);
+        BigDecimal currentRevenue = netRevenue(allPayments);
+        GrowthMetrics monthlyGrowth = periodGrowth(currentRevenue, previousPeriodStart(from, to), from.minusDays(1));
+        GrowthMetrics yearlyGrowth = periodGrowth(currentRevenue, from.minusYears(1), to.minusYears(1));
+        CustomerAnalytics customerAnalytics = calculateCustomerAnalytics(allPayments, lookup);
         
         return new AdminSummaryResponse(
                 totalRevenue,
@@ -405,9 +472,10 @@ public class RevenueReportService {
 
     @Transactional(readOnly = true)
     public AdminRevenueResponse adminRevenue(LocalDate from, LocalDate to, GroupBy groupBy) {
-        LocalDateTime start = from.atStartOfDay();
-        LocalDateTime end = to.plusDays(1).atStartOfDay();
+        LocalDateTime start = windowStart(from);
+        LocalDateTime end = windowEnd(to);
         List<PaymentRecord> payments = cashFlows.read(null, from, to);
+        HotelLookup lookup = new HotelLookup(from, to);
         
         RevenueResponse systemRevenue = buildRevenueFromRecords(payments, groupBy);
         
@@ -419,7 +487,7 @@ public class RevenueReportService {
         List<HotelRevenueSeries> hotelBreakdown = new ArrayList<>();
         for (Map.Entry<String, List<PaymentRecord>> entry : byHotel.entrySet()) {
             String hid = entry.getKey();
-            HotelGrpcClient.HotelOwnerInfo info = hotelGrpcClient.getHotelInfo(hid);
+            HotelGrpcClient.HotelOwnerInfo info = lookup.infoOrUnknown(hid);
             RevenueResponse hotelRevenue = buildRevenueFromRecords(entry.getValue(), groupBy);
             hotelBreakdown.add(new HotelRevenueSeries(hid, info.hotelName(), hotelRevenue));
         }
@@ -433,10 +501,10 @@ public class RevenueReportService {
 
     @Transactional(readOnly = true)
     public List<TopHotelItem> getTopHotels(LocalDate from, LocalDate to, int limit) {
-        LocalDateTime start = from.atStartOfDay();
-        LocalDateTime end = to.plusDays(1).atStartOfDay();
-        List<PaymentRecord> allPayments = cashFlows.read(null, from, to);
-        
+        return topHotels(cashFlows.read(null, from, to), limit, new HotelLookup(from, to), from, to);
+    }
+
+    private List<TopHotelItem> topHotels(List<PaymentRecord> allPayments, int limit, HotelLookup lookup, LocalDate from, LocalDate to) {
         Map<String, List<PaymentRecord>> byHotel = new HashMap<>();
         Map<String, Set<String>> bookingCountByHotel = new HashMap<>();
         
@@ -451,17 +519,11 @@ public class RevenueReportService {
         
         for (Map.Entry<String, List<PaymentRecord>> entry : byHotel.entrySet()) {
             String hotelId = entry.getKey();
-            HotelGrpcClient.HotelOwnerInfo info = hotelGrpcClient.getHotelInfo(hotelId);
-
-            
-            BigDecimal revenue = entry.getValue().stream()
-                    .map(p -> p.getPaymentStatus() != null && p.getPaymentStatus().equalsIgnoreCase("REFUNDED")
-                            ? p.getAmount().negate()
-                            : p.getAmount())
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            HotelGrpcClient.HotelOwnerInfo info = lookup.infoOrUnknown(hotelId);
+            BigDecimal revenue = netRevenue(entry.getValue());
             String city = info.city() != null ? info.city() : "Unknown";
             long bookingCount = bookingCountByHotel.getOrDefault(hotelId, Set.of()).size();
-            double occupancyRate = occupancy(hotelId, from, to).occupancyRate();
+            double occupancyRate = lookup.occupancyRateOrZero(hotelId);
             
             items.add(new TopHotelItem(
                     hotelId,
@@ -479,16 +541,13 @@ public class RevenueReportService {
                 .toList();
     }
 
-    private List<RegionalRevenue> getRegionalBreakdown(LocalDate from, LocalDate to) {
-        LocalDateTime start = from.atStartOfDay();
-        LocalDateTime end = to.plusDays(1).atStartOfDay();
-        List<PaymentRecord> allPayments = cashFlows.read(null, from, to);
-        
+    private List<RegionalRevenue> getRegionalBreakdown(List<PaymentRecord> allPayments, HotelLookup lookup) {
+
         Map<String, List<PaymentRecord>> byCity = new HashMap<>();
         Map<String, Set<String>> hotelsByCity = new HashMap<>();
         
         for (PaymentRecord record : allPayments) {
-            HotelGrpcClient.HotelOwnerInfo info = hotelGrpcClient.getHotelInfo(text(record.getHotelId()));
+            HotelGrpcClient.HotelOwnerInfo info = lookup.infoOrUnknown(text(record.getHotelId()));
             String city = info.city() != null ? info.city() : "Unknown";
             
             byCity.computeIfAbsent(city, k -> new ArrayList<>()).add(record);
@@ -514,45 +573,20 @@ public class RevenueReportService {
                 .toList();
     }
 
-    private GrowthMetrics calculateMonthlyGrowth(LocalDate currentDate) {
-        LocalDate prevMonthStart = currentDate.minusMonths(1).withDayOfMonth(1);
-        LocalDate prevMonthEnd = currentDate.minusMonths(1).withDayOfMonth(currentDate.minusMonths(1).lengthOfMonth());
-        LocalDate currMonthStart = currentDate.withDayOfMonth(1);
-        LocalDate currMonthEnd = currentDate.withDayOfMonth(currentDate.lengthOfMonth());
-        
-        BigDecimal prevRevenue = calculateTotalRevenue(prevMonthStart, prevMonthEnd);
-        BigDecimal currRevenue = calculateTotalRevenue(currMonthStart, currMonthEnd);
-        
+    private LocalDate previousPeriodStart(LocalDate from, LocalDate to) {
+        return from.minusDays(ChronoUnit.DAYS.between(from, to) + 1);
+    }
+
+    private GrowthMetrics periodGrowth(BigDecimal currRevenue, LocalDate previousFrom, LocalDate previousTo) {
+        BigDecimal prevRevenue = netRevenue(cashFlows.read(null, previousFrom, previousTo));
         BigDecimal growth = currRevenue.subtract(prevRevenue);
-        double growthRate = prevRevenue.compareTo(BigDecimal.ZERO) > 0
-                ? growth.divide(prevRevenue, 4, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100)).doubleValue()
-                : 0.0;
-        
+        Double growthRate = prevRevenue.signum() == 0
+                ? null
+                : growth.divide(prevRevenue.abs(), 4, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100)).doubleValue();
         return new GrowthMetrics(currRevenue, prevRevenue, growthRate, growth);
     }
 
-    private GrowthMetrics calculateYearlyGrowth(LocalDate currentDate) {
-        LocalDate prevYearStart = currentDate.minusYears(1).withMonth(1).withDayOfMonth(1);
-        LocalDate prevYearEnd = currentDate.minusYears(1).withMonth(12).withDayOfMonth(31);
-        LocalDate currYearStart = currentDate.withMonth(1).withDayOfMonth(1);
-        LocalDate currYearEnd = currentDate.withMonth(12).withDayOfMonth(31);
-        
-        BigDecimal prevRevenue = calculateTotalRevenue(prevYearStart, prevYearEnd);
-        BigDecimal currRevenue = calculateTotalRevenue(currYearStart, currYearEnd);
-        
-        BigDecimal growth = currRevenue.subtract(prevRevenue);
-        double growthRate = prevRevenue.compareTo(BigDecimal.ZERO) > 0
-                ? growth.divide(prevRevenue, 4, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100)).doubleValue()
-                : 0.0;
-        
-        return new GrowthMetrics(currRevenue, prevRevenue, growthRate, growth);
-    }
-
-    private BigDecimal calculateTotalRevenue(LocalDate from, LocalDate to) {
-        LocalDateTime start = from.atStartOfDay();
-        LocalDateTime end = to.plusDays(1).atStartOfDay();
-        List<PaymentRecord> payments = cashFlows.read(null, from, to);
-        
+    private BigDecimal netRevenue(List<PaymentRecord> payments) {
         return payments.stream()
                 .map(p -> p.getPaymentStatus() != null && p.getPaymentStatus().equalsIgnoreCase("REFUNDED")
                         ? p.getAmount().negate()
@@ -560,7 +594,7 @@ public class RevenueReportService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    private CustomerAnalytics calculateCustomerAnalytics(List<PaymentRecord> payments) {
+    private CustomerAnalytics calculateCustomerAnalytics(List<PaymentRecord> payments, HotelLookup lookup) {
         Set<String> uniqueCustomers = new HashSet<>();
         Set<String> uniqueHotelOwners = new HashSet<>();
         
@@ -569,7 +603,7 @@ public class RevenueReportService {
                 uniqueCustomers.add(text(p.getCustomerId()));
                 
                 // Get hotel owner info
-                HotelGrpcClient.HotelOwnerInfo info = hotelGrpcClient.getHotelInfo(text(p.getHotelId()));
+                HotelGrpcClient.HotelOwnerInfo info = lookup.infoOrUnknown(text(p.getHotelId()));
                 if (info.ownerId() != null) {
                     uniqueHotelOwners.add(info.ownerId());
                 }

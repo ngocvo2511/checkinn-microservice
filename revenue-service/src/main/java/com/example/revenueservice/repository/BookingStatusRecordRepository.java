@@ -19,7 +19,7 @@ public interface BookingStatusRecordRepository extends JpaRepository<BookingStat
     @Query("""
     SELECT b FROM BookingStatusRecord b
     WHERE b.checkOutDate > :from
-      AND b.checkInDate < :to
+      AND b.checkInDate <= :to
       AND b.bookingStatus IN ('CONFIRMED','CHECKED_IN','CHECKED_OUT')
     """)
     List<BookingStatusRecord> findActiveBookings(
@@ -32,7 +32,7 @@ public interface BookingStatusRecordRepository extends JpaRepository<BookingStat
     FROM BookingStatusRecord b
     WHERE b.hotelId = :hotelId
       AND b.checkOutDate > :from
-      AND b.checkInDate < :to
+      AND b.checkInDate <= :to
       AND b.bookingStatus IN ('CONFIRMED','CHECKED_IN','CHECKED_OUT')
     """)
     List<BookingStatusRecord> findActiveBookingsByHotel(

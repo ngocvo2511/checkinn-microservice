@@ -26,7 +26,7 @@ class RevenueReportConsistencyTest {
         when(hotels.getHotelById(wire("hotel"))).thenReturn(com.example.revenueservice.grpc.GetHotelByIdResponse.newBuilder()
                 .addRoomTypes(com.example.revenueservice.grpc.RoomTypeBasic.newBuilder().setTotal(5)).build());
         when(regulation.getCommissionRate()).thenReturn(new BigDecimal("0.23"));
-        var service=new RevenueReportService(flows,bookings,mock(HotelCapacityClient.class),hotels,regulation);
+        var service=new RevenueReportService(flows,bookings,mock(HotelCapacityClient.class),hotels,regulation, "Asia/Ho_Chi_Minh");
         var result=service.adminSummary(LocalDate.of(2027,1,1),LocalDate.of(2027,1,2));
         assertThat(result.totalRevenue()).isEqualByComparingTo("300");assertThat(result.totalBookings()).isEqualTo(2);
         assertThat(result.topHotels().getFirst().bookingCount()).isEqualTo(2);
@@ -40,7 +40,7 @@ class RevenueReportConsistencyTest {
         when(hotels.getHotelInfo(wire("synthetic-hotel"))).thenReturn(new HotelGrpcClient.HotelOwnerInfo("Synthetic","owner",null));
         when(hotels.getHotelById(wire("synthetic-hotel"))).thenThrow(new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,"Synthetic outage"));
         when(regulation.getCommissionRate()).thenReturn(new BigDecimal("0.10"));
-        var service=new RevenueReportService(payments,bookings,mock(HotelCapacityClient.class),hotels,regulation);
+        var service=new RevenueReportService(payments,bookings,mock(HotelCapacityClient.class),hotels,regulation, "Asia/Ho_Chi_Minh");
         assertThatThrownBy(()->service.ownerSummary("owner",LocalDate.of(2027,1,1),LocalDate.of(2027,1,2)))
                 .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
     }
