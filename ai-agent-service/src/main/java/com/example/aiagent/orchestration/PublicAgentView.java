@@ -20,7 +20,20 @@ public final class PublicAgentView {
                                Criteria criteria, List<String> missingCriteria, String pendingClarification,
                                PendingConfirmation pendingConfirmation, Selection selection, List<Card> results,
                                List<String> requiredActions, List<String> disclosures, List<String> errors,
-                               Long ingressGeneration, List<PendingProposal> pendingProposals, boolean retryable) {
+                               Long ingressGeneration, List<PendingProposal> pendingProposals, boolean retryable,
+                               List<String> suggestedReads) {
+        /**
+         * Phase 6A shape without {@code suggestedReads} (empty). Phase 7: {@code suggestedReads} lists {@link ReadType} names
+         * the client may offer as typed READ buttons for this answer (today: CANCELLATION_POLICY on a refused WRITE request).
+         */
+        public Conversation(String conversationId, long revision, String status, String outcome, String message,
+                            Criteria criteria, List<String> missingCriteria, String pendingClarification,
+                            PendingConfirmation pendingConfirmation, Selection selection, List<Card> results,
+                            List<String> requiredActions, List<String> disclosures, List<String> errors,
+                            Long ingressGeneration, List<PendingProposal> pendingProposals, boolean retryable) {
+            this(conversationId, revision, status, outcome, message, criteria, missingCriteria, pendingClarification, pendingConfirmation,
+                    selection, results, requiredActions, disclosures, errors, ingressGeneration, pendingProposals, retryable, List.of());
+        }
         /**
          * Phase 6A shape without {@code retryable}: false. {@code retryable} is true only for a returned turn without verified
          * data (or a PARTIAL one) whose cause was transient; see {@link RetryClassification}. Never set for snapshots.
@@ -49,12 +62,12 @@ public final class PublicAgentView {
     static Conversation withIngress(Conversation c, long generation) {
         return new Conversation(c.conversationId(), c.revision(), c.status(), c.outcome(), c.message(), c.criteria(), c.missingCriteria(),
                 c.pendingClarification(), c.pendingConfirmation(), c.selection(), c.results(), c.requiredActions(), c.disclosures(), c.errors(),
-                generation, c.pendingProposals(), c.retryable());
+                generation, c.pendingProposals(), c.retryable(), c.suggestedReads());
     }
-    private static Conversation withRetryable(Conversation c, boolean retryable) {
+    private static Conversation withRetryable(Conversation c, boolean retryable, List<String> suggestedReads) {
         return new Conversation(c.conversationId(), c.revision(), c.status(), c.outcome(), c.message(), c.criteria(), c.missingCriteria(),
                 c.pendingClarification(), c.pendingConfirmation(), c.selection(), c.results(), c.requiredActions(), c.disclosures(), c.errors(),
-                c.ingressGeneration(), c.pendingProposals(), retryable);
+                c.ingressGeneration(), c.pendingProposals(), retryable, suggestedReads);
     }
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Criteria(String cityName, String cityId, String provinceId, String hotelName, String checkIn, String checkOut,
@@ -68,7 +81,13 @@ public final class PublicAgentView {
      * A06-resolved or reviewed label) that is not used for any READ until the user repeats it through /confirmations.
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record PendingProposal(String confirmationType, String checkIn, String checkOut, String cityName) {}
+    public record PendingProposal(String confirmationType, String checkIn, String checkOut, String cityName,
+                                  List<String> accommodationTypes, List<String> amenityCodes) {
+        /** Phase 4 shape (STAY_DATES / DESTINATION). Phase 7 adds FILTERS: model-chosen catalog codes awaiting confirmation. */
+        public PendingProposal(String confirmationType, String checkIn, String checkOut, String cityName) {
+            this(confirmationType, checkIn, checkOut, cityName, null, null);
+        }
+    }
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Selection(String type, String hotelId, String roomTypeId) {}
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -134,10 +153,11 @@ public final class PublicAgentView {
         for (var fact : result.answer().facts()) cards.addAll(cards(fact, candidates));
         var answer = result.answer();
         boolean retryable = RetryClassification.turn(answer.category(), result.semantics().status().name(), result.semantics().errors());
+        var suggested = result.suggestedReads().stream().map(Enum::name).toList();
         if (committed == null) return new Conversation(state == null ? null : state.conversationId(), revision, answer.category(),
                 result.semantics().status().name(), answer.message(), null, List.of(), null, null, null, List.copyOf(cards),
-                List.of(), disclosures(answer, cards), errors(result), null, List.of(), retryable);
-        return withRetryable(build(committed, answer.category(), result, answer.message(), cards, clock), retryable);
+                List.of(), disclosures(answer, cards), errors(result), null, List.of(), retryable, suggested);
+        return withRetryable(build(committed, answer.category(), result, answer.message(), cards, clock), retryable, suggested);
     }
 
     private static Conversation build(ConversationState state, String status, AgentOrchestrator.Result result, String message,
@@ -198,7 +218,17 @@ public final class PublicAgentView {
         var city = slots.get("cityName");
         if (city != null && city.origin() == SearchCriteriaState.Origin.MODEL_PROPOSED && city.value().isTextual())
             out.add(new PendingProposal("DESTINATION", null, null, city.value().textValue()));
+        // Phase 7: catalog codes the model chose for words that are not an exact catalog label (never used for READ).
+        var types = proposedCodes(slots.get("accommodationTypes")); var amenities = proposedCodes(slots.get("amenityCodes"));
+        if (types != null || amenities != null) out.add(new PendingProposal("FILTERS", null, null, null, types, amenities));
         return List.copyOf(out);
+    }
+
+    private static List<String> proposedCodes(SearchCriteriaState.Slot slot) {
+        if (slot == null || slot.origin() != SearchCriteriaState.Origin.MODEL_PROPOSED || !slot.value().isArray() || slot.value().isEmpty()) return null;
+        var codes = new ArrayList<String>();
+        for (var item : slot.value()) { if (!item.isTextual()) return null; codes.add(item.textValue()); }
+        return List.copyOf(codes);
     }
 
     private static Criteria criteria(SearchCriteriaState c) {

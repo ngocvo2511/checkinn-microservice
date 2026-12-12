@@ -27,11 +27,15 @@ final class AgentApiRequests {
         @Override public String toString() { return "MessageRequest[revision=" + expectedRevision + "]"; }
     }
     record Selection(long expectedRevision, String reference) {}
+    /** Phase 7 typed READ command: a closed read type and an optional opaque reference (never a target ID). */
+    record Read(long expectedRevision, com.example.aiagent.orchestration.ReadType readType, String reference) {}
     /** One of the closed confirmation shapes; the confirmationType selects an exact key allowlist. */
-    sealed interface Confirmation permits OccupancyConfirmation, StayDatesConfirmation, DestinationConfirmation {}
+    sealed interface Confirmation permits OccupancyConfirmation, StayDatesConfirmation, DestinationConfirmation, FiltersConfirmation {}
     record OccupancyConfirmation(long expectedRevision, int adults, int children, int rooms) implements Confirmation {}
     record StayDatesConfirmation(long expectedRevision, String checkIn, String checkOut) implements Confirmation {}
     record DestinationConfirmation(long expectedRevision, String cityName) implements Confirmation {}
+    /** Phase 7: the exact model-proposed catalog codes the server holds (each list may be empty, not both). */
+    record FiltersConfirmation(long expectedRevision, List<String> accommodationTypes, List<String> amenityCodes) implements Confirmation {}
 
     static void emptyCreate(byte[] body) {
         if (body == null || body.length == 0) return;
@@ -50,6 +54,21 @@ final class AgentApiRequests {
         var reference = root.get("reference");
         if (reference == null || !reference.isTextual() || !reference.textValue().matches("ref_[A-Za-z0-9_-]{32}")) throw new Invalid("VALIDATION_ERROR");
         return new Selection(revision(root), reference.textValue());
+    }
+    static Read read(byte[] body) {
+        var root = object(body, Set.of("expectedRevision", "readType", "reference"), Set.of("expectedRevision", "readType"));
+        var type = root.get("readType");
+        if (type == null || !type.isTextual()) throw new Invalid("VALIDATION_ERROR");
+        com.example.aiagent.orchestration.ReadType readType;
+        try { readType = com.example.aiagent.orchestration.ReadType.valueOf(type.textValue()); }
+        catch (IllegalArgumentException unknown) { throw new Invalid("VALIDATION_ERROR"); }
+        String reference = null;
+        if (root.has("reference")) {
+            var value = root.get("reference");
+            if (!value.isTextual() || !value.textValue().matches("ref_[A-Za-z0-9_-]{32}")) throw new Invalid("VALIDATION_ERROR");
+            reference = value.textValue();
+        }
+        return new Read(revision(root), readType, reference);
     }
     static OccupancyConfirmation occupancy(byte[] body) {
         var root = object(body, Set.of("expectedRevision", "confirmationType", "occupancy"));
@@ -89,8 +108,26 @@ final class AgentApiRequests {
                     throw new Invalid("VALIDATION_ERROR");
                 yield new DestinationConfirmation(revision(root), city.textValue());
             }
+            case "FILTERS" -> {
+                var filters = object(body, Set.of("expectedRevision", "confirmationType", "filters")).get("filters");
+                if (filters == null || !filters.isObject()) throw new Invalid("VALIDATION_ERROR");
+                fields(filters, Set.of("accommodationTypes", "amenityCodes"));
+                var types = codes(filters.get("accommodationTypes")); var amenities = codes(filters.get("amenityCodes"));
+                if (types.isEmpty() && amenities.isEmpty()) throw new Invalid("VALIDATION_ERROR");
+                yield new FiltersConfirmation(revision(root), types, amenities);
+            }
             default -> occupancy(body);
         };
+    }
+    /** Catalog code list: the existing code format, no duplicates, bounded; never a label. */
+    private static List<String> codes(JsonNode value) {
+        if (value == null || !value.isArray() || value.size() > 10) throw new Invalid("VALIDATION_ERROR");
+        var out = new ArrayList<String>();
+        for (var item : value) {
+            if (!item.isTextual() || !item.textValue().matches("[A-Z][A-Z0-9_]{0,63}") || out.contains(item.textValue())) throw new Invalid("VALIDATION_ERROR");
+            out.add(item.textValue());
+        }
+        return List.copyOf(out);
     }
     private static String civilDate(JsonNode value) {
         if (value == null || !value.isTextual() || !value.textValue().matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")) throw new Invalid("VALIDATION_ERROR");
@@ -98,13 +135,17 @@ final class AgentApiRequests {
         return value.textValue();
     }
 
-    private static JsonNode object(byte[] body, Set<String> keys) {
+    private static JsonNode object(byte[] body, Set<String> keys) { return object(body, keys, keys); }
+    /** Exact allowlist {@code keys}; every key of {@code required} present. */
+    private static JsonNode object(byte[] body, Set<String> keys, Set<String> required) {
         if (body == null || body.length == 0) throw new Invalid("MALFORMED_JSON");
         JsonNode root;
         try { root = STRICT.readTree(body); }
         catch (java.io.IOException | RuntimeException malformed) { throw new Invalid("MALFORMED_JSON"); }
         if (root == null || !root.isObject()) throw new Invalid("MALFORMED_JSON");
-        fields(root, keys);
+        var names = new HashSet<String>(); root.fieldNames().forEachRemaining(names::add);
+        if (!keys.containsAll(names)) throw new Invalid("UNKNOWN_FIELD");
+        if (!names.containsAll(required)) throw new Invalid("VALIDATION_ERROR");
         return root;
     }
     private static void fields(JsonNode node, Set<String> required) {

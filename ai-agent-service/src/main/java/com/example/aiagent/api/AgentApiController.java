@@ -56,7 +56,16 @@ class AgentApiController {
             case AgentApiRequests.OccupancyConfirmation r -> application.confirmOccupancy(owner, id, r.expectedRevision(), r.adults(), r.children(), r.rooms());
             case AgentApiRequests.StayDatesConfirmation r -> application.confirmStayDates(owner, id, r.expectedRevision(), r.checkIn(), r.checkOut());
             case AgentApiRequests.DestinationConfirmation r -> application.confirmDestination(owner, id, r.expectedRevision(), r.cityName());
+            case AgentApiRequests.FiltersConfirmation r -> application.confirmFilters(owner, id, r.expectedRevision(), r.accommodationTypes(), r.amenityCodes());
         });
+    }
+
+    /** Phase 7: typed READ without NLU; the target is the current selection or a current opaque reference only. */
+    @PostMapping(path = "/{conversationId}/reads", consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<PublicAgentView.Conversation> read(@AuthenticationPrincipal Jwt jwt, @PathVariable String conversationId, @RequestBody byte[] body) {
+        String owner = owner(jwt), id = id(conversationId);
+        var request = AgentApiRequests.read(body);
+        return respond(HttpStatus.OK, application.read(owner, id, request.expectedRevision(), request.readType(), request.reference()));
     }
 
     /** Validated by the decoder (canonical UUID {@code sub}); normalized so owner comparison is exact. */

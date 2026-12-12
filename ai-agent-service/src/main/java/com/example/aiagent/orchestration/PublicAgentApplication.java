@@ -53,6 +53,29 @@ public final class PublicAgentApplication {
         return PublicAgentView.withIngress(turnView(owner, id, expectedRevision, result), ingress.generation());
     }
 
+    /**
+     * Phase 7 typed READ ({@code POST .../reads}): no NLU and no model. The target is the current trusted selection, or an
+     * opaque reference resolved exactly like {@link #select} (unknown, foreign, stale or expired → SELECTION_NOT_ADMITTED);
+     * a missing target is a committed SELECTION_REQUIRED clarification. Same ordered ingress, lease, budget, policy,
+     * grounding and commit path as a chat message.
+     */
+    public PublicAgentView.Conversation read(String owner, String id, long expectedRevision, ReadType type, String reference) {
+        enabled(owner);
+        Objects.requireNonNull(type);
+        var state = current(owned(owner, id), expectedRevision);
+        PublicAgentView.Candidate candidate = null;
+        if (reference != null) {
+            if (!reference.matches(PublicAgentView.REFERENCE_PATTERN) || !type.needsTarget()) throw new Rejected(Reason.INVALID_REQUEST);
+            var matches = PublicAgentView.candidates(state, clock).stream().filter(c -> c.reference().equals(reference)).toList();
+            if (matches.size() != 1) throw new Rejected(Reason.SELECTION_NOT_ADMITTED);
+            candidate = matches.getFirst();
+        }
+        var ingress = new MessageIngress(MESSAGE_HANDOFF);
+        var result = agent.readOwned(owner, id, expectedRevision, type, candidate, ingress);
+        if (ingress.superseded() && !ingress.committed()) throw new Rejected(Reason.REQUEST_SUPERSEDED);
+        return PublicAgentView.withIngress(turnView(owner, id, expectedRevision, result), ingress.generation());
+    }
+
     public PublicAgentView.Conversation select(String owner, String id, long expectedRevision, String reference) {
         enabled(owner);
         var state = current(owned(owner, id), expectedRevision);
@@ -110,6 +133,20 @@ public final class PublicAgentApplication {
         var fields = Map.of("cityName", provided(JSON.getNodeFactory().textNode(cityName)));
         confirm(owner, state, fields, TrustedCriteriaConfirmation.Kind.DESTINATION, "ui-destination-confirmation");
         return PublicAgentView.snapshot(owned(owner, id), "DESTINATION_CONFIRMED", clock);
+    }
+
+    /** Phase 7: confirms the exact model-proposed catalog codes (accommodation types / amenities) the server holds. */
+    public PublicAgentView.Conversation confirmFilters(String owner, String id, long expectedRevision, List<String> accommodationTypes, List<String> amenityCodes) {
+        enabled(owner);
+        var state = current(owned(owner, id), expectedRevision);
+        var proposal = PublicAgentView.pendingProposals(state.criteria()).stream().filter(p -> p.confirmationType().equals("FILTERS")).findFirst().orElse(null);
+        if (proposal == null || !Objects.equals(proposal.accommodationTypes(), accommodationTypes.isEmpty() ? null : accommodationTypes)
+                || !Objects.equals(proposal.amenityCodes(), amenityCodes.isEmpty() ? null : amenityCodes)) throw new Rejected(Reason.CONFIRMATION_NOT_ADMITTED);
+        var fields = new HashMap<String, SearchCriteriaState.Slot>();
+        if (!accommodationTypes.isEmpty()) fields.put("accommodationTypes", provided(JSON.valueToTree(accommodationTypes)));
+        if (!amenityCodes.isEmpty()) fields.put("amenityCodes", provided(JSON.valueToTree(amenityCodes)));
+        confirm(owner, state, fields, TrustedCriteriaConfirmation.Kind.FILTERS, "ui-filters-confirmation");
+        return PublicAgentView.snapshot(owned(owner, id), "FILTERS_CONFIRMED", clock);
     }
 
     private static final com.fasterxml.jackson.databind.ObjectMapper JSON = new com.fasterxml.jackson.databind.ObjectMapper();
