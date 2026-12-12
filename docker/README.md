@@ -2647,7 +2647,7 @@ Smoke result: pending
 
 **Migration and deploy order**
 
-1. Apply user `V10__otp_limits.sql` (Flyway, validated by user-service); on the canonical/supabase-dev profiles apply its mirror `db/canonical/V5__otp_limits.sql` (included in `docker/migrate-test-canonical.py` runs).
+1. Apply user `V10__otp_limits.sql` (Flyway, validated by user-service); on the canonical/supabase-dev profiles apply its mirror `db/canonical/V6__otp_limits.sql` (included in `docker/migrate-test-canonical.py` runs). Canonical `V5__operator_roles.sql` (operator-revenue-reports follow-up, already applied on the Test volume) must be present first; the OTP mirror was renumbered V5→V6 on the integration branch to keep the chain contiguous.
 2. Deploy auth-service FIRST (it already sends the service token and tolerates an old user-service).
 3. Deploy user-service (starts refusing token-less OTP calls).
 4. Deploy api-gateway (Redis must be reachable; set `GATEWAY_TRUSTED_PROXIES` to the real proxy IPs).
