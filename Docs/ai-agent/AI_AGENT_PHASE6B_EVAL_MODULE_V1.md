@@ -251,7 +251,7 @@ Cách làm, đúng như đề xuất:
 | `mvn -o -B -ntp -f ai-agent-service/pom.xml test` (service đứng riêng) | **BUILD SUCCESS**, 1190 / 0 / 0 / 42 (76 class), không cần module eval |
 | Boot jar | `target/*.jar` đúng 1 file; `eval-deps/` có `-classes.jar` và `-tests.jar`. Class bị bỏ khỏi `BOOT-INF/classes` = đúng 29 class đã chuyển (kể cả class lồng), không thêm class nào; resource: bỏ đúng 5 file `gemini/*.json`, 6 resource runtime giữ nguyên. 49 803 176 → 49 525 203 byte |
 | Hash resource | 12/12 resource đã chuyển: SHA-256 không đổi (mục 3); commit chuyển: 71 file `R100` |
-| `docker build` (`Dockerfile` gốc, `SERVICE=ai-agent-service`) | **NOT RUN**: Docker Desktop tắt. Mô phỏng bước Maven của `Dockerfile` trên bản sao chỉ có `pom.xml`+`src` của service: BUILD SUCCESS, 1 jar trong `target/` (mục 6) |
+| `docker build` (`Dockerfile` gốc, `SERVICE=ai-agent-service`) | lúc đầu NOT RUN (Docker Desktop tắt), chỉ mô phỏng bước Maven; đã chạy thật ngày 13/12, xem mục 5.1 |
 | Chạy jar đã build (`java -jar`, `AGENT_CONVERSATION_STORE=IN_MEMORY`, `AGENT_NLU=DETERMINISTIC`, `SERVER_PORT=18092`, `SECRET_KEY` ngẫu nhiên tổng hợp, không Redis, không Gateway) | lên sau ~4 s; `/actuator/health` → `{"status":"UP"}`; `POST /api/agent/conversations` không token → 401; đã dừng process |
 | Preflight eval: `.\ai-agent-eval\run-eval.ps1 -Build GeminiEvaluationPreflight` | class nạp từ module eval, không tham số thì từ chối theo thiết kế (`OFFLINE_PREFLIGHT_REJECTED`, exit 1). `git status --ignored` (trừ `target/`) và số mục `.local` trước/sau giống hệt; classpath chỉ có jar `-classes` của service (không boot jar, không test-jar). Script không đọc key |
 | Quét secret trên diff `origin/master..HEAD` | không có key/token/private key; không có `.env*`, `.local/**`, `target/`, output thô |
@@ -289,15 +289,30 @@ Các class đã chuyển có ở đây; 76 class còn lại ở service. Script 
 | `HybridLiveEvaluationEntryTest` | 1 | 0 | 0 | 1 | yes |
 | `HybridLiveEvaluationTest` | 24 | 0 | 0 | 0 | yes |
 
+### 5.1 Kiểm chứng bổ sung (13/12/2026, sau khi bật Docker và có key)
+
+Người dùng bật Docker Desktop và cho dùng `GEMINI_API_KEY` trong biến môi trường người dùng. Key chỉ được đưa vào
+process con theo tên biến, không in, không ghi file. Năm biến xác nhận được đọc từ môi trường người dùng, không sửa.
+Mọi container, network, volume và Redis tạm đều đã xóa sau khi chạy.
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| `docker build -f Dockerfile --build-arg SERVICE=ai-agent-service` (Dockerfile gốc, không sửa) | **thành công**. Image chạy bằng user `app` (uid 10001), có `/app/.local` thuộc `app`. `app.jar` trong image: 203 class `BOOT-INF/classes`, giống hệt danh sách của jar build local; 0 class đánh giá, 0 jar `eval-deps`/`tests`; 6 resource runtime |
+| Container DETERMINISTIC (`IN_MEMORY`, volume gắn vào `/app/.local`) | `/actuator/health` UP sau 6 s; không token → 401; `/app/.local` ghi được bằng user `app` |
+| Container HYBRID gọi Gemini thật (`gemini-3.5-flash-lite`, store `REDIS` trên một Redis tạm riêng, JWT tổng hợp ký bằng `SECRET_KEY` ngẫu nhiên) | tạo hội thoại 201; một lượt "Lên Hà Nội tối mai xem hòa nhạc" → 200 trong 1,8 s, `NEED_DATES`, criteria `cityName=Hà Nội`, `checkIn=2026-12-14`. Bộ đếm RPD trong volume: `used=1`. Redis có đúng 3 khóa `agent:conversation:*` |
+| Reactor chỉ tới `test`: `mvn -o -B -ntp -pl ai-agent-service,ai-agent-eval -am clean test` | **BUILD SUCCESS**: 1190/0/0/42 + 642/0/0/1 = 1832/0/0/43. Không tạo jar nào trong `target/`: module eval phân giải service từ reactor (thư mục class), không cần `package` |
+| Test opt-in Redis thật (`CHECKINN_AGENT_REDIS_TEST=true`, Redis tạm cổng 16390) | `RealRedisConversationStoreContractTest` 22, `OrderedIngressRealRedisTest` 14, `AgentRedisContractIntegrationTest` 2, `AgentApiRedisClientFailureTest` 2: 0 fail, 0 skip |
+| Gateway E2E (`CHECKINN_GATEWAY_E2E=true`, jar `api-gateway` vừa build) | `GatewayOrderedIngressE2ETest` 1/0/0/0. Stack trace in ra log là từ các lần khởi động Gateway trong kịch bản, test vẫn pass |
+| Harness live HYBRID từ module eval: dry-run rồi live, `--dataset dev-multiturn --max-requests 20 --quota-account phase6b-verify --out .local/phase6b-verify` | dry-run và live đều chạy từ `ai-agent-eval`. Live: `COMPLETED`, 9 request, 0 lỗi provider, 0 retry. Kết quả 4/8 case đúng; đây là tập dev, không phải cổng chấp nhận, nên không phải kết luận về chất lượng. Lần đầu với `--max-requests 12` bị từ chối trước khi gửi ("Planned upper bound 13 exceeds --max-requests 12; nothing sent"), đúng thiết kế |
+| Chỗ ghi của harness | sổ quota và journal ở `ai-agent-eval/.local/hybrid-nlu-live-v1/`, output ở `ai-agent-eval/.local/phase6b-verify/`; `.local` bị Git bỏ qua, `git status` sạch |
+
+
 ## 6. Không chạy và lý do
 
-- **`docker build`**: NOT RUN. Docker Desktop đang tắt (`failed to connect to the docker API at
-  npipe:////./pipe/dockerDesktopLinuxEngine`). Không tính là pass. Thay vào đó đã chạy đúng các bước Maven của
-  `Dockerfile` trên một bản sao chỉ có `ai-agent-service/pom.xml` và `src`: `mvn -o -B -ntp -Dmaven.test.skip=true
-  package`. Kết quả BUILD SUCCESS, `target/*.jar` đúng 1 file, `target/eval-deps/` chỉ có jar `classes` (không có
-  test-jar). Bước này không kiểm image, user hay mount `.local`.
-- Không chạy lệnh `--live`, campaign niêm phong, export `CREATE_NEW`, `docker/agent-hybrid-smoke.py`, hay test opt-in
-  (Redis thật, Gateway E2E, local backend, frontend browser, live HYBRID).
+- `docker build`, Redis thật, Gateway E2E, reactor chỉ tới `test` và harness live HYBRID đã chạy ngày 13/12 (mục 5.1).
+- Vẫn không chạy: `CHECKINN_LOCAL_BACKEND_E2E` và `CHECKINN_FRONTEND_BROWSER_RUNTIME` (cần cả stack backend/frontend),
+  `docker/agent-hybrid-smoke.py`, campaign niêm phong, export `CREATE_NEW`, và các lệnh `main` live của
+  `run-eval.ps1` (chỉ preflight offline đã chạy).
 - Không chạy lại `Docs/ai-agent/**/report.py`/`verify.py`. Các file này và báo cáo đóng băng vẫn ghi lệnh
   `-Dloader.main` cũ, không sửa; `HISTORY.md` có ghi chú điều này.
 
