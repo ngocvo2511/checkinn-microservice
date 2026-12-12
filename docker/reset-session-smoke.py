@@ -67,12 +67,15 @@ def main():
         for index in range(2):
             password=secrets.token_urlsafe(24);email=prefix+str(index)+'+alias@example.invalid'
             status,account=auth('/register',{'username':prefix+str(index),'email':email,'password':password,'fullName':'Synthetic session fixture'})
-            check(status==200 and bool(account.get('userId')),'create isolated synthetic account')
-            account.update({'email':email,'password':password});accounts.append(account)
+            check(status==200 and not account.get('token'),'create isolated synthetic account')
+            account={'email':email,'password':password,'userId':str(uuid.UUID(db("SELECT id FROM users WHERE username='"+prefix+str(index)+"' AND email='"+email+"'")))}
+            code,verified=auth('/otp/verify',{'email':email,'otpCode':db("SELECT otp_code FROM otps WHERE email='"+email+"'"),'purpose':'REGISTER'})
+            check(code==200 and bool(verified.get('token')),'REGISTER OTP verification issues the initial session')
+            account['token']=verified['token'];accounts.append(account)
         target,other=accounts;user=target['userId'];key='auth:session-generation:'+user
         check(user_list(target['token'],user)==200 and user_list(other['token'],other['userId'])==200,'independent initial sessions are usable')
         otp=db("SELECT otp_code FROM otps WHERE email='"+target['email']+"'")
-        check(auth('/otp/verify',{'email':target['email'],'otpCode':otp})[1].get('verified') is True,'intermediate OTP verification stays compatible')
+        check(db("SELECT count(*) FROM otps WHERE email='"+target['email']+"' AND is_verified")=='1','REGISTER verification leaves a verified proof for the reset')
         db("UPDATE users SET role='ADMIN' WHERE id='"+user+"' AND username='"+prefix+"0'")
         first,second=login(target,target['password']),login(target,target['password'])
         check(not first==second and bool(claims(first).get('jti')),'separate sessions have distinct token IDs')
@@ -89,7 +92,7 @@ def main():
         check(db("SELECT count(*) FROM otps WHERE email='"+target['email']+"' AND is_verified")=='1','database rollback restores consumed proof')
         failed_family=generation(user);check(bool(failed_family),'acknowledged revocation is retained on a later DB rollback')
         for token in [first,second,legacy]:check_access(token,user,True)
-        check(user_list(target['token'],user)==401,'pre-reset registration session is also revoked')
+        check(user_list(target['token'],user)==401,'pre-reset REGISTER verification session is also revoked')
         check(user_list(other['token'],other['userId'])==200 and not generation(other['userId']),'another account is not logged out')
         recovered=login(target,target['password']);check_access(recovered,user,False)
         check(claims(recovered).get('sessionGeneration')==failed_family,'old password can recover with a new family after failed reset')

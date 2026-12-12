@@ -62,7 +62,8 @@ def main():
         for index,path in enumerate(['/register','/register-owner']):
             email=prefix+str(index)+'@example.invalid';password=secrets.token_urlsafe(24)
             status,account=api('POST',path,{'username':prefix+str(index),'email':email,'password':password,'fullName':'Synthetic RPC fixture'})
-            check(status==200 and bool(account.get('userId')),'authenticated service registration remains functional')
+            check(status==200 and not account.get('token'),'authenticated service registration remains functional')
+            account={'userId':str(uuid.UUID(db("SELECT id FROM users WHERE username='"+prefix+str(index)+"' AND email='"+email+"'")))}
             account['email']=email;account['password']=password;accounts.append(account)
         customer,owner=accounts;target={'email':customer['email'],'newPassword':secrets.token_urlsafe(24)};before=password_hash(customer)
         for credential,forged,expected,name in [(None,False,'Unauthenticated','anonymous reset denied'),(None,True,'Unauthenticated','forged identity header denied'),('synthetic-malformed',False,'Unauthenticated','malformed bearer denied'),(token('auth-service','AUTH_SERVICE',True),False,'Unauthenticated','expired service bearer denied')]:
@@ -82,8 +83,8 @@ def main():
         status,result=api('POST','/reset-password',{**target,'otpCode':'invalid-synthetic-code'})
         check(status==200 and result.get('success') is False and password_hash(customer)==before,'HTTP invalid OTP is rejected without mutation')
         otp=db("SELECT otp_code FROM otps WHERE email='"+customer['email']+"'");assert otp,'Missing synthetic OTP'
-        status,result=api('POST','/otp/verify',{'email':customer['email'],'otpCode':otp})
-        check(status==200 and result.get('verified') is True and db("SELECT count(*) FROM otps WHERE email='"+customer['email']+"'")=='1','separate UI verification step keeps proof available for the final reset')
+        status,result=api('POST','/otp/verify',{'email':customer['email'],'otpCode':otp,'purpose':'REGISTER'});customer['token']=result.get('token')
+        check(status==200 and result.get('verified') is True and bool(customer['token']) and db("SELECT count(*) FROM otps WHERE email='"+customer['email']+"'")=='1','separate UI verification step keeps proof available for the final reset')
         # A deferred commit failure must restore both the password and consumed proof.
         db("CREATE FUNCTION "+fault+"() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic reset commit fault'; RETURN NEW; END $$; CREATE CONSTRAINT TRIGGER "+fault+" AFTER UPDATE ON users DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (NEW.id='"+customer['userId']+"'::uuid AND NEW.password IS DISTINCT FROM OLD.password) EXECUTE FUNCTION "+fault+"()")
         status,result=api('POST','/reset-password',{**target,'otpCode':otp})

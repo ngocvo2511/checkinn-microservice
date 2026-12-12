@@ -47,7 +47,7 @@ def main():
     def make_account(index):
         username=prefix+str(index);email=username+'@example.invalid'
         status,_,raw=call('POST','/api/auth/register',{'username':username,'email':email,'password':password,'fullName':'Synthetic refresh fixture'})
-        check(status==200,'fixture registration');user=json_body(raw)['userId']
+        check(status==200 and not json_body(raw).get('token'),'fixture registration');user=db("SELECT id FROM users WHERE username='"+username+"' AND email='"+email+"'")
         db("UPDATE users SET is_email_verified=true WHERE id='"+str(uuid.UUID(user))+"' AND username='"+username+"'")
         account={'email':email,'user':user};accounts.append(account);return account
     def login(account,pw=None):

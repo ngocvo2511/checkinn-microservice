@@ -51,7 +51,7 @@ def main():
     tag=uuid.uuid4().hex[:12]; customer_email='customer-'+tag+'@example.invalid'; customer_name='customer'+tag
     s,r=http('POST','/api/auth/register',{'username':customer_name,'email':customer_email,'password':PASSWORD,'fullName':'Refund Smoke Customer'})
     check(s in (200,201),'customer registration through gateway')
-    customer_id=r['userId']; sql('checkinn_smoke_user',"UPDATE users SET is_email_verified=true WHERE id='"+customer_id+"'")
+    customer_id=sql('checkinn_smoke_user',"SELECT id FROM users WHERE email='"+customer_email+"'"); sql('checkinn_smoke_user',"UPDATE users SET is_email_verified=true WHERE id='"+customer_id+"'")
     s,r=http('POST','/api/auth/login',{'usernameOrEmail':customer_email,'password':PASSWORD}); check(s==200 and r.get('role')=='CUSTOMER','customer login through gateway'); customer_token=r['token']
     # Test-only ADMIN provisioning is direct only to the fresh smoke database, with PostgreSQL bcrypt compatible with BCryptPasswordEncoder.
     admin_id=str(uuid.uuid4()); admin_email='admin-'+tag+'@example.invalid';

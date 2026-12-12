@@ -78,6 +78,10 @@ def main():
   drop('users')
   status,body=api('auth-service','/otp/verify',{'email':email,'otpCode':otp})
   check(status==200 and body.get('verified') is True,'existing verified proof may finish email verification after fault removal')
+  status,body=api('auth-service','/login',{'usernameOrEmail':marker,'password':password})
+  session=body.get('token') if status==200 else None
+  if session:private.add(session)
+  check(bool(session) and api('user-service','/api/user/profile',token=session)[0]==200,'authorized profile read remains supported')
   status,body=api('auth-service','/otp/verify',{'email':email,'otpCode':'wrong-proof'})
   check(status==200 and body.get('verified') is False,'known incorrect OTP keeps false business result and attempt budget')
   check(api('auth-service','/otp/resend?'+urlencode({'email':email}))[0]==200,'resend after the cooldown is accepted')

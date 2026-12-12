@@ -199,14 +199,15 @@ def account(role, tag):
     email, password = name + '@example.invalid', secrets.token_urlsafe(18) + 'Aa1!'
     route = '/api/auth/register-owner' if role == 'OWNER' else '/api/auth/register'
     code, d, _ = api(route, 'POST', dict(username=name, password=password, email=email, fullName='Canonical smoke ' + tag))
-    check(f'{tag}: register via Gateway', code == 200 and d and d.get('userId'), status=code)
+    check(f'{tag}: register via Gateway', code == 200 and d and not d.get('token'), status=code)
+    uid = psql('checkinn_user', f"SELECT id FROM users WHERE username='{name}' AND email='{email}'")
     otp = otp_for(email)
     check(f'{tag}: OTP delivered to local Mailpit', bool(otp))
     code, _, _ = api('/api/auth/otp/verify', 'POST', dict(email=email, otpCode=otp))
     check(f'{tag}: verify OTP', code == 200, status=code)
     if role == 'ADMIN':
         # Disposable database only: promote a freshly registered synthetic account (no API exists for this).
-        assert psql('checkinn_user', f"UPDATE users SET role='ADMIN' WHERE id='{uuid.UUID(d['userId'])}' AND role='CUSTOMER' RETURNING id") == d['userId']
+        assert psql('checkinn_user', f"UPDATE users SET role='ADMIN' WHERE id='{uuid.UUID(uid)}' AND role='CUSTOMER' RETURNING id") == uid
     code, login, _ = api('/api/auth/login', 'POST', dict(usernameOrEmail=name, password=password))
     expected = 'CUSTOMER' if role == 'CUSTOMER' else role
     check(f'{tag}: real login returns {expected} JWT', code == 200 and login.get('role') == expected and login.get('token'), status=code,

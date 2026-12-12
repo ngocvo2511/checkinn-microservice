@@ -154,7 +154,7 @@ def actor(role='CUSTOMER'):
     if role == 'CUSTOMER':
         status, result = http('POST', '/api/auth/register', dict(username='u'+tag, email=email, password=password, fullName='Synthetic Booking Actor'))
         check(status in (200, 201), 'Gateway customer registration', http=status)
-        user = result['userId']
+        user = sql('user', f"SELECT id FROM users WHERE email='{email}'")
         sql('user', f"UPDATE users SET is_email_verified=true WHERE id='{user}';")
     else:
         user = str(uuid.uuid4())

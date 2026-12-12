@@ -32,18 +32,20 @@ def main():
         if not ok:raise AssertionError(name)
     def register(path,username,email):
         code,value,head=api('auth-service','POST',path,{'username':username,'email':email,'password':password,'fullName':'Synthetic auth fixture'},gateway=True,headers=True)
+        if code!=200:return code,False,None
         silent=isinstance(value,dict) and not any(value.get(key) for key in ('token','accessToken','refreshToken')) and 'set-cookie' not in head.lower()
         return code,silent,str(uuid.UUID(h.sql('checkinn_user',"SELECT id FROM users WHERE username='"+username+"' AND email='"+email+"'")))
     def verify_session(email):
         otp=h.sql('checkinn_user',"SELECT otp_code FROM otps WHERE email='"+email+"'")
         code,value,head=api('auth-service','POST','/otp/verify',{'email':email,'otpCode':otp,'purpose':'REGISTER'},gateway=True,headers=True)
-        return code,value,'set-cookie' in head.lower()
+        return code,value,'set-cookie' in head.lower(),otp
     try:
         for index,role in enumerate(['CUSTOMER','OWNER','ADMIN']):
             username=prefix+str(index);email=username+'@example.invalid'
             path='/register-owner' if role=='OWNER' else '/register'
             code,silent,user=register(path,username,email)
             if code!=200:print(json.dumps({'diagnostic':'registration HTTP status','status':code}),flush=True)
+            if code==200 and index==0:generation_users.append(user)
             check(code==200 and silent,'registration returns no tokens and no refresh cookie')
             check(api('auth-service','POST','/login',{'usernameOrEmail':email,'password':password})[0]==401,'unverified fixture cannot log in')
             generic='Tài khoản hoặc mật khẩu không đúng'
@@ -52,7 +54,7 @@ def main():
             code,value=api('auth-service','POST','/login',{'usernameOrEmail':email,'password':password})
             check(code==401 and generic not in json.dumps(value,ensure_ascii=False),'correct password on an unverified account gives the state-specific error')
             if index==0:
-                code,value,cookie=verify_session(email)
+                code,value,cookie,otp=verify_session(email)
                 check(code==200 and value.get('userId')==user and value.get('token') and value.get('emailVerified') is True and cookie,'REGISTER OTP verification returns the login-shaped session and refresh cookie')
                 tokens.append(value['token'])
                 code,again=api('auth-service','POST','/otp/verify',{'email':email,'otpCode':otp,'purpose':'REGISTER'},gateway=True)
@@ -83,14 +85,16 @@ def main():
                 code,_,reset_user=register('/register',prefix+'reset',reset_email);generation_users.append(reset_user)
                 h.sql('checkinn_user',"UPDATE users SET is_email_verified=false WHERE id='"+reset_user+"'")
                 h.run(h.COMPOSE+['exec','-T','redis','redis-cli','SET','auth:session-generation:'+reset_user,str(uuid.uuid4())])
-                code,value,_=verify_session(reset_email)
+                code,value,_,_=verify_session(reset_email)
                 check(code==200 and value.get('token') and api('booking-service','GET','/api/bookings/user/'+reset_user,token=value['token'],gateway=True)[0]==200,'REGISTER verify token after an earlier session reset is accepted by booking-service')
                 tokens.append(value['token'])
         locked_email=prefix+'locked@example.invalid'
         code,_,locked_user=register('/register',prefix+'locked',locked_email)
-        code,value,_=verify_session(locked_email)
+        if locked_user:generation_users.append(locked_user)
+        code,value,_,_=verify_session(locked_email)
         check(code==200 and value.get('token'),'fixture for the locked-account check obtains a session');old_token=value['token'];tokens.append(old_token)
         code,value=api('auth-service','POST','/login',{'usernameOrEmail':prefix+'2@example.invalid','password':password})
+        check(code==200 and value.get('token'),'admin fixture logs in')
         tokens.append(value['token'])
         check(api('booking-service','GET','/api/bookings/user/'+locked_user,token=old_token,gateway=True)[0]==200,'session works before the account is locked')
         check(api('booking-service','POST','/api/user/admin/users/'+locked_user+'/lock',token=value['token'],gateway=True)[0]==200,'admin locks the account')
