@@ -37,7 +37,10 @@ public class UserService {
     private final OtpService otpService;
     private final com.example.userservice.security.TokenRevocationService sessions;
 
+    private static final String INVALID_CREDENTIALS = "Tài khoản hoặc mật khẩu không đúng";
+
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    private final String DUMMY_HASH = passwordEncoder.encode("dummy-password-for-timing");
 
     public User registerUser(RegisterRequest request, Role role) {
         logger.info("[REGISTER] User registration attempt");
@@ -97,16 +100,21 @@ public class UserService {
     public UserLoginResult login(String usernameOrEmail, String password) {
         logger.info("[LOGIN] Login attempt");
         try {
-            User user = userRepository
-                    .findIdentityForUpdate(usernameOrEmail)
-                    .orElseThrow(() -> {
-                        logger.warn("[LOGIN] User not found");
-                        return new com.example.userservice.exception.UserBusinessException("Tài khoản hoặc mật khẩu không đúng");
-                    });
+            User user = userRepository.findIdentityForUpdate(usernameOrEmail).orElse(null);
+            if (user == null) {
+                // Equalise timing so an unknown identity is not distinguishable from a wrong password.
+                passwordEncoder.matches(password, DUMMY_HASH);
+                logger.warn("[LOGIN] User not found");
+                throw new com.example.userservice.exception.UserBusinessException(INVALID_CREDENTIALS);
+            }
 
             MDC.put("userId", user.getId().toString());
             logger.debug("[LOGIN] User found - userId: {}", user.getId());
 
+            if (!passwordEncoder.matches(password, user.getPassword())) {
+                logger.warn("[LOGIN] Password mismatch - userId: {}", user.getId());
+                throw new com.example.userservice.exception.UserBusinessException(INVALID_CREDENTIALS);
+            }
             if (!user.isEmailVerified()) {
                 logger.warn("[LOGIN] Email not verified - userId: {}", user.getId());
                 throw new com.example.userservice.exception.UserBusinessException("Email chưa được xác thực. Vui lòng xác thực email trước");
@@ -114,11 +122,6 @@ public class UserService {
             if(!user.getIsActive()) {
                 logger.warn("[LOGIN] Account locked - userId: {}", user.getId());
                 throw new com.example.userservice.exception.UserBusinessException("Account is locked. Please contact support");
-            }
-
-            if (!passwordEncoder.matches(password, user.getPassword())) {
-                logger.warn("[LOGIN] Password mismatch - userId: {}", user.getId());
-                throw new com.example.userservice.exception.UserBusinessException("Tài khoản hoặc mật khẩu không đúng");
             }
 
             logger.info("[LOGIN] Password verified successfully - userId: {}", user.getId());
@@ -225,7 +228,7 @@ public class UserService {
 
         validatePassword(newPassword);
 
-        // Update password
+        sessions.rotateUserSessions(user.getId());
         user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
         logger.info("[PASSWORD_CHANGE] Change password success - userId: {}", userId);
@@ -330,6 +333,7 @@ public class UserService {
     @Transactional
     public void lockAccount(UUID userId) {
         User user = userRepository.findByIdForUpdate(userId).orElseThrow(() -> new com.example.userservice.exception.UserBusinessException("Không tìm thấy người dùng"));
+        sessions.rotateUserSessions(user.getId());
         user.setIsActive(false);
         userRepository.save(user);
     }

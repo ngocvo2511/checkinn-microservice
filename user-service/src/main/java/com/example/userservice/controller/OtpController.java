@@ -2,6 +2,7 @@ package com.example.userservice.controller;
 
 import com.example.userservice.dto.VerifyOtpRequest;
 import com.example.userservice.dto.OtpVerificationResponse;
+import com.example.userservice.exception.OtpRateLimitedException;
 import com.example.userservice.service.OtpService;
 import com.example.userservice.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +41,9 @@ public class OtpController {
                         .email(request.getEmail())
                         .build());
             }
+        } catch (OtpRateLimitedException e) {
+            return rateLimited(e, OtpVerificationResponse.builder().verified(false).code(RATE_LIMIT_CODE)
+                    .message(RATE_LIMIT_MESSAGE).email(request==null?null:request.getEmail()).build());
         } catch (Exception e) {
             var status=failureStatus(e);
             return ResponseEntity.status(status).body(OtpVerificationResponse.builder()
@@ -59,6 +63,8 @@ public class OtpController {
                     "success", true,
                     "message", "Mã OTP đã được gửi đến email của bạn"
             ));
+        } catch (OtpRateLimitedException e) {
+            return rateLimited(e, java.util.Map.of("success", false, "code", RATE_LIMIT_CODE, "message", RATE_LIMIT_MESSAGE));
         } catch (Exception e) {
             var status=failureStatus(e);
             return ResponseEntity.status(status).body(java.util.Map.of(
@@ -77,6 +83,8 @@ public class OtpController {
                     "success", true,
                     "message", "Mã OTP đã được tạo và gửi đến email của bạn"
             ));
+        } catch (OtpRateLimitedException e) {
+            return rateLimited(e, java.util.Map.of("success", false, "code", RATE_LIMIT_CODE, "message", RATE_LIMIT_MESSAGE));
         } catch (Exception e) {
             var status=failureStatus(e);
             return ResponseEntity.status(status).body(java.util.Map.of(
@@ -84,6 +92,15 @@ public class OtpController {
                     "message", failureMessage(status)
             ));
         }
+    }
+
+    private static final String RATE_LIMIT_CODE = "OTP_RATE_LIMITED";
+    private static final String RATE_LIMIT_MESSAGE = "Too many OTP requests. Please try again later";
+
+    private static <T> ResponseEntity<T> rateLimited(OtpRateLimitedException e, T body) {
+        return ResponseEntity.status(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS)
+                .header(org.springframework.http.HttpHeaders.RETRY_AFTER, String.valueOf(e.getRetryAfterSeconds()))
+                .body(body);
     }
 
     private static boolean blank(String value) { return value==null || value.isBlank(); }
