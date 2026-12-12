@@ -1,6 +1,8 @@
 package com.example.transportservice.config;
 
 import com.example.transportservice.security.Actor;
+import com.example.transportservice.security.RevenueReportAuthFilter;
+import com.example.transportservice.security.RevenueServiceTokenVerifier;
 import com.example.transportservice.security.TokenRevocationService;
 import com.example.transportservice.web.dto.ErrorResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -24,6 +26,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
@@ -39,7 +42,8 @@ import java.nio.charset.StandardCharsets;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http, ObjectMapper objectMapper) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, ObjectMapper objectMapper,
+                                           RevenueServiceTokenVerifier revenueVerifier) throws Exception {
         AuthorizationManager<RequestAuthorizationContext> adminOnly = (authentication, context) ->
                 new AuthorizationDecision(hasRole(authentication.get(), "ADMIN"));
         AuthorizationManager<RequestAuthorizationContext> operatorOrAdmin = (authentication, context) ->
@@ -56,10 +60,14 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/transport/admin/**").access(adminOnly)
                         .requestMatchers("/api/transport/operator/**").access(operatorOrAdmin)
+                        .requestMatchers(HttpMethod.GET, "/api/transport/legs/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/transport/**").permitAll()
                         .requestMatchers("/api/transport/**").authenticated()
                         .anyRequest().permitAll())
+                .addFilterBefore(new RevenueReportAuthFilter(revenueVerifier, objectMapper), BearerTokenAuthenticationFilter.class)
                 .oauth2ResourceServer(oauth2 -> oauth2
+                        .bearerTokenResolver(request -> request.getRequestURI().startsWith(RevenueReportAuthFilter.PREFIX)
+                                ? null : new DefaultBearerTokenResolver().resolve(request))
                         .jwt(jwt -> { })
                         .authenticationEntryPoint(unauthorized)
                         .accessDeniedHandler(forbidden))

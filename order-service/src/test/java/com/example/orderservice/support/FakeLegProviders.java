@@ -59,7 +59,7 @@ public class FakeLegProviders extends LegProviderClients {
     public Duration holdTtl = Duration.ofMinutes(15);
 
     public FakeLegProviders(Clock clock) {
-        super(channels(), null, Duration.ofSeconds(5));
+        super(channels(), null, Duration.ofSeconds(5), com.example.orderservice.resilience.CircuitBreakers.disabled());
         this.clock = clock;
     }
 

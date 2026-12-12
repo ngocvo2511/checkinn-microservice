@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body style="font-family: Arial, sans-serif;">
+<div style="max-width: 600px; margin: 0 auto;">
+    <h2 style="color: #1976D2;">Nhắc lịch cho chuyến đi của bạn</h2>
+    <p>Xin chào <strong th:text="${userName}">Khách</strong>,</p>
+    <p>Một dịch vụ trong đơn <strong th:text="${orderTitle}">Đơn</strong> sắp bắt đầu.</p>
+
+    <div style="background-color: #f5f5f5; padding: 15px; border-radius: 5px; margin: 20px 0;">
+        <p><strong th:text="${leg.typeLabel} + ': ' + ${leg.title}">Tour: A</strong></p>
+        <p th:if="${leg.subtitle != null}" th:text="${leg.subtitle}">10/01 → 13/01</p>
+        <p th:if="${start != null}"><strong th:text="${startLabel} + ':'">Khởi hành:</strong> <span th:text="${start}">10/01/2027 08:00</span></p>
+    </div>
+
+    <p><a th:href="${orderUrl}" href="#" style="display: inline-block; background-color: #1976D2; color: #ffffff; padding: 10px 20px; border-radius: 5px; text-decoration: none;">Xem đơn của bạn</a></p>
+    <p style="color: #666;">Chúc bạn có một chuyến đi vui vẻ.</p>
+    <hr style="margin: 30px 0; border: none; border-top: 1px solid #ddd;"/>
+    <p style="color: #999; font-size: 12px;">Đây là email tự động, vui lòng không trả lời email này.</p>
+</div>
+</body>
+</html>

@@ -14,5 +14,6 @@ public class AuthResponseDto {
     private String fullName;
     private String role;
     private boolean emailVerified;
+    private long expiresIn;
 }
 

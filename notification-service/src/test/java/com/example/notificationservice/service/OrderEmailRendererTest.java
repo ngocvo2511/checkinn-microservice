@@ -82,6 +82,31 @@ class OrderEmailRendererTest {
         assertThat(renderer.refundCompleted(withPoints).html()).contains("Điểm được hoàn lại", "120", "Khách sạn A");
     }
 
+    private static com.example.notificationservice.model.order.OrderLegReminderNotification reminder(String type, String title, String subtitle, String start) {
+        var leg = new com.example.notificationservice.model.order.OrderLegReminderLine("l1", type, "CONFIRMED", true, title, subtitle,
+                Instant.parse(start), null);
+        return new com.example.notificationservice.model.order.OrderLegReminderNotification("e", "OrderLegReminder", Instant.now(), "o1", "u1",
+                "a@example.invalid", "An", "Chuyến Đà Lạt", "/orders/o1", leg);
+    }
+
+    @Test void busReminderShowsVietnamTimeAndOrderLinkWithoutAmounts() {
+        var rendered = renderer.legReminder(reminder("BUS", XSS, "2 ghế", "2027-01-09T23:30:00Z"), "https://app.example.invalid/");
+        var html = rendered.html();
+        assertThat(rendered.subject()).contains("Nhắc lịch").contains("ngày 10/01/2027").doesNotContain("ngày mai");
+        assertThat(html).contains("Xe khách", "2 ghế", "10/01/2027 06:30", "href=\"https://app.example.invalid/orders/o1\"");
+        assertThat(html).doesNotContain("<script>", "VNĐ", "VND");
+    }
+
+    @Test void tourReminderShowsDateOnly() {
+        var html = renderer.legReminder(reminder("TOUR", "Tour Sapa", "3 người", "2027-01-09T17:00:00Z"), "https://app.example.invalid").html();
+        assertThat(html).contains("Tour", "Tour Sapa", "10/01/2027", "Ngày khởi hành", "https://app.example.invalid/orders/o1").doesNotContain("00:00");
+    }
+
+    @Test void hotelReminderShowsDateOnlyInVietnamTime() {
+        var html = renderer.legReminder(reminder("HOTEL", "Khách sạn A", "10/01 → 13/01", "2027-01-09T18:00:00Z"), "https://app.example.invalid").html();
+        assertThat(html).contains("Khách sạn", "Ngày nhận phòng", "10/01/2027").doesNotContain("10/01/2027 ", "VNĐ");
+    }
+
     @Test void missingNameFallsBack() {
         var html = renderer.confirmed(confirmed("CONFIRMED", null, List.of(), 0)).html();
         assertThat(html).contains("Xin chào <strong>bạn</strong>");

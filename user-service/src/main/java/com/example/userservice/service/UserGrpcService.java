@@ -3,6 +3,8 @@ package com.example.userservice.service;
 import com.checkinn.user.grpc.LoginRequest;
 import com.checkinn.user.grpc.ReviewRewardRequest;
 import com.checkinn.user.grpc.ReviewRewardResult;
+import com.checkinn.user.grpc.ReviewSubject;
+import com.example.userservice.model.ReviewRewardSubject;
 import com.checkinn.user.grpc.GetUserRequest;
 import com.checkinn.user.grpc.UserResponse;
 import com.checkinn.user.grpc.UserRole;
@@ -89,6 +91,12 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
 
         try {
             User user = userService.getUserById(UUID.fromString(request.getId()));
+
+            // Refresh must not mint a token for a locked account; other callers keep the existing contract.
+            if (com.example.userservice.security.UserRpcAccess.isAuthService() && !Boolean.TRUE.equals(user.getIsActive())) {
+                responseObserver.onError(Status.FAILED_PRECONDITION.withDescription("User inactive").asRuntimeException());
+                return;
+            }
 
             UserResponse response = UserResponse.newBuilder()
                     .setId(String.valueOf(user.getId()))
@@ -191,9 +199,15 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
     }
 
     private void reviewReward(String action, ReviewRewardRequest request, StreamObserver<ReviewRewardResult> responseObserver,
-                              java.util.function.BiFunction<UUID, UUID, ReviewRewardOutcome> command) {
-        if (!com.example.userservice.security.UserRpcAccess.isHotelService()) {
+                              ReviewRewardCommand command) {
+        ReviewRewardSubject owned = com.example.userservice.security.UserRpcAccess.reviewSubjectOwnedByCaller();
+        if (owned == null) {
             responseObserver.onError(Status.PERMISSION_DENIED.withDescription("RPC not permitted for this identity").asRuntimeException());
+            return;
+        }
+        String subjectTag = subjectTag(request.getSubject());
+        if (!owned.name().equals(subjectTag)) {
+            reviewRewardFailed(action, subjectTag, Status.INVALID_ARGUMENT.withDescription("Review subject does not match the calling service"), responseObserver);
             return;
         }
         UUID userId;
@@ -203,46 +217,60 @@ public class UserGrpcService extends UserServiceGrpc.UserServiceImplBase {
             userId = UuidContract.required(request.getUserId());
             UuidContract.required(request.getReviewId());
         } catch (IllegalArgumentException e) {
-            reviewRewardFailed(action, Status.INVALID_ARGUMENT.withDescription("Canonical booking, user and review UUIDs required"), responseObserver);
+            reviewRewardFailed(action, subjectTag, Status.INVALID_ARGUMENT.withDescription("Canonical booking, user and review UUIDs required"), responseObserver);
             return;
         }
         try {
-            ReviewRewardOutcome outcome = command.apply(userId, bookingId);
-            countReviewReward(outcome.kind().name());
+            ReviewRewardOutcome outcome = command.apply(userId, bookingId, owned);
+            countReviewReward(outcome.kind().name(), subjectTag);
             // Outcome only: a log line must never pair the booking with the guest.
             logger.info("[gRPC_REVIEW_REWARD] {} completed - outcome: {}", action, outcome.kind());
             responseObserver.onNext(ReviewRewardResult.newBuilder().setOutcome(outcome.kind().name()).setPoints(outcome.points()).build());
             responseObserver.onCompleted();
         } catch (RegulationUnavailableException e) {
-            reviewRewardFailed(action, Status.UNAVAILABLE.withDescription("Review reward amount unavailable"), responseObserver);
+            reviewRewardFailed(action, subjectTag, Status.UNAVAILABLE.withDescription("Review reward amount unavailable"), responseObserver);
         } catch (ResponseStatusException e) {
             Status status = e.getStatusCode().value() == 409
                     ? Status.FAILED_PRECONDITION.withDescription("Loyalty ledger requires reconciliation")
                     : e.getStatusCode().is5xxServerError() ? Status.UNAVAILABLE.withDescription("Loyalty ledger temporarily unavailable")
                     : Status.INVALID_ARGUMENT.withDescription("Request rejected");
-            reviewRewardFailed(action, status, responseObserver);
+            reviewRewardFailed(action, subjectTag, status, responseObserver);
         } catch (ArithmeticException e) {
-            reviewRewardFailed(action, Status.FAILED_PRECONDITION.withDescription("Loyalty ledger requires reconciliation"), responseObserver);
+            reviewRewardFailed(action, subjectTag, Status.FAILED_PRECONDITION.withDescription("Loyalty ledger requires reconciliation"), responseObserver);
         } catch (IllegalArgumentException e) {
-            reviewRewardFailed(action, Status.INVALID_ARGUMENT.withDescription("Request rejected"), responseObserver);
+            reviewRewardFailed(action, subjectTag, Status.INVALID_ARGUMENT.withDescription("Request rejected"), responseObserver);
         } catch (Exception e) {
             if (dependencyUnavailable(e, responseObserver)) {
-                countReviewReward(Status.Code.UNAVAILABLE.name());
+                countReviewReward(Status.Code.UNAVAILABLE.name(), subjectTag);
                 return;
             }
             logger.error("[gRPC_REVIEW_REWARD] {} failed - errorType: {}", action, e.getClass().getSimpleName());
-            reviewRewardFailed(action, Status.INTERNAL.withDescription("Review reward could not be processed"), responseObserver);
+            reviewRewardFailed(action, subjectTag, Status.INTERNAL.withDescription("Review reward could not be processed"), responseObserver);
         }
     }
 
-    private void reviewRewardFailed(String action, Status status, StreamObserver<?> responseObserver) {
-        countReviewReward(status.getCode().name());
+    @FunctionalInterface
+    public interface ReviewRewardCommand {
+        ReviewRewardOutcome apply(UUID userId, UUID bookingId, ReviewRewardSubject subject);
+    }
+
+    /** UNSPECIFIED is what hotel-service builds without the field send, so it means a hotel booking. */
+    private static String subjectTag(ReviewSubject subject) {
+        return switch (subject) {
+            case REVIEW_SUBJECT_UNSPECIFIED -> ReviewRewardSubject.HOTEL_BOOKING.name();
+            case ORDER_LEG -> ReviewRewardSubject.ORDER_LEG.name();
+            default -> "UNRECOGNIZED";
+        };
+    }
+
+    private void reviewRewardFailed(String action, String subjectTag, Status status, StreamObserver<?> responseObserver) {
+        countReviewReward(status.getCode().name(), subjectTag);
         logger.warn("[gRPC_REVIEW_REWARD] {} rejected - status: {}", action, status.getCode());
         responseObserver.onError(status.asRuntimeException());
     }
 
-    private void countReviewReward(String outcome) {
-        meterRegistry.counter("loyalty.review_rewards", "outcome", outcome).increment();
+    private void countReviewReward(String outcome, String subjectTag) {
+        meterRegistry.counter("loyalty.review_rewards", "outcome", outcome, "subject", subjectTag).increment();
     }
 
     private static String fullName(User user) {

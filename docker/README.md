@@ -2203,3 +2203,313 @@ booking-service columns are additive and can stay. Do not drop `checkinn_order`.
 ```
 
 `ORDER_HOLDING_DEADLINE` is `2m` in the overlay so hold expiry can be exercised quickly. Never use `down -v`.
+## Refresh-token sessions (refresh-token-sessions, 10/12/2026)
+
+auth-service issues a short-lived access JWT in the response body and a rotating refresh token in an HttpOnly cookie.
+Refresh tokens live in Redis (hash only); `POST /api/auth/refresh` rotates the cookie and re-checks the account through
+user-service `GetUserById`. Redis or user-service failure gives 503 and never consumes the rotation.
+
+### Properties (auth-service)
+
+| Property | Env | Default | Meaning |
+| --- | --- | --- | --- |
+| `app.jwt.access-ttl` | `JWT_ACCESS_TTL` | `PT15M` | Access token lifetime; also returned as `expiresIn` (seconds) |
+| `app.refresh.idle-ttl` | `REFRESH_IDLE_TTL` | `P7D` | Refresh token lifetime since last rotation |
+| `app.refresh.max-ttl` | `REFRESH_MAX_TTL` | `P30D` | Absolute family lifetime |
+| `app.refresh.grace` | `REFRESH_GRACE` | `PT30S` | A just-rotated token replayed inside this window returns the same successor pair; later replay revokes the family |
+| `app.cookies.secure` | `APP_COOKIES_SECURE` | `true` | `Secure` attribute of the cookie; `docker-compose.yml` sets `false` because the local and Test stacks use plain http |
+| `app.frontend-origins` | `APP_FRONTEND_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | `Origin` values accepted on `/refresh` and `/logout`; a missing or foreign `Origin` gives 403 |
+
+Cookie: `rt=<value>; HttpOnly; SameSite=Strict; Path=/api/auth; Max-Age=<remaining>`. auth-service has no CORS
+configuration of its own any more; the gateway `globalcors` is the only source of CORS headers (verified: one
+`Access-Control-Allow-Origin` and one `Access-Control-Allow-Credentials` on a credentialed preflight and request).
+
+### Same-site requirement
+
+`SameSite=Strict` means the frontend and the API must be same-site. In development open the frontend and call the
+gateway with the same host name: `http://localhost:3000` with `NEXT_PUBLIC_API_BASE_URL=http://localhost:8080`. Do not mix
+`127.0.0.1` and `localhost`: the browser treats them as different sites and drops the cookie. In production serve both
+under one registrable domain over https and keep `APP_COOKIES_SECURE=true`.
+
+### Redis
+
+The refresh store and the revocation keys are in the same Redis. It must keep AOF on (`--appendonly yes`, already set in
+`docker-compose.yml`). Losing Redis state signs every user out; a Redis outage makes refresh, login and logout return 503.
+
+### Deploy order
+
+user-service first (auth-service allowed on `GetUserById`; a role grant no longer rotates the session generation), then
+auth-service together with the gateway and the frontend. Until the frontend is deployed set `JWT_ACCESS_TTL=PT24H`.
+
+### Rollback
+
+Set `JWT_ACCESS_TTL=PT24H` (the previous lifetime) and deploy the previous frontend; the refresh endpoints and cookie are
+additive. Existing refresh keys expire on their own.
+
+### Test overlay
+
+`docker-compose.test.yml` sets `JWT_ACCESS_TTL=PT1M` and `REFRESH_GRACE=PT10S` for auth-service so expiry is observable
+in a minute.
+
+```powershell
+.\docker\stack.ps1 -Test -Action Build -Scope App -Service user-service
+.\docker\stack.ps1 -Test -Action Build -Scope App -Service auth-service
+.\docker\stack.ps1 -Test -Action Up -Scope App -Service user-service
+.\docker\stack.ps1 -Test -Action Up -Scope App -Service auth-service
+python -X utf8 docker/session-refresh-smoke.py     # takes about 2 minutes (waits out the 1 minute TTL and the grace)
+python -X utf8 docker/auth-session-smoke.py
+python -X utf8 docker/booking-security-smoke.py
+```
+
+`session-refresh-smoke.py` talks to the gateway on `localhost:8080` with `Origin: http://localhost:3000`. It covers
+login cookie attributes, rotation, grace replay, access expiry then refresh, reuse after grace revoking the family, foreign
+and missing `Origin`, password reset, logout (with and without an access token) and single CORS headers.
+`auth-session-smoke.py` now sends the `Origin` header on `/logout`.
+
+The canonical Test schema's `users_role_check` allows only ADMIN, STAFF, CUSTOMER and OWNER (legacy `V6__operator_roles.sql`
+is not part of the canonical folder), so an operator account cannot be created on the Test stack.
+
+## Operator revenue reports (operator-revenue-reports, 10/12/2026)
+
+Bus and tour operators read their own revenue, commission and net revenue; admins read any operator and a hotel/bus/tour
+summary. revenue-service pulls raw sales facts from transport-service and tour-service on demand and applies the rule:
+`revenue = confirmedAmount + (guestCancelledAmount - guestRefundedAmount)`; provider and compensation cancellations count
+0. Commission is `round(revenue * rate, HALF_UP)` in whole VND with the existing commission regulation (`commissionRate` in
+the response); `net = revenue - commission`. Listing commissions are rounded separately and may not sum to the total.
+No new tables in revenue-service and no new events.
+
+Endpoints in revenue-service (gateway `/api/reports/**`, path unchanged):
+
+- `GET /api/reports/operator/revenue?from&to&groupBy=DAY|MONTH|YEAR` and `GET /api/reports/operator/summary?from&to`:
+  role `TRANSPORT_OPERATOR` reads BUS, `TOUR_OPERATOR` reads TOUR; the operator is the JWT `sub`.
+- `GET /api/reports/admin/operators/{operatorId}/revenue?vertical=BUS|TOUR&from&to&groupBy` (ADMIN).
+- `GET /api/reports/admin/verticals?from&to` (ADMIN): one line per HOTEL, BUS, TOUR. A failing vertical returns
+  `unavailable: true` with null amounts and the others are still served. The hotel line comes from the unchanged hotel admin
+  aggregation, so it is unavailable whenever `/api/reports/admin/summary` answers 503 (for example
+  `REPORT_RECONCILIATION_REQUIRED` on a clone with historical cash rows).
+- Ranges: `from <= to`, at most 366 days, else 400. Provider down or commission regulation unavailable: 503 for operator
+  reports.
+
+Provider facts (internal, never routed by the gateway): `GET /internal/reports/operators/{operatorId}/sales` and
+`GET /internal/reports/sales/summary` on transport-service (8093) and tour-service (8094). They accept only a service JWT with
+`sub=revenue-service`, role `REVENUE_SERVICE`, lifetime of at most 5 minutes (shared `SECRET_KEY`); anything else is 401 or
+403. revenue-service reaches them at `TRANSPORT_SERVICE_URL` / `TOUR_SERVICE_URL` (defaults `http://transport-service:8093`
+and `http://tour-service:8094`, no override in Compose). Service dates are Asia/Ho_Chi_Minh dates (bus `departure_at`, tour
+`start_date`).
+
+### Deploy order
+
+1. transport-service and tour-service (Flyway `V3` adds the service-date indexes, after the review migrations `V2`).
+2. revenue-service.
+3. Frontend operator and admin report pages.
+
+Until step 2 the new revenue endpoints do not exist; until step 1 they answer 503. Existing hotel reports are unaffected.
+
+### Rollback
+
+Deploy the previous revenue-service (removes the endpoints) and frontend. The `V3` indexes are additive and can stay.
+Nothing is written to revenue-service data.
+
+### Test overlay
+
+```powershell
+.\docker\stack.ps1 -Test -Action Build -Scope App -Service transport-service
+.\docker\stack.ps1 -Test -Action Build -Scope App -Service tour-service
+.\docker\stack.ps1 -Test -Action Build -Scope App -Service revenue-service
+.\docker\stack.ps1 -Test -Action Up -Scope App -Service transport-service
+.\docker\stack.ps1 -Test -Action Up -Scope App -Service tour-service
+.\docker\stack.ps1 -Test -Action Up -Scope App -Service revenue-service
+python -X utf8 docker/operator-revenue-smoke.py
+python -X utf8 docker/revenue-broker-smoke.py          # hotel revenue pipeline unchanged
+python -X utf8 docker/revenue-history-gap-smoke.py
+```
+
+`operator-revenue-smoke.py` builds legs through the LegProvider gRPC ports (no payment): a confirmed bus seat, a seat the guest
+cancels 10 hours before departure (BUS_STANDARD_V1 refunds half), and a tour departure cancelled by its operator next to one
+that stays confirmed. It checks the provider facts through `docker exec ... curl` with a synthetic service token, then the
+operator, admin and vertical endpoints, and removes its fixtures. Clones that already hold the review migrations need the
+transport-tour-reviews code in the same build, otherwise Flyway validation fails.
+
+
+## Bus and tour reviews (transport-tour-reviews, 10/12/2026)
+
+Travellers review a finished bus or tour leg (`order_leg_id`). transport-service stores `route_reviews`, tour-service
+stores `tour_reviews`. Each writes a durable `review_reward_tasks` row in the same transaction as the review (GRANT on
+create, REVOKE on delete) and a worker calls user-service over gRPC (`GrantReviewReward` / `RevokeReviewReward`) with
+`subject = ORDER_LEG` and `bookingId = order_leg_id`. Rewards follow the existing `REVIEW_REWARD_POINTS` regulation;
+an edit grants nothing, delete revokes, and a rewritten review earns nothing (`BLOCKED_BY_REVOCATION`).
+
+Endpoints (gateway passes both prefixes unchanged): `POST|GET /api/transport/legs/{legId}/review`,
+`PUT|DELETE /api/transport/reviews/{id}`, `GET /api/transport/routes/{id}/reviews`,
+`GET /api/transport/operator/routes/{id}/reviews`, and the same under `/api/tours` (`/api/tours/{id}/reviews`,
+`/api/tours/operator/tours/{id}/reviews`). A bus leg is reviewable once `now >= arrival_at`; a tour leg once
+`now >= (start_date + duration_days) 00:00 Asia/Ho_Chi_Minh`.
+
+### Deploy order
+
+user-service (with V4), then transport-service and tour-service, then the frontend. Until user-service is upgraded the
+provider workers get `PERMISSION_DENIED` and retry (backoff capped at 1 hour), so reviews publish and points arrive
+later. hotel-service is unaffected.
+
+### Migrations
+
+| Service | Migration | Content |
+| --- | --- | --- |
+| user-service | legacy `V9__review_reward_subject.sql`, canonical `V4__review_reward_subject.sql` | `loyalty_commands.review_subject` (NULL = hotel) and its check |
+| transport-service | `V2__route_reviews.sql` (Flyway) | `route_reviews`, `review_reward_tasks` |
+| tour-service | `V2__tour_reviews.sql` (Flyway) | `tour_reviews`, `review_reward_tasks` |
+
+user-service runs `ddl-auto: validate`, so it refuses to start without the column
+(`Schema-validation: missing column [review_subject] in table [loyalty_commands]`). On the Test clone the canonical file is
+applied by the migration script, not by the service:
+
+```powershell
+python -X utf8 docker/migrate-test-canonical.py --dry-run   # expect: user: pending V4__review_reward_subject.sql
+python -X utf8 docker/migrate-test-canonical.py
+.\docker\stack.ps1 -Test -Action Build -Scope App -Service user-service,transport-service,tour-service
+.\docker\stack.ps1 -Test -Action Up -Scope App -Service user-service,transport-service,tour-service
+```
+
+`-Service` takes a comma-separated list. Transport and tour migrations run on service start.
+
+### Worker properties (transport-service and tour-service)
+
+Same names and meanings as the hotel-service table in "Review loyalty rewards": `review-rewards.worker.enabled`
+(env `REVIEW_REWARDS_WORKER_ENABLED`, `false` leaves tasks `PENDING`), `interval-ms`, `initial-delay-ms`, `batch-size`,
+`lease-seconds`, `base-backoff-seconds`, purge settings, and `clients.user-grpc-deadline-ms`. The gRPC target is
+`discovery:///user-service`; the service JWT uses the shared `SECRET_KEY` (sub `transport-service` / `tour-service`,
+role `TRANSPORT_SERVICE` / `TOUR_SERVICE`, audience `user-service`).
+
+### Tasks that need review
+
+`FAILED_PRECONDITION` (for example the leg id already has a hotel receipt, or a different subject) and
+`INVALID_ARGUMENT` park the task as `REVIEW_REQUIRED` with a reason code in `last_error`. Read them in
+`checkinn_transport` or `checkinn_tour`:
+
+```sql
+SELECT id, kind, status, attempts, last_error, outcome, created_at, updated_at
+FROM review_reward_tasks WHERE status = 'REVIEW_REQUIRED' ORDER BY updated_at;
+```
+
+After fixing the cause, requeue with `UPDATE review_reward_tasks SET status = 'PENDING', next_attempt_at = now(),
+last_error = NULL, updated_at = now() WHERE id = '<task id>' AND status = 'REVIEW_REQUIRED'` (the RPC is idempotent).
+In user-service compare `loyalty_commands` (`command_type` `REVIEW` / `REVIEW_REVOKE`, `review_subject` `ORDER_LEG`).
+
+### Rollback
+
+1. Set `REVIEW_REWARD_POINTS` to `0` to stop new grants, or `REVIEW_REWARDS_WORKER_ENABLED=false` on the providers to
+   keep tasks `PENDING`.
+2. Deploy the previous provider images. Tables and the user-service column are additive and stay; points already
+   granted stay, and deleting a review after the rollback does not revoke them.
+
+### Smoke test (Test overlay only)
+
+```powershell
+python -X utf8 docker/transport-tour-review-smoke.py
+python -X utf8 docker/review-reward-smoke.py --skip-outage    # hotel rewards unchanged
+python -X utf8 docker/order-saga-smoke.py                     # needs VNPAY_TMN_CODE / VNPAY_HASH_SECRET for most scenarios
+```
+
+`transport-tour-review-smoke.py` builds legs through the LegProvider gRPC port (no payment), simulates a finished leg by
+editing departure times on the test clone, sets `REVIEW_REWARD_POINTS` to 20 for the run and restores it, and removes its
+fixtures. It also checks that `/api/tours/legs/{id}/review` and `/api/tours/reviews/{id}` are not shadowed by
+`/api/tours/{tourId}`.
+## Trip leg reminders (09/12/2026)
+
+order-service queues one `order.leg.reminder` per confirmed leg once its service starts within the next 24 h;
+notification-service emails it to the order contact. A leg confirmed less than 24 h before it starts is marked
+`LATE_CONFIRMATION` and gets no reminder (the guest has just seen the confirmation). Cancelled legs and legs that already started are never reminded.
+
+- **Deploy order:** notification-service first (it learns the `order.leg.reminder` route and template), then order-service
+  (Flyway `V6` adds `order_legs.reminder_queued_at` and `reminder_skip_reason`).
+- **Switch:** `ORDER_REMINDERS_ENABLED` (`order.reminders.enabled`, default `true`); `false` stops the job without a redeploy of other services.
+- **Cadence:** `ORDER_REMINDERS_FIXED_DELAY` (`order.reminders.fixed-delay`, default `PT5M`). The Test overlay sets `PT5S`.
+- **Link base:** `FRONTEND_BASE_URL` for notification-service (default `http://localhost:3000`) builds the order link in the email.
+- **Metric:** `order.leg_reminders{result=queued|skipped_late}`.
+- **Skipped legs:**
+
+```sql
+SELECT id, order_id, service_starts_at, reminder_skip_reason FROM order_legs
+WHERE reminder_queued_at IS NOT NULL AND reminder_skip_reason IS NOT NULL;
+```
+
+Check (test overlay only): rebuild and Up notification-service, then order-service (with the throwaway `VNPAY_*` shell variables from the order saga
+section), then `python -X utf8 docker/trip-reminder-smoke.py`. It confirms real orders, then edits only the order-service test clone
+(confirmation transition moved back 2 days, leg start 23 h ahead) and counts reminder emails in Mailpit: one reminder, none for a late
+confirmation, none for a cancelled leg, still one after more job runs.
+
+## Booking resilience (booking-resilience, 11/12/2026)
+
+Circuit breakers (Resilience4j 2.2) protect booking-service calls to hotel-service (`hotel-catalog`, `hotel-inventory`)
+and user-service loyalty (`user-loyalty`), the Redis lock store (`hold-admission-store`), and order-service calls to the
+leg providers (`leg-hotel`, `leg-bus`, `leg-tour`), the listing catalog (`listing-catalog`) and loyalty (`user-loyalty`).
+Only outages count: timeouts, connection errors, 5xx, a service with no instance left in discovery, and gRPC
+`UNAVAILABLE`/`DEADLINE_EXCEEDED`/`INTERNAL`/`UNKNOWN`. Every 4xx and business code (sold out, `FAILED_PRECONDITION`,
+`ALREADY_EXISTS`, `INVENTORY_BUSY`) is a successful call.
+
+booking-service also takes a Redis lock per room type (`booking:hold-admission:room-type:<roomTypeId>`) around hold
+creation on REST `POST /api/bookings`, gRPC `CreateBooking` and LegProvider `Hold`. The lock only queues callers; hotel-service row
+locks still decide inventory. If Redis is down or slow the lock fails open and bookings go ahead without it.
+
+| API answer | Meaning | Client |
+| --- | --- | --- |
+| 503 `DEPENDENCY_UNAVAILABLE` + `Retry-After` (seconds) | a breaker is open, or the dependency failed | keep the form and the idempotency key; retry later |
+| 429 `INVENTORY_BUSY` + `Retry-After: 1` | another booking holds the room-type lock for longer than the wait | the web app retries once with the same key |
+| gRPC `UNAVAILABLE`, description `INVENTORY_BUSY` | same, for order-service | counted as `RETRYABLE_TRANSPORT`, never opens `leg-hotel` |
+
+The gateway exposes `Retry-After` to the browser (`exposedHeaders` in its CORS config).
+
+### Switches and defaults
+
+| Env | Default | Effect |
+| --- | --- | --- |
+| `CIRCUIT_BREAKERS_ENABLED` (booking, order) | `true` | `false` calls dependencies directly, as before this change |
+| `HOLD_ADMISSION_ENABLED` (booking) | `true` | `false` skips the lock |
+| `HOLD_ADMISSION_WAIT` / `HOLD_ADMISSION_LEASE` | `2s` / `10s` | how long a caller waits for the lock / when a crashed holder's lock expires |
+| `CB_WINDOW_SIZE`, `CB_MINIMUM_CALLS`, `CB_FAILURE_RATE`, `CB_SLOW_CALL_THRESHOLD`, `CB_SLOW_CALL_RATE`, `CB_OPEN_DURATION`, `CB_HALF_OPEN_CALLS` | 20, 10, 50, 3s, 80, 15s, 3 | breaker thresholds |
+| `HOLD_ADMISSION_STORE_SLOW_CALL` | `200ms` | a Redis call slower than this counts as slow |
+| `ORDER_LEG_PROVIDER_DEADLINE` (order) | `5s` | also the slow-call threshold of the `leg-*` breakers |
+
+The compose file passes the first three (and `CIRCUIT_BREAKERS_ENABLED` for order-service); set them in `.env` / `.env.test`.
+
+### Reading the state
+
+```powershell
+docker compose -p checkinn-test --project-directory docker --env-file docker/.env.test -f docker/docker-compose.yml -f docker/docker-compose.test.yml --profile app exec -T booking-service curl -sS http://localhost:8084/actuator/circuitbreakers
+docker compose -p checkinn-test --project-directory docker --env-file docker/.env.test -f docker/docker-compose.yml -f docker/docker-compose.test.yml --profile app exec -T order-service curl -sS http://localhost:8090/actuator/circuitbreakers
+docker compose -p checkinn-test --project-directory docker --env-file docker/.env.test -f docker/docker-compose.yml -f docker/docker-compose.test.yml --profile app exec -T redis redis-cli --scan --pattern 'booking:hold-admission:*'
+```
+
+Prometheus (`/actuator/prometheus`): `resilience4j_circuitbreaker_state`, `resilience4j_circuitbreaker_calls_seconds_count`,
+`booking_hold_admission_total{result="acquired|busy|fail_open"}` (registered with the first booking after a start),
+`booking_hold_admission_wait_seconds`. State changes
+are logged at WARN (`Circuit breaker <name> changed state ...`); a fail-open lock logs a WARN at most once a minute.
+A lock key exists only while a booking is being created; if the holder crashes, Redis expires it after the lease.
+
+After a dependency comes back, bookings recover once discovery lists it again (Eureka fetch every 30 s) plus at most
+one open period (15 s). On the Test overlay that was 37–54 s after hotel-service reported healthy.
+
+### Rollback
+
+1. `CIRCUIT_BREAKERS_ENABLED=false` and/or `HOLD_ADMISSION_ENABLED=false`, then recreate the service. Nothing is stored
+   in the database, so no data needs to change.
+2. Or deploy the previous images. The frontend tolerates both answers: without this change it never sees
+   `INVENTORY_BUSY`.
+
+### Smoke and load (Test overlay only, hold the stack lease)
+
+```powershell
+.\docker\stack.ps1 -Test -Action Build -Scope App -Service booking-service,order-service,api-gateway
+.\docker\stack.ps1 -Test -Action Up -Scope App -Service booking-service,order-service,api-gateway
+python -X utf8 docker/booking-resilience-smoke.py                  # stops and restarts hotel-service
+python -X utf8 docker/booking-resilience-smoke.py --skip-outage    # only the 50-request admission burst
+python -X utf8 docker/booking-hold-burst.py                        # k6 burst, lock on then off (needs grafana/k6)
+python -X utf8 docker/booking-security-smoke.py
+python -X utf8 docker/order-saga-smoke.py
+```
+
+`booking-resilience-smoke.py` checks: exactly the free rooms are held in a 50-request burst, the rest are 409 or 429,
+no lock key remains, the `hotel-catalog` breaker opens while hotel-service is stopped and then answers 503 with
+`Retry-After` in under 200 ms without writing bookings, and bookings succeed again after the restart. Its
+payment-during-outage case and most `order-saga-smoke.py` scenarios need `VNPAY_TMN_CODE` / `VNPAY_HASH_SECRET` in
+`.env.test` and report `NEEDS_ENVIRONMENT` otherwise. Results are in `performance/README.md`.

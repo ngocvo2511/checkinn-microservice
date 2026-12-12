@@ -17,7 +17,7 @@ class BookingValidationControllerTest {
         var service=mock(BookingService.class);
         var json=org.springframework.http.converter.json.Jackson2ObjectMapperBuilder.json();
         new com.example.bookingservice.config.ApiJsonConfig().strictIntegerInput().customize(json);
-        var mvc=MockMvcBuilders.standaloneSetup(new BookingController(service,mock(CancellationPolicy.class)))
+        var mvc=MockMvcBuilders.standaloneSetup(new BookingController(service,mock(CancellationPolicy.class),com.example.bookingservice.admission.TestAdmission.disabled()))
             .setControllerAdvice(new ValidationAdvice()).setMessageConverters(new org.springframework.http.converter.json.MappingJackson2HttpMessageConverter(json.build())).build();
         mvc.perform(post("/api/bookings").contentType("application/json").content(body))
             .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fieldErrors").isMap());

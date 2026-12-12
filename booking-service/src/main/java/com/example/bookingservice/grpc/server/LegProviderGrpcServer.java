@@ -19,6 +19,8 @@ import com.checkinn.leg.v1.QuoteResponse;
 import com.checkinn.leg.v1.ReleaseOutcome;
 import com.checkinn.leg.v1.ReleaseRequest;
 import com.checkinn.leg.v1.ReleaseResponse;
+import com.example.bookingservice.admission.HoldAdmission;
+import com.example.bookingservice.admission.InventoryBusyException;
 import com.example.bookingservice.leg.HotelLegService;
 import com.example.bookingservice.leg.HotelLegService.Quote;
 import com.example.bookingservice.leg.HotelLegService.Rooms;
@@ -50,11 +52,13 @@ public class LegProviderGrpcServer extends LegProviderGrpc.LegProviderImplBase {
     private final HotelLegService legs;
     private final LegCommandReceipts receipts;
     private final TransactionTemplate tx;
+    private final HoldAdmission admission;
 
-    public LegProviderGrpcServer(HotelLegService legs, LegCommandReceipts receipts, TransactionTemplate tx) {
+    public LegProviderGrpcServer(HotelLegService legs, LegCommandReceipts receipts, TransactionTemplate tx, HoldAdmission admission) {
         this.legs = legs;
         this.receipts = receipts;
         this.tx = tx;
+        this.admission = admission;
     }
 
     @Override
@@ -66,7 +70,7 @@ public class LegProviderGrpcServer extends LegProviderGrpc.LegProviderImplBase {
 
     @Override
     public void hold(HoldRequest request, StreamObserver<HoldResponse> observer) {
-        respond(observer, () -> inTransaction(() -> {
+        respond(observer, () -> admission.withRoomType(roomTypeOf(request), () -> inTransaction(() -> {
             UUID commandId = uuid(request.getCommandId(), "command_id");
             return receipts.execute(commandId, "HOLD", request.toByteArray(), HoldResponse.parser(), () -> {
                 Rooms rooms = rooms(request.getItem());
@@ -85,7 +89,11 @@ public class LegProviderGrpcServer extends LegProviderGrpc.LegProviderImplBase {
                 if (result.currentQuote() != null) builder.setCurrentQuote(proto(result.currentQuote()));
                 return builder.build();
             });
-        }));
+        })));
+    }
+
+    private static String roomTypeOf(HoldRequest request) {
+        return request.getItem().getItemCase() == LegItem.ItemCase.HOTEL ? request.getItem().getHotel().getRoomTypeId() : null;
     }
 
     @Override
@@ -144,6 +152,9 @@ public class LegProviderGrpcServer extends LegProviderGrpc.LegProviderImplBase {
             response = work.get();
         } catch (StatusRuntimeException status) {
             observer.onError(status);
+            return;
+        } catch (InventoryBusyException busy) {
+            observer.onError(Status.UNAVAILABLE.withDescription(InventoryBusyException.CODE).asRuntimeException());
             return;
         } catch (LegCommandReceipts.IdempotencyConflict conflict) {
             observer.onError(Status.ALREADY_EXISTS.withDescription("IDEMPOTENCY_CONFLICT").asRuntimeException());

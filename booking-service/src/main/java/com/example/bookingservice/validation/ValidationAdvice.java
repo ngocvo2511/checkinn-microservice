@@ -28,6 +28,11 @@ public class ValidationAdvice {
         return ResponseEntity.status(409).body(com.example.bookingservice.api.ApiErrorSupport.body(409,req.getRequestURI(),
                 Map.of("code",com.example.bookingservice.booking.service.OrderBackedBookings.CODE,"message",ex.getReason())));
     }
+    @ExceptionHandler(com.example.bookingservice.admission.InventoryBusyException.class)
+    public ResponseEntity<Map<String,Object>> busy(com.example.bookingservice.admission.InventoryBusyException ex,HttpServletRequest req) {
+        return ResponseEntity.status(ex.getStatusCode()).headers(ex.getHeaders()).body(com.example.bookingservice.api.ApiErrorSupport.body(429,req.getRequestURI(),
+                Map.of("code",com.example.bookingservice.admission.InventoryBusyException.CODE,"message",ex.getReason())));
+    }
     @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
     public ResponseEntity<Map<String,Object>> status(org.springframework.web.server.ResponseStatusException ex,HttpServletRequest req) {
         return ResponseEntity.status(ex.getStatusCode()).headers(ex.getHeaders()).body(com.example.bookingservice.api.ApiErrorSupport.body(ex.getStatusCode().value(),req.getRequestURI(),Map.of("message",ex.getReason()==null?"Request failed":ex.getReason())));

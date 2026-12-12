@@ -62,38 +62,38 @@ class AuthFailureBoundaryTest {
     }
     @Test void forgotPasswordDoesNotClaimSuccessWhenOtpGenerationReportsFailure() {
         var otp=mock(OtpService.class);when(otp.generateAndSendOtp(email)).thenReturn(Map.of("success",false,"message","Known refusal"));
-        var response=new AuthController(mock(AuthService.class),otp).forgotPassword(email);
+        var response=new AuthController(mock(AuthService.class),otp,mock(com.example.authservice.service.SessionService.class),new com.example.authservice.controller.RefreshCookies(true)).forgotPassword(email);
         assertThat(response.getBody()).containsEntry("success",false);
     }
     @Test void forgotPasswordPreserves503WithoutReflectingInternalDetails() {
         var otp=mock(OtpService.class);when(otp.generateAndSendOtp(email)).thenThrow(new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,detail));
-        var response=new AuthController(mock(AuthService.class),otp).forgotPassword(email);
+        var response=new AuthController(mock(AuthService.class),otp,mock(com.example.authservice.service.SessionService.class),new com.example.authservice.controller.RefreshCookies(true)).forgotPassword(email);
         assertThat(response.getStatusCode().value()).isEqualTo(503);assertThat(response.getBody()).containsEntry("success",false);
         assertThat(response.getBody().get("message").toString()).doesNotContain(detail);
     }
     @Test void resetDependencyFailureKeeps503AndDoesNotCallPasswordMutation() {
         var otp=mock(OtpService.class);var auth=mock(AuthService.class);
         when(otp.verifyOtp(email,"synthetic-challenge")).thenThrow(new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,detail));
-        var response=new AuthController(auth,otp).resetPassword(Map.of("email",email,"otpCode","synthetic-challenge","newPassword","synthetic-unused-marker"));
+        var response=new AuthController(auth,otp,mock(com.example.authservice.service.SessionService.class),new com.example.authservice.controller.RefreshCookies(true)).resetPassword(Map.of("email",email,"otpCode","synthetic-challenge","newPassword","synthetic-unused-marker"));
         assertThat(response.getStatusCode().value()).isEqualTo(503);assertThat(response.getBody()).containsEntry("success",false);
         assertThat(response.getBody().get("message").toString()).doesNotContain(detail);verifyNoInteractions(auth);
     }
     @Test void unexpectedResetFailureKeeps500AndDoesNotExposeTheCause() {
         var otp=mock(OtpService.class);when(otp.verifyOtp(any(),any())).thenThrow(new RuntimeException(detail));
-        var response=new AuthController(mock(AuthService.class),otp).resetPassword(Map.of("email",email,"otpCode","synthetic-challenge","newPassword","synthetic-unused-marker"));
+        var response=new AuthController(mock(AuthService.class),otp,mock(com.example.authservice.service.SessionService.class),new com.example.authservice.controller.RefreshCookies(true)).resetPassword(Map.of("email",email,"otpCode","synthetic-challenge","newPassword","synthetic-unused-marker"));
         assertThat(response.getStatusCode().value()).isEqualTo(500);assertThat(response.getBody()).containsEntry("success",false);
         assertThat(response.getBody().get("message").toString()).doesNotContain(detail);
     }
     @Test void knownInvalidOtpKeepsExistingFalseResultAndNeverResetsPassword() {
         var otp=mock(OtpService.class);var auth=mock(AuthService.class);
         when(otp.verifyOtp(any(),any())).thenReturn(OtpVerificationResponse.builder().verified(false).message("Invalid OTP").build());
-        var response=new AuthController(auth,otp).resetPassword(Map.of("email",email,"otpCode","synthetic-challenge","newPassword","synthetic-unused-marker"));
+        var response=new AuthController(auth,otp,mock(com.example.authservice.service.SessionService.class),new com.example.authservice.controller.RefreshCookies(true)).resetPassword(Map.of("email",email,"otpCode","synthetic-challenge","newPassword","synthetic-unused-marker"));
         assertThat(response.getStatusCode().value()).isEqualTo(200);assertThat(response.getBody()).containsEntry("success",false);verifyNoInteractions(auth);
     }
     @ParameterizedTest @ValueSource(strings={"login","register","reset"})
     void unexpectedAccountFailureIsNotClientValidationOrBadCredentials(String action) {
         var users=mock(com.example.authservice.service.UserGrpcClient.class);
-        var auth=new AuthService(users,mock(com.example.authservice.service.JwtService.class),mock(com.example.authservice.service.TokenRevocationService.class));
+        var auth=new AuthService(users,mock(com.example.authservice.service.JwtService.class),mock(com.example.authservice.service.TokenRevocationService.class),mock(com.example.authservice.service.RefreshTokenStore.class));
         doThrow(new IllegalStateException(detail)).when(users).login(any(),any());
         doThrow(new IllegalStateException(detail)).when(users).register(any(),any(),any(),any(),any());
         doThrow(new IllegalStateException(detail)).when(users).resetPassword(any(),any());
@@ -111,7 +111,7 @@ class AuthFailureBoundaryTest {
     @ParameterizedTest @ValueSource(strings={"request","identity","password"})
     void missingLoginFieldsAreClientValidationWithoutAccountCalls(String missing) {
         var users=mock(com.example.authservice.service.UserGrpcClient.class);
-        var auth=new AuthService(users,mock(com.example.authservice.service.JwtService.class),mock(com.example.authservice.service.TokenRevocationService.class));
+        var auth=new AuthService(users,mock(com.example.authservice.service.JwtService.class),mock(com.example.authservice.service.TokenRevocationService.class),mock(com.example.authservice.service.RefreshTokenStore.class));
         var request=new com.example.authservice.dto.LoginRequestDto();request.setUsernameOrEmail(email);request.setPassword("synthetic-unused-marker");
         if(missing.equals("identity"))request.setUsernameOrEmail(null);
         if(missing.equals("password"))request.setPassword(null);
@@ -124,12 +124,12 @@ class AuthFailureBoundaryTest {
         var request=new com.example.authservice.dto.LoginRequestDto();request.setUsernameOrEmail(email);request.setPassword("legacy");
         var id=java.util.UUID.randomUUID();when(users.login(email,"legacy")).thenReturn(com.checkinn.user.grpc.UserResponse.newBuilder().setId(id.toString()).setRole("USER").build());
         when(jwt.generateToken(id,"USER","")).thenReturn("synthetic-token-marker");
-        assertThat(new AuthService(users,jwt,mock(com.example.authservice.service.TokenRevocationService.class)).login(request).getToken()).isEqualTo("synthetic-token-marker");
+        assertThat(new AuthService(users,jwt,mock(com.example.authservice.service.TokenRevocationService.class),mock(com.example.authservice.service.RefreshTokenStore.class)).login(request).response().getToken()).isEqualTo("synthetic-token-marker");
     }
     @ParameterizedTest @ValueSource(strings={"INTERNAL","UNKNOWN"})
     void accountServerFaultIsNotAnInvalidCredentialResponse(String code) {
         var users=mock(com.example.authservice.service.UserGrpcClient.class);
-        var auth=new AuthService(users,mock(com.example.authservice.service.JwtService.class),mock(com.example.authservice.service.TokenRevocationService.class));
+        var auth=new AuthService(users,mock(com.example.authservice.service.JwtService.class),mock(com.example.authservice.service.TokenRevocationService.class),mock(com.example.authservice.service.RefreshTokenStore.class));
         var request=new com.example.authservice.dto.LoginRequestDto();request.setUsernameOrEmail(email);request.setPassword("synthetic-unused-marker");
         var status=io.grpc.Status.fromCode(io.grpc.Status.Code.valueOf(code)).withDescription(detail);
         when(users.login(any(),any())).thenThrow(status.asRuntimeException());

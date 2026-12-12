@@ -3,6 +3,8 @@ package com.example.notificationservice.service;
 import com.example.notificationservice.model.order.OrderConfirmedNotification;
 import com.example.notificationservice.model.order.OrderLegCancelledNotification;
 import com.example.notificationservice.model.order.OrderLegLine;
+import com.example.notificationservice.model.order.OrderLegReminderLine;
+import com.example.notificationservice.model.order.OrderLegReminderNotification;
 import com.example.notificationservice.model.order.OrderRefundCompletedNotification;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
@@ -26,6 +28,7 @@ class OrderEmailRenderer {
 
     private static final String FALLBACK_NAME = "bạn";
     private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final TemplateEngine templateEngine;
@@ -76,6 +79,32 @@ class OrderEmailRenderer {
         context.setVariable("externalRef", blankToNull(event.externalRef()));
         context.setVariable("completedAt", dateTime(event.completedAt()));
         return new Rendered("Hoàn tiền thành công - CheckInn", templateEngine.process("order-refund-completed", context));
+    }
+
+    Rendered legReminder(OrderLegReminderNotification event, String frontendBaseUrl) {
+        OrderLegReminderLine leg = event.leg();
+        String legType = leg == null ? null : leg.legType();
+        String title = leg == null ? "" : orElse(leg.title(), "");
+        // Hotel and tour startsAt is local midnight of the start day, not a clock time, so an hour would be misleading.
+        boolean dateOnly = "HOTEL".equals(legType) || "TOUR".equals(legType);
+        Instant startsAt = leg == null ? null : leg.startsAt();
+        String start = startsAt == null ? null
+                : dateOnly ? DATE.format(startsAt.atZone(ZONE)) : dateTime(startsAt);
+        Context context = base(event.userName(), event.orderId());
+        context.setVariable("orderTitle", orElse(event.orderTitle(), "của bạn"));
+        context.setVariable("leg", new LegView(legTypeLabel(legType), title, leg == null ? null : blankToNull(leg.subtitle()), null));
+        context.setVariable("startLabel", "HOTEL".equals(legType) ? "Ngày nhận phòng" : dateOnly ? "Ngày khởi hành" : "Khởi hành");
+        context.setVariable("start", start);
+        context.setVariable("orderUrl", orderUrl(frontendBaseUrl, event.orderUrlPath()));
+        String day = startsAt == null ? "" : " ngày " + DATE.format(startsAt.atZone(ZONE));
+        String subject = "Nhắc lịch: " + orElse(title, legTypeLabel(legType)) + day + " - CheckInn";
+        return new Rendered(subject, templateEngine.process("order-leg-reminder", context));
+    }
+
+    private static String orderUrl(String baseUrl, String path) {
+        String base = baseUrl == null ? "" : baseUrl.replaceAll("/+$", "");
+        if (path == null || path.isBlank()) return base;
+        return base + (path.startsWith("/") ? path : "/" + path);
     }
 
     static String vnd(long amount) {

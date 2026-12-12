@@ -30,8 +30,12 @@ spring:
             allowedOrigins:
               - "http://localhost:3000"
               - "http://127.0.0.1:3000"
-            allowedMethods: "*"
-            allowedHeaders: "*"
+            allowedMethods:
+              - "*"
+            allowedHeaders:
+              - "*"
+            exposedHeaders:
+              - "Retry-After"
             allowCredentials: true
       routes:
         - id: auth-service
@@ -44,9 +48,7 @@ spring:
           uri: lb://user-service
           predicates:
             - Path=/api/user/**, /api/loyalty-points/**
-          filters:
-            # Keep the original path because user-service already exposes /api/user/**
-            # Removing the RewritePath avoids stripping the prefix and causing 400/404 downstream
+          # No RewritePath: user-service already exposes /api/user/**, so stripping the prefix would cause 400/404 downstream
         - id: hotel-service
           uri: lb://hotel-service
           predicates:

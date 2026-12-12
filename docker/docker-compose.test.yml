@@ -49,6 +49,11 @@ services:
     depends_on:
       postgres-test: {condition: service_healthy}
 
+  auth-service:
+    environment:
+      JWT_ACCESS_TTL: ${AUTH_TEST_ACCESS_TTL:-PT1M}
+      REFRESH_GRACE: PT10S
+
   hotel-service:
     environment:
       SPRING_PROFILES_ACTIVE: canonical
@@ -199,6 +204,7 @@ services:
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 4
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 1
       ORDER_HOLDING_DEADLINE: 2m
+      ORDER_REMINDERS_FIXED_DELAY: PT5S
     depends_on:
       postgres-test: {condition: service_healthy}
       travel-db-init: {condition: service_completed_successfully}
