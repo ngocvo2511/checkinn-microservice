@@ -23,9 +23,8 @@ public class RevenueCashFlows {
         return readScope(hotelId==null?null:Set.of(hotelId),from,to);
     }
     public List<PaymentRecord> readOwner(String ownerId,LocalDate from,LocalDate to) {
-        var ids=jdbc.queryForList("SELECT hotel_id::text FROM payment_records UNION SELECT hotel_id::text FROM revenue_cash_transactions UNION SELECT hotel_id::text FROM revenue_cashflow_gaps UNION SELECT payload->>'hotelId' FROM revenue_event_receipts WHERE kind='PAYMENT' AND disposition='REVIEW_REQUIRED'",String.class);
         Set<String> owned=new HashSet<>();
-        for(String id:ids)if(id!=null && ownerId.equals(hotels.getHotelInfo(id).ownerId()))owned.add(id);
+        for(var hotel:hotels.ownerHotels(ownerId))owned.add(hotel.id());
         return readScope(owned,from,to);
     }
     private List<PaymentRecord> readScope(Set<String> ids,LocalDate from,LocalDate to) {

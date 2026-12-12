@@ -5,6 +5,6 @@ import java.math.BigDecimal;
 public record GrowthMetrics(
         BigDecimal currentPeriod,
         BigDecimal previousPeriod,
-        double growthRate,
+        Double growthRate,
         BigDecimal growthAmount
 ) {}

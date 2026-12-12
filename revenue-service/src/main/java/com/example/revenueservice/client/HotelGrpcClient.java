@@ -16,6 +16,9 @@ public class HotelGrpcClient {
         var hotel = catalog.hotel(id);
         return new HotelOwnerInfo(hotel.name(), hotel.ownerId(), hotel.city());
     }
+    public java.util.List<InternalHotelReportClient.OwnerHotel> ownerHotels(String ownerId) {
+        return catalog.ownerHotels(ownerId);
+    }
     public GetHotelByIdResponse getHotelById(String id) {
         var hotel = catalog.hotel(id);
         var result = GetHotelByIdResponse.newBuilder().setId(hotel.id()).setOwnerId(hotel.ownerId())
