@@ -575,26 +575,64 @@ class PaymentServiceTest {
         assertThat(first.replay()).isFalse();
         assertThat(replay.replay()).isTrue();
         assertThat(replaced.getStatus()).isEqualTo(PaymentStatus.COMPLETED);
-        verify(refundRequests, times(1)).requestBySystem(id("payment-old"), "ALREADY_PAID_BY_ANOTHER_PAYMENT");
+        verify(refundRequests, times(1)).requestBySystem(id("payment-old"), "REPLACED_ATTEMPT");
+        assertThat(replaced.isUnapplied()).isTrue();
         assertThat(booking.getPaidAmount()).isEqualByComparingTo("1000000");
         assertThat(booking.getPaidReservationStatus()).isEqualTo("V1_PENDING");
         assertThat(booking.getPaidReservationPaymentId()).isEqualTo(id("payment-new"));
         verify(eventPublisher, times(1)).publishPaymentCompleted(any());
     }
 
-    @Test void replacedAttemptPaidBeforeTheNewAttemptIsApplied() {
+    @Test void replacedAttemptPaidFirstIsParkedAndTheNewAttemptStaysPayable() {
         var booking = payableBooking(java.time.LocalDateTime.now().plusMinutes(10));
         booking.setStatus(BookingStatus.PENDING_PAYMENT);
         var replaced = vnPayAttempt("payment-old", PaymentStatus.CANCELLED);
         replaced.setReplacedBy(id("payment-new"));
         stubCallback(booking, replaced);
+        var replacement = vnPayAttempt("payment-new", PaymentStatus.PENDING);
+        when(paymentRepository.findBookingIdByVnpayOrderId("payment-new")).thenReturn(Optional.of(id("booking-1")));
+        when(paymentRepository.findByVnpayOrderIdForUpdate("payment-new")).thenReturn(Optional.of(replacement));
 
         paymentService.processVNPayCallback("payment-old", "00", "222222222");
 
+        assertThat(replaced.getStatus()).isEqualTo(PaymentStatus.COMPLETED);
+        assertThat(replaced.isUnapplied()).isTrue();
+        verify(refundRequests, times(1)).requestBySystem(id("payment-old"), "REPLACED_ATTEMPT");
+        assertThat(booking.getPaidAmount()).isEqualByComparingTo("0");
+        assertThat(booking.getPaidReservationStatus()).isNull();
+
+        paymentService.processVNPayCallback("payment-new", "00", "333333333");
+
+        assertThat(replacement.isUnapplied()).isFalse();
         assertThat(booking.getPaidAmount()).isEqualByComparingTo("1000000");
         assertThat(booking.getPaidReservationStatus()).isEqualTo("V1_PENDING");
-        assertThat(booking.getPaidReservationPaymentId()).isEqualTo(id("payment-old"));
-        verify(refundRequests, never()).requestBySystem(any(), any());
+        assertThat(booking.getPaidReservationPaymentId()).isEqualTo(id("payment-new"));
+        verify(refundRequests, never()).requestBySystem(org.mockito.ArgumentMatchers.eq(id("payment-new")), any());
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"V1_REVIEW_REQUIRED", "V1_PENDING"})
+    void latePaymentOnACancelledBookingKeepsAnOpenReservationState(String state) {
+        var booking = payableBooking(null);
+        booking.setStatus(BookingStatus.CANCELLED);
+        booking.setPaidReservationStatus(state);
+        booking.setPaidReservationLastError("INVENTORY_RECONCILIATION_REQUIRED");
+        var payment = vnPayAttempt("payment-1", PaymentStatus.CANCELLED);
+        stubCallback(booking, payment);
+        paymentService.processVNPayCallback("payment-1", "00", "123456789");
+        verify(refundRequests, times(1)).requestBySystem(id("payment-1"), "BOOKING_CANCELLED");
+        assertThat(booking.getPaidReservationStatus()).isEqualTo(state);
+        assertThat(booking.getPaidReservationLastError()).isEqualTo("INVENTORY_RECONCILIATION_REQUIRED");
+        assertThat(payment.isUnapplied()).isFalse();
+    }
+
+    @Test void latePaymentAfterAReleaseMarksRefundPending() {
+        var booking = payableBooking(null);
+        booking.setStatus(BookingStatus.CANCELLED);
+        booking.setPaidReservationStatus("V1_RELEASED");
+        stubCallback(booking, vnPayAttempt("payment-1", PaymentStatus.CANCELLED));
+        paymentService.processVNPayCallback("payment-1", "00", "123456789");
+        assertThat(booking.getPaidReservationStatus()).isEqualTo("V1_REFUND_PENDING");
     }
 
     @Test void attemptReplacedByPayAtHotelIsRefundedWithoutTouchingTheOnsiteReservation() {
@@ -607,7 +645,8 @@ class PaymentServiceTest {
 
         paymentService.processVNPayCallback("payment-old", "00", "222222222");
 
-        verify(refundRequests, times(1)).requestBySystem(id("payment-old"), "REPLACED_BY_PAY_AT_HOTEL");
+        verify(refundRequests, times(1)).requestBySystem(id("payment-old"), "REPLACED_ATTEMPT");
+        assertThat(replaced.isUnapplied()).isTrue();
         assertThat(booking.getPaidAmount()).isEqualByComparingTo("0");
         assertThat(booking.getPaidReservationStatus()).isNull();
         assertThat(booking.getStatus()).isEqualTo(BookingStatus.CONFIRMED);
@@ -625,5 +664,20 @@ class PaymentServiceTest {
         assertThat(replaced.getStatus()).isEqualTo(PaymentStatus.FAILED);
         assertThat(booking.getStatus()).isEqualTo(BookingStatus.PENDING_PAYMENT);
         verify(bookingRepository, never()).save(any());
+    }
+
+    @Test void secondPaidAttemptIsUnappliedAndCountedOnce() {
+        var booking = payableBooking(null);
+        booking.setStatus(BookingStatus.CONFIRMED);
+        booking.setPaidAmount(new BigDecimal("1000000"));
+        booking.setPaidReservationStatus("V1_CONFIRMED");
+        var second = vnPayAttempt("payment-2", PaymentStatus.PENDING);
+        stubCallback(booking, second);
+        paymentService.processVNPayCallback("payment-2", "00", "444444444");
+        paymentService.processVNPayCallback("payment-2", "00", "444444444");
+        assertThat(second.isUnapplied()).isTrue();
+        verify(refundRequests, times(1)).requestBySystem(id("payment-2"), "ALREADY_PAID_BY_ANOTHER_PAYMENT");
+        assertThat(booking.getPaidAmount()).isEqualByComparingTo("1000000");
+        assertThat(booking.getPaidReservationStatus()).isEqualTo("V1_CONFIRMED");
     }
 }

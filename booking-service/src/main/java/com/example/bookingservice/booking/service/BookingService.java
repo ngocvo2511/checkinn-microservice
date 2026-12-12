@@ -471,6 +471,9 @@ public class BookingService {
             throw new IllegalArgumentException("Cannot cancel booking with status: " + booking.getStatus());
         }
         var payment = paymentRepository.findFirstByBookingIdOrderByCreatedAtDesc(bookingId).orElse(null);
+        // Unapplied duplicates carry their own system refund request; cancellation refunds the applied receipt.
+        if (payment != null && payment.isUnapplied())
+            payment = paymentRepository.findFirstByBookingIdAndUnappliedFalseOrderByCreatedAtDesc(bookingId).orElse(null);
         boolean paid = (booking.getPaidAmount() != null && booking.getPaidAmount().signum() > 0)
                 || (payment != null && payment.getStatus() == com.example.bookingservice.payment.enums.PaymentStatus.COMPLETED);
         if (!reviewed && ((paid && !cancellationPolicy.freeCancellationAllowed(booking))

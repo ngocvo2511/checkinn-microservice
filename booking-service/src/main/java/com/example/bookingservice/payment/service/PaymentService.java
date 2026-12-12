@@ -231,13 +231,18 @@ public class PaymentService {
             if (booking.getStatus() == BookingStatus.CANCELLED) {
                 // Cancelled bookings keep every receipt in paidAmount so each refund can be executed against it.
                 booking.setPaidAmount(previouslyPaid.add(payment.getAmount()));
-                // An earlier receipt still being released owns the reservation state; it parks itself when done.
-                parkForRefund(booking, payment, "BOOKING_CANCELLED",
-                        !"V1_PENDING".equals(booking.getPaidReservationStatus()));
+                // Only a settled or empty reservation state is replaced. A release still queued or an inventory review
+                // keeps its state; this receipt is tracked by its own refund request either way.
+                parkForRefund(booking, payment, "BOOKING_CANCELLED", java.util.Arrays.asList(null, "V1_RELEASED",
+                        com.example.bookingservice.booking.service.PaidReservationService.REFUND_PENDING)
+                        .contains(booking.getPaidReservationStatus()));
                 bookingRepository.save(booking);
-            } else if (!canApplyVnPayReceipt(booking)) {
+            } else if (payment.getReplacedBy() != null || !canApplyVnPayReceipt(booking)) {
                 // paidAmount stays at the applied receipt: loyalty, onsite and paid-reservation checks compare it to the total.
-                parkForRefund(booking, payment, previouslyPaid.signum() > 0 ? "ALREADY_PAID_BY_ANOTHER_PAYMENT"
+                // A replaced attempt is never applied: the attempt that replaced it may still be paid or be pay-at-hotel.
+                payment.setUnapplied(true);
+                parkForRefund(booking, payment, payment.getReplacedBy() != null ? "REPLACED_ATTEMPT"
+                        : previouslyPaid.signum() > 0 ? "ALREADY_PAID_BY_ANOTHER_PAYMENT"
                         : booking.getOnsiteReservationStatus() != null ? "REPLACED_BY_PAY_AT_HOTEL" : "BOOKING_NOT_PAYABLE", false);
             } else {
                 booking.setPaidAmount(previouslyPaid.add(payment.getAmount()));
@@ -343,7 +348,7 @@ public class PaymentService {
             Payment p=paymentRepository.findByIdForUpdate(paymentId).orElseThrow();
             var r=refundRequests.get(paymentId);
             if (r.getStatus()==com.example.bookingservice.payment.refund.RefundRequest.Status.REFUNDED) {
-                if (!paymentId.equals(r.getPaymentId()) || !bookingId.equals(r.getBookingId()) || r.getAmount()==null || r.getAmount().compareTo(p.getAmount())!=0 || b.getStatus()!=BookingStatus.CANCELLED || p.getStatus()!=PaymentStatus.REFUNDED || !"SANDBOX_INTERNAL".equals(r.getExecutionMode()))
+                if (!paymentId.equals(r.getPaymentId()) || !bookingId.equals(r.getBookingId()) || r.getAmount()==null || r.getAmount().compareTo(p.getAmount())!=0 || (!p.isUnapplied() && b.getStatus()!=BookingStatus.CANCELLED) || p.getStatus()!=PaymentStatus.REFUNDED || !"SANDBOX_INTERNAL".equals(r.getExecutionMode()))
                     throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"Refund requires review");
                 return toPaymentResponse(p);
             }
@@ -358,7 +363,7 @@ public class PaymentService {
             r.setStatus(com.example.bookingservice.payment.refund.RefundRequest.Status.REFUNDED);
             r.setExecutionMode("SANDBOX_INTERNAL");r.setRefundedAt(completed);
             p.setStatus(PaymentStatus.REFUNDED);
-            b.setPaidAmount(b.getPaidAmount().subtract(r.getAmount()));
+            if (!p.isUnapplied()) b.setPaidAmount(b.getPaidAmount().subtract(r.getAmount()));
             var event=buildPaymentEvent(b,p,PaymentStatus.REFUNDED.name()).toBuilder()
                 .transactionId("sandbox-refund:"+r.getId()).transactionAt(completed)
                 .executionMode("SANDBOX_INTERNAL").currency("VND").build();

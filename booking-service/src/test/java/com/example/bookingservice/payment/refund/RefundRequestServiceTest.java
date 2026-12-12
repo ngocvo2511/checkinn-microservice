@@ -70,6 +70,35 @@ class RefundRequestServiceTest {
                 .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
         verify(requests, never()).save(any());
     }
+    @Test void unappliedDuplicateCanBeApprovedExecutedAndRejectedWhileTheBookingStaysConfirmed() {
+        booking.setStatus(BookingStatus.CONFIRMED);
+        payment.setUnapplied(true);
+        var request = validRequest();
+        when(requests.findByPaymentId(id("payment-1"))).thenReturn(Optional.of(request));
+        service.approve(id("payment-1"), id("administrator-1"));
+        assertThat(request.getStatus()).isEqualTo(RefundRequest.Status.APPROVED_PENDING_EXECUTION);
+        service.validateExecution(id("payment-1"));
+        request.setStatus(RefundRequest.Status.REQUESTED);
+        assertThat(service.reject(id("payment-1"), wire("administrator-1")).getStatus()).isEqualTo(RefundRequest.Status.REJECTED);
+        assertThat(booking.getStatus()).isEqualTo(BookingStatus.CONFIRMED);
+        assertThat(booking.getPaidAmount()).isEqualByComparingTo("1000000");
+    }
+    @Test void unappliedMoneyNeedsNoLedgerEntryButAppliedMoneyStillDoes() {
+        booking.setPaidAmount(BigDecimal.ZERO);
+        var request = validRequest();
+        when(requests.findByPaymentId(id("payment-1"))).thenReturn(Optional.of(request));
+        assertThatThrownBy(() -> service.approve(id("payment-1"), id("administrator-1")))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
+        payment.setUnapplied(true);
+        service.approve(id("payment-1"), id("administrator-1"));
+        assertThat(request.getStatus()).isEqualTo(RefundRequest.Status.APPROVED_PENDING_EXECUTION);
+    }
+    @Test void appliedPaymentStillNeedsACancelledBooking() {
+        booking.setStatus(BookingStatus.CONFIRMED);
+        when(requests.findByPaymentId(id("payment-1"))).thenReturn(Optional.of(validRequest()));
+        assertThatThrownBy(() -> service.approve(id("payment-1"), id("administrator-1")))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
+    }
     @Test void unpaidPaymentCannotCreateRefundRequest() {
         payment.setStatus(PaymentStatus.ONSITE_PENDING);
         assertThatThrownBy(() -> service.request(id("payment-1"), id("customer-1"), "Request"))

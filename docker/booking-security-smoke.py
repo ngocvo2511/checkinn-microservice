@@ -186,6 +186,25 @@ def vnpay_checks(config, key):
         check(sql('checkinn_booking', "SELECT paid_amount FROM bookings WHERE id='" + paid + "'") in ('1000000', '1000000.00'),
               'IPN replay counts the amount once')
 
+        # Abandoned attempt A is replaced by B; B is paid first, then the guest completes A's old tab.
+        dup = create()
+        _, _, first_order = init(dup)
+        _, _, second_order = init(dup)
+        check(sql('checkinn_booking', "SELECT status||'|'||replaced_by FROM payments WHERE id='" + first_order + "'")
+              == 'CANCELLED|' + second_order, 'a new attempt replaces the abandoned pending attempt')
+        check(rsp(ipn_query(second_order)) == '00', 'the replacing attempt is paid')
+        check(paid_state(dup) == 'V1_CONFIRMED', 'the replacing attempt confirms the booking')
+        check(rsp(ipn_query(first_order)) == '00', 'the replaced attempt paid later is recorded')
+        check(sql('checkinn_booking', "SELECT p.status||'|'||p.unapplied||'|'||r.status||'|'||r.requested_by FROM payments p "
+                  "JOIN refund_requests r ON r.payment_id=p.id WHERE p.id='" + first_order + "'")
+              == 'COMPLETED|true|REQUESTED|' + SYSTEM_REFUND_ACTOR, 'the replaced attempt is unapplied with a system refund request')
+        admin = str(uuid.uuid4())
+        code, _ = api('POST', '/api/payments/' + first_order + '/refund-request/approve', actor=admin, role='ADMIN')
+        check(code == 200, 'admin approves the duplicate refund while the booking stays confirmed')
+        check(sql('checkinn_booking', "SELECT b.status||'|'||b.paid_amount::numeric(38,0)||'|'||r.status FROM bookings b "
+                  "JOIN refund_requests r ON r.booking_id=b.id WHERE r.payment_id='" + first_order + "'")
+              == 'CONFIRMED|1000000|APPROVED_PENDING_EXECUTION', 'duplicate approval leaves the booking and paid amount unchanged')
+
         # Same effect as the expiry job: booking and its latest pending attempt cancelled while VNPay still captures.
         late = create()
         _, _, late_order = init(late)

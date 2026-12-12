@@ -42,7 +42,7 @@ public class RefundRequestService {
 
     /**
      * Opens the refund request for VNPay money that cannot be applied to its booking. Unlike {@link #request}, the
-     * booking's paidAmount need not include the payment: a duplicate attempt is deliberately kept out of it.
+     * booking's paidAmount need not include the payment: unapplied money is deliberately kept out of it.
      */
     @Transactional
     public RefundRequest requestBySystem(UUID paymentId, String reasonCode) {
@@ -83,7 +83,7 @@ public class RefundRequestService {
         Payment payment = lockPayment(paymentId);
         requireCompleted(payment);
         var booking = bookings.findByIdForUpdate(payment.getBookingId()).orElseThrow();
-        if (booking.getStatus() != BookingStatus.CANCELLED) {
+        if (!payment.isUnapplied() && booking.getStatus() != BookingStatus.CANCELLED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Cancel the reservation through the reviewed workflow before approving refund");
         }
         RefundRequest request = get(paymentId);
@@ -103,7 +103,7 @@ public class RefundRequestService {
         Payment payment = lockPayment(paymentId);
         requireCompleted(payment);
         var booking = bookings.findByIdForUpdate(payment.getBookingId()).orElseThrow();
-        if (booking.getStatus() != BookingStatus.CANCELLED) {
+        if (!payment.isUnapplied() && booking.getStatus() != BookingStatus.CANCELLED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Refund requires a cancelled reservation");
         }
         RefundRequest request = get(paymentId);
@@ -143,7 +143,9 @@ public class RefundRequestService {
         com.example.bookingservice.booking.service.OrderBackedBookings.requireStandalone(booking);
         var payment = payments.findByIdForUpdate(paymentId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found"));
-        if (payment.getAmount() == null || booking.getPaidAmount() == null || booking.getPaidAmount().compareTo(payment.getAmount()) < 0) {
+        // Unapplied money never entered paidAmount, so neither the ledger check nor a cancelled booking applies to it.
+        if (payment.getAmount() == null || (!payment.isUnapplied() && (booking.getPaidAmount() == null
+                || booking.getPaidAmount().compareTo(payment.getAmount()) < 0))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Received payment amount requires reconciliation");
         }
         return payment;

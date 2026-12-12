@@ -628,6 +628,18 @@ class BookingServiceTest {
         verify(refundRequests).request(id("payment-1"), id("customer-1"), "BOOKING_CANCELLED_STANDARD_24H");
         verify(paymentRepository, never()).save(any());
     }
+    @Test void cancellationRefundsTheAppliedReceiptNotALaterUnappliedDuplicate() {
+        cancellationFixture(true);
+        var duplicate = com.example.bookingservice.payment.entity.Payment.builder().id(id("payment-2")).bookingId(id("booking-1"))
+                .amount(new BigDecimal("1000000")).status(com.example.bookingservice.payment.enums.PaymentStatus.COMPLETED).unapplied(true).build();
+        var applied = com.example.bookingservice.payment.entity.Payment.builder().id(id("payment-1")).bookingId(id("booking-1"))
+                .amount(new BigDecimal("1000000")).status(com.example.bookingservice.payment.enums.PaymentStatus.COMPLETED).build();
+        when(paymentRepository.findFirstByBookingIdOrderByCreatedAtDesc(id("booking-1"))).thenReturn(Optional.of(duplicate));
+        when(paymentRepository.findFirstByBookingIdAndUnappliedFalseOrderByCreatedAtDesc(id("booking-1"))).thenReturn(Optional.of(applied));
+        bookingService.cancelBooking(id("booking-1"), id("customer-1"));
+        verify(refundRequests).request(id("payment-1"), id("customer-1"), "BOOKING_CANCELLED_STANDARD_24H");
+        verify(refundRequests, never()).request(org.mockito.ArgumentMatchers.eq(id("payment-2")), any(), any());
+    }
     @Test void legacyPaidBookingRequiresReviewInsteadOfRetroactivePolicy() {
         Booking booking = cancellationFixture(true); booking.setCancellationPolicyVersion(null);
         assertThatThrownBy(() -> bookingService.cancelBooking(id("booking-1"), id("customer-1")))
