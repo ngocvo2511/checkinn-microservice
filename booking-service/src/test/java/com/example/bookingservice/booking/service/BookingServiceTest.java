@@ -282,6 +282,43 @@ class BookingServiceTest {
     }
 
     @Test
+    void retiredHoldForAnIdempotencyKeyIsRejectedBeforeBookingOrLoyalty() {
+        for (String status : List.of("RELEASED", "EXPIRED", "CANCELLED")) {
+            String room = UUID.randomUUID().toString();
+            var request = baseBookingRequest(List.of(item(room, 1, new BigDecimal("1000000"))));
+            request.setIdempotencyKey(UUID.randomUUID().toString());
+            request.setPointsToUse(100L);
+            when(availabilityClient.holdRooms(any())).thenReturn(
+                    new HoldResponse(id("hold-" + status), status, Instant.now().plusSeconds(900).toString()));
+            when(catalogClient.getRoom(room)).thenReturn(new HotelCatalogClient.Room(room, id("11111111-1111-4111-8111-111111111111"), "Server Room",
+                    new BigDecimal("1000000"), new HotelCatalogClient.Capacity(2, 0), true, 10));
+            when(catalogClient.getHotel("11111111-1111-4111-8111-111111111111")).thenReturn(new HotelCatalogClient.Hotel("11111111-1111-4111-8111-111111111111", "Server Hotel", true, "APPROVED"));
+
+            assertThatThrownBy(() -> bookingService.createBooking(request))
+                    .isInstanceOfSatisfying(IdempotencyKeyRetiredException.class, e -> {
+                        assertThat(e.getStatusCode().value()).isEqualTo(409);
+                        assertThat(IdempotencyKeyRetiredException.CODE).isEqualTo("IDEMPOTENCY_KEY_RETIRED");
+                    });
+        }
+        verify(bookingRepository, never()).save(any());
+        verify(loyaltyPointsClient, never()).reserve(any());
+    }
+
+    @Test
+    void retiredHoldWithoutAnIdempotencyKeyKeepsTheGenericConflict() {
+        String room = UUID.randomUUID().toString();
+        var request = baseBookingRequest(List.of(item(room, 1, new BigDecimal("1000000"))));
+        when(availabilityClient.holdRooms(any())).thenReturn(
+                new HoldResponse(id("hold-r"), "RELEASED", Instant.now().plusSeconds(900).toString()));
+        when(catalogClient.getRoom(room)).thenReturn(new HotelCatalogClient.Room(room, id("11111111-1111-4111-8111-111111111111"), "Server Room",
+                new BigDecimal("1000000"), new HotelCatalogClient.Capacity(2, 0), true, 10));
+        when(catalogClient.getHotel("11111111-1111-4111-8111-111111111111")).thenReturn(new HotelCatalogClient.Hotel("11111111-1111-4111-8111-111111111111", "Server Hotel", true, "APPROVED"));
+        assertThatThrownBy(() -> bookingService.createBooking(request))
+                .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,
+                        e -> assertThat(e).isNotInstanceOf(IdempotencyKeyRetiredException.class));
+    }
+
+    @Test
     void guestBookingListMarksOrderBackedBookingsWithTheirOrderOnly() throws Exception {
         var orderId = id("order-1");
         var standalone = Booking.builder().id(id("standalone")).userId(id("guest")).status(BookingStatus.CONFIRMED)

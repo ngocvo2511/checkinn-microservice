@@ -162,6 +162,10 @@ public class BookingService {
         if(org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive())
             org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(compensation);
         try {
+        if (keyHash != null && holdResponse != null && holdResponse.status() != null
+                && java.util.Set.of("RELEASED", "EXPIRED", "CANCELLED").contains(holdResponse.status())) {
+            throw new IdempotencyKeyRetiredException();
+        }
         requireHoldResponse(holdResponse, null);
         // Calculate total amount
         BigDecimal totalAmount = request.getItems().stream()
