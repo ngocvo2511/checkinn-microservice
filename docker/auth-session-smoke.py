@@ -47,6 +47,8 @@ def main():
                 code,value=api('auth-service','POST','/otp/verify',{'email':email,'otpCode':otp,'purpose':'REGISTER'},gateway=True)
                 check(code==200 and value.get('userId')==user and value.get('token') and value.get('emailVerified') is True,'REGISTER OTP verification returns the login-shaped session')
                 tokens.append(value['token'])
+                code,again=api('auth-service','POST','/otp/verify',{'email':email,'otpCode':otp,'purpose':'REGISTER'},gateway=True)
+                check(not (isinstance(again,dict) and again.get('token')),'REGISTER verify of an already-verified account returns no token')
             # Fixture preparation only: no claim of OTP delivery/verification or real admin provisioning.
             h.sql('checkinn_user',"UPDATE users SET is_email_verified=true,role='"+role+"' WHERE id='"+user+"' AND username='"+username+"'")
             for identifier,gateway in [(email,False),(username,True)]:
@@ -69,6 +71,15 @@ def main():
                 check(api('auth-service','POST','/login',{'usernameOrEmail':email,'password':password},gateway=True)[0]==401,'old password no longer logs in')
                 code,value=api('auth-service','POST','/login',{'usernameOrEmail':email,'password':replacement},gateway=True);tokens.append(value['token'] if code==200 else '')
                 check(code==200 and api('booking-service','GET','/api/bookings/user/'+user,token=value['token'],gateway=True)[0]==200,'new password yields a working session')
+                reset_email=prefix+'reset@example.invalid'
+                code,value=api('auth-service','POST','/register',{'username':prefix+'reset','email':reset_email,'password':password,'fullName':'Synthetic auth fixture'},gateway=True)
+                reset_user=str(uuid.UUID(value['userId']));tokens.append(value['token'])
+                h.sql('checkinn_user',"UPDATE users SET is_email_verified=false WHERE id='"+reset_user+"'")
+                h.run(h.COMPOSE+['exec','-T','redis','redis-cli','SET','auth:session-generation:'+reset_user,str(uuid.uuid4())])
+                otp=h.sql('checkinn_user',"SELECT otp_code FROM otps WHERE email='"+reset_email+"'")
+                code,value=api('auth-service','POST','/otp/verify',{'email':reset_email,'otpCode':otp,'purpose':'REGISTER'},gateway=True)
+                check(code==200 and value.get('token') and api('booking-service','GET','/api/bookings/user/'+reset_user,token=value['token'],gateway=True)[0]==200,'REGISTER verify token after an earlier session reset is accepted by booking-service')
+                tokens.append(value['token'])
     finally:
         # Scope cleanup by generated username prefix; never delete copied accounts or shared queues.
         h.sql('checkinn_user',"DELETE FROM otps WHERE email LIKE '"+prefix+"%@example.invalid'; DELETE FROM user_profiles WHERE user_id IN (SELECT id FROM users WHERE username LIKE '"+prefix+"%'); DELETE FROM users WHERE username LIKE '"+prefix+"%'")

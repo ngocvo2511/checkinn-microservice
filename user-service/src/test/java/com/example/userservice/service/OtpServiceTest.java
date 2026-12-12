@@ -98,6 +98,17 @@ class OtpServiceTest {
         verify(failures).deleteOlderThan(LocalDateTime.now(clock).minus(OtpService.WINDOW));
     }
 
+    @Test void issueAndVerifyTakeThePerEmailLockBeforeReadingTheLogs() {
+        when(otps.findAllForUpdate(EMAIL)).thenReturn(List.of());
+        var order = inOrder(issues, failures);
+        service.generateAndSendOtp(EMAIL);
+        service.verifyOtp(EMAIL, "000000");
+        order.verify(issues).lockEmail(anyString());
+        order.verify(issues).findByEmailHashAndIssuedAtAfterOrderByIssuedAtAsc(anyString(), any());
+        order.verify(issues).lockEmail(anyString());
+        order.verify(failures).findByEmailHashAndFailedAtAfterOrderByFailedAtAsc(anyString(), any());
+    }
+
     private Otp otp(String code, int attempts) {
         return Otp.builder().otpCode(code).isVerified(false).attemptCount(attempts)
                 .expiryTime(LocalDateTime.now(clock).plusMinutes(5)).build();

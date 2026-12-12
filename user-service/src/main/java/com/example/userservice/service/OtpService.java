@@ -60,6 +60,7 @@ public class OtpService {
     public String generateAndSendOtp(String email) {
         var now = LocalDateTime.now(clock);
         var emailHash = hash(email);
+        issueLog.lockEmail(emailHash);
         enforceIssueLimits(emailHash, now);
         issueLog.save(new OtpIssueLog(emailHash, now));
         String otpCode = generateOtp();
@@ -159,6 +160,7 @@ public class OtpService {
     public boolean verifyOtp(String email, String otpCode) {
         var now=LocalDateTime.now(clock);
         var emailHash=hash(email);
+        issueLog.lockEmail(emailHash);
         enforceFailureLimit(emailHash, now);
         boolean valid=checkOtp(email,otpCode);
         if(!valid) failureLog.save(new OtpFailureLog(emailHash, now));

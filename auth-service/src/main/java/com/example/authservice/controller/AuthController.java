@@ -111,7 +111,8 @@ public class AuthController {
             boolean verified = response != null && response.isVerified();
             log.info("[OTP_VERIFY] OTP verification completed - verified: {}", verified);
             if (verified && REGISTER_PURPOSE.equalsIgnoreCase(request.getPurpose()) && response.getUserId() != null) {
-                return withSession(authService.sessionAfterVerification(UUID.fromString(response.getUserId())));
+                var session = authService.sessionAfterVerification(UUID.fromString(response.getUserId()));
+                if (session != null) return withSession(session);
             }
             if (response != null) response.setUserId(null);
             return ResponseEntity.ok(response);

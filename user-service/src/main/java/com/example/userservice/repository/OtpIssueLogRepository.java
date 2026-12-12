@@ -11,6 +11,10 @@ import java.util.List;
 public interface OtpIssueLogRepository extends JpaRepository<OtpIssueLog, Long> {
     List<OtpIssueLog> findByEmailHashAndIssuedAtAfterOrderByIssuedAtAsc(String emailHash, LocalDateTime after);
 
+    // Serialises limit checks per email so parallel requests cannot all pass the check before any logs a row.
+    @Query(value = "select 1 from (select pg_advisory_xact_lock(hashtext(:emailHash))) t", nativeQuery = true)
+    int lockEmail(@Param("emailHash") String emailHash);
+
     @Modifying
     @Query("delete from OtpIssueLog l where l.issuedAt < :cutoff")
     int deleteOlderThan(@Param("cutoff") LocalDateTime cutoff);

@@ -106,4 +106,33 @@ class UserServiceTest {
         when(users.findIdentityForUpdate("missing@example.invalid")).thenReturn(Optional.empty());
         assertEquals(GENERIC, assertThrows(UserBusinessException.class, () -> service.login("missing@example.invalid", PASSWORD)).getMessage());
     }
+
+    @Test void verifyReturnsTheIdOnlyForTheCallThatMovedTheFlag() {
+        var id = UUID.randomUUID();
+        var fresh = User.builder().id(id).email("fixture@example.invalid").build();
+        when(users.markEmailVerified("fixture@example.invalid")).thenReturn(1, 0);
+        when(users.findByEmail("fixture@example.invalid")).thenReturn(Optional.of(fresh));
+        when(users.existsByEmail("fixture@example.invalid")).thenReturn(true);
+        assertEquals(id, service.verifyUserEmail("fixture@example.invalid"));
+        assertNull(service.verifyUserEmail("fixture@example.invalid"));
+    }
+
+    @Test void verifyOfUnknownEmailStillFails() {
+        when(users.markEmailVerified("missing@example.invalid")).thenReturn(0);
+        assertThrows(UserBusinessException.class, () -> service.verifyUserEmail("missing@example.invalid"));
+    }
+
+    @Test void registrationCompletesWhenTheFirstCodeIsRateLimited() {
+        var otp = mock(OtpService.class);
+        when(otp.generateAndSendOtp(any())).thenThrow(new com.example.userservice.exception.OtpRateLimitedException(30));
+        var svc = new UserService(users, mock(UserProfileRepository.class), otp, sessions);
+        when(users.save(any())).thenAnswer(call -> {
+            User saved = call.getArgument(0);
+            saved.setId(UUID.randomUUID());
+            return saved;
+        });
+        var created = svc.registerUser(com.example.userservice.dto.RegisterRequest.builder().username("fixture").email("fixture@example.invalid")
+                .password(PASSWORD).fullName("Synthetic").build(), Role.CUSTOMER);
+        assertNotNull(created.getId());
+    }
 }

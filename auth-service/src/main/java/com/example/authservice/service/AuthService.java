@@ -52,7 +52,7 @@ public class AuthService {
                 return new AuthenticatedSession(AuthResponseDto.builder().email(user.getEmail()).emailVerified(false).build(), null);
             }
             logger.debug("[REGISTER] Registration successful - userId: {}", user.getId());
-            return sessionFor(user, false);
+            return sessionFor(user, false, user.getSessionGeneration());
 
         } catch (StatusRuntimeException e) {
             if(accountUnavailable(e))
@@ -70,13 +70,18 @@ public class AuthService {
         }
     }
 
-    /** The id comes from user-service's reply to an OTP verification it just accepted, never from the client. */
+    /** Returns null when the account cannot get a session. The id comes from user-service's reply to an OTP verification it just accepted, never from the client. */
     public AuthenticatedSession sessionAfterVerification(UUID userId) {
         try {
             UserResponse user = userGrpcClient.getUserById(userId);
             MDC.put("userId", user.getId());
-            return sessionFor(user, true);
+            // getUserById does not carry the session generation; use the current one so earlier resets do not void this session.
+            return sessionFor(user, true, tokenRevocationService.currentGeneration(userId));
         } catch (StatusRuntimeException e) {
+            if (e.getStatus().getCode() == io.grpc.Status.Code.NOT_FOUND || e.getStatus().getCode() == io.grpc.Status.Code.FAILED_PRECONDITION) {
+                logger.warn("[OTP_SESSION] Account not eligible for a session - status: {}", e.getStatus().getCode());
+                return null;
+            }
             logger.error("[OTP_SESSION] Account lookup failed - status: {}", e.getStatus().getCode());
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "User account service temporarily unavailable");
         } catch (ResponseStatusException e) {
@@ -89,10 +94,10 @@ public class AuthService {
         }
     }
 
-    private AuthenticatedSession sessionFor(UserResponse user, boolean emailVerified) {
+    private AuthenticatedSession sessionFor(UserResponse user, boolean emailVerified, String generation) {
         UUID userId = UUID.fromString(user.getId());
-        String token = jwtService.generateToken(userId, user.getRole(), user.getSessionGeneration());
-        RefreshTokenStore.IssuedToken refresh = refreshTokenStore.issue(userId, user.getSessionGeneration());
+        String token = jwtService.generateToken(userId, user.getRole(), generation);
+        RefreshTokenStore.IssuedToken refresh = refreshTokenStore.issue(userId, generation);
         return new AuthenticatedSession(AuthResponseDto.builder()
                 .token(token)
                 .expiresIn(jwtService.getAccessTtlSeconds())

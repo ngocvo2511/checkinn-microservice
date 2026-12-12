@@ -81,7 +81,12 @@ public class UserService {
 
             // Generate and send OTP
             logger.debug("[REGISTER] Generating and sending OTP");
-            otpService.generateAndSendOtp(request.getEmail());
+            try {
+                otpService.generateAndSendOtp(request.getEmail());
+            } catch (com.example.userservice.exception.OtpRateLimitedException limited) {
+                // The account is already saved; rolling it back would orphan nothing but force a duplicate-email retry.
+                logger.warn("[REGISTER] OTP issue rate limited; client must resend after the cooldown");
+            }
 
             logger.info("[REGISTER] Registration completed successfully - userId: {}", savedUser.getId());
 
@@ -237,8 +242,12 @@ public class UserService {
     @Transactional
     public UUID verifyUserEmail(String email) {
         logger.info("[EMAIL_VERIFY] Verify user email request received");
-        if (userRepository.markEmailVerified(email)!=1) throw new com.example.userservice.exception.UserBusinessException("Không tìm thấy người dùng");
-        UUID verifiedId = userRepository.findByEmail(email).map(User::getId).orElse(null);
+        UUID verifiedId = null;
+        if (userRepository.markEmailVerified(email)==1) {
+            verifiedId = userRepository.findByEmail(email).map(User::getId).orElse(null);
+        } else if (!userRepository.existsByEmail(email)) {
+            throw new com.example.userservice.exception.UserBusinessException("Không tìm thấy người dùng");
+        }
         // Do not merge a detached account here: concurrent reset must retain its new password.
         logger.info("[EMAIL_VERIFY] Verify user email success");
         return verifiedId;

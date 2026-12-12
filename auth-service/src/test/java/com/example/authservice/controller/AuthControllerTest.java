@@ -31,7 +31,8 @@ class AuthControllerTest {
     private final JwtService jwt = mock(JwtService.class);
     private final RefreshTokenStore refresh = mock(RefreshTokenStore.class);
     private final OtpService otp = mock(OtpService.class);
-    private final AuthService auth = new AuthService(users, jwt, mock(TokenRevocationService.class), refresh);
+    private final TokenRevocationService revocations = mock(TokenRevocationService.class);
+    private final AuthService auth = new AuthService(users, jwt, revocations, refresh);
     private MockMvc mvc;
 
     @BeforeEach void setUp() {
@@ -39,6 +40,7 @@ class AuthControllerTest {
                 .setRole("USER").setSessionGeneration("").build();
         when(users.register(any(), any(), any(), any(), any())).thenReturn(account);
         when(users.getUserById(userId)).thenReturn(account);
+        when(revocations.currentGeneration(userId)).thenReturn("gen-7");
         when(jwt.generateToken(eq(userId), any(), any())).thenReturn("synthetic-access");
         when(jwt.getAccessTtlSeconds()).thenReturn(900L);
         when(refresh.issue(eq(userId), any())).thenReturn(new RefreshTokenStore.IssuedToken("synthetic-refresh-value-0123456789abcdef", "family", Instant.now().plus(7, ChronoUnit.DAYS)));
@@ -105,5 +107,32 @@ class AuthControllerTest {
             assertThat(response.getHeader("Retry-After")).isEqualTo("42");
             assertThat(response.getContentAsString()).contains("OTP_RATE_LIMITED");
         }
+    }
+
+    @Test void sessionAfterVerificationUsesTheCurrentGenerationNotTheEmptyOneFromGetUserById() throws Exception {
+        when(otp.verifyOtp(EMAIL, "123456")).thenReturn(OtpVerificationResponse.builder().verified(true).email(EMAIL).userId(userId.toString()).build());
+        postJson("/otp/verify", "{\"email\":\"" + EMAIL + "\",\"otpCode\":\"123456\",\"purpose\":\"REGISTER\"}");
+        verify(jwt).generateToken(eq(userId), any(), eq("gen-7"));
+        verify(refresh).issue(userId, "gen-7");
+    }
+
+    @Test void ineligibleAccountGetsThePlainVerifiedReplyWithoutSession() throws Exception {
+        for (var status : java.util.List.of(io.grpc.Status.NOT_FOUND, io.grpc.Status.FAILED_PRECONDITION)) {
+            doThrow(status.asRuntimeException()).when(users).getUserById(userId);
+            when(otp.verifyOtp(EMAIL, "123456")).thenReturn(OtpVerificationResponse.builder().verified(true).email(EMAIL).userId(userId.toString()).build());
+            var response = (org.springframework.mock.web.MockHttpServletResponse) postJson("/otp/verify",
+                    "{\"email\":\"" + EMAIL + "\",\"otpCode\":\"123456\",\"purpose\":\"REGISTER\"}");
+            assertThat(response.getStatus()).isEqualTo(200);
+            assertThat(response.getHeader(HttpHeaders.SET_COOKIE)).isNull();
+            assertThat(response.getContentAsString()).contains("\"verified\":true").doesNotContain(userId.toString());
+        }
+    }
+
+    @Test void verifiedReplyWithoutUserIdIssuesNoSession() throws Exception {
+        when(otp.verifyOtp(EMAIL, "123456")).thenReturn(OtpVerificationResponse.builder().verified(true).email(EMAIL).build());
+        var response = (org.springframework.mock.web.MockHttpServletResponse) postJson("/otp/verify",
+                "{\"email\":\"" + EMAIL + "\",\"otpCode\":\"123456\",\"purpose\":\"REGISTER\"}");
+        assertThat(response.getHeader(HttpHeaders.SET_COOKIE)).isNull();
+        verifyNoInteractions(refresh);
     }
 }
