@@ -18,7 +18,7 @@ class PasswordResetProofTest {
         assertEquals("unchanged-fixture-hash",user.getPassword());verify(users,never()).save(any());
     }
     @Test void expiredUnverifiedMissingOrAmbiguousProofIsNotConsumed() {
-        var repository=mock(OtpRepository.class);var service=new OtpService(repository,mock(org.springframework.amqp.rabbit.core.RabbitTemplate.class));
+        var repository=mock(OtpRepository.class);var service=new OtpService(repository,mock(org.springframework.amqp.rabbit.core.RabbitTemplate.class),mock(com.example.userservice.repository.OtpIssueLogRepository.class),mock(com.example.userservice.repository.OtpFailureLogRepository.class));
         Otp valid=Otp.builder().isVerified(true).expiryTime(LocalDateTime.now().plusMinutes(5)).build();
         for(var rows:List.of(List.<Otp>of(),List.of(Otp.builder().isVerified(false).expiryTime(LocalDateTime.now().plusMinutes(5)).build()),
                 List.of(Otp.builder().isVerified(true).expiryTime(LocalDateTime.now().minusMinutes(1)).build()),List.of(valid,valid),List.of(valid,Otp.builder().isVerified(false).expiryTime(LocalDateTime.now().plusMinutes(5)).build()))) {
@@ -28,7 +28,7 @@ class PasswordResetProofTest {
         verify(repository,never()).deleteAll(anyIterable());
     }
     @Test void verifiedProofIsLockedConsumedAndCannotBeReplayed() {
-        var repository=mock(OtpRepository.class);var service=new OtpService(repository,mock(org.springframework.amqp.rabbit.core.RabbitTemplate.class));
+        var repository=mock(OtpRepository.class);var service=new OtpService(repository,mock(org.springframework.amqp.rabbit.core.RabbitTemplate.class),mock(com.example.userservice.repository.OtpIssueLogRepository.class),mock(com.example.userservice.repository.OtpFailureLogRepository.class));
         var rows=List.of(Otp.builder().isVerified(true).expiryTime(LocalDateTime.now().plusMinutes(5)).build());
         when(repository.findAllForUpdate("fixture@example.invalid")).thenReturn(rows).thenReturn(List.of());
         service.consumeVerifiedForReset("fixture@example.invalid");

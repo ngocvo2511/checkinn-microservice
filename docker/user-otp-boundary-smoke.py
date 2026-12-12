@@ -42,6 +42,7 @@ def main():
   assert status==200 and account.get('userId'),'NEEDS_ENVIRONMENT: synthetic account registration'
   private.add(account['token']);check(db("SELECT count(*) FROM otps WHERE email='"+email+"'")=='1','registration creates supported scoped OTP proof')
   before=proof()
+  db("UPDATE otp_issue_log SET issued_at=issued_at-interval '2 minutes' WHERE email_hash=encode(sha256(convert_to(lower('"+email+"'),'UTF8')),'hex')")
   trigger('otps','INSERT',"NEW.email='"+email+"'")
   status,body=api('auth-service','/forgot-password?'+urlencode({'email':email}))
   unchanged=proof()==before
@@ -54,14 +55,14 @@ def main():
   unchanged=proof()==before
   check(status==503 and body.get('status')==503 and body.get('message')=='Service Unavailable','OTP proof commit failure uses safe Auth HTTP error contract')
   status,body=api('user-service','/api/otp/verify',{'email':email,'otpCode':otp})
-  check(status==503 and body.get('verified') is False,'User proof commit failure explicitly returns verified false')
+  check(status==401,'OTP verification without the auth-service credential is refused by user-service')
   check(unchanged and db("SELECT is_email_verified FROM users WHERE id='"+account['userId']+"'")=='f','failed verification keeps proof and account flag unchanged')
   drop('otps')
   trigger('users','UPDATE',"NEW.email='"+email+"' AND NEW.is_email_verified AND NOT OLD.is_email_verified")
   status,body=api('auth-service','/otp/verify',{'email':email,'otpCode':otp})
   check(status==503 and body.get('status')==503 and body.get('message')=='Service Unavailable','account email commit failure uses safe Auth HTTP error contract')
-  status,body=api('user-service','/api/otp/verify',{'email':email,'otpCode':otp})
-  check(status==503 and body.get('verified') is False,'User email commit failure explicitly returns verified false')
+  status,body=api('user-service','/api/otp/generate?'+urlencode({'email':email}))
+  check(status==401,'OTP generation without the auth-service credential is refused by user-service')
   check(db("SELECT is_email_verified FROM users WHERE id='"+account['userId']+"'")=='f','email flag rollback remains intact')
   drop('users')
   status,body=api('auth-service','/otp/verify',{'email':email,'otpCode':otp})
@@ -69,6 +70,10 @@ def main():
   check(api('user-service','/api/user/profile',token=account['token'])[0]==200,'authorized profile read remains supported')
   status,body=api('auth-service','/otp/verify',{'email':email,'otpCode':'wrong-proof'})
   check(status==200 and body.get('verified') is False,'known incorrect OTP keeps false business result and attempt budget')
+  check(api('auth-service','/otp/resend?'+urlencode({'email':email}))[0]==200,'resend after the cooldown is accepted')
+  status,body=api('auth-service','/otp/resend?'+urlencode({'email':email}))
+  check(status==429 and body.get('code')=='OTP_RATE_LIMITED','resend inside the 60 second cooldown is rate limited through Auth proxy')
+  check(api('user-service','/api/user/count')[0]==401,'user count without an admin token is refused')
   logs=h.run(h.COMPOSE+['logs','--no-color','--since',started,'user-service'])
   leaked=False
   for value in private:
@@ -82,7 +87,7 @@ def main():
   ids=db("SELECT id FROM users WHERE username='"+marker+"' AND email='"+email+"'").splitlines()
   for value in ids:
    id=str(uuid.UUID(value))
-   db("DELETE FROM otps WHERE email='"+email+"'; DELETE FROM user_profiles WHERE user_id='"+id+"'; DELETE FROM users WHERE id='"+id+"' AND email='"+email+"'")
+   db("DELETE FROM otps WHERE email='"+email+"'; DELETE FROM otp_issue_log WHERE email_hash=encode(sha256(convert_to(lower('"+email+"'),'UTF8')),'hex'); DELETE FROM otp_failure_log WHERE email_hash=encode(sha256(convert_to(lower('"+email+"'),'UTF8')),'hex'); DELETE FROM user_profiles WHERE user_id='"+id+"'; DELETE FROM users WHERE id='"+id+"' AND email='"+email+"'")
    h.run(h.COMPOSE+['exec','-T','redis','redis-cli','DEL','auth:session-generation:'+id])
   check(db("SELECT count(*) FROM users WHERE username='"+marker+"'")=='0','exact synthetic account/proof/trigger cleanup')
  print(json.dumps({'verified_cases':count,'failures':failed}),flush=True)
