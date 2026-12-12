@@ -8,7 +8,7 @@ bookings in the clones and sign SIMULATED callbacks locally; no provider is cont
 VNPAY_HASH_SECRET/VNPAY_TMN_CODE they report NEEDS_ENVIRONMENT and exit 2.
 --stay adds the stay-lifecycle checks on a synthetic hotel, room and confirmed booking (created and removed in the
 clones): the hotel owner cannot record NO_SHOW or check in before arrival (400 BEFORE_ARRIVAL) or cancel the
-guest's booking (403).
+guest's booking (403). If the synthetic booking cannot be created they report NEEDS_ENVIRONMENT and exit 2.
 """
 import argparse
 import base64
@@ -300,6 +300,11 @@ def stay_checks(key):
         code, _ = api('DELETE', '/api/bookings/' + booking, actor=owner, role='OWNER')
         check(code == 403, 'hotel owner cannot cancel the guest booking')
         check(booking_status(booking) == 'CONFIRMED', 'owner cancel attempt leaves the booking CONFIRMED')
+    except RuntimeError as error:
+        if not str(error).startswith('NEEDS_ENVIRONMENT'):
+            raise
+        print(json.dumps({'surface': 'stay', 'case': 'stay lifecycle', 'result': 'NEEDS_ENVIRONMENT'}), flush=True)
+        return None
     finally:
         found = sql('checkinn_booking', "SELECT id FROM bookings WHERE user_id='" + guest + "' AND hotel_id='" + hotel + "'")
         ids = [str(uuid.UUID(x)) for x in found.splitlines()]
@@ -380,13 +385,17 @@ def main():
         print(json.dumps({'surface': 'grpc', 'case': 'forged user header' if forged else 'anonymous booking',
                           'expected': 'Unauthenticated', 'actual': code,
                           'result': 'PASS' if passed else 'FAIL'}), flush=True)
+    needs_environment = False
     if args.stay:
-        failures += stay_checks(key)
+        stay_failures = stay_checks(key)
+        needs_environment |= stay_failures is None
+        failures += stay_failures or 0
     if args.vnpay:
         vnpay_failures = vnpay_checks(config, key)
-        if vnpay_failures is None:
-            return 2 if not failures else 1
-        failures += vnpay_failures
+        needs_environment |= vnpay_failures is None
+        failures += vnpay_failures or 0
+    if needs_environment:
+        return 2 if not failures else 1
     return 0 if args.baseline or not failures else 1
 
 

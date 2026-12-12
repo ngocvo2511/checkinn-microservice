@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -24,6 +25,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
@@ -73,8 +75,8 @@ public class BookingScheduledTask {
     public void processExpiredPaymentHolds() {
         // holdExpiresAt is written as JVM-default-zone local time (see HotelLegService), so compare in that zone.
         LocalDateTime threshold = LocalDateTime.now(clock.withZone(ZoneId.systemDefault()));
-        List<UUID> due = bookingRepository.findExpiredHoldIds(threshold, PageRequest.of(0, batchSize));
-        int cancelled = run("expired-hold", due, booking -> cancelExpiredHold(booking, threshold));
+        int cancelled = drain("expired-hold", page -> bookingRepository.findExpiredHoldIds(threshold, page),
+                booking -> cancelExpiredHold(booking, threshold));
         if (cancelled > 0) log.info("Processed {} expired holds", cancelled);
     }
 
@@ -103,8 +105,7 @@ public class BookingScheduledTask {
     @Scheduled(cron = "0 0 0 * * *", zone = CancellationPolicy.ZONE_ID)
     public void processAutoCheckOut() {
         LocalDate today = today();
-        List<UUID> due = bookingRepository.findCheckOutDueIds(today, PageRequest.of(0, batchSize));
-        int checkedOut = run("auto-check-out", due, booking -> {
+        int checkedOut = drain("auto-check-out", page -> bookingRepository.findCheckOutDueIds(today, page), booking -> {
             if (booking.getOnsiteReservationStatus() != null || booking.getStatus() != BookingStatus.CHECKED_IN
                     || booking.getCheckOutDate() == null || !booking.getCheckOutDate().isBefore(today)) return false;
             return transition(booking, BookingStatus.CHECKED_OUT);
@@ -116,8 +117,7 @@ public class BookingScheduledTask {
     @Scheduled(cron = "0 0 2 * * *", zone = CancellationPolicy.ZONE_ID)
     public void processNoShow() {
         LocalDate today = today();
-        List<UUID> due = bookingRepository.findNoShowDueIds(today, PageRequest.of(0, batchSize));
-        int noShows = run("no-show", due, booking -> {
+        int noShows = drain("no-show", page -> bookingRepository.findNoShowDueIds(today, page), booking -> {
             if (booking.getOnsiteReservationStatus() != null || booking.getStatus() != BookingStatus.CONFIRMED
                     || booking.getCheckInDate() == null || !booking.getCheckInDate().isBefore(today)) return false;
             return transition(booking, BookingStatus.NO_SHOW);
@@ -135,6 +135,20 @@ public class BookingScheduledTask {
         events.publishBookingStatus(BookingStatusSnapshots.from(booking, clock));
         log.info("Scheduler moved booking {} to {}", booking.getId(), status);
         return true;
+    }
+
+    /**
+     * Processed rows leave the due query, so page 0 is re-read until a short page. A page with no progress means only
+     * failing rows remain at its head; they wait for the next run instead of being retried in a loop.
+     */
+    private int drain(String job, Function<Pageable, List<UUID>> due, Predicate<Booking> apply) {
+        int total = 0;
+        while (true) {
+            List<UUID> ids = due.apply(PageRequest.of(0, batchSize));
+            int changed = run(job, ids, apply);
+            total += changed;
+            if (ids.size() < batchSize || changed == 0) return total;
+        }
     }
 
     private int run(String job, List<UUID> ids, Predicate<Booking> apply) {

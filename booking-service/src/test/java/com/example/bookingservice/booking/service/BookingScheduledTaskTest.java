@@ -151,6 +151,30 @@ class BookingScheduledTaskTest {
         assertThat(page.getValue().getPageSize()).isEqualTo(25);
     }
 
+    @Test void backlogLargerThanOneBatchDrainsInTheSameRun() {
+        Booking a = stored("a", BookingStatus.CONFIRMED, VN_TODAY.minusDays(1), VN_TODAY.plusDays(1));
+        Booking b = stored("b", BookingStatus.CONFIRMED, VN_TODAY.minusDays(1), VN_TODAY.plusDays(1));
+        Booking c = stored("c", BookingStatus.CONFIRMED, VN_TODAY.minusDays(1), VN_TODAY.plusDays(1));
+        when(bookingRepository.findNoShowDueIds(eq(VN_TODAY), any(Pageable.class)))
+                .thenReturn(List.of(id("a"), id("b")))
+                .thenReturn(List.of(id("c")));
+
+        task(2).processNoShow();
+
+        assertThat(List.of(a.getStatus(), b.getStatus(), c.getStatus())).containsOnly(BookingStatus.NO_SHOW);
+        verify(bookingRepository, org.mockito.Mockito.times(2)).findNoShowDueIds(eq(VN_TODAY), any(Pageable.class));
+    }
+
+    @Test void fullPageWithoutProgressStopsTheRun() {
+        when(bookingRepository.findByIdForUpdate(any())).thenThrow(new org.springframework.dao.PessimisticLockingFailureException("lock timeout"));
+        when(bookingRepository.findCheckOutDueIds(eq(VN_TODAY), any(Pageable.class))).thenReturn(List.of(id("x"), id("y")));
+
+        task(2).processAutoCheckOut();
+
+        verify(bookingRepository, org.mockito.Mockito.times(1)).findCheckOutDueIds(eq(VN_TODAY), any(Pageable.class));
+        assertThat(transactions.get()).isEqualTo(2);
+    }
+
     @Test void statusEventIsStampedInVietnamLocalTime() {
         stored("no-show", BookingStatus.CONFIRMED, VN_TODAY.minusDays(1), VN_TODAY.plusDays(1));
         when(bookingRepository.findNoShowDueIds(eq(VN_TODAY), any(Pageable.class))).thenReturn(List.of(id("no-show")));
