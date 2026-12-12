@@ -66,6 +66,7 @@ def prepare():
     if logs.exists():
         for old in logs.glob('*.log'): old.unlink()
     logs.mkdir(exist_ok=True)
+    logs.chmod(0o777)
     pw = lambda: secrets.token_urlsafe(32)
     env = {'SMOKE_PRIVATE_DIR': str(PRIVATE).replace('\\', '/'), 'SMOKE_SECRET_KEY': secrets.token_urlsafe(48),
            'SMOKE_POSTGRES_PASSWORD': pw(), 'SMOKE_RABBIT_PASSWORD': pw(), 'SMOKE_VNPAY_SECRET': pw()}
@@ -93,8 +94,11 @@ def now():
 
 
 def package():
-    out = sh(['mvn.cmd' if os.name == 'nt' else 'mvn', '-o', '-B', '-ntp', '-pl', ','.join(MODULES), '-Dmaven.test.skip=true', 'package'])
-    assert 'BUILD SUCCESS' in out
+    command = ['mvn.cmd' if os.name == 'nt' else 'mvn', '-o', '-B', '-ntp', '-pl', ','.join(MODULES), '-Dmaven.test.skip=true', 'package']
+    result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace')
+    if result.returncode:
+        raise RuntimeError(f'Offline canonical package failed ({result.returncode}); Maven stdout:\n{result.stdout[-6000:]}\nMaven stderr:\n{result.stderr[-2000:]}')
+    assert 'BUILD SUCCESS' in result.stdout
     print('Packaged', len(MODULES), 'modules from current source')
 
 
@@ -613,8 +617,10 @@ def smoke():
 
     # ---------------- schema/invariants
     for o in OWNERS:
+        migrations = list((ROOT / f'{o}-service' / 'src/main/resources/db/canonical').glob('V*__*.sql'))
+        expected = f'{len(migrations)}/{len(migrations)}'
         hist = psql('checkinn_' + o, "SELECT count(*)||'/'||sum(CASE WHEN success THEN 1 ELSE 0 END) FROM flyway_schema_history")
-        check(f'Schema {o}: exactly one successful V1 history row', hist == '1/1', history=hist)
+        check(f'Schema {o}: all {len(migrations)} canonical migrations succeeded', hist == expected, history=hist)
 
     # ---------------- F-9B-1 last: stop the disposable PostgreSQL; reads must be a bounded 503, never 500/empty data
     compose('stop', 'postgres')

@@ -10,7 +10,7 @@ def main():
     assert config['services']['notification-service']['environment']['SPRING_MAIL_HOST']=='mailpit'
     container=h.run(h.COMPOSE+['ps','-q','notification-service'])
     assert 'SPRING_MAIL_HOST=mailpit' in json.loads(h.run(['docker','inspect','--format','{{json .Config.Env}}',container]))
-    suffix=uuid.uuid4().hex[:16];prefix='authcheck_'+suffix;password=secrets.token_urlsafe(24);tokens=[]
+    suffix=uuid.uuid4().hex[:16];prefix='authcheck_'+suffix;password=secrets.token_urlsafe(24);tokens=[];generation_users=[]
     def api(service,method,path,body=None,token=None,gateway=False):
         port='8081' if service=='auth-service' else '8084'
         base='http://api-gateway:8080' if gateway else 'http://localhost:'+port
@@ -36,11 +36,11 @@ def main():
             if code!=200:print(json.dumps({'diagnostic':'registration HTTP status','status':code}),flush=True)
             check(code==200 and isinstance(value.get('userId') if isinstance(value,dict) else None,str),'registration returns string internal user identity')
             user=str(uuid.UUID(value['userId']));tokens.append(value['token'])
-            check(api('auth-service','POST','/login',{'usernameOrEmail':email,'password':password},gateway=True)[0]==401,'unverified fixture cannot log in')
+            check(api('auth-service','POST','/login',{'usernameOrEmail':email,'password':password})[0]==401,'unverified fixture cannot log in')
             generic='Tài khoản hoặc mật khẩu không đúng'
-            code,value=api('auth-service','POST','/login',{'usernameOrEmail':email,'password':'synthetic-invalid-password'},gateway=True)
+            code,value=api('auth-service','POST','/login',{'usernameOrEmail':email,'password':'synthetic-invalid-password'})
             check(code==401 and generic in json.dumps(value,ensure_ascii=False),'wrong password on an unverified account gives the generic error')
-            code,value=api('auth-service','POST','/login',{'usernameOrEmail':email,'password':password},gateway=True)
+            code,value=api('auth-service','POST','/login',{'usernameOrEmail':email,'password':password})
             check(code==401 and generic not in json.dumps(value,ensure_ascii=False),'correct password on an unverified account gives the state-specific error')
             if index==0:
                 otp=h.sql('checkinn_user',"SELECT otp_code FROM otps WHERE email='"+email+"'")
@@ -57,23 +57,23 @@ def main():
                 token=value['token'];tokens.append(token)
                 claims=json.loads(base64.urlsafe_b64decode(token.split('.')[1]+'=='))
                 check(claims['sub']==user and claims['role']==role,'issued internal JWT binds user and role')
-            check(api('auth-service','POST','/login',{'usernameOrEmail':email,'password':'synthetic-invalid-password'},gateway=True)[0]==401,'wrong password never authenticates')
+            check(api('auth-service','POST','/login',{'usernameOrEmail':email,'password':'synthetic-invalid-password'})[0]==401,'wrong password never authenticates')
             check(api('booking-service','GET','/api/bookings/user/'+user,token=token,gateway=True)[0]==200,'real internal JWT authorizes own booking list')
             other=str(uuid.uuid4())
             if role!='ADMIN':check(api('booking-service','GET','/api/bookings/user/'+other,token=token,gateway=True)[0]==403,'real customer or owner JWT cannot list another user bookings')
             check(api('auth-service','POST','/logout',token=token,gateway=True)[0]==200,'logout revokes actual internal JWT')
             check(api('booking-service','GET','/api/bookings/user/'+user,token=token,gateway=True)[0]==401,'revoked internal JWT cannot be reused across services')
             if role=='CUSTOMER':
-                code,value=api('auth-service','POST','/login',{'usernameOrEmail':email,'password':password},gateway=True)
+                code,value=api('auth-service','POST','/login',{'usernameOrEmail':email,'password':password})
                 before=value['token'];tokens.append(before);replacement=secrets.token_urlsafe(24)
                 check(api('booking-service','PUT','/api/user/change-password',{'currentPassword':password,'newPassword':replacement},token=before,gateway=True)[0]==200,'password change succeeds')
                 check(api('booking-service','GET','/api/bookings/user/'+user,token=before,gateway=True)[0]==401,'token minted before the password change is rejected')
-                check(api('auth-service','POST','/login',{'usernameOrEmail':email,'password':password},gateway=True)[0]==401,'old password no longer logs in')
-                code,value=api('auth-service','POST','/login',{'usernameOrEmail':email,'password':replacement},gateway=True);tokens.append(value['token'] if code==200 else '')
+                check(api('auth-service','POST','/login',{'usernameOrEmail':email,'password':password})[0]==401,'old password no longer logs in')
+                code,value=api('auth-service','POST','/login',{'usernameOrEmail':email,'password':replacement});tokens.append(value['token'] if code==200 else '')
                 check(code==200 and api('booking-service','GET','/api/bookings/user/'+user,token=value['token'],gateway=True)[0]==200,'new password yields a working session')
                 reset_email=prefix+'reset@example.invalid'
                 code,value=api('auth-service','POST','/register',{'username':prefix+'reset','email':reset_email,'password':password,'fullName':'Synthetic auth fixture'},gateway=True)
-                reset_user=str(uuid.UUID(value['userId']));tokens.append(value['token'])
+                reset_user=str(uuid.UUID(value['userId']));tokens.append(value['token']);generation_users.append(reset_user)
                 h.sql('checkinn_user',"UPDATE users SET is_email_verified=false WHERE id='"+reset_user+"'")
                 h.run(h.COMPOSE+['exec','-T','redis','redis-cli','SET','auth:session-generation:'+reset_user,str(uuid.uuid4())])
                 otp=h.sql('checkinn_user',"SELECT otp_code FROM otps WHERE email='"+reset_email+"'")
@@ -82,6 +82,8 @@ def main():
                 tokens.append(value['token'])
     finally:
         # Scope cleanup by generated username prefix; never delete copied accounts or shared queues.
+        for user in generation_users:
+            h.run(h.COMPOSE+['exec','-T','redis','redis-cli','DEL','auth:session-generation:'+user])
         h.sql('checkinn_user',"DELETE FROM otps WHERE email LIKE '"+prefix+"%@example.invalid'; DELETE FROM user_profiles WHERE user_id IN (SELECT id FROM users WHERE username LIKE '"+prefix+"%'); DELETE FROM users WHERE username LIKE '"+prefix+"%'")
         for token in set(tokens):
             digest=hashlib.sha256(token.encode()).hexdigest()

@@ -26,6 +26,7 @@ def main():
     ids = {row[0] for row in fixtures}
     all_ids = ids | {review_pending, review_approved}
     manifest = Path(__file__).parent / 'logs/hotel-publication-last-fixture.json'
+    manifest.parent.mkdir(parents=True, exist_ok=True)
     manifest.write_text(json.dumps({'hotels': sorted(all_ids), 'owner': owner, 'marker': marker}), encoding='utf-8')
 
     def check(ok, case):

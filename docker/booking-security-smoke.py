@@ -44,6 +44,14 @@ def sql(database, query):
                          '-d', database, '-Atc', query])
 
 
+def approve_room_inventory(hotel, room, reviewer, quantity):
+    sql('checkinn_hotel', "WITH r AS (INSERT INTO room_inventory_review_requests(id,room_id,hotel_id,previous_quantity,proposed_quantity,"
+        "source,requested_by,requested_at,status,reviewed_by,reviewed_at,review_reason) VALUES (gen_random_uuid(),'" + room + "','" + hotel
+        + "',NULL," + str(quantity) + ",'smoke fixture','" + reviewer + "',now()-interval '1 minute','APPROVED','" + reviewer
+        + "',now(),'smoke fixture') RETURNING id) INSERT INTO room_inventory_review_states(room_id,revision,latest_request_id,approved_request_id) "
+        "SELECT '" + room + "',2,id,id FROM r")
+
+
 def verify_running_clone(service):
     container = run(COMPOSE + ['ps', '-q', service]).strip()
     environment = json.loads(run(['docker', 'inspect', '--format', '{{json .Config.Env}}', container]))
@@ -163,6 +171,7 @@ def vnpay_checks(config, key):
         sql('checkinn_hotel', "INSERT INTO room_types SELECT (jsonb_populate_record(NULL::room_types,to_jsonb(r)||jsonb_build_object("
             "'id','" + room + "','hotel_id','" + hotel + "','name','vnpay-integrity-room','is_active',true,'base_price',1000000,"
             "'total_rooms',20,'capacity',jsonb_build_object('adults',2,'children',0)))).* FROM room_types r LIMIT 1")
+        approve_room_inventory(hotel, room, owner, 20)
         deadline = time.monotonic() + 120
         while api('GET', '/api/bookings/hotel/' + hotel, actor=owner, role='OWNER')[0] == 503:
             if time.monotonic() > deadline:
@@ -234,7 +243,8 @@ def vnpay_checks(config, key):
                 "DELETE FROM loyalty_points WHERE user_id='" + guest + "'")
             sql('checkinn_revenue', "DELETE FROM payment_records WHERE booking_id IN ('" + values + "'); "
                 "DELETE FROM booking_status_records WHERE booking_id IN ('" + values + "')")
-        sql('checkinn_hotel', "DELETE FROM room_holds WHERE room_type_id='" + room + "'; DELETE FROM room_availability WHERE room_type_id='"
+        sql('checkinn_hotel', "DELETE FROM room_holds WHERE room_type_id='" + room + "'; DELETE FROM room_inventory_review_states WHERE room_id='"
+            + room + "'; DELETE FROM room_inventory_review_requests WHERE room_id='" + room + "'; DELETE FROM room_availability WHERE room_type_id='"
             + room + "'; DELETE FROM room_types WHERE id='" + room + "' AND hotel_id='" + hotel + "'; "
             "DELETE FROM hotels WHERE id='" + hotel + "' AND owner_id='" + owner + "'")
     return failures
@@ -274,6 +284,7 @@ def stay_checks(key):
         sql('checkinn_hotel', "INSERT INTO room_types SELECT (jsonb_populate_record(NULL::room_types,to_jsonb(r)||jsonb_build_object("
             "'id','" + room + "','hotel_id','" + hotel + "','name','stay-lifecycle-room','is_active',true,'base_price',1000000,"
             "'total_rooms',20,'capacity',jsonb_build_object('adults',2,'children',0)))).* FROM room_types r LIMIT 1")
+        approve_room_inventory(hotel, room, owner, 20)
         deadline = time.monotonic() + 120
         while api('GET', '/api/bookings/hotel/' + hotel, actor=owner, role='OWNER')[0] == 503:
             if time.monotonic() > deadline:
@@ -316,7 +327,8 @@ def stay_checks(key):
                 "DELETE FROM booking_items WHERE booking_id IN ('" + values + "'); DELETE FROM bookings WHERE id IN ('" + values + "')")
             sql('checkinn_revenue', "DELETE FROM payment_records WHERE booking_id IN ('" + values + "'); "
                 "DELETE FROM booking_status_records WHERE booking_id IN ('" + values + "')")
-        sql('checkinn_hotel', "DELETE FROM room_holds WHERE room_type_id='" + room + "'; DELETE FROM room_availability WHERE room_type_id='"
+        sql('checkinn_hotel', "DELETE FROM room_holds WHERE room_type_id='" + room + "'; DELETE FROM room_inventory_review_states WHERE room_id='"
+            + room + "'; DELETE FROM room_inventory_review_requests WHERE room_id='" + room + "'; DELETE FROM room_availability WHERE room_type_id='"
             + room + "'; DELETE FROM room_types WHERE id='" + room + "' AND hotel_id='" + hotel + "'; "
             "DELETE FROM hotels WHERE id='" + hotel + "' AND owner_id='" + owner + "'")
     return failures
