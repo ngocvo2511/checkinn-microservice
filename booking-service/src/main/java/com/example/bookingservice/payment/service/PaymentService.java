@@ -36,6 +36,15 @@ import java.time.temporal.ChronoUnit;
 @Slf4j
 public class PaymentService {
 
+    private static final java.time.ZoneId VNPAY_ZONE = java.time.ZoneId.of("Asia/Ho_Chi_Minh");
+    private static final java.time.Duration VNPAY_WINDOW = java.time.Duration.ofMinutes(15);
+    private static final java.time.Duration DEFAULT_MIN_REMAINING_HOLD = java.time.Duration.ofMinutes(3);
+    // VNPay's clock and ours may disagree by seconds, and the expiry job runs only every 5 minutes.
+    private static final java.time.Duration HOLD_SAFETY_MARGIN = java.time.Duration.ofSeconds(60);
+
+    /** replay is true when the payment already carried a provider result before this callback. */
+    public record CallbackOutcome(PaymentResponse payment, boolean replay) {}
+
     private final PaymentRepository paymentRepository;
     private final BookingRepository bookingRepository;
     private final VnPayProperties vnPayProperties;
@@ -72,9 +81,7 @@ public class PaymentService {
             throw new IllegalArgumentException("Payment amount must equal the server booking total");
         }
 
-        // Keep previous failed/cancelled attempts as payment history, but prevent duplicate active payments.
-        paymentRepository.findFirstByBookingIdOrderByCreatedAtDesc(request.getBookingId())
-                .ifPresent(this::validateCanCreateNewPayment);
+        Payment abandoned = validateCanCreateNewPayment(request.getBookingId());
 
         booking = bookingService.ensureActiveHold(request.getBookingId());
 
@@ -92,6 +99,7 @@ public class PaymentService {
         booking.setOnsiteLastError(null);
         bookingRepository.save(booking);
         payment = paymentRepository.save(payment);
+        replaceAbandonedAttempt(abandoned, payment);
         applicationEvents.publishEvent(new com.example.bookingservice.booking.service.OnsiteReservationService.Requested(booking.getId()));
         eventPublisher.publishBookingStatus(com.example.bookingservice.messaging.BookingStatusSnapshots.from(booking));
         log.info("[CREATE_PAYMENT] Payment created - paymentId: {}, bookingId: {}, method: {}", payment.getId(), payment.getBookingId(), payment.getMethod());
@@ -106,9 +114,10 @@ public class PaymentService {
         com.example.bookingservice.booking.service.OrderBackedBookings.requireStandalone(booking);
         validateBookingCanStartPayment(booking);
         String providerAmount = providerAmount(booking.getTotalAmount());
+        java.time.Instant now = java.time.Instant.now();
+        java.time.Instant expiresAt = vnPayExpiry(booking, now);
 
-        paymentRepository.findFirstByBookingIdOrderByCreatedAtDesc(bookingId)
-            .ifPresent(this::validateCanCreateNewPayment);
+        Payment abandoned = validateCanCreateNewPayment(bookingId);
 
         booking = bookingService.ensureActiveHold(bookingId);
 
@@ -120,13 +129,13 @@ public class PaymentService {
 
         PaymentCreationPolicy creationPolicy = paymentCreationPolicyFactory.getPolicy(PaymentMethod.VNPAY);
         Payment payment = creationPolicy.createPayment(paymentRequest);
-        LocalDateTime now = LocalDateTime.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
-        payment.setVnpayCreateDate(VnPayUtil.getCreateDate(now));
+        payment.setVnpayCreateDate(VnPayUtil.getCreateDate(LocalDateTime.ofInstant(now, VNPAY_ZONE)));
         creationPolicy.updateBookingAfterPaymentCreated(booking);
         if (creationPolicy.shouldPersistBooking()) {
             bookingRepository.save(booking);
         }
         payment = paymentRepository.save(payment);
+        replaceAbandonedAttempt(abandoned, payment);
 
         // Build VNPay params
         String txnRef = text(payment.getId());
@@ -145,7 +154,7 @@ public class PaymentService {
         params.put("vnp_IpAddr", clientIp == null ? "127.0.0.1" : clientIp);
         params.put("vnp_Locale", "vn");
         params.put("vnp_CreateDate", payment.getVnpayCreateDate());
-        params.put("vnp_ExpireDate", VnPayUtil.getExpireDate(now, 15));
+        params.put("vnp_ExpireDate", VnPayUtil.getCreateDate(LocalDateTime.ofInstant(expiresAt, VNPAY_ZONE)));
 
         String query = VnPayUtil.buildQuery(params);
         String secureHash = VnPayUtil.hmacSHA512(vnPayProperties.getHashSecret(), query);
@@ -168,6 +177,12 @@ public class PaymentService {
 
     @Transactional
     public PaymentResponse processVNPayCallback(String orderId, String responseCode, String transactionId,
+                                               java.time.Instant transactionAt) {
+        return handleVnPayCallback(orderId, responseCode, transactionId, transactionAt).payment();
+    }
+
+    @Transactional
+    public CallbackOutcome handleVnPayCallback(String orderId, String responseCode, String transactionId,
                                                java.time.Instant transactionAt) {
         log.info("[VNPAY_CALLBACK] Received callback - orderId: {}, responseCode: {}, transactionId: {}", orderId, responseCode, transactionId);
         UUID bookingId = paymentRepository.findBookingIdByVnpayOrderId(orderId)
@@ -193,7 +208,7 @@ public class PaymentService {
             }
             log.info("[VNPAY_CALLBACK_REPLAY] Returning existing result - orderId: {}, paymentStatus: {}",
                     orderId, payment.getStatus());
-            return toPaymentResponse(payment);
+            return new CallbackOutcome(toPaymentResponse(payment), true);
         }
 
         if (payment.getStatus() != PaymentStatus.PENDING
@@ -211,16 +226,28 @@ public class PaymentService {
             payment.setVnpayResponseCode(responseCode);
             payment.setVnpayTransactionNo(transactionId);
 
-            // Update booking
             Booking booking = lockedBooking;
             BigDecimal previouslyPaid = booking.getPaidAmount() == null ? BigDecimal.ZERO : booking.getPaidAmount();
-            booking.setPaidAmount(previouslyPaid.add(payment.getAmount()));
-            booking.setPaidReservationStatus("V1_PENDING");
-            booking.setPaidReservationPaymentId(payment.getId());
-            booking.setPaidReservationNextAttemptAt(LocalDateTime.now());
-            booking.setPaidReservationLastError(null);
-            bookingRepository.save(booking);
-            applicationEvents.publishEvent(new com.example.bookingservice.booking.service.PaidReservationService.Requested(booking.getId()));
+            if (booking.getStatus() == BookingStatus.CANCELLED) {
+                // Cancelled bookings keep every receipt in paidAmount so each refund can be executed against it.
+                booking.setPaidAmount(previouslyPaid.add(payment.getAmount()));
+                // An earlier receipt still being released owns the reservation state; it parks itself when done.
+                parkForRefund(booking, payment, "BOOKING_CANCELLED",
+                        !"V1_PENDING".equals(booking.getPaidReservationStatus()));
+                bookingRepository.save(booking);
+            } else if (!canApplyVnPayReceipt(booking)) {
+                // paidAmount stays at the applied receipt: loyalty, onsite and paid-reservation checks compare it to the total.
+                parkForRefund(booking, payment, previouslyPaid.signum() > 0 ? "ALREADY_PAID_BY_ANOTHER_PAYMENT"
+                        : booking.getOnsiteReservationStatus() != null ? "REPLACED_BY_PAY_AT_HOTEL" : "BOOKING_NOT_PAYABLE", false);
+            } else {
+                booking.setPaidAmount(previouslyPaid.add(payment.getAmount()));
+                booking.setPaidReservationStatus("V1_PENDING");
+                booking.setPaidReservationPaymentId(payment.getId());
+                booking.setPaidReservationNextAttemptAt(LocalDateTime.now());
+                booking.setPaidReservationLastError(null);
+                bookingRepository.save(booking);
+                applicationEvents.publishEvent(new com.example.bookingservice.booking.service.PaidReservationService.Requested(booking.getId()));
+            }
 
             PaymentEvent event=buildPaymentEvent(booking,payment,PaymentStatus.COMPLETED.name());
             eventPublisher.publishPaymentCompleted(event);
@@ -232,7 +259,9 @@ public class PaymentService {
 
             // Update booking back to PENDING so user can retry payment or choose another method
             Booking booking = lockedBooking;
-            if ((booking.getStatus() == BookingStatus.PENDING || booking.getStatus() == BookingStatus.PENDING_PAYMENT)
+            // A replaced attempt's failure says nothing about the attempt that replaced it.
+            if (payment.getReplacedBy() == null
+                    && (booking.getStatus() == BookingStatus.PENDING || booking.getStatus() == BookingStatus.PENDING_PAYMENT)
                     && (booking.getPaidAmount() == null || booking.getPaidAmount().signum() == 0)) {
                 boolean changed=booking.getStatus()!=BookingStatus.PENDING;
                 booking.setStatus(BookingStatus.PENDING);
@@ -246,7 +275,40 @@ public class PaymentService {
     }
 
         payment = paymentRepository.save(payment);
-        return toPaymentResponse(payment);
+        return new CallbackOutcome(toPaymentResponse(payment), false);
+    }
+
+    private boolean canApplyVnPayReceipt(Booking booking) {
+        return (booking.getStatus() == BookingStatus.PENDING || booking.getStatus() == BookingStatus.PENDING_PAYMENT)
+                && (booking.getPaidAmount() == null || booking.getPaidAmount().signum() == 0)
+                && booking.getOnsiteReservationStatus() == null;
+    }
+
+    /**
+     * Captured money that cannot confirm this booking is never rejected: it is recorded and queued for an audited refund.
+     * markBooking is false when another receipt or the pay-at-hotel choice still owns the booking's reservation state.
+     */
+    private void parkForRefund(Booking booking, Payment payment, String reasonCode, boolean markBooking) {
+        refundRequests.requestBySystem(payment.getId(), reasonCode);
+        if (markBooking) {
+            booking.setPaidReservationStatus(com.example.bookingservice.booking.service.PaidReservationService.REFUND_PENDING);
+            booking.setPaidReservationPaymentId(payment.getId());
+            booking.setPaidReservationNextAttemptAt(null);
+            booking.setPaidReservationLastError(reasonCode);
+        }
+        log.warn("[VNPAY_CALLBACK] Payment parked for refund - paymentId: {}, bookingId: {}, reason: {}",
+                payment.getId(), booking.getId(), reasonCode);
+    }
+
+    private java.time.Instant vnPayExpiry(Booking booking, java.time.Instant now) {
+        java.time.Instant window = now.plus(VNPAY_WINDOW);
+        if (booking.getHoldExpiresAt() == null) return window;
+        java.time.Instant holdEnd = booking.getHoldExpiresAt().atZone(java.time.ZoneId.systemDefault()).toInstant();
+        java.time.Duration minimum = vnPayProperties.getMinRemainingHold() == null
+                ? DEFAULT_MIN_REMAINING_HOLD : vnPayProperties.getMinRemainingHold();
+        if (java.time.Duration.between(now, holdEnd).compareTo(minimum) < 0) throw new HoldTooShortException();
+        java.time.Instant bounded = holdEnd.minus(HOLD_SAFETY_MARGIN);
+        return bounded.isBefore(window) ? bounded : window;
     }
 
     public PaymentResponse getPayment(UUID paymentId) {
@@ -436,10 +498,26 @@ public class PaymentService {
             .build();
     }
 
-    private void validateCanCreateNewPayment(Payment payment) {
-        if (payment.getStatus() != PaymentStatus.FAILED && payment.getStatus() != PaymentStatus.CANCELLED) {
-            throw new IllegalArgumentException("Payment already exists for this booking");
+    /**
+     * Returns the abandoned PENDING VNPay attempt that the new attempt replaces, or null. Callers hold the booking row
+     * lock, so a callback for that attempt waits and then sees it CANCELLED, which the callback still accepts.
+     */
+    private Payment validateCanCreateNewPayment(UUID bookingId) {
+        Payment latest = paymentRepository.findFirstByBookingIdOrderByCreatedAtDesc(bookingId).orElse(null);
+        if (latest == null || latest.getStatus() == PaymentStatus.FAILED || latest.getStatus() == PaymentStatus.CANCELLED) {
+            return null;
         }
+        if (latest.getStatus() == PaymentStatus.PENDING && latest.getMethod() == PaymentMethod.VNPAY) return latest;
+        throw new IllegalArgumentException("Payment already exists for this booking");
+    }
+
+    private void replaceAbandonedAttempt(Payment abandoned, Payment replacement) {
+        if (abandoned == null) return;
+        abandoned.setStatus(PaymentStatus.CANCELLED);
+        abandoned.setReplacedBy(replacement.getId());
+        paymentRepository.save(abandoned);
+        log.info("[PAYMENT_REPLACED] Abandoned VNPay attempt cancelled - paymentId: {}, replacedBy: {}",
+                abandoned.getId(), replacement.getId());
     }
 
     private void validateVnPayReplay(Payment payment, String responseCode, String transactionId) {

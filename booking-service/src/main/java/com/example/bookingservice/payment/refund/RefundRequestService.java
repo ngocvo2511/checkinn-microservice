@@ -17,6 +17,9 @@ import java.time.Instant;
 @Service
 @RequiredArgsConstructor
 public class RefundRequestService {
+    public static final String SYSTEM_ACTOR_NAME = "SYSTEM_PAYMENT_RECONCILIATION";
+    /** requested_by is a UUID column, so the system actor is a fixed name-based UUID admins can filter on. */
+    public static final UUID SYSTEM_ACTOR = UUID.nameUUIDFromBytes(SYSTEM_ACTOR_NAME.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     private final RefundRequestRepository requests;
     private final PaymentRepository payments;
     private final BookingRepository bookings;
@@ -35,6 +38,36 @@ public class RefundRequestService {
             request.setStatus(RefundRequest.Status.REQUESTED);
             return requests.save(request);
         });
+    }
+
+    /**
+     * Opens the refund request for VNPay money that cannot be applied to its booking. Unlike {@link #request}, the
+     * booking's paidAmount need not include the payment: a duplicate attempt is deliberately kept out of it.
+     */
+    @Transactional
+    public RefundRequest requestBySystem(UUID paymentId, String reasonCode) {
+        if (reasonCode == null || !reasonCode.matches("[A-Z][A-Z0-9_]{0,63}")) {
+            throw new IllegalArgumentException("System refund reason must be a code");
+        }
+        UUID bookingId = payments.findBookingIdById(paymentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found"));
+        var booking = bookings.findByIdForUpdate(bookingId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found"));
+        com.example.bookingservice.booking.service.OrderBackedBookings.requireStandalone(booking);
+        Payment payment = payments.findByIdForUpdate(paymentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found"));
+        requireCompleted(payment);
+        return requests.findByPaymentId(paymentId).orElseGet(() -> {
+            RefundRequest request = new RefundRequest();
+            request.setPaymentId(paymentId); request.setBookingId(payment.getBookingId()); request.setAmount(payment.getAmount());
+            request.setReason(SYSTEM_ACTOR_NAME + ": " + reasonCode); request.setRequestedBy(SYSTEM_ACTOR);
+            request.setRequestedAt(Instant.now()); request.setStatus(RefundRequest.Status.REQUESTED);
+            return requests.save(request);
+        });
+    }
+
+    public static boolean isSystemRequest(RefundRequest request) {
+        return request != null && SYSTEM_ACTOR.equals(request.getRequestedBy());
     }
 
     public RefundRequest get(UUID paymentId) {

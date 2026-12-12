@@ -144,7 +144,7 @@ class OrderBackedGuardTest {
     void paidReservationRecoverySkipsOrderBackedBookings() {
         booking.setPaidReservationStatus("V1_PENDING");
         booking.setPaidReservationNextAttemptAt(LocalDateTime.now().minusSeconds(1));
-        var reservations = new PaidReservationService(bookings, payments, inventory, mock(HotelEventPublisher.class), mock(BookingService.class));
+        var reservations = new PaidReservationService(bookings, payments, inventory, mock(HotelEventPublisher.class), mock(BookingService.class), mock(RefundRequestService.class));
         assertThat(reservations.process(id("booking"))).isNull();
         assertThat(booking.getPaidReservationStatus()).isEqualTo("V1_REVIEW_REQUIRED");
         assertThat(booking.getStatus()).isEqualTo(BookingStatus.PENDING);

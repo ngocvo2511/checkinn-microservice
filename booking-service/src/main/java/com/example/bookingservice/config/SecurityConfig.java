@@ -51,6 +51,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/payments/vnpay/return").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/payments/vnpay/ipn").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/bookings/cancellation-policy").permitAll()
                         .requestMatchers("/api/bookings/count/**").hasRole("ADMIN")
                         .requestMatchers("/api/bookings/**").authenticated()

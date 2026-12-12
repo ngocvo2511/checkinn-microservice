@@ -61,6 +61,9 @@ public class Payment {
 
     private LocalDateTime paidAt;
 
+    @Column(name = "replaced_by")
+    private UUID replacedBy;
+
     // Proven transaction time; legacy paidAt is a receipt-processing clock and cannot be backfilled.
     @Column(name = "transaction_occurred_at")
     private java.time.Instant transactionOccurredAt;

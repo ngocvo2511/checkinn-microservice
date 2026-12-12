@@ -42,7 +42,7 @@ class UuidContractTest {
         var service=mock(PaymentService.class);
         var conversions=new DefaultFormattingConversionService();
         new UuidWebConfiguration().addFormatters(conversions);
-        var mvc=MockMvcBuilders.standaloneSetup(new PaymentController(service,new VnPayProperties(),mock(PaymentRepository.class))).setConversionService(conversions).setControllerAdvice(new UuidBindingAdvice()).build();
+        var mvc=MockMvcBuilders.standaloneSetup(new PaymentController(service,new com.example.bookingservice.payment.vnpay.VnPayCallbackHandler(service,new VnPayProperties(),mock(PaymentRepository.class)))).setConversionService(conversions).setControllerAdvice(new UuidBindingAdvice()).build();
         mvc.perform(get("/api/payments/1-1-1-1-1")).andExpect(status().isBadRequest());
         verifyNoInteractions(service);
         assertThat(io.grpc.Status.fromThrowable(GrpcAccess.error(new IllegalArgumentException("UUID"))).getCode()).isEqualTo(io.grpc.Status.Code.INVALID_ARGUMENT);

@@ -37,7 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(value = {BookingController.class, PaymentController.class, com.example.bookingservice.payment.refund.RefundRequestController.class}, properties = {
         "spring.cloud.config.enabled=false", "spring.cloud.discovery.enabled=false",
         "spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration"})
-@Import({com.example.bookingservice.admission.DisabledAdmissionConfig.class, SecurityConfig.class, JwtFilter.class, BookingAccess.class, com.example.bookingservice.booking.service.CancellationPolicy.class})
+@Import({com.example.bookingservice.admission.DisabledAdmissionConfig.class, SecurityConfig.class, JwtFilter.class, BookingAccess.class, com.example.bookingservice.booking.service.CancellationPolicy.class, com.example.bookingservice.payment.vnpay.VnPayCallbackHandler.class})
 class BookingAuthorizationTest {
     @Test void uppercaseUuidPathUsesTypedLookupAndCanonicalJson() throws Exception {
         mvc.perform(get("/api/bookings/"+wire("booking-1").toUpperCase(java.util.Locale.ROOT)).header("Authorization","Bearer customer"))
@@ -342,17 +342,27 @@ class BookingAuthorizationTest {
     @Test void validProviderSignatureStillWorksWithoutUserAuthentication() throws Exception {
         var params = Map.of("vnp_TxnRef", "payment-1", "vnp_ResponseCode", "00", "vnp_TransactionNo", "123456789",
                 "vnp_TmnCode", "TEST_MERCHANT", "vnp_Amount", "100000000", "vnp_TransactionStatus", "00");
+        when(paymentService.handleVnPayCallback(any(), any(), any(), any())).thenReturn(
+                new PaymentService.CallbackOutcome(com.example.bookingservice.payment.dto.PaymentResponse.builder().build(), false));
         mvc.perform(signedReturn(params))
                 .andExpect(status().isOk());
-        verify(paymentService).processVNPayCallback("payment-1", "00", "123456789", null);
+        verify(paymentService).handleVnPayCallback("payment-1", "00", "123456789", null);
+    }
+
+    @Test void ipnIsPublicAndAnswersInVnPayFormat() throws Exception {
+        mvc.perform(get("/api/payments/vnpay/ipn").param("vnp_TxnRef", "payment-1").param("vnp_SecureHash", "invalid"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.RspCode").value("97"));
+        verifyNoInteractions(paymentService);
     }
 
     @Test void signedProviderDateUsesGmtPlusSevenEvenWhenCallbackArrivesLater() throws Exception {
+        when(paymentService.handleVnPayCallback(any(), any(), any(), any())).thenReturn(
+                new PaymentService.CallbackOutcome(com.example.bookingservice.payment.dto.PaymentResponse.builder().build(), false));
         mvc.perform(signedReturn(Map.of("vnp_TxnRef", "payment-1", "vnp_ResponseCode", "00",
                 "vnp_TransactionNo", "123456789", "vnp_TmnCode", "TEST_MERCHANT",
                 "vnp_Amount", "100000000", "vnp_TransactionStatus", "00", "vnp_PayDate", "20260301000100")))
                 .andExpect(status().isOk());
-        verify(paymentService).processVNPayCallback("payment-1", "00", "123456789",
+        verify(paymentService).handleVnPayCallback("payment-1", "00", "123456789",
                 java.time.Instant.parse("2026-02-28T17:01:00Z"));
     }
     private static String validBookingBody(String userId) {

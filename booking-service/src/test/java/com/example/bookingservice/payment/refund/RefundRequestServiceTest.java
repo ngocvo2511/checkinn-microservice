@@ -45,6 +45,31 @@ class RefundRequestServiceTest {
         assertThat(service.request(id("payment-1"), id("customer-1"), "Repeated request")).isSameAs(existing);
         verify(requests, never()).save(any());
     }
+    @Test void systemRequestIsIdempotentPerPaymentAndNeedsNoBookingLedgerEntry() {
+        booking.setStatus(BookingStatus.PENDING_PAYMENT); booking.setPaidAmount(BigDecimal.ZERO);
+        var stored = new java.util.concurrent.atomic.AtomicReference<RefundRequest>();
+        when(requests.findByPaymentId(id("payment-1"))).thenAnswer(call -> Optional.ofNullable(stored.get()));
+        when(requests.save(any())).thenAnswer(call -> { stored.set(call.getArgument(0)); return call.getArgument(0); });
+        var first = service.requestBySystem(id("payment-1"), "ALREADY_PAID_BY_ANOTHER_PAYMENT");
+        var second = service.requestBySystem(id("payment-1"), "BOOKING_CANCELLED");
+        assertThat(second).isSameAs(first);
+        assertThat(first.getRequestedBy()).isEqualTo(RefundRequestService.SYSTEM_ACTOR);
+        assertThat(RefundRequestService.isSystemRequest(first)).isTrue();
+        assertThat(first.getReason()).isEqualTo("SYSTEM_PAYMENT_RECONCILIATION: ALREADY_PAID_BY_ANOTHER_PAYMENT");
+        assertThat(first.getAmount()).isEqualByComparingTo("1000000");
+        assertThat(first.getStatus()).isEqualTo(RefundRequest.Status.REQUESTED);
+        verify(requests, times(1)).save(any());
+        var order = inOrder(bookings, payments);
+        order.verify(bookings).findByIdForUpdate(id("booking-1"));
+        order.verify(payments).findByIdForUpdate(id("payment-1"));
+    }
+    @Test void systemRequestRejectsFreeTextReasonAndUncapturedMoney() {
+        assertThatThrownBy(() -> service.requestBySystem(id("payment-1"), "free text")).isInstanceOf(IllegalArgumentException.class);
+        payment.setStatus(PaymentStatus.CANCELLED);
+        assertThatThrownBy(() -> service.requestBySystem(id("payment-1"), "BOOKING_CANCELLED"))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
+        verify(requests, never()).save(any());
+    }
     @Test void unpaidPaymentCannotCreateRefundRequest() {
         payment.setStatus(PaymentStatus.ONSITE_PENDING);
         assertThatThrownBy(() -> service.request(id("payment-1"), id("customer-1"), "Request"))

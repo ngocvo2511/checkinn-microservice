@@ -3,6 +3,9 @@
 Uses existing cloned booking fixtures; never prints IDs, tokens or response bodies.
 JWTs are short-lived test credentials signed in memory with the test stack key.
 Run after rebuilding booking-service. --baseline records pre-fix status codes.
+--vnpay adds the VNPay payment-integrity checks. They create and remove their own synthetic hotel, room and
+bookings in the clones and sign SIMULATED callbacks locally; no provider is contacted. Without the test stack's
+VNPAY_HASH_SECRET/VNPAY_TMN_CODE they report NEEDS_ENVIRONMENT and exit 2.
 """
 import argparse
 import base64
@@ -10,10 +13,12 @@ import hashlib
 import hmac
 import json
 import re
+import secrets
 from pathlib import Path
 import subprocess
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 
@@ -71,9 +76,152 @@ def status(path, credential, direct):
         return error.code
 
 
+# java.util.UUID.nameUUIDFromBytes("SYSTEM_PAYMENT_RECONCILIATION"): the requested_by of system refund requests.
+SYSTEM_REFUND_ACTOR = str(uuid.UUID(bytes=hashlib.md5(b'SYSTEM_PAYMENT_RECONCILIATION').digest(), version=3))
+
+
+def vnpay_checks(config, key):
+    settings = config['services']['booking-service']['environment']
+    if not settings.get('VNPAY_HASH_SECRET') or not settings.get('VNPAY_TMN_CODE'):
+        print(json.dumps({'surface': 'vnpay', 'case': 'payment integrity', 'result': 'NEEDS_ENVIRONMENT'}), flush=True)
+        return None
+    hotel, room, owner, guest = [str(uuid.uuid4()) for _ in range(4)]
+    arrival = time.strftime('%Y-%m-%d', time.gmtime(time.time() + 30 * 86400))
+    departure = time.strftime('%Y-%m-%d', time.gmtime(time.time() + 31 * 86400))
+    failures = 0
+
+    def check(ok, name):
+        nonlocal failures
+        failures += not ok
+        print(json.dumps({'surface': 'vnpay', 'case': name, 'result': 'PASS' if ok else 'FAIL'}), flush=True)
+
+    def api(method, path, body=None, actor=guest, role='CUSTOMER'):
+        headers = 'Authorization: Bearer ' + token(key, actor, role) + '\n' if actor else ''
+        command = COMPOSE + ['exec', '-T', 'booking-service', 'curl', '-sS', '--max-time', '20', '-H', '@-',
+                             '-H', 'Content-Type: application/json', '-X', method, '-w', '\n%{http_code}']
+        if body is not None:
+            command += ['--data', json.dumps(body)]
+        text, _, code = run(command + ['http://localhost:8084' + path], headers).rpartition('\n')
+        try:
+            value = json.loads(text)
+        except ValueError:
+            value = None
+        return int(code), value
+
+    def gateway(path):
+        try:
+            with urllib.request.urlopen('http://localhost:8080' + path, timeout=25) as response:
+                return response.status, json.loads(response.read())
+        except urllib.error.HTTPError as error:
+            error.close()
+            return error.code, None
+
+    def create():
+        body = {'idempotencyKey': str(uuid.uuid4()), 'hotelId': hotel, 'checkInDate': arrival, 'checkOutDate': departure,
+                'adults': 2, 'children': 0, 'contactName': 'Synthetic VNPay integrity',
+                'contactEmail': 'vnpay-integrity@example.invalid', 'contactPhone': '0000000000',
+                'acceptedCancellationPolicyVersion': 'STANDARD_24H_V1',
+                'items': [{'roomTypeId': room, 'quantity': 1, 'unitPrice': 1000000,
+                           'checkInDate': arrival, 'checkOutDate': departure}]}
+        code, booking = api('POST', '/api/bookings', body)
+        if code != 201:
+            raise RuntimeError('NEEDS_ENVIRONMENT: synthetic booking could not be created')
+        return str(uuid.UUID(booking['id']))
+
+    def init(booking):
+        code, payment = api('POST', '/api/payments/vnpay/create?bookingId=' + booking)
+        return code, payment, str(uuid.UUID(payment['orderId'])) if code == 200 else None
+
+    def ipn_query(order, valid=True):
+        params = {'vnp_TxnRef': order, 'vnp_TmnCode': settings['VNPAY_TMN_CODE'], 'vnp_Amount': '100000000',
+                  'vnp_ResponseCode': '00', 'vnp_TransactionStatus': '00',
+                  'vnp_TransactionNo': str(100000000000000 + secrets.randbelow(899999999999999))}
+        query = urllib.parse.urlencode(sorted(params.items()))
+        signature = hmac.new(settings['VNPAY_HASH_SECRET'].encode(), query.encode(), hashlib.sha512).hexdigest()
+        return '/api/payments/vnpay/ipn?' + query + '&vnp_SecureHash=' + (signature if valid else '0' * 128)
+
+    def rsp(path):
+        code, body = api('GET', path, actor=None)
+        return body.get('RspCode') if code == 200 and body else 'HTTP_' + str(code)
+
+    def paid_state(booking):
+        deadline = time.monotonic() + 100
+        while time.monotonic() < deadline:
+            value = sql('checkinn_booking', "SELECT paid_reservation_status FROM bookings WHERE id='" + booking + "'")
+            if value not in ('', 'V1_PENDING'):
+                return value
+            time.sleep(1)
+        return 'TIMEOUT'
+
+    try:
+        sql('checkinn_hotel', "INSERT INTO hotels SELECT (jsonb_populate_record(NULL::hotels,to_jsonb(h)||jsonb_build_object("
+            "'id','" + hotel + "','owner_id','" + owner + "','name','vnpay-integrity-fixture-" + hotel + "',"
+            "'approved_status','APPROVED','is_active',true))).* FROM hotels h LIMIT 1")
+        sql('checkinn_hotel', "INSERT INTO room_types SELECT (jsonb_populate_record(NULL::room_types,to_jsonb(r)||jsonb_build_object("
+            "'id','" + room + "','hotel_id','" + hotel + "','name','vnpay-integrity-room','is_active',true,'base_price',1000000,"
+            "'total_rooms',20,'capacity',jsonb_build_object('adults',2,'children',0)))).* FROM room_types r LIMIT 1")
+        deadline = time.monotonic() + 120
+        while api('GET', '/api/bookings/hotel/' + hotel, actor=owner, role='OWNER')[0] == 503:
+            if time.monotonic() > deadline:
+                raise RuntimeError('NEEDS_ENVIRONMENT: internal catalog discovery not ready')
+            time.sleep(2)
+
+        # The hold is about 15 minutes; moving it 13 minutes earlier leaves under the 3-minute minimum in any time zone.
+        short = create()
+        sql('checkinn_booking', "UPDATE bookings SET hold_expires_at=hold_expires_at-interval '13 minutes' WHERE id='" + short + "'")
+        code, body, _ = init(short)
+        check(code == 409 and body and body.get('code') == 'HOLD_TOO_SHORT', 'init with little hold left is HOLD_TOO_SHORT')
+        check(sql('checkinn_booking', "SELECT count(*) FROM payments WHERE booking_id='" + short + "'") == '0',
+              'HOLD_TOO_SHORT creates no payment')
+
+        paid = create()
+        _, _, order = init(paid)
+        check(rsp(ipn_query(order, valid=False)) == '97', 'IPN with a bad signature is 97')
+        code, body = gateway(ipn_query(order, valid=False))
+        check(code == 200 and body and body.get('RspCode') == '97', 'IPN is public through the gateway')
+        signed = ipn_query(order)
+        check(rsp(signed) == '00', 'signed IPN without a return is accepted')
+        check(paid_state(paid) == 'V1_CONFIRMED', 'signed IPN alone confirms the booking')
+        check(rsp(signed) == '02', 'IPN replay is 02')
+        check(sql('checkinn_booking', "SELECT paid_amount FROM bookings WHERE id='" + paid + "'") in ('1000000', '1000000.00'),
+              'IPN replay counts the amount once')
+
+        # Same effect as the expiry job: booking and its latest pending attempt cancelled while VNPay still captures.
+        late = create()
+        _, _, late_order = init(late)
+        sql('checkinn_booking', "UPDATE bookings SET status='CANCELLED' WHERE id='" + late + "'; "
+            "UPDATE payments SET status='CANCELLED' WHERE id='" + late_order + "'")
+        check(rsp(ipn_query(late_order)) == '00', 'signed success for an expired booking is recorded')
+        check(sql('checkinn_booking', "SELECT status FROM payments WHERE id='" + late_order + "'") == 'COMPLETED',
+              'late payment is COMPLETED')
+        check(sql('checkinn_booking', "SELECT count(*)||'|'||min(requested_by::text) FROM refund_requests WHERE payment_id='"
+                  + late_order + "'") == '1|' + SYSTEM_REFUND_ACTOR, 'late payment has one system refund request')
+        check(sql('checkinn_booking', "SELECT paid_reservation_status FROM bookings WHERE id='" + late + "'") == 'V1_REFUND_PENDING',
+              'expired booking shows refund pending')
+    finally:
+        found = sql('checkinn_booking', "SELECT id FROM bookings WHERE user_id='" + guest + "' AND hotel_id='" + hotel + "'")
+        ids = [str(uuid.UUID(x)) for x in found.splitlines()]
+        if ids:
+            values = "','".join(ids)
+            time.sleep(2)
+            sql('checkinn_booking', "DELETE FROM refund_requests WHERE booking_id IN ('" + values + "'); "
+                "DELETE FROM payments WHERE booking_id IN ('" + values + "'); "
+                "DELETE FROM booking_items WHERE booking_id IN ('" + values + "'); DELETE FROM bookings WHERE id IN ('" + values + "')")
+            sql('checkinn_user', "DELETE FROM points_reservations WHERE user_id='" + guest + "'; "
+                "DELETE FROM loyalty_commands WHERE user_id='" + guest + "'; DELETE FROM points_transactions WHERE user_id='" + guest + "'; "
+                "DELETE FROM loyalty_points WHERE user_id='" + guest + "'")
+            sql('checkinn_revenue', "DELETE FROM payment_records WHERE booking_id IN ('" + values + "'); "
+                "DELETE FROM booking_status_records WHERE booking_id IN ('" + values + "')")
+        sql('checkinn_hotel', "DELETE FROM room_holds WHERE room_type_id='" + room + "'; DELETE FROM room_availability WHERE room_type_id='"
+            + room + "'; DELETE FROM room_types WHERE id='" + room + "' AND hotel_id='" + hotel + "'; "
+            "DELETE FROM hotels WHERE id='" + hotel + "' AND owner_id='" + owner + "'")
+    return failures
+
+
 def main():
     baseline = argparse.ArgumentParser()
     baseline.add_argument('--baseline', action='store_true')
+    baseline.add_argument('--vnpay', action='store_true')
     args = baseline.parse_args()
     config = json.loads(run(COMPOSE + ['config', '--format', 'json']))
     services = config['services']
@@ -132,6 +280,11 @@ def main():
         print(json.dumps({'surface': 'grpc', 'case': 'forged user header' if forged else 'anonymous booking',
                           'expected': 'Unauthenticated', 'actual': code,
                           'result': 'PASS' if passed else 'FAIL'}), flush=True)
+    if args.vnpay:
+        vnpay_failures = vnpay_checks(config, key)
+        if vnpay_failures is None:
+            return 2 if not failures else 1
+        failures += vnpay_failures
     return 0 if args.baseline or not failures else 1
 
 
