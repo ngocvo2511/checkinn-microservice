@@ -27,8 +27,8 @@ public class AuthService {
     private final TokenRevocationService tokenRevocationService;
     private final RefreshTokenStore refreshTokenStore;
 
-    @org.springframework.beans.factory.annotation.Value("${auth.register.issue-session:true}")
-    private boolean issueSessionOnRegister = true;
+    @org.springframework.beans.factory.annotation.Value("${auth.register.issue-session:false}")
+    private boolean issueSessionOnRegister = false;
 
     public AuthenticatedSession register(RegisterRequestDto request, UserRole userRole) {
         logger.debug("[REGISTER] User registration attempt - role: {}", userRole);

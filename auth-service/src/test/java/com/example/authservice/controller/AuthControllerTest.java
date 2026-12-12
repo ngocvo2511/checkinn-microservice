@@ -53,6 +53,7 @@ class AuthControllerTest {
     }
 
     @Test void registerIssuesASessionWhileTheFlagIsOn() throws Exception {
+        ReflectionTestUtils.setField(auth, "issueSessionOnRegister", true);
         for (String path : new String[]{"/register", "/register-owner"}) {
             var response = (org.springframework.mock.web.MockHttpServletResponse) postJson(path, REGISTER_BODY);
             assertThat(response.getStatus()).isEqualTo(200);
@@ -61,8 +62,7 @@ class AuthControllerTest {
         }
     }
 
-    @Test void registerReturnsOnlyVerificationRequiredWhenTheFlagIsOff() throws Exception {
-        ReflectionTestUtils.setField(auth, "issueSessionOnRegister", false);
+    @Test void registerReturnsOnlyVerificationRequiredByDefault() throws Exception {
         for (String path : new String[]{"/register", "/register-owner"}) {
             var response = (org.springframework.mock.web.MockHttpServletResponse) postJson(path, REGISTER_BODY);
             assertThat(response.getStatus()).isEqualTo(200);

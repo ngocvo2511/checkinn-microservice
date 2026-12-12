@@ -11,31 +11,40 @@ def main():
     container=h.run(h.COMPOSE+['ps','-q','notification-service'])
     assert 'SPRING_MAIL_HOST=mailpit' in json.loads(h.run(['docker','inspect','--format','{{json .Config.Env}}',container]))
     suffix=uuid.uuid4().hex[:16];prefix='authcheck_'+suffix;password=secrets.token_urlsafe(24);tokens=[];generation_users=[]
-    def api(service,method,path,body=None,token=None,gateway=False):
+    def api(service,method,path,body=None,token=None,gateway=False,headers=False):
         port='8081' if service=='auth-service' else '8084'
         base='http://api-gateway:8080' if gateway else 'http://localhost:'+port
         if gateway and service=='auth-service':path='/api/auth'+path
-        command=h.COMPOSE+['exec','-T',service,'curl','-sS','--max-time','20','-X',method,'-w','\n%{http_code}']
+        command=h.COMPOSE+['exec','-T',service,'curl','-sS','--max-time','20','-X',method,'-w','\n%{http_code}']+(['-D','-'] if headers else [])
         if path.endswith('/logout'):command+=['-H','Origin: http://localhost:3000']
         data=None
         if body is not None:command+=['-H','Content-Type: application/json','--data-binary','@-'];data=json.dumps(body)
         if body is not None and token:command+=['-H','Authorization: Bearer '+token]
         elif token:command+=['-H','@-'];data='Authorization: Bearer '+token+'\n'
-        raw=h.run(command+[base+path],data);text,_,code=raw.rpartition('\n')
+        raw=h.run(command+[base+path],data);head=''
+        if headers:head,_,raw=raw.partition('\r\n\r\n')
+        text,_,code=raw.rpartition('\n')
         try:value=json.loads(text)
         except ValueError:value=None
-        return int(code),value
+        return (int(code),value,head) if headers else (int(code),value)
     def check(ok,name):
         print(json.dumps({'case':name,'result':'PASS' if ok else 'FAIL'}),flush=True)
         if not ok:raise AssertionError(name)
+    def register(path,username,email):
+        code,value,head=api('auth-service','POST',path,{'username':username,'email':email,'password':password,'fullName':'Synthetic auth fixture'},gateway=True,headers=True)
+        silent=isinstance(value,dict) and not any(value.get(key) for key in ('token','accessToken','refreshToken')) and 'set-cookie' not in head.lower()
+        return code,silent,str(uuid.UUID(h.sql('checkinn_user',"SELECT id FROM users WHERE username='"+username+"' AND email='"+email+"'")))
+    def verify_session(email):
+        otp=h.sql('checkinn_user',"SELECT otp_code FROM otps WHERE email='"+email+"'")
+        code,value,head=api('auth-service','POST','/otp/verify',{'email':email,'otpCode':otp,'purpose':'REGISTER'},gateway=True,headers=True)
+        return code,value,'set-cookie' in head.lower()
     try:
         for index,role in enumerate(['CUSTOMER','OWNER','ADMIN']):
             username=prefix+str(index);email=username+'@example.invalid'
             path='/register-owner' if role=='OWNER' else '/register'
-            code,value=api('auth-service','POST',path,{'username':username,'email':email,'password':password,'fullName':'Synthetic auth fixture'},gateway=True)
+            code,silent,user=register(path,username,email)
             if code!=200:print(json.dumps({'diagnostic':'registration HTTP status','status':code}),flush=True)
-            check(code==200 and isinstance(value.get('userId') if isinstance(value,dict) else None,str),'registration returns string internal user identity')
-            user=str(uuid.UUID(value['userId']));tokens.append(value['token'])
+            check(code==200 and silent,'registration returns no tokens and no refresh cookie')
             check(api('auth-service','POST','/login',{'usernameOrEmail':email,'password':password})[0]==401,'unverified fixture cannot log in')
             generic='Tài khoản hoặc mật khẩu không đúng'
             code,value=api('auth-service','POST','/login',{'usernameOrEmail':email,'password':'synthetic-invalid-password'})
@@ -43,9 +52,8 @@ def main():
             code,value=api('auth-service','POST','/login',{'usernameOrEmail':email,'password':password})
             check(code==401 and generic not in json.dumps(value,ensure_ascii=False),'correct password on an unverified account gives the state-specific error')
             if index==0:
-                otp=h.sql('checkinn_user',"SELECT otp_code FROM otps WHERE email='"+email+"'")
-                code,value=api('auth-service','POST','/otp/verify',{'email':email,'otpCode':otp,'purpose':'REGISTER'},gateway=True)
-                check(code==200 and value.get('userId')==user and value.get('token') and value.get('emailVerified') is True,'REGISTER OTP verification returns the login-shaped session')
+                code,value,cookie=verify_session(email)
+                check(code==200 and value.get('userId')==user and value.get('token') and value.get('emailVerified') is True and cookie,'REGISTER OTP verification returns the login-shaped session and refresh cookie')
                 tokens.append(value['token'])
                 code,again=api('auth-service','POST','/otp/verify',{'email':email,'otpCode':otp,'purpose':'REGISTER'},gateway=True)
                 check(not (isinstance(again,dict) and again.get('token')),'REGISTER verify of an already-verified account returns no token')
@@ -72,14 +80,21 @@ def main():
                 code,value=api('auth-service','POST','/login',{'usernameOrEmail':email,'password':replacement});tokens.append(value['token'] if code==200 else '')
                 check(code==200 and api('booking-service','GET','/api/bookings/user/'+user,token=value['token'],gateway=True)[0]==200,'new password yields a working session')
                 reset_email=prefix+'reset@example.invalid'
-                code,value=api('auth-service','POST','/register',{'username':prefix+'reset','email':reset_email,'password':password,'fullName':'Synthetic auth fixture'},gateway=True)
-                reset_user=str(uuid.UUID(value['userId']));tokens.append(value['token']);generation_users.append(reset_user)
+                code,_,reset_user=register('/register',prefix+'reset',reset_email);generation_users.append(reset_user)
                 h.sql('checkinn_user',"UPDATE users SET is_email_verified=false WHERE id='"+reset_user+"'")
                 h.run(h.COMPOSE+['exec','-T','redis','redis-cli','SET','auth:session-generation:'+reset_user,str(uuid.uuid4())])
-                otp=h.sql('checkinn_user',"SELECT otp_code FROM otps WHERE email='"+reset_email+"'")
-                code,value=api('auth-service','POST','/otp/verify',{'email':reset_email,'otpCode':otp,'purpose':'REGISTER'},gateway=True)
+                code,value,_=verify_session(reset_email)
                 check(code==200 and value.get('token') and api('booking-service','GET','/api/bookings/user/'+reset_user,token=value['token'],gateway=True)[0]==200,'REGISTER verify token after an earlier session reset is accepted by booking-service')
                 tokens.append(value['token'])
+        locked_email=prefix+'locked@example.invalid'
+        code,_,locked_user=register('/register',prefix+'locked',locked_email)
+        code,value,_=verify_session(locked_email)
+        check(code==200 and value.get('token'),'fixture for the locked-account check obtains a session');old_token=value['token'];tokens.append(old_token)
+        code,value=api('auth-service','POST','/login',{'usernameOrEmail':prefix+'2@example.invalid','password':password})
+        tokens.append(value['token'])
+        check(api('booking-service','GET','/api/bookings/user/'+locked_user,token=old_token,gateway=True)[0]==200,'session works before the account is locked')
+        check(api('booking-service','POST','/api/user/admin/users/'+locked_user+'/lock',token=value['token'],gateway=True)[0]==200,'admin locks the account')
+        check(api('booking-service','GET','/api/bookings/user/'+locked_user,token=old_token,gateway=True)[0]==401,'locked user old access token is rejected')
     finally:
         # Scope cleanup by generated username prefix; never delete copied accounts or shared queues.
         for user in generation_users:
