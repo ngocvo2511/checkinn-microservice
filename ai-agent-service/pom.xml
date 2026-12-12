@@ -79,6 +79,29 @@
                     <mainClass>com.example.aiagent.AiAgentApplication</mainClass>
                 </configuration>
             </plugin>
+            <!-- Phase 6B: plain class jars for ai-agent-eval (classifiers "classes" and "tests"). They go to target/eval-deps/
+                 so target/*.jar stays the single boot jar that the shared Dockerfile copies; -Dmaven.test.skip=true skips the test-jar. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>eval-classes</id>
+                        <goals><goal>jar</goal></goals>
+                        <configuration>
+                            <classifier>classes</classifier>
+                            <outputDirectory>${project.build.directory}/eval-deps</outputDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>eval-test-classes</id>
+                        <goals><goal>test-jar</goal></goals>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}/eval-deps</outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>

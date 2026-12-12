@@ -81,7 +81,7 @@ final class GeminiHttpTransport implements GeminiLlmProviderAdapter.Exchange {
                     var entity = response.getEntity();
                     if (entity != null) try (var stream = entity.getContent()) {
                         byte[] bounded = stream.readNBytes(MAX_RESPONSE_BYTES + 1);
-                        errorBody = GeminiLocalEvaluation.sanitizeResponse(new String(bounded, 0,
+                        errorBody = sanitizeResponse(new String(bounded, 0,
                                 Math.min(bounded.length, MAX_RESPONSE_BYTES), java.nio.charset.StandardCharsets.UTF_8), key.getValue().getFirst());
                     }
                     boolean quota = status == 429;
@@ -105,7 +105,7 @@ final class GeminiHttpTransport implements GeminiLlmProviderAdapter.Exchange {
                     }
                     String payload = bytes.toString(java.nio.charset.StandardCharsets.UTF_8);
                     if (status != 200) {
-                        if (localDiagnostics) errorBody = GeminiLocalEvaluation.sanitizeResponse(payload, key.getValue().getFirst());
+                        if (localDiagnostics) errorBody = sanitizeResponse(payload, key.getValue().getFirst());
                         boolean quota = status == 429;
                         try {
                             var error = GeminiLlmProviderAdapter.JSON.readTree(payload).path("error");
@@ -128,5 +128,14 @@ final class GeminiHttpTransport implements GeminiLlmProviderAdapter.Exchange {
             throw new ProviderException(expired.get() || ignored instanceof java.net.SocketTimeoutException
                     ? ProviderException.Category.PROVIDER_TIMEOUT : ProviderException.Category.UNAVAILABLE);
         } finally { timer.cancel(false); post.cancel(); terminated = true; }
+    }
+    /** Credential/token redaction for local diagnostics bodies; the ai-agent-eval writers reuse it. */
+    static String sanitizeResponse(String body, String key) {
+        String safe = key == null || key.isBlank() ? body : body.replace(key, "[REDACTED]");
+        return safe.replaceAll("AIza[0-9A-Za-z_-]{20,}", "[REDACTED]")
+                .replaceAll("(?i)Bearer\\s+[A-Za-z0-9._~-]+", "Bearer [REDACTED]")
+                .replaceAll("eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+", "[REDACTED]")
+                .replaceAll("(?i)(\"(?:authorization|x-goog-api-key|cookie|set-cookie|apiKey|password|secret|credential|jwt|access_token|refresh_token)\"\\s*:\\s*)\"(?:[^\"\\\\]|\\\\.)*(?:\"|$)", "$1\"[REDACTED]\"")
+                .replaceAll("(?i)((?:authorization|x-goog-api-key|cookie|set-cookie|api[_-]?key|password|secret|credential|jwt|access_token|refresh_token)\\s*[:=]\\s*)[^\"\\r\\n]+", "$1[REDACTED]");
     }
 }

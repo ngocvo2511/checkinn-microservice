@@ -1,10 +1,13 @@
 # These runtime evaluation resources are pinned to their LF byte hashes.
 # Keep Windows checkouts identical to Linux CI; historical evidence stays untouched.
-ai-agent-service/src/main/resources/gemini/vietnamese-nlu-evaluation-candidates-v1.json text eol=lf
-ai-agent-service/src/main/resources/gemini/local-development-oracle-v1.json text eol=lf
-ai-agent-service/src/test/resources/gemini/vietnamese-nlu-evaluation-candidates-v1.json text eol=lf
+ai-agent-eval/src/main/resources/gemini/vietnamese-nlu-evaluation-candidates-v1.json text eol=lf
+ai-agent-eval/src/main/resources/gemini/local-development-oracle-v1.json text eol=lf
+ai-agent-eval/src/test/resources/gemini/vietnamese-nlu-evaluation-candidates-v1.json text eol=lf
 # The agent pins resources, datasets and evaluation evidence by SHA-256 of their LF bytes. With core.autocrlf=true a
 # fresh Windows checkout otherwise writes CRLF and ~350 agent tests fail their pins. text=auto keeps binaries untouched.
 ai-agent-service/src/main/resources/** text=auto eol=lf
 ai-agent-service/src/test/resources/** text=auto eol=lf
+# Phase 6B: the evaluation resources moved byte-identical to ai-agent-eval keep the same LF pin.
+ai-agent-eval/src/main/resources/** text=auto eol=lf
+ai-agent-eval/src/test/resources/** text=auto eol=lf
 Docs/ai-agent/** text=auto eol=lf
