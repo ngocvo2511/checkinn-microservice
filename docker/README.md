@@ -2471,3 +2471,201 @@ no lock key remains, the `hotel-catalog` breaker opens while hotel-service is st
 `Retry-After` in under 200 ms without writing bookings, and bookings succeed again after the restart. Its
 payment-during-outage case and most `order-saga-smoke.py` scenarios need `VNPAY_TMN_CODE` / `VNPAY_HASH_SECRET` in
 `.env.test` and report `NEEDS_ENVIRONMENT` otherwise. Results are in `performance/README.md`.
+
+## VNPay payment integrity (vnpay-payment-integrity, 12/12/2026)
+
+booking-service now confirms VNPay payments from the IPN as well as the return URL, refuses to start VNPay with too
+little hold left, and turns money that cannot be applied into a refund request instead of losing it.
+
+**Operator changes**
+
+- Register the IPN URL with the VNPay merchant portal: `<public gateway URL>/api/payments/vnpay/ipn` (GET, signed).
+  A signed success confirms the booking even if the guest never returns to the site.
+- `vnpay.min-remaining-hold` (env `VNPAY_MIN_REMAINING_HOLD`, default `PT3M`): VNPay init with less hold left answers
+  `HOLD_TOO_SHORT`. The web app mirrors it (`MIN_VNPAY_HOLD_SECONDS=180`) and disables VNPay below 3 minutes.
+- New `paidReservationStatus` value `V1_REFUND_PENDING`: a late payment arrived for a cancelled or expired booking and a
+  refund request exists. It is set only when the status was null, `V1_RELEASED` or `V1_REFUND_PENDING`; an existing
+  `V1_REVIEW_REQUIRED` is never overwritten.
+- System-created refund requests have `requested_by = 128cf734-2f0d-3bdb-8d8b-f98a737f81c8` (the name-based UUID of
+  `SYSTEM_PAYMENT_RECONCILIATION`) and a reason that starts with `SYSTEM_PAYMENT_RECONCILIATION:` plus a reason code
+  (for example `REPLACED_ATTEMPT`). Admins find them by that actor id or reason prefix, then use the existing
+  `/api/payments/{paymentId}/refund-request` approve/reject and the manual refund queue.
+
+**Migration and deploy order**
+
+1. Apply booking `V5__payment_refund_pending.sql` (canonical `V3` on canonical/supabase-dev) BEFORE deploying
+   booking-service. It adds `payments.unapplied boolean NOT NULL DEFAULT false`; the new entity reads it. Main
+   `db/migration` is applied manually, the canonical profile validates against `db/canonical`.
+2. Deploy booking-service, then the frontend (it tolerates both orders; an old frontend shows the generic cancelled text).
+3. Register the IPN URL.
+
+`payments.unapplied` is set when money is parked without being added to `paidAmount`: duplicate payment, pay-at-hotel,
+not-payable booking, or a replaced attempt. Such refund requests can be approved, executed or rejected while the booking
+stays CONFIRMED; cancellation refunds the latest applied payment.
+
+**Recorded deviations**
+
+- Duplicate, replaced-attempt and pay-at-hotel money does not change the booking's reservation status; the refund request
+  and `payments.unapplied` carry it, so the booking itself shows no refund pending.
+- Parking publishes no booking status event, only `payment.completed`.
+- A paid attempt that has been replaced is always parked for refund, even if it arrives first; the attempt that replaced
+  it stays payable. This is stricter than the spec's "one applied, other refunded".
+- A paid duplicate on a CONFIRMED booking shows plain success on the return page.
+
+**Smoke (Test overlay, hold the stack lease)**
+
+```powershell
+.\docker\stack.ps1 -Test -Action Build -Scope App -Service booking-service
+.\docker\stack.ps1 -Test -Action Up -Scope App -Service booking-service
+python -X utf8 docker/booking-security-smoke.py            # unchanged base run
+python -X utf8 docker/booking-security-smoke.py --vnpay    # NEEDS_ENVIRONMENT (exit 2) without VNPAY_TMN_CODE/VNPAY_HASH_SECRET in the test environment file
+python -X utf8 docker/paid-reservation-smoke.py
+```
+
+Smoke result: pending
+
+## Stay lifecycle guards (stay-lifecycle-guards, 12/12/2026)
+
+**Operator changes**
+
+- There is no automatic check-in any more. CONFIRMED bookings only become CHECKED_IN through the owner action.
+- Scheduled jobs (auto check-out, no-show) and the owner transition guards use the Asia/Ho_Chi_Minh calendar date.
+  The `Clock` bean is `Clock.system(Asia/Ho_Chi_Minh)`. Hold expiry still compares in the JVM zone because
+  `holdExpiresAt` is written in that zone.
+- `booking.scheduler.batch-size` (default `500`): rows per page. Each job re-reads the first page until a page is short
+  or makes no progress, so a backlog larger than one batch drains in the same run.
+- New 400 `Booking status cannot be changed` with `code` `BEFORE_ARRIVAL` (NO_SHOW or check-in before the arrival date)
+  or `AFTER_DEPARTURE`.
+- `DELETE /api/bookings/{id}` is allowed only for the booking's guest or ADMIN; a hotel owner now gets 403.
+- Booking status events carry `eventAt` in Vietnam local time (was the JVM zone, UTC in containers).
+
+**Deploy order**: no migration. Ship booking-service together with the revenue-service change
+(hotel-revenue-report-correctness), which reads `eventAt` as Vietnam local time. Events stored earlier stay in UTC.
+
+**Smoke (Test overlay, after rebuilding booking-service)**
+
+```powershell
+python -X utf8 docker/booking-security-smoke.py --stay     # creates and removes its own hotel/room/booking; can be combined with --vnpay
+python -X utf8 docker/cancellation-workflow-smoke.py
+```
+
+`--stay` checks: owner NO_SHOW before arrival is refused with `BEFORE_ARRIVAL`, owner DELETE returns 403. It returns
+exit 2 (NEEDS_ENVIRONMENT) when it cannot create its synthetic booking.
+
+Smoke result: pending
+
+## Hotel approval integrity (hotel-approval-integrity, 12/12/2026)
+
+**Operator changes**
+
+- Every approval-relevant edit (hotel fields, documents, amenities, policies, questions, room types, media) bumps the
+  hotel's approval revision under a hotel row lock, so an approve or reject of a stale review fails instead of
+  publishing unreviewed content.
+- Reject takes `?revision=<n>`. A missing parameter is still accepted with a warning for one release; the frontend must
+  send it.
+- Legal data (business licence number, tax id, operation licence, owner identity and the four documents) of an APPROVED
+  hotel is changed through a request that an admin reviews, so the hotel stays public with the old values until approval:
+  - owner: `GET` and multipart `POST /hotels/{id}/legal-changes`;
+  - admin: `GET /hotels/legal-changes/pending`, `POST /hotels/legal-changes/{id}/approve`, `POST .../reject` with `{reason}`.
+- Direct legal edit or document upload on an APPROVED hotel returns 409 `LEGAL_CHANGE_REVIEW_REQUIRED`. A proposal for
+  a non-APPROVED hotel returns 409 (edit directly). Rejecting an APPROVED hotel returns 409.
+
+**Migration and deploy order**: apply hotel `V8__hotel_legal_change_requests.sql` (canonical `V3`) BEFORE deploying
+hotel-service. Deploy hotel-service before the frontend. No new config keys.
+
+**Recorded deviations**
+
+- The revision bump uses `PESSIMISTIC_FORCE_INCREMENT`, not the optimistic variant: Hibernate 6.5 silently skips the
+  optimistic force-increment after the hotel's `PESSIMISTIC_WRITE`.
+- media-service flattens folders, so legal documents are stored as `{uuid}_legal-changes_{requestId}_{kind}.ext` in the
+  private bucket instead of under a `legal-changes/{id}/` prefix.
+- A single request can raise the revision by 2 (the edit, then the document or child touch), so clients must read the
+  revision from the response and not assume +1.
+
+**Smoke (Test overlay, after rebuilding hotel-service)**
+
+```powershell
+python -X utf8 docker/hotel-publication-smoke.py
+```
+
+New steps: a PENDING hotel's policy edit makes a stale approve fail; rejecting an APPROVED hotel gives 409; a legal
+change on an APPROVED hotel keeps the hotel public with the old value until approved, then shows the new one.
+
+Smoke result: pending
+
+## Hotel revenue report correctness (hotel-revenue-report-correctness, 12/12/2026)
+
+**Operator changes**
+
+- revenue-service reads the hotel's name, owner and capacity through a new hotel-service internal endpoint
+  (`/internal/reports/**`, service-JWT only). An unknown hotel (404) shows as "Khách sạn không xác định" in admin lists;
+  an OWNER asking for an unknown or foreign hotel gets 403; an admin `ownerId` that is not a UUID gets 400.
+- `reporting.zone` (default `Asia/Ho_Chi_Minh`): zone for report day boundaries; the cancellation window is half-open.
+- `occupancyRate` and `growthRate` can now be `null` (admin summary has no platform-wide capacity; no previous period).
+
+**Deploy order**: no migration. Deploy hotel-service BEFORE revenue-service. Do not deploy revenue-service before the
+frontend that handles a `null` `growthRate`. Ship booking-service's Vietnam-local `eventAt` (stay-lifecycle-guards)
+together with this change.
+
+**Optional historical correction**: status events stored before the booking-service deploy have `eventAt` in UTC local
+time, so cancellation-rate day edges for old periods are off by 7 hours. If it matters, run a reviewed manual SQL in
+`docker/sql/` on the revenue records with `received_at` before the deploy time (add 7 hours); it is not applied
+automatically.
+
+**Smoke (Test overlay, after rebuilding hotel-service, revenue-service and booking-service)**
+
+```powershell
+python -X utf8 docker/revenue-history-gap-smoke.py
+```
+
+New checks: admin summary without a hotel is 200 with null occupancy; owner report with a foreign unknown hotel id present.
+
+Smoke result: pending
+
+## Account security hardening (account-security-hardening, 12/12/2026)
+
+**Operator changes**
+
+- user-service: password-first login with a dummy hash, session rotation on password change and account lock, and OTP
+  limits: 60 s cooldown per email, 5 issues per hour, 10 failed verifies per hour (429 `OTP_RATE_LIMITED` with
+  `Retry-After`). A daily job prunes the limit tables (`otp.limits.prune-cron`).
+- `/api/otp/**` on user-service accepts only an AUTH_SERVICE service token (sub `auth-service`, aud `user-service`,
+  at most 5 min); `/api/user/count` needs ADMIN. Token-less OTP calls now get 401.
+- auth-service `auth.register.issue-session` (default `true`). Verifying the REGISTER OTP then returns the session
+  (token and cookie), but only on the call that flips the email from unverified to verified. After the frontend is live,
+  set it to `false` (cutover): register then returns `{email, verificationRequired: true}` with no tokens and the user
+  signs in after verifying.
+- Gateway (api-gateway):
+  - `GATEWAY_TRUSTED_PROXIES` (property `gateway.trusted-proxies`): comma-separated exact proxy IPs only, no CIDR;
+    default empty = use the socket address and ignore `X-Forwarded-For`. `server.forward-headers-strategy: none` is pinned.
+  - Auth rate limit on login, register, register-owner, OTP and password-reset: `AUTH_RATE_LIMIT_TOKENS` (default 6
+    tokens per request) and `AUTH_RATE_LIMIT_BURST` (default 60 = 10 requests/min at 1 token/s), keyed per route and
+    client IP. The gateway needs Redis for this.
+  - Service discovery locator is off (no `/<service-id>/...` routes). Any path segment `internal` or `actuator`
+    (decoded, case-insensitive) answers 404 through the gateway; call those ports directly. The gateway's own
+    `/actuator/health` is not routed and unaffected.
+
+**Migration and deploy order**
+
+1. Apply user `V10__otp_limits.sql` (Flyway, validated by user-service).
+2. Deploy auth-service FIRST (it already sends the service token and tolerates an old user-service).
+3. Deploy user-service (starts refusing token-less OTP calls).
+4. Deploy api-gateway (Redis must be reachable; set `GATEWAY_TRUSTED_PROXIES` to the real proxy IPs).
+5. After the frontend is live, set `auth.register.issue-session=false` and restart auth-service.
+
+**Smoke (Test overlay, Mailpit at localhost:8025, after rebuilding auth-service, user-service and api-gateway)**
+
+```powershell
+python -X utf8 docker/user-otp-boundary-smoke.py
+python -X utf8 docker/auth-session-smoke.py
+python -X utf8 docker/canonical-smoke.py
+python -X utf8 docker/publication-completion-smoke.py
+```
+
+The smokes age `otp_issue_log` rows with SQL because register already uses the 60 s cooldown. They check: register
+returns no tokens with the flag off; verify signs in; the second resend within 60 s gets 429; a locked user's old token
+is rejected; REGISTER verify on an already verified account returns no token; a REGISTER-verify token after a reset is
+accepted by booking-service. `canonical-smoke.py` and `publication-completion-smoke.py` now expect 404 for `/internal`
+calls made through the gateway.
+
+Smoke result: pending
