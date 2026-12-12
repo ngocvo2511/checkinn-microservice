@@ -35,7 +35,7 @@ Push-Location $root
 try {
     if ($Build -or -not (Test-Path $classpathFile) -or -not (Test-Path (Join-Path $eval 'target\classes'))) {
         & mvn -o -B -ntp -q -pl ai-agent-eval -am -DskipTests package dependency:build-classpath `
-            '-Dmdep.outputFile=target/eval-classpath.txt' '-Dmdep.includeScope=runtime'
+            '-Dmdep.outputFile=target/eval-classpath.txt' '-DincludeScope=runtime'
         if ($LASTEXITCODE -ne 0) { throw "Maven build failed (exit $LASTEXITCODE)" }
     }
     $dependencies = (Get-Content -Raw $classpathFile).Trim()
