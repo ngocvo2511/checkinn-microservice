@@ -25,6 +25,7 @@
         <module>place-service</module>
         <module>travel-social-service</module>
         <module>ai-agent-service</module>
+        <module>ai-agent-eval</module>
         <module>transport-service</module>
         <module>tour-service</module>
         <module>order-service</module>
