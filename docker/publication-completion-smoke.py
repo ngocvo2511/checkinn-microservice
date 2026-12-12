@@ -123,12 +123,15 @@ def main():
                 check(api(report, other, domain='revenue', direct=direct)[0] == 403, surface + ' unrelated owner report denied')
                 for actor, role, expected in [(None,'OWNER',401),(owner,'OWNER',403),(admin,'ADMIN',403),('booking-service','BOOKING_SERVICE',403),('forged','REVENUE_SERVICE',403),('revenue-service','REVENUE_SERVICE',200)]:
                     code, data = api('/internal/reports/hotels/' + f['hotel'], actor, role, direct=direct)
+                    expected = expected if direct else 404
                     check(code == expected and (code != 200 or (set(data) == {'id','ownerId','name','city','roomTypes'} and len(data['roomTypes']) == 2)), surface + ' report context narrow caller ' + role + (' machine' if actor == 'revenue-service' else ' other'))
                 for actor, role, expected in [(owner,'OWNER',403),('booking-service','BOOKING_SERVICE',403),('revenue-service','REVENUE_SERVICE',200)]:
                     code, data = api('/internal/reports/rooms/' + f['inactive'], actor, role, direct=direct)
+                    expected = expected if direct else 404
                     check(code == expected and (code != 200 or data == {'id':f['inactive'],'totalRooms':3}), surface + ' private historical capacity caller ' + role)
                 for actor, role, expected in [(None,'OWNER',401),(owner,'OWNER',403),(admin,'ADMIN',403),('forged','BOOKING_SERVICE',403),('booking-service','BOOKING_SERVICE',200)]:
                     code, data = api('/internal/hotels/' + f['hotel'] + '/owner', actor, role, direct=direct)
+                    expected = expected if direct else 404
                     check(code == expected and (code != 200 or data == {'ownerId':owner}), surface + ' minimal internal identity ' + role + (' machine' if actor == 'booking-service' else ' other'))
             for method, body in [('GetHotelById',{'hotelId':f['hotel']}),('GetRoomTypesByHotel',{'hotelId':f['hotel']}),('GetRoomTypeById',{'roomTypeId':f['room']})]:
                 code, data = rpc(method, body)

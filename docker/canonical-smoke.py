@@ -274,8 +274,8 @@ def smoke():
     require_owned()
     # The Gateway's Eureka cache refreshes every 30 s: wait until each routed service is resolvable (not a 503 from the LB).
     deadline = time.monotonic() + 120
-    for probe in ('/api/hotel/cities', '/api/bookings/cancellation-policy', '/api/auth/actuator/health'):
-        while api(probe)[0] == 503 and time.monotonic() < deadline: time.sleep(3)
+    for probe, method in (('/api/hotel/cities', 'GET'), ('/api/bookings/cancellation-policy', 'GET'), ('/api/auth/refresh', 'POST')):
+        while api(probe, method=method)[0] == 503 and time.monotonic() < deadline: time.sleep(3)
     started = now()
     # Fresh suffix per invocation: city/hotel names are unique and the name search must match only this run.
     run = json.loads((PRIVATE / 'state.private.json').read_text())['runId'][-4:] + secrets.token_hex(3)
@@ -357,11 +357,12 @@ def smoke():
         check('READ invalid search is 400 envelope: ' + label, code == 400 and envelope_ok(d, h) and h.get('X-Request-ID') == d.get('requestId'), status=code)
     code, d, h = api(f'/api/hotel/hotels/{uuid.uuid4()}')
     check('READ unknown hotel is 404 NOT_FOUND envelope', code == 404 and envelope_ok(d, h, 'NOT_FOUND'), status=code)
-    for path in [f'/api/hotel/hotels/{hid}/preview', '/api/hotel/admin/inventory-reviews', f'/api/hotel/internal/hotels/{hid}/owner',
+    check('READ gateway hides internal hotel owner route with 404', api(f'/api/hotel/internal/hotels/{hid}/owner')[0] == 404)
+    for path in [f'/api/hotel/hotels/{hid}/preview', '/api/hotel/admin/inventory-reviews',
                  f'/api/hotel/api/v1/availability/hold/{uuid.uuid4()}', '/api/hotel/hotels/pending', f'/api/hotel/api/v1/{ra}/inventory-review']:
         code, d, h = api(path, headers={'X-Is-Admin': 'true', 'X-User-Id': owner['id']})
         check('READ private route anonymous 401 ' + path.split('/api/hotel')[-1].split(hid)[0], code == 401 and envelope_ok(d, h, 'UNAUTHORIZED'), status=code)
-    for path in ['/api/hotel/admin/inventory-reviews', f'/api/hotel/internal/hotels/{hid}/owner', '/api/hotel/hotels/pending']:
+    for path in ['/api/hotel/admin/inventory-reviews', '/api/hotel/hotels/pending']:
         code, _, _ = api(path, token=c1['token'], headers={'X-Is-Admin': 'true'})
         check('READ admin/internal route CUSTOMER 403 ' + path.split('/api/hotel')[-1].split(hid)[0], code == 403, status=code)
 
