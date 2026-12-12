@@ -62,7 +62,7 @@ public final class HybridExtraction {
     /** Phase 7 contract v3: v2 plus question intents and catalog filter phrases (v2 resource and prompt kept unchanged). */
     public static final String SCHEMA_NAME_V3 = "vietnamese_read_extraction_v3";
     private static final String SCHEMA_V3 = load("/nlu/vietnamese-extraction-v3.schema.json");
-    public static final String PROMPT_REVISION_V3 = "v3-r2";
+    public static final String PROMPT_REVISION_V3 = "v3-r3";
     /**
      * Prompt revision of contract v2 (schema unchanged). r2, 07/12/2026: live-eval v1 fixes (prices, hotelName, unsupported,
      * dates). r3, 08/12/2026: live-eval v2 fixes (group-phrase spans, date-only stay span, no empty or invented slots,
@@ -109,7 +109,7 @@ public final class HybridExtraction {
             + "Use action CLARIFY when the sentence has no "
             + "searchable criterion. currentCriteria is context only; return only what this utterance changes.";
     /**
-     * v3 (r2): a standalone, condensed restatement of every v2 (r5) rule plus the phase 7 additions (facility and property
+     * v3 (r2, r3 restores "a facility never goes to unsupported" that r2 dropped while condensing): a standalone, condensed restatement of every v2 (r5) rule plus the phase 7 additions (facility and property
      * type phrases, question types for the selected target and the general cancellation policy). It is not derived from
      * the v2 text because v2 + additions exceeds the adapter's conservative input admission (2 tokens per wire byte +
      * 1024 <= 16384) and every v3 request would be refused before sending (HybridWireBudgetTest). Codes are never chosen here.
@@ -135,7 +135,7 @@ public final class HybridExtraction {
             + "SORT (rẻ nhất), WRITE_ACTION booking/payment/cancellation, OTHER only the trip purpose (if unsure, AMENITY or DISTANCE). "
             + "Ignore, not constraints: [SĐT]/[EMAIL], greetings, group words without a number, vague times, teencode (ks, ko, ng). "
             + "amenities: each facility or service required (hồ bơi, bãi đỗ xe, wifi, bữa sáng, gym, spa, đưa đón sân bay); span = the "
-            + "facility words without có/không/cần. accommodationTypes: each property kind the search is limited to (resort, homestay, "
+            + "facility words without có/không/cần; a facility never goes to unsupported. accommodationTypes: each property kind the search is limited to (resort, homestay, "
             + "villa, căn hộ, nhà nghỉ, hostel); span = that word; never khách sạn/ks/hotel/chỗ ở/phòng, nor a word only introducing "
             + "hotelName. Never translate a phrase into a code. A question only about the hotel or room already selected (này, đó, "
             + "chỗ này, nơi này) with no new criterion: no slots, stay or phrases; intent HOTEL_DETAIL (information, address, stars, "
