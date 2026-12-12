@@ -232,4 +232,12 @@ final class PublicApiHarness {
             return CredentialLeakDetector.issued(jwt.serialize());
         } catch (JOSEException ex) { throw new IllegalStateException(ex); }
     }
+
+    /**
+     * True when {@code body} shows {@code port} as a number of its own. A plain substring check is flaky: the error
+     * envelope's nanosecond {@code timestamp} (e.g. {@code 25.637997600Z}) sometimes contains the same digits.
+     */
+    static boolean mentionsPort(String body, int port) {
+        return body != null && java.util.regex.Pattern.compile("(?<!\\d)" + port + "(?!\\d)").matcher(body).find();
+    }
 }

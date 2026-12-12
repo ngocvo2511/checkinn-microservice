@@ -113,10 +113,10 @@ class AgentApiSessionRevocationTest {
     static boolean leakFree(String body) {
         if (body == null || body.isEmpty()) return true;
         var forbidden = new ArrayList<>(List.of(SECRET, "auth:revoked-token", "auth:session-generation", "sessionGeneration", "redis", "Redis",
-                "6379", "127.0.0.1", "localhost", "Exception", "java.", "Bearer ", "stackTrace", "revoked\"")); // 10B.5C: "eyJ" → detector v2
+                "127.0.0.1", "localhost", "Exception", "java.", "Bearer ", "stackTrace", "revoked\"")); // 10B.5C: "eyJ" → detector v2
         forbidden.addAll(USERS.values()); forbidden.addAll(SyntheticSessions.SEEDED.values());
         synchronized (RAW) { for (String t : RAW) { forbidden.add(t); forbidden.add(SyntheticSessions.sha256(t)); } }
-        return forbidden.stream().noneMatch(body::contains) && CredentialLeakDetector.noCredential(body);
+        return forbidden.stream().noneMatch(body::contains) && !mentionsPort(body, 6379) && CredentialLeakDetector.noCredential(body);
     }
 
     static void assertLogsClean(CapturedOutput output) {
