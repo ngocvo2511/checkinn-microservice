@@ -82,11 +82,13 @@ def main():
                 code,value=api('auth-service','POST','/login',{'usernameOrEmail':email,'password':replacement});tokens.append(value['token'] if code==200 else '')
                 check(code==200 and api('booking-service','GET','/api/bookings/user/'+user,token=value['token'],gateway=True)[0]==200,'new password yields a working session')
                 reset_email=prefix+'reset@example.invalid'
-                code,_,reset_user=register('/register',prefix+'reset',reset_email);generation_users.append(reset_user)
-                h.sql('checkinn_user',"UPDATE users SET is_email_verified=false WHERE id='"+reset_user+"'")
-                h.run(h.COMPOSE+['exec','-T','redis','redis-cli','SET','auth:session-generation:'+reset_user,str(uuid.uuid4())])
+                code,_,reset_user=register('/register',prefix+'reset',reset_email)
+                if reset_user:generation_users.append(reset_user)
+                if reset_user:
+                    h.sql('checkinn_user',"UPDATE users SET is_email_verified=false WHERE id='"+reset_user+"'")
+                    h.run(h.COMPOSE+['exec','-T','redis','redis-cli','SET','auth:session-generation:'+reset_user,str(uuid.uuid4())])
                 code,value,_,_=verify_session(reset_email)
-                check(code==200 and value.get('token') and api('booking-service','GET','/api/bookings/user/'+reset_user,token=value['token'],gateway=True)[0]==200,'REGISTER verify token after an earlier session reset is accepted by booking-service')
+                check(code==200 and reset_user and value.get('token') and api('booking-service','GET','/api/bookings/user/'+reset_user,token=value['token'],gateway=True)[0]==200,'REGISTER verify token after an earlier session reset is accepted by booking-service')
                 tokens.append(value['token'])
         locked_email=prefix+'locked@example.invalid'
         code,_,locked_user=register('/register',prefix+'locked',locked_email)
@@ -101,7 +103,7 @@ def main():
         check(api('booking-service','GET','/api/bookings/user/'+locked_user,token=old_token,gateway=True)[0]==401,'locked user old access token is rejected')
     finally:
         # Scope cleanup by generated username prefix; never delete copied accounts or shared queues.
-        for user in generation_users:
+        for user in filter(None,generation_users):
             h.run(h.COMPOSE+['exec','-T','redis','redis-cli','DEL','auth:session-generation:'+user])
         h.sql('checkinn_user',"DELETE FROM otps WHERE email LIKE '"+prefix+"%@example.invalid'; DELETE FROM user_profiles WHERE user_id IN (SELECT id FROM users WHERE username LIKE '"+prefix+"%'); DELETE FROM users WHERE username LIKE '"+prefix+"%'")
         for token in set(tokens):

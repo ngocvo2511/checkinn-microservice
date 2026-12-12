@@ -69,9 +69,10 @@ def main():
             status,account=auth('/register',{'username':prefix+str(index),'email':email,'password':password,'fullName':'Synthetic session fixture'})
             check(status==200 and not account.get('token'),'create isolated synthetic account')
             account={'email':email,'password':password,'userId':str(uuid.UUID(db("SELECT id FROM users WHERE username='"+prefix+str(index)+"' AND email='"+email+"'")))}
+            accounts.append(account)
             code,verified=auth('/otp/verify',{'email':email,'otpCode':db("SELECT otp_code FROM otps WHERE email='"+email+"'"),'purpose':'REGISTER'})
             check(code==200 and bool(verified.get('token')),'REGISTER OTP verification issues the initial session')
-            account['token']=verified['token'];accounts.append(account)
+            account['token']=verified['token']
         target,other=accounts;user=target['userId'];key='auth:session-generation:'+user
         check(user_list(target['token'],user)==200 and user_list(other['token'],other['userId'])==200,'independent initial sessions are usable')
         otp=db("SELECT otp_code FROM otps WHERE email='"+target['email']+"'")

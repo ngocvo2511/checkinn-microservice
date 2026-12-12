@@ -84,7 +84,7 @@ def main():
         check(status==200 and result.get('success') is False and password_hash(customer)==before,'HTTP invalid OTP is rejected without mutation')
         otp=db("SELECT otp_code FROM otps WHERE email='"+customer['email']+"'");assert otp,'Missing synthetic OTP'
         status,result=api('POST','/otp/verify',{'email':customer['email'],'otpCode':otp,'purpose':'REGISTER'});customer['token']=result.get('token')
-        check(status==200 and result.get('verified') is True and bool(customer['token']) and db("SELECT count(*) FROM otps WHERE email='"+customer['email']+"'")=='1','separate UI verification step keeps proof available for the final reset')
+        check(status==200 and result.get('emailVerified') is True and bool(customer['token']) and db("SELECT count(*) FROM otps WHERE email='"+customer['email']+"'")=='1','separate UI verification step keeps proof available for the final reset')
         # A deferred commit failure must restore both the password and consumed proof.
         db("CREATE FUNCTION "+fault+"() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic reset commit fault'; RETURN NEW; END $$; CREATE CONSTRAINT TRIGGER "+fault+" AFTER UPDATE ON users DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (NEW.id='"+customer['userId']+"'::uuid AND NEW.password IS DISTINCT FROM OLD.password) EXECUTE FUNCTION "+fault+"()")
         status,result=api('POST','/reset-password',{**target,'otpCode':otp})
