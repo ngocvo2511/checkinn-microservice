@@ -8,7 +8,8 @@ import java.util.*;
 
 /** Sole orchestration dispatch path. No tool rights originate in model or tool-output text. */
 public final class PolicyExecutor {
-    public enum Intent { SEARCH, BROWSE, DETAIL, ROOM_DETAIL, ROOMS, AVAILABILITY, REVIEWS, LOCATIONS, CANCELLATION }
+    /** CATALOG (phase 7): the A07/A08 code catalogs read during HYBRID mapping of catalog phrases; no arguments, no identity. */
+    public enum Intent { SEARCH, BROWSE, DETAIL, ROOM_DETAIL, ROOMS, AVAILABILITY, REVIEWS, LOCATIONS, CANCELLATION, CATALOG }
     public record Scope(Intent intent, String hotelId, String roomTypeId) { public Scope { Objects.requireNonNull(intent); } }
     public record Outcome(String category, String evidenceId, ToolResult.Status status, ResponseSemantics.ErrorCode error) {
         public Outcome(String category, String evidenceId, ToolResult.Status status) { this(category, evidenceId, status, null); }
@@ -44,6 +45,7 @@ public final class PolicyExecutor {
             }
             case LOCATIONS -> { if (criteria.confirmed("cityName") != null) ids.add(ToolId.A06); }
             case CANCELLATION -> ids.add(ToolId.A10);
+            case CATALOG -> { ids.add(ToolId.A07); ids.add(ToolId.A08); }
         }
         return Set.copyOf(ids);
     }

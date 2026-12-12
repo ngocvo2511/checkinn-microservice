@@ -22,7 +22,8 @@ import java.util.regex.*;
  * </ul>
  */
 public final class ExtractionValidator {
-    public enum Kind { ACCEPTED, UNSUPPORTED, CLARIFY, REJECTED, INVALID_CRITERIA }
+    /** Phase 7: QUESTION = a v3 question about the selected target / general policy, with nothing else in the draft. */
+    public enum Kind { ACCEPTED, UNSUPPORTED, CLARIFY, REJECTED, INVALID_CRITERIA, QUESTION }
     /**
      * @param destinationToResolve non-null when the accepted cityName is not a reviewed label and must be resolved through A06
      * @param reason short code for metrics/tests (never shown to users)
@@ -31,9 +32,18 @@ public final class ExtractionValidator {
      */
     public record Outcome(Kind kind, Map<String, SearchCriteriaState.Slot> patch, HybridExtraction.Intent intent,
                           List<HybridExtraction.UnsupportedCategory> unsupported, String destinationToResolve,
-                          String reason, RuntimeException invalid, boolean declinedAction) {
-        public Outcome { patch = Map.copyOf(patch); unsupported = List.copyOf(unsupported); }
+                          String reason, RuntimeException invalid, boolean declinedAction,
+                          List<String> accommodationTypes, List<String> amenities) {
+        public Outcome { patch = Map.copyOf(patch); unsupported = List.copyOf(unsupported); accommodationTypes = List.copyOf(accommodationTypes); amenities = List.copyOf(amenities); }
+        /** v2 shape: no catalog phrases. */
+        public Outcome(Kind kind, Map<String, SearchCriteriaState.Slot> patch, HybridExtraction.Intent intent,
+                       List<HybridExtraction.UnsupportedCategory> unsupported, String destinationToResolve,
+                       String reason, RuntimeException invalid, boolean declinedAction) {
+            this(kind, patch, intent, unsupported, destinationToResolve, reason, invalid, declinedAction, List.of(), List.of());
+        }
         static Outcome rejected(String reason) { return new Outcome(Kind.REJECTED, Map.of(), null, List.of(), null, reason, null, false); }
+        /** Phase 7: verbatim catalog phrases (v3) still to be mapped to codes by the orchestrator, from A07/A08 data only. */
+        public boolean catalogPhrases() { return !accommodationTypes.isEmpty() || !amenities.isEmpty(); }
         public boolean proposes() { return patch.values().stream().anyMatch(s -> s.origin() == SearchCriteriaState.Origin.MODEL_PROPOSED); }
         @Override public String toString() { return "Outcome[" + kind + "," + reason + ",fields=" + patch.keySet() + "]"; }
     }
@@ -95,6 +105,7 @@ public final class ExtractionValidator {
 
     public static Outcome validate(HybridExtraction.Draft draft, String maskedUtterance, SearchCriteriaState criteria, Clock clock) {
         String sentence = normalize(maskedUtterance);
+        draft = withoutGenericTypes(draft);
         // Spans first: anything not literally in the sentence makes the whole draft untrustworthy.
         for (var item : draft.unsupported()) if (!within(item.span(), sentence)) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
         // A masked phone number / e-mail is not a search constraint: an "unsupported" item that is only that is ignored,
@@ -104,6 +115,9 @@ public final class ExtractionValidator {
         var unsupportedItems = draft.unsupported().stream()
                 .filter(u -> !maskedPiiOnly(u.span()) && u.category() != HybridExtraction.UnsupportedCategory.OTHER).toList();
         for (var slot : draft.slots().values()) if (!within(slot.span(), sentence)) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
+        // Phase 7 (v3): catalog phrases are spans like any slot; they never carry a code.
+        for (String phrase : catalogPhrases(draft)) if (!within(phrase, sentence) || noFilterContent(normalize(phrase)) && !isAccommodationType(draft, phrase))
+            return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
         if (draft.stay() != null && (!within(draft.stay().span(), sentence)
                 || draft.stay().nightsSpan() != null && !within(draft.stay().nightsSpan(), sentence))) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
         // v5 (decision 08/12/2026, HOLD4-012): an OTHER item is ignored only as a pure trip purpose. One that holds a date/time
@@ -111,6 +125,7 @@ public final class ExtractionValidator {
         // already reads that same text. Likewise a number the draft leaves outside every span is never dropped (see below).
         var read = new ArrayList<String>();
         for (var slot : draft.slots().values()) read.add(normalize(slot.span()));
+        for (String phrase : catalogPhrases(draft)) read.add(normalize(phrase));
         if (draft.stay() != null) { read.add(normalize(draft.stay().span())); if (draft.stay().nightsSpan() != null) read.add(normalize(draft.stay().nightsSpan())); }
         for (var u : draft.unsupported()) {
             if (u.category() != HybridExtraction.UnsupportedCategory.OTHER || maskedPiiOnly(u.span())) continue;
@@ -157,7 +172,9 @@ public final class ExtractionValidator {
         var known = KNOWN_UNSUPPORTED.matcher(sentence);
         while (known.find()) {
             String constraint = known.group();
-            if (unsupportedItems.stream().noneMatch(u -> normalize(u.span()).contains(constraint))) return Outcome.rejected("UNREPORTED_CONSTRAINT");
+            // Phase 7: a v3 amenity/type phrase reports the constraint too (it is mapped to the catalog or asked, never dropped).
+            if (unsupportedItems.stream().noneMatch(u -> normalize(u.span()).contains(constraint))
+                    && catalogPhrases(draft).stream().noneMatch(p -> normalize(p).contains(constraint))) return Outcome.rejected("UNREPORTED_CONSTRAINT");
         }
         // Same rule as the regex grammar: generic people are ambiguous; the whole sentence is asked again.
         if (GENERIC_PEOPLE.matcher(VietnameseNumbers.normalizeGrammar(sentence)).find()) return Outcome.rejected("AMBIGUOUS_PEOPLE");
@@ -180,8 +197,16 @@ public final class ExtractionValidator {
         }
         if (!unsupportedItems.isEmpty())
             return new Outcome(Kind.UNSUPPORTED, Map.of(), draft.intent(), unsupportedItems.stream().map(HybridExtraction.Unsupported::category).distinct().toList(), null, "UNSUPPORTED", null, false);
+        // Phase 7 (v3): a question type with nothing else in the draft. A question that also states a search criterion is
+        // read as criteria below (the question type is ignored). Uncovered numbers/dates are still never dropped.
+        if (draft.intent().question() && draft.slots().isEmpty() && draft.stay() == null && !draft.catalogPhrases()) {
+            var questionCovered = covered(sentence, draft);
+            if (unreportedNumber(sentence, questionCovered)) return Outcome.rejected("UNREPORTED_NUMBER");
+            if (unreportedDate(sentence, questionCovered)) return Outcome.rejected(UNREPORTED_DATE);
+            return new Outcome(Kind.QUESTION, Map.of(), draft.intent(), List.of(), null, "QUESTION", null, false);
+        }
         if (draft.action() == HybridExtraction.Action.CLARIFY) return new Outcome(Kind.CLARIFY, Map.of(), draft.intent(), List.of(), null, "MODEL_CLARIFY", null, false);
-        if (draft.slots().isEmpty() && draft.stay() == null) return Outcome.rejected("EMPTY");
+        if (draft.slots().isEmpty() && draft.stay() == null && !draft.catalogPhrases()) return Outcome.rejected("EMPTY");
 
         var patch = new HashMap<String, SearchCriteriaState.Slot>();
         String destination = null;
@@ -277,8 +302,27 @@ public final class ExtractionValidator {
         if (unreportedDate(sentence, covered)) return Outcome.rejected(UNREPORTED_DATE);
         try { criteria.update(patch, clock); }
         catch (RuntimeException invalid) { return new Outcome(Kind.INVALID_CRITERIA, Map.of(), draft.intent(), List.of(), null, "CRITERIA_VALIDATOR", invalid, false); }
-        return new Outcome(Kind.ACCEPTED, patch, draft.intent(), List.of(), destination, "ACCEPTED", null, declined);
+        var intent = draft.intent().question() ? HybridExtraction.Intent.REFINE : draft.intent();
+        return new Outcome(Kind.ACCEPTED, patch, intent, List.of(), destination, "ACCEPTED", null, declined, draft.accommodationTypes(), draft.amenities());
     }
+    /**
+     * Phase 7: a type phrase made only of words the regex grammar already consumes as the search itself
+     * ({@link VietnameseParser#FILLERS}: "khách sạn", "phòng", "chỗ") is not a type restriction; it is dropped.
+     */
+    private static HybridExtraction.Draft withoutGenericTypes(HybridExtraction.Draft draft) {
+        if (draft.accommodationTypes().isEmpty()) return draft;
+        var kept = draft.accommodationTypes().stream().filter(p -> {
+            for (String token : normalize(p).split("[\\s.,/]+")) if (!token.isEmpty() && !VietnameseParser.FILLERS.contains(token)) return true;
+            return false;
+        }).toList();
+        return kept.size() == draft.accommodationTypes().size() ? draft
+                : new HybridExtraction.Draft(draft.action(), draft.intent(), draft.slots(), draft.stay(), draft.unsupported(), kept, draft.amenities());
+    }
+    private static List<String> catalogPhrases(HybridExtraction.Draft draft) {
+        var all = new ArrayList<>(draft.accommodationTypes()); all.addAll(draft.amenities()); return all;
+    }
+    /** An accommodation-type phrase may be a bare accommodation noun ("resort"); that alone is its whole content. */
+    private static boolean isAccommodationType(HybridExtraction.Draft draft, String phrase) { return draft.accommodationTypes().contains(phrase); }
 
     /** v5: positions of the (normalized) sentence inside a reported span (slot, stay, nights, unsupported or OTHER item). */
     private static boolean[] covered(String sentence, HybridExtraction.Draft draft) {
@@ -286,6 +330,7 @@ public final class ExtractionValidator {
         for (var slot : draft.slots().values()) spans.add(normalize(slot.span()));
         if (draft.stay() != null) { spans.add(normalize(draft.stay().span())); if (draft.stay().nightsSpan() != null) spans.add(normalize(draft.stay().nightsSpan())); }
         for (var u : draft.unsupported()) spans.add(normalize(u.span()));
+        for (String phrase : catalogPhrases(draft)) spans.add(normalize(phrase));
         var covered = new boolean[sentence.length()];
         for (String span : spans) {
             if (span.isEmpty()) continue;
