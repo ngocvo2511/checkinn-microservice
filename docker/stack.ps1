@@ -14,6 +14,16 @@ param(
     [int]$StartBatch = 3
 )
 $ErrorActionPreference = 'Stop'
+# Windows PowerShell 5.1: when this script's output is redirected (a log, Tee-Object, a tool), every stderr line of a
+# native command becomes an ErrorRecord and 'Stop' ends the script at Compose's first progress line. Native commands
+# go through Invoke-Native: stderr lines are passed to stderr as text and success is decided by $LASTEXITCODE only.
+function Invoke-Native {
+    $ErrorActionPreference = 'Continue'
+    $exe, $rest = $args
+    & $exe @rest 2>&1 | ForEach-Object {
+        if ($_ -is [System.Management.Automation.ErrorRecord]) { [Console]::Error.WriteLine($_.ToString()) } else { $_ }
+    }
+}
 if ($Test -and $SupabaseDev) { throw 'Choose one environment: Supabase or Test.' }
 if ($Service.Count -and !$Test -and $Environment -ne 'Test') { throw '-Service is for Test only.' }
 if ($Test) {
@@ -25,7 +35,7 @@ if ($Environment -eq 'Supabase') {
     if ($PSBoundParameters.ContainsKey('Scope') -and $Scope -ne 'Full') { throw 'Scope is for Test only; Supabase selects the complete application group.' }
     if ($Action -eq 'Logs') { throw 'Use Docker Desktop logs; output can contain private application data.' }
     $dockerAction = @{Validate='prepare'; Build='build'; Up='up'; Status='status'; Down='down'}[$Action]
-    & python (Join-Path $PSScriptRoot '../tools/supabase-runner/run-docker-stack.py') $dockerAction
+    Invoke-Native python (Join-Path $PSScriptRoot '../tools/supabase-runner/run-docker-stack.py') $dockerAction
     if ($LASTEXITCODE -ne 0) { throw 'Supabase Docker operation failed; review private build logs when applicable.' }
     return
 }
@@ -60,14 +70,14 @@ function Split-Batches([string[]]$Items, [int]$Size) {
 function Invoke-ComposeBatches([string[][]]$Batches, [string[]]$Command) {
     foreach ($batch in $Batches) {
         Write-Host ("[{0}] {1}" -f ($Command -join ' '), ($batch -join ', '))
-        & docker @composeArgs @Command @batch
+        Invoke-Native docker @composeArgs @Command @batch
         if ($LASTEXITCODE -ne 0) { throw "Docker command failed for: $($batch -join ', ') (exit $LASTEXITCODE)." }
     }
 }
 
 if ($Action -in @('Validate', 'Build', 'Up')) {
     # Inspect resolved configuration without printing credentials. Shell env overrides .env.
-    $configText = & docker @composeArgs config --format json
+    $configText = Invoke-Native docker @composeArgs config --format json
     if ($LASTEXITCODE -ne 0) { throw 'Compose configuration failed.' }
     $config = ($configText -join "`n") | ConvertFrom-Json
     $known = @($config.services.PSObject.Properties.Name)
@@ -86,9 +96,9 @@ if ($Action -in @('Validate', 'Build', 'Up')) {
 if ($Action -eq 'Up' -and $Scope -in @('App','Full','Platform')) {
     # Both daily modes use the same loopback app ports. Never switch implicitly.
     # Label filters instead of a --format template: Windows PowerShell 5.1 strips embedded quotes from native arguments.
-    $onPort = @(& docker ps -q --filter publish=8080)
+    $onPort = @(Invoke-Native docker ps -q --filter publish=8080)
     if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect existing Docker application ports.' }
-    $ownOnPort = @(& docker ps -q --filter publish=8080 --filter label=com.docker.compose.project=checkinn-test)
+    $ownOnPort = @(Invoke-Native docker ps -q --filter publish=8080 --filter label=com.docker.compose.project=checkinn-test)
     if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect existing Docker application ports.' }
     if ($onPort.Count -gt $ownOnPort.Count) { throw 'Another application stack is using port 8080; stop it before starting Test.' }
 }
@@ -116,7 +126,7 @@ if ($Action -eq 'Up' -and $Scope -in @('App', 'Full')) {
 }
 
 switch ($Action) {
-    Validate { & docker @composeArgs config --quiet }
+    Validate { Invoke-Native docker @composeArgs config --quiet }
     Build {
         # Each image runs its own Maven JVM; building every service at once exhausts the Docker VM.
         $buildable = @($config.services.PSObject.Properties | Where-Object { $_.Value.build } | ForEach-Object Name)
@@ -135,11 +145,11 @@ switch ($Action) {
             Invoke-ComposeBatches (@(,$core) + @(Split-Batches $rest $StartBatch)) $upCommand
         }
     }
-    Status { & docker @composeArgs ps -a @services }
-    Logs { & docker @composeArgs logs --tail 100 @services }
+    Status { Invoke-Native docker @composeArgs ps -a @services }
+    Logs { Invoke-Native docker @composeArgs logs --tail 100 @services }
     Down {
         # All profiles, no -v: stop this project and preserve persistent data.
-        & docker @composeArgs --profile app --profile web --profile config down
+        Invoke-Native docker @composeArgs --profile app --profile web --profile config down
     }
 }
 if ($LASTEXITCODE -ne 0) { throw "Docker command failed (exit $LASTEXITCODE)." }
