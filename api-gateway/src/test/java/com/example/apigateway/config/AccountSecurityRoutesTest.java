@@ -109,14 +109,22 @@ class AccountSecurityRoutesTest {
         assertThat(firstMatchingRoute("/user-service/api/otp/verify")).isNull();
     }
 
+    static boolean blocked(String rawPath) {
+        MockServerWebExchange ex = MockServerWebExchange.from(MockServerHttpRequest.method(org.springframework.http.HttpMethod.GET, URI.create(rawPath)));
+        return InternalPathBlockFilter.isBlocked(ex.getRequest().getPath().pathWithinApplication());
+    }
+
     @Test
-    void internalAndActuatorSegmentsAreBlocked() {
-        assertThat(InternalPathBlockFilter.isBlocked("/api/bookings/internal/x")).isTrue();
-        assertThat(InternalPathBlockFilter.isBlocked("/actuator/health")).isTrue();
-        assertThat(InternalPathBlockFilter.isBlocked("/api/user/ACTUATOR/env")).isTrue();
-        assertThat(InternalPathBlockFilter.isBlocked("/api/user/internal;x=1/y")).isTrue();
-        assertThat(InternalPathBlockFilter.isBlocked("/api/bookings/1")).isFalse();
-        assertThat(InternalPathBlockFilter.isBlocked("/api/hotel/internals")).isFalse();
+    void internalAndActuatorSegmentsAreBlockedIncludingEncodedForms() {
+        assertThat(blocked("/api/bookings/internal/x")).isTrue();
+        assertThat(blocked("/actuator/health")).isTrue();
+        assertThat(blocked("/api/user/ACTUATOR/env")).isTrue();
+        assertThat(blocked("/api/user/internal;x=1/y")).isTrue();
+        assertThat(blocked("/api/hotel/%69nternal/hotels/1/owner")).isTrue();
+        assertThat(blocked("/api/hotel/%41ctuator/health")).isTrue();
+        assertThat(blocked("/api/hotel/%49NTERNAL;a=b/x")).isTrue();
+        assertThat(blocked("/api/bookings/1")).isFalse();
+        assertThat(blocked("/api/hotel/internals")).isFalse();
     }
 
     @Test
@@ -124,7 +132,8 @@ class AccountSecurityRoutesTest {
         InternalPathBlockFilter filter = new InternalPathBlockFilter();
         GatewayFilterChain chain = mock(GatewayFilterChain.class);
         when(chain.filter(org.mockito.ArgumentMatchers.any())).thenReturn(Mono.empty());
-        MockServerWebExchange blocked = MockServerWebExchange.from(MockServerHttpRequest.get("/user-service/api/otp/verify/internal/x"));
+        MockServerWebExchange blocked = MockServerWebExchange.from(MockServerHttpRequest.method(org.springframework.http.HttpMethod.GET,
+                URI.create("/api/hotel/%69nternal/hotels/1/owner")));
         filter.filter(blocked, chain).block();
         assertThat(blocked.getResponse().getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
         MockServerWebExchange allowed = MockServerWebExchange.from(MockServerHttpRequest.get("/api/bookings/1"));

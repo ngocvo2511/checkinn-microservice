@@ -1,5 +1,7 @@
 server:
   port: 8080
+  # Remote address must stay the socket peer; client IP trust is decided only by gateway.trusted-proxies.
+  forward-headers-strategy: none
 
 spring:
   application:
