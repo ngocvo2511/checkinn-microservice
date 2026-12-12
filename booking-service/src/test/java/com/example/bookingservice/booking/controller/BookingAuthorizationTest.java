@@ -125,6 +125,25 @@ class BookingAuthorizationTest {
                 .andExpect(status().isNoContent());
         verify(service).cancelBooking(id("booking-1"), id(CUSTOMER.toString()));
     }
+    @Test void administratorCanCancelBooking() throws Exception {
+        mvc.perform(delete("/api/bookings/" + wire("booking-1")).header("Authorization", "Bearer admin"))
+                .andExpect(status().isNoContent());
+        verify(service).cancelBooking(id("booking-1"), OTHER);
+    }
+    @Test void hotelOwnerCannotCancelGuestBookingAtOwnHotel() throws Exception {
+        mvc.perform(delete("/api/bookings/" + wire("booking-1")).header("Authorization", "Bearer owner"))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(service);
+    }
+    @Test void stayTransitionRefusedByDatesReturnsReasonCode() throws Exception {
+        when(service.updateBookingStatus(any(java.util.UUID.class), any())).thenThrow(
+                new com.example.bookingservice.booking.service.StayTransitionRefusedException("BEFORE_ARRIVAL"));
+        mvc.perform(put("/api/bookings/" + wire("booking-1") + "/status").param("status", "NO_SHOW")
+                        .header("Authorization", "Bearer owner"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("BEFORE_ARRIVAL"))
+                .andExpect(jsonPath("$.message").value("Booking status cannot be changed"));
+    }
     @Test void customerCannotSetBookingStatus() throws Exception {
         mvc.perform(put("/api/bookings/" + wire("booking-1") + "/status").param("status", "CONFIRMED")
                         .header("Authorization", "Bearer customer"))

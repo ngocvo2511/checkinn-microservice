@@ -6,6 +6,9 @@ Run after rebuilding booking-service. --baseline records pre-fix status codes.
 --vnpay adds the VNPay payment-integrity checks. They create and remove their own synthetic hotel, room and
 bookings in the clones and sign SIMULATED callbacks locally; no provider is contacted. Without the test stack's
 VNPAY_HASH_SECRET/VNPAY_TMN_CODE they report NEEDS_ENVIRONMENT and exit 2.
+--stay adds the stay-lifecycle checks on a synthetic hotel, room and confirmed booking (created and removed in the
+clones): the hotel owner cannot record NO_SHOW or check in before arrival (400 BEFORE_ARRIVAL) or cancel the
+guest's booking (403).
 """
 import argparse
 import base64
@@ -237,10 +240,88 @@ def vnpay_checks(config, key):
     return failures
 
 
+def stay_checks(key):
+    hotel, room, owner, guest = [str(uuid.uuid4()) for _ in range(4)]
+    arrival = time.strftime('%Y-%m-%d', time.gmtime(time.time() + 30 * 86400))
+    departure = time.strftime('%Y-%m-%d', time.gmtime(time.time() + 31 * 86400))
+    failures = 0
+
+    def check(ok, name):
+        nonlocal failures
+        failures += not ok
+        print(json.dumps({'surface': 'stay', 'case': name, 'result': 'PASS' if ok else 'FAIL'}), flush=True)
+
+    def api(method, path, body=None, actor=guest, role='CUSTOMER'):
+        headers = 'Authorization: Bearer ' + token(key, actor, role) + '\n'
+        command = COMPOSE + ['exec', '-T', 'booking-service', 'curl', '-sS', '--max-time', '20', '-H', '@-',
+                             '-H', 'Content-Type: application/json', '-X', method, '-w', '\n%{http_code}']
+        if body is not None:
+            command += ['--data', json.dumps(body)]
+        text, _, code = run(command + ['http://localhost:8084' + path], headers).rpartition('\n')
+        try:
+            value = json.loads(text)
+        except ValueError:
+            value = None
+        return int(code), value
+
+    def booking_status(booking):
+        return sql('checkinn_booking', "SELECT status FROM bookings WHERE id='" + booking + "'")
+
+    try:
+        sql('checkinn_hotel', "INSERT INTO hotels SELECT (jsonb_populate_record(NULL::hotels,to_jsonb(h)||jsonb_build_object("
+            "'id','" + hotel + "','owner_id','" + owner + "','name','stay-lifecycle-fixture-" + hotel + "',"
+            "'approved_status','APPROVED','is_active',true))).* FROM hotels h LIMIT 1")
+        sql('checkinn_hotel', "INSERT INTO room_types SELECT (jsonb_populate_record(NULL::room_types,to_jsonb(r)||jsonb_build_object("
+            "'id','" + room + "','hotel_id','" + hotel + "','name','stay-lifecycle-room','is_active',true,'base_price',1000000,"
+            "'total_rooms',20,'capacity',jsonb_build_object('adults',2,'children',0)))).* FROM room_types r LIMIT 1")
+        deadline = time.monotonic() + 120
+        while api('GET', '/api/bookings/hotel/' + hotel, actor=owner, role='OWNER')[0] == 503:
+            if time.monotonic() > deadline:
+                raise RuntimeError('NEEDS_ENVIRONMENT: internal catalog discovery not ready')
+            time.sleep(2)
+        code, created = api('POST', '/api/bookings', {
+            'idempotencyKey': str(uuid.uuid4()), 'hotelId': hotel, 'checkInDate': arrival, 'checkOutDate': departure,
+            'adults': 2, 'children': 0, 'contactName': 'Synthetic stay lifecycle',
+            'contactEmail': 'stay-lifecycle@example.invalid', 'contactPhone': '0000000000',
+            'acceptedCancellationPolicyVersion': 'STANDARD_24H_V1',
+            'items': [{'roomTypeId': room, 'quantity': 1, 'unitPrice': 1000000,
+                       'checkInDate': arrival, 'checkOutDate': departure}]})
+        if code != 201:
+            raise RuntimeError('NEEDS_ENVIRONMENT: synthetic booking could not be created')
+        booking = str(uuid.UUID(created['id']))
+        # Only the date rule is under test, so the synthetic booking is confirmed directly in the clone.
+        sql('checkinn_booking', "UPDATE bookings SET status='CONFIRMED' WHERE id='" + booking + "'")
+
+        code, body = api('PUT', '/api/bookings/' + booking + '/status?status=NO_SHOW', actor=owner, role='OWNER')
+        check(code == 400 and body and body.get('code') == 'BEFORE_ARRIVAL', 'owner NO_SHOW before arrival is BEFORE_ARRIVAL')
+        check(booking_status(booking) == 'CONFIRMED', 'refused NO_SHOW leaves the booking CONFIRMED')
+        code, body = api('PUT', '/api/bookings/' + booking + '/status?status=CHECKED_IN', actor=owner, role='OWNER')
+        check(code == 400 and body and body.get('code') == 'BEFORE_ARRIVAL', 'owner check-in before arrival is BEFORE_ARRIVAL')
+        code, _ = api('DELETE', '/api/bookings/' + booking, actor=owner, role='OWNER')
+        check(code == 403, 'hotel owner cannot cancel the guest booking')
+        check(booking_status(booking) == 'CONFIRMED', 'owner cancel attempt leaves the booking CONFIRMED')
+    finally:
+        found = sql('checkinn_booking', "SELECT id FROM bookings WHERE user_id='" + guest + "' AND hotel_id='" + hotel + "'")
+        ids = [str(uuid.UUID(x)) for x in found.splitlines()]
+        if ids:
+            values = "','".join(ids)
+            time.sleep(2)
+            sql('checkinn_booking', "DELETE FROM refund_requests WHERE booking_id IN ('" + values + "'); "
+                "DELETE FROM payments WHERE booking_id IN ('" + values + "'); "
+                "DELETE FROM booking_items WHERE booking_id IN ('" + values + "'); DELETE FROM bookings WHERE id IN ('" + values + "')")
+            sql('checkinn_revenue', "DELETE FROM payment_records WHERE booking_id IN ('" + values + "'); "
+                "DELETE FROM booking_status_records WHERE booking_id IN ('" + values + "')")
+        sql('checkinn_hotel', "DELETE FROM room_holds WHERE room_type_id='" + room + "'; DELETE FROM room_availability WHERE room_type_id='"
+            + room + "'; DELETE FROM room_types WHERE id='" + room + "' AND hotel_id='" + hotel + "'; "
+            "DELETE FROM hotels WHERE id='" + hotel + "' AND owner_id='" + owner + "'")
+    return failures
+
+
 def main():
     baseline = argparse.ArgumentParser()
     baseline.add_argument('--baseline', action='store_true')
     baseline.add_argument('--vnpay', action='store_true')
+    baseline.add_argument('--stay', action='store_true')
     args = baseline.parse_args()
     config = json.loads(run(COMPOSE + ['config', '--format', 'json']))
     services = config['services']
@@ -299,6 +380,8 @@ def main():
         print(json.dumps({'surface': 'grpc', 'case': 'forged user header' if forged else 'anonymous booking',
                           'expected': 'Unauthenticated', 'actual': code,
                           'result': 'PASS' if passed else 'FAIL'}), flush=True)
+    if args.stay:
+        failures += stay_checks(key)
     if args.vnpay:
         vnpay_failures = vnpay_checks(config, key)
         if vnpay_failures is None:

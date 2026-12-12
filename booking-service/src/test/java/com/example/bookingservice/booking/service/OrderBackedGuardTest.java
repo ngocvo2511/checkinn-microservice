@@ -154,9 +154,9 @@ class OrderBackedGuardTest {
     @Test
     void holdExpiryStillCancelsAnOrderBackedBooking() {
         booking.setHoldExpiresAt(LocalDateTime.now().minusMinutes(1));
-        when(bookings.findIdsByStatus(BookingStatus.PENDING)).thenReturn(List.of(id("booking")));
-        when(bookings.findIdsByStatus(BookingStatus.PENDING_PAYMENT)).thenReturn(List.of());
-        new BookingScheduledTask(bookings, payments, mock(HotelEventPublisher.class)).processExpiredPaymentHolds();
+        when(bookings.findExpiredHoldIds(any(), any())).thenReturn(List.of(id("booking")));
+        new BookingScheduledTask(bookings, payments, mock(HotelEventPublisher.class), java.time.Clock.systemUTC(),
+                org.springframework.transaction.support.TransactionOperations.withoutTransaction(), 500).processExpiredPaymentHolds();
         assertThat(booking.getStatus()).isEqualTo(BookingStatus.CANCELLED);
     }
 

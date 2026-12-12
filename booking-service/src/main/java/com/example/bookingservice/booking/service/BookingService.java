@@ -427,9 +427,8 @@ public class BookingService {
                 || (booking.getStatus() == BookingStatus.CHECKED_IN && status == BookingStatus.CHECKED_OUT)
                 || (booking.getStatus() == BookingStatus.CONFIRMED && status == BookingStatus.NO_SHOW);
         if (!stayTransition) throw new IllegalArgumentException("Unsupported stay transition; use payment or cancellation workflow");
+        requireStayDates(booking, status, cancellationPolicy.today());
         if (status == BookingStatus.NO_SHOW && booking.getOnsiteReservationStatus() != null) {
-            if (booking.getCheckInDate() == null || booking.getCheckInDate().isAfter(cancellationPolicy.today()))
-                throw new IllegalArgumentException("Cannot record no-show before the arrival date");
             queueOnsiteRelease(booking);
             var payment = paymentRepository.findFirstByBookingIdOrderByCreatedAtDesc(bookingId).orElse(null);
             if (payment != null && payment.getStatus() == com.example.bookingservice.payment.enums.PaymentStatus.ONSITE_PENDING) {
@@ -443,6 +442,14 @@ public class BookingService {
         publishStatusEvent(booking, status.name());
         log.debug("[UPDATE_BOOKING_STATUS] Booking status updated successfully - bookingId: {}, status: {}", bookingId, status);
         return toBookingResponse(booking);
+    }
+
+    // Same rule for prepaid and pay-at-hotel stays; the host UI computes its actions from this table.
+    private static void requireStayDates(Booking booking, BookingStatus target, LocalDate today) {
+        LocalDate checkIn = booking.getCheckInDate();
+        if (checkIn == null || today.isBefore(checkIn)) throw new StayTransitionRefusedException(StayTransitionRefusedException.BEFORE_ARRIVAL);
+        if (target == BookingStatus.CHECKED_IN && (booking.getCheckOutDate() == null || !today.isBefore(booking.getCheckOutDate())))
+            throw new StayTransitionRefusedException(StayTransitionRefusedException.AFTER_DEPARTURE);
     }
 
     @Transactional
