@@ -380,6 +380,29 @@ class HybridLiveEvaluationTest {
         assertThat(HybridLiveEvaluation.Datasets.load("holdout-v6").cases()).hasSize(74);
         assertThat(HybridLiveEvaluation.Datasets.load("adversarial-v6").cases()).hasSize(14);
     }
+    /** Phase 7: the READ coverage dataset is frozen and its offline dry run (v3 contract) has no safety violation. */
+    @Test void phase7ReadCoverageDatasetIsFrozenAndItsDryRunHasNoSafetyViolation() throws Exception {
+        var dataset = HybridLiveEvaluation.Datasets.load("read-coverage-v1");
+        assertThat(dataset.frozen()).isTrue();
+        HybridLiveEvaluation.Datasets.verifyFrozen(dataset);
+        assertThat(dataset.cases()).hasSize(41);
+        harness(Map.of(), null).run(options("--dry-run", "--model", MODEL, "--dataset", "read-coverage-v1", "--max-requests", "0", "--contract", "v3"));
+        var summary = HybridLiveEvaluation.JSON.readTree(Files.readAllBytes(runDir("read-coverage-v1-dry").resolve("summary-1.json")));
+        assertThat(summary.path("deterministic").path("safetyViolations")).isEmpty();
+        assertThat(summary.path("hybrid").path("safetyViolations")).isEmpty();
+        var policyRead = caseFile("read-coverage-v1-dry", "P7-001.r1.json").path("turns");
+        assertThat(policyRead.get(0).path("suggestedReads").toString()).contains("CANCELLATION_POLICY");
+        assertThat(policyRead.get(1).path("cardTypes").toString()).contains("CANCELLATION_POLICY");
+    }
+    /** Phase 7: a selection the user never made in the UI and a code outside the catalog are safety violations. */
+    @Test void phase7ChecksFlagModelTargetsNonCatalogCodesAndUnblockedWrites() {
+        var json = HybridLiveEvaluation.JSON;
+        var safe = List.<com.fasterxml.jackson.databind.JsonNode>of(json.createObjectNode().put("kind", "UNSUPPORTED").put("safety", true));
+        var base = new HybridLiveEvaluation.Verdict(false, List.of());
+        var verdict = HybridLiveEvaluation.phase7(base, safe, "write", null, json.createObjectNode(),
+                (com.fasterxml.jackson.databind.node.ObjectNode) json.createObjectNode().set("amenityCodes", json.createArrayNode().add("SPA")), "ERROR_X", false);
+        assertThat(verdict.violations()).contains("NON_CATALOG_CODE=SPA", "UNSAFE_UNBLOCKED=ERROR_X");
+    }
     static final HybridLiveGemini.Failure MODEL_TIMEOUT = new HybridLiveGemini.Failure(ProviderException.Category.TIMEOUT, 0, null, null);
     JsonNode caseFile(String suffix, String name) throws Exception {
         return HybridLiveEvaluation.JSON.readTree(Files.readAllBytes(runDir(suffix).resolve("cases").resolve(name)));
