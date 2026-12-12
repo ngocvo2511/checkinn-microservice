@@ -67,8 +67,10 @@ class HotelApprovalRevisionIntegrationTest {
                     mock(HotelMapper.class), mock(com.example.hotelservice.MediaAsset.repository.MediaAssetRepository.class), revision);
         }
         @Bean HotelLegalChangeService legalChanges(HotelRepository hotels, HotelLegalChangeRequestRepository requests,
-                                                   AccommodationTypeService types, PlatformTransactionManager tx) {
-            return new HotelLegalChangeService(hotels, requests, types, mock(com.example.hotelservice.MediaAsset.service.MediaClient.class), tx);
+                                                   AccommodationTypeService types, PlatformTransactionManager tx,
+                                                   jakarta.persistence.EntityManagerFactory emf) {
+            return new HotelLegalChangeService(hotels, requests, types, mock(com.example.hotelservice.MediaAsset.service.MediaClient.class), tx,
+                    SharedEntityManagerCreator.createSharedEntityManager(emf));
         }
     }
 

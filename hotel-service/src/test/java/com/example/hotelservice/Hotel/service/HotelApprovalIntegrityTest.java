@@ -87,6 +87,7 @@ class HotelApprovalIntegrityTest {
         when(hotels.save(any())).thenAnswer(call -> call.getArgument(0));
         revision = mock(HotelRevision.class);
         when(revision.touch(hotelId)).thenAnswer(call -> { hotel.setRevision(hotel.getRevision() + 1); return hotel; });
+        when(revision.touchCurrent(hotelId)).thenAnswer(call -> { hotel.setRevision(hotel.getRevision() + 1); return hotel; });
 
         policies = mock(HotelPolicyRepository.class);
         when(policies.findByIdAndHotelId(any(), any())).thenReturn(Optional.of(HotelPolicy.builder().id(UUID.randomUUID()).build()));
@@ -188,7 +189,8 @@ class HotelApprovalIntegrityTest {
     void everyOwnerContentMutationBumpsTheRevisionSoAStaleApprovalConflicts(String mutation) {
         long loaded = hotel.getRevision();
         run(mutation);
-        verify(revision, atLeastOnce()).touch(hotelId);
+        if (mutation.equals("uploadHotelDocuments")) verify(revision).touchCurrent(hotelId);
+        else verify(revision, atLeastOnce()).touch(hotelId);
         assertThat(hotel.getRevision()).isGreaterThan(loaded);
         assertThatThrownBy(() -> service.approveHotel(hotelId, loaded))
                 .isInstanceOfSatisfying(ResponseStatusException.class, e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
@@ -208,6 +210,25 @@ class HotelApprovalIntegrityTest {
     void roomMutationByAnotherOwnerNeverLocksTheRoom() {
         assertThatThrownBy(() -> roomService.deactivateRoomType(roomId, UUID.randomUUID())).isInstanceOf(SecurityException.class);
         verify(rooms, never()).findByIdForUpdate(any());
+    }
+
+    @Test
+    void documentUploadSeesAnApprovalCommittedAfterThePreCheck() {
+        var entityManager = mock(EntityManager.class);
+        doAnswer(call -> { hotel.setApprovedStatus(HotelApprovalStatus.APPROVED); return null; })
+                .when(entityManager).refresh(hotel, LockModeType.PESSIMISTIC_WRITE);
+        var realRevision = new HotelRevision(new AccommodationTypeService(hotels, mock(AccommodationTypeChangeRepository.class)), entityManager);
+        var uploads = new HotelServiceImpl(new AccommodationTypeService(hotels, mock(AccommodationTypeChangeRepository.class)),
+                mock(UserGrpcClient.class), mediaClient, hotels, policies, mock(PolicyCategoryTypeRepository.class), questions, amenityCategories,
+                mock(HotelAmenityRepository.class), mock(CityRepository.class), new ObjectMapper(), mock(HotelMapper.class),
+                mock(MediaAssetRepository.class), realRevision);
+        assertThatThrownBy(() -> uploads.uploadHotelDocuments(hotelId, ownerId,
+                new MockMultipartFile("businessLicense", "synthetic.pdf", "application/pdf", new byte[]{1}), null, null, null))
+                .isInstanceOf(LegalChangeReviewRequiredException.class);
+        assertThat(hotel.getBusinessLicenseFilePath()).isNull();
+        InOrder order = inOrder(hotels, entityManager);
+        order.verify(hotels).findForUpdate(hotelId);
+        order.verify(entityManager).refresh(hotel, LockModeType.PESSIMISTIC_WRITE);
     }
 
     @Test
@@ -317,7 +338,7 @@ class HotelApprovalIntegrityTest {
 
     @Test
     void documentUploadRacingWithApprovalIsRefusedUnderTheLock() {
-        when(revision.touch(hotelId)).thenAnswer(call -> { hotel.setApprovedStatus(HotelApprovalStatus.APPROVED); return hotel; });
+        when(revision.touchCurrent(hotelId)).thenAnswer(call -> { hotel.setApprovedStatus(HotelApprovalStatus.APPROVED); return hotel; });
         assertThatThrownBy(() -> service.uploadHotelDocuments(hotelId, ownerId,
                 new MockMultipartFile("businessLicense", "synthetic.pdf", "application/pdf", new byte[]{1}), null, null, null))
                 .isInstanceOf(LegalChangeReviewRequiredException.class);

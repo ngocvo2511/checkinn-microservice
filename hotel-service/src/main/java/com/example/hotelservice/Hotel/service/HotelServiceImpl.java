@@ -390,8 +390,8 @@ public class HotelServiceImpl implements HotelService {
                     () -> uploadDocumentSafe(ownerIdentityBack, "id_back", hotelId));
 
             CompletableFuture.allOf(licenseFuture, operationFuture, frontFuture, backFuture).join();
-            // Storage runs before the row lock; status may have moved to APPROVED meanwhile.
-            Hotel hotel = hotelRevision.touch(hotelId);
+            // Storage runs before the row lock; status may have moved to APPROVED meanwhile, so reload under the lock.
+            Hotel hotel = hotelRevision.touchCurrent(hotelId);
             requireDirectLegalEdit(hotel);
 
             String licensePath = licenseFuture.join();

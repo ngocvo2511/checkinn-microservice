@@ -34,6 +34,7 @@ class HotelLegalChangeServiceTest {
     private HotelLegalChangeRequestRepository requests;
     private MediaClient mediaClient;
     private HotelLegalChangeService service;
+    private jakarta.persistence.EntityManager entityManager;
     private final Map<UUID, HotelLegalChangeRequest> stored = new LinkedHashMap<>();
 
     @BeforeEach
@@ -59,7 +60,7 @@ class HotelLegalChangeServiceTest {
         when(mediaClient.uploadPrivateDocument(anyString(), anyString(), any())).thenAnswer(call -> "stored-" + call.getArgument(0));
         service = new HotelLegalChangeService(hotels, requests,
                 new AccommodationTypeService(hotels, mock(AccommodationTypeChangeRepository.class)), mediaClient,
-                mock(PlatformTransactionManager.class));
+                mock(PlatformTransactionManager.class), entityManager = mock(jakarta.persistence.EntityManager.class));
     }
 
     private HotelLegalChangeService.View proposeTaxId(String taxId) {
@@ -86,6 +87,15 @@ class HotelLegalChangeServiceTest {
         var request = stored.get(view.id());
         assertThat(request.getBusinessLicenseFilePath()).isEqualTo("stored-legal-changes_" + view.id() + "_license.pdf");
         assertThat(hotel.getBusinessLicenseFilePath()).isEqualTo("old-license.pdf");
+    }
+
+    @Test
+    void proposalReloadsTheLockedHotelInsteadOfTrustingThePreCheckedInstance() {
+        doAnswer(call -> { hotel.setApprovedStatus(HotelApprovalStatus.PENDING); return null; })
+                .when(entityManager).refresh(hotel, jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+        assertThatThrownBy(() -> proposeTaxId("TAX-NEW"))
+                .isInstanceOfSatisfying(ResponseStatusException.class, e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
+        assertThat(stored).isEmpty();
     }
 
     @Test

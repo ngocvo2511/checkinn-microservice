@@ -26,4 +26,17 @@ public class HotelRevision {
         entityManager.lock(hotel, LockModeType.PESSIMISTIC_FORCE_INCREMENT);
         return hotel;
     }
+
+    /**
+     * Like {@link #touch} but reloads the row after locking. For callers that read the hotel earlier in the
+     * same persistence context (open-in-view) and hold no pending changes: the locked select alone keeps the
+     * stale managed state, so a status change committed meanwhile would be missed.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Hotel touchCurrent(UUID hotelId) {
+        Hotel hotel = accommodationTypes.lockHotel(hotelId);
+        entityManager.refresh(hotel, LockModeType.PESSIMISTIC_WRITE);
+        entityManager.lock(hotel, LockModeType.PESSIMISTIC_FORCE_INCREMENT);
+        return hotel;
+    }
 }

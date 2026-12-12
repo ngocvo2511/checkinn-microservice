@@ -39,6 +39,7 @@ public class HotelLegalChangeService {
     private final AccommodationTypeService accommodationTypes;
     private final MediaClient mediaClient;
     private final PlatformTransactionManager transactionManager;
+    private final jakarta.persistence.EntityManager entityManager;
 
     public record Fields(String businessLicenseNumber, String taxId, String operationLicenseNumber, String ownerIdentityNumber) {}
     public record Documents(MultipartFile businessLicense, MultipartFile operationLicense,
@@ -69,7 +70,7 @@ public class HotelLegalChangeService {
         // Storage calls finish before the hotel row lock is taken.
         Paths paths = upload(requestId, files);
         HotelLegalChangeRequest saved = transaction().execute(status -> {
-            Hotel locked = accommodationTypes.lockHotel(hotelId);
+            Hotel locked = lockCurrent(hotelId);
             requireOwner(locked, actor);
             requireApproved(locked);
             Instant now = Instant.now();
@@ -129,7 +130,7 @@ public class HotelLegalChangeService {
         HotelLegalChangeRequest decided = transaction().execute(status -> {
             UUID hotelId = requests.hotelIdFor(id).orElseThrow(() -> new EntityNotFoundException("Không tìm thấy yêu cầu"));
             // Global order: hotel, then request.
-            Hotel hotel = accommodationTypes.lockHotel(hotelId);
+            Hotel hotel = lockCurrent(hotelId);
             HotelLegalChangeRequest request = requests.findForUpdate(id)
                     .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy yêu cầu"));
             LegalChangeStatus target = approve ? LegalChangeStatus.APPROVED : LegalChangeStatus.REJECTED;
@@ -242,6 +243,13 @@ public class HotelLegalChangeService {
         if (trimmed.isEmpty() || trimmed.length() > MAX_VALUE_LENGTH)
             throw new IllegalArgumentException(field + " phải có 1–" + MAX_VALUE_LENGTH + " ký tự");
         return trimmed;
+    }
+
+    /** The hotel may already be managed from the pre-check (open-in-view); the locked select keeps that stale state. */
+    private Hotel lockCurrent(UUID hotelId) {
+        Hotel hotel = accommodationTypes.lockHotel(hotelId);
+        entityManager.refresh(hotel, jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+        return hotel;
     }
 
     private TransactionTemplate transaction() {
