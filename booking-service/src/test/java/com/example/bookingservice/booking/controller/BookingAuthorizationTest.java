@@ -188,6 +188,13 @@ class BookingAuthorizationTest {
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.userId").value(CUSTOMER.toString()));
     }
 
+    @Test void retiredIdempotencyKeyHasItsOwnErrorCode() throws Exception {
+        when(service.createBooking(any())).thenThrow(new com.example.bookingservice.booking.service.IdempotencyKeyRetiredException());
+        mvc.perform(post("/api/bookings").header("Authorization", "Bearer customer")
+                        .contentType("application/json").content(validBookingBody(null)))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("IDEMPOTENCY_KEY_RETIRED"));
+    }
+
     @Test void anonymousCannotReadPayment() throws Exception {
         mvc.perform(get("/api/payments/" + wire("payment-1"))).andExpect(status().isUnauthorized());
         verifyNoInteractions(paymentService);

@@ -302,6 +302,10 @@ class BookingServiceTest {
         }
         verify(bookingRepository, never()).save(any());
         verify(loyaltyPointsClient, never()).reserve(any());
+        verify(loyaltyPointsClient, never()).refundPoints(any(), any());
+        for (String status : List.of("RELEASED", "EXPIRED", "CANCELLED")) {
+            verify(availabilityClient).releaseHold(id("hold-" + status));
+        }
     }
 
     @Test

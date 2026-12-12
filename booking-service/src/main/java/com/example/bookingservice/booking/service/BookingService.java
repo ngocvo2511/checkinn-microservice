@@ -162,8 +162,7 @@ public class BookingService {
         if(org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive())
             org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(compensation);
         try {
-        if (keyHash != null && holdResponse != null && holdResponse.status() != null
-                && java.util.Set.of("RELEASED", "EXPIRED", "CANCELLED").contains(holdResponse.status())) {
+        if (keyHash != null && isRetired(holdResponse)) {
             throw new IdempotencyKeyRetiredException();
         }
         requireHoldResponse(holdResponse, null);
@@ -644,6 +643,11 @@ public class BookingService {
         LocalDateTime expiry = parseHoldExpiry(hold);
         if (!expiry.isAfter(LocalDateTime.now())) throw holdConflict("Booking hold has expired");
         return booking;
+    }
+
+    private static boolean isRetired(HoldResponse hold) {
+        return hold != null && hold.status() != null
+                && java.util.Set.of("RELEASED", "EXPIRED", "CANCELLED").contains(hold.status());
     }
 
     private void requireHoldResponse(HoldResponse hold, UUID expectedId) {
