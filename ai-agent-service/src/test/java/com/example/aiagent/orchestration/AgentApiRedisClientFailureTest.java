@@ -64,7 +64,7 @@ class AgentApiRedisClientFailureTest {
         long elapsed = (System.nanoTime() - start) / 1_000_000;
         String body = response.getContentAsString(StandardCharsets.UTF_8);
         var json = JSON.readTree(body);
-        boolean leakFree = !body.contains(t) && !body.contains(Integer.toString(PORT)) && !body.contains("127.0.0.1") && !body.contains("edis")
+        boolean leakFree = !body.contains(t) && !mentionsPort(body, PORT) && !body.contains("127.0.0.1") && !body.contains("edis")
                 && !body.contains("Exception") && !body.contains("auth:");
         boolean ok = response.getStatus() == 503 && "DEPENDENCY_UNAVAILABLE".equals(json.path("code").asText()) && elapsed <= maxMillis
                 && MODEL_CALLS.get() == models && DISPATCHES.size() == dispatches && leakFree;
