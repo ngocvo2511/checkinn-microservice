@@ -27,10 +27,11 @@ public class OtpController {
             
             if (isValid) {
                 // Mark user email as verified
-                userService.verifyUserEmail(request.getEmail());
+                var userId = userService.verifyUserEmail(request.getEmail());
                 
                 return ResponseEntity.ok(OtpVerificationResponse.builder()
                         .verified(true)
+                        .userId(userId == null ? null : userId.toString())
                         .message("Xác thực email thành công")
                         .email(request.getEmail())
                         .build());

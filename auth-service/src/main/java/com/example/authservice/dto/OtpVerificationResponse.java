@@ -13,4 +13,6 @@ public class OtpVerificationResponse {
     private boolean verified;
     private String message;
     private String email;
+    private String code;
+    private String userId;
 }

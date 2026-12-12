@@ -235,11 +235,13 @@ public class UserService {
     }
 
     @Transactional
-    public void verifyUserEmail(String email) {
+    public UUID verifyUserEmail(String email) {
         logger.info("[EMAIL_VERIFY] Verify user email request received");
         if (userRepository.markEmailVerified(email)!=1) throw new com.example.userservice.exception.UserBusinessException("Không tìm thấy người dùng");
+        UUID verifiedId = userRepository.findByEmail(email).map(User::getId).orElse(null);
         // Do not merge a detached account here: concurrent reset must retain its new password.
         logger.info("[EMAIL_VERIFY] Verify user email success");
+        return verifiedId;
     }
 
     @Transactional

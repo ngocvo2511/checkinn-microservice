@@ -2,7 +2,7 @@ package com.example.authservice.service;
 
 import com.example.authservice.dto.OtpVerificationResponse;
 import com.example.authservice.dto.VerifyOtpRequest;
-import lombok.RequiredArgsConstructor;
+import com.example.authservice.exception.OtpRateLimitedException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -19,10 +19,17 @@ import java.net.URI;
 import java.util.Map;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class OtpService {
+    private static final String USER_SERVICE_AUDIENCE = "user-service";
+
     private final RestTemplate restTemplate;
+    private final ServiceTokenProvider serviceTokens;
+
+    public OtpService(RestTemplate restTemplate, ServiceTokenProvider serviceTokens) {
+        this.restTemplate = restTemplate;
+        this.serviceTokens = serviceTokens;
+    }
 
     @Value("${user.service.url:http://localhost:8082}")
     private String userServiceUrl;
@@ -30,7 +37,7 @@ public class OtpService {
     public OtpVerificationResponse verifyOtp(String email, String otpCode) {
         try {
             var request=VerifyOtpRequest.builder().email(email).otpCode(otpCode).build();
-            var headers=new HttpHeaders();headers.setContentType(MediaType.APPLICATION_JSON);
+            var headers=serviceHeaders();headers.setContentType(MediaType.APPLICATION_JSON);
             log.info("[OTP_VERIFY] Requesting verification");
             var response=restTemplate.postForObject(userServiceUrl+"/api/otp/verify",new HttpEntity<>(request,headers),OtpVerificationResponse.class);
             if(response==null)throw unavailable();
@@ -58,7 +65,7 @@ public class OtpService {
                     .queryParam("email","{email}").encode().buildAndExpand(Map.of("email",email)).toUri();
             log.info("[OTP_COMMAND] Requesting {}",operation);
             @SuppressWarnings("unchecked")
-            Map<String,Object> response=restTemplate.postForObject(uri,null,Map.class);
+            Map<String,Object> response=restTemplate.postForObject(uri,new HttpEntity<>(serviceHeaders()),Map.class);
             if(response==null || !(response.get("success") instanceof Boolean))throw unavailable();
             log.info("[OTP_COMMAND] {} completed - success: {}",operation,response.get("success"));
             return response;
@@ -68,11 +75,24 @@ public class OtpService {
         }
     }
 
+    private HttpHeaders serviceHeaders() {
+        var headers=new HttpHeaders();
+        headers.set(HttpHeaders.AUTHORIZATION,serviceTokens.authorizationFor(USER_SERVICE_AUDIENCE));
+        return headers;
+    }
+
     private ResponseStatusException upstreamFailure(Exception error) {
         if(error instanceof ResponseStatusException typed)return typed;
+        if(error instanceof HttpStatusCodeException http && http.getStatusCode().value()==429)
+            return new OtpRateLimitedException(retryAfter(http));
         if(error instanceof HttpStatusCodeException http && http.getStatusCode().value()==400)
             return new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid OTP request");
         return unavailable();
+    }
+
+    private long retryAfter(HttpStatusCodeException error) {
+        var header=error.getResponseHeaders()==null?null:error.getResponseHeaders().getFirst(HttpHeaders.RETRY_AFTER);
+        try { return header==null?60:Long.parseLong(header.trim()); } catch(NumberFormatException malformed) { return 60; }
     }
 
     private ResponseStatusException unavailable() {

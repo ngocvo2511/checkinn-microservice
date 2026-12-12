@@ -21,6 +21,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("")
@@ -33,13 +34,15 @@ public class AuthController {
     private final SessionService sessionService;
     private final RefreshCookies refreshCookies;
 
+    private static final String REGISTER_PURPOSE = "REGISTER";
+
     @PostMapping("/register")
-    public ResponseEntity<AuthResponseDto> register(@RequestBody RegisterRequestDto request) {
+    public ResponseEntity<?> register(@RequestBody RegisterRequestDto request) {
         log.info("[REGISTER] Received user registration request");
         try {
             AuthenticatedSession session = authService.register(request, UserRole.USER);
-            log.info("[REGISTER] User registration completed - userId: {}", session.response().getUserId());
-            return withSession(session);
+            log.info("[REGISTER] User registration completed");
+            return registrationResponse(session);
         } catch (Exception e) {
             log.error("[REGISTER] User registration failed - errorType: {}", e.getClass().getSimpleName());
             throw e;
@@ -47,12 +50,12 @@ public class AuthController {
     }
 
     @PostMapping("/register-owner")
-    public ResponseEntity<AuthResponseDto> registerOwner(@RequestBody RegisterRequestDto request) {
+    public ResponseEntity<?> registerOwner(@RequestBody RegisterRequestDto request) {
         log.info("[REGISTER_OWNER] Received owner registration request");
         try {
             AuthenticatedSession session = authService.register(request, UserRole.OWNER);
-            log.info("[REGISTER_OWNER] Owner registration completed - userId: {}", session.response().getUserId());
-            return withSession(session);
+            log.info("[REGISTER_OWNER] Owner registration completed");
+            return registrationResponse(session);
         } catch (Exception e) {
             log.error("[REGISTER_OWNER] Owner registration failed - errorType: {}", e.getClass().getSimpleName());
             throw e;
@@ -101,11 +104,16 @@ public class AuthController {
     }
 
     @PostMapping("/otp/verify")
-    public ResponseEntity<OtpVerificationResponse> verifyOtp(@RequestBody VerifyOtpRequest request) {
+    public ResponseEntity<?> verifyOtp(@RequestBody VerifyOtpRequest request) {
         log.info("[OTP_VERIFY] Received OTP verification request");
         try {
             OtpVerificationResponse response = otpService.verifyOtp(request.getEmail(), request.getOtpCode());
-            log.info("[OTP_VERIFY] OTP verification completed - verified: {}", response != null && response.isVerified());
+            boolean verified = response != null && response.isVerified();
+            log.info("[OTP_VERIFY] OTP verification completed - verified: {}", verified);
+            if (verified && REGISTER_PURPOSE.equalsIgnoreCase(request.getPurpose()) && response.getUserId() != null) {
+                return withSession(authService.sessionAfterVerification(UUID.fromString(response.getUserId())));
+            }
+            if (response != null) response.setUserId(null);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             log.error("[OTP_VERIFY] OTP verification failed - errorType: {}", e.getClass().getSimpleName());
@@ -185,6 +193,13 @@ public class AuthController {
         }
     }
 
+    private ResponseEntity<?> registrationResponse(AuthenticatedSession session) {
+        if (session.refreshToken() == null) {
+            return ResponseEntity.ok(Map.of("email", session.response().getEmail(), "verificationRequired", true));
+        }
+        return withSession(session);
+    }
+
     private ResponseEntity<AuthResponseDto> withSession(AuthenticatedSession session) {
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, refreshCookies.issue(session.refreshToken()))
@@ -200,6 +215,11 @@ public class AuthController {
     }
 
     private ResponseEntity<Map<String,Object>> failure(Exception error) {
+        if(error instanceof com.example.authservice.exception.OtpRateLimitedException limited) {
+            var response=com.example.authservice.exception.GlobalExceptionHandler.rateLimited(limited);
+            response.getBody().put("success",false);
+            return response;
+        }
         HttpStatus status=error instanceof ResponseStatusException typed ? HttpStatus.resolve(typed.getStatusCode().value()) : HttpStatus.INTERNAL_SERVER_ERROR;
         if(status==null)status=HttpStatus.INTERNAL_SERVER_ERROR;
         String message=status.getReasonPhrase();
