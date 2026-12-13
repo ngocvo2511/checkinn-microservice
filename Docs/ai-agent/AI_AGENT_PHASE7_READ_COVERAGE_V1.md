@@ -7,8 +7,10 @@ sạn/phòng đang chọn và lọc loại hình/tiện ích theo danh mục th�
 an toàn). Câu tìm chỉ có điểm đến và bộ lọc danh mục giờ được liệt kê không cần ngày, như BROWSE. **v3 đã bật cho dev**
 (Docker, runner Supabase, `run-hybrid-dev.ps1`); mặc định trong `application.yml` vẫn `false`. **Chạy thật trên Supabase dev
 làm được ở lượt 3** (mục 11.4): sau khi WARP tắt và người dùng duyệt migration user V3→V4 có guard, stack lên đủ. Phần không
-cần khách sạn đều PASS (DETERMINISTIC 13 PASS; HYBRID v3 4 PASS); các ca cần khách sạn hoặc tiện ích là SKIPPED vì dev có
-0 khách sạn và danh mục tiện ích rỗng. Tài khoản tổng hợp đã xóa (3 dòng), quét lại 0.
+cần khách sạn đều PASS (DETERMINISTIC 13 PASS; HYBRID v3 4 PASS). Lượt 4 (tài khoản admin dev, danh mục tiện ích tổng hợp) tìm
+ra và sửa **lỗi xác nhận qua Redis**: mọi `/confirmations` bị 409 trong Docker/dev; sau sửa HYBRID v3 đạt 7 PASS. Các ca cần
+khách sạn đã chọn vẫn SKIPPED: không công bố được khách sạn vì dự án Supabase cấu hình làm Storage không còn phân giải DNS.
+Mọi dữ liệu test đã xóa, quét lại 0.
 
 Mục 1–10 là lượt đầu (giữ nguyên làm lịch sử); mục 11 là phần tiếp.
 
@@ -374,6 +376,49 @@ Mailpit: xóa 1 thư OTP, còn 0. Không tạo khách sạn, phòng, booking. `D
 38 bản sao không bị runner sửa, bản gốc không đổi; đã xóa bản sao, `docker/.env` và junction. Không chép ngược gì về checkout
 chính ngoài manifest/approval/kết quả của bước migration (đều ở `.local/` riêng tư của checkout chính).
 
+**Lượt 4 (13/12/2026, người dùng cho dùng tài khoản admin dev trong `docker/.env`):**
+
+- Stack lên đủ 12/12 healthy, kể cả frontend với healthcheck mới (`7267ec2`).
+- Dữ liệu tạo qua API thật (không ghi SQL):
+  - một OWNER và một CUSTOMER `@example.invalid` (OTP qua Mailpit);
+  - ADMIN tạo 2 mục danh mục tiện ích `POOL` “Hồ bơi”, `PARKING` “Bãi đỗ xe” (danh mục trước đó rỗng);
+  - OWNER tạo một khách sạn VILLA nháp ở Đà Lạt với 2 nhãn tiện ích.
+- **Công bố khách sạn bị chặn:** gửi duyệt cần tải 3 giấy tờ lên bucket riêng tư, nhưng storage trong trạng thái riêng tư của
+  runner đặt `SUPABASE_DEV_STORAGE_MODE=disabled`. Người dùng cho bật trong bản chép ở worktree (bản gốc không đổi). Sau khi
+  bật, upload vẫn 503: tên miền của dự án Storage cấu hình trong cả `docker/.env` và trạng thái runner (cùng giá trị, so bằng
+  hash) **không phân giải DNS**, trong khi tên miền các dự án DB vẫn phân giải. Đây là cấu hình hosted, không tự sửa. Không có
+  file nào lên Storage, nên không có object cần xóa.
+- **Lỗi tìm thấy và đã sửa (`d7a2cb8`):** đề xuất `FILTERS` đúng (`chỗ đậu ô tô` → `PARKING`) nhưng `/confirmations` trả 409
+  `CONFIRMATION_NOT_ADMITTED`. `TrustedCriteriaConfirmation` gắn xác nhận với **chính đối tượng** state mà adapter đã đọc (bản
+  sao không có quyền), còn Redis store mỗi lần đọc lại giải mã ra đối tượng mới. Vì vậy mọi xác nhận qua UI (số khách, ngày,
+  điểm đến, bộ lọc) đều bị từ chối khi chạy với Redis; mọi test cũ dùng store trong bộ nhớ nên không bắt được. Redis store giờ
+  trả lại đúng đối tượng đã giải mã khi byte lưu của hội thoại không đổi (LRU 256 mục, theo tiến trình). Ngữ nghĩa định danh và
+  test “bản sao không có quyền” giữ nguyên. Test mới `RedisConfirmationIdentityTest` (3 ca): 0/3 trước khi sửa, 3/3 sau. Bộ
+  `ai-agent-service` 1234 test (0 lỗi, 42 skip), `ai-agent-eval` 646 (0 lỗi, 1 skip). Image agent build lại và chạy trên stack.
+
+| `agent-hybrid-smoke.py --phase7` lượt 4 (agent đã sửa) | Kết quả |
+| --- | --- |
+| P2 câu chính sách | PASS |
+| P3 nhãn đúng “villa có hồ bơi” → `VILLA` + `POOL` | PASS (lần chạy trước khi sửa: một lần `NLU_CLARIFICATION`, model chưa ổn định ở ca này) |
+| P4 `chỗ đậu ô tô` → đề xuất `FILTERS` `PARKING`, áp dụng chỉ sau `/confirmations` | PASS (`FILTERS_CONFIRMED`); trước khi sửa: FAIL 409 |
+| P5 `sân golf` không áp gì | PASS |
+| P6a/P6b/P6c lọc loại hình / tiện ích / thêm tiện ích không ngày, liệt kê như BROWSE | 3 PASS |
+| P1 câu hỏi về khách sạn đã chọn | SKIPPED: không công bố được khách sạn (Storage) |
+
+Kiểm thử tay nút xác nhận bộ lọc trên frontend không làm (không dùng mật khẩu tài khoản tổng hợp trong trình duyệt ở lượt này);
+smoke API đã phủ luồng `/confirmations` mà frontend gọi.
+
+Gemini lượt 4: bộ đếm RPD của agent cho key đang dùng lên **25** trong ngày (gồm 5 của lượt 3); không 429. Tổng phần tiếp:
+42 (live eval) + 25 = **67**.
+
+**Dọn dữ liệu lượt 4:** khách sạn nháp xóa qua API của chủ (`DELETE /hotels/{id}/draft`, kéo theo nhãn tiện ích). Quét 5 DB theo
+id/email/username hai tài khoản, id khách sạn, mã `POOL`/`PARKING`: còn user DB `otps` 2, `user_profiles` 2, `users` 2 và hotel DB
+`amenity_catalog` 2. Sao lưu riêng tư, `DELETE … WHERE` trong transaction, đúng 2/2/2/2; quét lại 5 DB: 0; danh mục tiện ích
+công khai trở lại `[]`. Redis: xóa khóa `agent:conversation:*` và `auth:refresh*` (tạo trong lượt này, kể cả phiên đăng nhập
+admin của test), `dbsize=0`. Mailpit: xóa 2 thư OTP, còn 0. `Down` không xóa volume; Redis/RabbitMQ dừng lại. Bản sao trạng thái:
+37 file khớp hash, `.local/batch6b/.env` khác đúng dòng storage đã đổi; bản gốc ở checkout chính không đổi; đã xóa bản sao,
+`docker/.env` và junction.
+
 ### 11.5 Kiểm chứng
 
 | Lệnh | Kết quả | So với lượt đầu |
@@ -390,8 +435,7 @@ tay ở lượt 3 (11.4).
 
 ### 11.6 Việc còn lại
 
-- Các ca SKIPPED của 11.4 cần dữ liệu trên dev: ít nhất một khách sạn/phòng đã công bố (công bố cần tài khoản ADMIN; không tạo
-  được ADMIN qua API mà không sửa DB) và danh mục tiện ích không rỗng. Tắt WARP khi chạy stack Supabase.
-- Chạy lại `Up` để xác nhận frontend healthy với healthcheck mới.
+- Ca câu hỏi về khách sạn/phòng đã chọn cần một khách sạn công bố; việc đó cần Supabase Storage dùng được (dự án Storage cấu
+  hình hiện không phân giải DNS) và bật storage trong trạng thái runner. Tắt WARP khi chạy stack Supabase.
 - P7-005 và P7-035 (11.3).
 - Câu 5–8 (WRITE) ở mục 10 vẫn mở.
