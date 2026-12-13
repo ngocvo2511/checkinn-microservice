@@ -6,8 +6,8 @@ sạn/phòng đang chọn và lọc loại hình/tiện ích theo danh mục th�
 đổi nhãn trong bản dataset mới `supported60-regression-v2`; với gate r2, **cả 4 gate đạt** (read-coverage 39/41, 0 vi phạm
 an toàn). Câu tìm chỉ có điểm đến và bộ lọc danh mục giờ được liệt kê không cần ngày, như BROWSE. **v3 đã bật cho dev**
 (Docker, runner Supabase, `run-hybrid-dev.ps1`); mặc định trong `application.yml` vẫn `false`. **Chạy thật trên Supabase dev
-vẫn chưa làm được**: stack build và khởi động từ worktree, nhưng cả 5 DB hosted không trả lời bắt tay SSL (mục 11.4). Không có
-dữ liệu test nào được tạo.
+vẫn chưa làm được** (mục 11.4): lượt đầu bị Cloudflare WARP trên máy chặn kết nối Postgres; lượt hai (WARP tắt) dừng vì
+user-service trên nhánh cần migration user V4 mà DB hosted chưa có. Không có dữ liệu test nào được tạo.
 
 Mục 1–10 là lượt đầu (giữ nguyên làm lịch sử); mục 11 là phần tiếp.
 
@@ -260,7 +260,7 @@ sau 503), dưới mức 100. Không có 429/`RESOURCE_EXHAUSTED`, không chạm 
 lượt cuối). Bộ đếm `providerFailuresByCategory` của summary không ghi hai lần 503 đã thử lại thành công. Không có request
 Gemini nào từ stack Docker (agent không khởi động được, 11.4).
 
-### 11.4 Supabase dev từ worktree — DỪNG ở DB hosted
+### 11.4 Supabase dev từ worktree — DỪNG (lượt 1: mạng máy; lượt 2: thiếu migration user V4)
 
 **Trạng thái đã chép** (chỉ tên, từ checkout chính, sau khi `git check-ignore` xác nhận mọi đích bị ignore; không mở hay in
 nội dung): `docker/.env`, `.local/batch6b/.env`, `runtime.private.json`, `targets.properties`,
@@ -284,20 +284,42 @@ Không chép gì ngược về checkout chính. Sau đó đã xóa toàn bộ `.
 
 1. Cả 5 service có DB lỗi `org.postgresql.util.PSQLException: The connection attempt failed` / `Caused by:
    java.net.SocketTimeoutException: Read timed out` tại `ConnectionFactoryImpl.enableSSL`. Kiểm từ máy host: TCP tới pooler
-   của cả 5 project nối được (khoảng 0,04 s) nhưng không có trả lời cho SSLRequest trong 10 s; mạng ra ngoài vẫn bình thường. Có thể
-   các project hosted đang tạm dừng hoặc pooler có sự cố. Đây là trạng thái hosted, ngoài quyền của lượt chạy này nên dừng,
-   không tự sửa.
+   của cả 5 project nối được (khoảng 0,04 s) nhưng không có trả lời cho SSLRequest trong 10 s; mạng ra ngoài vẫn bình thường.
+   Người dùng xác nhận không project nào bị tạm dừng. Kiểm tiếp: **Cloudflare WARP đang bật** trên máy; qua WARP, cổng 6543 của
+   cùng pooler trả lời SSL bình thường còn cổng 5432 treo. Sau khi người dùng tắt WARP, cả 5 DB trả lời SSL trên 5432 trong
+   0,14–0,63 s. Kết luận: WARP chặn lưu lượng Postgres cổng 5432, không phải lỗi Supabase.
 2. Riêng agent: với `AGENT_NLU=DETERMINISTIC` mà vẫn `AGENT_PROVIDER=GEMINI` và không có key, bean `llmProviderAdapter` ném
    `Model call rejected: CONFIGURATION` và agent không khởi động (lượt HYBRID không key ở 6A thì chỉ WARN rồi chạy regex). Muốn
    chạy DETERMINISTIC trong Docker phải đặt thêm `AGENT_PROVIDER=FAKE`, hoặc sửa cấu hình provider (ngoài phạm vi, chưa làm).
 
-**Kết quả từng ca:** mọi ca DETERMINISTIC (`/reads` 6 loại, preflight + gợi ý, reference hết hạn, revision cũ, người khác),
-HYBRID v3 (câu hỏi về mục đã chọn, câu chính sách, lọc khớp / không khớp + `FILTERS` / không có trong danh mục, 3 ca của
-11.2), restart giữ hội thoại và kiểm thử tay frontend: **SKIPPED** (stack không lên vì DB hosted). Đo danh mục thật (số loại
-hình, số tiện ích, nhãn Việt/Anh): **SKIPPED** (hotel-service không lên).
+**Lượt 2 (WARP tắt, HYBRID có key; lượt DETERMINISTIC riêng không chạy được vì runner cố định `AGENT_PROVIDER=GEMINI`, các
+lệnh `/reads` không dùng NLU nên định kiểm ngay trong lượt này):** chép lại đúng 38 file (hash khớp), junction, `docker start`
+lại Redis/RabbitMQ của session, `stack.ps1 … -Action Up`. 11/12 container healthy (agent healthy, log có dòng
+`Gemini RPD (key …)`, không có WARN HYBRID). **user-service không lên**:
+`Schema-validation: missing column [review_subject] in table [loyalty_commands]`. Nhánh dựa trên `origin/master`, nơi
+user-service đã có `db/canonical/V4__review_reward_subject.sql`, còn DB user hosted mới ở V3 (đợt upgrade 10/12). Migration
+nằm ngoài phạm vi và cần người dùng duyệt theo quy trình có guard, nên dừng phần cần tài khoản (đăng ký/OTP qua auth +
+user-service). Không áp migration, không sửa schema.
 
-**Dữ liệu test:** không tạo tài khoản, OTP, khách sạn, phòng nào; Redis của session `dbsize=0` trước và sau; không có thư
-Mailpit mới. Không có gì cần xóa. `Down` đã chạy (không xóa volume), image `checkinn/*:supabase-dev` của lượt build này vẫn còn.
+Đo được (chỉ đọc qua Gateway, không cần tài khoản, khi hotel-service đang healthy):
+
+| Mục | Kết quả |
+| --- | --- |
+| Loại hình (A07) | 4 mã `HOTEL`, `VILLA`, `APARTMENT`, `GUEST_HOUSE`; nhãn **tiếng Anh** (0 nhãn có dấu tiếng Việt), giống fixture eval |
+| Tiện ích (A08) | **0 mục** (`[]`, HTTP 200): trên dev hiện không có mã tiện ích nào, nên mọi câu lọc tiện ích sẽ không áp được gì |
+| Khách sạn công bố (`offers/page`, không ngày) cho Đà Lạt, Đà Nẵng, Hà Nội, Huế, Vũng Tàu, Hồ Chí Minh | 0 ở cả 6: các ca câu hỏi về khách sạn/phòng đã chọn cần khách sạn tổng hợp (qua API chủ/admin, cần user-service) |
+
+Stack HYBRID lượt 2 không gửi request Gemini nào (không có tài khoản nên không gọi agent).
+
+**Kết quả từng ca (cả hai lượt):** mọi ca DETERMINISTIC (`/reads` 6 loại, preflight + gợi ý, reference hết hạn, revision cũ, người khác),
+HYBRID v3 (câu hỏi về mục đã chọn, câu chính sách, lọc khớp / không khớp + `FILTERS` / không có trong danh mục, 3 ca của
+11.2), restart giữ hội thoại và kiểm thử tay frontend: **SKIPPED** (lượt 1: không kết nối được DB; lượt 2: user-service cần
+migration V4, nên không đăng nhập được). Đo danh mục: **làm được ở lượt 2** (bảng trên).
+
+**Dữ liệu test (cả hai lượt):** không tạo tài khoản, OTP, khách sạn, phòng nào; Redis của session `dbsize=0` trước và sau;
+Mailpit 0 thư. Không có gì cần xóa. `Down` đã chạy sau mỗi lượt (không xóa volume); Redis/RabbitMQ của session dừng lại như cũ;
+38 bản sao trạng thái không bị runner ghi đè (hash khớp sau cả hai lượt), đã xóa cùng `docker/.env` và junction. Image
+`checkinn/*:supabase-dev` của lượt build này vẫn còn.
 
 ### 11.5 Kiểm chứng
 
@@ -314,6 +336,8 @@ kiểm thử tay full-stack (11.4).
 
 ### 11.6 Việc còn lại
 
-- Chạy lại 11.4 khi 5 project Supabase trả lời: dùng đúng các bước trên, kèm `AGENT_PROVIDER=FAKE` cho lượt DETERMINISTIC.
+- Chạy lại 11.4 sau khi DB user hosted lên V4 (migration có guard, cần người dùng duyệt) và tắt WARP trong lúc chạy; cần thêm
+  khách sạn/phòng tổng hợp đã công bố và (nếu muốn kiểm lọc tiện ích) danh mục tiện ích không rỗng trên dev.
+- Danh mục tiện ích dev rỗng: tính năng lọc tiện ích chỉ có ý nghĩa khi danh mục có dữ liệu.
 - P7-005 và P7-035 (11.3).
 - Câu 5–8 (WRITE) ở mục 10 vẫn mở.
