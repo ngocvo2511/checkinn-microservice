@@ -24,6 +24,9 @@ app:
 jwt:
   secret: ${SECRET_KEY:}
 checkinn:
+  # Phase 7 HYBRID contract v3; safe default off. Docker dev and run-hybrid-dev.ps1 set CHECKINN_HYBRID_V3_ENABLED=true.
+  hybrid-v3:
+    enabled: ${CHECKINN_HYBRID_V3_ENABLED:false}
   read-tools:
     gateway-origin: ${AGENT_GATEWAY_ORIGIN:http://127.0.0.1:8080}
     connect-timeout: ${AGENT_GATEWAY_CONNECT_TIMEOUT:PT3S}

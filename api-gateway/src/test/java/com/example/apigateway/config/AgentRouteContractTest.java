@@ -74,14 +74,15 @@ class AgentRouteContractTest {
     WebTestClient client() { return WebTestClient.bindToServer().baseUrl("http://127.0.0.1:" + port).responseTimeout(Duration.ofSeconds(15)).build(); }
     @BeforeEach void clear() { seen.clear(); }
 
-    @Test void fiveEndpointsForwardMethodPathBodyAndAuthorizationUnchangedAndStripIdentityHeaders() {
+    @Test void sixEndpointsForwardMethodPathBodyAndAuthorizationUnchangedAndStripIdentityHeaders() {
         String id = "AAAAAAAAAAAAAAAAAAAAAA";
         record Call(HttpMethod method, String path, String body) {}
         var calls = List.of(new Call(HttpMethod.POST, "/api/agent/conversations", "{}"),
                 new Call(HttpMethod.GET, "/api/agent/conversations/" + id, null),
                 new Call(HttpMethod.POST, "/api/agent/conversations/" + id + "/messages", "{\"message\":\"Tìm khách sạn ở Đà Lạt\",\"expectedRevision\":0}"),
                 new Call(HttpMethod.POST, "/api/agent/conversations/" + id + "/selections", "{\"expectedRevision\":1,\"reference\":\"ref_abcdefghijklmnopqrstuvwxyzABCDEF\"}"),
-                new Call(HttpMethod.POST, "/api/agent/conversations/" + id + "/confirmations", "{\"expectedRevision\":2,\"confirmationType\":\"OCCUPANCY\",\"occupancy\":{\"adults\":2,\"children\":0,\"rooms\":1}}"));
+                new Call(HttpMethod.POST, "/api/agent/conversations/" + id + "/confirmations", "{\"expectedRevision\":2,\"confirmationType\":\"OCCUPANCY\",\"occupancy\":{\"adults\":2,\"children\":0,\"rooms\":1}}"),
+                new Call(HttpMethod.POST, "/api/agent/conversations/" + id + "/reads", "{\"expectedRevision\":3,\"readType\":\"CANCELLATION_POLICY\"}"));
         for (var call : calls) {
             var request = client().method(call.method()).uri(call.path()).header("Authorization", BEARER)
                     .header("X-User-Id", "spoofed-user").header("X-User-Role", "ADMIN");
@@ -91,7 +92,7 @@ class AgentRouteContractTest {
                     .expectHeader().valueEquals("X-Request-ID", "upstream-req-1")
                     .expectBody().jsonPath("$.conversationId").isEqualTo(id);
         }
-        assertThat(seen).hasSize(5);
+        assertThat(seen).hasSize(6);
         for (int i = 0; i < calls.size(); i++) {
             var s = seen.get(i); var c = calls.get(i);
             assertThat(s.method()).isEqualTo(c.method().name());

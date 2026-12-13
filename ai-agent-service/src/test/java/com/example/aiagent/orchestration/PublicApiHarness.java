@@ -37,6 +37,8 @@ final class PublicApiHarness {
     static final OrchestrationTest.MutableClock CLOCK = new OrchestrationTest.MutableClock();
     static final AtomicInteger MODEL_CALLS = new AtomicInteger();
     static final List<ObjectNode> DISPATCHES = new CopyOnWriteArrayList<>();
+    /** Phase 7: synthetic general cancellation policy (booking-service CancellationPolicy.Details shape); never real terms. */
+    static final String POLICY = "{\"version\":\"synthetic-policy-v1\",\"checkInTime\":\"14:00\",\"timeZone\":\"Asia/Ho_Chi_Minh\",\"freeCancellationHours\":24}";
     static volatile String targetHotel = H;
     static volatile String a01Mode = "PAGE";
     static volatile String a02Mode = "DETAIL";
@@ -82,7 +84,7 @@ final class PublicApiHarness {
                     else if (tool == ToolId.A04) body = FIXTURES.path("ROOM").path("body").toString();
                     else if (tool == ToolId.A05) body = ((ObjectNode) FIXTURES.path("AVAILABLE").path("body").deepCopy()).put("checkedAt", CLOCK.instant().toString()).toString();
                     else if (tool == ToolId.A09) body = "[{\"hotelId\":\"" + H + "\",\"totalReviews\":0,\"averageRating\":null}]";
-                    else if (tool == ToolId.A10) body = FIXTURES.path("POLICY").path("body").toString();
+                    else if (tool == ToolId.A10) body = POLICY;
                     else { status = 404; body = FIXTURES.path("NOT_FOUND").path("body").toString(); }
                     byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
                     exchange.getResponseHeaders().set("Content-Type", "application/json");

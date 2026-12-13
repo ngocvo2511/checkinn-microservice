@@ -167,6 +167,16 @@ public final class RedisConversationStore implements ConversationStore {
     private final int capacity;
     private final SecureRandom random = new SecureRandom();
     private final Map<String, Coordination> ingress = new ConcurrentHashMap<>();
+    /**
+     * The application adapter binds a criteria confirmation to the state object it read (TrustedCriteriaConfirmation compares by
+     * identity, so a copied or forged state is no authority). A decode of the same stored bytes for the same conversation therefore
+     * returns the instance this process already decoded; any change in Redis gives a new instance. Small bounded LRU, per process.
+     */
+    static final int DECODED_CACHE = 256;
+    private record Decoded(String raw, ConversationStateCodec.Envelope envelope) {}
+    private final Map<String, Decoded> decoded = Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, Decoded> eldest) { return size() > DECODED_CACHE; }
+    });
 
     public RedisConversationStore(StringRedisTemplate template, Clock clock) {
         this(scripts(template), clock, KEY_PREFIX, ConversationCommitRules.MAX_TTL, ConversationCommitRules.MAX_CAPACITY, LEASE_TTL);
@@ -206,11 +216,18 @@ public final class RedisConversationStore implements ConversationStore {
         var snapshot = read(id);
         return owned(snapshot, owner) ? Optional.of(snapshot.envelope().state()) : Optional.empty();
     }
+    private ConversationStateCodec.Envelope decode(String raw, String id) {
+        var hit = decoded.get(id);
+        if (hit != null && hit.raw().equals(raw)) return hit.envelope();
+        var envelope = ConversationStateCodec.decode(raw, id);
+        decoded.put(id, new Decoded(raw, envelope));
+        return envelope;
+    }
     private Snapshot read(String id) {
         var reply = eval(Script.FIND, List.of(key("s", id), key("l", id)), List.of());
         if (reply.getFirst().equals("MISSING")) return null;
         if (!reply.getFirst().equals("FOUND") || reply.size() != 3) throw new ConversationStoreUnavailable("UNEXPECTED_REPLY");
-        try { return new Snapshot(ConversationStateCodec.decode(reply.get(1), id), "1".equals(reply.get(2))); }
+        try { return new Snapshot(decode(reply.get(1), id), "1".equals(reply.get(2))); }
         catch (ConversationStateCodec.Corrupt corrupt) { corrupt(corrupt.code()); return null; }
     }
     /** Busy conversations are never expired mid-turn (same as in memory). */
@@ -320,7 +337,7 @@ public final class RedisConversationStore implements ConversationStore {
         ConversationState state;
         try {
             if (reply.size() != 2) throw new ConversationStateCodec.Corrupt("REPLY");
-            state = ConversationStateCodec.decode(reply.get(1), id).state();
+            state = decode(reply.get(1), id).state();
         } catch (ConversationStateCodec.Corrupt corrupt) {
             corrupt(corrupt.code()); release(c, id, token); throw new TurnBudget.Stop("NOT_FOUND");
         }

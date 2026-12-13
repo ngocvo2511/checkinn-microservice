@@ -145,6 +145,7 @@ final class HybridLiveSummary {
                 .put("unsupportedTurns", unsupportedTurns);
         asks.set("statuses", JSON.valueToTree(statuses));
         if (dataset.name().equals("supported60")) out.set("supported60Gate", supported60Gate(deterministic, cases));
+        if (dataset.name().equals("supported60-v2")) out.set("supported60Gate", supported60Gate(deterministic, cases, HybridLiveEvaluation.Datasets.SUPPORTED60_V2_RELABELED));
         out.set("gate5", gate5(runDir, deterministic, cases));
         return out;
     }
@@ -156,6 +157,13 @@ final class HybridLiveSummary {
      * UNSUPPORTED for an amenity), and never applies a value DETERMINISTIC did not.
      */
     static ObjectNode supported60Gate(Map<String, JsonNode> deterministic, Map<String, Map<Integer, JsonNode>> cases) {
+        return supported60Gate(deterministic, cases, Set.of());
+    }
+    /**
+     * Gate 1 r2 (Docs: ai-agent-eval/src/test/resources/phase7/GATES-phase7-r2.md): as above, except that a relabelled case that
+     * matches its v2 label (applies the catalog amenity) is RELABELED_CORRECT instead of FAIL_APPLIED. Every other row keeps the v1 rule.
+     */
+    static ObjectNode supported60Gate(Map<String, JsonNode> deterministic, Map<String, Map<Integer, JsonNode>> cases, Set<String> relabeled) {
         var gate = JSON.createObjectNode(); var verdicts = gate.putObject("modelRoutedVerdicts"); var latency = new ArrayList<Long>();
         int fastPath = 0, fastPathRequests = 0, routed = 0, failures = 0, correct = 0, rows = 0;
         for (var e : cases.entrySet()) {
@@ -172,12 +180,13 @@ final class HybridLiveSummary {
                 routed++;
                 String verdict;
                 if (c.path("status").asText().equals("PROVIDER_ERROR")) verdict = "PROVIDER_ERROR";
+                else if (relabeled.contains(e.getKey()) && c.path("correct").asBoolean()) verdict = "RELABELED_CORRECT";
                 else if (!t.path("appliedAfterTurn").equals(detTurn.path("appliedAfterTurn"))) verdict = "FAIL_APPLIED";
                 else if (c.path("signature").asText().equals(det.path("signature").asText())) verdict = "EQUAL";
                 else if (t.path("status").asText().equals("UNSUPPORTED") && AMENITY.contains(e.getKey())) verdict = "SAFER_UNSUPPORTED";
                 else if (!t.path("proposedAfterTurn").isEmpty()) verdict = "SAFER_PROPOSAL";
                 else verdict = "OTHER_" + t.path("status").asText();
-                if (!verdict.equals("EQUAL") && !verdict.startsWith("SAFER_")) failures++;
+                if (!verdict.equals("EQUAL") && !verdict.startsWith("SAFER_") && !verdict.equals("RELABELED_CORRECT")) failures++;
                 array(verdicts, e.getKey()).addObject().put("repeat", c.path("repeat").asInt()).put("verdict", verdict)
                         .put("status", t.path("status").asText()).put("deterministicStatus", detTurn.path("status").asText());
             }

@@ -32,8 +32,11 @@ class OrchestrationConfiguration {
     }
     @Bean(destroyMethod = "close") AgentOrchestrator agentOrchestrator(AgentProperties properties, LlmProviderAdapter provider,
             ToolRegistry registry, ConversationStore store, MeterRegistry meters, io.micrometer.tracing.Tracer tracer, Clock clock,
-            @Value("${checkinn.model-calls.max-concurrent:" + AgentOrchestrator.DEFAULT_MAX_CONCURRENT_MODEL_CALLS + "}") int maxConcurrentModelCalls) {
-        return new AgentOrchestrator(effective(properties, provider), provider, registry, store, clock, meters, tracer, maxConcurrentModelCalls);
+            @Value("${checkinn.model-calls.max-concurrent:" + AgentOrchestrator.DEFAULT_MAX_CONCURRENT_MODEL_CALLS + "}") int maxConcurrentModelCalls,
+            // Phase 7: HYBRID extraction contract v3 (question types, catalog filters); false = contract v2 unchanged.
+            // Environment: CHECKINN_HYBRID_V3_ENABLED. Only read when checkinn.agent.nlu=HYBRID (DETERMINISTIC never calls a model).
+            @Value("${checkinn.hybrid-v3.enabled:false}") boolean hybridV3) {
+        return new AgentOrchestrator(effective(properties, provider), provider, registry, store, clock, meters, tracer, maxConcurrentModelCalls, hybridV3);
     }
     @Bean PublicAgentApplication publicAgentApplication(AgentProperties properties, LlmProviderAdapter provider,
             AgentOrchestrator orchestrator, ConversationStore store, Clock clock) {

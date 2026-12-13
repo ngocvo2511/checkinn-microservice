@@ -1,0 +1,4 @@
+4b3070e2bd9307510cf175d06e2ab411ffa30b980e19cda825842485645343b5 *read-coverage-v1.json
+da28f15914c3765939f7fbc615358fddeb5db5f0ea35e943e5efcdf51fc63ea0 *make_dataset.py
+6d69a74b3ed11f253749553d83578d09a794b9f023937cd847b1f0794046d567 *GATES-phase7.md
+# frozen 2026-12-12T20:07:02Z, before the first phase 7 live call (re-frozen once after the offline dry run found two harness mechanics: hotel selection answers GROUNDED, A09 fixture covers the first hotel only); dataset written from the phase 7 rules (make_dataset.py)

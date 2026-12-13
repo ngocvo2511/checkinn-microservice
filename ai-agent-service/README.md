@@ -28,6 +28,7 @@ thêm token bị thu hồi và thế hệ phiên trong Redis như auth/booking/h
 | `POST` | `/api/agent/conversations/{id}/messages` | gửi câu chat |
 | `POST` | `/api/agent/conversations/{id}/selections` | chọn khách sạn/phòng từ danh sách agent đưa ra |
 | `POST` | `/api/agent/conversations/{id}/confirmations` | xác nhận đề xuất agent đưa ra |
+| `POST` | `/api/agent/conversations/{id}/reads` | đọc có kiểu (`readType`: chính sách hủy, chi tiết khách sạn/phòng, danh sách phòng, phòng trống, đánh giá) |
 
 Lỗi trả envelope có `code` (`AgentApiErrors`) và boolean `retryable` (`RetryClassification`):
 
@@ -176,14 +177,18 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
   (timeout lần gọi đầu ≤ 5%) trên key có billing.
 - Free tier không đều: lúc đo, 45% lần gọi model đầu tiên bị timeout 10 s hoặc 503 và lượt đó trả lời bằng regex.
 - Luồng xác nhận đề xuất của HYBRID (`/confirmations`) chưa có bằng chứng chạy trong Docker.
-- "Motel" chưa có slot loại chỗ ở: câu có "motel" không lọc theo loại.
+- Giai đoạn 7: HYBRID contract v3 (câu hỏi về mục đang chọn, lọc loại hình/tiện ích theo danh mục A07/A08), cờ
+  `CHECKINN_HYBRID_V3_ENABLED`: **bật cho dev** (Docker, runner Supabase, `run-hybrid-dev.ps1`) sau khi đạt gate r2
+  (13/12/2026); mặc định trong `application.yml` vẫn `false`. Khi tắt, loại hình/tiện ích chưa lọc được bằng chữ
+  ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE7_READ_COVERAGE_V1.md)); nút READ `/reads` dùng được ở mọi chế độ.
 - Câu trả lời chỉ mô tả trang kết quả vừa đọc; không quét hết danh mục.
 - Không có endpoint xem bộ đếm RPD; actuator chỉ mở `health`.
 
 ## 9. Tài liệu
 
 - [HISTORY.md](HISTORY.md): nhật ký các batch 10B.1 → giai đoạn 6A.
-- [Phase 6A: Docker và `retryable`](../Docs/ai-agent/AI_AGENT_PHASE6A_DOCKER_AND_ERRORS_V1.md),
+- [Phase 7: phủ câu hỏi READ](../Docs/ai-agent/AI_AGENT_PHASE7_READ_COVERAGE_V1.md),
+  - [Phase 6A: Docker và `retryable`](../Docs/ai-agent/AI_AGENT_PHASE6A_DOCKER_AND_ERRORS_V1.md),
   [Redis conversation store](../Docs/ai-agent/AI_AGENT_REDIS_CONVERSATION_STORE_V1.md),
   [Public API contract](../Docs/ai-agent/AI_AGENT_PUBLIC_API_CONTRACT_V1.md),
   [xác thực và sở hữu hội thoại](../Docs/ai-agent/AI_AGENT_AUTHENTICATION_AND_CONVERSATION_OWNERSHIP_V2.md).

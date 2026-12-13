@@ -9,7 +9,7 @@ import java.util.*;
 public final class TrustedCriteriaConfirmation {
     enum Source { INTERNAL_APPLICATION_ADAPTER }
     /** Exact field set of one UI confirmation action (Phase 4 adds stay dates and destination). */
-    enum Kind { OCCUPANCY, STAY_DATES, DESTINATION }
+    enum Kind { OCCUPANCY, STAY_DATES, DESTINATION, FILTERS }
     private final Kind kind;
     private final ConversationState sessionBinding;
     private final long revision, criteriaRevision;
@@ -64,6 +64,7 @@ public final class TrustedCriteriaConfirmation {
                     && fields.containsKey("checkIn") == fields.containsKey("checkOut");
             case STAY_DATES -> fields.keySet().equals(Set.of("checkIn", "checkOut"));
             case DESTINATION -> fields.keySet().equals(Set.of("cityName"));
+            case FILTERS -> !fields.isEmpty() && Set.of("accommodationTypes", "amenityCodes").containsAll(fields.keySet());
         };
     }
     @Override public String toString() { return "TrustedCriteriaConfirmation[INTERNAL_ONLY]"; }

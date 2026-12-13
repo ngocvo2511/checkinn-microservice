@@ -72,6 +72,7 @@ public final class GroundingGate {
             case REVIEWS -> record.toolId() == ToolId.A09 && reviewTarget(record.facts(), scope.hotelId());
             case LOCATIONS -> record.toolId() == ToolId.A06;
             case CANCELLATION -> record.toolId() == ToolId.A10;
+            case CATALOG -> false; // catalog lookups are mapping inputs, never an answer
         };
     }
     private boolean reviewTarget(JsonNode facts, String hotelId) {

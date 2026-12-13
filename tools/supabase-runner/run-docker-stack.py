@@ -45,7 +45,8 @@ def agent_service(v,state,escape):
              AGENT_GEMINI_RPD_DIR='/app/.local/gemini-rpd')
     env=escape(env)
     env.update(AGENT_CONVERSATION_STORE='${AGENT_CONVERSATION_STORE:-REDIS}',AGENT_NLU='${AGENT_NLU:-HYBRID}',
-               AGENT_GEMINI_RPD_LIMIT='${AGENT_GEMINI_RPD_LIMIT:-500}')
+               AGENT_GEMINI_RPD_LIMIT='${AGENT_GEMINI_RPD_LIMIT:-500}',
+               CHECKINN_HYBRID_V3_ENABLED='${CHECKINN_HYBRID_V3_ENABLED:-true}')
     env['GEMINI_API_KEY']='${GEMINI_API_KEY:-}'
     for name in AGENT_SHELL_ONLY[1:]:env[name]='${'+name+':-NOT_VERIFIED}'
     return dict(image='checkinn/'+AGENT+':supabase-dev',
@@ -145,7 +146,7 @@ def prepare(require_healthy=False):
         init=True,restart='unless-stopped',networks=['session'],ports=['127.0.0.1:3000:3000'],
         environment=dict(API_INTERNAL_URL='http://api-gateway:8080',NEXTAUTH_URL='http://localhost:3000',NEXTAUTH_SECRET=v['NEXTAUTH_SECRET']),
         depends_on={'api-gateway':{'condition':'service_healthy'}},
-        healthcheck=dict(test=['CMD','node','-e',"fetch('http://127.0.0.1:3000/api/auth/providers').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"],interval='15s',timeout='5s',retries=12,start_period='60s'))
+        healthcheck=dict(test=['CMD','node','-e',"fetch('http://127.0.0.1:3000/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"],interval='15s',timeout='5s',retries=12,start_period='60s'))
     # Compose interpolation applies to JSON too: preserve literal dollar signs in secrets.
     def escape(x):
         if isinstance(x,str):return x.replace('$','$$')
