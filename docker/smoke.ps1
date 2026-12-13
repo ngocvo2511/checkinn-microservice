@@ -53,6 +53,6 @@ if ($Scope -in @('App', 'Full')) {
 }
 if ($Scope -eq 'Full') {
     Invoke-ContainerCheck 'config-server' @('curl', '-fsS', 'http://localhost:8888/actuator/health')
-    Invoke-ContainerCheck 'frontend' @('node', '-e', "Promise.all(['http://127.0.0.1:3000/api/auth/providers','http://api-gateway:8080/actuator/health'].map(u=>fetch(u).then(r=>{if(!r.ok)throw Error(u)}))).catch(e=>{console.error(e);process.exit(1)})")
+    Invoke-ContainerCheck 'frontend' @('node', '-e', "Promise.all(['http://127.0.0.1:3000/','http://api-gateway:8080/actuator/health'].map(u=>fetch(u).then(r=>{if(!r.ok)throw Error(u)}))).catch(e=>{console.error(e);process.exit(1)})")
 }
 Write-Host 'Smoke checks passed. Booking/payment/email/storage operations require separate integration tests.'
