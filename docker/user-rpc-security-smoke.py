@@ -30,6 +30,7 @@ def main():
         service='hotel-service' if hotel_api else 'auth-service';port='8083' if hotel_api else '8081'
         # Payload/credentials go over stdin, never process arguments or diagnostics.
         command=h.COMPOSE+['exec','-T',service,'curl','-sS','--max-time','20','-X',method,'-H','Content-Type: application/json','-w','\n%{http_code}']
+        if path.endswith('/logout'):command+=['-H','Origin: http://localhost:3000']
         if body is not None:command+=['--data-binary','@-'];input_=json.dumps(body)
         else:command+=['-H','@-'];input_='Authorization: Bearer '+credential+'\n' if credential else ''
         raw=h.run(command+['http://localhost:'+port+path],input_);text,_,status=raw.rpartition('\n')
@@ -50,6 +51,13 @@ def main():
         try:value=json.loads(result.stdout)
         except ValueError:value={}
         return status,value
+    def issue_challenge(email):
+        # Waits out the per-email resend cooldown instead of failing on it.
+        deadline=time.monotonic()+75
+        while True:
+            status,result=api('POST','/forgot-password?email='+email)
+            if status!=429 or time.monotonic()>deadline:return status,result
+            time.sleep(5)
     def password_hash(account):return db("SELECT md5(password) FROM users WHERE id='"+account['userId']+"' AND email='"+account['email']+"'")
     try:
         # Read-only readiness: an unavailable discovery cache must be503, not bad credentials.
@@ -103,7 +111,7 @@ def main():
         rpc_status,rpc_user=rpc('GetUserById',{'id':customer['userId']},fresh_login.get('token'))
         check(rpc_status=='OK' and rpc_user.get('id')==customer['userId'],'actual new-generation login session can read self over gRPC')
         check(api('POST','/login',{'usernameOrEmail':customer['email'],'password':customer['password']})[0]==401,'old password no longer authenticates')
-        status,result=api('POST','/forgot-password?email='+customer['email'])
+        status,result=issue_challenge(customer['email'])
         check(status==200 and result.get('success') is True,'new reset challenge generated through supported query-parameter flow')
         otp=db("SELECT otp_code FROM otps WHERE email='"+customer['email']+"'")
         candidates=[secrets.token_urlsafe(24) for _ in range(2)]
@@ -113,16 +121,18 @@ def main():
         check(db("SELECT count(*) FROM otps WHERE email='"+customer['email']+"'")=='0','concurrent reset leaves no reusable proof')
         winner=next(password for password,(status,body) in zip(candidates,results) if status==200 and body.get('success') is True)
         check(api('POST','/login',{'usernameOrEmail':customer['email'],'password':winner})[0]==200,'concurrent email verification never restores a stale password over the winning reset')
-        for verified in [False,True]:
-            status,result=api('POST','/forgot-password?email='+customer['email'])
+        # The per-email failure cap spans codes, so each budget case needs an email with no earlier failures.
+        for verified,subject in [(False,customer),(True,owner)]:
+            email=subject['email']
+            status,result=issue_challenge(email)
             check(status==200 and result.get('success') is True,'fresh challenge available for attempt-limit regression')
-            challenge=db("SELECT otp_code FROM otps WHERE email='"+customer['email']+"'")
+            challenge=db("SELECT otp_code FROM otps WHERE email='"+email+"'")
             if verified:
-                check(api('POST','/otp/verify',{'email':customer['email'],'otpCode':challenge})[1].get('verified') is True,'intermediate verified proof retains the same attempt limit')
+                check(api('POST','/otp/verify',{'email':email,'otpCode':challenge})[1].get('verified') is True,'intermediate verified proof retains the same attempt limit')
             with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
-                denied=list(pool.map(lambda _:api('POST','/otp/verify',{'email':customer['email'],'otpCode':'invalid-synthetic-code'}),range(5)))
-            check(all(status==200 and result.get('verified') is False for status,result in denied) and db("SELECT attempt_count FROM otps WHERE email='"+customer['email']+"'")=='5','concurrent invalid verifications persist five attempts for verified='+str(verified))
-            check(api('POST','/otp/verify',{'email':customer['email'],'otpCode':challenge})[1].get('verified') is False and db("SELECT count(*) FROM otps WHERE email='"+customer['email']+"'")=='0','spent attempt budget denies correct OTP for verified='+str(verified))
+                denied=list(pool.map(lambda _:api('POST','/otp/verify',{'email':email,'otpCode':'invalid-synthetic-code'}),range(5)))
+            check(all(status==200 and result.get('verified') is False for status,result in denied) and db("SELECT attempt_count FROM otps WHERE email='"+email+"'")=='5','concurrent invalid verifications persist five attempts for verified='+str(verified))
+            check(api('POST','/otp/verify',{'email':email,'otpCode':challenge})[1].get('verified') is False and db("SELECT count(*) FROM otps WHERE email='"+email+"'")=='0','spent attempt budget denies correct OTP for verified='+str(verified))
         # Actual hotel enrichment must send its own narrow service identity.
         check(h.sql('checkinn_hotel',"WITH added AS (INSERT INTO hotels SELECT (jsonb_populate_record(NULL::hotels,to_jsonb(h)||jsonb_build_object('id','"+hotel+"','owner_id','"+owner['userId']+"','name','rpccheck-fixture-"+hotel+"','approved_status','PENDING'))).* FROM hotels h LIMIT 1 RETURNING id) SELECT count(*) FROM added")=='1','create scoped pending property')
         status,result=api('GET','/hotels/pending/'+hotel,credential=token(customer['userId'],'ADMIN'),hotel_api=True)

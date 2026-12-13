@@ -37,7 +37,7 @@ def main():
   settings='request = "POST"\nheader = "Content-Type: application/json"\ndata-binary = '+json.dumps(json.dumps({'username':marker,'email':email,'password':password,'fullName':full_name}))+'\n'
   port=config['services']['auth-service']['environment']['SERVER_PORT']
   raw=h.run(h.COMPOSE+['exec','-T','auth-service','curl','-sS','--max-time','20','--config','-','-D','-','-w','\n%{http_code}','http://localhost:'+str(port)+'/register'],settings)
-  head,_,rest=raw.partition('\r\n\r\n');text,_,status=rest.rpartition('\n')
+  head,rest=re.split(r'\r?\n\r?\n',raw,maxsplit=1);text,_,status=rest.rpartition('\n')
   try:value=json.loads(text)
   except ValueError:value={}
   return int(status),value,head

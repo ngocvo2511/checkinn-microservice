@@ -28,6 +28,7 @@ def main():
         port=config[service]['environment']['SERVER_PORT']
         settings='request = '+json.dumps(method)+'\nheader = "Content-Type: application/json"\n'
         if credential:settings+='header = '+json.dumps('Authorization: Bearer '+credential)+'\n'
+        if path.endswith('/logout'):settings+='header = "Origin: http://localhost:3000"\n'
         if raw_body is not None or body is not None:settings+='data-binary = '+json.dumps(raw_body if raw_body is not None else json.dumps(body))+'\n'
         raw=h.run(h.COMPOSE+['exec','-T',service,'curl','-sS','--max-time','20','--config','-','-w','\n%{http_code}','http://localhost:'+str(port)+path],settings)
         text,_,status=raw.rpartition('\n')
@@ -41,17 +42,24 @@ def main():
         status,result=auth('/login',{'usernameOrEmail':account['email'],'password':password});check(status==200 and bool(result.get('token')),'actual credentials issue a new session')
         return result['token']
     def challenge(account):
-        status,result=api('auth-service','POST','/forgot-password?'+urlencode({'email':account['email']}));check(status==200 and result.get('success') is True,'plus-alias OTP challenge generated through supported API')
+        deadline=time.monotonic()+75
+        while True:
+            status,result=api('auth-service','POST','/forgot-password?'+urlencode({'email':account['email']}))
+            if status!=429 or time.monotonic()>deadline:break
+            time.sleep(5)
+        check(status==200 and result.get('success') is True,'plus-alias OTP challenge generated through supported API')
         return db("SELECT otp_code FROM otps WHERE email='"+account['email']+"'")
-    def check_access(token,user,denied):
+    def access_cases(user):
         today=datetime.date.today();start=today-datetime.timedelta(days=14)
-        cases=[('user-service','GET','/api/user/profile',200,None),
+        return [('user-service','GET','/api/user/profile',200,None),
             ('booking-service','GET','/api/bookings/user/'+user,200,None),
             ('hotel-service','GET','/hotels/pending',200,None),
-            ('revenue-service','GET','/api/reports/admin/summary?from='+start.isoformat()+'&to='+today.isoformat(),200,None),
+            # The hotel summary answers 503 on clones with historical cash rows; verticals stays 200 behind the same ADMIN gate.
+            ('revenue-service','GET','/api/reports/admin/verticals?from='+start.isoformat()+'&to='+today.isoformat(),200,None),
             # Malformed JSON must stop before any configuration write, after the ADMIN gate.
             ('regulations-service','PUT','/api/regulations/SESSION_TEST_NO_WRITE',400,'{')]
-        for service,method,path,expected,raw in cases:
+    def check_access(token,user,denied):
+        for service,method,path,expected,raw in access_cases(user):
             status,_=api(service,method,path,credential=token,raw_body=raw)
             check(status==(401 if denied else expected),service+' '+('denies obsolete session' if denied else 'accepts current session without changing business data')+' status='+str(status))
         private_values.add(token)
@@ -123,8 +131,8 @@ def main():
             if time.monotonic()>deadline:raise RuntimeError('Test Redis restart timeout')
             time.sleep(1)
         check(generation(user)==family,'fsync-acknowledged family survives a Redis process crash')
-        deadline=time.monotonic()+60
-        while user_list(current,user)!=200:
+        deadline=time.monotonic()+120
+        while any(api(service,method,path,credential=current,raw_body=raw)[0]!=expected for service,method,path,expected,raw in access_cases(user)):
             if time.monotonic()>deadline:raise RuntimeError('Test clients did not reconnect to Redis')
             time.sleep(1)
         check_access(first,user,True);check_access(current,user,False)
@@ -144,12 +152,8 @@ def main():
                 time.sleep(.05)
             check(not resetting.done(),'reset is still in flight when competing login starts')
             signing_in=pool.submit(auth,'/login',{'usernameOrEmail':target['email'],'password':new_password})
-            observed_wait=False
-            while not resetting.done():
-                waiting=db("SELECT count(*) FROM pg_stat_activity WHERE datname='checkinn_user' AND wait_event_type='Lock' AND query ILIKE '%from users%' AND query ILIKE '%username%'")
-                observed_wait|=int(waiting)>0
-                if observed_wait:break
-                time.sleep(.05)
+            # Polls inside one server session: a docker exec per probe is slower than the two-second lock window.
+            observed_wait=db("CREATE FUNCTION pg_temp.saw_login_wait() RETURNS boolean LANGUAGE plpgsql AS $f$ BEGIN FOR i IN 1..100 LOOP PERFORM pg_stat_clear_snapshot(); IF EXISTS (SELECT 1 FROM pg_stat_activity WHERE datname='checkinn_user' AND wait_event_type='Lock' AND query ~* 'from (public\.)?users\M' AND query ILIKE '%username%') THEN RETURN true; END IF; PERFORM pg_sleep(0.05); END LOOP; RETURN false; END $f$; SELECT pg_temp.saw_login_wait()").splitlines()[-1]=='t'
             reset_status,reset_body=resetting.result();login_status,_=signing_in.result()
         check(observed_wait,'real PostgreSQL account lock serializes credential validation against reset')
         check(reset_status==200 and reset_body.get('success') is True and login_status==401,'old credentials cannot issue a new-family session during reset')

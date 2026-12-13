@@ -2640,10 +2640,10 @@ Smoke result (12/12/2026, integration @ 7ac6c6d, Test overlay): PASS. revenue-hi
   `Retry-After`). A daily job prunes the limit tables (`otp.limits.prune-cron`).
 - `/api/otp/**` on user-service accepts only an AUTH_SERVICE service token (sub `auth-service`, aud `user-service`,
   at most 5 min); `/api/user/count` needs ADMIN. Token-less OTP calls now get 401.
-- auth-service `auth.register.issue-session` (default `true`). Verifying the REGISTER OTP then returns the session
-  (token and cookie), but only on the call that flips the email from unverified to verified. After the frontend is live,
-  set it to `false` (cutover): register then returns `{email, verificationRequired: true}` with no tokens and the user
-  signs in after verifying.
+- auth-service `auth.register.issue-session` (default `false` since the 13/12/2026 cutover below). With `false`,
+  register returns `{email, verificationRequired: true}` with no tokens and the user signs in by verifying the REGISTER
+  OTP, which returns the session (token and cookie) only on the call that flips the email from unverified to verified.
+  `true` restores the pre-cutover register session for a frontend that still expects it.
 - Gateway (api-gateway):
   - `GATEWAY_TRUSTED_PROXIES` (property `gateway.trusted-proxies`): comma-separated exact proxy IPs only, no CIDR;
     default empty = use the socket address and ignore `X-Forwarded-For`. `server.forward-headers-strategy: none` is pinned.
@@ -2683,3 +2683,46 @@ gateway auth rate limit is respected, harness fix 94dd447); canonical-smoke.py f
 (chain assertions now derive n/n: user 6/6, hotel 3/3, booking 3/3); publication-completion-smoke.py 526/526.
 Canonical migrations applied before the run: booking V3, hotel V3, user V6 (after operator V5). Evidence:
 `Docs/evidence/batch-9c-canonical-smoke/results.json`.
+
+## Account register cutover (account-security-hardening task 4.1, 13/12/2026)
+
+Registration no longer signs the user in. `auth.register.issue-session` now defaults to `false` in auth-service
+(env `AUTH_REGISTER_ISSUE_SESSION`); no compose file or `.env` sets it, so the running service uses the default.
+
+| Endpoint | Before | After |
+|---|---|---|
+| `POST /api/auth/register`, `/register-owner` | token, user and refresh cookie | `{email, verificationRequired: true}`, no token, no cookie |
+| `POST /api/auth/otp/verify` (purpose `REGISTER`) | verified flag | login-shaped session and refresh cookie, only on the unverified→verified flip |
+| Second OTP resend within 60 s | sent | 429 `OTP_RATE_LIMITED` with `Retry-After` |
+
+**Deploy order**
+
+1. Everything in the account security hardening section above (user `V10`, auth-service, user-service, api-gateway).
+2. Frontend `agent/fix-2026-12-fe` (cutover link `c52d72b`): register/registerOwner send no credentials and continue to
+   the OTP step; the verify response signs the user in.
+3. auth-service with the default `auth.register.issue-session=false`. Deploying it before the frontend leaves an old
+   frontend without a session after register until the user verifies or logs in; set the flag to `true` to bridge.
+
+Rollback: set `AUTH_REGISTER_ISSUE_SESSION=true` and restart auth-service. No data changes.
+
+**Smoke (Test overlay, Mailpit at localhost:8025, in this order, holding the stack lease)**
+
+```powershell
+python -X utf8 docker/user-otp-boundary-smoke.py
+python -X utf8 docker/auth-session-smoke.py
+python -X utf8 docker/reset-session-smoke.py
+python -X utf8 docker/user-rpc-security-smoke.py
+python -X utf8 docker/session-refresh-smoke.py
+```
+
+Harness notes: response headers are split on `\r?\n\r?\n` because the helper reads curl output in text mode;
+`/logout` calls send an `Origin` header; OTP challenges wait out the 60 s resend cooldown on 429; the attempt-budget
+cases in `user-rpc-security-smoke.py` use a second account because the 10-failures-per-hour cap spans codes;
+`reset-session-smoke.py` probes revenue through `/api/reports/admin/verticals` (the hotel summary answers 503
+`REPORT_RECONCILIATION_REQUIRED` on clones with historical cash rows), waits for every service after the Redis
+restart, and detects the login lock wait inside one psql session (Hibernate queries `public.users`).
+
+Smoke result (13/12/2026, integration, auth-service image built from `91c3fcf`, Test overlay): PASS.
+user-otp-boundary-smoke.py 18/18; auth-session-smoke.py 51/51; reset-session-smoke.py 119/119;
+user-rpc-security-smoke.py 46/46; session-refresh-smoke.py 31/31. canonical-smoke.py 140/0 on the same auth-service
+build (run of 13/12/2026 01:47).

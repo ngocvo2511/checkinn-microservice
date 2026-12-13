@@ -1,5 +1,5 @@
 """Real credentials/JWT/revocation contract on clones; no external OAuth or real email."""
-import base64,hashlib,importlib.util,json,secrets,time,uuid
+import base64,hashlib,importlib.util,json,re,secrets,time,uuid
 from pathlib import Path
 root=Path(__file__).resolve().parent
 spec=importlib.util.spec_from_file_location('h',root/'booking-security-smoke.py');h=importlib.util.module_from_spec(spec);spec.loader.exec_module(h)
@@ -22,7 +22,7 @@ def main():
         if body is not None and token:command+=['-H','Authorization: Bearer '+token]
         elif token:command+=['-H','@-'];data='Authorization: Bearer '+token+'\n'
         raw=h.run(command+[base+path],data);head=''
-        if headers:head,_,raw=raw.partition('\r\n\r\n')
+        if headers:head,raw=re.split(r'\r?\n\r?\n',raw,maxsplit=1)
         text,_,code=raw.rpartition('\n')
         try:value=json.loads(text)
         except ValueError:value=None
