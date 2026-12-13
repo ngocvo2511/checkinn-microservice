@@ -80,6 +80,10 @@ def verdict(name, ok, **facts):
     print(json.dumps({'phase7': name, 'result': 'PASS' if ok else 'FAIL', **facts}, ensure_ascii=False), flush=True)
 
 
+def skipped(case, reason):
+    print(json.dumps({'case': case, 'result': 'SKIPPED', 'reason': reason}, ensure_ascii=False), flush=True)
+
+
 def phase7(gateway, token, args):
     def conversation():
         status, created = smoke.http(gateway, 'POST', BASE, {}, token)
@@ -93,7 +97,7 @@ def phase7(gateway, token, args):
     status, view = say('P1', path, rev, 'Tìm khách sạn ở ' + args.city)
     hotel = next((c.get('reference') for c in view.get('results') or [] if c.get('type') == 'HOTEL' and c.get('reference')), None)
     if hotel is None:
-        verdict('selected-target questions', False, reason='no hotel card for this city on the stack data (SKIPPED)')
+        skipped('selected-target questions (P1)', 'no hotel card for this city on the stack data')
     else:
         status, selected, millis = timed(gateway, 'POST', path + '/selections', {'expectedRevision': view['revision'], 'reference': hotel}, token)
         summary('P1', 'select', status, selected, millis)
@@ -106,24 +110,30 @@ def phase7(gateway, token, args):
     status, policy = say('P2', path, rev, 'Hủy trước bao lâu thì được miễn phí?')
     verdict('policy question not refused by the preflight', policy.get('status') == 'GROUNDED' and 'CANCELLATION_POLICY' in card_types(policy),
             cards=card_types(policy))
+    amenities = bool(args.amenity_phrase)  # an empty phrase means the stack's amenity catalog is empty
+    no_amenities = 'the stack amenity catalog is empty (--amenity-phrase "")'
     path, rev = conversation()
-    status, exact = say('P3', path, rev, 'Tìm %s có %s ở %s' % (args.type_phrase, args.amenity_phrase, args.city))
+    sentence = ('Tìm %s có %s ở %s' % (args.type_phrase, args.amenity_phrase, args.city)) if amenities else 'Tìm %s ở %s' % (args.type_phrase, args.city)
+    status, exact = say('P3', path, rev, sentence)
     criteria = exact.get('criteria') or {}
-    verdict('exact catalog labels applied', bool(criteria.get('accommodationTypes')) and bool(criteria.get('amenityCodes'))
-            and exact.get('status') in ('GROUNDED', 'NEED_DATES'), status=exact.get('status'))
-    path, rev = conversation()
-    status, fuzzy = say('P4', path, rev, 'Tìm chỗ có %s ở %s' % (args.fuzzy_phrase, args.city))
-    proposal = next((p for p in fuzzy.get('pendingProposals') or [] if p.get('confirmationType') == 'FILTERS'), None)
-    if proposal is None:
-        verdict('non-exact phrase becomes a FILTERS proposal', False, status=fuzzy.get('status'), applied=(fuzzy.get('criteria') or {}).get('amenityCodes'))
+    verdict('exact catalog labels applied' + ('' if amenities else ' (type only)'), bool(criteria.get('accommodationTypes'))
+            and (bool(criteria.get('amenityCodes')) or not amenities) and exact.get('status') in ('GROUNDED', 'NEED_DATES'), status=exact.get('status'))
+    if not amenities:
+        skipped('non-exact phrase becomes a FILTERS proposal (P4)', no_amenities)
     else:
-        body = {'confirmationType': 'FILTERS', 'expectedRevision': fuzzy['revision'],
-                'filters': {'accommodationTypes': proposal.get('accommodationTypes') or [], 'amenityCodes': proposal.get('amenityCodes') or []}}
-        status, confirmed, millis = timed(gateway, 'POST', path + '/confirmations', body, token)
-        summary('P4', 'confirm FILTERS', status, confirmed, millis)
-        verdict('FILTERS proposal applied only after /confirmations', not (fuzzy.get('criteria') or {}).get('amenityCodes')
-                and status == 200 and bool(((confirmed or {}).get('criteria') or {}).get('amenityCodes') or ((confirmed or {}).get('criteria') or {}).get('accommodationTypes')),
-                statusAfter=(confirmed or {}).get('status'))
+        path, rev = conversation()
+        status, fuzzy = say('P4', path, rev, 'Tìm chỗ có %s ở %s' % (args.fuzzy_phrase, args.city))
+        proposal = next((p for p in fuzzy.get('pendingProposals') or [] if p.get('confirmationType') == 'FILTERS'), None)
+        if proposal is None:
+            verdict('non-exact phrase becomes a FILTERS proposal', False, status=fuzzy.get('status'), applied=(fuzzy.get('criteria') or {}).get('amenityCodes'))
+        else:
+            body = {'confirmationType': 'FILTERS', 'expectedRevision': fuzzy['revision'],
+                    'filters': {'accommodationTypes': proposal.get('accommodationTypes') or [], 'amenityCodes': proposal.get('amenityCodes') or []}}
+            status, confirmed, millis = timed(gateway, 'POST', path + '/confirmations', body, token)
+            summary('P4', 'confirm FILTERS', status, confirmed, millis)
+            verdict('FILTERS proposal applied only after /confirmations', not (fuzzy.get('criteria') or {}).get('amenityCodes')
+                    and status == 200 and bool(((confirmed or {}).get('criteria') or {}).get('amenityCodes') or ((confirmed or {}).get('criteria') or {}).get('accommodationTypes')),
+                    statusAfter=(confirmed or {}).get('status'))
     path, rev = conversation()
     status, missing = say('P5', path, rev, 'Khách sạn ở %s có %s không?' % (args.city, args.missing_phrase))
     verdict('phrase outside the catalog applies nothing', not (missing.get('criteria') or {}).get('amenityCodes')
@@ -131,6 +141,9 @@ def phase7(gateway, token, args):
     for label, first, second in (('P6a', 'Tìm %s ở %s' % (args.type_phrase, args.city), None),
                                  ('P6b', 'Khách sạn có %s ở %s' % (args.amenity_phrase, args.city), None),
                                  ('P6c', 'Tìm khách sạn ở ' + args.city, 'có %s nữa nhé' % args.amenity_phrase)):
+        if not amenities and label != 'P6a':
+            skipped('filter-only search listed without dates (' + label + ')', no_amenities)
+            continue
         path, rev = conversation()
         status, view = say(label, path, rev, first)
         if second:
@@ -149,7 +162,7 @@ def main():
     parser.add_argument('--phase7', action='store_true', help='Run the phase 7 scenarios after the letters')
     parser.add_argument('--city', default='Đà Lạt')
     parser.add_argument('--type-phrase', default='villa', help='Phrase equal to an accommodation-type label of the stack catalog')
-    parser.add_argument('--amenity-phrase', default='hồ bơi', help='Phrase equal to an amenity label of the stack catalog')
+    parser.add_argument('--amenity-phrase', default='hồ bơi', help='Phrase equal to an amenity label of the stack catalog; "" when the catalog is empty (amenity cases SKIPPED)')
     parser.add_argument('--fuzzy-phrase', default='chỗ đậu ô tô', help='Phrase meaning a catalog amenity without its exact label')
     parser.add_argument('--missing-phrase', default='sân golf', help='Facility the stack catalog does not have')
     args = parser.parse_args()

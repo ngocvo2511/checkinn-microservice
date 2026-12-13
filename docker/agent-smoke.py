@@ -119,6 +119,12 @@ def facts(status, view):
             'retryable': view.get('retryable')}
 
 
+def vi_date(iso):
+    """2027-01-20 -> 20/1/2027 (the form the deterministic reader parses)."""
+    year, month, day = (int(x) for x in iso.split('-'))
+    return '%d/%d/%d' % (day, month, year)
+
+
 def phase7(gateway, token, city, check_in, check_out):
     """Typed READ cases through the Gateway; returns nothing, exits on the first FAIL."""
     status, created = http(gateway, 'POST', BASE, {}, token)
@@ -142,7 +148,8 @@ def phase7(gateway, token, city, check_in, check_out):
     report('phase7: conversation is not readable without the owner token (401)', status == 401, http=status)
 
     dated = bool(check_in and check_out)
-    sentence = ('Tìm khách sạn ở %s từ %s đến %s, 2 người lớn, 0 trẻ em, 1 phòng' % (city, check_in, check_out)) if dated \
+    # The Vietnamese date reader takes d/m/yyyy, not ISO; an ISO date in the sentence is answered INVALID_NLU.
+    sentence = ('Tìm khách sạn ở %s từ %s đến %s, 2 người lớn, 0 trẻ em, 1 phòng' % (city, vi_date(check_in), vi_date(check_out))) if dated \
         else 'Tìm khách sạn ở %s' % city
     status, search = http(gateway, 'POST', path + '/messages', {'message': sentence, 'expectedRevision': policy['revision']}, token)
     hotel = first_reference(search, 'HOTEL') or first_reference(search, 'AVAILABILITY')
