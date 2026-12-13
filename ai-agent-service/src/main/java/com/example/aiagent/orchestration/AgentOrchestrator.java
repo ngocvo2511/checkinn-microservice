@@ -527,11 +527,25 @@ public final class AgentOrchestrator implements AutoCloseable {
             var origin = patch.get("cityName").origin();
             patch.put("cityName", new SearchCriteriaState.Slot(com.fasterxml.jackson.databind.node.TextNode.valueOf(located.name()), origin));
         }
-        boolean browse = outcome.intent() == HybridExtraction.Intent.BROWSE || ReadIntentRouting.automaticBrowseCandidate(message);
+        boolean browse = outcome.intent() == HybridExtraction.Intent.BROWSE || ReadIntentRouting.automaticBrowseCandidate(message)
+                || catalogFilterOnly(outcome.intent(), patch);
         var resolution = new VietnameseContextResolver.Resolution(patch, false, browse, null, null, null, null, false);
         // proposal questions: proposalAnswer, after carrying held proposals
         return mapped == null ? new HybridStep(resolution, null, outcome.declinedAction())
                 : new HybridStep(resolution, null, outcome.declinedAction(), mapped.records(), mapped.labels());
+    }
+    private static final Set<String> CATALOG_FILTER_KEYS = Set.of("accommodationTypes", "amenityCodes");
+    private static final Set<String> FILTER_ONLY_KEYS = Set.of("cityName", "accommodationTypes", "amenityCodes");
+    /**
+     * Phase 7 r2 (user decision 2026-12-13): a SEARCH/REFINE turn whose patch holds only the destination and catalog filters
+     * (at least one type/amenity code) is listed like BROWSE, as the regex path lists "Tìm khách sạn ở X". A rule on patch keys
+     * only, never on the words. It is only a candidate: the existing automatic-browse checks still require a destination, no
+     * hotel name and no confirmed stay or group, and a BROWSE turn with a confirmed stay or group is turned back into SEARCH.
+     * A patch with a price, stars, rating, dates or guests keeps the SEARCH behaviour.
+     */
+    static boolean catalogFilterOnly(HybridExtraction.Intent intent, Map<String, SearchCriteriaState.Slot> patch) {
+        return (intent == HybridExtraction.Intent.SEARCH || intent == HybridExtraction.Intent.REFINE)
+                && FILTER_ONLY_KEYS.containsAll(patch.keySet()) && patch.keySet().stream().anyMatch(CATALOG_FILTER_KEYS::contains);
     }
     /** Phase 7: a v3 question type becomes the selected-target intent the trusted routing already resolves (or asks). */
     private VietnameseContextResolver.Resolution question(HybridExtraction.Intent intent) {

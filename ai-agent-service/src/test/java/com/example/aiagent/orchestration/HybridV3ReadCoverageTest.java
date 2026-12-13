@@ -3,6 +3,7 @@ package com.example.aiagent.orchestration;
 import com.example.aiagent.config.AgentProperties;
 import com.example.aiagent.model.LlmProviderAdapter;
 import com.example.aiagent.model.ProviderException;
+import com.example.aiagent.nlu.HybridExtraction;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.langchain4j.model.chat.request.ChatRequest;
 import dev.langchain4j.model.chat.response.ChatResponse;
@@ -185,6 +186,46 @@ class HybridV3ReadCoverageTest {
         assertThat(paths).anyMatch(p -> p.contains("offers/page"));
         assertThat(model.seen()).hasSize(1);
         assertThat(outcome("CATALOG_EXACT")).isEqualTo(1.0);
+    }
+    // ------------------------------------------------------------ r2: filter-only SEARCH is listed like BROWSE (user decision 2026-12-13)
+    @Test void filterOnlySearchWithoutStayIsListedLikeBrowse() {
+        var model = script(draft("SEARCH", city("Đà Lạt", "Đà Lạt"), spans("villa"), "[]"));
+        var app = app(model, true); String id = app.create(OWNER).conversationId();
+        var view = app.message(OWNER, id, 0, "Tìm villa ở Đà Lạt");
+        assertThat(view.status()).isEqualTo("GROUNDED");
+        assertThat(view.message()).contains("chưa có ngày lưu trú và nhóm khách được xác nhận");
+        assertThat(view.criteria().accommodationTypes()).containsExactly("VILLA");
+        assertThat(paths).anyMatch(p -> p.contains("offers/page") && !p.contains("checkIn"));
+    }
+    @Test void amenityOnlySearchWithoutStayIsListedLikeBrowse() {
+        var model = script(draft("SEARCH", city("Đà Lạt", "Đà Lạt"), "[]", spans("hồ bơi")));
+        var app = app(model, true); String id = app.create(OWNER).conversationId();
+        var view = app.message(OWNER, id, 0, "Khách sạn có hồ bơi ở Đà Lạt");
+        assertThat(view.status()).isEqualTo("GROUNDED");
+        assertThat(view.criteria().amenityCodes()).containsExactly("POOL");
+    }
+    @Test void amenityRefinementOfAnUndatedListIsListedLikeBrowse() {
+        var model = script(draft("REFINE", "{}", "[]", spans("hồ bơi")));
+        var app = app(model, true); String id = app.create(OWNER).conversationId();
+        var first = app.message(OWNER, id, 0, "Tìm khách sạn ở Đà Lạt");
+        assertThat(first.status()).isEqualTo("GROUNDED");
+        assertThat(model.seen()).as("the first turn is the regex fast path").isEmpty();
+        var view = app.message(OWNER, id, first.revision(), "có hồ bơi nữa nhé");
+        assertThat(view.status()).isEqualTo("GROUNDED");
+        assertThat(view.criteria().cityName()).isEqualTo("Đà Lạt");
+        assertThat(view.criteria().amenityCodes()).containsExactly("POOL");
+    }
+    @Test void filterOnlyRuleLooksAtPatchKeysOnly() {
+        var slot = new SearchCriteriaState.Slot(com.fasterxml.jackson.databind.node.TextNode.valueOf("x"), SearchCriteriaState.Origin.USER_PROVIDED);
+        java.util.function.Function<List<String>, Map<String, SearchCriteriaState.Slot>> patch = keys -> {
+            var m = new java.util.HashMap<String, SearchCriteriaState.Slot>(); keys.forEach(k -> m.put(k, slot)); return m;
+        };
+        assertThat(AgentOrchestrator.catalogFilterOnly(HybridExtraction.Intent.SEARCH, patch.apply(List.of("cityName", "amenityCodes")))).isTrue();
+        assertThat(AgentOrchestrator.catalogFilterOnly(HybridExtraction.Intent.REFINE, patch.apply(List.of("accommodationTypes")))).isTrue();
+        assertThat(AgentOrchestrator.catalogFilterOnly(HybridExtraction.Intent.SEARCH, patch.apply(List.of("cityName")))).as("no catalog filter").isFalse();
+        for (var key : List.of("maxPrice", "minPrice", "minStars", "minRating", "checkIn", "checkOut", "adults", "children", "rooms"))
+            assertThat(AgentOrchestrator.catalogFilterOnly(HybridExtraction.Intent.SEARCH, patch.apply(List.of("cityName", "amenityCodes", key)))).as(key).isFalse();
+        assertThat(AgentOrchestrator.catalogFilterOnly(HybridExtraction.Intent.ROOMS, patch.apply(List.of("amenityCodes")))).isFalse();
     }
     @Test void modelChosenCodeIsHeldAsAProposalUntilConfirmed() {
         var model = script(draft("BROWSE", city("Đà Lạt", "Đà Lạt"), spans("căn hộ"), "[]"), choice("TYPE", "căn hộ", "APARTMENT"));
