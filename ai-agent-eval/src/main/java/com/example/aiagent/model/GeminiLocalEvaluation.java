@@ -376,14 +376,7 @@ public final class GeminiLocalEvaluation {
     }
     private static Long number(Integer value) { return value == null ? null : value.longValue(); }
     /** Local synthetic response only; request headers are never accepted by this writer. */
-    static String sanitizeResponse(String body, String key) {
-        String safe = key == null || key.isBlank() ? body : body.replace(key, "[REDACTED]");
-        return safe.replaceAll("AIza[0-9A-Za-z_-]{20,}", "[REDACTED]")
-                .replaceAll("(?i)Bearer\\s+[A-Za-z0-9._~-]+", "Bearer [REDACTED]")
-                .replaceAll("eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+", "[REDACTED]")
-                .replaceAll("(?i)(\"(?:authorization|x-goog-api-key|cookie|set-cookie|apiKey|password|secret|credential|jwt|access_token|refresh_token)\"\\s*:\\s*)\"(?:[^\"\\\\]|\\\\.)*(?:\"|$)", "$1\"[REDACTED]\"")
-                .replaceAll("(?i)((?:authorization|x-goog-api-key|cookie|set-cookie|api[_-]?key|password|secret|credential|jwt|access_token|refresh_token)\\s*[:=]\\s*)[^\"\\r\\n]+", "$1[REDACTED]");
-    }
+    static String sanitizeResponse(String body, String key) { return GeminiHttpTransport.sanitizeResponse(body, key); }
     /** Shape-only diagnostics; never raw text, arbitrary field names, model IDs, response IDs or headers.
      * This observer cannot admit or repair a response. Shared strict validation remains authoritative. */
     static ObjectNode diagnose(String body) {

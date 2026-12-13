@@ -116,6 +116,7 @@ services:
     environment:
       <<: *java-env
       SERVER_PORT: "8080"
+      AGENT_SERVICE_URI: http://ai-agent-service:8092
     ports: ["127.0.0.1:${GATEWAY_PORT:-8080}:8080"]
     depends_on:
       eureka-server: {condition: service_healthy}
@@ -429,6 +430,62 @@ services:
       redis: {condition: service_healthy}
       rabbitmq: {condition: service_healthy}
 
+  # Chat agent (NLU + read-only search through the Gateway). Reached only via the Gateway route /api/agent/conversations;
+  # no host port. No database, no gRPC, no Eureka client (the Gateway uses the static AGENT_SERVICE_URI above).
+  # AGENT_NLU defaults to HYBRID for development (user decision 09/12/2026, ai-agent-service/README.md). Without
+  # GEMINI_API_KEY or the five operator attestations in the shell environment it starts DETERMINISTIC with one WARN.
+  # The key and the attestations come only from the shell environment: never put them in .env/.env.test (stack.ps1
+  # refuses), and never run `docker compose config` without --quiet while they are set (it prints resolved values).
+  # No depends_on api-gateway either way: READ calls reach the Gateway at request time (a missing Gateway is a
+  # READ_UNAVAILABLE answer), and the Gateway forwards to the agent only per request.
+  ai-agent-service:
+    <<: *java
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args: {SERVICE: ai-agent-service}
+    image: checkinn/ai-agent-service:local
+    profiles: [app]
+    volumes:
+      # Gemini requests-per-day counter; must stay below <working dir>/.local (working dir /app).
+      - ai-agent-rpd:/app/.local
+    environment:
+      <<: *java-env
+      SERVER_PORT: "8092"
+      AGENT_SERVER_ADDRESS: 0.0.0.0
+      AGENT_GATEWAY_ORIGIN: http://api-gateway:8080
+      AGENT_ENABLED: "true"
+      # Same Redis as the session store (the agent reads auth:* keys; it writes only agent:conversation:* keys).
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      # REDIS keeps conversations across an agent restart (phase 5). Any other value than IN_MEMORY/REDIS stops startup.
+      AGENT_CONVERSATION_STORE: ${AGENT_CONVERSATION_STORE:-REDIS}
+      AGENT_NLU: ${AGENT_NLU:-HYBRID}
+      AGENT_PROVIDER: GEMINI
+      GEMINI_MODEL_ID: gemini-3.5-flash-lite
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      CHECKINN_GEMINIRUNTIME_ENABLED: "true"
+      AGENT_GEMINI_LIVE_ENABLED: "true"
+      AGENT_GEMINI_SYNTHETIC_ONLY: "true"
+      AGENT_GEMINI_REVIEWED_MODEL_ID: gemini-3.5-flash-lite
+      AGENT_GEMINI_MODEL_VERIFICATION: ${AGENT_GEMINI_MODEL_VERIFICATION:-NOT_VERIFIED}
+      AGENT_GEMINI_ACCOUNT_REGION_FREE_TIER_VERIFICATION: ${AGENT_GEMINI_ACCOUNT_REGION_FREE_TIER_VERIFICATION:-NOT_VERIFIED}
+      AGENT_GEMINI_DATA_TERMS_VERIFICATION: ${AGENT_GEMINI_DATA_TERMS_VERIFICATION:-NOT_VERIFIED}
+      AGENT_GEMINI_QUOTA_BILLING_VERIFICATION: ${AGENT_GEMINI_QUOTA_BILLING_VERIFICATION:-NOT_VERIFIED}
+      AGENT_GEMINI_TRANSPORT_ACCEPTANCE: ${AGENT_GEMINI_TRANSPORT_ACCEPTANCE:-NOT_VERIFIED}
+      AGENT_GEMINI_MAX_INPUT_TOKENS: "16384"
+      AGENT_GEMINI_MAX_OUTPUT_TOKENS: "1024"
+      AGENT_GEMINI_MAX_RUN_REQUESTS: "1"
+      AGENT_GEMINI_MAX_PROCESS_REQUESTS: "60"
+      AGENT_GEMINI_MAX_CONCURRENT_REQUESTS: "1"
+      AGENT_GEMINI_MAX_EXPOSURE_USD: "1"
+      AGENT_GEMINI_INPUT_USD_PER_MILLION_UPPER_BOUND: "0.30"
+      AGENT_GEMINI_OUTPUT_USD_PER_MILLION_UPPER_BOUND: "2.50"
+      AGENT_GEMINI_RPD_LIMIT: ${AGENT_GEMINI_RPD_LIMIT:-500}
+      AGENT_GEMINI_RPD_DIR: /app/.local/gemini-rpd
+    depends_on:
+      redis: {condition: service_healthy}
+
   frontend:
     profiles: [web]
     build:
@@ -493,6 +550,7 @@ networks:
 volumes:
   redis-data:
   rabbitmq-data:
+  ai-agent-rpd:
   osrm-data:
     # Provisioned by scripts/osrm/setup_osrm.ps1 and shared by every compose project.
     name: checkinn-osrm-data

@@ -89,7 +89,7 @@ class AgentRedisContractIntegrationTest {
                 .andReturn().getResponse();
         long elapsed = (System.nanoTime() - start) / 1_000_000;
         String body = r.getContentAsString(); String code = JSON.readTree(body).path("code").asText(null);
-        boolean leak = body.contains(token) || body.contains(user) || body.contains("auth:") || body.contains(Integer.toString(port()));
+        boolean leak = body.contains(token) || body.contains(user) || body.contains("auth:") || mentionsPort(body, port());
         ROWS.addObject().put("subcase", subcase).put("http", r.getStatus()).put("code", code).put("elapsedMillis", elapsed)
                 .put("expectHttp", expect).put("leakFree", !leak).put("result", r.getStatus() == expect && !leak ? "PASS" : "FAIL");
         assertThat(r.getStatus()).as(subcase).isEqualTo(expect); assertThat(leak).isFalse();
