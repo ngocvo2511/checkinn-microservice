@@ -55,6 +55,8 @@ public class SecurityConfig {
                         .requestMatchers("/hotels/{hotelId}/amenity-mappings", "/hotels/{hotelId}/amenity-mappings/**").authenticated()
                         .requestMatchers("/hotels/accommodation-type-changes/**").access(adminOnly)
                         .requestMatchers("/hotels/{hotelId}/accommodation-type-changes").authenticated()
+                        .requestMatchers("/hotels/legal-changes/**").access(adminOnly)
+                        .requestMatchers("/hotels/{hotelId}/legal-changes").authenticated()
                         .requestMatchers("/internal/reports/**").access(revenueServiceOnly)
                         .requestMatchers("/internal/hotels/**").access(bookingServiceOnly)
                         .requestMatchers("/medias/preview", "/api/v1/{roomTypeId}/preview", "/api/v1/hotel/{hotelId}/preview").authenticated()

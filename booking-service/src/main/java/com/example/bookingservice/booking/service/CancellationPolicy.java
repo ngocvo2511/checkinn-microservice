@@ -8,7 +8,8 @@ import java.time.*;
 public class CancellationPolicy {
     public static final String VERSION = "STANDARD_24H_V1";
     // V1 makes the existing 14:00 check-in convention explicit for Vietnamese properties.
-    private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+    public static final String ZONE_ID = "Asia/Ho_Chi_Minh";
+    public static final ZoneId ZONE = ZoneId.of(ZONE_ID);
     private final Clock clock;
     public CancellationPolicy() { this(Clock.systemUTC()); }
     public CancellationPolicy(Clock clock) { this.clock = clock; }

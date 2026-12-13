@@ -30,6 +30,20 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
     java.util.Optional<Booking> findByIdForUpdate(UUID id);
     @Query("SELECT b.id FROM Booking b WHERE b.status = ?1")
     List<UUID> findIdsByStatus(BookingStatus status);
+    @Query("""
+            SELECT b.id FROM Booking b WHERE b.status IN (com.example.bookingservice.booking.enums.BookingStatus.PENDING,
+                com.example.bookingservice.booking.enums.BookingStatus.PENDING_PAYMENT)
+              AND b.onsiteReservationStatus IS NULL AND (b.paidAmount IS NULL OR b.paidAmount <= 0)
+              AND b.holdExpiresAt < ?1 ORDER BY b.holdExpiresAt, b.id""")
+    List<UUID> findExpiredHoldIds(LocalDateTime threshold, org.springframework.data.domain.Pageable page);
+    @Query("""
+            SELECT b.id FROM Booking b WHERE b.status = com.example.bookingservice.booking.enums.BookingStatus.CHECKED_IN
+              AND b.onsiteReservationStatus IS NULL AND b.checkOutDate < ?1 ORDER BY b.checkOutDate, b.id""")
+    List<UUID> findCheckOutDueIds(LocalDate today, org.springframework.data.domain.Pageable page);
+    @Query("""
+            SELECT b.id FROM Booking b WHERE b.status = com.example.bookingservice.booking.enums.BookingStatus.CONFIRMED
+              AND b.onsiteReservationStatus IS NULL AND b.checkInDate < ?1 ORDER BY b.checkInDate, b.id""")
+    List<UUID> findNoShowDueIds(LocalDate today, org.springframework.data.domain.Pageable page);
     List<Booking> findByUserId(UUID userId);
     List<Booking> findByHotelId(UUID hotelId);
     List<Booking> findByStatus(BookingStatus status);

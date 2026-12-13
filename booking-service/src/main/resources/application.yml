@@ -130,6 +130,7 @@ vnpay:
   hashSecret: ${VNPAY_HASH_SECRET:}
   returnUrl: ${VNPAY_RETURN_URL:http://localhost:3000/booking/payment/return}
   payUrl: ${VNPAY_PAY_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+  min-remaining-hold: ${VNPAY_MIN_REMAINING_HOLD:PT3M}
 
 checkinn:
   resilience:

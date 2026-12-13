@@ -197,6 +197,30 @@ class CatalogAuthorizationTest {
                 .andExpect(status().isOk()).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"ownerId\":\"" + ACTOR + "\"}"));
     }
 
+    @Test void ownerHotelsRequiresRevenueMachineAndIncludesInactiveAndRejectedHotels() throws Exception {
+        mvc.perform(get("/internal/reports/owners/" + ACTOR + "/hotels")).andExpect(status().isUnauthorized());
+        for (String token : List.of("owner", "admin", "service", "forged-service"))
+            mvc.perform(get("/internal/reports/owners/" + ACTOR + "/hotels").header("Authorization", "Bearer " + token)).andExpect(status().isForbidden());
+        when(decoder.decode("revenue")).thenReturn(Jwt.withTokenValue("revenue").header("alg","HS256")
+                .subject("revenue-service").claim("role","REVENUE_SERVICE").build());
+        var inactive = com.example.hotelservice.Hotel.entity.Hotel.builder().id(TARGET).ownerId(ACTOR).cityId(TARGET).name("Inactive").isActive(false)
+                .approvedStatus(com.example.hotelservice.Hotel.enums.HotelApprovalStatus.APPROVED).build();
+        var rejected = com.example.hotelservice.Hotel.entity.Hotel.builder().id(ACTOR).ownerId(ACTOR).name("Rejected").isActive(true)
+                .approvedStatus(com.example.hotelservice.Hotel.enums.HotelApprovalStatus.REJECTED).build();
+        when(hotels.getByOwner(ACTOR)).thenReturn(List.of(inactive, rejected));
+        when(cityRepository.findAllById(any())).thenReturn(List.of(com.example.hotelservice.City.entity.City.builder().id(TARGET).name("Synthetic city").build()));
+        mvc.perform(get("/internal/reports/owners/" + ACTOR + "/hotels").header("Authorization","Bearer revenue"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.length()").value(2))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$[0].name").value("Inactive"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$[0].city").value("Synthetic city"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$[1].name").value("Rejected"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$[0].ownerId").doesNotExist());
+        when(hotels.getByOwner(TARGET)).thenReturn(List.of());
+        mvc.perform(get("/internal/reports/owners/" + TARGET + "/hotels").header("Authorization","Bearer revenue"))
+                .andExpect(status().isOk()).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("[]"));
+    }
+
     @Test void reportContextRequiresExactRevenueMachineAndReturnsOnlyMinimalFields() throws Exception {
         mvc.perform(get("/internal/reports/hotels/" + TARGET)).andExpect(status().isUnauthorized());
         for (String token : List.of("owner", "admin", "service", "forged-service"))

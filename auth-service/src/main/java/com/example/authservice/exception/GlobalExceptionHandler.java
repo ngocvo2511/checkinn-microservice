@@ -14,6 +14,17 @@ import java.util.Map;
 @Slf4j
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(OtpRateLimitedException.class)
+    public ResponseEntity<Map<String, Object>> handleOtpRateLimited(OtpRateLimitedException ex) {
+        return rateLimited(ex);
+    }
+
+    public static ResponseEntity<Map<String, Object>> rateLimited(OtpRateLimitedException ex) {
+        var body = com.example.authservice.api.ApiErrorSupport.body(429, OtpRateLimitedException.CODE, ex.getReason());
+        return ResponseEntity.status(429).header("X-Request-ID", String.valueOf(body.get("requestId")))
+                .header("Retry-After", String.valueOf(ex.getRetryAfterSeconds())).body(body);
+    }
+
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<Map<String, Object>> handleResponseStatus(ResponseStatusException ex, HttpServletRequest req) {
         HttpStatus status = HttpStatus.resolve(ex.getStatusCode().value());

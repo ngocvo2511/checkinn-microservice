@@ -17,6 +17,9 @@ import java.time.Instant;
 @Service
 @RequiredArgsConstructor
 public class RefundRequestService {
+    public static final String SYSTEM_ACTOR_NAME = "SYSTEM_PAYMENT_RECONCILIATION";
+    /** requested_by is a UUID column, so the system actor is a fixed name-based UUID admins can filter on. */
+    public static final UUID SYSTEM_ACTOR = UUID.nameUUIDFromBytes(SYSTEM_ACTOR_NAME.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     private final RefundRequestRepository requests;
     private final PaymentRepository payments;
     private final BookingRepository bookings;
@@ -37,6 +40,36 @@ public class RefundRequestService {
         });
     }
 
+    /**
+     * Opens the refund request for VNPay money that cannot be applied to its booking. Unlike {@link #request}, the
+     * booking's paidAmount need not include the payment: unapplied money is deliberately kept out of it.
+     */
+    @Transactional
+    public RefundRequest requestBySystem(UUID paymentId, String reasonCode) {
+        if (reasonCode == null || !reasonCode.matches("[A-Z][A-Z0-9_]{0,63}")) {
+            throw new IllegalArgumentException("System refund reason must be a code");
+        }
+        UUID bookingId = payments.findBookingIdById(paymentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found"));
+        var booking = bookings.findByIdForUpdate(bookingId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found"));
+        com.example.bookingservice.booking.service.OrderBackedBookings.requireStandalone(booking);
+        Payment payment = payments.findByIdForUpdate(paymentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found"));
+        requireCompleted(payment);
+        return requests.findByPaymentId(paymentId).orElseGet(() -> {
+            RefundRequest request = new RefundRequest();
+            request.setPaymentId(paymentId); request.setBookingId(payment.getBookingId()); request.setAmount(payment.getAmount());
+            request.setReason(SYSTEM_ACTOR_NAME + ": " + reasonCode); request.setRequestedBy(SYSTEM_ACTOR);
+            request.setRequestedAt(Instant.now()); request.setStatus(RefundRequest.Status.REQUESTED);
+            return requests.save(request);
+        });
+    }
+
+    public static boolean isSystemRequest(RefundRequest request) {
+        return request != null && SYSTEM_ACTOR.equals(request.getRequestedBy());
+    }
+
     public RefundRequest get(UUID paymentId) {
         return requests.findByPaymentId(paymentId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Refund request not found"));
@@ -50,7 +83,7 @@ public class RefundRequestService {
         Payment payment = lockPayment(paymentId);
         requireCompleted(payment);
         var booking = bookings.findByIdForUpdate(payment.getBookingId()).orElseThrow();
-        if (booking.getStatus() != BookingStatus.CANCELLED) {
+        if (!payment.isUnapplied() && booking.getStatus() != BookingStatus.CANCELLED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Cancel the reservation through the reviewed workflow before approving refund");
         }
         RefundRequest request = get(paymentId);
@@ -70,7 +103,7 @@ public class RefundRequestService {
         Payment payment = lockPayment(paymentId);
         requireCompleted(payment);
         var booking = bookings.findByIdForUpdate(payment.getBookingId()).orElseThrow();
-        if (booking.getStatus() != BookingStatus.CANCELLED) {
+        if (!payment.isUnapplied() && booking.getStatus() != BookingStatus.CANCELLED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Refund requires a cancelled reservation");
         }
         RefundRequest request = get(paymentId);
@@ -110,7 +143,9 @@ public class RefundRequestService {
         com.example.bookingservice.booking.service.OrderBackedBookings.requireStandalone(booking);
         var payment = payments.findByIdForUpdate(paymentId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found"));
-        if (payment.getAmount() == null || booking.getPaidAmount() == null || booking.getPaidAmount().compareTo(payment.getAmount()) < 0) {
+        // Unapplied money never entered paidAmount, so neither the ledger check nor a cancelled booking applies to it.
+        if (payment.getAmount() == null || (!payment.isUnapplied() && (booking.getPaidAmount() == null
+                || booking.getPaidAmount().compareTo(payment.getAmount()) < 0))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Received payment amount requires reconciliation");
         }
         return payment;

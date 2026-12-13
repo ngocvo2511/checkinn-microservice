@@ -282,6 +282,47 @@ class BookingServiceTest {
     }
 
     @Test
+    void retiredHoldForAnIdempotencyKeyIsRejectedBeforeBookingOrLoyalty() {
+        for (String status : List.of("RELEASED", "EXPIRED", "CANCELLED")) {
+            String room = UUID.randomUUID().toString();
+            var request = baseBookingRequest(List.of(item(room, 1, new BigDecimal("1000000"))));
+            request.setIdempotencyKey(UUID.randomUUID().toString());
+            request.setPointsToUse(100L);
+            when(availabilityClient.holdRooms(any())).thenReturn(
+                    new HoldResponse(id("hold-" + status), status, Instant.now().plusSeconds(900).toString()));
+            when(catalogClient.getRoom(room)).thenReturn(new HotelCatalogClient.Room(room, id("11111111-1111-4111-8111-111111111111"), "Server Room",
+                    new BigDecimal("1000000"), new HotelCatalogClient.Capacity(2, 0), true, 10));
+            when(catalogClient.getHotel("11111111-1111-4111-8111-111111111111")).thenReturn(new HotelCatalogClient.Hotel("11111111-1111-4111-8111-111111111111", "Server Hotel", true, "APPROVED"));
+
+            assertThatThrownBy(() -> bookingService.createBooking(request))
+                    .isInstanceOfSatisfying(IdempotencyKeyRetiredException.class, e -> {
+                        assertThat(e.getStatusCode().value()).isEqualTo(409);
+                        assertThat(IdempotencyKeyRetiredException.CODE).isEqualTo("IDEMPOTENCY_KEY_RETIRED");
+                    });
+        }
+        verify(bookingRepository, never()).save(any());
+        verify(loyaltyPointsClient, never()).reserve(any());
+        verify(loyaltyPointsClient, never()).refundPoints(any(), any());
+        for (String status : List.of("RELEASED", "EXPIRED", "CANCELLED")) {
+            verify(availabilityClient).releaseHold(id("hold-" + status));
+        }
+    }
+
+    @Test
+    void retiredHoldWithoutAnIdempotencyKeyKeepsTheGenericConflict() {
+        String room = UUID.randomUUID().toString();
+        var request = baseBookingRequest(List.of(item(room, 1, new BigDecimal("1000000"))));
+        when(availabilityClient.holdRooms(any())).thenReturn(
+                new HoldResponse(id("hold-r"), "RELEASED", Instant.now().plusSeconds(900).toString()));
+        when(catalogClient.getRoom(room)).thenReturn(new HotelCatalogClient.Room(room, id("11111111-1111-4111-8111-111111111111"), "Server Room",
+                new BigDecimal("1000000"), new HotelCatalogClient.Capacity(2, 0), true, 10));
+        when(catalogClient.getHotel("11111111-1111-4111-8111-111111111111")).thenReturn(new HotelCatalogClient.Hotel("11111111-1111-4111-8111-111111111111", "Server Hotel", true, "APPROVED"));
+        assertThatThrownBy(() -> bookingService.createBooking(request))
+                .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,
+                        e -> assertThat(e).isNotInstanceOf(IdempotencyKeyRetiredException.class));
+    }
+
+    @Test
     void guestBookingListMarksOrderBackedBookingsWithTheirOrderOnly() throws Exception {
         var orderId = id("order-1");
         var standalone = Booking.builder().id(id("standalone")).userId(id("guest")).status(BookingStatus.CONFIRMED)
@@ -628,6 +669,18 @@ class BookingServiceTest {
         verify(refundRequests).request(id("payment-1"), id("customer-1"), "BOOKING_CANCELLED_STANDARD_24H");
         verify(paymentRepository, never()).save(any());
     }
+    @Test void cancellationRefundsTheAppliedReceiptNotALaterUnappliedDuplicate() {
+        cancellationFixture(true);
+        var duplicate = com.example.bookingservice.payment.entity.Payment.builder().id(id("payment-2")).bookingId(id("booking-1"))
+                .amount(new BigDecimal("1000000")).status(com.example.bookingservice.payment.enums.PaymentStatus.COMPLETED).unapplied(true).build();
+        var applied = com.example.bookingservice.payment.entity.Payment.builder().id(id("payment-1")).bookingId(id("booking-1"))
+                .amount(new BigDecimal("1000000")).status(com.example.bookingservice.payment.enums.PaymentStatus.COMPLETED).build();
+        when(paymentRepository.findFirstByBookingIdOrderByCreatedAtDesc(id("booking-1"))).thenReturn(Optional.of(duplicate));
+        when(paymentRepository.findFirstByBookingIdAndUnappliedFalseOrderByCreatedAtDesc(id("booking-1"))).thenReturn(Optional.of(applied));
+        bookingService.cancelBooking(id("booking-1"), id("customer-1"));
+        verify(refundRequests).request(id("payment-1"), id("customer-1"), "BOOKING_CANCELLED_STANDARD_24H");
+        verify(refundRequests, never()).request(org.mockito.ArgumentMatchers.eq(id("payment-2")), any(), any());
+    }
     @Test void legacyPaidBookingRequiresReviewInsteadOfRetroactivePolicy() {
         Booking booking = cancellationFixture(true); booking.setCancellationPolicyVersion(null);
         assertThatThrownBy(() -> bookingService.cancelBooking(id("booking-1"), id("customer-1")))
@@ -655,6 +708,71 @@ class BookingServiceTest {
         verify(bookingRepository, never()).save(any());
         verify(eventPublisher, never()).publishBookingStatus(any());
     }
+    private static final LocalDate STAY_TODAY = LocalDate.of(2026, 6, 5);
+
+    private BookingService serviceOn(LocalDate today) {
+        var clock = java.time.Clock.fixed(today.atTime(10, 0).atZone(CancellationPolicy.ZONE).toInstant(), java.time.ZoneOffset.UTC);
+        return new BookingService(bookingRepository, bookingItemRepository, paymentRepository, availabilityClient, eventPublisher,
+                loyaltyPointsClient, catalogClient, new CancellationPolicy(clock), refundRequests, creationLock);
+    }
+
+    private Booking stay(BookingStatus status, LocalDate checkIn, LocalDate checkOut, boolean payAtHotel) {
+        Booking booking = Booking.builder().id(id("stay")).userId(id("guest")).hotelId(id("hotel")).status(status)
+                .checkInDate(checkIn).checkOutDate(checkOut).paidAmount(payAtHotel ? BigDecimal.ZERO : BigDecimal.TEN)
+                .onsiteReservationStatus(payAtHotel ? "V1_CONFIRMED" : null).items(new java.util.ArrayList<>()).build();
+        when(bookingRepository.findByIdForUpdate(id("stay"))).thenReturn(Optional.of(booking));
+        when(bookingRepository.save(any(Booking.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        return booking;
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+            "CONFIRMED,CHECKED_IN,0,2,true", "CONFIRMED,CHECKED_IN,-1,1,true",
+            "CONFIRMED,CHECKED_IN,1,3,false", "CONFIRMED,CHECKED_IN,-2,0,false", "CONFIRMED,CHECKED_IN,-3,-1,false",
+            "CHECKED_IN,CHECKED_OUT,0,2,true", "CHECKED_IN,CHECKED_OUT,-2,-1,true", "CHECKED_IN,CHECKED_OUT,1,2,false",
+            "CONFIRMED,NO_SHOW,0,2,true", "CONFIRMED,NO_SHOW,-1,1,true", "CONFIRMED,NO_SHOW,1,2,false"})
+    void stayTransitionsFollowTheArrivalAndDepartureDates(BookingStatus from, BookingStatus to, int checkInOffset, int checkOutOffset,
+                                                         boolean allowed) {
+        for (boolean payAtHotel : new boolean[]{false, true}) {
+            Booking booking = stay(from, STAY_TODAY.plusDays(checkInOffset), STAY_TODAY.plusDays(checkOutOffset), payAtHotel);
+            if (allowed) {
+                serviceOn(STAY_TODAY).updateBookingStatus(id("stay"), to);
+                assertThat(booking.getStatus()).isEqualTo(to);
+            } else {
+                String reason = checkInOffset > 0 ? StayTransitionRefusedException.BEFORE_ARRIVAL : StayTransitionRefusedException.AFTER_DEPARTURE;
+                assertThatThrownBy(() -> serviceOn(STAY_TODAY).updateBookingStatus(id("stay"), to))
+                        .isInstanceOfSatisfying(StayTransitionRefusedException.class, ex -> assertThat(ex.getReasonCode()).isEqualTo(reason));
+                assertThat(booking.getStatus()).isEqualTo(from);
+                assertThat(booking.getOnsiteReservationStatus()).isEqualTo(payAtHotel ? "V1_CONFIRMED" : null);
+            }
+        }
+    }
+
+    @Test void prepaidAndPayAtHotelNoShowBeforeArrivalAreRefusedWithoutSideEffects() {
+        for (boolean payAtHotel : new boolean[]{false, true}) {
+            Booking booking = stay(BookingStatus.CONFIRMED, STAY_TODAY.plusDays(1), STAY_TODAY.plusDays(2), payAtHotel);
+            assertThatThrownBy(() -> serviceOn(STAY_TODAY).updateBookingStatus(id("stay"), BookingStatus.NO_SHOW))
+                    .isInstanceOfSatisfying(StayTransitionRefusedException.class,
+                            ex -> assertThat(ex.getReasonCode()).isEqualTo(StayTransitionRefusedException.BEFORE_ARRIVAL));
+            assertThat(booking.getStatus()).isEqualTo(BookingStatus.CONFIRMED);
+        }
+        verify(bookingRepository, never()).save(any());
+        verify(eventPublisher, never()).publishBookingStatus(any());
+        verifyNoInteractions(paymentRepository);
+    }
+
+    @Test void payAtHotelNoShowOnArrivalDayReleasesInventoryAndCancelsTheOnsitePayment() {
+        Booking booking = stay(BookingStatus.CONFIRMED, STAY_TODAY, STAY_TODAY.plusDays(1), true);
+        var payment = com.example.bookingservice.payment.entity.Payment.builder().id(id("payment")).bookingId(id("stay"))
+                .status(com.example.bookingservice.payment.enums.PaymentStatus.ONSITE_PENDING).build();
+        when(paymentRepository.findFirstByBookingIdOrderByCreatedAtDesc(id("stay"))).thenReturn(Optional.of(payment));
+        serviceOn(STAY_TODAY).updateBookingStatus(id("stay"), BookingStatus.NO_SHOW);
+        assertThat(booking.getStatus()).isEqualTo(BookingStatus.NO_SHOW);
+        assertThat(booking.getOnsiteReservationStatus()).isEqualTo("V1_PENDING");
+        assertThat(payment.getStatus()).isEqualTo(com.example.bookingservice.payment.enums.PaymentStatus.CANCELLED);
+        assertThat(booking.getLoyaltyStatus()).isEqualTo("PENDING");
+    }
+
     @Test void genericStatusEndpointCannotBypassPaymentConfirmation() {
         cancellationFixture(false);
         assertThatThrownBy(() -> bookingService.updateBookingStatus(id("booking-1"), BookingStatus.CONFIRMED))

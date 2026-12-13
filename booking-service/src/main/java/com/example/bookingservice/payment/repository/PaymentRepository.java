@@ -22,6 +22,7 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
     @org.springframework.data.jpa.repository.Query("SELECT p FROM Payment p WHERE p.vnpayOrderId = ?1")
     Optional<Payment> findByVnpayOrderIdForUpdate(String orderId);
     Optional<Payment> findFirstByBookingIdOrderByCreatedAtDesc(UUID bookingId);
+    Optional<Payment> findFirstByBookingIdAndUnappliedFalseOrderByCreatedAtDesc(UUID bookingId);
     Optional<Payment> findFirstByBookingIdAndStatusOrderByCreatedAtDesc(UUID bookingId, PaymentStatus status);
     List<Payment> findByStatus(PaymentStatus status);
     Optional<Payment> findByTransactionId(String transactionId);

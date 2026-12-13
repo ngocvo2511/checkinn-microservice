@@ -42,9 +42,15 @@ public final class ApiErrorSupport {
     }
     /** 400 with the standard envelope and a fixed safe message (never the exception text). */
     public static org.springframework.http.ResponseEntity<Map<String,Object>> rejected(String message) {
+        return rejected(message,null);
+    }
+    /** 400 whose {@code code} names why the request was refused, for clients that branch on it. */
+    public static org.springframework.http.ResponseEntity<Map<String,Object>> rejected(String message,String code) {
         var attributes=org.springframework.web.context.request.RequestContextHolder.getRequestAttributes();
         String path=attributes instanceof org.springframework.web.context.request.ServletRequestAttributes servlet?servlet.getRequest().getRequestURI():"";
-        var body=body(400,path,Map.of("message",message));
+        Map<String,Object> source=new HashMap<>(); source.put("message",message);
+        if(code!=null) source.put("code",code);
+        var body=body(400,path,source);
         return org.springframework.http.ResponseEntity.badRequest().header("X-Request-ID",body.get("requestId").toString()).body(body);
     }
     /** Error with the standard envelope, a fixed safe message and X-Request-ID (STD-026, Batch 9H). */

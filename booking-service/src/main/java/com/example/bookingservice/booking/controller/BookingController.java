@@ -122,6 +122,9 @@ public class BookingController {
             BookingResponse booking = bookingService.updateBookingStatus(id, status);
             log.info("[UPDATE_BOOKING_STATUS] Updated - bookingId: {}, status: {}", booking.getId(), booking.getStatus());
             return ResponseEntity.ok(booking);
+        } catch (com.example.bookingservice.booking.service.StayTransitionRefusedException e) {
+            log.warn("[UPDATE_BOOKING_STATUS] Refused by stay dates - bookingId: {}, status: {}, reason: {}", id, status, e.getReasonCode());
+            return com.example.bookingservice.api.ApiErrorSupport.rejected("Booking status cannot be changed", e.getReasonCode());
         } catch (IllegalArgumentException e) {
             log.warn("[UPDATE_BOOKING_STATUS] Bad request - bookingId: {}, status: {}", id, status);
             return com.example.bookingservice.api.ApiErrorSupport.rejected("Booking status cannot be changed");
@@ -129,7 +132,7 @@ public class BookingController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("@bookingAccess.canRead(authentication, #id)")
+    @PreAuthorize("@bookingAccess.canCancel(authentication, #id)")
     public ResponseEntity<?> cancelBooking(@PathVariable java.util.UUID id, Authentication actor) {
         try {
             log.info("[CANCEL_BOOKING] Request received - bookingId: {}", id);

@@ -33,6 +33,16 @@ public class ValidationAdvice {
         return ResponseEntity.status(ex.getStatusCode()).headers(ex.getHeaders()).body(com.example.bookingservice.api.ApiErrorSupport.body(429,req.getRequestURI(),
                 Map.of("code",com.example.bookingservice.admission.InventoryBusyException.CODE,"message",ex.getReason())));
     }
+    @ExceptionHandler(com.example.bookingservice.payment.service.HoldTooShortException.class)
+    public ResponseEntity<Map<String,Object>> holdTooShort(com.example.bookingservice.payment.service.HoldTooShortException ex,HttpServletRequest req) {
+        return ResponseEntity.status(409).body(com.example.bookingservice.api.ApiErrorSupport.body(409,req.getRequestURI(),
+                Map.of("code",com.example.bookingservice.payment.service.HoldTooShortException.CODE,"message",ex.getReason())));
+    }
+    @ExceptionHandler(com.example.bookingservice.booking.service.IdempotencyKeyRetiredException.class)
+    public ResponseEntity<Map<String,Object>> keyRetired(com.example.bookingservice.booking.service.IdempotencyKeyRetiredException ex,HttpServletRequest req) {
+        return ResponseEntity.status(409).body(com.example.bookingservice.api.ApiErrorSupport.body(409,req.getRequestURI(),
+                Map.of("code",com.example.bookingservice.booking.service.IdempotencyKeyRetiredException.CODE,"message",ex.getReason())));
+    }
     @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
     public ResponseEntity<Map<String,Object>> status(org.springframework.web.server.ResponseStatusException ex,HttpServletRequest req) {
         return ResponseEntity.status(ex.getStatusCode()).headers(ex.getHeaders()).body(com.example.bookingservice.api.ApiErrorSupport.body(ex.getStatusCode().value(),req.getRequestURI(),Map.of("message",ex.getReason()==null?"Request failed":ex.getReason())));

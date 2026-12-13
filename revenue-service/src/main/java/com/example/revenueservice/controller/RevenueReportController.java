@@ -36,7 +36,14 @@ public class RevenueReportController {
         if (!"ADMIN".equals(actor.getClaimAsString("role"))) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Admin required");
     }
     private void requireOwner(String ownerId, Jwt actor) {
-        if ("ADMIN".equals(actor.getClaimAsString("role"))) return;
+        if ("ADMIN".equals(actor.getClaimAsString("role"))) {
+            try {
+                java.util.UUID.fromString(ownerId);
+            } catch (IllegalArgumentException ex) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"ownerId must be a UUID");
+            }
+            return;
+        }
         if (!"OWNER".equals(actor.getClaimAsString("role")) || !actor.getSubject().equals(ownerId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Owner scope mismatch");
         }
@@ -46,7 +53,13 @@ public class RevenueReportController {
         if (!"OWNER".equals(actor.getClaimAsString("role")) || hotelId == null || hotelId.isBlank()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Hotel owner scope required");
         }
-        var info = hotels.getHotelInfo(hotelId);
+        com.example.revenueservice.client.HotelGrpcClient.HotelOwnerInfo info;
+        try {
+            info = hotels.getHotelInfo(hotelId);
+        } catch (ResponseStatusException ex) {
+            if (ex.getStatusCode() != HttpStatus.NOT_FOUND) throw ex;
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Hotel owner scope mismatch");
+        }
         if (info == null || info.ownerId() == null || info.ownerId().isBlank()) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"Cannot verify hotel ownership");
         }

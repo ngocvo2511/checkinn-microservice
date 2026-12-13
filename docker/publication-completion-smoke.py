@@ -28,7 +28,9 @@ def main():
     fixtures = [dict(hotel=str(uuid.uuid4()), room=str(uuid.uuid4()), inactive=str(uuid.uuid4()), booking=str(uuid.uuid4()), status=state, active=active)
                 for state, active in [('APPROVED', True), ('APPROVED', False), ('DRAFT', True), ('PENDING', True), ('REJECTED', True)]]
     marker = 'Synthetic-complete-publication-' + uuid.uuid4().hex
-    Path('docker/logs/publication-completion-last-fixture.json').write_text(json.dumps({'fixtures': fixtures, 'owner': owner, 'guest': guest}), encoding='utf-8')
+    manifest = Path('docker/logs/publication-completion-last-fixture.json')
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_text(json.dumps({'fixtures': fixtures, 'owner': owner, 'guest': guest}), encoding='utf-8')
 
     def check(ok, name):
         print(json.dumps({'case': name, 'result': 'PASS' if ok else 'FAIL'}), flush=True)
@@ -77,6 +79,7 @@ def main():
                 h.sql('checkinn_hotel', "INSERT INTO room_types SELECT (jsonb_populate_record(NULL::room_types,to_jsonb(r)||jsonb_build_object('id','" + room
                       + "','hotel_id','" + f['hotel'] + "','name','Synthetic publication room','base_price',1000000,'total_rooms',3,'capacity',jsonb_build_object('adults',2,'children',0),'amenities','[]'::jsonb,'is_active',"
                       + str(active).lower() + ",'created_at',now(),'updated_at',now()))).* FROM room_types r LIMIT 1")
+                h.approve_room_inventory(f['hotel'], room, owner, 3)
             h.sql('checkinn_booking', "INSERT INTO bookings(id,user_id,hotel_id,hotel_name,check_in_date,check_out_date,adults,children,status,total_amount,paid_amount,contact_name,contact_email,contact_phone,created_at,updated_at) VALUES ('"
                   + f['booking'] + "','" + guest + "','" + f['hotel'] + "','Synthetic publication',current_date-2,current_date-1,1,0,'CHECKED_OUT',1000000,1000000,'Synthetic guest','publication@example.invalid','0000000000',now(),now())")
         for f in fixtures:
@@ -123,12 +126,15 @@ def main():
                 check(api(report, other, domain='revenue', direct=direct)[0] == 403, surface + ' unrelated owner report denied')
                 for actor, role, expected in [(None,'OWNER',401),(owner,'OWNER',403),(admin,'ADMIN',403),('booking-service','BOOKING_SERVICE',403),('forged','REVENUE_SERVICE',403),('revenue-service','REVENUE_SERVICE',200)]:
                     code, data = api('/internal/reports/hotels/' + f['hotel'], actor, role, direct=direct)
+                    expected = expected if direct else 404
                     check(code == expected and (code != 200 or (set(data) == {'id','ownerId','name','city','roomTypes'} and len(data['roomTypes']) == 2)), surface + ' report context narrow caller ' + role + (' machine' if actor == 'revenue-service' else ' other'))
                 for actor, role, expected in [(owner,'OWNER',403),('booking-service','BOOKING_SERVICE',403),('revenue-service','REVENUE_SERVICE',200)]:
                     code, data = api('/internal/reports/rooms/' + f['inactive'], actor, role, direct=direct)
+                    expected = expected if direct else 404
                     check(code == expected and (code != 200 or data == {'id':f['inactive'],'totalRooms':3}), surface + ' private historical capacity caller ' + role)
                 for actor, role, expected in [(None,'OWNER',401),(owner,'OWNER',403),(admin,'ADMIN',403),('forged','BOOKING_SERVICE',403),('booking-service','BOOKING_SERVICE',200)]:
                     code, data = api('/internal/hotels/' + f['hotel'] + '/owner', actor, role, direct=direct)
+                    expected = expected if direct else 404
                     check(code == expected and (code != 200 or data == {'ownerId':owner}), surface + ' minimal internal identity ' + role + (' machine' if actor == 'booking-service' else ' other'))
             for method, body in [('GetHotelById',{'hotelId':f['hotel']}),('GetRoomTypesByHotel',{'hotelId':f['hotel']}),('GetRoomTypeById',{'roomTypeId':f['room']})]:
                 code, data = rpc(method, body)
@@ -168,7 +174,7 @@ def main():
     finally:
         rooms = "','".join([f[k] for f in fixtures for k in ['room','inactive']])
         hotels = "','".join(f['hotel'] for f in fixtures)
-        h.sql('checkinn_hotel', "BEGIN; DELETE FROM review_responses WHERE review_id IN (SELECT id FROM hotel_reviews WHERE hotel_id IN ('"+hotels+"')); DELETE FROM review_feedbacks WHERE review_id IN (SELECT id FROM hotel_reviews WHERE hotel_id IN ('"+hotels+"')); DELETE FROM hotel_reviews WHERE hotel_id IN ('"+hotels+"') AND guest_id='"+guest+"'; DELETE FROM room_holds WHERE room_type_id IN ('"+rooms+"'); DELETE FROM room_availability WHERE room_type_id IN ('"+rooms+"'); DELETE FROM room_types WHERE id IN ('"+rooms+"'); DELETE FROM hotels WHERE id IN ('"+hotels+"') AND owner_id='"+owner+"'; COMMIT;")
+        h.sql('checkinn_hotel', "BEGIN; DELETE FROM review_responses WHERE review_id IN (SELECT id FROM hotel_reviews WHERE hotel_id IN ('"+hotels+"')); DELETE FROM review_feedbacks WHERE review_id IN (SELECT id FROM hotel_reviews WHERE hotel_id IN ('"+hotels+"')); DELETE FROM hotel_reviews WHERE hotel_id IN ('"+hotels+"') AND guest_id='"+guest+"'; DELETE FROM room_holds WHERE room_type_id IN ('"+rooms+"'); DELETE FROM room_inventory_review_states WHERE room_id IN ('"+rooms+"'); DELETE FROM room_inventory_review_requests WHERE room_id IN ('"+rooms+"'); DELETE FROM room_availability WHERE room_type_id IN ('"+rooms+"'); DELETE FROM room_types WHERE id IN ('"+rooms+"'); DELETE FROM hotels WHERE id IN ('"+hotels+"') AND owner_id='"+owner+"'; COMMIT;")
         h.sql('checkinn_booking', "DELETE FROM bookings WHERE id IN ('"+"','".join(f['booking'] for f in fixtures)+"') AND user_id='"+guest+"'")
     check(h.sql('checkinn_hotel', "SELECT count(*) FROM hotels WHERE name='"+marker+"'") == '0', 'synthetic fixture cleanup')
     check(old_fingerprint == h.sql('checkinn_hotel', "SELECT md5(string_agg(to_jsonb(h)::text,'' ORDER BY id)) FROM hotels h"), 'existing hotel data fingerprint unchanged')

@@ -26,7 +26,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 class AuthFailureBoundaryTest {
     final String email="synthetic-boundary@example.invalid",detail="SYNTHETIC-PRIVATE-UPSTREAM-DETAIL";
     OtpService proxy(RestTemplate http) {
-        var otp=new OtpService(http);ReflectionTestUtils.setField(otp,"userServiceUrl","http://synthetic-user.invalid");return otp;
+        var otp=new OtpService(http,new com.example.authservice.service.ServiceTokenProvider("unit-only-service-token-key-not-production-0123456789"));ReflectionTestUtils.setField(otp,"userServiceUrl","http://synthetic-user.invalid");return otp;
     }
     @Test void otpTransportFailureIs503RatherThanAnInvalidChallenge() {
         var http=mock(RestTemplate.class);

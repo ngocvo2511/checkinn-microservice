@@ -34,7 +34,12 @@ class RoomTypeServiceImplTest {
     void setUp() {
         roomTypeRepository = mock(RoomTypeRepository.class);
         hotelRepository = mock(HotelRepository.class);
-        roomTypeService = new RoomTypeServiceImpl(roomTypeRepository, hotelRepository, new ObjectMapper(), org.mockito.Mockito.mock(RoomInventoryReviewService.class));
+        when(hotelRepository.findForUpdate(any())).thenAnswer(call -> hotelRepository.findById(call.getArgument(0)));
+        when(roomTypeRepository.findHotelIdById(any())).thenAnswer(call -> roomTypeRepository.findByIdForUpdate(call.getArgument(0)).map(RoomType::getHotelId));
+        var revision = new com.example.hotelservice.Hotel.service.HotelRevision(
+                new com.example.hotelservice.Hotel.service.AccommodationTypeService(hotelRepository, mock(com.example.hotelservice.Hotel.repository.AccommodationTypeChangeRepository.class)),
+                mock(jakarta.persistence.EntityManager.class));
+        roomTypeService = new RoomTypeServiceImpl(roomTypeRepository, hotelRepository, new ObjectMapper(), org.mockito.Mockito.mock(RoomInventoryReviewService.class), revision);
     }
 
     @Test void metadataUsesCurrentLockedSnapshotWithoutRewritingASeparatePriceOrStockChange() {

@@ -40,4 +40,20 @@ class InternalHotelReportClientTest {
         assertThat(new HotelGrpcClient(new InternalHotelReportClient(rest,"http://hotel",SECRET)).getHotelById("hotel").getRoomTypes(0).getTotal()).isEqualTo(3);
         server.verify();
     }
+    @Test void ownerHotelsUsesRevenueIdentityAndReadsMinimalList() {
+        var rest = new RestTemplate(); var server = MockRestServiceServer.bindTo(rest).build();
+        server.expect(requestTo("http://hotel/internal/reports/owners/owner/hotels"))
+                .andExpect(request -> assertThat(request.getHeaders().getFirst("Authorization")).startsWith("Bearer "))
+                .andRespond(withSuccess("[{\"id\":\"h1\",\"name\":\"Rejected\",\"city\":null}]",MediaType.APPLICATION_JSON));
+        var result = new InternalHotelReportClient(rest,"http://hotel",SECRET).ownerHotels("owner");
+        assertThat(result).containsExactly(new InternalHotelReportClient.OwnerHotel("h1","Rejected",null)); server.verify();
+    }
+    @Test void unknownHotelIsReportedAsNotFoundAndOutageStaysUnavailable() {
+        var rest = new RestTemplate(); var server = MockRestServiceServer.bindTo(rest).build();
+        var catalog = new InternalHotelReportClient(rest,"http://hotel",SECRET);
+        server.expect(requestTo("http://hotel/internal/reports/hotels/gone")).andRespond(withStatus(org.springframework.http.HttpStatus.NOT_FOUND));
+        server.expect(requestTo("http://hotel/internal/reports/hotels/down")).andRespond(withServerError());
+        assertThatThrownBy(() -> catalog.hotel("gone")).isInstanceOfSatisfying(ResponseStatusException.class, e -> assertThat(e.getStatusCode().value()).isEqualTo(404));
+        assertThatThrownBy(() -> catalog.hotel("down")).isInstanceOfSatisfying(ResponseStatusException.class, e -> assertThat(e.getStatusCode().value()).isEqualTo(503));
+    }
 }

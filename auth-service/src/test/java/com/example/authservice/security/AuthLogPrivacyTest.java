@@ -75,8 +75,8 @@ class AuthLogPrivacyTest {
         verify(observer).onCompleted();safeLogs();
     }
     @Test void otpProxyDoesNotLogRecipientOrUpstreamResponsePayload() {
-        var http=mock(RestTemplate.class);var otp=new OtpService(http);
-        when(http.postForObject(any(java.net.URI.class),isNull(),eq(Map.class))).thenReturn(Map.of("success",true,"message",payload));
+        var http=mock(RestTemplate.class);var otp=new OtpService(http,new ServiceTokenProvider("unit-only-service-token-key-not-production-0123456789"));
+        when(http.postForObject(any(java.net.URI.class),any(),eq(Map.class))).thenReturn(Map.of("success",true,"message",payload));
         org.springframework.test.util.ReflectionTestUtils.setField(otp,"userServiceUrl","http://synthetic-user.invalid");
         assertThat(otp.resendOtp(email)).containsEntry("success",true);
         safeLogs();

@@ -87,7 +87,7 @@ class LocationSearchIntegrationTest {
             }
             var hotelRepository=repositories.getRepository(com.example.hotelservice.Hotel.repository.HotelRepository.class);
             // Only read methods are exercised; no external clients/application context start.
-            var hotelService=new com.example.hotelservice.Hotel.service.HotelServiceImpl(null,null,null,hotelRepository,null,null,null,null,null,null,null,null,null);
+            var hotelService=new com.example.hotelservice.Hotel.service.HotelServiceImpl(null,null,null,hotelRepository,null,null,null,null,null,null,null,null,null,null);
             em.clear();statistics.clear();
             assertThat(hotelService.getByCities(List.of(cities.get(0),cities.get(1),cities.get(0))))
                     .extracting(h->h.getId()).containsExactlyInAnyOrderElementsOf(publicHotels);

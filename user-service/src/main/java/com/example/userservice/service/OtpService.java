@@ -3,30 +3,66 @@ package com.example.userservice.service;
 import com.example.userservice.config.RabbitMQConfig;
 import com.example.userservice.model.Otp;
 import com.example.userservice.model.OtpEmailEvent;
+import com.example.userservice.exception.OtpRateLimitedException;
+import com.example.userservice.model.OtpFailureLog;
+import com.example.userservice.model.OtpIssueLog;
+import com.example.userservice.repository.OtpFailureLogRepository;
+import com.example.userservice.repository.OtpIssueLogRepository;
 import com.example.userservice.repository.OtpRepository;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.Clock;
+import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.HexFormat;
 import java.util.Optional;
 import java.security.SecureRandom;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class OtpService {
 
     private final OtpRepository otpRepository;
     private final RabbitTemplate rabbitTemplate;
+    private final OtpIssueLogRepository issueLog;
+    private final OtpFailureLogRepository failureLog;
+    private final Clock clock;
 
     private static final int OTP_EXPIRY_MINUTES = 10;
     private static final int MAX_ATTEMPTS = 5;
+    static final Duration ISSUE_COOLDOWN = Duration.ofSeconds(60);
+    static final Duration WINDOW = Duration.ofHours(1);
+    static final int MAX_ISSUES_PER_WINDOW = 5;
+    static final int MAX_FAILURES_PER_WINDOW = 10;
+
+    @Autowired
+    public OtpService(OtpRepository otpRepository, RabbitTemplate rabbitTemplate,
+                      OtpIssueLogRepository issueLog, OtpFailureLogRepository failureLog) {
+        this(otpRepository, rabbitTemplate, issueLog, failureLog, Clock.systemDefaultZone());
+    }
+
+    OtpService(OtpRepository otpRepository, RabbitTemplate rabbitTemplate,
+               OtpIssueLogRepository issueLog, OtpFailureLogRepository failureLog, Clock clock) {
+        this.otpRepository = otpRepository;
+        this.rabbitTemplate = rabbitTemplate;
+        this.issueLog = issueLog;
+        this.failureLog = failureLog;
+        this.clock = clock;
+    }
 
     @Transactional
     public String generateAndSendOtp(String email) {
-        // Generate OTP
+        var now = LocalDateTime.now(clock);
+        var emailHash = hash(email);
+        issueLog.lockEmail(emailHash);
+        enforceIssueLimits(emailHash, now);
+        issueLog.save(new OtpIssueLog(emailHash, now));
         String otpCode = generateOtp();
 
         // Delete old OTP for this email if exists
@@ -36,8 +72,8 @@ public class OtpService {
         Otp otp = Otp.builder()
                 .email(email)
                 .otpCode(otpCode)
-                .createdAt(LocalDateTime.now())
-                .expiryTime(LocalDateTime.now().plusMinutes(OTP_EXPIRY_MINUTES))
+                .createdAt(now)
+                .expiryTime(now.plusMinutes(OTP_EXPIRY_MINUTES))
                 .isVerified(false)
                 .attemptCount(0)
                 .build();
@@ -49,6 +85,47 @@ public class OtpService {
 
         log.info("[OTP_GENERATE_AND_SEND] OTP generated and sent to notification service");
         return otpCode;
+    }
+
+    // Each cap is measured from the oldest event still in the window, so the caller learns when a slot frees up.
+    private void enforceIssueLimits(String emailHash, LocalDateTime now) {
+        var recent = issueLog.findByEmailHashAndIssuedAtAfterOrderByIssuedAtAsc(emailHash, now.minus(WINDOW));
+        if (recent == null || recent.isEmpty()) return;
+        var last = recent.get(recent.size() - 1).getIssuedAt();
+        if (last.plus(ISSUE_COOLDOWN).isAfter(now)) {
+            throw new OtpRateLimitedException(Duration.between(now, last.plus(ISSUE_COOLDOWN)).toSeconds() + 1);
+        }
+        if (recent.size() >= MAX_ISSUES_PER_WINDOW) {
+            var freesAt = recent.get(recent.size() - MAX_ISSUES_PER_WINDOW).getIssuedAt().plus(WINDOW);
+            throw new OtpRateLimitedException(Duration.between(now, freesAt).toSeconds() + 1);
+        }
+    }
+
+    // Refuses even a correct code: otherwise an attacker could keep guessing across resends and only lose a try.
+    private void enforceFailureLimit(String emailHash, LocalDateTime now) {
+        var recent = failureLog.findByEmailHashAndFailedAtAfterOrderByFailedAtAsc(emailHash, now.minus(WINDOW));
+        if (recent != null && recent.size() >= MAX_FAILURES_PER_WINDOW) {
+            var freesAt = recent.get(recent.size() - MAX_FAILURES_PER_WINDOW).getFailedAt().plus(WINDOW);
+            throw new OtpRateLimitedException(Duration.between(now, freesAt).toSeconds() + 1);
+        }
+    }
+
+    @Scheduled(cron = "${otp.limits.prune-cron:0 15 3 * * *}")
+    @Transactional
+    public void pruneLimitLogs() {
+        var cutoff = LocalDateTime.now(clock).minus(WINDOW);
+        int issues = issueLog.deleteOlderThan(cutoff);
+        int failures = failureLog.deleteOlderThan(cutoff);
+        log.info("[OTP_LIMIT_PRUNE] Removed {} issue and {} failure rows", issues, failures);
+    }
+
+    static String hash(String email) {
+        try {
+            var normalized = email == null ? "" : email.trim().toLowerCase(java.util.Locale.ROOT);
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(normalized.getBytes(StandardCharsets.UTF_8)));
+        } catch (java.security.NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException(impossible);
+        }
     }
 
     private String generateOtp() {
@@ -81,10 +158,20 @@ public class OtpService {
 
     @Transactional
     public boolean verifyOtp(String email, String otpCode) {
+        var now=LocalDateTime.now(clock);
+        var emailHash=hash(email);
+        issueLog.lockEmail(emailHash);
+        enforceFailureLimit(emailHash, now);
+        boolean valid=checkOtp(email,otpCode);
+        if(!valid) failureLog.save(new OtpFailureLog(emailHash, now));
+        return valid;
+    }
+
+    private boolean checkOtp(String email, String otpCode) {
         var rows=otpRepository.findAllForUpdate(email);
         if(rows.size()!=1) return false; // Preserve ambiguous data; request a fresh challenge.
         Otp otp=rows.getFirst();
-        if(otp.getExpiryTime()==null || !otp.getExpiryTime().isAfter(LocalDateTime.now()) || otp.getAttemptCount()>=MAX_ATTEMPTS) {
+        if(otp.getExpiryTime()==null || !otp.getExpiryTime().isAfter(LocalDateTime.now(clock)) || otp.getAttemptCount()>=MAX_ATTEMPTS) {
             otpRepository.delete(otp);
             return false;
         }
@@ -106,7 +193,7 @@ public class OtpService {
     @Transactional
     public void consumeVerifiedForReset(String email) {
         var rows=otpRepository.findAllForUpdate(email);
-        var now=LocalDateTime.now();
+        var now=LocalDateTime.now(clock);
         long valid=rows.stream().filter(o->o.isVerified() && o.getAttemptCount()<MAX_ATTEMPTS && o.getExpiryTime()!=null && o.getExpiryTime().isAfter(now)).count();
         if(rows.size()!=1 || valid!=1) throw new IllegalArgumentException("Verified OTP required for password reset");
         otpRepository.deleteAll(rows);

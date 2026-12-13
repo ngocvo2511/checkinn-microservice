@@ -18,6 +18,16 @@ public class HotelReportContextController {
     private final CityRepository cities;
     public record ReportRoom(UUID id, Integer totalRooms) {}
     public record ReportHotel(UUID id, UUID ownerId, String name, String city, List<ReportRoom> roomTypes) {}
+    public record OwnerHotel(UUID id, String name, String city) {}
+    @GetMapping("/owners/{ownerId}/hotels")
+    public org.springframework.http.ResponseEntity<List<OwnerHotel>> ownerHotels(@PathVariable UUID ownerId) {
+        var owned = hotels.getByOwner(ownerId);
+        var cityIds = owned.stream().map(com.example.hotelservice.Hotel.entity.Hotel::getCityId).filter(java.util.Objects::nonNull).distinct().toList();
+        var cityNames = new java.util.HashMap<UUID, String>();
+        cities.findAllById(cityIds).forEach(city -> cityNames.put(city.getId(), city.getName()));
+        var result = owned.stream().map(hotel -> new OwnerHotel(hotel.getId(), hotel.getName(), cityNames.get(hotel.getCityId()))).toList();
+        return org.springframework.http.ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(result);
+    }
     @GetMapping("/hotels/{id}")
     public org.springframework.http.ResponseEntity<ReportHotel> hotel(@PathVariable UUID id) {
         var hotel = hotels.getById(id);
