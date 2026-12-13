@@ -8,9 +8,9 @@ an toàn). Câu tìm chỉ có điểm đến và bộ lọc danh mục giờ đ
 (Docker, runner Supabase, `run-hybrid-dev.ps1`); mặc định trong `application.yml` vẫn `false`. **Chạy thật trên Supabase dev
 làm được ở lượt 3** (mục 11.4): sau khi WARP tắt và người dùng duyệt migration user V3→V4 có guard, stack lên đủ. Phần không
 cần khách sạn đều PASS (DETERMINISTIC 13 PASS; HYBRID v3 4 PASS). Lượt 4 (tài khoản admin dev, danh mục tiện ích tổng hợp) tìm
-ra và sửa **lỗi xác nhận qua Redis**: mọi `/confirmations` bị 409 trong Docker/dev; sau sửa HYBRID v3 đạt 7 PASS. Các ca cần
-khách sạn đã chọn vẫn SKIPPED: không công bố được khách sạn vì dự án Supabase cấu hình làm Storage không còn phân giải DNS.
-Mọi dữ liệu test đã xóa, quét lại 0.
+ra và sửa **lỗi xác nhận qua Redis**: mọi `/confirmations` bị 409 trong Docker/dev; sau sửa HYBRID v3 đạt 7 PASS. Lượt 5, sau khi
+người dùng khôi phục dự án Storage: công bố được một khách sạn tổng hợp qua API, **mọi ca phase 7 chạy, không còn SKIPPED**
+(DETERMINISTIC 19 PASS, HYBRID v3 9 PASS). Mọi dữ liệu test (DB, Storage, Redis, Mailpit) đã xóa, quét lại 0.
 
 Mục 1–10 là lượt đầu (giữ nguyên làm lịch sử); mục 11 là phần tiếp.
 
@@ -419,6 +419,34 @@ admin của test), `dbsize=0`. Mailpit: xóa 2 thư OTP, còn 0. `Down` không x
 37 file khớp hash, `.local/batch6b/.env` khác đúng dòng storage đã đổi; bản gốc ở checkout chính không đổi; đã xóa bản sao,
 `docker/.env` và junction.
 
+**Lượt 5 (13/12/2026, sau khi người dùng khôi phục dự án Storage):** tên miền Storage phân giải lại; Storage API trả 200 và
+có đủ bucket công khai/riêng tư. Storage bật trong bản chép ở worktree như lượt 4. Stack 12/12 healthy (booking/hotel lỗi
+SSL handshake tạm thời lúc khởi động rồi tự lên lại).
+
+- Dữ liệu tạo qua API thật: OWNER và CUSTOMER `@example.invalid`; ADMIN tạo `POOL`/`PARKING`; OWNER tạo VILLA ở Đà Lạt với
+  2 nhãn tiện ích, 3 giấy tờ giả (PNG trắng ghi rõ là tổng hợp) vào bucket riêng tư, 1 thumbnail, 1 loại phòng (2 phòng khai
+  báo); ADMIN duyệt tồn kho, duyệt 2 ánh xạ tiện ích, duyệt và kích hoạt khách sạn. `revision` để duyệt lấy từ
+  `GET /hotels/pending/{id}`. Offer công khai ở Đà Lạt: 1.
+- `agent-smoke.py --phase7 --check-in 2026-12-20 --check-out 2026-12-22`: **19 PASS**, 1 SKIPPED (`--no-restart`). Gồm tìm
+  kiếm có ngày ra thẻ chọn được, chọn khách sạn, `/reads` HOTEL_DETAIL, ROOMS, REVIEWS, ROOM_DETAIL và AVAILABILITY (thẻ ROOM +
+  AVAILABILITY), cùng các ca chính sách/lỗi của lượt 3. Help của `--check-in/--check-out` sửa thành `yyyy-mm-dd` cho khớp code.
+- `agent-hybrid-smoke.py --phase7` (HYBRID v3): **9 PASS, 0 SKIPPED**. Câu hỏi loại phòng và nhận xét về khách sạn đã chọn
+  (ROOM, REVIEW_SUMMARY); câu chính sách; nhãn đúng; `FILTERS` chỉ áp sau `/confirmations`; “sân golf” không áp gì (lượt này
+  `UNSUPPORTED`, lượt 4 `NLU_CLARIFICATION`, cả hai đều không áp bộ lọc); P6a/b/c liệt kê 1 kết quả mỗi câu.
+- Gemini lượt 5: 9 request, ghi trên bộ đếm của một key khác (người dùng đã đổi key trong môi trường); không 429. Tổng phần
+  tiếp: 42 + 25 + 9 = **76**.
+
+**Dọn dữ liệu lượt 5:** thumbnail xóa qua `DELETE /api/hotel/medias/{id}` (API chỉ trả 200 khi Storage xác nhận xóa). 3 giấy tờ
+xóa khỏi bucket riêng tư qua Storage API theo đường dẫn đọc từ hàng khách sạn: mỗi lần xóa 1 object, sau đó không còn. Khách
+sạn đã duyệt không xóa được qua API, nên xóa theo cách 6A: quét 5 DB theo id/email/username, id khách sạn/phòng/tiện ích/yêu
+cầu và mã danh mục, sao lưu riêng tư, `DELETE … WHERE` trong transaction theo thứ tự khóa ngoại, đúng số dòng dự kiến: user DB
+`otps` 2, `user_profiles` 2, `users` 2; hotel DB `amenity_mapping_states` 2, `amenity_mapping_request_codes` 2,
+`amenity_mapping_requests` 2, `amenity_catalog` 2, `room_inventory_review_states` 1, `room_inventory_review_requests` 1,
+`room_types` 1, `hotel_amenities` 2, `hotel_amenity_categories` 1, `hotels` 1. Booking/revenue/regulations không có dòng nào.
+Quét lại 5 DB: 0; danh mục tiện ích công khai `[]`, offer Đà Lạt 0. Redis `dbsize=0` sau khi xóa khóa agent và refresh của
+lượt này; Mailpit xóa 2 thư OTP, còn 0. `Down` không xóa volume; Redis/RabbitMQ dừng. Bản sao trạng thái: 37 file khớp hash,
+`.local/batch6b/.env` khác đúng dòng storage; bản gốc không đổi; đã xóa bản sao, `docker/.env` và junction.
+
 ### 11.5 Kiểm chứng
 
 | Lệnh | Kết quả | So với lượt đầu |
@@ -435,7 +463,8 @@ tay ở lượt 3 (11.4).
 
 ### 11.6 Việc còn lại
 
-- Ca câu hỏi về khách sạn/phòng đã chọn cần một khách sạn công bố; việc đó cần Supabase Storage dùng được (dự án Storage cấu
-  hình hiện không phân giải DNS) và bật storage trong trạng thái runner. Tắt WARP khi chạy stack Supabase.
+- Trạng thái riêng tư gốc của runner vẫn đặt `SUPABASE_DEV_STORAGE_MODE=disabled`; lượt 4–5 chỉ bật trong bản chép. Nếu muốn
+  stack dev có upload ảnh/giấy tờ thường xuyên, người dùng tự đổi trong bản gốc. Tắt WARP khi chạy stack Supabase.
+- Kiểm thử tay nút xác nhận bộ lọc trên frontend chưa làm (smoke API đã phủ luồng `/confirmations`).
 - P7-005 và P7-035 (11.3).
 - Câu 5–8 (WRITE) ở mục 10 vẫn mở.

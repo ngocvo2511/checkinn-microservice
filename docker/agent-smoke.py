@@ -199,8 +199,8 @@ def main():
     parser.add_argument('--fixture', help='Private JSON file with email and password of an existing account (never printed)')
     parser.add_argument('--phase7', action='store_true', help='Also run the phase 7 typed READ cases (see the module docstring)')
     parser.add_argument('--city', default='Đà Lạt', help='City with published hotels on the target stack (phase 7)')
-    parser.add_argument('--check-in', help='dd/mm/yyyy for the dated phase 7 search (AVAILABILITY)')
-    parser.add_argument('--check-out', help='dd/mm/yyyy for the dated phase 7 search (AVAILABILITY)')
+    parser.add_argument('--check-in', help='yyyy-mm-dd for the dated phase 7 search (AVAILABILITY); written as d/m/yyyy in the sentence')
+    parser.add_argument('--check-out', help='yyyy-mm-dd for the dated phase 7 search (AVAILABILITY); written as d/m/yyyy in the sentence')
     args = parser.parse_args()
     gateway = args.gateway.rstrip('/')
 
