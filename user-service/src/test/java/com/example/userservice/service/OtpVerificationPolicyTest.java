@@ -11,7 +11,7 @@ import static org.mockito.Mockito.*;
 class OtpVerificationPolicyTest {
     @Test void fiveAttemptBudgetAppliesBeforeAndAfterIntermediateVerification() {
         for(boolean verified:List.of(false,true)) {
-            var repository=mock(OtpRepository.class);var service=new OtpService(repository,mock(org.springframework.amqp.rabbit.core.RabbitTemplate.class));
+            var repository=mock(OtpRepository.class);var service=new OtpService(repository,mock(org.springframework.amqp.rabbit.core.RabbitTemplate.class),mock(com.example.userservice.repository.OtpIssueLogRepository.class),mock(com.example.userservice.repository.OtpFailureLogRepository.class));
             var otp=Otp.builder().otpCode("123456").isVerified(verified).attemptCount(0).expiryTime(LocalDateTime.now().plusMinutes(5)).build();
             when(repository.findAllForUpdate("synthetic@example.invalid")).thenReturn(List.of(otp));
             for(int attempt=0;attempt<5;attempt++)assertFalse(service.verifyOtp("synthetic@example.invalid","incorrect"));
@@ -21,7 +21,7 @@ class OtpVerificationPolicyTest {
         }
     }
     @Test void correctIntermediateVerificationCanContinueToResetWithoutDeletingTheProof() {
-        var repository=mock(OtpRepository.class);var service=new OtpService(repository,mock(org.springframework.amqp.rabbit.core.RabbitTemplate.class));
+        var repository=mock(OtpRepository.class);var service=new OtpService(repository,mock(org.springframework.amqp.rabbit.core.RabbitTemplate.class),mock(com.example.userservice.repository.OtpIssueLogRepository.class),mock(com.example.userservice.repository.OtpFailureLogRepository.class));
         var otp=Otp.builder().otpCode("123456").isVerified(false).expiryTime(LocalDateTime.now().plusMinutes(5)).build();
         when(repository.findAllForUpdate("synthetic@example.invalid")).thenReturn(List.of(otp));
         assertTrue(service.verifyOtp("synthetic@example.invalid","123456"));assertTrue(otp.isVerified());

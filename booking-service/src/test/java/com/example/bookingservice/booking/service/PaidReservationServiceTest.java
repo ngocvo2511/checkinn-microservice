@@ -8,6 +8,8 @@ import com.example.bookingservice.integration.hotel.HotelAvailabilityClient;
 import com.example.bookingservice.payment.entity.Payment;
 import com.example.bookingservice.payment.enums.*;
 import com.example.bookingservice.payment.repository.PaymentRepository;
+import com.example.bookingservice.payment.refund.RefundRequest;
+import com.example.bookingservice.payment.refund.RefundRequestService;
 import org.junit.jupiter.api.*;
 import java.math.BigDecimal;
 import java.time.*;
@@ -20,7 +22,8 @@ class PaidReservationServiceTest {
     final PaymentRepository payments=mock(PaymentRepository.class);
     final HotelAvailabilityClient inventory=mock(HotelAvailabilityClient.class);
     final BookingService bookingService=mock(BookingService.class);
-    final PaidReservationService service=new PaidReservationService(bookings,payments,inventory,mock(com.example.bookingservice.messaging.HotelEventPublisher.class),bookingService);
+    final RefundRequestService refunds=mock(RefundRequestService.class);
+    final PaidReservationService service=new PaidReservationService(bookings,payments,inventory,mock(com.example.bookingservice.messaging.HotelEventPublisher.class),bookingService,refunds);
     Booking b; Payment p;
     @BeforeEach void setup() {
         b=Booking.builder().id(id("booking")).holdId(id("hold")).status(BookingStatus.PENDING_PAYMENT)
@@ -30,6 +33,10 @@ class PaidReservationServiceTest {
         p=Payment.builder().id(id("receipt")).bookingId(id("booking")).method(PaymentMethod.VNPAY).status(PaymentStatus.COMPLETED)
             .paidAt(LocalDateTime.now()).amount(BigDecimal.TEN).build();
         when(bookings.findByIdForUpdate(id("booking"))).thenReturn(Optional.of(b));when(payments.findById(id("receipt"))).thenReturn(Optional.of(p));
+        when(refunds.requestBySystem(any(),any())).thenAnswer(call -> systemRequest());
+    }
+    private static RefundRequest systemRequest() {
+        var request=new RefundRequest();request.setPaymentId(id("receipt"));request.setRequestedBy(RefundRequestService.SYSTEM_ACTOR);return request;
     }
     @Test void confirmsOriginalStockAndQueuesPointsWithoutMutatingCashReceipt() {
         var event=service.process(id("booking"));
@@ -56,13 +63,31 @@ class PaidReservationServiceTest {
     @Test void expiredOrMissingHoldNeedsReviewWithoutDiscardingMoneyOrBuyingReplacementRooms() {
         doThrow(new org.springframework.web.client.HttpClientErrorException(org.springframework.http.HttpStatus.CONFLICT)).when(inventory).confirmHold(id("hold"));
         service.process(id("booking"));assertThat(b.getPaidReservationStatus()).isEqualTo("V1_REVIEW_REQUIRED");
+        assertThat(b.getPaidReservationLastError()).isEqualTo("INVENTORY_RECONCILIATION_REQUIRED");
         assertThat(b.getPaidAmount()).isEqualByComparingTo(BigDecimal.TEN);verify(inventory,never()).holdRooms(any());verifyNoInteractions(bookingService);
+        verify(refunds,times(1)).requestBySystem(id("receipt"),"INVENTORY_REFUSED");
+        service.process(id("booking"));verify(refunds,times(1)).requestBySystem(any(),any());
     }
-    @Test void cancelledSourceWinsAndReleaseIsIdempotentWithoutInventingRefund() {
+    @Test void cancelledSourceWinsReleasesOnceAndOpensOneSystemRefund() {
         b.setStatus(BookingStatus.CANCELLED);assertThat(service.process(id("booking"))).isNull();service.process(id("booking"));
         verify(inventory,times(1)).cancelReservation(id("hold"));verify(inventory,never()).confirmHold(any());
-        assertThat(b.getPaidReservationStatus()).isEqualTo("V1_RELEASED");assertThat(p.getStatus()).isEqualTo(PaymentStatus.COMPLETED);
+        assertThat(b.getPaidReservationStatus()).isEqualTo(PaidReservationService.REFUND_PENDING);assertThat(p.getStatus()).isEqualTo(PaymentStatus.COMPLETED);
         assertThat(b.getPaidAmount()).isEqualByComparingTo(BigDecimal.TEN);verifyNoInteractions(bookingService);
+        verify(refunds,times(1)).requestBySystem(id("receipt"),"BOOKING_CANCELLED");
+    }
+    @Test void guestCancellationRefundKeepsTheReleasedState() {
+        var guestRequest=new RefundRequest();guestRequest.setRequestedBy(id("guest"));
+        when(refunds.requestBySystem(any(),any())).thenReturn(guestRequest);
+        b.setStatus(BookingStatus.CANCELLED);service.process(id("booking"));
+        assertThat(b.getPaidReservationStatus()).isEqualTo("V1_RELEASED");
+    }
+    @Test void releaseWithoutACompletedReceiptOpensNoRefund() {
+        p.setStatus(PaymentStatus.REFUNDED);b.setStatus(BookingStatus.CANCELLED);service.process(id("booking"));
+        assertThat(b.getPaidReservationStatus()).isEqualTo("V1_RELEASED");verifyNoInteractions(refunds);
+    }
+    @Test void transportFailureOpensNoRefund() {
+        doThrow(new org.springframework.web.client.ResourceAccessException("synthetic timeout")).when(inventory).confirmHold(id("hold"));
+        service.process(id("booking"));verifyNoInteractions(refunds);
     }
     @Test void historicalRowsAreNotPromotedAutomatically() {
         b.setPaidReservationStatus(null);assertThat(service.process(id("booking"))).isNull();verifyNoInteractions(inventory,payments,bookingService);
@@ -70,7 +95,7 @@ class PaidReservationServiceTest {
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(strings={"0","20"})
     void ambiguousReceivedMoneyNeedsReviewBeforeInventoryMutation(String amount) {
-        b.setPaidAmount(new BigDecimal(amount));service.process(id("booking"));assertThat(b.getPaidReservationStatus()).isEqualTo("V1_REVIEW_REQUIRED");verifyNoInteractions(inventory,bookingService);
+        b.setPaidAmount(new BigDecimal(amount));service.process(id("booking"));assertThat(b.getPaidReservationStatus()).isEqualTo("V1_REVIEW_REQUIRED");verifyNoInteractions(inventory,bookingService,refunds);
     }
     @Test void receiptMustBelongToThisBooking() {
         p.setBookingId(id("other-booking"));service.process(id("booking"));assertThat(b.getPaidReservationStatus()).isEqualTo("V1_REVIEW_REQUIRED");verifyNoInteractions(inventory);

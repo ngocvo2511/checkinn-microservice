@@ -30,9 +30,10 @@ class CatalogMediaIntegrationTest {
   }
   @Bean JpaTransactionManager transactionManager(jakarta.persistence.EntityManagerFactory factory){return new JpaTransactionManager(factory);}
   @Bean JdbcTemplate jdbc(DriverManagerDataSource source){return new JdbcTemplate(source);}
-  @Bean HotelGrpcServiceImpl rpc(HotelRepository hotels,RoomTypeRepository rooms,MediaAssetRepository media){
-   var roomService=new com.example.hotelservice.Room.service.RoomTypeServiceImpl(rooms,hotels,new com.fasterxml.jackson.databind.ObjectMapper(),mock(com.example.hotelservice.Room.service.RoomInventoryReviewService.class));
-   var mediaService=new com.example.hotelservice.MediaAsset.service.MediaServiceImpl(media,mock(com.example.hotelservice.MediaAsset.service.MediaClient.class),hotels,rooms,new com.example.hotelservice.MediaAsset.service.MediaMutationService(media,hotels,rooms));
+  @Bean HotelGrpcServiceImpl rpc(HotelRepository hotels,RoomTypeRepository rooms,MediaAssetRepository media,jakarta.persistence.EntityManagerFactory emf){
+   var revision=new com.example.hotelservice.Hotel.service.HotelRevision(new com.example.hotelservice.Hotel.service.AccommodationTypeService(hotels,mock(com.example.hotelservice.Hotel.repository.AccommodationTypeChangeRepository.class)),org.springframework.orm.jpa.SharedEntityManagerCreator.createSharedEntityManager(emf));
+   var roomService=new com.example.hotelservice.Room.service.RoomTypeServiceImpl(rooms,hotels,new com.fasterxml.jackson.databind.ObjectMapper(),mock(com.example.hotelservice.Room.service.RoomInventoryReviewService.class),revision);
+   var mediaService=new com.example.hotelservice.MediaAsset.service.MediaServiceImpl(media,mock(com.example.hotelservice.MediaAsset.service.MediaClient.class),hotels,rooms,new com.example.hotelservice.MediaAsset.service.MediaMutationService(media,rooms,revision));
    return new HotelGrpcServiceImpl(mock(com.example.hotelservice.Hotel.service.HotelService.class),roomService,mediaService,new com.fasterxml.jackson.databind.ObjectMapper());
   }
  }

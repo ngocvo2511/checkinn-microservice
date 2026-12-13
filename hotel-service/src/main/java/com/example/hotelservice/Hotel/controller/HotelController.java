@@ -259,13 +259,14 @@ public class HotelController {
     public ResponseEntity<?> rejectHotel(
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID hotelId,
+            @RequestParam(required = false) Long revision,
             @RequestBody HotelApproveRequest request
     ) {
         if(!verifyAdmin(jwt)){
             return ResponseEntity.status(403).body("Access denied");
         }
-        log.info("[HOTEL_CONTROLLER_REJECT] Reject hotel request received - hotelId: {}, note: {}", hotelId, request.note());
-        hotelService.rejectHotel(hotelId, request.note());
+        log.info("[HOTEL_CONTROLLER_REJECT] Reject hotel request received - hotelId: {}", hotelId);
+        hotelService.rejectHotel(hotelId, revision, request.note());
         return ResponseEntity.ok("Hotel rejected: " + request.note());
     }
 

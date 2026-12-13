@@ -12,4 +12,5 @@ import lombok.NoArgsConstructor;
 public class VerifyOtpRequest {
     private String email;
     private String otpCode;
+    private String purpose;
 }

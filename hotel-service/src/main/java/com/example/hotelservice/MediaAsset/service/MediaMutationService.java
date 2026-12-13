@@ -3,7 +3,6 @@ package com.example.hotelservice.MediaAsset.service;
 import com.example.hotelservice.MediaAsset.entity.MediaAsset;
 import com.example.hotelservice.MediaAsset.enums.MediaTargetType;
 import com.example.hotelservice.MediaAsset.repository.MediaAssetRepository;
-import com.example.hotelservice.Hotel.repository.HotelRepository;
 import com.example.hotelservice.Room.repository.RoomTypeRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -21,8 +20,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class MediaMutationService {
     private final MediaAssetRepository assets;
-    private final HotelRepository hotels;
     private final RoomTypeRepository rooms;
+    private final com.example.hotelservice.Hotel.service.HotelRevision hotelRevision;
 
     private JwtAuthenticationToken actor() {
         if (SecurityContextHolder.getContext().getAuthentication() instanceof JwtAuthenticationToken actor) return actor;
@@ -33,7 +32,7 @@ public class MediaMutationService {
         UUID hotelId = type == MediaTargetType.ROOM_TYPE
                 ? rooms.findHotelIdById(targetId).orElseThrow(() -> new EntityNotFoundException("Room not found")) : targetId;
         // Lock the parent before the child; draft deletion uses the same parent lock.
-        var hotel = hotels.findForUpdate(hotelId).orElseThrow(() -> new EntityNotFoundException("Hotel not found"));
+        var hotel = hotelRevision.touch(hotelId);
         if (!"ADMIN".equals(actor.getToken().getClaimAsString("role"))
                 && !Objects.equals(hotel.getOwnerId(), UUID.fromString(actor.getToken().getSubject())))
             throw new SecurityException("You do not own the media's hotel");

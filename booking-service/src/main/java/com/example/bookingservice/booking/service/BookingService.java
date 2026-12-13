@@ -162,6 +162,9 @@ public class BookingService {
         if(org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive())
             org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(compensation);
         try {
+        if (keyHash != null && isRetired(holdResponse)) {
+            throw new IdempotencyKeyRetiredException();
+        }
         requireHoldResponse(holdResponse, null);
         // Calculate total amount
         BigDecimal totalAmount = request.getItems().stream()
@@ -427,9 +430,8 @@ public class BookingService {
                 || (booking.getStatus() == BookingStatus.CHECKED_IN && status == BookingStatus.CHECKED_OUT)
                 || (booking.getStatus() == BookingStatus.CONFIRMED && status == BookingStatus.NO_SHOW);
         if (!stayTransition) throw new IllegalArgumentException("Unsupported stay transition; use payment or cancellation workflow");
+        requireStayDates(booking, status, cancellationPolicy.today());
         if (status == BookingStatus.NO_SHOW && booking.getOnsiteReservationStatus() != null) {
-            if (booking.getCheckInDate() == null || booking.getCheckInDate().isAfter(cancellationPolicy.today()))
-                throw new IllegalArgumentException("Cannot record no-show before the arrival date");
             queueOnsiteRelease(booking);
             var payment = paymentRepository.findFirstByBookingIdOrderByCreatedAtDesc(bookingId).orElse(null);
             if (payment != null && payment.getStatus() == com.example.bookingservice.payment.enums.PaymentStatus.ONSITE_PENDING) {
@@ -443,6 +445,14 @@ public class BookingService {
         publishStatusEvent(booking, status.name());
         log.debug("[UPDATE_BOOKING_STATUS] Booking status updated successfully - bookingId: {}, status: {}", bookingId, status);
         return toBookingResponse(booking);
+    }
+
+    // Same rule for prepaid and pay-at-hotel stays; the host UI computes its actions from this table.
+    private static void requireStayDates(Booking booking, BookingStatus target, LocalDate today) {
+        LocalDate checkIn = booking.getCheckInDate();
+        if (checkIn == null || today.isBefore(checkIn)) throw new StayTransitionRefusedException(StayTransitionRefusedException.BEFORE_ARRIVAL);
+        if (target == BookingStatus.CHECKED_IN && (booking.getCheckOutDate() == null || !today.isBefore(booking.getCheckOutDate())))
+            throw new StayTransitionRefusedException(StayTransitionRefusedException.AFTER_DEPARTURE);
     }
 
     @Transactional
@@ -471,6 +481,9 @@ public class BookingService {
             throw new IllegalArgumentException("Cannot cancel booking with status: " + booking.getStatus());
         }
         var payment = paymentRepository.findFirstByBookingIdOrderByCreatedAtDesc(bookingId).orElse(null);
+        // Unapplied duplicates carry their own system refund request; cancellation refunds the applied receipt.
+        if (payment != null && payment.isUnapplied())
+            payment = paymentRepository.findFirstByBookingIdAndUnappliedFalseOrderByCreatedAtDesc(bookingId).orElse(null);
         boolean paid = (booking.getPaidAmount() != null && booking.getPaidAmount().signum() > 0)
                 || (payment != null && payment.getStatus() == com.example.bookingservice.payment.enums.PaymentStatus.COMPLETED);
         if (!reviewed && ((paid && !cancellationPolicy.freeCancellationAllowed(booking))
@@ -630,6 +643,11 @@ public class BookingService {
         LocalDateTime expiry = parseHoldExpiry(hold);
         if (!expiry.isAfter(LocalDateTime.now())) throw holdConflict("Booking hold has expired");
         return booking;
+    }
+
+    private static boolean isRetired(HoldResponse hold) {
+        return hold != null && hold.status() != null
+                && java.util.Set.of("RELEASED", "EXPIRED", "CANCELLED").contains(hold.status());
     }
 
     private void requireHoldResponse(HoldResponse hold, UUID expectedId) {

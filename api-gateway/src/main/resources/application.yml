@@ -1,5 +1,7 @@
 server:
   port: 8080
+  # Remote address must stay the socket peer; client IP trust is decided only by gateway.trusted-proxies.
+  forward-headers-strategy: none
 
 spring:
   application:
@@ -15,7 +17,9 @@ spring:
         response-timeout: ${GATEWAY_RESPONSE_TIMEOUT:20s}
       discovery:
         locator:
-          enabled: true
+          # Every service is reachable only through the explicit routes below; the auto-created
+          # /<service-id>/** routes would expose internal and unthrottled endpoints.
+          enabled: false
           lower-case-service-id: true
           # travel-social-service is reachable only through the explicit /api/social/** routes below, which
           # carry the rate limiters. An auto-created /travel-social-service/** route would bypass them.
@@ -38,6 +42,39 @@ spring:
               - "Retry-After"
             allowCredentials: true
       routes:
+        # Unauthenticated account endpoints: 10 requests/min per client IP per group (1 token/s, 6 per request, burst 60).
+        - id: auth-login
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/login
+          filters:
+            - RewritePath=/api/auth/(?<segment>.*), /$\{segment}
+            - name: RequestRateLimiter
+              args: {redis-rate-limiter.replenishRate: 1, redis-rate-limiter.burstCapacity: "${AUTH_RATE_LIMIT_BURST:60}", redis-rate-limiter.requestedTokens: "${AUTH_RATE_LIMIT_TOKENS:6}", key-resolver: "#{@clientIpKeyResolver}"}
+        - id: auth-register
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/register, /api/auth/register-owner
+          filters:
+            - RewritePath=/api/auth/(?<segment>.*), /$\{segment}
+            - name: RequestRateLimiter
+              args: {redis-rate-limiter.replenishRate: 1, redis-rate-limiter.burstCapacity: "${AUTH_RATE_LIMIT_BURST:60}", redis-rate-limiter.requestedTokens: "${AUTH_RATE_LIMIT_TOKENS:6}", key-resolver: "#{@clientIpKeyResolver}"}
+        - id: auth-otp
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/otp/**
+          filters:
+            - RewritePath=/api/auth/(?<segment>.*), /$\{segment}
+            - name: RequestRateLimiter
+              args: {redis-rate-limiter.replenishRate: 1, redis-rate-limiter.burstCapacity: "${AUTH_RATE_LIMIT_BURST:60}", redis-rate-limiter.requestedTokens: "${AUTH_RATE_LIMIT_TOKENS:6}", key-resolver: "#{@clientIpKeyResolver}"}
+        - id: auth-password-reset
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/forgot-password, /api/auth/reset-password
+          filters:
+            - RewritePath=/api/auth/(?<segment>.*), /$\{segment}
+            - name: RequestRateLimiter
+              args: {redis-rate-limiter.replenishRate: 1, redis-rate-limiter.burstCapacity: "${AUTH_RATE_LIMIT_BURST:60}", redis-rate-limiter.requestedTokens: "${AUTH_RATE_LIMIT_TOKENS:6}", key-resolver: "#{@clientIpKeyResolver}"}
         - id: auth-service
           uri: lb://auth-service
           predicates:
@@ -185,3 +222,7 @@ management:
 # Shared JWT secret, used only to key social rate limits by verified subject (see RateLimitKeyConfig).
 jwt:
   secret: ${SECRET_KEY:}
+
+gateway:
+  # Proxies whose X-Forwarded-For is believed when keying rate limits; empty means use the socket address only.
+  trusted-proxies: ${GATEWAY_TRUSTED_PROXIES:}

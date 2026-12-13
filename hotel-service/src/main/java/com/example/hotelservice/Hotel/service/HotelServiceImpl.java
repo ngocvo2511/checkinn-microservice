@@ -72,6 +72,7 @@ public class HotelServiceImpl implements HotelService {
     private final ObjectMapper objectMapper;
     private final HotelMapper hotelMapper;
     private final MediaAssetRepository mediaAssetRepository;
+    private final HotelRevision hotelRevision;
 
     // ========== CREATE HOTEL ==========
     @Override
@@ -165,10 +166,11 @@ public class HotelServiceImpl implements HotelService {
     public Hotel updateHotel(UUID hotelId, HotelUpdateRequest request, UUID ownerId) {
         com.example.hotelservice.validation.InputValidation.require(request);
         log.info("[UPDATE_HOTEL] Updating hotel - hotelId: {}, ownerId: {}", hotelId, ownerId);
-        Hotel hotel = accommodationTypes.lockHotel(hotelId);
+        Hotel hotel = hotelRevision.touch(hotelId);
 
         if (!hotel.getOwnerId().equals(ownerId))
             throw new SecurityException("Bạn không có quyền cập nhật khách sạn này.");
+        if (hasLegalFields(request)) requireDirectLegalEdit(hotel);
 
         boolean cityChanged = request.cityId() != null && !request.cityId().equals(hotel.getCityId());
         if (cityChanged && request.address() == null)
@@ -371,10 +373,11 @@ public class HotelServiceImpl implements HotelService {
             MultipartFile ownerIdentityBack
     ) {
         log.info("[UPLOAD_HOTEL_DOCUMENTS_REQUESTED]");
-        Hotel hotel = getById(hotelId);
-        if (!hotel.getOwnerId().equals(ownerId)) {
+        Hotel current = getById(hotelId);
+        if (!current.getOwnerId().equals(ownerId)) {
             throw new org.springframework.security.access.AccessDeniedException("Bạn không có quyền cập nhật giấy tờ của khách sạn này.");
         }
+        requireDirectLegalEdit(current);
 
         try {
             CompletableFuture<String> licenseFuture = CompletableFuture.supplyAsync(
@@ -387,6 +390,9 @@ public class HotelServiceImpl implements HotelService {
                     () -> uploadDocumentSafe(ownerIdentityBack, "id_back", hotelId));
 
             CompletableFuture.allOf(licenseFuture, operationFuture, frontFuture, backFuture).join();
+            // Storage runs before the row lock; status may have moved to APPROVED meanwhile, so reload under the lock.
+            Hotel hotel = hotelRevision.touchCurrent(hotelId);
+            requireDirectLegalEdit(hotel);
 
             String licensePath = licenseFuture.join();
             if (licensePath != null) {
@@ -416,6 +422,8 @@ public class HotelServiceImpl implements HotelService {
             hotel = hotelRepository.save(hotel);
             log.info("[UPLOAD_HOTEL_DOCUMENTS_METADATA_STAGED]");
             return hotel;
+        } catch (LegalChangeReviewRequiredException | EntityNotFoundException domain) {
+            throw domain;
         } catch (CompletionException ce) {
             Throwable cause = ce.getCause() != null ? ce.getCause() : ce;
             if(cause instanceof org.springframework.web.server.ResponseStatusException classified)throw classified;
@@ -532,9 +540,14 @@ public class HotelServiceImpl implements HotelService {
 
     // ========== ADMIN: REJECT ==========
     @Override @Transactional
-    public void rejectHotel(UUID hotelId, String note) {
-        log.info("[REJECT_HOTEL] Rejecting hotel - hotelId: {}, note: {}", hotelId, note);
-        Hotel hotel = getById(hotelId);
+    public void rejectHotel(UUID hotelId, Long expectedRevision, String note) {
+        log.info("[REJECT_HOTEL] Rejecting hotel - hotelId: {}", hotelId);
+        Hotel hotel = accommodationTypes.lockHotel(hotelId);
+        if (expectedRevision == null)
+            log.warn("[REJECT_HOTEL] Reject without revision accepted for legacy clients - hotelId: {}", hotelId);
+        if (hotel.getApprovedStatus() != HotelApprovalStatus.PENDING
+                || (expectedRevision != null && hotel.getRevision() != expectedRevision))
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"Thông tin đã thay đổi. Hãy tải lại trước khi từ chối.");
         hotel.setApprovedStatus(HotelApprovalStatus.REJECTED);
         hotel.setRejectionReason(note);
         hotel.setIsActive(false);
@@ -570,7 +583,7 @@ public class HotelServiceImpl implements HotelService {
     @Transactional
     public Hotel updateAmenities(UUID hotelId, List<AmenityRequest> amenityCategories, UUID ownerId) {
         com.example.hotelservice.validation.InputValidation.requireItems(amenityCategories,"amenityCategories");
-        Hotel hotel = hotelRepository.findForUpdate(hotelId).orElseThrow(() -> new EntityNotFoundException("Không tìm thấy khách sạn."));
+        Hotel hotel = hotelRevision.touch(hotelId);
 
         if (!hotel.getOwnerId().equals(ownerId))
             throw new SecurityException("Bạn không có quyền cập nhật tiện ích của khách sạn này.");
@@ -610,7 +623,7 @@ public class HotelServiceImpl implements HotelService {
     @Transactional
     public Hotel addAmenityCategory(UUID hotelId, AmenityRequest amenityRequest, UUID ownerId) {
         com.example.hotelservice.validation.InputValidation.require(amenityRequest);
-        Hotel hotel = hotelRepository.findForUpdate(hotelId).orElseThrow(() -> new EntityNotFoundException("Không tìm thấy khách sạn."));
+        Hotel hotel = hotelRevision.touch(hotelId);
 
         if (!hotel.getOwnerId().equals(ownerId))
             throw new SecurityException("Bạn không có quyền thêm tiện ích vào khách sạn này.");
@@ -641,7 +654,7 @@ public class HotelServiceImpl implements HotelService {
     @Override
     @Transactional
     public Hotel clearAmenities(UUID hotelId, UUID ownerId) {
-        Hotel hotel = hotelRepository.findForUpdate(hotelId).orElseThrow(() -> new EntityNotFoundException("Không tìm thấy khách sạn."));
+        Hotel hotel = hotelRevision.touch(hotelId);
 
         if (!hotel.getOwnerId().equals(ownerId))
             throw new SecurityException("Bạn không có quyền xóa tiện ích của khách sạn này.");
@@ -655,7 +668,7 @@ public class HotelServiceImpl implements HotelService {
     @Override
     @Transactional
     public Hotel removeAmenityCategory(UUID hotelId, String categoryTitle, UUID ownerId) {
-        Hotel hotel = hotelRepository.findForUpdate(hotelId).orElseThrow(() -> new EntityNotFoundException("Không tìm thấy khách sạn."));
+        Hotel hotel = hotelRevision.touch(hotelId);
 
         if (!hotel.getOwnerId().equals(ownerId))
             throw new SecurityException("Bạn không có quyền xóa tiện ích của khách sạn này.");
@@ -679,7 +692,7 @@ public class HotelServiceImpl implements HotelService {
     @Transactional
     public Hotel updatePolicies(UUID hotelId, List<PolicyRequest> policies, UUID ownerId) {
         com.example.hotelservice.validation.InputValidation.requireItems(policies,"policies");
-        Hotel hotel = accommodationTypes.lockHotel(hotelId);
+        Hotel hotel = hotelRevision.touch(hotelId);
 
         if (!hotel.getOwnerId().equals(ownerId))
             throw new SecurityException("Bạn không có quyền cập nhật chính sách của khách sạn này.");
@@ -710,7 +723,7 @@ public class HotelServiceImpl implements HotelService {
     @Transactional
     public Hotel addPolicy(UUID hotelId, PolicyRequest policyRequest, UUID ownerId) {
         com.example.hotelservice.validation.InputValidation.require(policyRequest);
-        Hotel hotel = accommodationTypes.lockHotel(hotelId);
+        Hotel hotel = hotelRevision.touch(hotelId);
 
         if (!hotel.getOwnerId().equals(ownerId))
             throw new SecurityException("Bạn không có quyền thêm chính sách cho khách sạn này.");
@@ -734,7 +747,7 @@ public class HotelServiceImpl implements HotelService {
     @Override
     @Transactional
     public Hotel clearPolicies(UUID hotelId, UUID ownerId) {
-        Hotel hotel = accommodationTypes.lockHotel(hotelId);
+        Hotel hotel = hotelRevision.touch(hotelId);
 
         if (!hotel.getOwnerId().equals(ownerId))
             throw new SecurityException("Bạn không có quyền xóa chính sách của khách sạn này.");
@@ -747,7 +760,7 @@ public class HotelServiceImpl implements HotelService {
     @Override
     @Transactional
     public Hotel removePolicy(UUID hotelId, UUID policyId, UUID ownerId) {
-        Hotel hotel = accommodationTypes.lockHotel(hotelId);
+        Hotel hotel = hotelRevision.touch(hotelId);
 
         if (!hotel.getOwnerId().equals(ownerId))
             throw new SecurityException("Bạn không có quyền xóa chính sách của khách sạn này.");
@@ -766,7 +779,7 @@ public class HotelServiceImpl implements HotelService {
     @Transactional
     public Hotel updateQuestions(UUID hotelId, List<QuestionRequest> questions, UUID ownerId) {
         com.example.hotelservice.validation.InputValidation.requireItems(questions,"questions");
-        Hotel hotel = accommodationTypes.lockHotel(hotelId);
+        Hotel hotel = hotelRevision.touch(hotelId);
 
         if (!hotel.getOwnerId().equals(ownerId))
             throw new SecurityException("Bạn không có quyền cập nhật câu hỏi của khách sạn này.");
@@ -793,7 +806,7 @@ public class HotelServiceImpl implements HotelService {
     @Transactional
     public Hotel addQuestion(UUID hotelId, QuestionRequest questionRequest, UUID ownerId) {
         com.example.hotelservice.validation.InputValidation.require(questionRequest);
-        Hotel hotel = accommodationTypes.lockHotel(hotelId);
+        Hotel hotel = hotelRevision.touch(hotelId);
 
         if (!hotel.getOwnerId().equals(ownerId))
             throw new SecurityException("Bạn không có quyền thêm câu hỏi cho khách sạn này.");
@@ -813,7 +826,7 @@ public class HotelServiceImpl implements HotelService {
     @Override
     @Transactional
     public Hotel clearQuestions(UUID hotelId, UUID ownerId) {
-        Hotel hotel = accommodationTypes.lockHotel(hotelId);
+        Hotel hotel = hotelRevision.touch(hotelId);
 
         if (!hotel.getOwnerId().equals(ownerId))
             throw new SecurityException("Bạn không có quyền xóa câu hỏi của khách sạn này.");
@@ -826,7 +839,7 @@ public class HotelServiceImpl implements HotelService {
     @Override
     @Transactional
     public Hotel removeQuestion(UUID hotelId, UUID questionId, UUID ownerId) {
-        Hotel hotel = accommodationTypes.lockHotel(hotelId);
+        Hotel hotel = hotelRevision.touch(hotelId);
 
         if (!hotel.getOwnerId().equals(ownerId))
             throw new SecurityException("Bạn không có quyền xóa câu hỏi của khách sạn này.");
@@ -838,6 +851,15 @@ public class HotelServiceImpl implements HotelService {
         questionRepository.delete(question);
 
         return hotel;
+    }
+
+    private static boolean hasLegalFields(HotelUpdateRequest request) {
+        return request.businessLicenseNumber() != null || request.taxId() != null
+                || request.operationLicenseNumber() != null || request.ownerIdentityNumber() != null;
+    }
+
+    private static void requireDirectLegalEdit(Hotel hotel) {
+        if (hotel.getApprovedStatus() == HotelApprovalStatus.APPROVED) throw new LegalChangeReviewRequiredException();
     }
 
     private HotelAddressDto resolveAddress(HotelAddressDto address) {

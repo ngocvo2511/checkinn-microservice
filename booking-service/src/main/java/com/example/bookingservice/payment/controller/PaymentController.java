@@ -4,12 +4,10 @@ import com.example.bookingservice.payment.dto.CreatePaymentRequest;
 import com.example.bookingservice.payment.dto.PaymentResponse;
 import com.example.bookingservice.payment.service.PaymentService;
 import com.example.bookingservice.payment.dto.VnPayInitResponse;
-import com.example.bookingservice.payment.vnpay.VnPayProperties;
-import com.example.bookingservice.payment.vnpay.VnPayUtil;
-import com.example.bookingservice.payment.repository.PaymentRepository;
-import com.example.bookingservice.payment.enums.PaymentMethod;
-import java.math.BigDecimal;
+import com.example.bookingservice.api.ApiErrorSupport;
+import com.example.bookingservice.payment.vnpay.VnPayCallbackHandler;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -19,11 +17,11 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/payments")
 @RequiredArgsConstructor
+@Slf4j
 public class PaymentController {
 
     private final PaymentService paymentService;
-    private final VnPayProperties vnPayProperties;
-    private final PaymentRepository paymentRepository;
+    private final VnPayCallbackHandler callbackHandler;
 
     @PostMapping
     @PreAuthorize("@bookingAccess.canPay(authentication, #request.bookingId)")
@@ -50,61 +48,42 @@ public class PaymentController {
 
     @GetMapping("/vnpay/return")
     public ResponseEntity<?> vnpayReturn(@RequestParam Map<String, String> queryParams) {
-        if (vnPayProperties.getHashSecret() == null || vnPayProperties.getHashSecret().isBlank()
-                || vnPayProperties.getTmnCode() == null || vnPayProperties.getTmnCode().isBlank()) {
-            return com.example.bookingservice.api.ApiErrorSupport.respond(503, "Payment provider is not configured");
-        }
-        // Verify secure hash
-        String secureHash = queryParams.get("vnp_SecureHash");
-        Map<String, String> paramsForHash = new java.util.HashMap<>(queryParams);
-        paramsForHash.remove("vnp_SecureHash");
-        paramsForHash.remove("vnp_SecureHashType");
-        String data = VnPayUtil.buildQuery(paramsForHash);
-        String expected = VnPayUtil.hmacSHA512(vnPayProperties.getHashSecret(), data);
-        if (secureHash == null || !secureHash.equalsIgnoreCase(expected)) {
-            return com.example.bookingservice.api.ApiErrorSupport.respond(400, "Invalid payment callback");
-        }
-
-        String orderId = queryParams.get("vnp_TxnRef");
-        String responseCode = queryParams.get("vnp_ResponseCode");
-        String transactionNo = queryParams.get("vnp_TransactionNo");
-        String amount = queryParams.get("vnp_Amount");
-        String transactionStatus = queryParams.get("vnp_TransactionStatus");
-        if (!vnPayProperties.getTmnCode().equals(queryParams.get("vnp_TmnCode"))
-                || orderId == null || orderId.isBlank()
-                || responseCode == null || !responseCode.matches("[0-9]{2}")
-                || transactionStatus == null || !transactionStatus.matches("[0-9]{2}")
-                || amount == null || !amount.matches("[0-9]{1,12}")
-                || transactionNo == null || !transactionNo.matches("[0-9]{1,15}")
-                || ("00".equals(responseCode) && (!"00".equals(transactionStatus) || "0".equals(transactionNo)))) {
-            return com.example.bookingservice.api.ApiErrorSupport.respond(400, "Invalid payment callback");
-        }
-        java.time.Instant transactionAt = null;
-        String payDate = queryParams.get("vnp_PayDate");
-        if (payDate != null) {
-            if (!payDate.matches("[0-9]{14}")) return com.example.bookingservice.api.ApiErrorSupport.respond(400, "Invalid payment callback");
-            try {
-                transactionAt = java.time.LocalDateTime.parse(payDate,
-                        java.time.format.DateTimeFormatter.ofPattern("uuuuMMddHHmmss")
-                                .withResolverStyle(java.time.format.ResolverStyle.STRICT))
-                        .toInstant(java.time.ZoneOffset.ofHours(7));
-            } catch (java.time.DateTimeException invalidDate) {
-                return com.example.bookingservice.api.ApiErrorSupport.respond(400, "Invalid payment callback");
-            }
-        }
-        var payment = paymentRepository.findByVnpayOrderId(orderId).orElse(null);
-        if (payment == null) return com.example.bookingservice.api.ApiErrorSupport.respond(404, "Payment not found");
-        if (payment.getMethod() != PaymentMethod.VNPAY || payment.getAmount() == null
-                || payment.getAmount().signum() <= 0
-                || new BigDecimal(amount).compareTo(payment.getAmount().multiply(BigDecimal.valueOf(100))) != 0) {
-            return com.example.bookingservice.api.ApiErrorSupport.respond(400, "Invalid payment callback");
-        }
         try {
-            PaymentResponse result = paymentService.processVNPayCallback(orderId, responseCode, transactionNo, transactionAt);
-            return ResponseEntity.ok(result);
+            return switch (callbackHandler.handle(queryParams)) {
+                case VnPayCallbackHandler.Result.Handled handled -> ResponseEntity.ok(handled.outcome().payment());
+                case VnPayCallbackHandler.Result.Rejected rejected -> switch (rejected.rejection()) {
+                    case NOT_CONFIGURED -> ApiErrorSupport.respond(503, "Payment provider is not configured");
+                    case NOT_FOUND -> ApiErrorSupport.respond(404, "Payment not found");
+                    case BAD_SIGNATURE, MALFORMED, WRONG_AMOUNT -> ApiErrorSupport.respond(400, "Invalid payment callback");
+                };
+            };
         } catch (IllegalArgumentException e) {
-            return com.example.bookingservice.api.ApiErrorSupport.respond(404, "Payment not found");
+            return ApiErrorSupport.respond(404, "Payment not found");
         }
+    }
+
+    /** VNPay always gets HTTP 200 with its own RspCode; any other answer only makes it retry. */
+    @GetMapping("/vnpay/ipn")
+    public Map<String, String> vnpayIpn(@RequestParam Map<String, String> queryParams) {
+        try {
+            return switch (callbackHandler.handle(queryParams)) {
+                case VnPayCallbackHandler.Result.Handled handled -> handled.outcome().replay()
+                        ? ipn("02", "Order already confirmed") : ipn("00", "Confirm Success");
+                case VnPayCallbackHandler.Result.Rejected rejected -> switch (rejected.rejection()) {
+                    case BAD_SIGNATURE -> ipn("97", "Invalid signature");
+                    case NOT_FOUND -> ipn("01", "Order not found");
+                    case WRONG_AMOUNT -> ipn("04", "Invalid amount");
+                    case NOT_CONFIGURED, MALFORMED -> ipn("99", "Invalid request");
+                };
+            };
+        } catch (RuntimeException failed) {
+            log.error("[VNPAY_IPN_FAILED] type: {}", failed.getClass().getSimpleName());
+            return ipn("99", "Unknown error");
+        }
+    }
+
+    private static Map<String, String> ipn(String rspCode, String message) {
+        return Map.of("RspCode", rspCode, "Message", message);
     }
 
     @GetMapping("/{id}")

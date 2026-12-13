@@ -27,6 +27,9 @@ public class AuthService {
     private final TokenRevocationService tokenRevocationService;
     private final RefreshTokenStore refreshTokenStore;
 
+    @org.springframework.beans.factory.annotation.Value("${auth.register.issue-session:false}")
+    private boolean issueSessionOnRegister = false;
+
     public AuthenticatedSession register(RegisterRequestDto request, UserRole userRole) {
         logger.debug("[REGISTER] User registration attempt - role: {}", userRole);
         try {
@@ -44,21 +47,12 @@ public class AuthService {
             logger.debug("[REGISTER] User account created successfully - userId: {}", user.getId());
             MDC.put("userId", user.getId());
 
-            logger.debug("[REGISTER] Generating JWT token for userId: {}", user.getId());
-            String token = jwtService.generateToken(UUID.fromString(user.getId()), user.getRole(), user.getSessionGeneration());
-            RefreshTokenStore.IssuedToken refresh = refreshTokenStore.issue(UUID.fromString(user.getId()), user.getSessionGeneration());
-
+            if (!issueSessionOnRegister) {
+                logger.debug("[REGISTER] Registration successful, session deferred until verification - userId: {}", user.getId());
+                return new AuthenticatedSession(AuthResponseDto.builder().email(user.getEmail()).emailVerified(false).build(), null);
+            }
             logger.debug("[REGISTER] Registration successful - userId: {}", user.getId());
-
-            return new AuthenticatedSession(AuthResponseDto.builder()
-                    .token(token)
-                    .expiresIn(jwtService.getAccessTtlSeconds())
-                    .userId(UUID.fromString(user.getId()))
-                    .email(user.getEmail())
-                    .fullName(user.getFullName())
-                    .role(user.getRole())
-                    .emailVerified(false)
-                    .build(), refresh);
+            return sessionFor(user, false, user.getSessionGeneration());
 
         } catch (StatusRuntimeException e) {
             if(accountUnavailable(e))
@@ -74,6 +68,45 @@ public class AuthService {
         } finally {
             MDC.remove("userId");
         }
+    }
+
+    /** Returns null when the account cannot get a session. The id comes from user-service's reply to an OTP verification it just accepted, never from the client. */
+    public AuthenticatedSession sessionAfterVerification(UUID userId) {
+        try {
+            UserResponse user = userGrpcClient.getUserById(userId);
+            MDC.put("userId", user.getId());
+            // getUserById does not carry the session generation; use the current one so earlier resets do not void this session.
+            return sessionFor(user, true, tokenRevocationService.currentGeneration(userId));
+        } catch (StatusRuntimeException e) {
+            if (e.getStatus().getCode() == io.grpc.Status.Code.NOT_FOUND || e.getStatus().getCode() == io.grpc.Status.Code.FAILED_PRECONDITION) {
+                logger.warn("[OTP_SESSION] Account not eligible for a session - status: {}", e.getStatus().getCode());
+                return null;
+            }
+            logger.error("[OTP_SESSION] Account lookup failed - status: {}", e.getStatus().getCode());
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "User account service temporarily unavailable");
+        } catch (ResponseStatusException e) {
+            throw e;
+        } catch (Exception e) {
+            logger.error("[OTP_SESSION] Session issue failed - errorType: {}", e.getClass().getSimpleName());
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Authentication temporarily unavailable");
+        } finally {
+            MDC.remove("userId");
+        }
+    }
+
+    private AuthenticatedSession sessionFor(UserResponse user, boolean emailVerified, String generation) {
+        UUID userId = UUID.fromString(user.getId());
+        String token = jwtService.generateToken(userId, user.getRole(), generation);
+        RefreshTokenStore.IssuedToken refresh = refreshTokenStore.issue(userId, generation);
+        return new AuthenticatedSession(AuthResponseDto.builder()
+                .token(token)
+                .expiresIn(jwtService.getAccessTtlSeconds())
+                .userId(userId)
+                .email(user.getEmail())
+                .fullName(user.getFullName())
+                .role(user.getRole())
+                .emailVerified(emailVerified)
+                .build(), refresh);
     }
 
     public AuthenticatedSession login(LoginRequestDto request) {

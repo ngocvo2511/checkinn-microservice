@@ -31,7 +31,7 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     Optional<User> findByEmailOrUsername(String email, String username);
     @org.springframework.data.jpa.repository.Modifying
-    @org.springframework.data.jpa.repository.Query("update User u set u.isEmailVerified=true where u.email=:email")
+    @org.springframework.data.jpa.repository.Query("update User u set u.isEmailVerified=true where u.email=:email and u.isEmailVerified=false")
     int markEmailVerified(@org.springframework.data.repository.query.Param("email") String email);
 
 }

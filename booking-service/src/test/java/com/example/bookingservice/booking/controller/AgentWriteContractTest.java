@@ -55,7 +55,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.cloud.config.enabled=false", "spring.cloud.discovery.enabled=false",
         "spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration"})
 @Import({com.example.bookingservice.admission.DisabledAdmissionConfig.class, SecurityConfig.class, JwtFilter.class, BookingAccess.class, com.example.bookingservice.booking.service.CancellationPolicy.class,
-        com.example.bookingservice.config.ApiJsonConfig.class})
+        com.example.bookingservice.config.ApiJsonConfig.class, com.example.bookingservice.payment.vnpay.VnPayCallbackHandler.class})
 class AgentWriteContractTest {
     private static final UUID CUSTOMER = UUID.fromString("00000000-0000-0000-0000-000000000091");
     private static final UUID OTHER = UUID.fromString("00000000-0000-0000-0000-000000000092");

@@ -64,6 +64,12 @@ public class BookingAccess {
         return isSelf(actor, booking.getUserId()) || canManageHotel(actor, booking.getHotelId());
     }
 
+    // Hotel owners record stays through status transitions; cancelling on the guest's behalf is not theirs to do.
+    public boolean canCancel(Authentication actor, String bookingId) {
+        Booking booking = requireBooking(bookingId);
+        return isAdmin(actor) || isSelf(actor, booking.getUserId());
+    }
+
     public boolean canManage(Authentication actor, String bookingId) {
         return canManageHotel(actor, requireBooking(bookingId).getHotelId());
     }
@@ -89,6 +95,7 @@ public class BookingAccess {
     public boolean canListUser(Authentication a, java.util.UUID id) { return canListUser(a, text(id)); }
     public boolean canManageHotel(Authentication a, java.util.UUID id) { return canManageHotel(a, text(id)); }
     public boolean canRead(Authentication a, java.util.UUID id) { return canRead(a, text(id)); }
+    public boolean canCancel(Authentication a, java.util.UUID id) { return canCancel(a, text(id)); }
     public boolean canManage(Authentication a, java.util.UUID id) { return canManage(a, text(id)); }
     public boolean canPay(Authentication a, java.util.UUID id) { return canPay(a, text(id)); }
     public boolean canReadPayment(Authentication a, java.util.UUID id) { return canReadPayment(a, text(id)); }

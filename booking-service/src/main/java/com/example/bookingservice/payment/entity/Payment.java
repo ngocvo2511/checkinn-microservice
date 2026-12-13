@@ -61,6 +61,14 @@ public class Payment {
 
     private LocalDateTime paidAt;
 
+    @Column(name = "replaced_by")
+    private UUID replacedBy;
+
+    // Parked for refund without entering booking.paidAmount; refunds of it must not touch paidAmount.
+    @Column(name = "unapplied", nullable = false)
+    @Builder.Default
+    private boolean unapplied = false;
+
     // Proven transaction time; legacy paidAt is a receipt-processing clock and cannot be backfilled.
     @Column(name = "transaction_occurred_at")
     private java.time.Instant transactionOccurredAt;

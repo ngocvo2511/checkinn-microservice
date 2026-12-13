@@ -48,6 +48,15 @@ public class GlobalExceptionHandler {
         return response;
     }
 
+    @ExceptionHandler(com.example.hotelservice.Hotel.service.LegalChangeReviewRequiredException.class)
+    public ResponseEntity<Map<String, Object>> handleLegalChangeReviewRequired(
+            com.example.hotelservice.Hotel.service.LegalChangeReviewRequiredException ex,
+            HttpServletRequest req) {
+        var response=buildErrorResponse(HttpStatus.CONFLICT, ex.getMessage(), req.getRequestURI());
+        response.getBody().put("code",com.example.hotelservice.Hotel.service.LegalChangeReviewRequiredException.CODE);
+        return response;
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, Object>> handleIllegalArgument(IllegalArgumentException ex, HttpServletRequest req) {
         log.warn("[GLOBAL_EXCEPTION] IllegalArgumentException - path: {}, message: {}", req.getRequestURI(), ex.getMessage());

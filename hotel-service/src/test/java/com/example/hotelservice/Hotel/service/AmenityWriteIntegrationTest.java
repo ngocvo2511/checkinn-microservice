@@ -29,7 +29,7 @@ class AmenityWriteIntegrationTest {
   @Bean JpaTransactionManager transactionManager(jakarta.persistence.EntityManagerFactory factory,DriverManagerDataSource source){var tx=new JpaTransactionManager(factory);tx.setDataSource(source);return tx;}
   @Bean JdbcTemplate jdbc(DriverManagerDataSource source){return new JdbcTemplate(source);}
   @Bean AmenityCatalogService catalog(JdbcTemplate db,HotelRepository hotels){return new AmenityCatalogService(db,hotels);}
-  @Bean HotelServiceImpl service(HotelRepository hotels,HotelAmenityCategoryRepository categories,HotelAmenityRepository items){
+  @Bean HotelServiceImpl service(HotelRepository hotels,HotelAmenityCategoryRepository categories,HotelAmenityRepository items,jakarta.persistence.EntityManagerFactory emf){
    var guarded=mock(HotelAmenityRepository.class,call->{
     if(call.getMethod().getName().equals("save")){
      String title=call.getArgument(0,com.example.hotelservice.Amenity.entity.HotelAmenity.class).getTitle();
@@ -38,9 +38,10 @@ class AmenityWriteIntegrationTest {
     }
     try{return call.getMethod().invoke(items,call.getArguments());}catch(java.lang.reflect.InvocationTargetException failure){throw failure.getCause();}
    });
-   return new HotelServiceImpl(new AccommodationTypeService(hotels,mock(AccommodationTypeChangeRepository.class)),mock(UserGrpcClient.class),mock(com.example.hotelservice.MediaAsset.service.MediaClient.class),hotels,
+   var types=new AccommodationTypeService(hotels,mock(AccommodationTypeChangeRepository.class));
+   return new HotelServiceImpl(types,mock(UserGrpcClient.class),mock(com.example.hotelservice.MediaAsset.service.MediaClient.class),hotels,
     mock(com.example.hotelservice.Policy.repository.HotelPolicyRepository.class),mock(com.example.hotelservice.Policy.repository.PolicyCategoryTypeRepository.class),mock(com.example.hotelservice.Question.repository.QuestionRepository.class),
-    categories,guarded,mock(com.example.hotelservice.City.repository.CityRepository.class),new com.fasterxml.jackson.databind.ObjectMapper(),mock(com.example.hotelservice.Hotel.mapper.HotelMapper.class),mock(com.example.hotelservice.MediaAsset.repository.MediaAssetRepository.class));
+    categories,guarded,mock(com.example.hotelservice.City.repository.CityRepository.class),new com.fasterxml.jackson.databind.ObjectMapper(),mock(com.example.hotelservice.Hotel.mapper.HotelMapper.class),mock(com.example.hotelservice.MediaAsset.repository.MediaAssetRepository.class),new HotelRevision(types,org.springframework.orm.jpa.SharedEntityManagerCreator.createSharedEntityManager(emf)));
   }
  }
  static AmenityRequest category(String title,String... names){var value=new AmenityRequest();value.setTitle(title);var items=new ArrayList<AmenityItemRequest>();for(String name:names){var item=new AmenityItemRequest();item.setTitle(name);items.add(item);}value.setAmenities(items);return value;}

@@ -36,6 +36,7 @@ class MediaAuthorizationTest {
     @MockBean MediaClient storage;
     @MockBean HotelRepository hotels;
     @MockBean RoomTypeRepository rooms;
+    @MockBean com.example.hotelservice.Hotel.service.HotelRevision revision;
     @BeforeEach void setup() {
         when(decoder.decode(anyString())).thenAnswer(call -> Jwt.withTokenValue(call.getArgument(0))
             .header("alg","HS256").subject(ACTOR.toString()).claim("role", "admin".equals(call.getArgument(0))?"ADMIN":"OWNER").build());
@@ -44,6 +45,7 @@ class MediaAuthorizationTest {
         when(location.getTargetId()).thenReturn(ROOM);when(location.getTargetType()).thenReturn(MediaTargetType.ROOM_TYPE);when(location.getUrl()).thenReturn("https://storage.invalid/synthetic.png");
         when(assets.findLocationById(MEDIA)).thenReturn(Optional.of(location));
         when(hotels.findForUpdate(HOTEL)).thenReturn(Optional.of(com.example.hotelservice.Hotel.entity.Hotel.builder().id(HOTEL).ownerId(UUID.randomUUID()).build()));
+        when(revision.touch(any())).thenAnswer(call -> hotels.findForUpdate(call.getArgument(0)).orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Hotel not found")));
         when(rooms.findHotelIdById(ROOM)).thenReturn(Optional.of(HOTEL));
         when(rooms.findByIdForUpdate(ROOM)).thenReturn(Optional.of(RoomType.builder().id(ROOM).hotelId(HOTEL).build()));
         when(rooms.findById(ROOM)).thenReturn(Optional.of(RoomType.builder().id(ROOM).hotelId(HOTEL).build()));

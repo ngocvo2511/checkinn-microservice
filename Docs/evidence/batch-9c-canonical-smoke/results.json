@@ -1,8 +1,8 @@
 {
  "batch": "9C canonical smoke",
- "runId": "2d97eb3471",
- "startedAt": "2026-11-18T02:03:52.946012+00:00",
- "finishedAt": "2026-11-18T02:04:15.430124+00:00",
+ "runId": "6952144b58",
+ "startedAt": "2026-12-12T16:17:37.762150+00:00",
+ "finishedAt": "2026-12-12T16:19:08.808387+00:00",
  "gateway": "127.0.0.1:58080 (disposable)",
  "hosted": false,
  "supabase": false,
@@ -154,8 +154,13 @@
    "passed": true,
    "status": 200,
    "rooms": [
-    "b99c709b-aa0a-4f68-a38f-9a5dfba29dbc"
+    "bb03b81e-590b-41b5-ab2f-d33ec0992efc"
    ]
+  },
+  {
+   "name": "READ public hotel detail and search page carry no ownerId (F-9B-2)",
+   "passed": true,
+   "detailOwnerIdPresent": false
   },
   {
    "name": "READ rooms by hotel lists approved room only",
@@ -168,9 +173,49 @@
    "status": 200
   },
   {
-   "name": "READ unapproved room is 409 INVENTORY_APPROVAL_REQUIRED envelope",
+   "name": "READ unapproved room is 409 INVENTORY_APPROVAL_REQUIRED envelope (F-9B-4 kept; Booking admission depends on it)",
    "passed": true,
    "status": 409
+  },
+  {
+   "name": "READ search past check-in is 400 (F-9B-3)",
+   "passed": true,
+   "status": 400,
+   "message": "Check-in date cannot be in the past"
+  },
+  {
+   "name": "READ search 31 nights is 400 (F-9B-3)",
+   "passed": true,
+   "status": 400,
+   "message": "Stay cannot exceed 30 nights"
+  },
+  {
+   "name": "READ search 21 rooms is 400 (F-9B-3)",
+   "passed": true,
+   "status": 400,
+   "message": "Rooms must be between 1 and 20"
+  },
+  {
+   "name": "READ search 41 adults is 400 (F-9B-3)",
+   "passed": true,
+   "status": 400,
+   "message": "Adults must be between 1 and 40"
+  },
+  {
+   "name": "READ search 41 children is 400 (F-9B-3)",
+   "passed": true,
+   "status": 400,
+   "message": "Children must be between 0 and 40"
+  },
+  {
+   "name": "READ search 30 nights is accepted (F-9B-3 boundary)",
+   "passed": true,
+   "status": 200
+  },
+  {
+   "name": "READ availability quantity 21 is 400 (F-9B-3)",
+   "passed": true,
+   "status": 400
   },
   {
    "name": "READ availability approved room",
@@ -178,7 +223,8 @@
    "status": 200,
    "body": {
     "available": true,
-    "availableRooms": 2
+    "availableRooms": 2,
+    "checkedAt": "2026-12-12T16:17:41.750473655Z"
    }
   },
   {
@@ -222,7 +268,7 @@
    "status": 200
   },
   {
-   "name": "READ public catalog /api/hotel/api/v1/reviews/stats/hotel/0fc0b727-04d6-49e0-8c68-f672589a67fb",
+   "name": "READ public catalog /api/hotel/api/v1/reviews/stats/hotel/4422dc55-a797-4ee1-9281-0e71b049466c",
    "passed": true,
    "status": 200
   },
@@ -252,6 +298,10 @@
    "status": 404
   },
   {
+   "name": "READ gateway hides internal hotel owner route with 404",
+   "passed": true
+  },
+  {
    "name": "READ private route anonymous 401 /hotels/",
    "passed": true,
    "status": 401
@@ -262,12 +312,7 @@
    "status": 401
   },
   {
-   "name": "READ private route anonymous 401 /internal/hotels/",
-   "passed": true,
-   "status": 401
-  },
-  {
-   "name": "READ private route anonymous 401 /api/v1/availability/hold/f5db1f77-2792-40ee-942f-e7714e87ab60",
+   "name": "READ private route anonymous 401 /api/v1/availability/hold/7cee4963-6853-4019-b04a-a47f3c4f0132",
    "passed": true,
    "status": 401
   },
@@ -277,17 +322,12 @@
    "status": 401
   },
   {
-   "name": "READ private route anonymous 401 /api/v1/b99c709b-aa0a-4f68-a38f-9a5dfba29dbc/inventory-review",
+   "name": "READ private route anonymous 401 /api/v1/bb03b81e-590b-41b5-ab2f-d33ec0992efc/inventory-review",
    "passed": true,
    "status": 401
   },
   {
    "name": "READ admin/internal route CUSTOMER 403 /admin/inventory-reviews",
-   "passed": true,
-   "status": 403
-  },
-  {
-   "name": "READ admin/internal route CUSTOMER 403 /internal/hotels/",
    "passed": true,
    "status": 403
   },
@@ -334,7 +374,8 @@
    "passed": true,
    "body": {
     "available": false,
-    "availableRooms": 0
+    "availableRooms": 0,
+    "checkedAt": "2026-12-12T16:17:46.752753616Z"
    }
   },
   {
@@ -346,13 +387,37 @@
   {
    "name": "C5 Gateway→Booking: error requestId equals client trace id",
    "passed": true,
-   "requestId": "1a9a59defbcba1bd9164205639f1e116"
+   "requestId": "d349a072057a499bf7032c62930cb0e8"
   },
   {
    "name": "WRITE unapproved room booking is 409, no hold",
    "passed": true,
    "status": 409,
    "code": "CONFLICT"
+  },
+  {
+   "name": "WRITE booking 31 nights is 400 field error, no hold (F-9B-3)",
+   "passed": true,
+   "status": 400,
+   "fields": [
+    "checkOutDate"
+   ]
+  },
+  {
+   "name": "WRITE booking 41 adults is 400 field error, no hold (F-9B-3)",
+   "passed": true,
+   "status": 400,
+   "fields": [
+    "adults"
+   ]
+  },
+  {
+   "name": "WRITE booking past arrival is 400 field error, no hold (F-9B-3)",
+   "passed": true,
+   "status": 400,
+   "fields": [
+    "checkOutDate"
+   ]
   },
   {
    "name": "WRITE other customer GET /api/bookings is 403",
@@ -375,7 +440,7 @@
    "status": 403
   },
   {
-   "name": "WRITE out-of-scope PUT /api/bookings/4bf5192e-7bd6-34c4-a17b-318f6b8bd402/status is 403 for CUSTOMER",
+   "name": "WRITE out-of-scope PUT /api/bookings/8570843c-f011-396e-b2e3-74f5bb6fec86/status is 403 for CUSTOMER",
    "passed": true,
    "status": 403
   },
@@ -385,7 +450,7 @@
    "status": 403
   },
   {
-   "name": "WRITE out-of-scope GET /api/bookings/hotel/0fc0b727-04d6-49e0-8c68-f672589a67fb is 403 for CUSTOMER",
+   "name": "WRITE out-of-scope GET /api/bookings/hotel/4422dc55-a797-4ee1-9281-0e71b049466c is 403 for CUSTOMER",
    "passed": true,
    "status": 403
   },
@@ -430,11 +495,12 @@
    "counters": "0/0/0"
   },
   {
-   "name": "READ availability restored after cancel",
+   "name": "READ availability restored after cancel, with server checkedAt (F-9B-5)",
    "passed": true,
    "body": {
     "available": true,
-    "availableRooms": 2
+    "availableRooms": 2,
+    "checkedAt": "2026-12-12T16:17:50.753032900Z"
    }
   },
   {
@@ -444,53 +510,307 @@
    "counters": "0/0/0"
   },
   {
+   "name": "WRITE VNPay create for a cancelled booking is a 400 envelope, no exception text (F-9C-4)",
+   "passed": true,
+   "status": 400,
+   "body": {
+    "timestamp": "2026-12-12T16:17:51.088008968Z",
+    "status": 400,
+    "error": "Bad Request",
+    "code": "INVALID_REQUEST",
+    "message": "Payment cannot be created for this booking",
+    "path": "/api/payments/vnpay/create",
+    "requestId": "6b1d73afa7473812179f3eaafcd4f30a"
+   }
+  },
+  {
+   "name": "E2E paid: create booking 201",
+   "passed": true,
+   "status": 201
+  },
+  {
+   "name": "E2E paid: VNPay URL carries order and amount (2 nights x price x 100)",
+   "passed": true,
+   "status": 200,
+   "amount": "240000000"
+  },
+  {
+   "name": "E2E paid: tampered amount (signature no longer matches) is 400, nothing paid",
+   "passed": true,
+   "status": 400
+  },
+  {
+   "name": "E2E paid: validly signed but wrong amount is 400 (persisted amount check)",
+   "passed": true,
+   "status": 400
+  },
+  {
+   "name": "E2E paid: signed VNPay return 00 completes the payment",
+   "passed": true,
+   "status": 200,
+   "payment": "COMPLETED"
+  },
+  {
+   "name": "E2E paid: replayed return is idempotent",
+   "passed": true,
+   "status": 200
+  },
+  {
+   "name": "E2E paid: booking becomes CONFIRMED",
+   "passed": true,
+   "status": "CONFIRMED"
+  },
+  {
+   "name": "E2E paid: inventory booked (per-night booked 1, no live hold)",
+   "passed": true,
+   "counters": "0/1/0"
+  },
+  {
+   "name": "E2E paid: Revenue projects exactly one CREDIT",
+   "passed": true,
+   "revenue": "1/0/2400000"
+  },
+  {
+   "name": "E2E paid: customer cancels within the free window (204) -> CANCELLED",
+   "passed": true,
+   "status": 204
+  },
+  {
+   "name": "E2E paid: cancellation opened a refund request",
+   "passed": true,
+   "status": 200,
+   "refund": "REQUESTED"
+  },
+  {
+   "name": "E2E paid: CUSTOMER cannot approve a refund (403)",
+   "passed": true,
+   "status": 403
+  },
+  {
+   "name": "E2E paid: ADMIN approves the refund request",
+   "passed": true,
+   "status": 200,
+   "refund": "APPROVED_PENDING_EXECUTION"
+  },
+  {
+   "name": "E2E paid: CUSTOMER cannot execute a refund (403)",
+   "passed": true,
+   "status": 403
+  },
+  {
+   "name": "E2E paid: ADMIN executes the Sandbox Internal refund -> REFUNDED",
+   "passed": true,
+   "status": 200,
+   "payment": "REFUNDED"
+  },
+  {
+   "name": "E2E paid: repeated refund execution is idempotent",
+   "passed": true,
+   "status": 200
+  },
+  {
+   "name": "E2E paid: Revenue has one CREDIT and one DEBIT, net 0",
+   "passed": true,
+   "revenue": "1/1/0"
+  },
+  {
+   "name": "E2E paid: inventory released after cancellation",
+   "passed": true,
+   "counters": "0/0/0"
+  },
+  {
+   "name": "E2E paid: refund recorded as SANDBOX_INTERNAL, booking paid_amount back to 0",
+   "passed": true,
+   "refund": "REFUNDED/SANDBOX_INTERNAL/0"
+  },
+  {
+   "name": "ENVELOPE auth wrong password: standard fields and X-Request-ID = requestId (STD-026)",
+   "passed": true,
+   "status": 401,
+   "missing": [],
+   "code_": "UNAUTHORIZED"
+  },
+  {
+   "name": "ENVELOPE user admin route as CUSTOMER: standard fields and X-Request-ID = requestId (STD-026)",
+   "passed": true,
+   "status": 403,
+   "missing": [],
+   "code_": "FORBIDDEN"
+  },
+  {
+   "name": "ENVELOPE revenue reversed dates: standard fields and X-Request-ID = requestId (STD-026)",
+   "passed": true,
+   "status": 400,
+   "missing": [],
+   "code_": "BAD_REQUEST"
+  },
+  {
+   "name": "ENVELOPE regulations unknown key: standard fields and X-Request-ID = requestId (STD-026)",
+   "passed": true,
+   "status": 404,
+   "missing": [],
+   "code_": "NOT_FOUND"
+  },
+  {
+   "name": "ENVELOPE booking unknown payment: standard fields and X-Request-ID = requestId (STD-026)",
+   "passed": true,
+   "status": 404,
+   "missing": [],
+   "code_": "NOT_FOUND"
+  },
+  {
+   "name": "ENVELOPE hotel unknown hotel: standard fields and X-Request-ID = requestId (STD-026)",
+   "passed": true,
+   "status": 404,
+   "missing": [],
+   "code_": "NOT_FOUND"
+  },
+  {
+   "name": "CORS Booking accepts browser origin http://localhost:3000 through the Gateway (F-9G-1)",
+   "passed": true,
+   "status": 200,
+   "allowOrigin": "http://localhost:3000"
+  },
+  {
+   "name": "CORS Booking accepts browser origin http://127.0.0.1:3000 through the Gateway (F-9G-1)",
+   "passed": true,
+   "status": 200,
+   "allowOrigin": "http://127.0.0.1:3000"
+  },
+  {
+   "name": "CORS unknown origin is still rejected",
+   "passed": true,
+   "status": 403
+  },
+  {
+   "name": "C5 Gateway access log carries the client trace id",
+   "passed": true,
+   "occurrences": 1
+  },
+  {
+   "name": "C5 Gateway starts a trace when the client sends none (Booking error requestId = Gateway trace id)",
+   "passed": true,
+   "status": 404,
+   "requestId": "6b1d73b7f7ceaf1e3060bf4b9f3e5dc0"
+  },
+  {
+   "name": "C5 Gateway access log has no query strings or tokens",
+   "passed": true
+  },
+  {
+   "name": "LOGS Loki has the client trace from Gateway, Booking and Hotel log files",
+   "passed": true,
+   "files": {
+    "hotel-service-8083.log": 6,
+    "booking-service-8084.log": 4,
+    "api-gateway-8080.log": 1
+   }
+  },
+  {
+   "name": "LOGS no JWT-looking values ingested",
+   "passed": true,
+   "files": {}
+  },
+  {
+   "name": "GATEWAY response timeout is a 504 DEPENDENCY_TIMEOUT envelope after ~20 s, requestId = X-Request-ID",
+   "passed": true,
+   "status": 504,
+   "seconds": 20.0,
+   "code_": "DEPENDENCY_TIMEOUT"
+  },
+  {
+   "name": "GATEWAY stopped service is a 503 DEPENDENCY_UNAVAILABLE envelope without internal address",
+   "passed": true,
+   "status": 503,
+   "code_": "DEPENDENCY_UNAVAILABLE"
+  },
+  {
    "name": "C5 trace id present in booking-service logs",
    "passed": true,
    "seen": {
-    "api-gateway": 0,
+    "api-gateway": 1,
     "booking-service": 8,
-    "hotel-service": 0
+    "hotel-service": 6
    }
   },
   {
-   "name": "C5 OBSERVATION trace id in hotel-service logs (Booking→Hotel REST propagation)",
-   "passed": null,
-   "observed": false,
+   "name": "C5 trace id present in hotel-service logs (Booking→Hotel REST propagation, F-9C-2)",
+   "passed": true,
    "seen": {
-    "api-gateway": 0,
+    "api-gateway": 1,
     "booking-service": 8,
-    "hotel-service": 0
+    "hotel-service": 6
    }
   },
   {
-   "name": "Schema user: exactly one successful V1 history row",
+   "name": "Schema user: all 6 canonical migrations succeeded",
+   "passed": true,
+   "history": "6/6"
+  },
+  {
+   "name": "Schema hotel: all 3 canonical migrations succeeded",
+   "passed": true,
+   "history": "3/3"
+  },
+  {
+   "name": "Schema booking: all 3 canonical migrations succeeded",
+   "passed": true,
+   "history": "3/3"
+  },
+  {
+   "name": "Schema revenue: all 1 canonical migrations succeeded",
    "passed": true,
    "history": "1/1"
   },
   {
-   "name": "Schema hotel: exactly one successful V1 history row",
+   "name": "Schema regulations: all 1 canonical migrations succeeded",
    "passed": true,
    "history": "1/1"
   },
   {
-   "name": "Schema booking: exactly one successful V1 history row",
+   "name": "OUTAGE Hotel search with database stopped is 503 DEPENDENCY_UNAVAILABLE envelope within 15 s (F-9B-1, F-9D-1)",
    "passed": true,
-   "history": "1/1"
+   "status": 503,
+   "code_": "DEPENDENCY_UNAVAILABLE",
+   "seconds": 10.0
   },
   {
-   "name": "Schema revenue: exactly one successful V1 history row",
+   "name": "OUTAGE Booking read with database stopped is 503 DEPENDENCY_UNAVAILABLE envelope within 15 s (F-9B-1, F-9D-1)",
    "passed": true,
-   "history": "1/1"
+   "status": 503,
+   "code_": "DEPENDENCY_UNAVAILABLE",
+   "seconds": 10.0
   },
   {
-   "name": "Schema regulations: exactly one successful V1 history row",
+   "name": "OUTAGE User profile with database stopped is 503 within 15 s, no exception text (STD-026, Batch 9F)",
    "passed": true,
-   "history": "1/1"
+   "status": 503,
+   "code_": "DEPENDENCY_UNAVAILABLE",
+   "seconds": 10.0
+  },
+  {
+   "name": "OUTAGE Owner revenue summary with database stopped is 503 within 15 s, no exception text (STD-026, Batch 9F)",
+   "passed": true,
+   "status": 503,
+   "code_": "DEPENDENCY_UNAVAILABLE",
+   "seconds": 10.0
+  },
+  {
+   "name": "OUTAGE Hotel search: service maps the dead pool to the 503 dependency handler (F-9B-1), not 500",
+   "passed": true,
+   "mapped": 1,
+   "unhandled": 0
+  },
+  {
+   "name": "OUTAGE Booking read: service maps the dead pool to the 503 dependency handler (F-9B-1), not 500",
+   "passed": true,
+   "mapped": 2,
+   "unhandled": 0
   }
  ],
  "summary": {
-  "passed": 87,
+  "passed": 140,
   "failed": 0,
-  "observations": 1
+  "observations": 0
  }
 }

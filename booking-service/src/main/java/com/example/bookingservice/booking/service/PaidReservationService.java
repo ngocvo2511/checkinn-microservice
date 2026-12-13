@@ -7,6 +7,7 @@ import com.example.bookingservice.booking.enums.BookingStatus;
 import com.example.bookingservice.booking.repository.BookingRepository;
 import com.example.bookingservice.integration.hotel.HotelAvailabilityClient;
 import com.example.bookingservice.messaging.event.BookingStatusEvent;
+import com.example.bookingservice.payment.entity.Payment;
 import com.example.bookingservice.payment.enums.PaymentMethod;
 import com.example.bookingservice.payment.enums.PaymentStatus;
 import com.example.bookingservice.payment.repository.PaymentRepository;
@@ -26,6 +27,9 @@ public class PaidReservationService {
     private final HotelAvailabilityClient inventory;
     private final com.example.bookingservice.messaging.HotelEventPublisher events;
     private final BookingService bookingService;
+    private final com.example.bookingservice.payment.refund.RefundRequestService refundRequests;
+    /** Captured money could not be applied to this booking; a refund request exists for it. */
+    public static final String REFUND_PENDING = "V1_REFUND_PENDING";
     public record Requested(UUID bookingId) {}
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -37,8 +41,8 @@ public class PaidReservationService {
         if (b.isOrderBacked()) {review(b,OrderBackedBookings.CODE);return null;}
         if (b.getHoldId()==null) {review(b,"MISSING_HOLD");return null;}
         boolean cancelled=b.getStatus()==BookingStatus.CANCELLED;
+        var payment=b.getPaidReservationPaymentId()==null?null:payments.findById(b.getPaidReservationPaymentId()).orElse(null);
         if (!cancelled) {
-            var payment=b.getPaidReservationPaymentId()==null?null:payments.findById(b.getPaidReservationPaymentId()).orElse(null);
             if ((b.getStatus()!=BookingStatus.PENDING && b.getStatus()!=BookingStatus.PENDING_PAYMENT)
                     || payment==null || !id.equals(payment.getBookingId()) || payment.getMethod()!=PaymentMethod.VNPAY
                     || payment.getStatus()!=PaymentStatus.COMPLETED || payment.getPaidAt()==null
@@ -51,13 +55,16 @@ public class PaidReservationService {
             if (cancelled) inventory.cancelReservation(b.getHoldId());
             else inventory.confirmHold(b.getHoldId());
         } catch (org.springframework.web.client.HttpClientErrorException ex) {
-            if (ex.getStatusCode().value()==400 || ex.getStatusCode().value()==404 || ex.getStatusCode().value()==409) review(b,"INVENTORY_RECONCILIATION_REQUIRED");
+            if (ex.getStatusCode().value()==400 || ex.getStatusCode().value()==404 || ex.getStatusCode().value()==409) {
+                review(b,"INVENTORY_RECONCILIATION_REQUIRED");
+                if (refundable(b,payment)) refundRequests.requestBySystem(payment.getId(),"INVENTORY_REFUSED");
+            }
             else retry(b);
             return null;
         } catch (RuntimeException ex) {retry(b);return null;}
         // Local completion failures propagate and roll back the processor transaction.
         // The coordinator then defers the still-durable intent; remote effects replay idempotently.
-        if (cancelled) b.setPaidReservationStatus("V1_RELEASED");
+        if (cancelled) b.setPaidReservationStatus(releasedStatus(b,payment));
         else {
             b.setStatus(BookingStatus.CONFIRMED);
             b.setPaidReservationStatus("V1_CONFIRMED");
@@ -74,6 +81,17 @@ public class PaidReservationService {
         bookings.findByIdForUpdate(id).filter(b -> "V1_PENDING".equals(b.getPaidReservationStatus())).ifPresent(b -> {
             retry(b);b.setPaidReservationLastError("LOCAL_TRANSACTION_FAILED");
         });
+    }
+    /** A refund the guest or an admin already requested through cancellation keeps the plain released state. */
+    private String releasedStatus(Booking b,Payment payment) {
+        if (!refundable(b,payment)) return "V1_RELEASED";
+        var request=refundRequests.requestBySystem(payment.getId(),"BOOKING_CANCELLED");
+        return com.example.bookingservice.payment.refund.RefundRequestService.isSystemRequest(request)?REFUND_PENDING:"V1_RELEASED";
+    }
+    // Checked here because requestBySystem's own rejection would mark the shared transaction rollback-only.
+    private static boolean refundable(Booking b,Payment payment) {
+        return payment!=null && b.getId().equals(payment.getBookingId()) && payment.getMethod()==PaymentMethod.VNPAY
+            && payment.getStatus()==PaymentStatus.COMPLETED && payment.getAmount()!=null && payment.getAmount().signum()>0;
     }
     private void retry(Booking b) {b.setPaidReservationNextAttemptAt(LocalDateTime.now().plusSeconds(5));b.setPaidReservationLastError("INVENTORY_UNAVAILABLE");}
     private void review(Booking b,String code) {b.setPaidReservationStatus("V1_REVIEW_REQUIRED");b.setPaidReservationNextAttemptAt(null);b.setPaidReservationLastError(code);}

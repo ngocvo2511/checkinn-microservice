@@ -66,6 +66,7 @@ def prepare():
     if logs.exists():
         for old in logs.glob('*.log'): old.unlink()
     logs.mkdir(exist_ok=True)
+    logs.chmod(0o777)
     pw = lambda: secrets.token_urlsafe(32)
     env = {'SMOKE_PRIVATE_DIR': str(PRIVATE).replace('\\', '/'), 'SMOKE_SECRET_KEY': secrets.token_urlsafe(48),
            'SMOKE_POSTGRES_PASSWORD': pw(), 'SMOKE_RABBIT_PASSWORD': pw(), 'SMOKE_VNPAY_SECRET': pw()}
@@ -93,8 +94,11 @@ def now():
 
 
 def package():
-    out = sh(['mvn.cmd' if os.name == 'nt' else 'mvn', '-o', '-B', '-ntp', '-pl', ','.join(MODULES), '-Dmaven.test.skip=true', 'package'])
-    assert 'BUILD SUCCESS' in out
+    command = ['mvn.cmd' if os.name == 'nt' else 'mvn', '-o', '-B', '-ntp', '-pl', ','.join(MODULES), '-Dmaven.test.skip=true', 'package']
+    result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace')
+    if result.returncode:
+        raise RuntimeError(f'Offline canonical package failed ({result.returncode}); Maven stdout:\n{result.stdout[-6000:]}\nMaven stderr:\n{result.stderr[-2000:]}')
+    assert 'BUILD SUCCESS' in result.stdout
     print('Packaged', len(MODULES), 'modules from current source')
 
 
@@ -195,14 +199,15 @@ def account(role, tag):
     email, password = name + '@example.invalid', secrets.token_urlsafe(18) + 'Aa1!'
     route = '/api/auth/register-owner' if role == 'OWNER' else '/api/auth/register'
     code, d, _ = api(route, 'POST', dict(username=name, password=password, email=email, fullName='Canonical smoke ' + tag))
-    check(f'{tag}: register via Gateway', code == 200 and d and d.get('userId'), status=code)
+    check(f'{tag}: register via Gateway', code == 200 and d and not d.get('token'), status=code)
+    uid = psql('checkinn_user', f"SELECT id FROM users WHERE username='{name}' AND email='{email}'")
     otp = otp_for(email)
     check(f'{tag}: OTP delivered to local Mailpit', bool(otp))
     code, _, _ = api('/api/auth/otp/verify', 'POST', dict(email=email, otpCode=otp))
     check(f'{tag}: verify OTP', code == 200, status=code)
     if role == 'ADMIN':
         # Disposable database only: promote a freshly registered synthetic account (no API exists for this).
-        assert psql('checkinn_user', f"UPDATE users SET role='ADMIN' WHERE id='{uuid.UUID(d['userId'])}' AND role='CUSTOMER' RETURNING id") == d['userId']
+        assert psql('checkinn_user', f"UPDATE users SET role='ADMIN' WHERE id='{uuid.UUID(uid)}' AND role='CUSTOMER' RETURNING id") == uid
     code, login, _ = api('/api/auth/login', 'POST', dict(usernameOrEmail=name, password=password))
     expected = 'CUSTOMER' if role == 'CUSTOMER' else role
     check(f'{tag}: real login returns {expected} JWT', code == 200 and login.get('role') == expected and login.get('token'), status=code,
@@ -274,8 +279,8 @@ def smoke():
     require_owned()
     # The Gateway's Eureka cache refreshes every 30 s: wait until each routed service is resolvable (not a 503 from the LB).
     deadline = time.monotonic() + 120
-    for probe in ('/api/hotel/cities', '/api/bookings/cancellation-policy', '/api/auth/actuator/health'):
-        while api(probe)[0] == 503 and time.monotonic() < deadline: time.sleep(3)
+    for probe, method in (('/api/hotel/cities', 'GET'), ('/api/bookings/cancellation-policy', 'GET'), ('/api/auth/refresh', 'POST')):
+        while api(probe, method=method)[0] == 503 and time.monotonic() < deadline: time.sleep(3)
     started = now()
     # Fresh suffix per invocation: city/hotel names are unique and the name search must match only this run.
     run = json.loads((PRIVATE / 'state.private.json').read_text())['runId'][-4:] + secrets.token_hex(3)
@@ -357,11 +362,12 @@ def smoke():
         check('READ invalid search is 400 envelope: ' + label, code == 400 and envelope_ok(d, h) and h.get('X-Request-ID') == d.get('requestId'), status=code)
     code, d, h = api(f'/api/hotel/hotels/{uuid.uuid4()}')
     check('READ unknown hotel is 404 NOT_FOUND envelope', code == 404 and envelope_ok(d, h, 'NOT_FOUND'), status=code)
-    for path in [f'/api/hotel/hotels/{hid}/preview', '/api/hotel/admin/inventory-reviews', f'/api/hotel/internal/hotels/{hid}/owner',
+    check('READ gateway hides internal hotel owner route with 404', api(f'/api/hotel/internal/hotels/{hid}/owner')[0] == 404)
+    for path in [f'/api/hotel/hotels/{hid}/preview', '/api/hotel/admin/inventory-reviews',
                  f'/api/hotel/api/v1/availability/hold/{uuid.uuid4()}', '/api/hotel/hotels/pending', f'/api/hotel/api/v1/{ra}/inventory-review']:
         code, d, h = api(path, headers={'X-Is-Admin': 'true', 'X-User-Id': owner['id']})
         check('READ private route anonymous 401 ' + path.split('/api/hotel')[-1].split(hid)[0], code == 401 and envelope_ok(d, h, 'UNAUTHORIZED'), status=code)
-    for path in ['/api/hotel/admin/inventory-reviews', f'/api/hotel/internal/hotels/{hid}/owner', '/api/hotel/hotels/pending']:
+    for path in ['/api/hotel/admin/inventory-reviews', '/api/hotel/hotels/pending']:
         code, _, _ = api(path, token=c1['token'], headers={'X-Is-Admin': 'true'})
         check('READ admin/internal route CUSTOMER 403 ' + path.split('/api/hotel')[-1].split(hid)[0], code == 403, status=code)
 
@@ -612,8 +618,10 @@ def smoke():
 
     # ---------------- schema/invariants
     for o in OWNERS:
+        migrations = list((ROOT / f'{o}-service' / 'src/main/resources/db/canonical').glob('V*__*.sql'))
+        expected = f'{len(migrations)}/{len(migrations)}'
         hist = psql('checkinn_' + o, "SELECT count(*)||'/'||sum(CASE WHEN success THEN 1 ELSE 0 END) FROM flyway_schema_history")
-        check(f'Schema {o}: exactly one successful V1 history row', hist == '1/1', history=hist)
+        check(f'Schema {o}: all {len(migrations)} canonical migrations succeeded', hist == expected, history=hist)
 
     # ---------------- F-9B-1 last: stop the disposable PostgreSQL; reads must be a bounded 503, never 500/empty data
     compose('stop', 'postgres')
