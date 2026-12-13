@@ -31,9 +31,6 @@ jobs:
           - name: config-server
             pom: config-server/pom.xml
             options: ''
-          - name: supabase-runner
-            pom: tools/supabase-runner/pom.xml
-            options: ''
     env:
       TZ: UTC
       # Isolate context construction from external configuration/discovery and consumers.

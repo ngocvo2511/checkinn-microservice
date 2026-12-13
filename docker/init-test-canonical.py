@@ -112,7 +112,7 @@ def migrate_owner(name, owner, secret):
 def seed_reference(name):
     catalog = json.loads(CATALOG.read_text(encoding='utf-8'))
     q = lambda value: "'" + value.replace("'", "''") + "'"
-    # Same deterministic identifiers as tools/supabase-runner/seed-vietnam-reference.py.
+    # Same deterministic identifiers as the rows seeded on the hosted Hotel database (config/reference-data/README.md).
     rows = [f"INSERT INTO provinces (id,name,latitude,longitude,hotel_count,created_at) VALUES "
             f"({q(str(uuid.uuid5(uuid.NAMESPACE_URL, 'checkinn/reference/vn34/province/' + p)))},{q(p)},NULL,NULL,0,now()) "
             f"ON CONFLICT (name) DO NOTHING;" for p in catalog['provinces']]

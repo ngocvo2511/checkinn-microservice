@@ -109,8 +109,8 @@ Kiểm tra HYBRID đã bật: log có dòng `Gemini RPD (key …)` và không c�
 
 Xem [`docker/README.md`](../docker/README.md). Tóm tắt:
 
-- Cả hai chế độ của `docker/stack.ps1` đều chạy agent: Test (`-Environment Test -Scope App|Full`) và Supabase (compose
-  do `tools/supabase-runner/run-docker-stack.py` sinh). Image build bằng `Dockerfile` gốc (`SERVICE=ai-agent-service`).
+- Cả hai chế độ của `docker/stack.ps1` đều chạy agent: Test (`-Environment Test -Scope App|Full`) và Supabase
+  (`docker-compose.yml` + `docker-compose.supabase.yml`). Image build bằng `Dockerfile` gốc (`SERVICE=ai-agent-service`).
 - Mặc định trong Docker: `AGENT_NLU=HYBRID`, `AGENT_CONVERSATION_STORE=REDIS`, `AGENT_GEMINI_RPD_LIMIT=500`, bộ đếm RPD
   trong volume `ai-agent-rpd` (`/app/.local`). Đổi bằng biến shell cùng tên.
 - Key và 5 xác nhận **chỉ lấy từ shell** khi `-Action Up`; không ghi vào `.env*` (script từ chối). Thiếu thì agent

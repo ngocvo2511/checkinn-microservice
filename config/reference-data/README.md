@@ -21,20 +21,10 @@ dataset is supplied; they must not be interpreted as zero coordinates. IDs are
 deterministic UUIDv5 for reference rows. Existing names/IDs/counts/coordinates
 are preserved; an existing City with a different parent aborts the precheck.
 
-From `checkinn`, using the existing approved private Supabase Hotel target:
-
-```powershell
-javac -cp 'tools/supabase-runner/target/supabase-runner-1.3.0.jar;tools/supabase-runner/target/dependency-10.22.0/*' -d .local/batch6b/approved-classes tools/supabase-runner/acceptance/java/HostedReferenceSeed.java
-python tools/supabase-runner/seed-vietnam-reference.py check
-# Explicit insert-only operation; not automatically run at application startup.
-python tools/supabase-runner/seed-vietnam-reference.py apply
-```
-
-The tool validates target identity/TLS using the existing runner, writes with
-the Hotel runtime role, keeps a private preimage, inserts in a transaction with
-ON CONFLICT(name) DO NOTHING, checks parent mappings and existing rows, and
-immediately reapplies to prove zero duplicate inserts. It is separate from the
-sealed synthetic acceptance session and never changes schema/Flyway history.
+The hosted Hotel database already holds these rows (see below). The former runner tool that seeded it
+(`tools/supabase-runner/seed-vietnam-reference.py`) was removed with the guarded Supabase runner on 2026-12-14.
+For a new Supabase project, insert the same deterministic rows that `docker/init-test-canonical.py` writes to the
+local Test database (insert-only, `ON CONFLICT (name) DO NOTHING`), for example from the Supabase SQL editor.
 
 Applied 2026-11-16: 74 rows inserted, immediate reapply 0. Gateway exposed all
 34 provinces and 40 destinations. Evidence:

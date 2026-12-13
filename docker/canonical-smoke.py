@@ -5,7 +5,7 @@ Actions (run from checkinn/):  python -X utf8 docker/canonical-smoke.py <action>
   package  mvn -o package current source for the 10 stack modules (tests skipped; suites run separately)
   build    docker images checkinn/<module>:canonical-smoke = checkinn/<module>:local + fresh jar
   infra    start postgres/rabbitmq/redis/mailpit of project checkinn-canonical-smoke (tmpfs only)
-  migrate  host Flyway 10.22: five canonical V1 + no-op rerun + runtime grants (CanonicalSmokeMigrate.java)
+  migrate  host Flyway (user-service classpath): five canonical V1 + no-op rerun + runtime grants (CanonicalSmokeMigrate.java)
   apps     start JVM services with profile canonical and wait for health
   smoke    synthetic fixtures through real Gateway APIs, READ/WRITE/correlation checks, SQL invariants
   down     stop and remove only this project's containers/network (no named volumes exist)
@@ -106,7 +106,7 @@ def build():
     for m in MODULES:
         jars = [p for p in (ROOT / m / 'target').glob('*.jar') if not p.name.endswith('.original')]
         assert len(jars) == 1, f'{m}: expected one packaged jar, found {jars}'
-        sh(['docker', 'build', '-q', '-f', 'docker/Dockerfile.supabase-dev', '--build-arg', f'BASE_IMAGE=checkinn/{m}:local',
+        sh(['docker', 'build', '-q', '-f', 'docker/Dockerfile.jar', '--build-arg', f'BASE_IMAGE=checkinn/{m}:local',
             '--build-arg', f'SERVICE={m}', '-t', f'checkinn/{m}:canonical-smoke', '--label', 'checkinn.owner=canonical-smoke', '.'])
         print('built', m)
 
@@ -121,7 +121,11 @@ def migrate():
     require_owned()
     env = os.environ.copy()
     env.update(env_file())
-    cp = str(ROOT / 'tools' / 'supabase-runner' / 'target' / 'dependency-10.22.0') + os.sep + '*'
+    # Flyway and the PostgreSQL driver come from user-service's resolved Maven classpath (offline).
+    cp_file = PRIVATE / 'migrate.classpath'
+    sh(['mvn.cmd' if os.name == 'nt' else 'mvn', '-o', '-q', '-f', str(ROOT / 'user-service' / 'pom.xml'), 'dependency:build-classpath',
+        '-Dmdep.includeScope=runtime', '-Dmdep.outputFile=' + str(cp_file)])
+    cp = cp_file.read_text(encoding='utf-8').strip()
     out = sh(['java', '-cp', cp, 'docker/CanonicalSmokeMigrate.java'], env=env)
     print(out.strip())
     (PRIVATE / 'migrate.log').write_text(out)

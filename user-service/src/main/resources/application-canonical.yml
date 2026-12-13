@@ -1,4 +1,6 @@
-# Runtime only: run the guarded canonical migration job before starting this profile.
+# Canonical schema, Hibernate validate only. Flyway stays off here: Test applies the chain with
+# docker/migrate-test-canonical.py; the Supabase overlay (docker/docker-compose.supabase.yml) turns it on
+# with the owner's migrator role.
 spring:
   datasource:
     url: ${CANONICAL_DB_URL}
@@ -6,7 +8,7 @@ spring:
     password: ${CANONICAL_APP_PASSWORD}
     hikari:
       connection-init-sql: SET TIME ZONE 'UTC'
-      # Bounded wait for a pool connection (same as supabase-dev), below the Gateway's 20 s response timeout,
+      # Bounded wait for a pool connection below the Gateway's 20 s response timeout,
       # so a database outage reaches clients as 503 DEPENDENCY_UNAVAILABLE instead of a Gateway 504 (F-9D-1).
       connection-timeout: ${CANONICAL_DB_CONNECTION_TIMEOUT_MS:10000}
   jpa:

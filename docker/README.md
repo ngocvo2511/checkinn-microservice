@@ -17,16 +17,44 @@ From `checkinn`:
 .\docker\stack.ps1 -Environment Test -Action Up
 ```
 
-`Build` rebuilds source; `Up` starts existing images. Stop one mode before
+`Build` rebuilds source; `Up` starts existing images. Both modes use the same
+`docker-compose.yml`; Supabase adds `docker-compose.supabase.yml` and reads `docker/.env`
+(project `checkinn`), Test adds `docker-compose.test.yml` and reads `docker/.env.test`
+(project `checkinn-test`). Stop one mode before
 starting the other (ports 3000/8080/8761 overlap). Existing test volumes and
 passwords are retained; no reset, clone, schema conversion or migration occurs
 merely by selecting a mode. Check schema/source compatibility before rebuilding
 against a historical local test clone. Test runtime was configuration-validated
 during consolidation, not started against that retained clone.
 
+### Supabase mode (simplified 14/12/2026)
+
+The guarded runner (`tools/supabase-runner`, private `.local/batch6b` state, approval/pin files,
+`SupabaseDevEnvironmentGuard`, profile `supabase-dev`) was removed on 14/12/2026. Supabase mode is
+now plain Compose with values from `docker/.env` (copy `.env.example`):
+
+- Per owner (`USER`, `HOTEL`, `BOOKING`, `REVENUE`, `REGULATIONS`): `<OWNER>_DB_URL` (session pooler,
+  port 5432, `sslmode=require&currentSchema=public`), `<OWNER>_DB_USERNAME`/`_PASSWORD` (app role) and
+  `<OWNER>_DB_MIGRATION_USERNAME`/`_PASSWORD` (migrator role, owner of the tables). Optional
+  `<OWNER>_DB_POOL_MAX` (default 3; the app roles allow 4 connections, the migrators 2).
+- The owner services run profile `canonical` (`ddl-auto: validate`). At startup Flyway applies
+  pending files of `src/main/resources/db/canonical` with the migrator role, then Hibernate validates
+  with the app role. The existing hosted history (written by the old runner with the same files)
+  is reused unchanged.
+- **New tables need grants.** The migrator owns what it creates and the app role gets nothing by
+  default, so a canonical file that creates a table or sequence ends with the grants the service needs,
+  for example `GRANT SELECT, INSERT, UPDATE ON TABLE public.x TO checkinn_hotel_app;` and
+  `GRANT USAGE ON SEQUENCE public.x_id_seq TO checkinn_hotel_app;`. Test connects as the owner, so
+  these grants are harmless there only if the role exists; guard them with
+  `DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='checkinn_hotel_app') THEN ... END IF; END $$;`.
+- Redis, RabbitMQ and Mailpit run locally (Mailpit UI http://localhost:8025; no real mail is sent).
+  Media uses `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY` directly; VNPay uses the `VNPAY_*` values.
+- `place`, `travel-social`, `transport`, `tour` and `order` have no hosted project by default:
+  `stack.ps1` leaves a service out of Build/Up unless its `<NAME>_DB_URL` is set in `docker/.env`.
+
 ### Chat agent `ai-agent-service` in both modes (phase 6A, 10/12/2026)
 
-Both modes now start `ai-agent-service` (Test: profile `app`; Supabase: generated private compose). It has no
+Both modes start `ai-agent-service` (Compose profile `app`). It has no
 database, no gRPC, no Eureka client and **no host port**: clients reach it only through the Gateway route
 `/api/agent/conversations` (`AGENT_SERVICE_URI=http://ai-agent-service:8092`; Gateway filters, 45 s route timeout
 and the discovery-locator exclusion are unchanged). Its READ calls go back through `http://api-gateway:8080`.
@@ -41,8 +69,7 @@ and the discovery-locator exclusion are unchanged). Its READ calls go back throu
 - The key and the five attestations (`AGENT_GEMINI_MODEL_VERIFICATION`,
   `AGENT_GEMINI_ACCOUNT_REGION_FREE_TIER_VERIFICATION`, `AGENT_GEMINI_DATA_TERMS_VERIFICATION`,
   `AGENT_GEMINI_QUOTA_BILLING_VERIFICATION`, `AGENT_GEMINI_TRANSPORT_ACCEPTANCE`) are never written to a file:
-  `stack.ps1` refuses them in `docker/.env.test`, and the Supabase runner refuses them in `docker/.env` and the private
-  session env (its generated compose holds only `${...}` references). Without them the agent starts
+  `stack.ps1` refuses them in `docker/.env` and `docker/.env.test`. Without them the agent starts
   **DETERMINISTIC** with one WARN (`AGENT_NLU=HYBRID nhưng không dùng được Gemini`). See
   `ai-agent-service/README.md` → "Chạy trong Docker" for enabling HYBRID.
 - Do not run `docker compose ... config` without `--quiet` while the key is set: it prints resolved values.
@@ -50,7 +77,7 @@ and the discovery-locator exclusion are unchanged). Its READ calls go back throu
 
   ```powershell
   python docker/agent-smoke.py                              # Test stack (project checkinn-test)
-  python docker/agent-smoke.py --project <session>-apps     # Supabase stack
+  python docker/agent-smoke.py --project checkinn            # Supabase stack
   ```
 
   It checks the Gateway → agent route (401 envelope with `retryable=false`) and that the agent has no host port.
@@ -62,8 +89,8 @@ and the discovery-locator exclusion are unchanged). Its READ calls go back throu
   the shell) sends five synthetic sentences that go to the model, one Gemini request each, in new conversations, and
   confirms the proposals of scenario E through `/confirmations`. It prints only statuses, applied criteria, proposals,
   result counts and latency.
-- Host mode (`run-local-stack.py`) is unchanged: run the agent on the host with `ai-agent-service/run-hybrid-dev.ps1`
-  (the Gateway default `AGENT_SERVICE_URI` is `http://127.0.0.1:8092`).
+- To run the agent on the host instead, use `ai-agent-service/run-hybrid-dev.ps1` (the Gateway default
+  `AGENT_SERVICE_URI` is `http://127.0.0.1:8092`).
 
 ### Test environment on the canonical schema (21/11/2026)
 
@@ -103,7 +130,7 @@ revenue, regulations) now holds an ordered chain `V1__canonical_schema.sql`, `V2
   canonical profile (`ddl-auto: validate`) gets a matching canonical follow-up file in the same change.
 - All tooling now expects the full chain: `CanonicalSmokeMigrate.java` (executed count = file count,
   history exactly V1..Vn, rerun no-op), `Docs/ai-agent/local-backend-runtime-integration-v1/local_cluster.py`
-  (applies every file in version order), `tools/supabase-runner` `HostedRunner` and `prepare-role-review.py`.
+  (applies every file in version order), `migrate-test-canonical.py` and, in Supabase mode, Flyway at startup.
 
 Apply pending files to the Test overlay (`checkinn-test`, volume `checkinn-test_postgres-test-canonical-data`
 only; owner databases must already have canonical V1 history; a history that is not a successful V1..Vk
@@ -122,35 +149,8 @@ runs `migrate` before `validate`. `init-test-canonical.py` only validates databa
 V1, and that validate-only path fails while follow-up files are pending. Test services connect as the
 owning role, so no grants follow on the Test overlay.
 
-Hosted (`supabase-dev`) databases go through `tools/supabase-runner` `HostedRunner` only:
-
-- The target manifest keeps `<owner>.v1Sha256` and needs one reviewed hash per extra file:
-  `<owner>.v2Sha256=<sha256>`, `<owner>.v3Sha256=…`. A file without a matching hash stops with
-  `CANONICAL_UNAPPROVED_MIGRATION`; a gap stops with `CANONICAL_VERSION_GAP`; a manifest hash for a
-  missing file stops with `CANONICAL_MANIFEST_VERSION_MISSING`.
-- Fresh project: `preflight` / `migrate`, approval `operation=canonical-bootstrap`, `toVersion=<n>` and
-  `v1Sha256`..`v<n>Sha256` (`operation=canonical-v1` stays valid only while the folder holds V1 alone).
-- Project already at V1..Vk: `upgrade` with approval `operation=canonical-upgrade`, `fromVersion=<k>`,
-  `toVersion=<n>` and exactly `v<k+1>Sha256`..`v<n>Sha256`. History that is not a successful canonical
-  prefix stops with `HISTORY_NOT_CANONICAL_PREFIX`; an applied file whose Flyway checksum differs from
-  the folder stops with `HISTORY_CHECKSUM_MISMATCH`; live history other than `fromVersion` stops with
-  `APPROVAL_FROM_VERSION`.
-- `<owner>.upgradeInventorySha256` is a chain of provenance. It must equal the
-  `POSTMIGRATION inventorySha256=` printed by the previous successful `migrate`/`upgrade` of that
-  project, not whatever `preflight-upgrade` prints today. `preflight-upgrade` prints both the observed
-  hash and the pin and flags `UPGRADE_INVENTORY_PIN_MISMATCH_REVIEW_REQUIRED` when they differ; `upgrade`
-  refuses a missing pin (`UPGRADE_INVENTORY_PIN_REQUIRED`) or a mismatch (`INVENTORY_CHANGED_STOP`).
-  Reviewed steps after a run, such as the runtime grants below, change the inventory too: review the
-  difference, then pin the new hash with the approval record. Projects bootstrapped by an older runner
-  have no printed post-migration hash; their first pin is a reviewed `preflight-upgrade` hash.
-- `migrate`/`upgrade` copy the hashed bytes into a private temporary directory and Flyway runs only that
-  copy; after the run each history row's checksum must equal the checksum of the approved bytes.
-- After a file that adds tables, re-run the owner's runtime grants: regenerate and run
-  `03-postmigration-grants.sql` from `prepare-role-review.py` on hosted projects, or
-  `db/security/runtime-grants.sql` on any other database with a separate runtime role. New tables get
-  no automatic runtime DML. Every table created after V1 needs a reviewed entry in
-  `FOLLOW_UP_RIGHTS` in `prepare-role-review.py`, or rendering stops; a follow-up with
-  serial/identity/sequence DDL also stops until sequence grants are handled explicitly.
+Hosted databases (Supabase mode) apply pending files with Flyway when the owner service starts, using the
+migrator role from `docker/.env`; see "Supabase mode" above, including the grants a new table needs.
 
 ### Canonical disposable Gateway smoke (Batch 9C, 18/11/2026)
 
@@ -176,28 +176,18 @@ other compose projects. Results: [evidence](../Docs/evidence/batch-9c-canonical-
 
 | File/location | Purpose |
 | --- | --- |
-| `.env` / `.env.example` | Main app's Supabase runtime credentials and provider modes |
+| `.env` / `.env.example` | Supabase mode: hosted database roles, Storage, VNPay, secrets |
 | `.env.test` / `.env.test.example` | Independent local test credentials; no fallback to main .env |
-| `docker-compose.yml` + `docker-compose.test.yml` | Local test topology; all five SQL URLs fixed to postgres-test |
-| `tools/supabase-runner/run-docker-stack.py` | Internal Supabase Compose adapter, called by stack.ps1 |
-| `.local/batch6b/` | Private operator state, CA files, management/migrator credentials, backups and generated Compose; not another application .env source |
+| `docker-compose.yml` | Shared topology of both modes |
+| `docker-compose.supabase.yml` | Supabase overlay: hosted URLs/roles, Flyway at startup, local Mailpit |
+| `docker-compose.test.yml` | Test overlay; all five SQL URLs fixed to postgres-test |
 | `config/reference-data/` | Reviewed real province/destination data |
 
-The adapter still verifies the existing owned broker/cache session and mounts
-verified CAs read-only. The original operator .env may contain historical
-runtime copies; these are no longer application fallbacks. Edit runtime values
-only in `docker/.env`. Management/migrator tokens do not enter app containers.
-Supabase mode requires the previously reviewed private session state and owned
-infrastructure under `.local/batch6b`; copying `.env.example` alone does not
-provision a new environment. Do not recreate approval/readiness files to bypass
-setup. `Validate` and `Build` do not attach infrastructure networks; `Up` may
-attach the owned Mailpit container to its session network.
 Legacy `-SupabaseDev` and `-Test` switches remain aliases for older scripts;
 new commands use `-Environment`. Supabase is the default.
 
-Service resources retain `application.yml` (base), `application-supabase-dev.yml`
-(hosted runtime validation/TLS/pool policy) and `application-canonical.yml`
-(guarded canonical migration integration). The five comment-only local profile
+Service resources retain `application.yml` (base) and `application-canonical.yml`
+(canonical schema, Hibernate validate; used by both modes). The five comment-only local profile
 files have been removed. Canonical and historical SQL are retained.
 
 OSRM is optional via Compose's `routing` profile and requires separately
@@ -217,7 +207,7 @@ does not use:
 `docker compose -p checkinn-test --env-file .env.test -f docker-compose.yml -f docker-compose.test.yml --profile app stop admin-server revenue-service regulations-service media-service travel-social-service booking-service notification-service`.
 Each JVM container is also capped by `JVM_CPUS` (default `1.0`) and `JVM_MEM_LIMIT` (default `640m`).
 The full App scope (16 JVMs) does not fit a default WSL2 VM on a 12 GB / 4-core host, so
-`stack.ps1 -Test` controls the load:
+`stack.ps1` controls the load (both modes):
 - `-Action Build` builds images `-BuildParallel` at a time (default 2); each Maven build is capped by
   the Dockerfile's `MAVEN_OPTS` (`-Xmx512m`).
 - `-Action Up -Scope App|Full` starts eureka/gateway/admin first, then the remaining services
