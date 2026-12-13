@@ -177,10 +177,10 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
   (timeout lần gọi đầu ≤ 5%) trên key có billing.
 - Free tier không đều: lúc đo, 45% lần gọi model đầu tiên bị timeout 10 s hoặc 503 và lượt đó trả lời bằng regex.
 - Luồng xác nhận đề xuất của HYBRID (`/confirmations`) chưa có bằng chứng chạy trong Docker.
-- Giai đoạn 7: HYBRID contract v3 (câu hỏi về mục đang chọn, lọc loại hình/tiện ích theo danh mục A07/A08) có trong code
-  nhưng **tắt mặc định** (`CHECKINN_HYBRID_V3_ENABLED=false`): live eval đạt gate 2–4 nhưng không đạt gate 1 supported60
-  ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE7_READ_COVERAGE_V1.md)). Khi tắt, loại hình/tiện ích chưa lọc được bằng chữ
-  ("motel", "hồ bơi"); nút READ `/reads` dùng được ở mọi chế độ.
+- Giai đoạn 7: HYBRID contract v3 (câu hỏi về mục đang chọn, lọc loại hình/tiện ích theo danh mục A07/A08), cờ
+  `CHECKINN_HYBRID_V3_ENABLED`: **bật cho dev** (Docker, runner Supabase, `run-hybrid-dev.ps1`) sau khi đạt gate r2
+  (13/12/2026); mặc định trong `application.yml` vẫn `false`. Khi tắt, loại hình/tiện ích chưa lọc được bằng chữ
+  ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE7_READ_COVERAGE_V1.md)); nút READ `/reads` dùng được ở mọi chế độ.
 - Câu trả lời chỉ mô tả trang kết quả vừa đọc; không quét hết danh mục.
 - Không có endpoint xem bộ đếm RPD; actuator chỉ mở `health`.
 

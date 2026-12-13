@@ -89,6 +89,8 @@ class RuntimeConfigTest(unittest.TestCase):
         self.assertEqual(env['AGENT_CONVERSATION_STORE'], '${AGENT_CONVERSATION_STORE:-REDIS}')
         self.assertEqual(env['AGENT_NLU'], '${AGENT_NLU:-HYBRID}')
         self.assertEqual(env['AGENT_GEMINI_RPD_LIMIT'], '${AGENT_GEMINI_RPD_LIMIT:-500}')
+        # Phase 7 r2: HYBRID contract v3 on for Docker dev, overridable from the shell; the code default stays false.
+        self.assertEqual(env['CHECKINN_HYBRID_V3_ENABLED'], '${CHECKINN_HYBRID_V3_ENABLED:-true}')
         self.assertEqual(env['AGENT_GATEWAY_ORIGIN'], 'http://api-gateway:8080')
         self.assertEqual(agent['volumes'], ['ai-agent-rpd:/app/.local'])
         self.assertIn('ai-agent-rpd', config['volumes'])
@@ -106,6 +108,7 @@ class RuntimeConfigTest(unittest.TestCase):
         # Only the designed shell references stay unescaped.
         self.assertEqual(agent_env['GEMINI_API_KEY'], '${GEMINI_API_KEY:-}')
         self.assertEqual(agent_env['AGENT_NLU'], '${AGENT_NLU:-HYBRID}')
+        self.assertEqual(agent_env['CHECKINN_HYBRID_V3_ENABLED'], '${CHECKINN_HYBRID_V3_ENABLED:-true}')
         self.assertEqual(agent_env['AGENT_GEMINI_TRANSPORT_ACCEPTANCE'], '${AGENT_GEMINI_TRANSPORT_ACCEPTANCE:-NOT_VERIFIED}')
 
     def test_agent_refuses_gemini_values_in_env_files(self):

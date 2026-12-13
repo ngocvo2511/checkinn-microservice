@@ -45,7 +45,8 @@ def agent_service(v,state,escape):
              AGENT_GEMINI_RPD_DIR='/app/.local/gemini-rpd')
     env=escape(env)
     env.update(AGENT_CONVERSATION_STORE='${AGENT_CONVERSATION_STORE:-REDIS}',AGENT_NLU='${AGENT_NLU:-HYBRID}',
-               AGENT_GEMINI_RPD_LIMIT='${AGENT_GEMINI_RPD_LIMIT:-500}')
+               AGENT_GEMINI_RPD_LIMIT='${AGENT_GEMINI_RPD_LIMIT:-500}',
+               CHECKINN_HYBRID_V3_ENABLED='${CHECKINN_HYBRID_V3_ENABLED:-true}')
     env['GEMINI_API_KEY']='${GEMINI_API_KEY:-}'
     for name in AGENT_SHELL_ONLY[1:]:env[name]='${'+name+':-NOT_VERIFIED}'
     return dict(image='checkinn/'+AGENT+':supabase-dev',
