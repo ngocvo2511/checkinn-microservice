@@ -6,8 +6,9 @@ sạn/phòng đang chọn và lọc loại hình/tiện ích theo danh mục th�
 đổi nhãn trong bản dataset mới `supported60-regression-v2`; với gate r2, **cả 4 gate đạt** (read-coverage 39/41, 0 vi phạm
 an toàn). Câu tìm chỉ có điểm đến và bộ lọc danh mục giờ được liệt kê không cần ngày, như BROWSE. **v3 đã bật cho dev**
 (Docker, runner Supabase, `run-hybrid-dev.ps1`); mặc định trong `application.yml` vẫn `false`. **Chạy thật trên Supabase dev
-vẫn chưa làm được** (mục 11.4): lượt đầu bị Cloudflare WARP trên máy chặn kết nối Postgres; lượt hai (WARP tắt) dừng vì
-user-service trên nhánh cần migration user V4 mà DB hosted chưa có. Không có dữ liệu test nào được tạo.
+làm được ở lượt 3** (mục 11.4): sau khi WARP tắt và người dùng duyệt migration user V3→V4 có guard, stack lên đủ. Phần không
+cần khách sạn đều PASS (DETERMINISTIC 13 PASS; HYBRID v3 4 PASS); các ca cần khách sạn hoặc tiện ích là SKIPPED vì dev có
+0 khách sạn và danh mục tiện ích rỗng. Tài khoản tổng hợp đã xóa (3 dòng), quét lại 0.
 
 Mục 1–10 là lượt đầu (giữ nguyên làm lịch sử); mục 11 là phần tiếp.
 
@@ -260,7 +261,7 @@ sau 503), dưới mức 100. Không có 429/`RESOURCE_EXHAUSTED`, không chạm 
 lượt cuối). Bộ đếm `providerFailuresByCategory` của summary không ghi hai lần 503 đã thử lại thành công. Không có request
 Gemini nào từ stack Docker (agent không khởi động được, 11.4).
 
-### 11.4 Supabase dev từ worktree — DỪNG (lượt 1: mạng máy; lượt 2: thiếu migration user V4)
+### 11.4 Supabase dev từ worktree (lượt 1: mạng máy; lượt 2: thiếu migration user V4; lượt 3: chạy được)
 
 **Trạng thái đã chép** (chỉ tên, từ checkout chính, sau khi `git check-ignore` xác nhận mọi đích bị ignore; không mở hay in
 nội dung): `docker/.env`, `.local/batch6b/.env`, `runtime.private.json`, `targets.properties`,
@@ -311,15 +312,67 @@ user-service). Không áp migration, không sửa schema.
 
 Stack HYBRID lượt 2 không gửi request Gemini nào (không có tài khoản nên không gọi agent).
 
-**Kết quả từng ca (cả hai lượt):** mọi ca DETERMINISTIC (`/reads` 6 loại, preflight + gợi ý, reference hết hạn, revision cũ, người khác),
+**Lượt 1–2 — kết quả từng ca:** mọi ca DETERMINISTIC (`/reads` 6 loại, preflight + gợi ý, reference hết hạn, revision cũ, người khác),
 HYBRID v3 (câu hỏi về mục đã chọn, câu chính sách, lọc khớp / không khớp + `FILTERS` / không có trong danh mục, 3 ca của
 11.2), restart giữ hội thoại và kiểm thử tay frontend: **SKIPPED** (lượt 1: không kết nối được DB; lượt 2: user-service cần
 migration V4, nên không đăng nhập được). Đo danh mục: **làm được ở lượt 2** (bảng trên).
 
-**Dữ liệu test (cả hai lượt):** không tạo tài khoản, OTP, khách sạn, phòng nào; Redis của session `dbsize=0` trước và sau;
+**Lượt 1–2 — dữ liệu test:** không tạo tài khoản, OTP, khách sạn, phòng nào; Redis của session `dbsize=0` trước và sau;
 Mailpit 0 thư. Không có gì cần xóa. `Down` đã chạy sau mỗi lượt (không xóa volume); Redis/RabbitMQ của session dừng lại như cũ;
 38 bản sao trạng thái không bị runner ghi đè (hash khớp sau cả hai lượt), đã xóa cùng `docker/.env` và junction. Image
 `checkinn/*:supabase-dev` của lượt build này vẫn còn.
+
+**Migration user V3→V4 (người dùng duyệt trong chat 13/12/2026), theo quy trình có guard của đợt 10/12:**
+
+1. Hash của chuỗi canonical user được ghim theo byte CRLF (V1–V3 trong manifest khớp bản CRLF, không khớp bản LF của Git).
+   Thư mục nguồn riêng tư `.local/batch6b/upgrade-2026-12-13/backend-root` giữ bản CRLF của V1–V4. Manifest được sao lưu
+   rồi thêm `user.v4Sha256`. Wrapper riêng tư là bản chép của wrapper 10/12, chỉ đổi `BATCH6B_BACKEND_ROOT` sang thư mục đó.
+2. `HostedRunner preflight-upgrade user`: `CONTROL_PLANE_IDENTITY_PASS`, TLSv1.3, `appliedVersion=3 canonicalVersions=4`,
+   `PIN_MATCH`.
+3. Approval riêng tư `canonical-upgrade`, `fromVersion=3`, `toVersion=4`, chỉ `v4Sha256`, hết hạn sau 2 giờ, apps đã dừng.
+   `upgrade user`: `CANONICAL_V4_TO_V4_PASS RERUN_NOOP_PASS`.
+4. Approval thu hồi ngay sau đó (`migrationApproved=false`, `expiresAt` trong quá khứ); ghim lại `upgradeInventorySha256`
+   bằng hash `POSTMIGRATION` mới; `preflight-upgrade` lại: `NO_PENDING_CANONICAL_MIGRATIONS`, `PIN_MATCH`.
+5. V4 chỉ thêm cột `loyalty_commands.review_subject` và một CHECK, không có bảng mới, nên không cần cấp lại quyền runtime
+   (quyền theo bảng vẫn còn). Chuỗi của nhánh khớp manifest ở cả 5 owner (user 4, hotel 2, booking 2, revenue 1, regulations 1).
+
+**Lượt 3 (WARP tắt, user V4, HYBRID có key):** chép lại 38 file (chỉ `targets.properties` khác lượt trước, do bước trên),
+junction, `Up`. 11 dịch vụ backend healthy. Frontend chạy nhưng **unhealthy**: healthcheck gọi `/api/auth/providers`, route
+đã mất khi frontend bỏ next-auth (commit frontend `1786510`, đã có trên master của frontend). Đã sửa healthcheck sang `/` trong
+compose, runner và `smoke.ps1` (commit `7267ec2`); lượt 3 không chạy lại `Up` sau sửa. Một tài khoản khách tổng hợp
+(`@example.invalid`, mật khẩu ngẫu nhiên trong file riêng tư, OTP qua Mailpit local).
+
+| Bộ | Ca | Kết quả |
+| --- | --- | --- |
+| `agent-smoke.py --phase7` | healthy, không port, 401 envelope, đăng nhập, tạo hội thoại, câu regex trả lời | 6 PASS |
+| | câu hỏi hủy bị từ chối + gợi ý `CANCELLATION_POLICY`; `/reads CANCELLATION_POLICY`; revision cũ 409; reference lạ 409; không token 401 | 5 PASS |
+| | tìm có ngày trên dữ liệu stack | PASS (`GROUNDED`, 0 thẻ) |
+| | chọn khách sạn, `HOTEL_DETAIL`, `ROOMS`, `REVIEWS`, `ROOM_DETAIL`, `AVAILABILITY` | 6 SKIPPED: dev có 0 khách sạn |
+| | restart agent, hội thoại còn, cùng revision | 2 PASS |
+| `agent-hybrid-smoke.py --phase7` (v3) | P2 câu chính sách không bị preflight từ chối, trả thẻ `CANCELLATION_POLICY` | PASS |
+| | P3 nhãn loại hình đúng (`villa` → `VILLA`, chỉ loại hình) | PASS |
+| | P5 tiện ích không có trong danh mục (`sân golf`) không áp gì | PASS (`UNSUPPORTED`) |
+| | P6a lọc loại hình không ngày được liệt kê như BROWSE | PASS (`GROUNDED`, không ngày) |
+| | P1 câu hỏi về khách sạn đã chọn | SKIPPED: 0 khách sạn |
+| | P4 đề xuất `FILTERS`, P6b/P6c lọc tiện ích không ngày, phần tiện ích của P3 | SKIPPED: danh mục tiện ích rỗng |
+| Kiểm thử tay frontend (`localhost:3000`) | đăng nhập, mở trợ lý, “Tìm villa ở Đà Lạt” → trả lời kiểu BROWSE xin ngày và nhóm khách; nút “Chính sách hủy” → thẻ chính sách chung 24 giờ | PASS (ảnh chụp chỉ ở thư mục tạm, không commit) |
+
+Gemini lượt 3: **5 request** (bộ đếm RPD của agent cho key đang dùng), không có 429. Tổng phần tiếp: 42 (live eval) + 5 = 47.
+
+Ghi nhận khi chạy:
+
+- Câu smoke ban đầu ghi ngày dạng ISO (`2027-01-20`) và nhận `INVALID_NLU`. Cùng câu viết `20/1/2027` thì được hiểu. Smoke
+  đã đổi sang `d/m/yyyy` (commit `e6df8f5`); không mở rộng regex.
+- Mỗi người dùng có tối đa 10 hội thoại mở (`OWNER_CAPACITY`); smoke chạy nhiều lần trên một tài khoản sẽ chạm `CONVERSATION_LIMIT`
+  (429). Đã xóa các khóa hội thoại của lượt test giữa chừng.
+- Khi danh sách rỗng, câu trả lời BROWSE vẫn nói “danh sách … trong trang kết quả vừa đọc” (lời có sẵn của `GroundingGate`).
+
+**Dọn dữ liệu (cách 6A):** quét mọi cột uuid/text của 5 DB tìm id, email, username của tài khoản: chỉ user DB có 3 dòng
+(`otps` 1, `user_profiles` 1, `users` 1). Sao lưu riêng tư rồi `DELETE … WHERE` trong một transaction, số dòng đúng 1/1/1;
+quét lại cả 5 DB: 0. Redis của session: xóa toàn bộ khóa `agent:conversation:*` và `auth:refresh*` do lượt test tạo, `dbsize=0`.
+Mailpit: xóa 1 thư OTP, còn 0. Không tạo khách sạn, phòng, booking. `Down` (không xóa volume), Redis/RabbitMQ dừng lại;
+38 bản sao không bị runner sửa, bản gốc không đổi; đã xóa bản sao, `docker/.env` và junction. Không chép ngược gì về checkout
+chính ngoài manifest/approval/kết quả của bước migration (đều ở `.local/` riêng tư của checkout chính).
 
 ### 11.5 Kiểm chứng
 
@@ -329,15 +382,16 @@ Mailpit 0 thư. Không có gì cần xóa. `Down` đã chạy sau mỗi lượt 
 | `mvn -o -B -ntp -pl api-gateway test -Dtest=AgentRouteContractTest` | 6/6 | không đổi |
 | `python -m unittest` trong `tools/supabase-runner` | 13 test, OK | thêm assert cho `CHECKINN_HYBRID_V3_ENABLED` |
 | Dry run supported60, supported60-v2, read-coverage-v1 (`--contract v3`) | hoàn tất; supported60 và read-coverage-v1 giống từng ca so với trước quy tắc 11.2 | |
-| `python docker/agent-smoke.py --help`, `agent-hybrid-smoke.py --help` | chạy được | chưa chạy trên stack |
+| `python docker/agent-smoke.py --help`, `agent-hybrid-smoke.py --help` | chạy được | đã chạy trên stack ở lượt 3 (11.4) |
+| `python -m unittest` trong `tools/supabase-runner` sau sửa healthcheck | OK | |
 
-Frontend không đổi ở phần tiếp (PR #40 giữ nguyên commit `b5e1b58`); image frontend đã build được từ nhánh đó. Không chạy
-kiểm thử tay full-stack (11.4).
+Frontend không đổi ở phần tiếp (PR #40 giữ nguyên commit `b5e1b58`); image frontend đã build được từ nhánh đó và kiểm thử
+tay ở lượt 3 (11.4).
 
 ### 11.6 Việc còn lại
 
-- Chạy lại 11.4 sau khi DB user hosted lên V4 (migration có guard, cần người dùng duyệt) và tắt WARP trong lúc chạy; cần thêm
-  khách sạn/phòng tổng hợp đã công bố và (nếu muốn kiểm lọc tiện ích) danh mục tiện ích không rỗng trên dev.
-- Danh mục tiện ích dev rỗng: tính năng lọc tiện ích chỉ có ý nghĩa khi danh mục có dữ liệu.
+- Các ca SKIPPED của 11.4 cần dữ liệu trên dev: ít nhất một khách sạn/phòng đã công bố (công bố cần tài khoản ADMIN; không tạo
+  được ADMIN qua API mà không sửa DB) và danh mục tiện ích không rỗng. Tắt WARP khi chạy stack Supabase.
+- Chạy lại `Up` để xác nhận frontend healthy với healthcheck mới.
 - P7-005 và P7-035 (11.3).
 - Câu 5–8 (WRITE) ở mục 10 vẫn mở.
