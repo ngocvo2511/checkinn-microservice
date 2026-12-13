@@ -143,3 +143,18 @@ Backend regression cuối: từng owner chạy `mvn -o -B -ntp -f <owner>-servic
 for an empty project (applies V1..Vn) and `preflight-upgrade`/`upgrade` for a project already at V1..Vk
 (applies only V<k+1>..Vn). Manifest keys, approval fields and stop codes are listed in
 [docker/README.md, "Canonical schema follow-up migrations (04/12/2026)"](../../docker/README.md).
+
+First hosted upgrade (10/12/2026, user V1→V3, hotel V1→V2, booking V1→V2), details in
+[Phase 6A report, section 8](../../Docs/ai-agent/AI_AGENT_PHASE6A_DOCKER_AND_ERRORS_V1.md):
+
+- Supabase changed the bodies of the PostgREST watchers `pgrst_ddl_watch`/`pgrst_drop_watch` on existing projects, so
+  every connection stops at `EVENT_TRIGGER_DRIFT_STOP` until the event-trigger policy is reviewed again. Compare the
+  reviewed and live definitions read-only, have the change reviewed, write a new policy file and update
+  `<owner>.eventTriggerReviewFile`/`Sha256`. Never generate the policy from the live database unreviewed.
+  Revenue had the same change and was re-reviewed the same day; regulations did not change.
+- Projects bootstrapped before post-migration hashes have no `<owner>.upgradeInventorySha256`; the first pin is the
+  reviewed `preflight-upgrade` hash. Re-pin after the upgrade and after the runtime grants.
+- A follow-up that adds tables needs the runtime grants again: regenerate `03-postmigration-grants.sql` with
+  `prepare-role-review.py` and apply it under the same project/service/security guards as the first grants.
+- Revoke the approval right after use (`migrationApproved=false`, `expiresAt` in the past).
+- The old session Mailpit port 56825 can fall in a Windows excluded port range; it was recreated on `127.0.0.1:8025`.

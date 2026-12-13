@@ -47,7 +47,7 @@ class FullSyntheticE2ETest {
         for (var fields = freeze.path("hashes").fields(); fields.hasNext();) {
             var e = fields.next();
             if (!Boolean.getBoolean("e2e.formal") && e.getKey().endsWith(".java")) continue;
-            byte[] current = Files.readAllBytes(Path.of("..").resolve(e.getKey()));
+            byte[] current = Files.readAllBytes(Path.of("..").resolve(FrozenEvidenceHash.checkout(e.getKey())));
             if (e.getKey().equals("ai-agent-service/src/main/resources/gemini/local-development-oracle-v1.json")) {
                 // master normalized dataset bytes for CI and updated its hash. Keep original freeze bytes
                 // compressed (portable across Git EOL settings), and compare every fixture/review value.

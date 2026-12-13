@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
- * CheckInn error envelope (timestamp/status/error/code/message/path/requestId). Fixed messages only: never exception
+ * CheckInn error envelope (timestamp/status/error/code/message/path/retryable/requestId). Fixed messages only: never exception
  * text, stack traces, owner identity, foreign conversation state or revision. Missing and foreign conversations share 404.
  */
 @Component
@@ -23,7 +23,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 class AgentApiErrors {
     private static final Logger log = LoggerFactory.getLogger(AgentApiErrors.class);
     private static final ObjectMapper JSON = new ObjectMapper();
-    private static final Map<String, String> MESSAGES = Map.ofEntries(
+    static final Map<String, String> MESSAGES = Map.ofEntries(
             Map.entry("UNAUTHORIZED", "A valid user token is required"), Map.entry("FORBIDDEN", "You are not allowed to do this"),
             Map.entry("NOT_FOUND", "Conversation not found"), Map.entry("STALE_REVISION", "Conversation revision is stale; reload the conversation"),
             Map.entry("SESSION_BUSY", "Conversation is processing another request"), Map.entry("CONVERSATION_LIMIT", "Too many active conversations"),
@@ -53,6 +53,8 @@ class AgentApiErrors {
         body.put("timestamp", Instant.now().toString()); body.put("status", status);
         body.put("error", reason == null ? "Request failed" : reason.getReasonPhrase()); body.put("code", code);
         body.put("message", MESSAGES.getOrDefault(code, "Request failed")); body.put("path", request.getRequestURI());
+        // Phase 6A: advice for a user-initiated retry of the same request only (fixed table; unknown code = false).
+        body.put("retryable", com.example.aiagent.orchestration.RetryClassification.errorCode(code));
         String id = response.getHeader("X-Request-ID");
         body.put("requestId", id != null && id.matches("[A-Za-z0-9_-]{1,64}") ? id : UUID.randomUUID().toString());
         return body;

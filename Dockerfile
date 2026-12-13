@@ -15,7 +15,8 @@ FROM eclipse-temurin:21-jre-jammy
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* \
     && useradd --create-home --uid 10001 app
 WORKDIR /app
-RUN mkdir -p /app/logs && chown -R app:app /app
+# /app/.local: empty mount point so a named volume there (ai-agent RPD counter) is owned by app.
+RUN mkdir -p /app/logs /app/.local && chown -R app:app /app
 COPY --from=build --chown=app:app /app.jar ./app.jar
 USER app
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

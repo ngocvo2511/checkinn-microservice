@@ -17,13 +17,53 @@ spec=importlib.util.spec_from_file_location('local_stack',Path(__file__).with_na
 local=importlib.util.module_from_spec(spec);spec.loader.exec_module(local)
 ROOT=local.ROOT;PRIVATE=local.PRIVATE
 COMPOSE=PRIVATE/'docker-compose.private.json'
+# Chat agent: no database, no gRPC, no Eureka client, no host port; reached only through the Gateway route
+# /api/agent/conversations. Not in local.MODULES (that table also drives host JVMs, which keep run-hybrid-dev.ps1).
+AGENT='ai-agent-service';AGENT_PORT=8092
+# The Gemini key and the five operator attestations come only from the shell that runs `up`: the generated file holds
+# Compose references, never values, and no env file read by this runner may define them.
+AGENT_SHELL_ONLY=('GEMINI_API_KEY','AGENT_GEMINI_MODEL_VERIFICATION','AGENT_GEMINI_ACCOUNT_REGION_FREE_TIER_VERIFICATION',
+                  'AGENT_GEMINI_DATA_TERMS_VERIFICATION','AGENT_GEMINI_QUOTA_BILLING_VERIFICATION','AGENT_GEMINI_TRANSPORT_ACCEPTANCE')
 
 def run(args, **kwargs):
     return subprocess.run(args,check=True,**kwargs)
 
+def agent_service(v,state,escape):
+    """Same agent variables as the Test compose. Fixed values go through escape() like every other service; only the
+    ${...} entries added afterwards stay unescaped, because they are Compose references read from the `up` shell."""
+    gateway=state.get('ports',{}).get('gateway',8080)
+    env=dict(SECRET_KEY=v['SECRET_KEY'],JAVA_TOOL_OPTIONS='-Xmx256m -Duser.timezone=UTC',
+             SPRING_CLOUD_CONFIG_ENABLED='false',SPRING_CONFIG_IMPORT='',SPRING_BOOT_ADMIN_CLIENT_ENABLED='false',
+             SERVER_PORT=str(AGENT_PORT),AGENT_SERVER_ADDRESS='0.0.0.0',AGENT_GATEWAY_ORIGIN='http://api-gateway:'+str(gateway),
+             REDIS_HOST='redis',REDIS_PORT='6379',SPRING_DATA_REDIS_HOST='redis',SPRING_DATA_REDIS_PORT='6379',
+             SPRING_DATA_REDIS_DATABASE='0',SPRING_DATA_REDIS_PASSWORD='',AGENT_ENABLED='true',
+             AGENT_PROVIDER='GEMINI',GEMINI_MODEL_ID='gemini-3.5-flash-lite',CHECKINN_GEMINIRUNTIME_ENABLED='true',
+             AGENT_GEMINI_LIVE_ENABLED='true',AGENT_GEMINI_SYNTHETIC_ONLY='true',AGENT_GEMINI_REVIEWED_MODEL_ID='gemini-3.5-flash-lite',
+             AGENT_GEMINI_MAX_INPUT_TOKENS='16384',AGENT_GEMINI_MAX_OUTPUT_TOKENS='1024',AGENT_GEMINI_MAX_RUN_REQUESTS='1',
+             AGENT_GEMINI_MAX_PROCESS_REQUESTS='60',AGENT_GEMINI_MAX_CONCURRENT_REQUESTS='1',AGENT_GEMINI_MAX_EXPOSURE_USD='1',
+             AGENT_GEMINI_INPUT_USD_PER_MILLION_UPPER_BOUND='0.30',AGENT_GEMINI_OUTPUT_USD_PER_MILLION_UPPER_BOUND='2.50',
+             AGENT_GEMINI_RPD_DIR='/app/.local/gemini-rpd')
+    env=escape(env)
+    env.update(AGENT_CONVERSATION_STORE='${AGENT_CONVERSATION_STORE:-REDIS}',AGENT_NLU='${AGENT_NLU:-HYBRID}',
+               AGENT_GEMINI_RPD_LIMIT='${AGENT_GEMINI_RPD_LIMIT:-500}')
+    env['GEMINI_API_KEY']='${GEMINI_API_KEY:-}'
+    for name in AGENT_SHELL_ONLY[1:]:env[name]='${'+name+':-NOT_VERIFIED}'
+    return dict(image='checkinn/'+AGENT+':supabase-dev',
+                build=dict(context=str(ROOT),dockerfile='docker/Dockerfile.supabase-dev',
+                           args=dict(BASE_IMAGE='checkinn/'+AGENT+':local',SERVICE=AGENT)),
+                init=True,restart='unless-stopped',networks=['session'],environment=env,
+                volumes=['ai-agent-rpd:/app/.local'],
+                labels={'checkinn.session':state['session'],'checkinn.environment':'supabase-dev'},
+                logging=dict(driver='json-file',options={'max-size':'10m','max-file':'3'}),
+                healthcheck=dict(test=['CMD-SHELL','curl -fsS http://localhost:'+str(AGENT_PORT)+'/actuator/health >/dev/null || exit 1'],
+                                 interval='15s',timeout='15s',retries=16,start_period='90s'))
+
 def prepare(require_healthy=False):
     v=local.values();state=local.state()
     runtime=local.runtime_values()
+    # Names only: the key/attestations must not be configured in docker/.env or the private session env.
+    defined=[name for name in AGENT_SHELL_ONLY if name in runtime or name in v]
+    assert not defined, 'Remove the Gemini key/attestations from docker/.env and the private env; set them only in the shell'
     assert len(runtime.get('SECRET_KEY',''))>=32 and runtime.get('NEXTAUTH_SECRET'), 'Configure application secrets in docker/.env'
     for owner in local.OWNERS:
         for suffix in ('URL','USERNAME','PASSWORD','PROJECT_REF','RUNTIME_ROLE','POOL_MAX','CONNECTION_BUDGET'):
@@ -74,6 +114,7 @@ def prepare(require_healthy=False):
             volumes=[str(cert.resolve()).replace('\\','/')+':/run/checkinn-ca/root.crt:ro']
         if owner=='booking':env.update(local.sandbox_environment(v))
         if owner=='media':env.update(local.storage_environment(v))
+        if owner=='gateway':env['AGENT_SERVICE_URI']='http://'+AGENT+':'+str(AGENT_PORT)
         if owner=='revenue':env['HOTEL_SERVICE_URL']='http://hotel-service:8083'
         if owner=='notification':
             env.update(SPRING_MAIL_HOST='mailpit',SPRING_MAIL_PORT='1025',
@@ -111,9 +152,14 @@ def prepare(require_healthy=False):
         if isinstance(x,dict):return {k:escape(value) for k,value in x.items()}
         if isinstance(x,list):return [escape(value) for value in x]
         return x
-    config=dict(name=state['composeProject']+'-apps',services=services,networks={'session':dict(external=True,name=network)})
-    COMPOSE.write_text(json.dumps(escape(config),indent=2)+'\n',encoding='utf-8')
-    print('Prepared private Docker config: 10 JVM services + frontend; existing broker/cache/mail retained.',flush=True)
+    config=escape(dict(name=state['composeProject']+'-apps',services=services,networks={'session':dict(external=True,name=network)}))
+    # Added after escaping the other services: agent_service escapes its fixed values itself and keeps only its ${...}
+    # references as Compose shell interpolation (no key or attestation value is written here).
+    config['services'][AGENT]=agent_service(v,state,escape)
+    config['volumes']={'ai-agent-rpd':{}}
+    COMPOSE.write_text(json.dumps(config,indent=2)+'\n',encoding='utf-8')
+    print('Prepared private Docker config: '+str(len(local.MODULES)+1)+' JVM services (including '+AGENT+') + frontend; '
+          'existing broker/cache/mail retained.',flush=True)
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
@@ -144,6 +190,11 @@ def main():
             with (PRIVATE/(owner+'.docker-build.private.log')).open('w',encoding='utf-8') as log:
                 run(command,cwd=ROOT/module,stdout=log,stderr=subprocess.STDOUT)
             print(module+' packaged',flush=True)
+        # Same packaging rule as the other non-database modules: tests run separately, never inside the image build.
+        with (PRIVATE/'agent.docker-build.private.log').open('w',encoding='utf-8') as log:
+            run([shutil.which('mvn') or shutil.which('mvn.cmd') or 'mvn','-B','-ntp','-Dmaven.test.skip=true','package'],
+                cwd=ROOT/AGENT,stdout=log,stderr=subprocess.STDOUT)
+        print(AGENT+' packaged',flush=True)
         run(compose+['build'])
     elif args.action=='up':
         run(compose+['up','-d','--wait','--wait-timeout','420'])
