@@ -1,0 +1,3 @@
+28a200c07c924c434cbf1e5d39b60e0ec437ced5bb24ccf9a704fbdf6617c6fc *supported60-regression-v2.json
+705b0d4315743a718cfbfc831698bb2aaf137444630e16b66b8beeb3d5211cb8 *GATES-phase7-r2.md
+# frozen 2026-12-13, before the r2 live calls; supported60-regression-v2.json = harness view of supported60 (FROZEN40 + FRESH) with VNE1-011 and FRESH2-18 relabelled (user decision 2026-12-13)

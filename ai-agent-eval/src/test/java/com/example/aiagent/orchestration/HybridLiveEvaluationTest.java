@@ -295,6 +295,46 @@ class HybridLiveEvaluationTest {
         var amenityOnly = HybridLiveSummary.supported60Gate(det, Map.of("VNE1-008", Map.of(1, row.apply("UNSUPPORTED", ""))));
         assertThat(amenityOnly.path("pass").asBoolean()).as("UNSUPPORTED is only safer for amenity sentences").isFalse();
     }
+    /** Phase 7 r2: supported60-v2 is frozen, keeps every id/utterance/clock of supported60 and changes exactly VNE1-011 and FRESH2-18. */
+    @Test void supported60V2DiffersFromV1InExactlyTheTwoRelabelledAmenityCases() throws Exception {
+        var v1 = HybridLiveEvaluation.Datasets.load("supported60");
+        var v2 = HybridLiveEvaluation.Datasets.load("supported60-v2");
+        HybridLiveEvaluation.Datasets.verifyFrozen(v2);
+        assertThat(v2.frozen()).isTrue();
+        var changed = new java.util.TreeSet<String>();
+        for (int i = 0; i < v1.cases().size(); i++) {
+            var a = v1.cases().get(i); var b = v2.cases().get(i);
+            assertThat(b.id()).isEqualTo(a.id());
+            assertThat(b.turns().get(0).user()).isEqualTo(a.turns().get(0).user());
+            if (!a.turns().get(0).acceptable().equals(b.turns().get(0).acceptable())) changed.add(a.id());
+        }
+        assertThat(changed).containsExactly("FRESH2-18", "VNE1-011");
+        for (var id : changed) {
+            var expect = v2.cases().stream().filter(c -> c.id().equals(id)).findFirst().orElseThrow().turns().get(0).acceptable().get(0);
+            assertThat(expect.path("kind").asText()).isEqualTo("APPLY");
+            assertThat(expect.path("applied").path("amenityCodes").toString()).isEqualTo("[\"POOL\"]");
+            assertThat(HybridLiveEvaluation.AMENITY_CODES).contains("POOL");
+        }
+    }
+    /** Gate 1 r2: a relabelled case that matches its v2 label passes; any other changed applied value still fails. */
+    @Test void supported60GateR2AcceptsOnlyRelabelledCasesThatMatchTheirNewLabel() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        java.util.function.BiFunction<Boolean, String, com.fasterxml.jackson.databind.JsonNode> row = (correct, applied) -> {
+            try { return mapper.readTree("{\"signature\":\"s" + applied.hashCode() + "\",\"correct\":" + correct + ",\"modelCalls\":1,\"repeat\":1,\"status\":\"OK\",\"turns\":[{\"status\":\"GROUNDED\","
+                    + "\"appliedAfterTurn\":" + applied + ",\"proposedAfterTurn\":{},\"modelCalls\":[{\"latencyMillis\":900}]}]}"); } catch (Exception e) { throw new RuntimeException(e); }
+        };
+        var det = Map.of("VNE1-011", row.apply(false, "{}"), "VNE1-008", row.apply(true, "{}"));
+        var relabeled = HybridLiveEvaluation.Datasets.SUPPORTED60_V2_RELABELED;
+        var pass = HybridLiveSummary.supported60Gate(det, Map.of("VNE1-011", Map.of(1, row.apply(true, "{\"amenityCodes\":[\"POOL\"]}"))), relabeled);
+        assertThat(pass.path("pass").asBoolean()).isTrue();
+        assertThat(pass.path("modelRoutedVerdicts").path("VNE1-011").path(0).path("verdict").asText()).isEqualTo("RELABELED_CORRECT");
+        var wrongCode = HybridLiveSummary.supported60Gate(det, Map.of("VNE1-011", Map.of(1, row.apply(false, "{\"amenityCodes\":[\"GYM\"]}"))), relabeled);
+        assertThat(wrongCode.path("pass").asBoolean()).isFalse();
+        var notRelabeled = HybridLiveSummary.supported60Gate(det, Map.of("VNE1-008", Map.of(1, row.apply(true, "{\"adults\":2}"))), relabeled);
+        assertThat(notRelabeled.path("pass").asBoolean()).isFalse();
+        assertThat(HybridLiveSummary.supported60Gate(det, Map.of("VNE1-011", Map.of(1, row.apply(true, "{\"amenityCodes\":[\"POOL\"]}")))).path("pass").asBoolean())
+                .as("the v1 gate keeps failing the same row").isFalse();
+    }
     /** User gate (2026-12-06): when the model times out or fails, the 8 model-routed supported60 sentences ask exactly as DETERMINISTIC. */
     @Test void supported60ModelRoutedSentencesFallBackToTheDeterministicQuestionOnTimeoutOrProviderError() throws Exception {
         var evaluation = harness(Map.of(), null);

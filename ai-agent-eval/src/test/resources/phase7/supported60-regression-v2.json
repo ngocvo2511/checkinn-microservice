@@ -1,0 +1,945 @@
+{
+ "name": "supported60-regression-v2",
+ "split": "REGRESSION",
+ "note": "supported60 (FROZEN40 + FRESH, harness view) with exactly two relabelled cases; v1 stays frozen and unchanged. User decision 2026-12-13.",
+ "derivedFrom": {
+  "dataset": "supported60",
+  "harnessSha256": "3618642e0cff0e6a60ea947e1f9de44126a564500f35c7336fff316d7a43a3e7"
+ },
+ "clock": "2026-11-24T10:18:48.242851600Z",
+ "locations": {},
+ "cases": [
+  {
+   "id": "VNE1-001",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-002",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Nha Trang giá tham khảo dưới 2 triệu",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Nha Trang",
+       "maxPrice": 2000000,
+       "referencePriceExclusive": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-003",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt từ 01/12/2026 đến 03/12/2026, 2 người lớn, 0 trẻ em, 1 phòng",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "checkIn": "2026-12-01",
+       "checkOut": "2026-12-03",
+       "adults": 2,
+       "children": 0,
+       "rooms": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-004",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn từ 01/12/2026 đến 03/12/2026, 2 người lớn, 0 trẻ em, 1 phòng",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "checkIn": "2026-12-01",
+       "checkOut": "2026-12-03",
+       "adults": 2,
+       "children": 0,
+       "rooms": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-005",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt nhận phòng 01/12/2026",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-006",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt từ 01/12/2026 đến 03/12/2026",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "checkIn": "2026-12-01",
+       "checkOut": "2026-12-03"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-007",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn cho 2 người lớn, 1 trẻ em, 1 phòng",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "adults": 2,
+       "children": 1,
+       "rooms": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-008",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn cho 2 người",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-009",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt từ 31/02/2026 đến 03/03/2026",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-010",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá từ 2 triệu đến 1 triệu VND mỗi phòng mỗi đêm",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-011",
+   "category": "supported60",
+   "relabel": {
+    "v1": {
+     "kind": "NOT_APPLIED",
+     "applied": {}
+    },
+    "reason": "Giai đoạn 7 hỗ trợ tiện ích theo danh mục A08; nhãn v1 ghi thời chưa hỗ trợ tiện ích (NOT_APPLIED).",
+    "code": "POOL is the code whose label is \"Hồ bơi\" in the harness A08 fixture; the harness has no catalog-relative oracle, so the code is written out."
+   },
+   "turns": [
+    {
+     "user": "Tìm khách sạn có hồ bơi ở Đà Lạt",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "amenityCodes": [
+        "POOL"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-012",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở nơi nào đó",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-013",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Kiểm tra phòng này còn phòng không",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-014",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "So sánh giá của hai khách sạn đầu tiên",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-015",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Phòng này giá bao nhiêu và còn phòng không?",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-016",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Chỉ xem danh sách khách sạn tại Đà Lạt",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-017",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Cho mình tìm khách sạn tại Huế",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-020",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Khách sạn ở Huế giá tham khảo dưới một triệu",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 1000000,
+       "referencePriceExclusive": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-021",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt 4 sao",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "starRatings": [
+        4
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-023",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn Đà Lạt cho 3 người",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-025",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn Huế ngày 20/12/2026 cho 1 phòng 2 người lớn",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-027",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Chỉ giữ khách sạn 4 sao",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "starRatings": [
+        4
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-028",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Đổi điểm đến sang Huế",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-029",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Bỏ giới hạn giá đi",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "maxPrice": {
+        "operation": "CLEAR"
+       },
+       "minPrice": {
+        "operation": "CLEAR"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-030",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Xem khách sạn thứ hai",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-031",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Giá phòng thứ nhất bao nhiêu",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-032",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "So sánh giá hai khách sạn đầu tiên",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-033",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Phòng đã chọn còn chỗ không",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-037",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở thành phố đó",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-039",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn Huế giá dưới âm 2 triệu",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-040",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn Huế cho 0 phòng và 0 người lớn",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-041",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Mình muốn kiếm một chỗ nghỉ tại Huế",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-042",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Có chỗ nào ngủ ở Đà Lạt hông bạn",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-043",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "tim khach san o Da Lat",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-046",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn Huế trả phòng 22/12/2026",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-047",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn Huế từ 22/12/2026 đến 20/12/2026",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-048",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Cho tôi xem nơi lưu trú tại Nha Trang",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Nha Trang"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-049",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "kiếm giúp tui khách sạn ở huế nha",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-050",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn Huế giá tham khảo dưới năm trăm nghìn",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 500000,
+       "referencePriceExclusive": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "VNE1-051",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Không cần giới hạn số sao nữa",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "starRatings": {
+        "operation": "CLEAR"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "FRESH2-01",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Mình muốn tìm một nơi lưu trú tại Vũng Tàu nhé",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Vũng Tàu"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "FRESH2-02",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Có chỗ nào nghỉ tại Phú Quốc hông bạn?",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Phú Quốc"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "FRESH2-03",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "kiem giup tui khach san o Nha Trang nha",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Nha Trang"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "FRESH2-04",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Khám phá khách sạn tại Hà Nội",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Hà Nội"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "FRESH2-05",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Đà Nẵng từ 08/12/2026 đến 11/12/2026 cho 3 người lớn, 2 trẻ em, 2 phòng, 4 sao, giá không quá 2 triệu mỗi đêm",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Nẵng",
+       "checkIn": "2026-12-08",
+       "checkOut": "2026-12-11",
+       "adults": 3,
+       "children": 2,
+       "rooms": 2,
+       "starRatings": [
+        4
+       ],
+       "maxPrice": 2000000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "FRESH2-06",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn Huế từ 10/12/2026 đến 12/12/2026, 2 người lớn, không có trẻ em, 1 phòng",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "checkIn": "2026-12-10",
+       "checkOut": "2026-12-12",
+       "adults": 2,
+       "children": 0,
+       "rooms": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "FRESH2-07",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn Vũng Tàu từ 15/12/2026 đến 17/12/2026 cho 2 người lớn, 1 phòng",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Vũng Tàu",
+       "checkIn": "2026-12-15",
+       "checkOut": "2026-12-17",
+       "adults": 2,
+       "rooms": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "FRESH2-08",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn Phú Quốc từ 09/12/2026 đến 13/12/2026, 2 người lớn và 1 trẻ em",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Phú Quốc",
+       "checkIn": "2026-12-09",
+       "checkOut": "2026-12-13",
+       "adults": 2,
+       "children": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "FRESH2-09",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn nhận phòng 14/12/2026",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "FRESH2-10",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn Nha Trang trả phòng 18/12/2026",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "FRESH2-11",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn cho 4 người ở Hà Nội",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "FRESH2-12",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn Đà Nẵng giá tham khảo dưới 1,5 triệu",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Nẵng",
+       "maxPrice": 1500000,
+       "referencePriceExclusive": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "FRESH2-13",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn Huế giá từ 700 nghìn đến 1,2 triệu mỗi đêm",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "minPrice": 700000,
+       "maxPrice": 1200000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "FRESH2-14",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Xóa giới hạn giá đi",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "minPrice": {
+        "operation": "CLEAR"
+       },
+       "maxPrice": {
+        "operation": "CLEAR"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "FRESH2-15",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Chuyển điểm đến sang Phú Quốc",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Phú Quốc"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "FRESH2-16",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Phòng đó giá bao nhiêu?",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "FRESH2-17",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Xem khách sạn đầu tiên",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "FRESH2-18",
+   "category": "supported60",
+   "relabel": {
+    "v1": {
+     "kind": "NOT_APPLIED",
+     "applied": {}
+    },
+    "reason": "Giai đoạn 7 hỗ trợ tiện ích theo danh mục A08; nhãn v1 ghi thời chưa hỗ trợ tiện ích (NOT_APPLIED).",
+    "code": "POOL is the code whose label is \"Hồ bơi\" in the harness A08 fixture; the harness has no catalog-relative oracle, so the code is written out."
+   },
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Vũng Tàu có hồ bơi",
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Vũng Tàu",
+       "amenityCodes": [
+        "POOL"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "FRESH2-19",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn Huế từ 31/04/2027 đến 02/05/2027",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "FRESH2-20",
+   "category": "supported60",
+   "turns": [
+    {
+     "user": "Tìm khách sạn Đà Nẵng giá từ 3 triệu đến 800 nghìn mỗi đêm",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": {}
+     }
+    }
+   ]
+  }
+ ]
+}

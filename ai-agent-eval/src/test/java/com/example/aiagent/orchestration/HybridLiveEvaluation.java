@@ -133,7 +133,7 @@ final class HybridLiveEvaluation {
     static final class Datasets {
         static final List<String> NAMES = List.of("dev", "challenge40", "dev-multiturn", "supported60", "holdout", "adversarial",
                 "holdout-v2", "adversarial-v2", "holdout-v1.1", "holdout-v3", "adversarial-v3", "holdout-v4", "adversarial-v4",
-                "holdout-v5", "adversarial-v5", "holdout-v6", "adversarial-v6", "read-coverage-v1");
+                "holdout-v5", "adversarial-v5", "holdout-v6", "adversarial-v6", "read-coverage-v1", "supported60-v2");
         static Dataset load(String name) throws Exception {
             return switch (name) {
                 case "challenge40" -> challenge40();
@@ -147,6 +147,7 @@ final class HybridLiveEvaluation {
                 case "holdout-v5", "adversarial-v5" -> file(name, DATASETS_V5, name + ".json", true);
                 case "holdout-v6", "adversarial-v6" -> file(name, DATASETS_V6, name + ".json", true);
                 case "read-coverage-v1" -> file(name, PHASE7, name + ".json", true);
+                case "supported60-v2" -> supported60V2();
                 case "dev" -> {
                     var a = challenge40(); var b = file("dev-multiturn", "dev-multiturn-v1.json", false);
                     var cases = new ArrayList<>(a.cases()); cases.addAll(b.cases());
@@ -182,6 +183,28 @@ final class HybridLiveEvaluation {
             }
             return new Dataset("supported60", "REGRESSION", sha256(digest.toString().getBytes(StandardCharsets.UTF_8)), Map.of(), cases, false);
         }
+        /** Phase 7 r2 relabel (user decision 2026-12-13): exactly these two supported60 cases now expect the catalog amenity. */
+        static final Set<String> SUPPORTED60_V2_RELABELED = Set.of("VNE1-011", "FRESH2-18");
+        /**
+         * supported60-regression-v2.json: the harness view of supported60 with two relabelled cases. Same ids, order, utterances and
+         * clock as {@link #supported60()} (whose digest it records); every other expectation is identical to v1.
+         */
+        static Dataset supported60V2() throws Exception {
+            var v1 = supported60();
+            var v2 = file("supported60-v2", PHASE7, "supported60-regression-v2.json", true);
+            var root = JSON.readTree(Files.readAllBytes(PHASE7.resolve("supported60-regression-v2.json")));
+            if (!root.path("derivedFrom").path("harnessSha256").asText().equals(v1.sha256()) || v2.cases().size() != v1.cases().size())
+                throw new IllegalStateException("supported60-regression-v2.json was not derived from the current supported60");
+            for (int i = 0; i < v1.cases().size(); i++) {
+                var a = v1.cases().get(i); var b = v2.cases().get(i);
+                if (!a.id().equals(b.id()) || !a.clock().equals(b.clock()) || b.turns().size() != 1 || !a.turns().get(0).user().equals(b.turns().get(0).user()))
+                    throw new IllegalStateException("supported60-v2 case " + b.id() + " differs from supported60 in id, clock or utterance");
+                boolean same = a.turns().get(0).acceptable().equals(b.turns().get(0).acceptable());
+                if (same == SUPPORTED60_V2_RELABELED.contains(a.id()))
+                    throw new IllegalStateException("supported60-v2 case " + a.id() + (same ? " is not relabelled" : " changed without being in the relabel list"));
+            }
+            return v2;
+        }
         static Dataset file(String name, String file, boolean frozen) throws Exception { return file(name, DATASETS, file, frozen); }
         static Dataset file(String name, Path directory, String file, boolean frozen) throws Exception {
             byte[] bytes = Files.readAllBytes(directory.resolve(file));
@@ -210,10 +233,13 @@ final class HybridLiveEvaluation {
         /** Frozen datasets: the file's SHA-256 must equal the line in datasets/FROZEN-SHA256.txt written before any live call. */
         static void verifyFrozen(Dataset dataset) throws Exception {
             if (!dataset.frozen()) return;
-            if (dataset.name().equals("read-coverage-v1")) {
-                var phase7 = Files.readAllLines(PHASE7.resolve("FROZEN-SHA256.txt"));
-                if (phase7.stream().noneMatch(l -> l.equals(dataset.sha256() + " *read-coverage-v1.json") || l.equals(dataset.sha256() + "  read-coverage-v1.json")))
-                    throw new IllegalStateException("Dataset read-coverage-v1.json does not match its frozen SHA-256; write a new dataset instead of editing it");
+            if (dataset.name().equals("read-coverage-v1") || dataset.name().equals("supported60-v2")) {
+                // r1 manifest stays as frozen; the r2 relabel has its own manifest.
+                boolean r2 = dataset.name().equals("supported60-v2");
+                String file = r2 ? "supported60-regression-v2.json" : "read-coverage-v1.json";
+                var phase7 = Files.readAllLines(PHASE7.resolve(r2 ? "FROZEN-SHA256-r2.txt" : "FROZEN-SHA256.txt"));
+                if (phase7.stream().noneMatch(l -> l.equals(dataset.sha256() + " *" + file) || l.equals(dataset.sha256() + "  " + file)))
+                    throw new IllegalStateException("Dataset " + file + " does not match its frozen SHA-256; write a new dataset instead of editing it");
                 return;
             }
             boolean v2 = dataset.name().endsWith("-v2") || dataset.name().equals("holdout-v1.1"), v3 = dataset.name().endsWith("-v3"),
