@@ -11,8 +11,8 @@ Output per turn: HTTP status, status, outcome, retryable, the applied criteria, 
 confirmation, the number of results, error codes and latency. Never tokens, ids, answer text or hotel details.
 
 --phase7 (HYBRID contract v3 on): questions about the selected hotel, a cancellation question the preflight does not
-refuse, catalog filters (exact label applied; non-exact → FILTERS proposal confirmed through /confirmations with exactly
-the proposed codes; not in the catalog → nothing applied) and filter-only searches listed without dates. Phrases come
+refuse, catalog filters (exact label applied; non-exact -> FILTERS proposal confirmed through /confirmations with exactly
+the proposed codes; not in the catalog -> nothing applied) and filter-only searches listed without dates. Phrases come
 from the operator after reading the stack's catalogs (--type-phrase, --amenity-phrase, --fuzzy-phrase, --missing-phrase).
 """
 import argparse
