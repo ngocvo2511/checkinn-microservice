@@ -57,10 +57,22 @@ F5 mở lại bằng `GET`; nút "Cuộc trò chuyện mới" gọi `DELETE`. `G
 Giai đoạn 9B: riêng response `GET /{id}` (status `SNAPSHOT`) có thêm `history`: mảng tối đa 8 phần tử
 `{"role": "USER" | "ASSISTANT", "text": "…"}`, cũ → mới, đúng `recentMessages` state đang giữ, không lưu thêm gì. Text là bản
 đã lưu và đã che SĐT/e-mail (`PiiRedactor`; store bộ nhớ được che lúc dựng view để hai store trả giống nhau). Dòng `USER` là
-nhãn cố định, không phải câu người dùng gõ: lượt tra cứu lưu `Yêu cầu READ: <INTENT>` (ví dụ `SEARCH`), lệnh cá nhân lưu
-`Yêu cầu: Đơn của tôi`, `Yêu cầu: Chi tiết đơn`, `Yêu cầu: Xem trước hủy đơn`, `Yêu cầu: Xác nhận hủy đơn`. Dòng `ASSISTANT`
-là câu trả lời đã gửi. Lịch sử chỉ là chữ (không thẻ, reference hay id) và không ghi vào log. `CREATED`, `/messages`,
-`/selections`, `/confirmations`, `/reads` không có field này; người khác, hội thoại hết hạn hay đã xóa vẫn 404.
+câu người dùng đã gõ hoặc nhãn cố định (giai đoạn 9C):
+
+- Lượt gõ tay (`POST /{id}/messages`): lưu **đúng câu đã gõ, đã che** SĐT/e-mail (`[SĐT]`, `[EMAIL]`). Che ngay ở điểm vào
+  của lượt (`AgentOrchestrator.turnOwnedMessage`), trước khi đưa vào state, nên store bộ nhớ, Redis và mọi đường commit giữ
+  cùng một bản đã che; câu gốc chỉ tồn tại trong bộ nhớ của lượt xử lý (và vẫn là đầu vào NLU/model như trước, không đổi).
+  Lớp che ở `RedisConversationStore.storable` và `PublicAgentView.withHistory` vẫn giữ làm lớp phòng thủ thứ hai.
+- Lượt bấm nút (`/reads`, `/selections`, `/confirmations`): không có câu gõ nên giữ nhãn: tra cứu `Yêu cầu READ: <INTENT>`
+  (ví dụ `SEARCH`), lệnh cá nhân `Yêu cầu: Đơn của tôi`, `Yêu cầu: Chi tiết đơn`, `Yêu cầu: Xem trước hủy đơn`,
+  `Yêu cầu: Xác nhận hủy đơn`.
+
+Dòng `ASSISTANT` là câu trả lời đã gửi. Lịch sử tối đa 8 dòng, chỉ trong state hội thoại (Redis ở chế độ `REDIS`), hạn
+30 phút trượt; xóa bằng `DELETE` hoặc khi hết hạn; chỉ chủ hội thoại đọc được qua `GET`. Lượt bị từ chối (409, superseded,
+lỗi không commit) không thêm dòng nào. Lịch sử chỉ là chữ (không thẻ, reference hay id) và không ghi vào log, metric hay
+trace. `PiiRedactor` chỉ che SĐT và e-mail: chữ khác người dùng gõ (kể cả thứ họ không nên gõ) được lưu nguyên.
+`CREATED`, `/messages`, `/selections`, `/confirmations`, `/reads` không có field này; người khác, hội thoại hết hạn hay
+đã xóa vẫn 404.
 
 Lỗi trả envelope có `code` (`AgentApiErrors`) và boolean `retryable` (`RetryClassification`):
 

@@ -38,7 +38,10 @@ Lượt UI (chọn, xác nhận) không có budget nhưng chỉ có CPU và thao
 **Ai đọc `recentMessages`.**
 - `AgentOrchestrator.executeReads` (khoảng dòng 667) chép lịch sử cũ và thêm tin của khách.
 - `buildNextState` ghi đè tin của khách bằng `"Yêu cầu READ: <INTENT>"`, thêm câu trả lời, rồi `trim` còn 8.
-- Không nơi nào khác đọc text: `PublicAgentView` không trả ra, model chỉ nhận câu hiện tại, `Message.toString()` không in text.
+  Giai đoạn 9C: với lượt gõ tay (`POST /{id}/messages`), dòng đó là **câu đã gõ, đã che** SĐT/e-mail ngay ở điểm vào
+  (`turnOwnedMessage`); lượt bấm nút vẫn là nhãn. Xem `AI_AGENT_PHASE9C_USER_TEXT_HISTORY_V1.md`.
+- Nơi đọc text duy nhất khác: `PublicAgentView.withHistory` cho `GET /{id}` của chủ (giai đoạn 9B). Model chỉ nhận câu hiện
+  tại (đã che), `Message.toString()` không in text.
 → Không có chỗ nào cần text gốc chưa che, nên không phải dừng lại hỏi người dùng.
 Che SĐT/email chỉ làm thay đổi text lưu trên đĩa, không đổi hành vi. Ví dụ: một số có 9 chữ số trở lên trong câu trả
 lời sẽ được lưu là `[SĐT]`.
@@ -46,6 +49,8 @@ lời sẽ được lưu là `[SĐT]`.
 **Kích thước state lớn nhất.** Đo bằng `RedisConversationStoreOfflineTest.theLargestStateWithinTheCurrentBoundsFitsBelowTheCeiling`:
 8 message (4 câu trả lời dài khoảng 4 KB), 24 evidence (mỗi cái chạm trần projection 12 KiB của `ToolProjection`),
 32 receipt, criteria dài nhất. Kết quả: **373 814 byte** phong bì, trong đó 312 144 byte là projection gốc.
+Giai đoạn 9C (dòng `USER` nay là câu đã gõ, tối đa 4096 byte): đo lại với 4 dòng `USER` 4096 byte toàn ký tự JSON phải
+escape → **406 490 byte**, vẫn dưới trần khoảng 2,6 lần.
 → **Trần = 1 MiB (1 048 576 byte)**, gấp khoảng 2,8 lần mức đo. Vượt trần thì commit bị từ chối bằng
 `TurnBudget.Stop("STATE_TOO_LARGE")`, không cắt bớt. Lượt đó trả 503 `UNAVAILABLE`, state cũ giữ nguyên.
 
