@@ -14,6 +14,15 @@ READ returns the general policy card; then, on the stack's own published data fo
 search is selected and every typed READ runs: HOTEL_DETAIL, ROOMS, REVIEWS, ROOM_DETAIL and, when --check-in/--check-out
 give a dated search with results, AVAILABILITY. A stale revision and an unknown reference are refused as designed.
 Data-dependent cases without data are SKIPPED with the reason. Card types and counts only, never card content.
+
+--phase8 (agent booking WRITE; needs checkinn.agent.write.enabled on the stack): with the --fixture account, MY_BOOKINGS
+lists the caller's bookings as opaque references; the card for --booking-check-in (yyyy-mm-dd) is read with
+BOOKING_DETAIL and previewed with CANCEL_PREVIEW (outcome must be --expect-outcome; --expect-refund checks the refund
+request amount). The --fixture2 account (another existing CUSTOMER) cannot read the first conversation, use its booking
+reference or its confirmation ID. The first account then confirms CANCEL_BOOKING once (CANCELLED), a repeated click is
+replayed without a second cancel, and MY_BOOKINGS shows the booking CANCELLED. Redis agent:conversation:* values and
+the agent container log are scanned for the caller's token (counts only). THIS CANCELS A REAL BOOKING OF THE ACCOUNT:
+use synthetic test data only. Statuses, codes, outcomes and counts only; never references, IDs or amounts' owners.
 """
 import argparse
 import json
@@ -79,7 +88,8 @@ def skipped(case, reason):
 
 
 def docker(*args):
-    return subprocess.run(['docker', *args], check=True, capture_output=True, text=True, timeout=120).stdout.strip()
+    return subprocess.run(['docker', *args], check=True, capture_output=True, text=True, encoding='utf-8', errors='replace',
+                          timeout=120).stdout.strip()
 
 
 def agent_container(project):
@@ -191,6 +201,107 @@ def phase7(gateway, token, city, check_in, check_out):
            **facts(status, availability))
 
 
+def personal(gateway, token, path, revision, read_type, reference=None):
+    body = {'expectedRevision': revision, 'readType': read_type}
+    if reference:
+        body['reference'] = reference
+    return http(gateway, 'POST', path + '/reads', body, token)
+
+
+def phase8(gateway, project, token, other, check_in, expect_outcome, expect_refund):
+    """Agent booking WRITE cases; exits on the first FAIL. Cancels the first account's booking at check_in."""
+    status, created = http(gateway, 'POST', BASE, {}, token)
+    report('phase8: create conversation', status == 201, http=status)
+    path = BASE + '/' + created['conversationId']
+    status, mine = personal(gateway, token, path, 0, 'MY_BOOKINGS')
+    cards = (mine or {}).get('bookings') or []
+    report('phase8: MY_BOOKINGS lists own bookings with opaque references', status == 200 and mine.get('status') == 'MY_BOOKINGS'
+           and all(isinstance(c.get('reference'), str) and c['reference'].startswith('ref_') and 'bookingId' not in c for c in cards),
+           http=status, bookings=len(cards))
+    target = next((c for c in cards if c.get('checkIn') == check_in and c.get('status') in ('PENDING', 'PENDING_PAYMENT', 'CONFIRMED')), None)
+    report('phase8: active booking for the check-in date is listed with DETAIL and CANCEL', target is not None
+           and {'DETAIL', 'CANCEL'} <= set(target.get('actions') or []), status=(target or {}).get('status'), paymentState=(target or {}).get('paymentState'))
+    status, detail = personal(gateway, token, path, mine['revision'], 'BOOKING_DETAIL', target['reference'])
+    report('phase8: BOOKING_DETAIL by reference', status == 200 and len(detail.get('bookings') or []) == 1, http=status, status=(detail or {}).get('status'))
+    reference = (detail['bookings'][0] or {}).get('reference')
+    status, preview = personal(gateway, token, path, detail['revision'], 'CANCEL_PREVIEW', reference)
+    card = (preview or {}).get('pendingWrite') or {}
+    ok = status == 200 and preview.get('status') == 'NEED_CONFIRMATION' and card.get('outcome') == expect_outcome and card.get('confirmable') is True \
+        and 'CONFIRM_CANCEL_BOOKING' in (preview.get('requiredActions') or [])
+    if expect_refund is not None:
+        ok = ok and card.get('refundAmount') == expect_refund and card.get('currency') == 'VND'
+    else:
+        ok = ok and card.get('refundAmount') is None
+    report('phase8: CANCEL_PREVIEW issues a confirmable card with the expected outcome', ok, http=status, outcome=card.get('outcome'),
+           refundMatches=(card.get('refundAmount') == expect_refund) if expect_refund is not None else card.get('refundAmount') is None)
+    confirmation = card.get('confirmationId')
+
+    if other:
+        status, _ = http(gateway, 'GET', path, None, other)
+        report('phase8: another account cannot read the conversation (404)', status == 404, http=status)
+        status, _ = http(gateway, 'POST', path + '/confirmations', {'expectedRevision': preview['revision'], 'confirmationType': 'CANCEL_BOOKING',
+                                                                    'confirmationId': confirmation}, other)
+        report('phase8: another account cannot confirm in the conversation (404)', status == 404, http=status)
+        status, own = http(gateway, 'POST', BASE, {}, other)
+        own_path = BASE + '/' + own['conversationId']
+        status, used = personal(gateway, other, own_path, 0, 'CANCEL_PREVIEW', reference)
+        report('phase8: the reference is refused in another account\'s conversation (409 SELECTION_NOT_ADMITTED)',
+               status == 409 and (used or {}).get('code') == 'SELECTION_NOT_ADMITTED', http=status, code=(used or {}).get('code'))
+        status, used = http(gateway, 'POST', own_path + '/confirmations', {'expectedRevision': 0, 'confirmationType': 'CANCEL_BOOKING',
+                                                                         'confirmationId': confirmation}, other)
+        report('phase8: the confirmation ID is refused in another account\'s conversation (409 CONFIRMATION_NOT_ADMITTED)',
+               status == 409 and (used or {}).get('code') == 'CONFIRMATION_NOT_ADMITTED', http=status, code=(used or {}).get('code'))
+    else:
+        skipped('phase8: another account', 'pass --fixture2 (a second existing CUSTOMER account)')
+
+    status, text = http(gateway, 'POST', path + '/messages', {'message': 'Hủy đơn đặt phòng của tôi', 'expectedRevision': preview['revision']}, token)
+    report('phase8: a cancel request in text is refused by the preflight, nothing cancelled', status == 200 and text.get('status') == 'UNSUPPORTED'
+           and 'MY_BOOKINGS' in (text.get('suggestedReads') or []) and text.get('writeResult') is None, http=status, status=(text or {}).get('status'))
+    status, stale = http(gateway, 'POST', path + '/confirmations', {'expectedRevision': text['revision'], 'confirmationType': 'CANCEL_BOOKING',
+                                                                    'confirmationId': confirmation}, token)
+    report('phase8: the card is no longer confirmable after a newer turn (409 CONFIRMATION_NOT_ADMITTED)',
+           status == 409 and (stale or {}).get('code') == 'CONFIRMATION_NOT_ADMITTED', http=status, code=(stale or {}).get('code'))
+    status, preview = personal(gateway, token, path, text['revision'], 'CANCEL_PREVIEW', reference)
+    card = (preview or {}).get('pendingWrite') or {}
+    report('phase8: a fresh preview issues a new card', status == 200 and card.get('confirmable') is True and card.get('confirmationId') != confirmation,
+           http=status, outcome=card.get('outcome'), code=(preview or {}).get('code'))
+    confirmation = card['confirmationId']
+    status, done = http(gateway, 'POST', path + '/confirmations', {'expectedRevision': preview['revision'], 'confirmationType': 'CANCEL_BOOKING',
+                                                                   'confirmationId': confirmation}, token, timeout=60)
+    result = (done or {}).get('writeResult') or {}
+    refund = expect_refund is not None
+    report('phase8: CANCEL_BOOKING confirmed once: CANCELLED', status == 200 and result.get('outcome') == 'CANCELLED' and result.get('replayed') is False
+           and result.get('refundRequested') is refund, http=status, outcome=result.get('outcome'), refundRequested=result.get('refundRequested'))
+    status, again = http(gateway, 'POST', path + '/confirmations', {'expectedRevision': preview['revision'], 'confirmationType': 'CANCEL_BOOKING',
+                                                                    'confirmationId': confirmation}, token, timeout=60)
+    result = (again or {}).get('writeResult') or {}
+    report('phase8: a repeated click is replayed, not cancelled again', status == 200 and result.get('outcome') == 'CANCELLED' and result.get('replayed') is True,
+           http=status, replayed=result.get('replayed'))
+    status, mine = personal(gateway, token, path, done['revision'], 'MY_BOOKINGS')
+    after = next((c for c in (mine or {}).get('bookings') or [] if c.get('checkIn') == check_in), None)
+    report('phase8: MY_BOOKINGS shows the booking CANCELLED without a CANCEL action', status == 200 and after is not None and after.get('status') == 'CANCELLED'
+           and 'CANCEL' not in (after.get('actions') or []), http=status, status=(after or {}).get('status'))
+
+    redis = [c for c in docker('ps', '-q', '--filter', 'label=com.docker.compose.project=' + project, '--filter', 'label=com.docker.compose.service=redis').split()]
+    if len(redis) == 1:
+        keys = [k for k in docker('exec', redis[0], 'redis-cli', '--scan', '--pattern', 'agent:conversation:*').split() if k]
+
+        def value(key):
+            kind = docker('exec', redis[0], 'redis-cli', 'TYPE', key)
+            command = {'string': ['GET'], 'hash': ['HGETALL'], 'list': ['LRANGE', key, '0', '-1'], 'set': ['SMEMBERS'],
+                       'zset': ['ZRANGE', key, '0', '-1']}.get(kind)
+            if command is None:
+                return ''
+            return docker('exec', redis[0], 'redis-cli', command[0], *(command[1:] if len(command) > 1 else [key]))
+        leaks = sum(1 for k in keys if token in value(k) or 'Bearer ' in value(k) or (other is not None and other in value(k)))
+        report('phase8: no bearer token in Redis conversation values', leaks == 0, keys=len(keys), leaks=leaks)
+    else:
+        skipped('phase8: Redis scan', 'no single redis container in project ' + project)
+    logs = subprocess.run(['docker', 'logs', agent_container(project)], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=120)
+    text = logs.stdout + logs.stderr
+    report('phase8: no bearer token in the agent log', token not in text and (other is None or other not in text), lines=text.count('\n'))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--gateway', default='http://127.0.0.1:8080')
@@ -201,6 +312,11 @@ def main():
     parser.add_argument('--city', default='Đà Lạt', help='City with published hotels on the target stack (phase 7)')
     parser.add_argument('--check-in', help='yyyy-mm-dd for the dated phase 7 search (AVAILABILITY); written as d/m/yyyy in the sentence')
     parser.add_argument('--check-out', help='yyyy-mm-dd for the dated phase 7 search (AVAILABILITY); written as d/m/yyyy in the sentence')
+    parser.add_argument('--phase8', action='store_true', help='Run the phase 8 booking WRITE cases (CANCELS a synthetic booking; see the docstring)')
+    parser.add_argument('--fixture2', help='Private JSON file of a second existing CUSTOMER account (phase 8 isolation cases)')
+    parser.add_argument('--booking-check-in', help='yyyy-mm-dd check-in of the booking to cancel (phase 8)')
+    parser.add_argument('--expect-outcome', default='CANCELLABLE_NO_CHARGE', help='Expected cancellation preview outcome (phase 8)')
+    parser.add_argument('--expect-refund', type=float, help='Expected refund request amount in VND (phase 8, paid bookings)')
     args = parser.parse_args()
     gateway = args.gateway.rstrip('/')
 
@@ -237,6 +353,14 @@ def main():
     revision = turn['revision']
     if args.phase7:
         phase7(gateway, token, args.city, args.check_in, args.check_out)
+    if args.phase8:
+        if not args.booking_check_in:
+            raise SystemExit('--phase8 needs --booking-check-in')
+        other = None
+        if args.fixture2:
+            other, status = login_token(gateway, *credentials(args.fixture2))
+            report('phase8: login with the second account', other is not None, http=status)
+        phase8(gateway, args.project, token, other, args.booking_check_in, args.expect_outcome, args.expect_refund)
 
     if args.no_restart:
         skipped('restart keeps conversation', '--no-restart')
