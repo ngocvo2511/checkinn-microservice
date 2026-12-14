@@ -3,6 +3,9 @@
 Ngày: 14/12/2026. Backend nhánh `feat/agent-conversation-lifecycle` (từ `origin/master` `2efbf8b`), frontend nhánh
 `feat/agent-conversation-lifecycle` (từ `origin/main` `c996e42`).
 
+Đợt 9B (cùng ngày, cùng hai nhánh): `GET /{id}` trả thêm `history` và frontend chỉ tạo hội thoại khi gửi câu đầu; xem mục 7.
+Mục 1–5 mô tả giai đoạn 9 như đã giao; chỗ nào đợt 9B thay đổi hành vi thì mục 7 là bản đúng.
+
 Phạm vi theo quyết định của người dùng: **vừa đủ**. Không thêm database, schema, migration, dependency hay module; không
 làm thanh lịch sử hội thoại. State vẫn chỉ ở Redis, hạn 30 phút trượt. Giới hạn giữ nguyên: 10 hội thoại còn sống mỗi
 người (`OWNER_CAPACITY`), 1000 toàn hệ thống (`MAX_CAPACITY`), TTL 30 phút (`MAX_TTL`), hạn reference/selection/thẻ xác
@@ -157,11 +160,106 @@ migrator của chính User DB (cùng project, không đụng DB khác). Không c
 
 ## 6. Cần người dùng quyết định
 
-1. **Nội dung tin nhắn sau F5.** `GET /{id}` hiện chỉ trả trạng thái (tiêu chí, lựa chọn, thẻ còn hiệu lực), không trả tin
-   nhắn cũ, thẻ kết quả tìm kiếm hay câu trả lời trước. Vì không được đổi hợp đồng route cũ và không được lưu nội dung chat
-   ở trình duyệt, sau F5 khung chat chỉ hiện dòng "Đã mở lại cuộc trò chuyện đang dở…" và trạng thái; câu trả lời trước
-   **không** hiện lại (ca Supabase 1 ghi đúng như vậy). Nếu muốn hiện lại: thêm trường tùy chọn (ví dụ `recentMessages`,
-   tối đa 8 câu đã che SĐT/e-mail mà state đang giữ) vào `GET` — là đổi hợp đồng (thêm trường) nên cần anh/chị đồng ý.
-2. **Tạo hội thoại khi mở widget.** Vẫn giữ như cũ: mở widget lần đầu (chưa có hội thoại) là `POST` tạo luôn. Có thể đổi
-   thành chỉ tạo khi gửi câu đầu tiên để ít chiếm slot hơn; chưa đổi vì là thay đổi hành vi ngoài phạm vi.
-3. **Nhân bản tab** dùng chung hội thoại (mục 5) — giữ như vậy hay tách hội thoại khi phát hiện tab nhân bản.
+Trạng thái sau đợt 9B (14/12/2026):
+
+1. **Nội dung tin nhắn sau F5: đã làm** (mục 7). `GET /{id}` trả thêm `history` (tùy chọn, chỉ ở `GET`), frontend hiện lại.
+2. **Tạo hội thoại khi mở widget: đã đổi** (mục 7). Mở widget không gọi API; câu đầu tiên mới tạo hội thoại.
+3. **Nhân bản tab dùng chung hội thoại: đã quyết định giữ nguyên**, không sửa.
+4. **Mới: dòng của người dùng trong lịch sử là nhãn, không phải câu đã gõ.** Từ bản READ đầu tiên, state chỉ lưu nhãn ý định
+   (`Yêu cầu READ: SEARCH`, …) cho lượt của người dùng, không lưu câu gốc (chú thích trong `AgentOrchestrator`: không lưu lời
+   người dùng hay thông tin đăng nhập). Đợt này không được lưu thêm gì vào state, nên sau F5 dòng người dùng hiện thành
+   "Yêu cầu: Tìm khách sạn", "Yêu cầu: Xem đánh giá", "Yêu cầu: Đơn của tôi"…; câu trả lời của trợ lý hiện đúng chữ đã gửi.
+   Hệ quả: số điện thoại người dùng gõ không bao giờ hiện lại (kể cả dạng đã che), vì nó không được lưu. Nếu muốn hiện lại
+   đúng câu đã gõ (bản đã che SĐT/e-mail), phải đổi cách lưu state (lưu câu đã che thay cho nhãn): đó là thay đổi dữ liệu
+   lưu trữ và quyền riêng tư, cần anh/chị quyết định.
+
+## 7. Đợt 9B: hiện lại tin nhắn sau F5 và chỉ tạo hội thoại khi gửi câu đầu
+
+Làm tiếp trên hai nhánh/PR cũ. Không DB, không schema, không dependency, không mở rộng regex NLU, không nới giới hạn, không
+lưu thêm gì vào state, `MAX_RECENT_MESSAGES` vẫn 8. Hai nhánh đã chứa base mới nhất khi bắt đầu (không cần merge).
+
+### 7.1 Field `history` của `GET /{id}`
+
+- Chỉ ở response `GET /api/agent/conversations/{id}` (status `SNAPSHOT`): `history: [{"role": "USER" | "ASSISTANT",
+  "text": "…"}]`, tối đa 8 phần tử, cũ → mới, đúng `recentMessages` state đang giữ. `CREATED`, `/messages`, `/selections`,
+  `/confirmations`, `/reads` không có field này (field ẩn khi null, test kiểm). Không đổi field/status nào khác.
+- Text là bản đã lưu. Store Redis lưu bản đã che (`PiiRedactor`, `[SĐT]`/`[EMAIL]`); store bộ nhớ lưu nguyên, nên view áp cùng
+  `PiiRedactor` khi dựng `history` (che là idempotent) để hai store trả giống hệt. Không bỏ che, không lấy lại câu gốc.
+- Dòng `USER` là nhãn cố định: lượt tra cứu lưu `Yêu cầu READ: <INTENT>` (từ trước tới nay, state không lưu lời người dùng),
+  lệnh cá nhân lưu `Yêu cầu: Đơn của tôi` / `Chi tiết đơn` / `Xem trước hủy đơn` / `Xác nhận hủy đơn`. Dòng `ASSISTANT` là
+  câu trả lời đã gửi. Xem mục 6 điểm 4.
+- Chỉ chủ nhận được, qua đúng `owned(owner, id)` của `GET`; người khác, hết hạn, đã xóa vẫn 404 như cũ, body không có lịch sử.
+  `HistoryEntry.toString` không in text; không log text lịch sử.
+- Code: `PublicAgentView.withHistory` + `HistoryEntry`, `PublicAgentApplication.read`. Thêm component vào record
+  `Conversation` kèm constructor cũ (21 tham số) để mọi chỗ dựng response khác giữ nguyên.
+
+**Dataset v5 không sửa.** Chạy lại `PublicAgentApiAcceptanceTest` với v5 sau khi thêm field: qua. Không bước `GET` nào của v5
+kiểm một tập field cố định (bộ chạy kiểm từng kỳ vọng và quét rò rỉ, không so tập key), nên không cần chỉnh v5; v4 và các bộ cũ
+không đụng tới.
+
+### 7.2 Frontend
+
+- `lib/api/agent.ts`: `history` tùy chọn; hợp lệ khi là mảng ≤ 8, mỗi phần tử đúng hai key, `role` USER/ASSISTANT, `text` chuỗi
+  ≤ 16000 ký tự. Sai dạng → bỏ lịch sử (không có `history`), snapshot vẫn dùng được; vắng → như cũ.
+- `AgentSession.restore()`: có lịch sử → dựng lại các dòng bằng text thuần (React escape, không render HTML), nhãn
+  `Yêu cầu READ: SEARCH` hiện thành "Yêu cầu: Tìm khách sạn" (bảng nhãn tiếng Việt, ý định lạ → "Yêu cầu: tra cứu"), rồi một
+  dòng nhỏ phân cách "Đã mở lại cuộc trò chuyện đang dở. Thẻ kết quả cũ không hiển thị lại." Không có lịch sử → câu cũ
+  "Đã mở lại cuộc trò chuyện đang dở. Tin nhắn trước không hiển thị lại…". Thẻ kết quả/xác nhận/hủy không dựng lại từ lịch sử;
+  thẻ còn hiệu lực vẫn đến từ snapshot như trước. Lịch sử chỉ trong bộ nhớ component, không vào `sessionStorage`,
+  `localStorage` hay cookie. Chống phản hồi cũ, chỉ `GET`, 404 im lặng, nút "Tải lại cuộc trò chuyện (không gửi lại)": giữ nguyên.
+- **Tạo hội thoại lười**: nút mở widget chỉ mở khung (bỏ `session.start()`); không có id lưu thì không gọi API nào. Khung trống
+  có lời chào, gợi ý, nút "Đơn của tôi" và ô nhập dùng được. `send()` tạo hội thoại rồi gửi đúng một lần cho tin nhắn và cho
+  READ không cần thẻ (`MY_BOOKINGS`, `CANCELLATION_POLICY`); lệnh cần thẻ không thể có khi chưa có hội thoại. Tạo lỗi (429
+  `CONVERSATION_LIMIT`, 503, mạng) → không gửi gì, hiện đúng câu lỗi hiện có, câu đã gõ ở lại ô nhập, không tự gửi lại. Gửi đôi
+  khi đang tạo → lần thứ hai bị từ chối (test phát hiện lỗi này: bản đầu gửi `/messages` hai lần; đã sửa bằng cờ `creating`).
+- Nút "Thử tạo phiên lại" bỏ; khi có lỗi mà không có hội thoại, nút "Đóng thông báo" (hoặc "Bắt đầu phiên mới" sau khi hết hạn)
+  chỉ xóa lỗi về khung trống, không gọi API. "Cuộc trò chuyện mới" sau 204 về khung trống, không tạo hội thoại cho tới câu sau.
+
+### 7.3 Kiểm chứng
+
+| Lệnh | Giai đoạn 9 | Sau 9B |
+| --- | --- | --- |
+| `mvn -B -ntp -pl ai-agent-service,ai-agent-eval,api-gateway -am clean verify` | BUILD SUCCESS | BUILD SUCCESS |
+| · api-gateway | 35 chạy, 0 lỗi, 0 bỏ qua | 35 chạy, 0 lỗi, 0 bỏ qua |
+| · ai-agent-service | 1279 chạy, 0 lỗi, 48 bỏ qua | 1289 chạy, 0 lỗi, 49 bỏ qua (+1 bỏ qua là ca Redis thật opt-in mới) |
+| · ai-agent-eval | 646 chạy, 0 lỗi, 1 bỏ qua | 646 chạy, 0 lỗi, 1 bỏ qua |
+| Redis thật opt-in (container `redis:7-alpine` tạm, loopback, đã dừng; 3 lớp test) | 44/44 | 45/45 |
+| `npm run lint` | 0 lỗi, 147 cảnh báo | 0 lỗi, 147 cảnh báo |
+| `npx tsc --noEmit --incremental false` | OK | OK |
+| `npm run test:regression` | 436/436 | 451/451 |
+| `npm run build` | OK | OK |
+| `npx playwright test --config=playwright.agent.config.ts` (**intercept**, không phải full-stack) | 22/22 | 24/24 |
+
+Test mới backend: `AgentApiConversationHistoryTest` (6: thứ tự/role sau 2 lượt, cắt còn 8 sau 5 lượt, không lộ SĐT/e-mail và
+không log, hội thoại mới `history` rỗng và `CREATED`/`/messages` không có field, người khác 404 không lịch sử, hết hạn/đã xóa
+404), `AgentApiPersonalBookingsTest` (+1: nhãn cố định, không reference/id đơn), store contract (+1, chạy cho bộ nhớ, emulator
+Redis và Redis thật: lịch sử đã che, ≤ 8, giống nhau). Frontend: `tests/agent-history-lazy-create.test.mjs` (15) và Playwright
+23–24; ca 08, 20, 22 sửa theo hành vi mới (mở widget không `POST`).
+
+**Supabase chế độ đơn giản (không intercept)**: cùng cách chuẩn bị như giai đoạn 9 (bản sao `.env` git-ignored, junction
+frontend, WARP tắt, một stack, `GEMINI_API_KEY` không vào stack, `Down` giữ volume). Hai tài khoản CUSTOMER tổng hợp
+`@example.invalid` (OTP qua Mailpit). Lần đăng ký đầu trả 503 vì dịch vụ chưa đăng ký xong với Eureka; đã chờ và chạy lại,
+quét DB sau đó chỉ có đúng 2 tài khoản `phase9-…`, Mailpit chỉ 2 thư (lần 503 không tạo gì).
+
+| Ca | Kết quả |
+| --- | --- |
+| 1. Mở widget | Không request `/api/agent/` nào (network và resource timing đều 0); Redis 0 key `agent:conversation:*`; ô nhập dùng được |
+| 2. Gửi câu tìm Đà Lạt, rồi câu Huế có số giả `0911111111`, rồi F5 | Gửi đầu: đúng `POST /` rồi `POST /messages`. Sau F5 (`navigation.type = reload`): chỉ một `GET /{id}`, không `POST`. Hiện lại 4 dòng đúng thứ tự: "Yêu cầu: Tìm khách sạn", câu trả lời 1, "Yêu cầu: Tìm khách sạn", câu trả lời 2, rồi dòng phân cách. Số điện thoại **không** hiện lại ở dạng nào, vì state chỉ lưu nhãn (mục 6 điểm 4), không phải dạng đã che như prompt dự kiến. Gửi tiếp câu Đà Nẵng trên cùng hội thoại: `POST /messages` 200 |
+| 3. "Cuộc trò chuyện mới" | `DELETE` 204; khung trống; `sessionStorage` trống; Redis 3 → 0 key; không có `POST` nào sau đó |
+| 4. Tài khoản 1 đủ 10 hội thoại (API: 10 × 201, lần 11 → 429) | F5 + mở widget: 0 request, không lỗi. Gửi câu → `POST /` 429, hiện đúng câu `CONVERSATION_LIMIT`, câu đã gõ còn nguyên trong ô nhập, chỉ còn nút "Đóng thông báo"; sau đó đóng cả 10 (10 × 204) |
+| 5. Tài khoản 2 `GET` hội thoại của tài khoản 1 | 404, body không có `history` (smoke) |
+| 6. Quét bảo mật | `sessionStorage` chỉ `{account, conversationId}`; `sessionStorage` + cookie: 0 token/`Bearer `/`eyJ`, 0 nội dung chat; `localStorage` (khóa đăng nhập sẵn có của ứng dụng) 0 nội dung chat. Redis 12 key agent: 0 `Bearer `/`eyJ`, 0 số điện thoại gốc. Log agent: 0 token, 0 e-mail, 0 số điện thoại, 0 câu người dùng, 0 nhãn lịch sử |
+| 7. `docker/agent-smoke.py --phase9` | 21 PASS, 0 FAIL (thêm 4 ca 9B: hội thoại mới `history` rỗng và `CREATED` không có field; `/messages` không có field; `GET` có USER/ASSISTANT, dòng trợ lý khớp câu trả lời, không có số điện thoại gốc; tài khoản khác 404 không lịch sử); dọn 11 hội thoại, 0 sót |
+
+Ghi chú: `DELETE` vẫn hiện "204 No Content" kèm nhãn `net::ERR_ABORTED` trong danh sách network như giai đoạn 9.
+
+**Dữ liệu test và bằng chứng đã xóa (đợt 9B)**: trước khi chạy Redis có 2 key auth có từ trước, 0 key agent, Mailpit 0.
+
+| Nơi | Đã tạo | Đã xóa / quét lại |
+| --- | --- | --- |
+| User DB | 2 tài khoản tổng hợp | Sao lưu riêng tư trước (đã hủy). Một transaction kiểm số dòng từng bảng: `user_profiles` 2, `otps` 2, `otp_issue_log` 2, `users` 2, 5 bảng còn lại 0 → quét lại 0 ở cả 9 bảng. Dùng role migrator của User DB như giai đoạn 9 |
+| Redis agent | Hội thoại của smoke, trình duyệt, ca 4 | Đóng bằng `DELETE` → 0 key |
+| Redis auth | 13 key refresh/family của 2 tài khoản | Xóa đúng 13 key có `userId` khớp hash ID trong bản sao lưu; 2 key có từ trước giữ nguyên; 1 key thu hồi token do đăng xuất để tự hết hạn (TTL ~11 phút) |
+| Mailpit | 2 thư OTP | Xóa 2 → 0 |
+| Trình duyệt | Phiên tài khoản 1 | Đã đăng xuất; `sessionStorage`, `localStorage`, cookie của trang trống |
+| Tạm thời | `docker/.env` trong worktree, junction frontend, fixture riêng | Đã xóa (không đụng thư mục đích của junction) |
