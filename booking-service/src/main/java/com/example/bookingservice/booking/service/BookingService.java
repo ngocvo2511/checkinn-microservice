@@ -3,6 +3,7 @@ package com.example.bookingservice.booking.service;
 import static com.example.bookingservice.contract.UuidContract.*;
 import com.example.bookingservice.booking.dto.BookingItemResponse;
 import com.example.bookingservice.booking.dto.BookingResponse;
+import com.example.bookingservice.booking.dto.CancellationPreview;
 import com.example.bookingservice.booking.dto.CreateBookingRequest;
 import com.example.bookingservice.booking.entity.Booking;
 import com.example.bookingservice.booking.entity.BookingItem;
@@ -470,34 +471,28 @@ public class BookingService {
         log.debug("[CANCEL_BOOKING] Cancelling booking - bookingId: {}", bookingId);
         Booking booking = bookingRepository.findByIdForUpdate(bookingId)
                 .orElseThrow(() -> new IllegalArgumentException("Booking not found: " + bookingId));
-        OrderBackedBookings.requireStandalone(booking);
-        if (booking.getStatus() == BookingStatus.CANCELLED) {
-            if (reviewed) retryCancelledInventoryAfterReview(booking, actorId, reason);
-            reverseBookingPoints(booking);
-            return;
-        }
-        if (booking.getStatus() == BookingStatus.CHECKED_IN || booking.getStatus() == BookingStatus.CHECKED_OUT
-                || booking.getStatus() == BookingStatus.NO_SHOW) {
-            throw new IllegalArgumentException("Cannot cancel booking with status: " + booking.getStatus());
-        }
-        var payment = paymentRepository.findFirstByBookingIdOrderByCreatedAtDesc(bookingId).orElse(null);
-        // Unapplied duplicates carry their own system refund request; cancellation refunds the applied receipt.
-        if (payment != null && payment.isUnapplied())
-            payment = paymentRepository.findFirstByBookingIdAndUnappliedFalseOrderByCreatedAtDesc(bookingId).orElse(null);
-        boolean paid = (booking.getPaidAmount() != null && booking.getPaidAmount().signum() > 0)
-                || (payment != null && payment.getStatus() == com.example.bookingservice.payment.enums.PaymentStatus.COMPLETED);
-        if (!reviewed && ((paid && !cancellationPolicy.freeCancellationAllowed(booking))
-                || (!paid && !cancellationPolicy.beforeCheckIn(booking)))) {
-            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,
+        CancellationDecision decision = cancellationPolicy.decide(booking, () -> cancellationPayment(bookingId), reviewed);
+        switch (decision.outcome()) {
+            case ORDER_BACKED -> throw new OrderBackedBookings.Rejected();
+            case ALREADY_CANCELLED -> {
+                if (reviewed) retryCancelledInventoryAfterReview(booking, actorId, reason);
+                reverseBookingPoints(booking);
+                return;
+            }
+            case NOT_CANCELLABLE -> throw new IllegalArgumentException("Cannot cancel booking with status: " + booking.getStatus());
+            case REVIEW_REQUIRED -> throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,
                     "Cancellation requires review: deadline passed or this booking has no accepted policy snapshot");
+            default -> { }
+        }
+        var payment = decision.payment();
+        boolean paid = decision.paid();
+        if (decision.reconciliation() == CancellationDecision.Reconciliation.PAYMENT) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT, "Payment needs reconciliation");
         }
         if (paid) {
-            if (payment == null || payment.getStatus() != com.example.bookingservice.payment.enums.PaymentStatus.COMPLETED) {
-                throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT, "Payment needs reconciliation");
-            }
             refundRequests.request(payment.getId(), actorId, reason);
         }
-        if (booking.getHoldId() == null && (paid || booking.getStatus() == BookingStatus.CONFIRMED)) {
+        if (decision.reconciliation() == CancellationDecision.Reconciliation.MISSING_INVENTORY_RESERVATION) {
             throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT, "Missing inventory reservation; manual reconciliation required");
         }
         if (booking.getPaidReservationStatus() != null) {
@@ -527,6 +522,23 @@ public class BookingService {
         bookingRepository.save(booking);
         publishStatusEvent(booking, BookingStatus.CANCELLED.name());
         log.debug("[CANCEL_BOOKING] Booking cancelled successfully - bookingId: {}", bookingId);
+    }
+
+    /** Unapplied duplicates carry their own system refund request; cancellation refunds the applied receipt. */
+    private Payment cancellationPayment(UUID bookingId) {
+        var payment = paymentRepository.findFirstByBookingIdOrderByCreatedAtDesc(bookingId).orElse(null);
+        if (payment != null && payment.isUnapplied())
+            payment = paymentRepository.findFirstByBookingIdAndUnappliedFalseOrderByCreatedAtDesc(bookingId).orElse(null);
+        return payment;
+    }
+
+    /** Read-only: the decision DELETE /api/bookings/{id} would make now, for the guest (never the reviewed workflow). */
+    @Transactional(readOnly = true)
+    public CancellationPreview previewCancellation(UUID bookingId) {
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new IllegalArgumentException("Booking not found: " + bookingId));
+        CancellationDecision decision = cancellationPolicy.decide(booking, () -> cancellationPayment(bookingId), false);
+        return CancellationPreview.from(booking, decision);
     }
 
     /** Existing ADMIN-only reviewed workflow may retry the same reconciled reference, never guess a new hold. */

@@ -131,6 +131,17 @@ public class BookingController {
         }
     }
 
+    /** Read-only: what DELETE /api/bookings/{id} would decide now. Same permission as cancelling. */
+    @GetMapping("/{id}/cancellation-preview")
+    @PreAuthorize("@bookingAccess.canCancel(authentication, #id)")
+    public ResponseEntity<?> cancellationPreview(@PathVariable java.util.UUID id) {
+        try {
+            return ResponseEntity.ok().header("Cache-Control", "no-store").body(bookingService.previewCancellation(id));
+        } catch (IllegalArgumentException e) {
+            return com.example.bookingservice.api.ApiErrorSupport.respond(404, "Booking not found");
+        }
+    }
+
     @DeleteMapping("/{id}")
     @PreAuthorize("@bookingAccess.canCancel(authentication, #id)")
     public ResponseEntity<?> cancelBooking(@PathVariable java.util.UUID id, Authentication actor) {

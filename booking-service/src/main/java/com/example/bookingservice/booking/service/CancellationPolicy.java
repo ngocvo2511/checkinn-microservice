@@ -28,6 +28,11 @@ public class CancellationPolicy {
         return VERSION.equals(booking.getCancellationPolicyVersion()) && booking.getFreeCancellationUntil() != null
                 && !clock.instant().isAfter(booking.getFreeCancellationUntil());
     }
+    /** The shared guest-cancellation decision; see {@link CancellationDecision}. Never writes. */
+    public CancellationDecision decide(Booking booking, java.util.function.Supplier<com.example.bookingservice.payment.entity.Payment> paymentLookup,
+                                       boolean reviewed) {
+        return CancellationDecision.decide(booking, paymentLookup, reviewed, this, clock.instant());
+    }
     public boolean beforeCheckIn(Booking booking) {
         Instant checkIn = booking.getCheckInAt() != null ? booking.getCheckInAt() : checkInAt(booking.getCheckInDate());
         return clock.instant().isBefore(checkIn);
