@@ -31,7 +31,7 @@ thêm token bị thu hồi và thế hệ phiên trong Redis như auth/booking/h
 | Method | Đường dẫn | Việc |
 | --- | --- | --- |
 | `POST` | `/api/agent/conversations` | tạo hội thoại |
-| `GET` | `/api/agent/conversations/{id}` | đọc lại hội thoại (của chính người dùng) |
+| `GET` | `/api/agent/conversations/{id}` | đọc lại hội thoại (của chính người dùng), kèm `history` (giai đoạn 9B) |
 | `POST` | `/api/agent/conversations/{id}/messages` | gửi câu chat |
 | `POST` | `/api/agent/conversations/{id}/selections` | chọn khách sạn/phòng từ danh sách agent đưa ra |
 | `POST` | `/api/agent/conversations/{id}/confirmations` | xác nhận đề xuất agent đưa ra; giai đoạn 8: `{"confirmationType":"CANCEL_BOOKING","confirmationId":"cf_…"}` của thẻ hủy hiện tại |
@@ -52,8 +52,15 @@ xác thực và chủ như `GET`: không tồn tại, của người khác hay �
 và tập của chủ cùng lúc; thẻ hủy đơn chờ xác nhận và biên nhận nằm trong state nên mất theo, không có ghi nào ra
 booking-service. Lượt bị treo quá hạn lease rồi mới commit bị script commit từ chối (lease mất, state không còn), nên không
 "hồi sinh" hội thoại đã xóa. Frontend chỉ lưu `conversationId` (kèm hash tài khoản) trong `sessionStorage` của tab để
-F5 mở lại bằng `GET`; nút "Cuộc trò chuyện mới" gọi `DELETE`. `GET` trả trạng thái (tiêu chí, lựa chọn, thẻ còn hiệu lực),
-không trả lại nội dung tin nhắn cũ.
+F5 mở lại bằng `GET`; nút "Cuộc trò chuyện mới" gọi `DELETE`. `GET` trả trạng thái (tiêu chí, lựa chọn, thẻ còn hiệu lực).
+
+Giai đoạn 9B: riêng response `GET /{id}` (status `SNAPSHOT`) có thêm `history`: mảng tối đa 8 phần tử
+`{"role": "USER" | "ASSISTANT", "text": "…"}`, cũ → mới, đúng `recentMessages` state đang giữ, không lưu thêm gì. Text là bản
+đã lưu và đã che SĐT/e-mail (`PiiRedactor`; store bộ nhớ được che lúc dựng view để hai store trả giống nhau). Dòng `USER` là
+nhãn cố định, không phải câu người dùng gõ: lượt tra cứu lưu `Yêu cầu READ: <INTENT>` (ví dụ `SEARCH`), lệnh cá nhân lưu
+`Yêu cầu: Đơn của tôi`, `Yêu cầu: Chi tiết đơn`, `Yêu cầu: Xem trước hủy đơn`, `Yêu cầu: Xác nhận hủy đơn`. Dòng `ASSISTANT`
+là câu trả lời đã gửi. Lịch sử chỉ là chữ (không thẻ, reference hay id) và không ghi vào log. `CREATED`, `/messages`,
+`/selections`, `/confirmations`, `/reads` không có field này; người khác, hội thoại hết hạn hay đã xóa vẫn 404.
 
 Lỗi trả envelope có `code` (`AgentApiErrors`) và boolean `retryable` (`RetryClassification`):
 

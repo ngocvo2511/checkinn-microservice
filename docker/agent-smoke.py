@@ -339,7 +339,21 @@ def phase9(gateway, token, other):
     status, first = create(gateway, token)
     report('phase9: create conversation', status == 201, http=status)
     path = BASE + '/' + first['conversationId']
+    status, fresh = http(gateway, 'GET', path, None, token)
+    report('phase9b: a new conversation has an empty history', status == 200 and (fresh or {}).get('history') == [] and 'history' not in first,
+           http=status)
+    phone = '09' + '1' * 8  # synthetic, never a real number
+    status, turn = http(gateway, 'POST', path + '/messages', {'message': 'Tìm khách sạn ở Đà Lạt, gọi ' + phone, 'expectedRevision': 0}, token)
+    report('phase9b: one message answered (no history field on /messages)', status == 200 and 'history' not in (turn or {}), http=status)
+    status, snap = http(gateway, 'GET', path, None, token)
+    history = (snap or {}).get('history') or []
+    report('phase9b: GET returns USER/ASSISTANT text history without the raw number', status == 200
+           and [h.get('role') for h in history] == ['USER', 'ASSISTANT'] and set(history[0]) == {'role', 'text'}
+           and history[1].get('text') == (turn or {}).get('message') and phone not in json.dumps(snap, ensure_ascii=False),
+           http=status, entries=len(history))
     if other:
+        status, foreign = http(gateway, 'GET', path, None, other)
+        report('phase9b: another account GET is 404 without history', status == 404 and 'history' not in (foreign or {}), http=status)
         status, foreign = http(gateway, 'DELETE', path, None, other)
         report('phase9: another account cannot delete the conversation (404 NOT_FOUND)', status == 404 and (foreign or {}).get('code') == 'NOT_FOUND',
                http=status, code=(foreign or {}).get('code'))
