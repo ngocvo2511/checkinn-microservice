@@ -35,6 +35,7 @@ $env:AGENT_PROVIDER = 'GEMINI'
 $env:GEMINI_MODEL_ID = 'gemini-3.5-flash-lite'
 $env:AGENT_NLU = 'HYBRID'
 $env:CHECKINN_HYBRID_V3_ENABLED = 'true'   # phase 7 contract v3 for dev (gates r2 passed, user decision 2026-12-13)
+$env:CHECKINN_AGENT_WRITE_ENABLED = 'true'   # phase 8 agent WRITE (confirmed cancel, /booking link) for dev; code default false
 $env:CHECKINN_GEMINIRUNTIME_ENABLED = 'true'
 $env:AGENT_GEMINI_LIVE_ENABLED = 'true'
 $env:AGENT_GEMINI_SYNTHETIC_ONLY = 'true'
