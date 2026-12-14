@@ -589,7 +589,10 @@ final class HybridLiveEvaluation {
             if (expect.has("status")) { boolean any = false; for (var s : expect.get("status")) any |= s.asText().equals(view.status()); ok &= any; }
             if (expect.has("cards")) for (var t : expect.get("cards")) ok &= types.contains(t.asText());
             if (expect.path("noCards").asBoolean(false)) ok &= types.isEmpty();
-            if (expect.has("suggestedReads")) ok &= JSON.valueToTree(view.suggestedReads()).equals(expect.get("suggestedReads"));
+            // Phase 8 adds the personal MY_BOOKINGS read next to CANCELLATION_POLICY on a refused message; the frozen phase 7
+            // oracles predate it, so personal reads are left out of the comparison (every public read must still match exactly).
+            if (expect.has("suggestedReads")) ok &= JSON.valueToTree(view.suggestedReads().stream()
+                    .filter(r -> !ReadType.valueOf(r).personal()).toList()).equals(expect.get("suggestedReads"));
             extrasOk |= ok;
         }
         boolean hasExtras = acceptable.stream().anyMatch(x -> x.has("status") || x.has("cards") || x.has("noCards") || x.has("suggestedReads"));
