@@ -128,15 +128,25 @@ chạy lại.
 | Ca | Kết quả |
 | --- | --- |
 | 1. Chuỗi lượt qua API (Gateway): gõ "Tìm khách sạn ở Đà Lạt cuối tuần này", gõ câu có `0911111111` và e-mail `@example.invalid`, bấm `MY_BOOKINGS` (`/reads`), rồi `GET` | `GET` trả 6 dòng đúng thứ tự: "Tìm khách sạn ở Đà Lạt cuối tuần này", câu trả lời 1, "Cho 2 người lớn, gọi mình qua [SĐT] hoặc [EMAIL] nhé", câu trả lời 2, "Yêu cầu: Đơn của tôi", câu trả lời 3; các dòng trợ lý khớp đúng câu đã trả. Response `/messages` và `GET` không có số/e-mail gốc. (Hai câu gõ trả `NLU_CLARIFICATION` vì chế độ DETERMINISTIC cần ngày cụ thể: đúng hành vi hiện có, không liên quan 9C) |
-| 1b. Trình duyệt thật + F5 | **Chưa chạy** (xem mục 8) |
-| 2. Quét | Redis (3 key `agent:conversation:*` lúc đó): 0 số gốc, 0 e-mail gốc, 0 `Bearer `, 0 `eyJ`, 0 token; có `[SĐT]`. Log agent: 0 số, 0 e-mail, 0 token/`eyJ`/`Bearer `, 0 câu người dùng, 0 `[SĐT]` |
-| 3. Tài khoản thứ hai `GET` hội thoại đó | 404, body không có `history` hay chữ của hội thoại |
-| 4. "Cuộc trò chuyện mới" (`DELETE`) | 204; Redis 0 key agent sau đó |
+| 1b. Trình duyệt thật (frontend build từ `origin/main`), tài khoản 1: gõ "Tìm khách sạn ở Đà Lạt cuối tuần này", gõ câu có `0911111111` và e-mail `@example.invalid`, bấm nút "Đơn của tôi", rồi **F5** | Sau F5 (`navigation.type = reload`): chỉ một `GET /{id}` (kèm preflight `OPTIONS`), không `POST`. Mở widget hiện lại đúng: "Tìm khách sạn ở Đà Lạt cuối tuần này", câu trả lời 1, "Cho 2 người lớn, gọi mình qua [SĐT] hoặc [EMAIL] nhé", câu trả lời 2, "Yêu cầu: Đơn của tôi", "Tài khoản của bạn chưa có đơn đặt phòng khách sạn nào.", rồi dòng phân cách. `sessionStorage` chỉ có khóa `checkinn.agent.conversation`; `sessionStorage` + `localStorage` + cookie: 0 số/e-mail gốc, 0 `[SĐT]`, 0 câu chat; `sessionStorage` + cookie: 0 `Bearer `/`eyJ` |
+| 2. Quét (sau ca 1 và sau ca 1b) | Redis (3 key `agent:conversation:*` mỗi lần): 0 số gốc, 0 e-mail gốc, 0 `Bearer `, 0 `eyJ`, 0 token; có `[SĐT]`. Log agent: 0 số, 0 e-mail, 0 token/`eyJ`/`Bearer `, 0 câu người dùng, 0 `[SĐT]` |
+| 3. Tài khoản thứ hai `GET` hội thoại đó (của ca 1 và của ca 1b) | 404, body không có `history` hay chữ của hội thoại |
+| 4. "Cuộc trò chuyện mới" (`DELETE`; ca 1 qua API, ca 1b bấm nút trên trình duyệt) | 204 (trình duyệt vẫn ghi nhãn `net::ERR_ABORTED` như giai đoạn 9); khung trống, `sessionStorage` trống; Redis 0 key agent sau đó |
 | 5. `docker/agent-smoke.py --phase9 --fixture … --fixture2 …` | 22 PASS, 0 FAIL (ca mới `phase9c: the USER line is the typed sentence, phone and e-mail masked`); dọn 11 hội thoại, 0 sót |
 
 ## 7. Dữ liệu test và bằng chứng đã xóa
 
-(điền sau khi dọn)
+Trước khi chạy: Redis 2 key auth có từ trước (`auth:refresh`, `auth:refresh-family`), 0 key agent; Mailpit 0.
+
+| Nơi | Đã tạo | Đã xóa / quét lại |
+| --- | --- | --- |
+| User DB | 2 tài khoản tổng hợp `phase9c-…@example.invalid` | Sao lưu riêng tư trước (đã hủy). Một transaction với role migrator, kiểm số dòng từng bảng trước khi commit: `user_profiles` 2, `otps` 2, `otp_issue_log` 2, `users` 2, 5 bảng còn lại (`loyalty_commands`, `loyalty_points`, `points_reservations`, `points_transactions`, `otp_failure_log`) 0 → quét lại 0 ở cả 9 bảng; không còn tài khoản `phase9c-%`. Lần đăng ký trả 503 không tạo gì |
+| Redis agent | Hội thoại của smoke, ca 1 và ca 1b | Đóng bằng `DELETE` → 0 key |
+| Redis auth | 15 key refresh/family của 2 tài khoản | Xóa đúng 15 key chứa ID của 2 tài khoản; 2 key có từ trước giữ nguyên; 1 key thu hồi token do đăng xuất trình duyệt để tự hết hạn (TTL khoảng 12 phút); 2 key giới hạn tốc độ đăng nhập theo IP tự hết hạn sau vài giây |
+| Mailpit | Thư OTP của 2 lần đăng ký | Xóa hết → 0 (trước đợt là 0) |
+| Trình duyệt | Phiên tài khoản 1 | Đã đăng xuất; `sessionStorage`, `localStorage`, cookie của trang trống |
+| Tạm thời | `docker/.env` trong worktree, junction `checkinn-worktrees\checkinn-frontend`, fixture/sao lưu riêng tư ngoài repo | Đã xóa (không đụng thư mục đích của junction). Stack `Down` không xóa volume |
+| Worktree cũ | — | `phase9-conversations`, `phase9-frontend`: `git status` sạch, nhánh đã merge (#66, #44) → `git worktree remove` (không force); nhánh local giữ nguyên |
 
 ## 8. Cần người dùng quyết định
 
