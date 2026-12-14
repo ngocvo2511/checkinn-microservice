@@ -13,7 +13,9 @@ stop_broker() {
 trap stop_broker EXIT
 trap 'exit 143' TERM
 trap 'exit 130' INT
-until rabbitmq-diagnostics -q check_running >/dev/null 2>&1; do
+# This script runs as root with HOME=/var/lib/rabbitmq: a CLI call before the broker has written its
+# Erlang cookie would create a root-owned cookie the broker cannot read (eacces on a fresh volume).
+until [ -s /var/lib/rabbitmq/.erlang.cookie ] && rabbitmq-diagnostics -q check_running >/dev/null 2>&1; do
   if ! kill -0 "$broker_pid" 2>/dev/null; then
     wait "$broker_pid"
     exit 1

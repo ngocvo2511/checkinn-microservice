@@ -1,4 +1,8 @@
 spring:
+  # Flyway is on the runtime classpath for the Supabase overlay (SPRING_FLYWAY_ENABLED=true, canonical
+  # profile); the default profile never migrates on its own.
+  flyway:
+    enabled: false
   application:
     name: hotel-service
   datasource:

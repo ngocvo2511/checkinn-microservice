@@ -1,0 +1,116 @@
+# Supabase mode (stack.ps1 -Environment Supabase): docker-compose.yml + this overlay, values from docker/.env.
+# The five canonical owners connect with their own runtime role and apply db/canonical with Flyway at startup
+# through the owner's migrator role (tables stay owned by the migrator; the app role only reads/writes data).
+# A migration that creates a table or sequence must also GRANT the app role what it needs (see docker/README.md).
+# Mail goes to the local Mailpit (http://localhost:8025), never to a real SMTP server.
+services:
+  user-service:
+    environment:
+      SPRING_PROFILES_ACTIVE: canonical
+      CANONICAL_DB_URL: ${USER_DB_URL:?Set USER_DB_URL in docker/.env}
+      CANONICAL_APP_USER: ${USER_DB_USERNAME:?Set USER_DB_USERNAME in docker/.env}
+      CANONICAL_APP_PASSWORD: ${USER_DB_PASSWORD:?Set USER_DB_PASSWORD in docker/.env}
+      SPRING_DATASOURCE_URL: ${USER_DB_URL}
+      SPRING_DATASOURCE_USERNAME: ${USER_DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${USER_DB_PASSWORD}
+      # The Supabase app roles allow 4 connections; keep one free for tooling.
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: ${USER_DB_POOL_MAX:-3}
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 1
+      SPRING_FLYWAY_ENABLED: "true"
+      SPRING_FLYWAY_USER: ${USER_DB_MIGRATION_USERNAME:?Set USER_DB_MIGRATION_USERNAME in docker/.env}
+      SPRING_FLYWAY_PASSWORD: ${USER_DB_MIGRATION_PASSWORD:?Set USER_DB_MIGRATION_PASSWORD in docker/.env}
+
+  hotel-service:
+    environment:
+      SPRING_PROFILES_ACTIVE: canonical
+      CANONICAL_DB_URL: ${HOTEL_DB_URL:?Set HOTEL_DB_URL in docker/.env}
+      CANONICAL_APP_USER: ${HOTEL_DB_USERNAME:?Set HOTEL_DB_USERNAME in docker/.env}
+      CANONICAL_APP_PASSWORD: ${HOTEL_DB_PASSWORD:?Set HOTEL_DB_PASSWORD in docker/.env}
+      SPRING_DATASOURCE_URL: ${HOTEL_DB_URL}
+      SPRING_DATASOURCE_USERNAME: ${HOTEL_DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${HOTEL_DB_PASSWORD}
+      # The Supabase app roles allow 4 connections; keep one free for tooling.
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: ${HOTEL_DB_POOL_MAX:-3}
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 1
+      SPRING_FLYWAY_ENABLED: "true"
+      SPRING_FLYWAY_USER: ${HOTEL_DB_MIGRATION_USERNAME:?Set HOTEL_DB_MIGRATION_USERNAME in docker/.env}
+      SPRING_FLYWAY_PASSWORD: ${HOTEL_DB_MIGRATION_PASSWORD:?Set HOTEL_DB_MIGRATION_PASSWORD in docker/.env}
+
+  booking-service:
+    environment:
+      SPRING_PROFILES_ACTIVE: canonical
+      CANONICAL_DB_URL: ${BOOKING_DB_URL:?Set BOOKING_DB_URL in docker/.env}
+      CANONICAL_APP_USER: ${BOOKING_DB_USERNAME:?Set BOOKING_DB_USERNAME in docker/.env}
+      CANONICAL_APP_PASSWORD: ${BOOKING_DB_PASSWORD:?Set BOOKING_DB_PASSWORD in docker/.env}
+      SPRING_DATASOURCE_URL: ${BOOKING_DB_URL}
+      SPRING_DATASOURCE_USERNAME: ${BOOKING_DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${BOOKING_DB_PASSWORD}
+      # The Supabase app roles allow 4 connections; keep one free for tooling.
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: ${BOOKING_DB_POOL_MAX:-3}
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 1
+      SPRING_FLYWAY_ENABLED: "true"
+      SPRING_FLYWAY_USER: ${BOOKING_DB_MIGRATION_USERNAME:?Set BOOKING_DB_MIGRATION_USERNAME in docker/.env}
+      SPRING_FLYWAY_PASSWORD: ${BOOKING_DB_MIGRATION_PASSWORD:?Set BOOKING_DB_MIGRATION_PASSWORD in docker/.env}
+
+  revenue-service:
+    environment:
+      SPRING_PROFILES_ACTIVE: canonical
+      CANONICAL_DB_URL: ${REVENUE_DB_URL:?Set REVENUE_DB_URL in docker/.env}
+      CANONICAL_APP_USER: ${REVENUE_DB_USERNAME:?Set REVENUE_DB_USERNAME in docker/.env}
+      CANONICAL_APP_PASSWORD: ${REVENUE_DB_PASSWORD:?Set REVENUE_DB_PASSWORD in docker/.env}
+      SPRING_DATASOURCE_URL: ${REVENUE_DB_URL}
+      SPRING_DATASOURCE_USERNAME: ${REVENUE_DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${REVENUE_DB_PASSWORD}
+      # The Supabase app roles allow 4 connections; keep one free for tooling.
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: ${REVENUE_DB_POOL_MAX:-3}
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 1
+      SPRING_FLYWAY_ENABLED: "true"
+      SPRING_FLYWAY_USER: ${REVENUE_DB_MIGRATION_USERNAME:?Set REVENUE_DB_MIGRATION_USERNAME in docker/.env}
+      SPRING_FLYWAY_PASSWORD: ${REVENUE_DB_MIGRATION_PASSWORD:?Set REVENUE_DB_MIGRATION_PASSWORD in docker/.env}
+
+  regulations-service:
+    environment:
+      SPRING_PROFILES_ACTIVE: canonical
+      CANONICAL_DB_URL: ${REGULATIONS_DB_URL:?Set REGULATIONS_DB_URL in docker/.env}
+      CANONICAL_APP_USER: ${REGULATIONS_DB_USERNAME:?Set REGULATIONS_DB_USERNAME in docker/.env}
+      CANONICAL_APP_PASSWORD: ${REGULATIONS_DB_PASSWORD:?Set REGULATIONS_DB_PASSWORD in docker/.env}
+      SPRING_DATASOURCE_URL: ${REGULATIONS_DB_URL}
+      SPRING_DATASOURCE_USERNAME: ${REGULATIONS_DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${REGULATIONS_DB_PASSWORD}
+      # The Supabase app roles allow 4 connections; keep one free for tooling.
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: ${REGULATIONS_DB_POOL_MAX:-3}
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 1
+      SPRING_FLYWAY_ENABLED: "true"
+      SPRING_FLYWAY_USER: ${REGULATIONS_DB_MIGRATION_USERNAME:?Set REGULATIONS_DB_MIGRATION_USERNAME in docker/.env}
+      SPRING_FLYWAY_PASSWORD: ${REGULATIONS_DB_MIGRATION_PASSWORD:?Set REGULATIONS_DB_MIGRATION_PASSWORD in docker/.env}
+
+  mailpit:
+    image: axllent/mailpit:v1.20
+    restart: unless-stopped
+    networks: [checkinn]
+    ports: ["127.0.0.1:8025:8025"]
+    environment:
+      MP_DATABASE: /data/mailpit.db
+    volumes: [mailpit-data:/data]
+    healthcheck:
+      test: [CMD, /mailpit, readyz]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  notification-service:
+    environment:
+      SPRING_MAIL_HOST: mailpit
+      SPRING_MAIL_PORT: "1025"
+      SPRING_MAIL_USERNAME: ""
+      SPRING_MAIL_PASSWORD: ""
+      MAIL_USERNAME: checkinn-dev@example.invalid
+      NOTIFICATION_FROMEMAIL: checkinn-dev@example.invalid
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: "false"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: "false"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_REQUIRED: "false"
+    depends_on:
+      mailpit: {condition: service_healthy}
+
+volumes:
+  mailpit-data:

@@ -11,7 +11,7 @@ import java.sql.DriverManager;
  * as the canonical acceptance tests, proves an immediate rerun is a no-op, then grants the
  * runtime role the same DML-only privileges (no Flyway history, read-only feature markers).
  * Passwords arrive through the environment, never arguments.
- * Run: java -cp "tools/supabase-runner/target/dependency-10.22.0/*" docker/CanonicalSmokeMigrate.java
+ * Run through docker/canonical-smoke.py migrate (classpath: user-service runtime dependencies).
  */
 public class CanonicalSmokeMigrate {
     static final String[] OWNERS = {"user", "hotel", "booking", "revenue", "regulations"};

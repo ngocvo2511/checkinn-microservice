@@ -1,5 +1,5 @@
 # Uses the existing local runtime layer (Java 21, curl, non-root app user).
-# run-docker-stack.py packages the current source before building these images.
+# Overlays a freshly packaged jar (mvn package) on checkinn/<module>:local; used by docker/canonical-smoke.py.
 ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
 ARG SERVICE
