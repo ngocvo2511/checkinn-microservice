@@ -11,6 +11,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * it never invokes a model or tool itself and never duplicates NLU, policy, grounding or commit logic.
  */
 public final class PublicAgentApplication {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(PublicAgentApplication.class);
     public enum Reason { AGENT_DISABLED, NOT_FOUND, STALE_REVISION, SESSION_BUSY, CONVERSATION_LIMIT, CAPACITY_EXHAUSTED,
         SELECTION_NOT_ADMITTED, CONFIRMATION_NOT_ADMITTED, INVALID_REQUEST, UNAVAILABLE, REQUEST_SUPERSEDED,
         /** Phase 8: a WRITE command (cancellation preview/confirmation) while checkinn.agent.write.enabled=false. */
@@ -50,7 +51,22 @@ public final class PublicAgentApplication {
 
     public PublicAgentView.Conversation read(String owner, String id) {
         enabled(owner);
-        return PublicAgentView.snapshot(owned(owner, id), "SNAPSHOT", clock);
+        var state = owned(owner, id);
+        return PublicAgentView.withHistory(PublicAgentView.snapshot(state, "SNAPSHOT", clock), state);
+    }
+
+    /**
+     * Phase 9 {@code DELETE /{id}}: the owner closes the conversation and frees its slot now. Missing, foreign and expired
+     * conversations are the same NOT_FOUND as {@link #read(String, String)}; a turn in flight is SESSION_BUSY (nothing
+     * deleted). Pending cards and receipts live in the state and go with it; nothing is sent to any other service.
+     */
+    public void delete(String owner, String id) {
+        enabled(owner);
+        boolean deleted;
+        try { deleted = store.deleteOwned(id, owner); }
+        catch (TurnBudget.Stop stop) { throw rejection(stop.category()); }
+        if (!deleted) throw notFound();
+        log.info("agent_conversation_deleted"); // category only: never the conversation ID or owner
     }
 
     public PublicAgentView.Conversation message(String owner, String id, long expectedRevision, String message) {

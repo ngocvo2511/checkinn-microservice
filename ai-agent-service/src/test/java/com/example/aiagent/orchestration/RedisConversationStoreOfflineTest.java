@@ -154,6 +154,8 @@ class RedisConversationStoreOfflineTest {
         try (var lease = store.beginOwned(id, A, 0)) { lease.commit(ConversationStoreContract.next(lease.state(), "one")); }
         try (var lease = store.beginOwnedMessage(id, A, 1, new MessageIngress(Duration.ofSeconds(1)))) { lease.commit(ConversationStoreContract.next(lease.state(), "two")); }
         var open = store.beginOwned(id, A, 2); open.close();
+        String closed = store.create(A).conversationId();
+        assertThat(store.deleteOwned(closed, B)).isFalse(); assertThat(store.deleteOwned(closed, A)).isTrue(); // Phase 9
         for (int i = 0; i < 9; i++) store.create(A);
         assertThatThrownBy(() -> store.create(A)).isInstanceOf(TurnBudget.Stop.class);
         assertThat(fake.calls).extracting(FakeRedisScripts.Call::script).contains(RedisConversationStore.Script.values());
@@ -183,6 +185,19 @@ class RedisConversationStoreOfflineTest {
     }
 
     // ------------------------------------------------------------------ fail closed
+    @Test void anOwnerDeleteFailsClosedAndDeletesNothingWhenRedisFails() {
+        String id = store.create(A).conversationId();
+        fake.failure = new RedisConnectionFailureException("synthetic refused");
+        assertThatThrownBy(() -> store.deleteOwned(id, A)).isInstanceOfSatisfying(ConversationStoreUnavailable.class,
+                u -> assertThat(u.getMessage()).doesNotContain(id, A, "synthetic"));
+        fake.failure = null;
+        assertThat(store.findOwned(id, A)).isPresent();
+        assertThat(fake.calls.stream().filter(c -> c.script() == RedisConversationStore.Script.DELETE).toList()).singleElement()
+                .satisfies(c -> assertThat(c.keys()).containsExactly(store.key("s", id), store.key("l", id), store.key("index", null),
+                        store.key("o", RedisConversationStore.ownerHash(A))));
+        assertThat(store.deleteOwned(id, A)).isTrue();
+    }
+
     @Test void everyOperationFailsClosedWithATypedErrorWhenRedisFails() {
         String id = store.create(A).conversationId();
         var lease = store.beginOwned(id, A, 0);

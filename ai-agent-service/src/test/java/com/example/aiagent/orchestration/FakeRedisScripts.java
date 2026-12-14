@@ -39,6 +39,7 @@ final class FakeRedisScripts implements RedisConversationStore.RedisScripts {
             }
             case ACQUIRE -> acquire(keys, args);
             case COMMIT -> commit(keys, args);
+            case DELETE -> delete(keys, args);
             case RELEASE -> {
                 if (args.get(0).equals(strings.get(keys.get(0)))) { del(keys.get(0)); yield List.of("RELEASED"); }
                 yield List.of("NOT_HELD");
@@ -94,6 +95,19 @@ final class FakeRedisScripts implements RedisConversationStore.RedisScripts {
         del(k.get(1));
         return List.of("OK");
     }
+    private List<String> delete(List<String> k, List<String> a) {
+        String raw = strings.get(k.get(0));
+        if (raw == null) return List.of("NOT_FOUND");
+        var m = HEADER.matcher(raw);
+        if (!m.find() || !m.group(1).equals("1")) return List.of("CORRUPT");
+        if (!m.group(2).equals(a.get(0))) return List.of("NOT_FOUND");
+        boolean busy = strings.containsKey(k.get(1));
+        if (Long.parseLong(m.group(4)) <= Long.parseLong(a.get(1)) && !busy) return List.of("NOT_FOUND");
+        if (busy) return List.of("SESSION_BUSY");
+        del(k.get(0));
+        zrem(k.get(2), a.get(2)); zrem(k.get(3), a.get(2));
+        return List.of("DELETED");
+    }
     // ---- primitive emulation (Redis semantics used by the scripts)
     private void purge() {
         deadlines.entrySet().removeIf(e -> {
@@ -110,6 +124,11 @@ final class FakeRedisScripts implements RedisConversationStore.RedisScripts {
     }
     private void pexpire(String key, long ms) { if (exists(key)) deadlines.put(key, physicalMs + ms); }
     private void zadd(String key, double score, String member) { zsets.computeIfAbsent(key, x -> new TreeMap<>()).put(member, score); }
+    private void zrem(String key, String member) {
+        var z = zsets.get(key); if (z == null) return;
+        z.remove(member);
+        if (z.isEmpty()) del(key); // Redis deletes an empty sorted set
+    }
     private long zcard(String key) { var z = zsets.get(key); return z == null ? 0 : z.size(); }
     private void removeExpiredScores(String key, long now) {
         var z = zsets.get(key); if (z == null) return;

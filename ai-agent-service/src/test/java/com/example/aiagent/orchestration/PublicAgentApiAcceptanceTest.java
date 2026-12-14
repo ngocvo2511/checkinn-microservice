@@ -26,11 +26,12 @@ import static org.assertj.core.api.Assertions.*;
 @Import(PublicApiHarness.Fakes.class)
 class PublicAgentApiAcceptanceTest {
     /**
-     * Phase 3: default is the versioned v4 dataset. Relative to sealed v2 only PAPI-VAL-003 (v3: the model-scripted READ
-     * steps no longer exist) and the last step of PAPI-SEL-001 (v4: every message READs afresh, no cross-turn evidence
-     * reuse) changed; see each file's "changes". v1/v2/v3 stay replayable with -Dpapi.dataset=<path>.
+     * Phase 9: default is the versioned v5 dataset. Relative to sealed v2 only PAPI-VAL-003 (v3: the model-scripted READ
+     * steps no longer exist), the last step of PAPI-SEL-001 (v4: every message READs afresh, no cross-turn evidence
+     * reuse) and step 17 of PAPI-VAL-001 (v5: DELETE is now the owner close, so the unsupported-method probe uses PUT)
+     * changed; see each file's "changes". v1..v4 stay replayable with -Dpapi.dataset=<path>.
      */
-    static final Path DATASET = Path.of(System.getProperty("papi.dataset", "../Docs/ai-agent/deterministic-read-v1/public-api-dataset-v4.json"));
+    static final Path DATASET = Path.of(System.getProperty("papi.dataset", "../Docs/ai-agent/deterministic-read-v1/public-api-dataset-v5.json"));
     @Autowired MockMvc mvc;
     @Autowired ConversationStore store;
     @LocalServerPort int port;

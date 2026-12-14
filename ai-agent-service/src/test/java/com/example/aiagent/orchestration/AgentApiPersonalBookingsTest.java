@@ -116,6 +116,24 @@ class AgentApiPersonalBookingsTest {
         return read("A", id, rev(list), "CANCEL_PREVIEW", ref(list, hotel));
     }
 
+    // ------------------------------------------------------------------ Phase 9B GET history
+    @Test void theGetHistoryOfPersonalCommandsIsTheirFixedLabelsNeverBookingIdentities() throws Exception {
+        String id = create("A");
+        var list = myBookings(id, 0);
+        String reference = ref(list, "Khách sạn A tổng hợp");
+        var preview = read("A", id, rev(list), "CANCEL_PREVIEW", reference);
+        assertThat(preview.status()).as(preview.raw()).isEqualTo(200);
+        var snapshot = call(get(BASE + "/" + id).header("Authorization", bearer("A")));
+        assertThat(snapshot.status()).isEqualTo(200);
+        var history = snapshot.json().path("history");
+        assertThat(history.size()).isEqualTo(4);
+        assertThat(history.get(0).path("role").asText()).isEqualTo("USER");
+        assertThat(history.get(0).path("text").asText()).isEqualTo("Yêu cầu: Đơn của tôi");
+        assertThat(history.get(1).path("role").asText()).isEqualTo("ASSISTANT");
+        assertThat(history.get(2).path("text").asText()).isEqualTo("Yêu cầu: Xem trước hủy đơn");
+        assertThat(history.toString()).doesNotContain(reference, UNPAID, PAID, LATE, ORDER, OTHER, USERS.get("A"));
+    }
+
     // ------------------------------------------------------------------ P01 / P02
     @Test void myBookingsListsOnlyTheCallersStandaloneBookingsWithOpaqueReferences(CapturedOutput output) throws Exception {
         String id = create("A");

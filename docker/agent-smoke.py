@@ -23,6 +23,13 @@ reference or its confirmation ID. The first account then confirms CANCEL_BOOKING
 replayed without a second cancel, and MY_BOOKINGS shows the booking CANCELLED. Redis agent:conversation:* values and
 the agent container log are scanned for the caller's token (counts only). THIS CANCELS A REAL BOOKING OF THE ACCOUNT:
 use synthetic test data only. Statuses, codes, outcomes and counts only; never references, IDs or amounts' owners.
+
+--phase9 (conversation lifecycle): the account opens conversations until the 11th live one is refused (429
+CONVERSATION_LIMIT), closes one with DELETE (204; GET then 404; a second DELETE 404) and opens another (201). With
+--fixture2, the second account's DELETE of the first account's conversation is 404 and the conversation stays.
+
+Every conversation a run creates is closed with DELETE at the end (also after a FAIL), so a rerun does not hit the
+10-per-account limit; the cleanup line reports counts only.
 """
 import argparse
 import json
@@ -36,6 +43,31 @@ import urllib.request
 # Complete for the regex: destination, both dates and the whole occupancy group (adults, children, rooms).
 SENTENCE = 'Tìm khách sạn ở Đà Lạt từ 20/12/2026 đến 22/12/2026, 2 người lớn, 0 trẻ em, 1 phòng'
 BASE = '/api/agent/conversations'
+
+
+# (gateway, token, path) of every conversation this run created; closed with DELETE at the end (close_opened).
+OPENED = []
+
+
+def create(gateway, token):
+    """POST a new conversation and remember it for the final cleanup; returns (status, value) like http()."""
+    status, value = http(gateway, 'POST', BASE, {}, token)
+    if status == 201 and isinstance(value, dict) and isinstance(value.get('conversationId'), str):
+        OPENED.append((gateway, token, BASE + '/' + value['conversationId']))
+    return status, value
+
+
+def close_opened():
+    """Phase 9: DELETE every conversation this run created (204, or 404 when already closed or expired). Counts only."""
+    closed, failed = 0, 0
+    while OPENED:
+        gateway, token, path = OPENED.pop()
+        status, _ = http(gateway, 'DELETE', path, None, token)
+        if status in (204, 404):
+            closed += 1
+        else:
+            failed += 1
+    print(json.dumps({'case': 'cleanup: close this run\'s conversations', 'closed': closed, 'notClosed': failed}, ensure_ascii=False), flush=True)
 
 
 def http(gateway, method, path, body=None, token=None, timeout=60):
@@ -137,7 +169,7 @@ def vi_date(iso):
 
 def phase7(gateway, token, city, check_in, check_out):
     """Typed READ cases through the Gateway; returns nothing, exits on the first FAIL."""
-    status, created = http(gateway, 'POST', BASE, {}, token)
+    status, created = create(gateway, token)
     report('phase7: create conversation', status == 201, http=status)
     path = BASE + '/' + created['conversationId']
     status, refused = http(gateway, 'POST', path + '/messages', {'message': PHASE7_REFUSED, 'expectedRevision': 0}, token)
@@ -210,7 +242,7 @@ def personal(gateway, token, path, revision, read_type, reference=None):
 
 def phase8(gateway, project, token, other, check_in, expect_outcome, expect_refund):
     """Agent booking WRITE cases; exits on the first FAIL. Cancels the first account's booking at check_in."""
-    status, created = http(gateway, 'POST', BASE, {}, token)
+    status, created = create(gateway, token)
     report('phase8: create conversation', status == 201, http=status)
     path = BASE + '/' + created['conversationId']
     status, mine = personal(gateway, token, path, 0, 'MY_BOOKINGS')
@@ -242,7 +274,7 @@ def phase8(gateway, project, token, other, check_in, expect_outcome, expect_refu
         status, _ = http(gateway, 'POST', path + '/confirmations', {'expectedRevision': preview['revision'], 'confirmationType': 'CANCEL_BOOKING',
                                                                     'confirmationId': confirmation}, other)
         report('phase8: another account cannot confirm in the conversation (404)', status == 404, http=status)
-        status, own = http(gateway, 'POST', BASE, {}, other)
+        status, own = create(gateway, other)
         own_path = BASE + '/' + own['conversationId']
         status, used = personal(gateway, other, own_path, 0, 'CANCEL_PREVIEW', reference)
         report('phase8: the reference is refused in another account\'s conversation (409 SELECTION_NOT_ADMITTED)',
@@ -302,7 +334,61 @@ def phase8(gateway, project, token, other, check_in, expect_outcome, expect_refu
     report('phase8: no bearer token in the agent log', token not in text and (other is None or other not in text), lines=text.count('\n'))
 
 
+def phase9(gateway, token, other):
+    """Conversation lifecycle through the Gateway; exits on the first FAIL (cleanup still runs)."""
+    status, first = create(gateway, token)
+    report('phase9: create conversation', status == 201, http=status)
+    path = BASE + '/' + first['conversationId']
+    status, fresh = http(gateway, 'GET', path, None, token)
+    report('phase9b: a new conversation has an empty history', status == 200 and (fresh or {}).get('history') == [] and 'history' not in first,
+           http=status)
+    phone = '09' + '1' * 8  # synthetic, never a real number
+    status, turn = http(gateway, 'POST', path + '/messages', {'message': 'Tìm khách sạn ở Đà Lạt, gọi ' + phone, 'expectedRevision': 0}, token)
+    report('phase9b: one message answered (no history field on /messages)', status == 200 and 'history' not in (turn or {}), http=status)
+    status, snap = http(gateway, 'GET', path, None, token)
+    history = (snap or {}).get('history') or []
+    report('phase9b: GET returns USER/ASSISTANT text history without the raw number', status == 200
+           and [h.get('role') for h in history] == ['USER', 'ASSISTANT'] and set(history[0]) == {'role', 'text'}
+           and history[1].get('text') == (turn or {}).get('message') and phone not in json.dumps(snap, ensure_ascii=False),
+           http=status, entries=len(history))
+    if other:
+        status, foreign = http(gateway, 'GET', path, None, other)
+        report('phase9b: another account GET is 404 without history', status == 404 and 'history' not in (foreign or {}), http=status)
+        status, foreign = http(gateway, 'DELETE', path, None, other)
+        report('phase9: another account cannot delete the conversation (404 NOT_FOUND)', status == 404 and (foreign or {}).get('code') == 'NOT_FOUND',
+               http=status, code=(foreign or {}).get('code'))
+        status, _ = http(gateway, 'GET', path, None, token)
+        report('phase9: the conversation is still there for its owner', status == 200, http=status)
+    else:
+        skipped('phase9: another account', 'pass --fixture2 (a second existing CUSTOMER account)')
+    status, _ = http(gateway, 'DELETE', path, None, None)
+    report('phase9: DELETE needs the owner token (401)', status == 401, http=status)
+    limited = None
+    for _ in range(11):  # this run's earlier conversations count too: open until the account limit refuses one
+        status, value = create(gateway, token)
+        if status != 201:
+            limited = (status, value)
+            break
+    report('phase9: the 11th live conversation is refused (429 CONVERSATION_LIMIT)', limited is not None and limited[0] == 429
+           and (limited[1] or {}).get('code') == 'CONVERSATION_LIMIT', http=limited and limited[0], code=limited and (limited[1] or {}).get('code'))
+    status, body = http(gateway, 'DELETE', path, None, token)
+    report('phase9: the owner closes one conversation (204, no body)', status == 204 and body is None, http=status)
+    status, _ = http(gateway, 'GET', path, None, token)
+    report('phase9: a closed conversation is gone (GET 404)', status == 404, http=status)
+    status, _ = http(gateway, 'DELETE', path, None, token)
+    report('phase9: closing it again is 404, not an error', status == 404, http=status)
+    status, _ = create(gateway, token)
+    report('phase9: the freed slot opens a new conversation (201)', status == 201, http=status)
+
+
 def main():
+    try:
+        run()
+    finally:
+        close_opened()
+
+
+def run():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--gateway', default='http://127.0.0.1:8080')
     parser.add_argument('--project', default='checkinn-test', help='Compose project label of the running stack')
@@ -317,6 +403,7 @@ def main():
     parser.add_argument('--booking-check-in', help='yyyy-mm-dd check-in of the booking to cancel (phase 8)')
     parser.add_argument('--expect-outcome', default='CANCELLABLE_NO_CHARGE', help='Expected cancellation preview outcome (phase 8)')
     parser.add_argument('--expect-refund', type=float, help='Expected refund request amount in VND (phase 8, paid bookings)')
+    parser.add_argument('--phase9', action='store_true', help='Run the phase 9 conversation lifecycle cases (see the docstring)')
     args = parser.parse_args()
     gateway = args.gateway.rstrip('/')
 
@@ -338,7 +425,7 @@ def main():
     token, status = login_token(gateway, login, password)
     report('login with existing account', token is not None, http=status)
 
-    status, created = http(gateway, 'POST', BASE, {}, token)
+    status, created = create(gateway, token)
     ok = status == 201 and isinstance(created, dict) and created.get('revision') == 0 and created.get('retryable') is False
     report('create conversation', ok, http=status, status=(created or {}).get('status'))
     conversation = created['conversationId']
@@ -361,6 +448,9 @@ def main():
             other, status = login_token(gateway, *credentials(args.fixture2))
             report('phase8: login with the second account', other is not None, http=status)
         phase8(gateway, args.project, token, other, args.booking_check_in, args.expect_outcome, args.expect_refund)
+    if args.phase9:
+        other = login_token(gateway, *credentials(args.fixture2))[0] if args.fixture2 else None
+        phase9(gateway, token, other)
 
     if args.no_restart:
         skipped('restart keeps conversation', '--no-restart')

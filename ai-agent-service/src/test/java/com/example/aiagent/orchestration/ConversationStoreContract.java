@@ -41,6 +41,31 @@ abstract class ConversationStoreContract {
     }
     static String lastText(ConversationState s) { return s.recentMessages().getLast().text(); }
 
+    /**
+     * Phase 9B: the owner's {@code GET /{id}} history is the stored text, masked, oldest first, at most eight lines, and
+     * every store gives the same list (the in-memory store keeps raw text; the view masks it as the Redis store does).
+     */
+    @Test void theGetHistoryIsTheSameMaskedBoundedListInEveryStore() {
+        var created = store.create(A);
+        String id = created.conversationId();
+        assertThat(PublicAgentView.withHistory(PublicAgentView.snapshot(created, "SNAPSHOT", clock), created).history()).isEmpty();
+        var lines = new ArrayList<ConversationState.Message>();
+        lines.add(new ConversationState.Message(true, "Gọi 0901 234 567 hoặc mail khach.test@example.invalid"));
+        for (int i = 1; i < 8; i++) lines.add(new ConversationState.Message(i % 2 == 0, "dòng " + i));
+        try (var lease = store.beginOwned(id, A, 0)) {
+            var s = lease.state();
+            lease.commit(new ConversationState(id, 1, 8, lines, s.criteria(), s.evidence(), s.lastActivity(), s.expiresAt()));
+        }
+        var stored = store.findOwned(id, A).orElseThrow();
+        var history = PublicAgentView.withHistory(PublicAgentView.snapshot(stored, "SNAPSHOT", clock), stored).history();
+        assertThat(history).hasSize(8);
+        assertThat(history.getFirst()).isEqualTo(new PublicAgentView.HistoryEntry("USER", "Gọi [SĐT] hoặc mail [EMAIL]"));
+        assertThat(history.get(1)).isEqualTo(new PublicAgentView.HistoryEntry("ASSISTANT", "dòng 1"));
+        assertThat(history.getLast()).isEqualTo(new PublicAgentView.HistoryEntry("ASSISTANT", "dòng 7"));
+        assertThat(String.join("\n", history.stream().map(PublicAgentView.HistoryEntry::text).toList())).doesNotContain("0901", "example.invalid");
+        assertThat(store.findOwned(id, B)).isEmpty();
+    }
+
     @Test void createdConversationIsReadableOnlyByItsOwner() {
         var created = store.create(A);
         assertThat(created.conversationId()).matches("[A-Za-z0-9_-]{22}");
@@ -243,5 +268,64 @@ abstract class ConversationStoreContract {
             assertThat(held.state().conversationId()).isEqualTo(a);
         }
         assertThat(store.findOwned(b, B).orElseThrow().revision()).isEqualTo(1);
+    }
+
+    // ------------------------------------------------------------------ Phase 9: owner delete
+    @Test void theOwnerDeletesAConversationAndItsSlotIsFreeAtOnce() {
+        var ids = new ArrayList<String>();
+        for (int i = 0; i < InMemoryConversationStore.OWNER_CAPACITY; i++) ids.add(store.create(A).conversationId());
+        stop(() -> store.create(A), "OWNER_CAPACITY");
+        String gone = ids.getFirst();
+        assertThat(store.deleteOwned(gone, A)).isTrue();
+        assertThat(store.findOwned(gone, A)).isEmpty();
+        assertThat(store.findById(gone)).isEmpty();
+        stop(() -> store.beginOwned(gone, A, 0), "NOT_FOUND");
+        stop(() -> store.beginOwnedMessage(gone, A, 0, new MessageIngress(Duration.ofMillis(100))), "NOT_FOUND");
+        assertThat(store.create(A).conversationId()).isNotBlank(); // the 11th live one after closing one of ten
+        stop(() -> store.create(A), "OWNER_CAPACITY");
+        assertThat(store.deleteOwned(gone, A)).isFalse(); // second delete: not found, never an error
+        for (String other : ids.subList(1, ids.size())) assertThat(store.findOwned(other, A)).isPresent();
+    }
+
+    @Test void deleteFreesTheGlobalSlotToo() {
+        store = freshStore(2);
+        String a = store.create(A).conversationId();
+        store.create(B);
+        stop(() -> store.create("cccccccc-0000-4000-8000-00000000000c"), "SESSION_CAPACITY");
+        assertThat(store.deleteOwned(a, A)).isTrue();
+        assertThat(store.create("cccccccc-0000-4000-8000-00000000000c").conversationId()).isNotBlank();
+    }
+
+    @Test void foreignUnknownMalformedAndExpiredDeletesAreNotFoundAndChangeNothing() {
+        String id = store.create(A).conversationId();
+        assertThat(store.deleteOwned(id, B)).isFalse();
+        assertThat(store.deleteOwned(id, null)).isFalse();
+        for (String unknown : List.of("AAAAAAAAAAAAAAAAAAAAAA", "../../auth:x", "", "x".repeat(101))) assertThat(store.deleteOwned(unknown, A)).isFalse();
+        assertThat(store.findOwned(id, A)).isPresent();
+        try (var lease = store.beginOwned(id, A, 0)) { lease.commit(next(lease.state(), "still here")); }
+        clock.advance(Duration.ofMinutes(30));
+        assertThat(store.deleteOwned(id, A)).isFalse();
+    }
+
+    @Test void aTurnInFlightIsNeverDeletedAndCommitsNormally() throws Exception {
+        String id = store.create(A).conversationId();
+        var lease = store.beginOwned(id, A, 0);
+        stop(() -> store.deleteOwned(id, A), "SESSION_BUSY");
+        assertThat(store.deleteOwned(id, B)).isFalse(); // owner is checked before busy
+        lease.commit(next(lease.state(), "kept"));
+        lease.close();
+        assertThat(lastText(store.findOwned(id, A).orElseThrow())).isEqualTo("kept");
+        // A message waiting for the lease also blocks the delete.
+        var held = store.beginOwned(id, A, 1);
+        var ticket = new MessageIngress(Duration.ofSeconds(5));
+        var f = pool.submit(() -> store.beginOwnedMessage(id, A, 1, ticket));
+        await(() -> pending(store, id));
+        held.close();
+        try (var message = f.get(10, TimeUnit.SECONDS)) {
+            stop(() -> store.deleteOwned(id, A), "SESSION_BUSY");
+            message.commit(next(message.state(), "message"));
+        }
+        assertThat(store.deleteOwned(id, A)).isTrue();
+        assertThat(store.findOwned(id, A)).isEmpty();
     }
 }
