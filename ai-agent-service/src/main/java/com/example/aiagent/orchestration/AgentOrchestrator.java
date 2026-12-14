@@ -122,9 +122,12 @@ public final class AgentOrchestrator implements AutoCloseable {
      */
     public Result turnOwnedMessage(String owner, String conversationId, long expectedRevision, String message, MessageIngress ingress) {
         Objects.requireNonNull(ingress);
+        // Phase 9C: the history line of a typed turn is the sentence itself, masked here at the entry point so no later
+        // step (state, store, log) can see the unmasked form. The NLU/model input is still the original message.
+        String typed = PiiRedactor.redact(message);
         return tracedTurn(new Request(conversationId, expectedRevision, message,
                 new PolicyExecutor.Scope(PolicyExecutor.Intent.SEARCH, null, null), Map.of(), ingress.cancellation()), NluMode.CONTEXT,
-                Objects.requireNonNull(owner), null, ingress);
+                Objects.requireNonNull(owner), null, ingress, null, typed);
     }
     /** Owner-checked UI selection of a rendered result card; reuses the context ordinal DETAIL path (fresh A02 evidence). */
     public Result selectResultHotelOwned(String owner, String conversationId, long expectedRevision, int ordinal, String hotelId, AtomicBoolean cancelled) {
@@ -187,9 +190,13 @@ public final class AgentOrchestrator implements AutoCloseable {
         return tracedTurn(request, mode, owner, uiSelection, ingress, null);
     }
     private Result tracedTurn(Request request, NluMode mode, String owner, ResultSelection uiSelection, MessageIngress ingress, UiRead uiRead) {
-        if (tracer == null) return runTurn(request, mode, owner, uiSelection, ingress, uiRead);
+        return tracedTurn(request, mode, owner, uiSelection, ingress, uiRead, null);
+    }
+    /** {@code typed}: the masked sentence of a typed public message (Phase 9C), or null for button/UI and internal turns. */
+    private Result tracedTurn(Request request, NluMode mode, String owner, ResultSelection uiSelection, MessageIngress ingress, UiRead uiRead, String typed) {
+        if (tracer == null) return runTurn(request, mode, owner, uiSelection, ingress, uiRead, typed);
         var span = tracer.nextSpan().name("agent.turn").start();
-        try (var scope = tracer.withSpan(span)) { return runTurn(request, mode, owner, uiSelection, ingress, uiRead); }
+        try (var scope = tracer.withSpan(span)) { return runTurn(request, mode, owner, uiSelection, ingress, uiRead, typed); }
         finally { span.end(); }
     }
     /** NLU/selection outcome of one turn: the effective READ request plus the deterministic routing flags. */
@@ -225,7 +232,7 @@ public final class AgentOrchestrator implements AutoCloseable {
         private final GroundingGate.Answer answer;
         EarlyAnswer(GroundingGate.Answer answer) { super(null, null, false, false); this.answer = answer; }
     }
-    private Result runTurn(Request request, NluMode mode, String owner, ResultSelection uiSelection, MessageIngress ingress, UiRead uiRead) {
+    private Result runTurn(Request request, NluMode mode, String owner, ResultSelection uiSelection, MessageIngress ingress, UiRead uiRead, String typed) {
         boolean extraction = mode == NluMode.LLM_OFFLINE, context = mode == NluMode.CONTEXT || mode == NluMode.UI_RESULT_HOTEL || mode == NluMode.UI_READ;
         var budget = new TurnBudget(properties, request.cancelled()); String requestId = UUID.randomUUID().toString();
         if (!properties.enabled()) return result(requestId, request.expectedRevision(), grounding.safe("DISABLED"), budget, 0);
@@ -243,7 +250,7 @@ public final class AgentOrchestrator implements AutoCloseable {
             } catch (EarlyAnswer early) { return result(requestId, previous.revision(), early.answer, budget, 0); }
             var plan = step.plan(); var criteria = step.criteria();
             var read = withDeclinedAction(withApproximatePrice(executeReads(plan, criteria, previous, requestId, budget), request.message(), plan.request().criteriaPatch(), criteria), plan.declinedAction());
-            var next = buildNextState(previous, plan, criteria, read, context);
+            var next = buildNextState(previous, plan, criteria, read, context, typed);
             if (extraction || context) {
                 // Last cancellation/deadline observation after the complete next state is built; the store re-checks
                 // cancellation inside its commit monitor, so a cancellation visible at admission never commits.
@@ -972,12 +979,15 @@ public final class AgentOrchestrator implements AutoCloseable {
         }
     }
     /** Next conversation state; explicit updates and evidence invalidations survive failures, new evidence only on completion. */
-    private ConversationState buildNextState(ConversationState previous, TurnPlan plan, SearchCriteriaState criteria, ReadOutcome read, boolean context) {
+    private ConversationState buildNextState(ConversationState previous, TurnPlan plan, SearchCriteriaState criteria, ReadOutcome read, boolean context,
+                                             String typed) {
         var answer = read.answer(); var evidence = read.evidence(); var observations = read.observations(); boolean completed = read.completed();
         var comparison = plan.comparison(); boolean contextReset = plan.contextReset();
-        // Keep bounded intent summaries, never user prose/credentials in stored message history.
+        // Phase 9C decision: a typed message keeps its sentence with phone numbers and e-mail addresses masked (masked at
+        // the entry point, never the raw form; only those two are masked); a button/UI turn keeps the fixed intent label.
         var history = new ArrayList<>(read.history());
-        history.set(history.size() - 1, new ConversationState.Message(true, "Yêu cầu READ: " + plan.request().scope().intent().name()));
+        history.set(history.size() - 1, new ConversationState.Message(true,
+                typed != null ? typed : "Yêu cầu READ: " + plan.request().scope().intent().name()));
         history.add(new ConversationState.Message(false, answer.message())); trim(history);
         long nextRevision = previous.revision() + 1;
         SelectedTarget nextSelection = !contextReset && criteria.revision() == previous.criteria().revision() ? previous.selection()

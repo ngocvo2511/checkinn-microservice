@@ -134,6 +134,24 @@ class AgentApiPersonalBookingsTest {
         assertThat(history.toString()).doesNotContain(reference, UNPAID, PAID, LATE, ORDER, OTHER, USERS.get("A"));
     }
 
+    /**
+     * Phase 9C: a typed personal request ("hủy đơn", phone number included) is a chat message: its USER line is the
+     * masked sentence. The "Đơn của tôi" button that follows is a {@code /reads} command and keeps its fixed label.
+     */
+    @Test void aTypedPersonalRequestKeepsItsMaskedSentenceAndTheButtonKeepsItsLabel() throws Exception {
+        String id = create("A");
+        var typed = message("A", id, 0, "Hủy đơn đặt phòng của tôi, số 0933333333");
+        ok(typed, "UNSUPPORTED");
+        var list = myBookings(id, rev(typed));
+        var snapshot = call(get(BASE + "/" + id).header("Authorization", bearer("A")));
+        var history = snapshot.json().path("history");
+        assertThat(history.size()).isEqualTo(4);
+        assertThat(history.get(0).path("text").asText()).isEqualTo("Hủy đơn đặt phòng của tôi, số [SĐT]");
+        assertThat(history.get(2).path("text").asText()).isEqualTo("Yêu cầu: Đơn của tôi");
+        assertThat(history.get(3).path("text").asText()).isEqualTo(list.json().path("message").asText());
+        assertThat(snapshot.raw()).doesNotContain("0933333333");
+    }
+
     // ------------------------------------------------------------------ P01 / P02
     @Test void myBookingsListsOnlyTheCallersStandaloneBookingsWithOpaqueReferences(CapturedOutput output) throws Exception {
         String id = create("A");

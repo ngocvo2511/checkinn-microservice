@@ -24,6 +24,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
  * Phase 9B: {@code GET /api/agent/conversations/{id}} adds {@code history} (the stored, masked text of at most eight
  * lines, oldest first) through the real Spring Security filter chain (Agent ON, FAKE planner, in-memory store). Every
  * other response keeps its previous field set. Store parity (memory, Redis emulator, real Redis) is in the store contract.
+ * Phase 9C: a typed message's USER line is the sentence itself with phone numbers and e-mail addresses masked; a
+ * button/UI turn ({@code /reads}, {@code /selections}) keeps its fixed label.
  */
 @SpringBootTest(classes = AiAgentApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "jwt.secret=" + PublicApiHarness.SECRET, "checkinn.agent.enabled=true", "checkinn.agent.provider=FAKE",
@@ -34,6 +36,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 class AgentApiConversationHistoryTest {
     static final String BASE = "/api/agent/conversations";
     @Autowired MockMvc mvc;
+    @Autowired ConversationStore store;
 
     @BeforeAll static void guard() { PublicAgentApiAcceptanceTest.loopbackOnly(); }
     @AfterAll static void finish() { PublicAgentApiAcceptanceTest.restore(); }
@@ -78,12 +81,12 @@ class AgentApiConversationHistoryTest {
         assertThat(r.json().path("status").asText()).isEqualTo("SNAPSHOT");
         var history = r.json().path("history");
         assertThat(roles(history)).containsExactly("USER", "ASSISTANT", "USER", "ASSISTANT");
-        // A user turn is stored as a bounded intent label, never the user's prose (unchanged since the READ skeleton).
-        assertThat(texts(history).get(0)).startsWith("Yêu cầu READ: ");
-        assertThat(texts(history).get(2)).startsWith("Yêu cầu READ: ");
+        // Phase 9C: a typed turn is stored as the sentence the user typed (masked; nothing to mask here), not a label.
+        assertThat(texts(history).get(0)).isEqualTo("Tôi muốn đặt phòng lượt một");
+        assertThat(texts(history).get(2)).isEqualTo("Tìm khách sạn ở Đà Lạt lượt hai");
         assertThat(texts(history).get(1)).isEqualTo(first.json().path("message").asText());
         assertThat(texts(history).get(3)).isEqualTo(second.json().path("message").asText());
-        assertThat(r.raw()).doesNotContain("lượt một", "lượt hai");
+        assertThat(r.raw()).doesNotContain("Yêu cầu READ");
         for (var entry : history) assertThat(entry.size()).as("only role and text").isEqualTo(2);
     }
 
@@ -92,16 +95,58 @@ class AgentApiConversationHistoryTest {
         var history = read("A", id).json().path("history");
         assertThat(history.size()).isEqualTo(ConversationCommitRules.MAX_RECENT_MESSAGES);
         assertThat(roles(history)).containsExactly("USER", "ASSISTANT", "USER", "ASSISTANT", "USER", "ASSISTANT", "USER", "ASSISTANT");
+        var texts = texts(history);
+        assertThat(List.of(texts.get(0), texts.get(2), texts.get(4), texts.get(6)))
+                .containsExactly("Đặt phòng lượt 2", "Đặt phòng lượt 3", "Đặt phòng lượt 4", "Đặt phòng lượt 5");
     }
 
-    @Test void phoneNumbersAndEmailAddressesComeBackMasked(CapturedOutput output) throws Exception {
-        String id = conversation("Liên hệ 0912345678 hoặc khach.lich.su@example.invalid giúp tôi đặt phòng");
+    @Test void aTypedSentenceComesBackMaskedAndTheRawNumberAndAddressAreNowhere(CapturedOutput output) throws Exception {
+        String typed = "Tìm khách sạn Đà Lạt cho 2 người, gọi 0911111111 hoặc a@example.invalid";
+        String id = create("A").json().path("conversationId").asText();
+        var turn = send("A", id, 0, typed);
+        assertThat(turn.raw()).as("/messages").doesNotContain("0911111111", "a@example.invalid");
         var r = read("A", id);
-        // Prose is not stored, so neither the number nor the address can come back, masked or not; stored text that does
-        // contain one comes back masked (store contract: theGetHistoryIsTheSameMaskedBoundedListInEveryStore).
-        assertThat(texts(r.json().path("history")).getFirst()).startsWith("Yêu cầu READ: ");
-        assertThat(r.raw()).doesNotContain("0912345678", "khach.lich.su", "giúp tôi");
-        assertThat(output.getAll()).as("history text is never logged").doesNotContain("0912345678", "khach.lich.su", "giúp tôi đặt phòng");
+        assertThat(texts(r.json().path("history")).getFirst()).isEqualTo("Tìm khách sạn Đà Lạt cho 2 người, gọi [SĐT] hoặc [EMAIL]");
+        assertThat(r.raw()).doesNotContain("0911111111", "a@example.invalid");
+        // Masked before it enters the state: the stored state (and its Redis encoding) never holds the raw form.
+        var state = store.findById(id).orElseThrow();
+        assertThat(state.recentMessages().getFirst().text()).isEqualTo("Tìm khách sạn Đà Lạt cho 2 người, gọi [SĐT] hoặc [EMAIL]");
+        assertThat(ConversationStateCodec.encode("0".repeat(64), state)).doesNotContain("0911111111", "a@example.invalid").contains("[SĐT]", "[EMAIL]");
+        assertThat(state.toString()).doesNotContain("Đà Lạt", "[SĐT]");
+        assertThat(output.getAll()).as("history text is never logged").doesNotContain("0911111111", "a@example.invalid", "gọi [SĐT]");
+    }
+
+    /** Phase 9C: a button/UI turn has no typed sentence, so its USER line stays the fixed intent label. */
+    @Test void aButtonTurnKeepsItsLabelNextToTheTypedSentence() throws Exception {
+        String id = create("A").json().path("conversationId").asText();
+        var typed = send("A", id, 0, "Tìm khách sạn ở Đà Lạt từ 20/12/2026 đến 22/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.");
+        var button = call(post(BASE + "/" + id + "/reads").contentType(MediaType.APPLICATION_JSON).header("Authorization", "Bearer " + token("VALID", "A"))
+                .content(JSON.createObjectNode().put("expectedRevision", typed.json().path("revision").asLong()).put("readType", "CANCELLATION_POLICY").toString()));
+        assertThat(button.status()).as(button.raw()).isEqualTo(200);
+        String card = null;
+        for (var c : typed.json().path("results")) if (c.path("reference").isTextual()) { card = c.path("reference").asText(); break; }
+        assertThat(card).as(typed.raw()).isNotNull();
+        var selected = call(post(BASE + "/" + id + "/selections").contentType(MediaType.APPLICATION_JSON).header("Authorization", "Bearer " + token("VALID", "A"))
+                .content(JSON.createObjectNode().put("expectedRevision", button.json().path("revision").asLong()).put("reference", card).toString()));
+        assertThat(selected.status()).as(selected.raw()).isEqualTo(200);
+        var history = read("A", id).json().path("history");
+        var users = new ArrayList<String>();
+        for (var e : history) if (e.path("role").asText().equals("USER")) users.add(e.path("text").asText());
+        assertThat(users.getFirst()).isEqualTo("Tìm khách sạn ở Đà Lạt từ 20/12/2026 đến 22/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.");
+        assertThat(users.subList(1, users.size())).isNotEmpty().allSatisfy(t -> assertThat(t).startsWith("Yêu cầu READ: "));
+    }
+
+    /** A rejected turn (stale revision 409) commits nothing, so it leaves no line behind. */
+    @Test void aRejectedTurnAddsNoLine() throws Exception {
+        String id = create("A").json().path("conversationId").asText();
+        send("A", id, 0, "Tìm khách sạn ở Đà Lạt lượt đầu");
+        var stale = call(post(BASE + "/" + id + "/messages").contentType(MediaType.APPLICATION_JSON).header("Authorization", "Bearer " + token("VALID", "A"))
+                .content(JSON.createObjectNode().put("message", "Câu mồ côi 0922222222").put("expectedRevision", 0).toString()));
+        assertThat(stale.status()).as(stale.raw()).isEqualTo(409);
+        var r = read("A", id);
+        assertThat(r.json().path("history").size()).isEqualTo(2);
+        assertThat(r.raw()).doesNotContain("mồ côi", "0922222222", "[SĐT]");
+        assertThat(store.findById(id).orElseThrow().recentMessages()).noneMatch(m -> m.text().contains("mồ côi"));
     }
 
     @Test void aNewConversationHasAnEmptyHistoryAndOtherResponsesHaveNoHistoryField() throws Exception {

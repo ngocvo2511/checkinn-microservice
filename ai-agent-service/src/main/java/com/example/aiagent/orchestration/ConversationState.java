@@ -4,7 +4,8 @@ import java.time.Instant;
 import java.util.*;
 
 /**
- * Safe storage boundary: recent application messages, explicit criteria, projected evidence only. Phase 8 {@code personal}
+ * Safe storage boundary: recent messages (Phase 9C: a typed message's sentence with phone numbers and e-mail addresses
+ * masked, otherwise fixed request labels, and the answers sent), explicit criteria, projected evidence only. Phase 8 {@code personal}
  * (nullable) holds opaque booking references, the pending cancellation and its receipts: never a credential.
  */
 public record ConversationState(String conversationId, long revision, long totalMessages, List<Message> recentMessages,
