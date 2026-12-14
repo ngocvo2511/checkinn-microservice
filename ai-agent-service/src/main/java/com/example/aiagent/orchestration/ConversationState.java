@@ -3,12 +3,23 @@ package com.example.aiagent.orchestration;
 import java.time.Instant;
 import java.util.*;
 
-/** Safe storage boundary: recent application messages, explicit criteria, projected evidence only. */
+/**
+ * Safe storage boundary: recent application messages, explicit criteria, projected evidence only. Phase 8 {@code personal}
+ * (nullable) holds opaque booking references, the pending cancellation and its receipts: never a credential.
+ */
 public record ConversationState(String conversationId, long revision, long totalMessages, List<Message> recentMessages,
                                 SearchCriteriaState criteria, List<EvidenceLedger.Record> evidence,
                                 Instant lastActivity, Instant expiresAt, SelectedTarget selection,
                                 ResultSetReferences resultSet, List<String> confirmationEvents, Instant lastConfirmationAt,
-                                PendingClarification pendingClarification) {
+                                PendingClarification pendingClarification, PersonalState personal) {
+    /** Pre-Phase-8 shape: no personal booking state. */
+    public ConversationState(String conversationId, long revision, long totalMessages, List<Message> recentMessages,
+                             SearchCriteriaState criteria, List<EvidenceLedger.Record> evidence, Instant lastActivity, Instant expiresAt,
+                             SelectedTarget selection, ResultSetReferences resultSet, List<String> confirmationEvents, Instant lastConfirmationAt,
+                             PendingClarification pendingClarification) {
+        this(conversationId, revision, totalMessages, recentMessages, criteria, evidence, lastActivity, expiresAt, selection, resultSet,
+                confirmationEvents, lastConfirmationAt, pendingClarification, null);
+    }
     public ConversationState(String conversationId, long revision, long totalMessages, List<Message> recentMessages,
                              SearchCriteriaState criteria, List<EvidenceLedger.Record> evidence, Instant lastActivity, Instant expiresAt,
                              SelectedTarget selection, ResultSetReferences resultSet, List<String> confirmationEvents, Instant lastConfirmationAt) {

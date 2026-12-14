@@ -21,6 +21,8 @@ public final class RetryClassification {
             // The client already has a specific flow for these (reload, reselect, re-confirm, new conversation, sign-in).
             Map.entry("STALE_REVISION", false), Map.entry("REQUEST_SUPERSEDED", false), Map.entry("SELECTION_NOT_ADMITTED", false),
             Map.entry("CONFIRMATION_NOT_ADMITTED", false), Map.entry("CONVERSATION_LIMIT", false), Map.entry("NOT_FOUND", false),
+            // Phase 8: write commands off, or the caller's own bearer refused by booking-service: retrying the same request cannot help.
+            Map.entry("WRITE_DISABLED", false), Map.entry("UNAUTHENTICATED", false),
             Map.entry("UNAUTHORIZED", false), Map.entry("FORBIDDEN", false),
             // The same request would be rejected again.
             Map.entry("INVALID_REQUEST", false), Map.entry("MALFORMED_JSON", false), Map.entry("UNKNOWN_FIELD", false),

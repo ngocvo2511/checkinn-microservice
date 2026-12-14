@@ -12,13 +12,17 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public final class PublicAgentApplication {
     public enum Reason { AGENT_DISABLED, NOT_FOUND, STALE_REVISION, SESSION_BUSY, CONVERSATION_LIMIT, CAPACITY_EXHAUSTED,
-        SELECTION_NOT_ADMITTED, CONFIRMATION_NOT_ADMITTED, INVALID_REQUEST, UNAVAILABLE, REQUEST_SUPERSEDED }
+        SELECTION_NOT_ADMITTED, CONFIRMATION_NOT_ADMITTED, INVALID_REQUEST, UNAVAILABLE, REQUEST_SUPERSEDED,
+        /** Phase 8: a WRITE command (cancellation preview/confirmation) while checkinn.agent.write.enabled=false. */
+        WRITE_DISABLED,
+        /** Phase 8: booking-service refused the caller's own bearer (401) on a personal call; nothing was changed. */
+        UNAUTHENTICATED }
     /** Bounded wait for the superseded turn of the same conversation to release its lease (cooperative, never forced). */
     static final java.time.Duration MESSAGE_HANDOFF = java.time.Duration.ofSeconds(5);
     /** Safe, typed rejection. Carries no state, owner, revision or exception text. */
     public static final class Rejected extends RuntimeException {
         private final Reason reason;
-        Rejected(Reason reason) { super(reason.name(), null, false, false); this.reason = reason; }
+        public Rejected(Reason reason) { super(reason.name(), null, false, false); this.reason = reason; }
         public Reason reason() { return reason; }
     }
     /** Malformed IDs are indistinguishable from missing and foreign conversations. */
@@ -27,9 +31,16 @@ public final class PublicAgentApplication {
     private final AgentOrchestrator agent;
     private final ConversationStore store;
     private final Clock clock;
+    /** Phase 8 personal booking commands; null = not configured (personal commands are UNAVAILABLE). */
+    private final PersonalBookingFlows personal;
     PublicAgentApplication(AgentProperties properties, AgentOrchestrator agent, ConversationStore store, Clock clock) {
-        this.properties = properties; this.agent = agent; this.store = store; this.clock = clock;
+        this(properties, agent, store, clock, null);
     }
+    PublicAgentApplication(AgentProperties properties, AgentOrchestrator agent, ConversationStore store, Clock clock, PersonalBookingFlows personal) {
+        this.properties = properties; this.agent = agent; this.store = store; this.clock = clock; this.personal = personal;
+    }
+    /** Phase 8: whether the server-built booking handoff and cancellation buttons are offered. */
+    boolean writeEnabled() { return personal != null && personal.writeEnabled(); }
 
     public PublicAgentView.Conversation create(String owner) {
         enabled(owner);
@@ -60,8 +71,31 @@ public final class PublicAgentApplication {
      * grounding and commit path as a chat message.
      */
     public PublicAgentView.Conversation read(String owner, String id, long expectedRevision, ReadType type, String reference) {
+        return read(owner, id, expectedRevision, type, reference, null);
+    }
+    /**
+     * Phase 8: personal types (MY_BOOKINGS, BOOKING_DETAIL, CANCEL_PREVIEW) run with the caller's bearer of this request
+     * only; booking references are opaque, conversation-scoped and expiring. Public types ignore the bearer.
+     */
+    public PublicAgentView.Conversation read(String owner, String id, long expectedRevision, ReadType type, String reference,
+                                             com.example.aiagent.tools.UserBearer bearer) {
         enabled(owner);
         Objects.requireNonNull(type);
+        if (type.personal()) {
+            if (personal == null) throw new Rejected(Reason.UNAVAILABLE);
+            if (bearer == null) throw new Rejected(Reason.INVALID_REQUEST);
+            if (type == ReadType.CANCEL_PREVIEW && !personal.writeEnabled()) throw new Rejected(Reason.WRITE_DISABLED);
+            if ((reference == null) == type.needsTarget() || reference != null && !reference.matches(PublicAgentView.REFERENCE_PATTERN))
+                throw new Rejected(Reason.INVALID_REQUEST);
+            var state = current(owned(owner, id), expectedRevision);
+            if (reference != null && PersonalState.of(state.personal()).resolve(state, reference, clock).isEmpty())
+                throw new Rejected(Reason.SELECTION_NOT_ADMITTED);
+            return switch (type) {
+                case MY_BOOKINGS -> personal.myBookings(owner, id, expectedRevision, bearer);
+                case BOOKING_DETAIL -> personal.bookingDetail(owner, id, expectedRevision, reference, bearer);
+                default -> personal.cancelPreview(owner, id, expectedRevision, reference, bearer);
+            };
+        }
         var state = current(owned(owner, id), expectedRevision);
         PublicAgentView.Candidate candidate = null;
         if (reference != null) {
@@ -149,6 +183,26 @@ public final class PublicAgentApplication {
         return PublicAgentView.snapshot(owned(owner, id), "FILTERS_CONFIRMED", clock);
     }
 
+    /**
+     * Phase 8 {@code CANCEL_BOOKING}: the server-issued confirmation ID of the live cancellation card. A used ID returns its
+     * recorded outcome (no second write) whatever the revision; otherwise the usual owner/revision admission applies.
+     */
+    public PublicAgentView.Conversation confirmCancelBooking(String owner, String id, long expectedRevision, String confirmationId,
+                                                             com.example.aiagent.tools.UserBearer bearer) {
+        enabled(owner);
+        if (personal == null) throw new Rejected(Reason.UNAVAILABLE);
+        if (!personal.writeEnabled()) throw new Rejected(Reason.WRITE_DISABLED);
+        if (bearer == null || confirmationId == null || !confirmationId.matches(PersonalState.CONFIRMATION_PATTERN)) throw new Rejected(Reason.INVALID_REQUEST);
+        var state = owned(owner, id);
+        var replayed = personal.replay(state, confirmationId);
+        if (replayed.isPresent()) return replayed.get();
+        current(state, expectedRevision);
+        var pending = PersonalState.of(state.personal()).pendingWrite();
+        if (pending == null || !pending.confirmationId().equals(confirmationId) || !pending.live(state, clock))
+            throw new Rejected(Reason.CONFIRMATION_NOT_ADMITTED);
+        return personal.confirmCancel(owner, id, expectedRevision, confirmationId, bearer);
+    }
+
     private static final com.fasterxml.jackson.databind.ObjectMapper JSON = new com.fasterxml.jackson.databind.ObjectMapper();
     private static SearchCriteriaState.Slot provided(com.fasterxml.jackson.databind.JsonNode value) {
         return new SearchCriteriaState.Slot(value, SearchCriteriaState.Origin.USER_PROVIDED);
@@ -174,9 +228,9 @@ public final class PublicAgentApplication {
             };
             if (rejection != null) throw rejection;
         }
-        return PublicAgentView.turn(store.findOwned(id, owner).orElse(null), result.stateRevision(), result, clock);
+        return PublicAgentView.turn(store.findOwned(id, owner).orElse(null), result.stateRevision(), result, clock, writeEnabled());
     }
-    private static Rejected rejection(String category) {
+    static Rejected rejection(String category) {
         return new Rejected(switch (category) {
             case "NOT_FOUND", "EXPIRED" -> Reason.NOT_FOUND;
             case "SUPERSEDED" -> Reason.REQUEST_SUPERSEDED;

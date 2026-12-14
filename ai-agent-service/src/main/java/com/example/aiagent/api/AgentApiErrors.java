@@ -35,7 +35,9 @@ class AgentApiErrors {
             Map.entry("UNKNOWN_FIELD", "Request contains unsupported fields"), Map.entry("VALIDATION_ERROR", "Request validation failed"),
             Map.entry("PAYLOAD_TOO_LARGE", "Request body is too large"), Map.entry("UNSUPPORTED_MEDIA_TYPE", "Content-Type must be application/json"),
             Map.entry("METHOD_NOT_ALLOWED", "Method not allowed"), Map.entry("UNAVAILABLE", "Service temporarily unavailable"), Map.entry("DEPENDENCY_UNAVAILABLE", "Service temporarily unavailable"),
-            Map.entry("INTERNAL_ERROR", "Internal server error"));
+            Map.entry("INTERNAL_ERROR", "Internal server error"),
+            Map.entry("WRITE_DISABLED", "Booking changes through the agent are disabled"),
+            Map.entry("UNAUTHENTICATED", "Your session is no longer valid; sign in again"));
 
     static int status(PublicAgentApplication.Reason reason) {
         return switch (reason) {
@@ -44,6 +46,8 @@ class AgentApiErrors {
             case CONVERSATION_LIMIT -> 429;
             case INVALID_REQUEST -> 400;
             case AGENT_DISABLED, CAPACITY_EXHAUSTED, UNAVAILABLE -> 503;
+            case WRITE_DISABLED -> 403;
+            case UNAUTHENTICATED -> 401;
         };
     }
 

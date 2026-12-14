@@ -159,7 +159,7 @@ public final class AgentOrchestrator implements AutoCloseable {
             var selected = SelectedTarget.bind(state, evidenceId, type, ordinal, clock);
             lease.commit(new ConversationState(state.conversationId(), state.revision() + 1, state.totalMessages(),
                     state.recentMessages(), state.criteria(), state.evidence(), state.lastActivity(), state.expiresAt(), selected,
-                    state.resultSet(), state.confirmationEvents(), state.lastConfirmationAt()));
+                    state.resultSet(), state.confirmationEvents(), state.lastConfirmationAt(), null, state.personal()));
             return state.revision() + 1;
         }
     }
@@ -178,7 +178,7 @@ public final class AgentOrchestrator implements AutoCloseable {
             boolean unchanged = criteria.revision() == state.criteria().revision();
             lease.commit(new ConversationState(state.conversationId(), state.revision() + 1, state.totalMessages(), state.recentMessages(),
                     criteria, state.evidence(), state.lastActivity(), state.expiresAt(), unchanged ? state.selection() : null,
-                    unchanged ? state.resultSet() : null, receipts, event.occurredAt()));
+                    unchanged ? state.resultSet() : null, receipts, event.occurredAt(), null, state.personal()));
             return state.revision() + 1;
         }
     }
@@ -338,6 +338,7 @@ public final class AgentOrchestrator implements AutoCloseable {
             }
             // Phase 7 (item 1): the preflight is one combined pattern and reports no match category, so every preflight
             // refusal offers the general cancellation policy as a typed READ (never dispatched in the refused turn).
+            // Phase 8: it also offers MY_BOOKINGS, from which a booking can be cancelled by button only (never from text).
             preflightRefused = VietnameseSecurityPreflight.refused(request.message());
             if (preflightRefused
                     || safety.intent() == ExtractionProposal.Intent.UNSUPPORTED
@@ -410,7 +411,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                 nluClarification = new GroundingGate.Answer("NEED_CONFIRMATION", HELD_FILTERS_MESSAGE, List.of());
             var next = new Request(request.conversationId(), request.expectedRevision(), "Yêu cầu READ tiếng Việt", scope, resolved.patch(), request.cancelled());
             return new TurnPlan(next, nluClarification, comparison, automaticBrowse, contextReset, selectContextHotel, retainedSelection, recheck, declinedAction,
-                    preflightRefused ? List.of(ReadType.CANCELLATION_POLICY) : List.of(), null, catalog);
+                    preflightRefused ? List.of(ReadType.CANCELLATION_POLICY, ReadType.MY_BOOKINGS) : List.of(), null, catalog);
         } catch (VietnameseContextResolver.ValidationFailure invalid) {
             throw new EarlyAnswer(grounding.invalidCriteria((RuntimeException) invalid.getCause()));
         } catch (IllegalArgumentException | DateTimeException | ArithmeticException invalid) {
@@ -999,7 +1000,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                         : criteria.revision() == previous.criteria().revision() ? previous.resultSet() : null,
                 previous.confirmationEvents(), previous.lastConfirmationAt(), context
                         ? PendingClarification.next(previous.conversationId(), nextRevision, criteria,
-                            contextReset ? "NEED_DESTINATION" : answer.category()) : null);
+                            contextReset ? "NEED_DESTINATION" : answer.category()) : null, previous.personal());
     }
     private void trim(List<ConversationState.Message> messages) { while (messages.size() > 8) messages.removeFirst(); }
     private GroundingGate.Answer freshComparison(List<ResultSetReferences.Identity> identities, SearchCriteriaState criteria,

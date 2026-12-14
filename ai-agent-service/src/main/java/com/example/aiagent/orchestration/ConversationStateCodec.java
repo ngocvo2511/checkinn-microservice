@@ -86,6 +86,30 @@ final class ConversationStateCodec {
         if (p == null) n.putNull("pendingClarification");
         else n.putObject("pendingClarification").put("conversationId", p.conversationId()).put("revision", p.revision())
                 .put("criteriaRevision", p.criteriaRevision()).put("slot", p.slot() == null ? null : p.slot().name());
+        if (s.personal() != null) n.set("personal", personal(s.personal())); // absent before Phase 8: stored bytes unchanged
+        return n;
+    }
+    /** Phase 8: opaque booking references, the pending cancellation and its receipts. Never a credential. */
+    private static ObjectNode personal(PersonalState p) {
+        var n = JSON.createObjectNode();
+        var bookings = n.putArray("bookings");
+        for (var b : p.bookings()) { var o = bookings.addObject().put("bookingId", b.bookingId()).put("issuedRevision", b.issuedRevision()); instant(o, "expiresAt", b.expiresAt()); }
+        var w = p.pendingWrite();
+        if (w == null) n.putNull("pendingWrite");
+        else {
+            var o = n.putObject("pendingWrite").put("confirmationId", w.confirmationId()).put("type", w.type()).put("bookingId", w.bookingId())
+                    .put("fingerprint", w.fingerprint()).put("revision", w.revision());
+            instant(o, "expiresAt", w.expiresAt());
+            o.put("hotelName", w.hotelName()).put("roomName", w.roomName()).put("checkIn", w.checkIn()).put("checkOut", w.checkOut())
+                    .put("outcome", w.outcome()).put("refundAmount", w.refundAmount() == null ? null : w.refundAmount().toPlainString()).put("currency", w.currency());
+            instant(o, "freeCancellationUntil", w.freeCancellationUntil());
+        }
+        var receipts = n.putArray("receipts");
+        for (var r : p.receipts()) {
+            var o = receipts.addObject().put("confirmationId", r.confirmationId()).put("type", r.type()).put("outcome", r.outcome())
+                    .put("refundAmount", r.refundAmount() == null ? null : r.refundAmount().toPlainString()).put("currency", r.currency());
+            instant(o, "at", r.at());
+        }
         return n;
     }
     private static ObjectNode criteria(SearchCriteriaState c) {
@@ -163,7 +187,28 @@ final class ConversationStateCodec {
         return new ConversationState(text(n, "id", false), integer(n, "revision"), integer(n, "totalMessages"), messages,
                 criteria(object(n, "criteria")), evidence, instant(n, "lastActivity", true), instant(n, "expiresAt", false),
                 selection.isNull() ? null : selection(selection), results.isNull() ? null : resultSet(results),
-                receipts, instant(n, "lastConfirmationAt", true), pending);
+                receipts, instant(n, "lastConfirmationAt", true), pending, personal(n.get("personal")));
+    }
+    /** Absent (state written before Phase 8) or null: no personal state. */
+    private static PersonalState personal(JsonNode n) {
+        if (n == null || n.isNull()) return null;
+        if (!n.isObject()) throw new Corrupt("PERSONAL");
+        var bookings = new ArrayList<PersonalState.BookingRef>();
+        for (var b : array(n, "bookings")) bookings.add(new PersonalState.BookingRef(text(b, "bookingId", false), integer(b, "issuedRevision"), instant(b, "expiresAt", false)));
+        var w = n.get("pendingWrite");
+        if (w == null) throw new Corrupt("FIELD");
+        var pending = w.isNull() ? null : new PersonalState.PendingWrite(text(w, "confirmationId", false), text(w, "type", false),
+                text(w, "bookingId", false), text(w, "fingerprint", false), integer(w, "revision"), instant(w, "expiresAt", false),
+                text(w, "hotelName", true), text(w, "roomName", true), text(w, "checkIn", true), text(w, "checkOut", true),
+                text(w, "outcome", false), amount(w, "refundAmount"), text(w, "currency", true), instant(w, "freeCancellationUntil", true));
+        var receipts = new ArrayList<PersonalState.WriteReceipt>();
+        for (var r : array(n, "receipts")) receipts.add(new PersonalState.WriteReceipt(text(r, "confirmationId", false), text(r, "type", false),
+                text(r, "outcome", false), amount(r, "refundAmount"), text(r, "currency", true), instant(r, "at", false)));
+        return new PersonalState(bookings, pending, receipts);
+    }
+    private static BigDecimal amount(JsonNode n, String field) {
+        String value = text(n, field, true);
+        try { return value == null ? null : new BigDecimal(value); } catch (NumberFormatException invalid) { throw new Corrupt("AMOUNT"); }
     }
     private static SearchCriteriaState criteria(JsonNode n) {
         var slots = new HashMap<String, SearchCriteriaState.Slot>();

@@ -225,7 +225,7 @@ class AgentApiReadsTest {
         var refused = message(id, 0, "Chính sách hủy phòng thế nào?");
         ok(refused, "UNSUPPORTED");
         assertThat(refused.json().path("message").asText()).as("refusal text unchanged").startsWith("Mình chỉ hỗ trợ tìm kiếm và xem thông tin khách sạn");
-        assertThat(refused.json().path("suggestedReads").toString()).isEqualTo("[\"CANCELLATION_POLICY\"]");
+        assertThat(refused.json().path("suggestedReads").toString()).isEqualTo("[\"CANCELLATION_POLICY\",\"MY_BOOKINGS\"]");
         assertThat(DISPATCHES).as("A10 is never dispatched in the refused turn").isEmpty();
         var policy = read("A", id, rev(refused), "CANCELLATION_POLICY", null);
         ok(policy, "GROUNDED");
@@ -233,7 +233,7 @@ class AgentApiReadsTest {
         assertThat(policy.json().path("suggestedReads").size()).isZero();
         var booking = message(id, rev(policy), "Đặt phòng khách sạn này giúp tôi");
         ok(booking, "UNSUPPORTED");
-        assertThat(booking.json().path("suggestedReads").toString()).isEqualTo("[\"CANCELLATION_POLICY\"]");
+        assertThat(booking.json().path("suggestedReads").toString()).isEqualTo("[\"CANCELLATION_POLICY\",\"MY_BOOKINGS\"]");
         var search = message(id, rev(booking), "Tìm khách sạn ở Đà Lạt");
         ok(search, "GROUNDED");
         assertThat(search.json().path("suggestedReads").size()).isZero();

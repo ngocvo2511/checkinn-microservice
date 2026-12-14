@@ -30,7 +30,10 @@ final class AgentApiRequests {
     /** Phase 7 typed READ command: a closed read type and an optional opaque reference (never a target ID). */
     record Read(long expectedRevision, com.example.aiagent.orchestration.ReadType readType, String reference) {}
     /** One of the closed confirmation shapes; the confirmationType selects an exact key allowlist. */
-    sealed interface Confirmation permits OccupancyConfirmation, StayDatesConfirmation, DestinationConfirmation, FiltersConfirmation {}
+    sealed interface Confirmation permits OccupancyConfirmation, StayDatesConfirmation, DestinationConfirmation, FiltersConfirmation,
+            CancelBookingConfirmation {}
+    /** Phase 8: the server-issued confirmation ID of the live cancellation card (never a booking ID). */
+    record CancelBookingConfirmation(long expectedRevision, String confirmationId) implements Confirmation {}
     record OccupancyConfirmation(long expectedRevision, int adults, int children, int rooms) implements Confirmation {}
     record StayDatesConfirmation(long expectedRevision, String checkIn, String checkOut) implements Confirmation {}
     record DestinationConfirmation(long expectedRevision, String cityName) implements Confirmation {}
@@ -115,6 +118,12 @@ final class AgentApiRequests {
                 var types = codes(filters.get("accommodationTypes")); var amenities = codes(filters.get("amenityCodes"));
                 if (types.isEmpty() && amenities.isEmpty()) throw new Invalid("VALIDATION_ERROR");
                 yield new FiltersConfirmation(revision(root), types, amenities);
+            }
+            case "CANCEL_BOOKING" -> {
+                var root2 = object(body, Set.of("expectedRevision", "confirmationType", "confirmationId"));
+                var id = root2.get("confirmationId");
+                if (id == null || !id.isTextual() || !id.textValue().matches("cf_[A-Za-z0-9_-]{22}")) throw new Invalid("VALIDATION_ERROR");
+                yield new CancelBookingConfirmation(revision(root2), id.textValue());
             }
             default -> occupancy(body);
         };
