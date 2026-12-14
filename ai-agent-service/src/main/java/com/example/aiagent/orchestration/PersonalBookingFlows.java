@@ -248,8 +248,12 @@ final class PersonalBookingFlows {
         return PersonalState.of(state.personal()).resolve(state, reference, clock)
                 .orElseThrow(() -> new PublicAgentApplication.Rejected(PublicAgentApplication.Reason.SELECTION_NOT_ADMITTED));
     }
-    /** Re-issues the reference of one booking at the next revision (others unchanged, bounded). */
+    /**
+     * Keeps a live reference of the booking unchanged (a reference the client already holds stays valid until it expires);
+     * issues one at the next revision only when the booking has none or it expired (others unchanged, bounded).
+     */
     private PersonalState refresh(PersonalState personal, ConversationState state, String bookingId) {
+        if (personal.bookings().stream().anyMatch(r -> r.bookingId().equals(bookingId) && clock.instant().isBefore(r.expiresAt()))) return personal;
         Instant expires = min(clock.instant().plus(PersonalState.REFERENCE_TTL), state.expiresAt());
         var refs = new ArrayList<>(personal.bookings().stream().filter(r -> !r.bookingId().equals(bookingId)).toList());
         refs.add(new PersonalState.BookingRef(bookingId, state.revision() + 1, expires));

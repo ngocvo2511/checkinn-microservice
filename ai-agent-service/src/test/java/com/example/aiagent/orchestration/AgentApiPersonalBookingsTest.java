@@ -299,6 +299,21 @@ class AgentApiPersonalBookingsTest {
         assertThat(FAKE.count("DELETE")).isZero();
     }
 
+    /** A later chat turn keeps the conversation's booking references (only the pending card becomes stale). */
+    @Test void bookingReferencesSurviveALaterChatTurn() throws Exception {
+        String id = create("A");
+        var list = myBookings(id, 0);
+        String reference = ref(list, "Khách sạn A tổng hợp");
+        var preview = read("A", id, rev(list), "CANCEL_PREVIEW", reference);
+        ok(preview, "NEED_CONFIRMATION");
+        var text = message("A", id, rev(preview), "Hủy đơn đặt phòng của tôi");
+        assertThat(text.status()).as(text.raw()).isEqualTo(200);
+        error(confirm("A", id, rev(text), preview.json().path("pendingWrite").path("confirmationId").asText()), 409, "CONFIRMATION_NOT_ADMITTED");
+        var again = read("A", id, rev(text), "CANCEL_PREVIEW", reference);
+        ok(again, "NEED_CONFIRMATION");
+        assertThat(again.json().path("pendingWrite").path("confirmationId").asText()).isNotEqualTo(preview.json().path("pendingWrite").path("confirmationId").asText());
+    }
+
     @Test void confirmationBodyIsStrict() throws Exception {
         String id = create("A");
         var card = previewOf(id, "Khách sạn A tổng hợp");
@@ -326,6 +341,31 @@ class AgentApiPersonalBookingsTest {
     }
 
     // ------------------------------------------------------------------ booking handoff link
+    /** A room picked from the room list (A03) without opening its detail still gets the link, priced from the list entry. */
+    @Test void roomChosenFromTheListGetsTheBookingLinkWithoutRoomDetail() throws Exception {
+        String id = create("A");
+        var search = message("A", id, 0, "Tìm khách sạn ở Đà Lạt từ 20/12/2026 đến 22/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.");
+        ok(search, "GROUNDED");
+        String card = null;
+        for (var c : search.json().path("results")) if (c.path("reference").isTextual()) { card = c.path("reference").asText(); break; }
+        var selected = call(post(BASE + "/" + id + "/selections").contentType(MediaType.APPLICATION_JSON).header("Authorization", bearer("A"))
+                .content(JSON.createObjectNode().put("expectedRevision", rev(search)).put("reference", card).toString()));
+        var rooms = read("A", id, rev(selected), "ROOMS", null);
+        JsonNode listed = null;
+        for (var c : rooms.json().path("results")) if (c.path("source").asText().equals("ROOM_LIST")) { listed = c; break; }
+        assertThat(listed).as(rooms.raw()).isNotNull();
+        var picked = call(post(BASE + "/" + id + "/selections").contentType(MediaType.APPLICATION_JSON).header("Authorization", bearer("A"))
+                .content(JSON.createObjectNode().put("expectedRevision", rev(rooms)).put("reference", listed.path("reference").asText()).toString()));
+        assertThat(picked.status()).as(picked.raw()).isEqualTo(200);
+        var availability = read("A", id, rev(picked), "AVAILABILITY", null);
+        ok(availability, "GROUNDED");
+        JsonNode link = null;
+        for (var c : availability.json().path("results")) if (c.path("type").asText().equals("AVAILABILITY")) link = c.path("bookingLink");
+        assertThat(link).as(availability.raw()).isNotNull();
+        assertThat(link.path("params").path("roomId").asText()).isEqualTo(listed.path("roomTypeId").asText());
+        assertThat(new BigDecimal(link.path("params").path("roomPrice").asText())).isEqualByComparingTo(listed.path("referencePrice").decimalValue());
+    }
+
     @Test void availableRoomWithConfirmedStayGetsAServerBuiltBookingLink() throws Exception {
         String id = create("A");
         var search = message("A", id, 0, "Tìm khách sạn ở Đà Lạt từ 20/12/2026 đến 22/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.");
