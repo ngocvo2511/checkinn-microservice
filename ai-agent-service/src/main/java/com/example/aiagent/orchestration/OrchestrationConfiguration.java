@@ -38,9 +38,22 @@ class OrchestrationConfiguration {
             @Value("${checkinn.hybrid-v3.enabled:false}") boolean hybridV3) {
         return new AgentOrchestrator(effective(properties, provider), provider, registry, store, clock, meters, tracer, maxConcurrentModelCalls, hybridV3);
     }
+    /**
+     * Phase 8 personal booking transport (same trusted Gateway origin as the READ tools, caller's bearer per call). The write
+     * flag {@code checkinn.agent.write.enabled} (CHECKINN_AGENT_WRITE_ENABLED, default false) gates the cancellation
+     * buttons/commands and the booking handoff link; personal READ (my bookings) is available whenever the agent is.
+     */
+    @Bean(destroyMethod = "close") com.example.aiagent.tools.GatewayPersonalBookings personalBookings(AgentProperties properties,
+            @Value("${checkinn.read-tools.gateway-origin:http://127.0.0.1:8080}") java.net.URI gatewayOrigin,
+            @Value("${checkinn.read-tools.connect-timeout:PT3S}") java.time.Duration connectTimeout,
+            @Value("${checkinn.agent-personal.max-concurrent-calls:10}") int maxConcurrentCalls) {
+        return new com.example.aiagent.tools.GatewayPersonalBookings(gatewayOrigin, connectTimeout, properties.toolTimeout(), maxConcurrentCalls);
+    }
     @Bean PublicAgentApplication publicAgentApplication(AgentProperties properties, LlmProviderAdapter provider,
-            AgentOrchestrator orchestrator, ConversationStore store, Clock clock) {
-        return new PublicAgentApplication(effective(properties, provider), orchestrator, store, clock);
+            AgentOrchestrator orchestrator, ConversationStore store, Clock clock, MeterRegistry meters,
+            com.example.aiagent.tools.PersonalBookings personalBookings) {
+        return new PublicAgentApplication(effective(properties, provider), orchestrator, store, clock,
+                new PersonalBookingFlows(store, personalBookings, clock, meters, properties.write().enabled()));
     }
     /** v4: HYBRID requested without a usable Gemini provider (see ProviderConfiguration) runs as DETERMINISTIC. */
     static AgentProperties effective(AgentProperties properties, LlmProviderAdapter provider) {

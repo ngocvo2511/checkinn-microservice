@@ -21,7 +21,24 @@ public final class PublicAgentView {
                                PendingConfirmation pendingConfirmation, Selection selection, List<Card> results,
                                List<String> requiredActions, List<String> disclosures, List<String> errors,
                                Long ingressGeneration, List<PendingProposal> pendingProposals, boolean retryable,
-                               List<String> suggestedReads) {
+                               List<String> suggestedReads, List<BookingCard> bookings, PendingWriteView pendingWrite,
+                               WriteResult writeResult) {
+        /**
+         * Phase 7 shape without the Phase 8 personal fields: no booking cards, no pending write, no write result. Phase 8:
+         * {@code bookings} are the caller's own booking cards of this response only (never stored beyond their opaque
+         * references); {@code pendingWrite} is the server-issued cancellation awaiting the user's button confirmation (live
+         * only at the revision that issued it); {@code writeResult} reports a confirmed write as observed, never assumed.
+         */
+        public Conversation(String conversationId, long revision, String status, String outcome, String message,
+                            Criteria criteria, List<String> missingCriteria, String pendingClarification,
+                            PendingConfirmation pendingConfirmation, Selection selection, List<Card> results,
+                            List<String> requiredActions, List<String> disclosures, List<String> errors,
+                            Long ingressGeneration, List<PendingProposal> pendingProposals, boolean retryable,
+                            List<String> suggestedReads) {
+            this(conversationId, revision, status, outcome, message, criteria, missingCriteria, pendingClarification, pendingConfirmation,
+                    selection, results, requiredActions, disclosures, errors, ingressGeneration, pendingProposals, retryable, suggestedReads,
+                    List.of(), null, null);
+        }
         /**
          * Phase 6A shape without {@code suggestedReads} (empty). Phase 7: {@code suggestedReads} lists {@link ReadType} names
          * the client may offer as typed READ buttons for this answer (today: CANCELLATION_POLICY on a refused WRITE request).
@@ -62,12 +79,12 @@ public final class PublicAgentView {
     static Conversation withIngress(Conversation c, long generation) {
         return new Conversation(c.conversationId(), c.revision(), c.status(), c.outcome(), c.message(), c.criteria(), c.missingCriteria(),
                 c.pendingClarification(), c.pendingConfirmation(), c.selection(), c.results(), c.requiredActions(), c.disclosures(), c.errors(),
-                generation, c.pendingProposals(), c.retryable(), c.suggestedReads());
+                generation, c.pendingProposals(), c.retryable(), c.suggestedReads(), c.bookings(), c.pendingWrite(), c.writeResult());
     }
     private static Conversation withRetryable(Conversation c, boolean retryable, List<String> suggestedReads) {
         return new Conversation(c.conversationId(), c.revision(), c.status(), c.outcome(), c.message(), c.criteria(), c.missingCriteria(),
                 c.pendingClarification(), c.pendingConfirmation(), c.selection(), c.results(), c.requiredActions(), c.disclosures(), c.errors(),
-                c.ingressGeneration(), c.pendingProposals(), retryable, suggestedReads);
+                c.ingressGeneration(), c.pendingProposals(), retryable, suggestedReads, c.bookings(), c.pendingWrite(), c.writeResult());
     }
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Criteria(String cityName, String cityId, String provinceId, String hotelName, String checkIn, String checkOut,
@@ -96,7 +113,52 @@ public final class PublicAgentView {
                        String priceScope, Integer quantity, Boolean available, Integer availableRooms, String availabilityScope,
                        String checkIn, String checkOut, String checkedAt, Integer capacityAdults, Integer capacityChildren,
                        Integer totalReviews, BigDecimal averageRating, String checkInTime, String timeZone, Integer freeCancellationHours,
-                       String policyScope, String retrievedAt) {}
+                       String policyScope, String retrievedAt, BookingLink bookingLink) {
+        /** Pre-Phase-8 shape: no booking handoff link. */
+        public Card(String type, String source, String reference, Integer selectionOrdinal, String hotelId, String roomTypeId,
+                    String name, String cityName, Integer starRating, BigDecimal referencePrice, BigDecimal referenceTotalPerNight,
+                    String priceScope, Integer quantity, Boolean available, Integer availableRooms, String availabilityScope,
+                    String checkIn, String checkOut, String checkedAt, Integer capacityAdults, Integer capacityChildren,
+                    Integer totalReviews, BigDecimal averageRating, String checkInTime, String timeZone, Integer freeCancellationHours,
+                    String policyScope, String retrievedAt) {
+            this(type, source, reference, selectionOrdinal, hotelId, roomTypeId, name, cityName, starRating, referencePrice,
+                    referenceTotalPerNight, priceScope, quantity, available, availableRooms, availabilityScope, checkIn, checkOut,
+                    checkedAt, capacityAdults, capacityChildren, totalReviews, averageRating, checkInTime, timeZone,
+                    freeCancellationHours, policyScope, retrievedAt, null);
+        }
+        Card withBookingLink(BookingLink link) {
+            return new Card(type, source, reference, selectionOrdinal, hotelId, roomTypeId, name, cityName, starRating, referencePrice,
+                    referenceTotalPerNight, priceScope, quantity, available, availableRooms, availabilityScope, checkIn, checkOut,
+                    checkedAt, capacityAdults, capacityChildren, totalReviews, averageRating, checkInTime, timeZone,
+                    freeCancellationHours, policyScope, retrievedAt, link);
+        }
+    }
+
+    /**
+     * Phase 8 handoff to the existing booking page: path {@code /booking} and the exact query parameters that page reads,
+     * built by the server only from current trusted evidence and confirmed criteria. The agent never creates the booking;
+     * booking-service re-checks the price ({@code unitPrice} must equal the catalog base price) and availability.
+     */
+    public record BookingLink(String path, Map<String, String> params) {
+        public BookingLink { params = Collections.unmodifiableMap(new LinkedHashMap<>(params)); }
+    }
+    /** Phase 8: one of the caller's bookings (display projection only; no contact or payment instrument data). */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record BookingCard(String reference, String hotelName, String roomName, String checkIn, String checkOut, Integer adults,
+                              Integer children, Integer rooms, String status, BigDecimal totalAmount, BigDecimal paidAmount,
+                              String paymentMethod, String paymentState, List<String> actions) {}
+    /**
+     * Phase 8 cancellation card. {@code confirmable} (with a {@code confirmationId}) only for CANCELLABLE_* outcomes;
+     * otherwise the card explains why cancelling here is not possible. The refund is a request ADMIN processes later.
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record PendingWriteView(String confirmationType, String confirmationId, boolean confirmable, String hotelName, String roomName,
+                                   String checkIn, String checkOut, String outcome, String reasonCode, BigDecimal refundAmount, String currency,
+                                   String freeCancellationUntil, String expiresAt) {}
+    /** Phase 8: outcome of a confirmed write as observed (CANCELLED, NOT_CANCELLED_*, PREVIEW_CHANGED, UNKNOWN_*). */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record WriteResult(String confirmationType, String confirmationId, String outcome, BigDecimal refundAmount, String currency,
+                              boolean refundRequested, boolean replayed) {}
 
     /** Server-side selectable reference candidate. The public value is an opaque binding of all identity inputs. */
     record Candidate(String reference, boolean resultSet, int ordinal, String hotelId, String roomTypeId,
@@ -146,11 +208,20 @@ public final class PublicAgentView {
     }
 
     static Conversation turn(ConversationState state, long revision, AgentOrchestrator.Result result, Clock clock) {
+        return turn(state, revision, result, clock, false);
+    }
+    /** Phase 8: {@code bookingLinks} (write enabled) adds the server-built {@code /booking} handoff where {@link BookingLinks} allows. */
+    static Conversation turn(ConversationState state, long revision, AgentOrchestrator.Result result, Clock clock, boolean bookingLinks) {
         // Criteria/selection/references come from the committed state only when it is the revision this turn produced.
         var committed = state != null && state.revision() == revision ? state : null;
         var candidates = committed == null ? List.<Candidate>of() : candidates(committed, clock);
         var cards = new ArrayList<Card>();
         for (var fact : result.answer().facts()) cards.addAll(cards(fact, candidates));
+        if (bookingLinks && committed != null) {
+            var links = BookingLinks.forTurn(committed, result.answer());
+            cards.replaceAll(card -> (card.type().equals("AVAILABILITY") || card.type().equals("ROOM")) && card.roomTypeId() != null
+                    && links.containsKey(card.roomTypeId()) ? card.withBookingLink(links.get(card.roomTypeId())) : card);
+        }
         var answer = result.answer();
         boolean retryable = RetryClassification.turn(answer.category(), result.semantics().status().name(), result.semantics().errors());
         var suggested = result.suggestedReads().stream().map(Enum::name).toList();
@@ -186,10 +257,38 @@ public final class PublicAgentView {
         }
         var pendingSlot = state.pendingClarification() != null && state.pendingClarification().matches(state)
                 ? state.pendingClarification().slot().name() : null;
+        var pendingWrite = pendingWrite(state, clock);
+        if (pendingWrite != null) actions.add("CONFIRM_CANCEL_BOOKING");
         return new Conversation(state.conversationId(), state.revision(), status,
                 result == null ? null : result.semantics().status().name(), message, criteria(criteria), List.copyOf(missing),
                 pendingSlot, pending, selection(state, clock), List.copyOf(cards), List.copyOf(actions),
-                result == null ? List.of() : disclosures(result.answer(), cards), result == null ? List.of() : errors(result), null, proposals);
+                result == null ? List.of() : disclosures(result.answer(), cards), result == null ? List.of() : errors(result), null, proposals,
+                false, List.of(), List.of(), pendingWrite, null);
+    }
+
+    /** The stored cancellation awaiting confirmation, only while live at this exact revision. */
+    static PendingWriteView pendingWrite(ConversationState state, Clock clock) {
+        var personal = state.personal();
+        if (personal == null || personal.pendingWrite() == null || !personal.pendingWrite().live(state, clock)) return null;
+        var w = personal.pendingWrite();
+        return new PendingWriteView(w.type(), w.confirmationId(), true, w.hotelName(), w.roomName(), w.checkIn(), w.checkOut(), w.outcome(),
+                null, w.refundAmount(), w.currency(), w.freeCancellationUntil() == null ? null : w.freeCancellationUntil().toString(),
+                w.expiresAt().toString());
+    }
+
+    /** Phase 8 personal command response: committed state plus this response's booking cards / preview / write result. */
+    static Conversation personal(ConversationState state, String status, String message, List<BookingCard> bookings,
+                                 PendingWriteView preview, WriteResult writeResult, List<String> disclosures, List<String> errors,
+                                 boolean retryable, Clock clock) {
+        var base = snapshot(state, status, clock);
+        var actions = new ArrayList<>(base.requiredActions());
+        var shown = preview != null ? preview : base.pendingWrite();
+        if (shown != null && shown.confirmable() && !actions.contains("CONFIRM_CANCEL_BOOKING")) actions.add("CONFIRM_CANCEL_BOOKING");
+        if (shown != null && !shown.confirmable()) actions.remove("CONFIRM_CANCEL_BOOKING");
+        return new Conversation(base.conversationId(), base.revision(), status, errors.isEmpty() ? "COMPLETE" : "UNAVAILABLE", message,
+                base.criteria(), base.missingCriteria(), base.pendingClarification(), base.pendingConfirmation(), base.selection(), List.of(),
+                List.copyOf(actions), List.copyOf(disclosures), List.copyOf(errors), null, base.pendingProposals(), retryable, List.of(),
+                List.copyOf(bookings), shown, writeResult);
     }
 
     /**

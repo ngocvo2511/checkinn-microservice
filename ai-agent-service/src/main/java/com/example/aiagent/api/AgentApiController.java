@@ -57,6 +57,7 @@ class AgentApiController {
             case AgentApiRequests.StayDatesConfirmation r -> application.confirmStayDates(owner, id, r.expectedRevision(), r.checkIn(), r.checkOut());
             case AgentApiRequests.DestinationConfirmation r -> application.confirmDestination(owner, id, r.expectedRevision(), r.cityName());
             case AgentApiRequests.FiltersConfirmation r -> application.confirmFilters(owner, id, r.expectedRevision(), r.accommodationTypes(), r.amenityCodes());
+            case AgentApiRequests.CancelBookingConfirmation r -> application.confirmCancelBooking(owner, id, r.expectedRevision(), r.confirmationId(), bearer(jwt));
         });
     }
 
@@ -65,9 +66,13 @@ class AgentApiController {
     ResponseEntity<PublicAgentView.Conversation> read(@AuthenticationPrincipal Jwt jwt, @PathVariable String conversationId, @RequestBody byte[] body) {
         String owner = owner(jwt), id = id(conversationId);
         var request = AgentApiRequests.read(body);
-        return respond(HttpStatus.OK, application.read(owner, id, request.expectedRevision(), request.readType(), request.reference()));
+        // Phase 8: personal types use the caller's own bearer for this request only (never stored).
+        var bearer = request.readType().personal() ? bearer(jwt) : null;
+        return respond(HttpStatus.OK, application.read(owner, id, request.expectedRevision(), request.readType(), request.reference(), bearer));
     }
 
+    /** Phase 8: the verified bearer of this request, passed by value to personal booking calls only. */
+    private static com.example.aiagent.tools.UserBearer bearer(Jwt jwt) { return com.example.aiagent.tools.UserBearer.of(jwt.getTokenValue()); }
     /** Validated by the decoder (canonical UUID {@code sub}); normalized so owner comparison is exact. */
     private static String owner(Jwt jwt) { return UUID.fromString(jwt.getSubject()).toString(); }
     private static String id(String value) {

@@ -39,6 +39,6 @@ final class ConversationCommitRules {
     /** Committed form: activity and sliding expiry are stamped by the store, never taken from the caller. */
     static ConversationState committed(String id, ConversationState next, Instant now, Duration ttl) {
         return new ConversationState(id, next.revision(), next.totalMessages(), next.recentMessages(), next.criteria(),
-                next.evidence(), now, now.plus(ttl), next.selection(), next.resultSet(), next.confirmationEvents(), next.lastConfirmationAt(), next.pendingClarification());
+                next.evidence(), now, now.plus(ttl), next.selection(), next.resultSet(), next.confirmationEvents(), next.lastConfirmationAt(), next.pendingClarification(), next.personal());
     }
 }

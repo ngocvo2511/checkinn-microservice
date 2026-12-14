@@ -10,8 +10,15 @@ phải hướng dẫn hiện hành).
   Gemini được code kiểm lại (`AGENT_NLU=HYBRID`).
 - Agent **chỉ đọc (READ)** dữ liệu qua API Gateway (`AGENT_GATEWAY_ORIGIN`): danh mục, tìm khách sạn, chi tiết, phòng,
   giá tham khảo, tình trạng phòng. Câu trả lời chỉ dùng dữ liệu vừa đọc trong lượt đó.
-- Agent **không ghi gì vào hệ thống đặt phòng**: không giữ phòng, không tạo hay hủy đơn, không thanh toán. Không DB,
-  không gRPC, không Eureka. Ghi duy nhất là trạng thái hội thoại của chính nó (bộ nhớ hoặc Redis, xem mục 3).
+- Agent **không tự đặt phòng, không giữ phòng, không thanh toán, không hoàn tiền**. Không DB, không gRPC, không Eureka.
+- Giai đoạn 8 (cờ `CHECKINN_AGENT_WRITE_ENABLED`, mặc định `false`): agent đọc **đơn của chính người dùng**
+  (`MY_BOOKINGS`, `BOOKING_DETAIL`), xem trước điều kiện hủy (`CANCEL_PREVIEW`, gọi
+  `GET /api/bookings/{id}/cancellation-preview`) và chỉ hủy một đơn standalone khi người dùng bấm nút trên thẻ xác nhận
+  do server cấp (`CANCEL_BOOKING` qua `/confirmations`, gọi `DELETE /api/bookings/{id}`). Không có đường nào từ chữ chat
+  hay output của model tới lệnh ghi; preflight vẫn chặn câu "đặt/hủy phòng/thanh toán". Các lệnh cá nhân dùng lại JWT
+  của chính request hiện tại cho từng lần gọi, không lưu ở đâu. "Đặt phòng này" chỉ mở trang `/booking` có sẵn với
+  tham số server đã kiểm (`bookingLink`); booking-service kiểm lại giá và phòng khi tạo đơn.
+- Ngoài đơn hủy kể trên, ghi duy nhất là trạng thái hội thoại của chính agent (bộ nhớ hoặc Redis, xem mục 3).
 - Khi chưa chắc (ví dụ HYBRID đọc ra một tiêu chí), agent **đề xuất** và chờ người dùng **xác nhận** qua
   `/confirmations` hoặc chọn qua `/selections`; không tự áp tiêu chí chưa được xác nhận.
 
@@ -27,8 +34,15 @@ thêm token bị thu hồi và thế hệ phiên trong Redis như auth/booking/h
 | `GET` | `/api/agent/conversations/{id}` | đọc lại hội thoại (của chính người dùng) |
 | `POST` | `/api/agent/conversations/{id}/messages` | gửi câu chat |
 | `POST` | `/api/agent/conversations/{id}/selections` | chọn khách sạn/phòng từ danh sách agent đưa ra |
-| `POST` | `/api/agent/conversations/{id}/confirmations` | xác nhận đề xuất agent đưa ra |
-| `POST` | `/api/agent/conversations/{id}/reads` | đọc có kiểu (`readType`: chính sách hủy, chi tiết khách sạn/phòng, danh sách phòng, phòng trống, đánh giá) |
+| `POST` | `/api/agent/conversations/{id}/confirmations` | xác nhận đề xuất agent đưa ra; giai đoạn 8: `{"confirmationType":"CANCEL_BOOKING","confirmationId":"cf_…"}` của thẻ hủy hiện tại |
+| `POST` | `/api/agent/conversations/{id}/reads` | đọc có kiểu (`readType`: chính sách hủy, chi tiết khách sạn/phòng, danh sách phòng, phòng trống, đánh giá; giai đoạn 8: `MY_BOOKINGS`, `BOOKING_DETAIL`, `CANCEL_PREVIEW` với `reference` của thẻ đơn) |
+
+Giai đoạn 8, lệnh cá nhân: mã đơn không bao giờ ra khỏi server, UI chỉ thấy `reference` (`ref_…`) gắn với hội thoại,
+hết hạn sau 10 phút. Thẻ hủy (`pendingWrite`) chỉ có nút khi kết quả là `CANCELLABLE_*`; `confirmationId` dùng một lần,
+hết hạn sau 5 phút và chỉ đúng ở revision đã cấp. Trước khi hủy agent xem trước lại; điều kiện đổi thì không hủy và cấp
+thẻ mới. Hủy timeout/503 thì không gửi lại mà đọc lại đơn để báo đã hủy/chưa rõ. Bấm lại cùng `confirmationId` trả kết quả
+đã ghi (`replayed=true`), không gọi `DELETE` lần nữa. Ghi có `WRITE_DISABLED` (403) khi cờ tắt; JWT hết hạn ở
+booking-service trả 401 `UNAUTHENTICATED`, không trả danh sách rỗng giả.
 
 Lỗi trả envelope có `code` (`AgentApiErrors`) và boolean `retryable` (`RetryClassification`):
 
@@ -59,6 +73,8 @@ Mặc định đọc từ [`application.yml`](src/main/resources/application.yml
 | `AGENT_MODEL_MAX_CONCURRENT_CALLS` | `16` | 1..64, vượt thì `MODEL_UNAVAILABLE` |
 | `AGENT_SERVER_ADDRESS` | `127.0.0.1` | cổng cố định `8092` |
 | `AGENT_PROVIDER` / `GEMINI_MODEL_ID` | `FAKE` / `fake-v1` | HYBRID thật cần `GEMINI` / `gemini-3.5-flash-lite` |
+| `CHECKINN_AGENT_WRITE_ENABLED` | `false` | giai đoạn 8: thẻ hủy, `CANCEL_BOOKING` và link "Đặt phòng này"; Docker dev và `run-hybrid-dev.ps1` bật `true` |
+| `checkinn.agent-personal.max-concurrent-calls` | `10` | số lời gọi booking-service cá nhân đồng thời |
 
 **Timeout** (không có biến `AGENT_*`; đổi qua `CHECKINN_AGENT_*` nếu thật cần): model `10s`, mỗi lượt READ `10s`, cả
 lượt `30s`. Agent không tự thử lại (`automaticRetries=0`). Gemini runtime đòi model timeout ≤ 10 s.
@@ -183,10 +199,13 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
   ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE7_READ_COVERAGE_V1.md)); nút READ `/reads` dùng được ở mọi chế độ.
 - Câu trả lời chỉ mô tả trang kết quả vừa đọc; không quét hết danh mục.
 - Không có endpoint xem bộ đếm RPD; actuator chỉ mở `health`.
+- Giai đoạn 8: chỉ đơn standalone (`/api/bookings`); đơn thuộc chuyến đi (orders/trips) không hiển thị. Hoàn tiền vẫn do
+  ADMIN xử lý; agent không gọi API hoàn tiền/ADMIN hay VNPay ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE8_BOOKING_WRITE_V1.md)).
 
 ## 9. Tài liệu
 
 - [HISTORY.md](HISTORY.md): nhật ký các batch 10B.1 → giai đoạn 6A.
+- [Phase 8: đơn của tôi, hủy có xác nhận, chuyển sang trang đặt phòng](../Docs/ai-agent/AI_AGENT_PHASE8_BOOKING_WRITE_V1.md),
 - [Phase 7: phủ câu hỏi READ](../Docs/ai-agent/AI_AGENT_PHASE7_READ_COVERAGE_V1.md),
   - [Phase 6A: Docker và `retryable`](../Docs/ai-agent/AI_AGENT_PHASE6A_DOCKER_AND_ERRORS_V1.md),
   [Redis conversation store](../Docs/ai-agent/AI_AGENT_REDIS_CONVERSATION_STORE_V1.md),

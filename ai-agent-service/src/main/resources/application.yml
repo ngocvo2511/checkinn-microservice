@@ -46,6 +46,10 @@ checkinn:
     # Phase 5 step 1: IN_MEMORY (default; restart loses conversations) or REDIS (agent:conversation:* keys in the Redis
     # above, single service instance only; Redis outage = 503 DEPENDENCY_UNAVAILABLE). Any other value stops startup.
     conversation-store: ${AGENT_CONVERSATION_STORE:IN_MEMORY}
+    # Phase 8: cancellation by button (server-issued confirmation, DELETE /api/bookings/{id} with the caller's own JWT) and the
+    # "Đặt phòng này" handoff to /booking. Safe default off; Docker dev and run-hybrid-dev.ps1 set CHECKINN_AGENT_WRITE_ENABLED=true.
+    write:
+      enabled: ${CHECKINN_AGENT_WRITE_ENABLED:false}
   gemini:
     live-enabled: ${AGENT_GEMINI_LIVE_ENABLED:false}
     synthetic-only: ${AGENT_GEMINI_SYNTHETIC_ONLY:false}

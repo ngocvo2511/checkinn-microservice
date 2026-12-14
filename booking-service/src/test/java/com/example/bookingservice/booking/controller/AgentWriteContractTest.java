@@ -89,6 +89,7 @@ class AgentWriteContractTest {
         String booking = wire("agent-booking");
         return List.of(post("/api/bookings").contentType("application/json").content(body(null)),
                 get("/api/bookings/" + booking), get("/api/bookings/user/" + CUSTOMER), delete("/api/bookings/" + booking),
+                get("/api/bookings/" + booking + "/cancellation-preview"),
                 get("/api/payments/booking/" + booking), post("/api/payments/vnpay/create").param("bookingId", booking),
                 post("/api/payments/" + wire("agent-payment") + "/refund-request").contentType("application/json").content("{\"reason\":\"synthetic\"}"));
     }
@@ -181,6 +182,26 @@ class AgentWriteContractTest {
         doThrow(new ResponseStatusException(HttpStatus.CONFLICT, "Booking cannot be cancelled in its current state"))
                 .when(service).cancelBooking(id("agent-booking"), CUSTOMER);
         envelope(mvc.perform(delete("/api/bookings/" + wire("agent-booking")).header("Authorization", "Bearer customer")), 409, "CONFLICT");
+    }
+
+    // Phase 8: preview has DELETE's permission and is read-only.
+    @Test void cancellationPreviewIsReadableByTheOwnerAndAdminOnly() throws Exception {
+        var preview = new com.example.bookingservice.booking.dto.CancellationPreview(wire("agent-booking"), "CANCELLABLE_FULL_REFUND_REQUEST",
+                null, new java.math.BigDecimal("1250000"), "VND", java.time.Instant.parse("2099-01-01T07:00:00Z"),
+                java.time.Instant.parse("2099-01-02T07:00:00Z"), "STANDARD_24H_V1", false, java.time.Instant.parse("2098-12-30T00:00:00Z"));
+        when(service.previewCancellation(id("agent-booking"))).thenReturn(preview);
+        mvc.perform(get("/api/bookings/" + wire("agent-booking") + "/cancellation-preview").header("Authorization", "Bearer customer"))
+                .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.outcome").value("CANCELLABLE_FULL_REFUND_REQUEST"))
+                .andExpect(jsonPath("$.refundAmount").value(1250000))
+                .andExpect(jsonPath("$.currency").value("VND"))
+                .andExpect(jsonPath("$.freeCancellationUntil").value("2099-01-01T07:00:00Z"));
+        when(jwt.extractUserId("admin")).thenReturn(UUID.fromString("00000000-0000-0000-0000-000000000093"));
+        when(jwt.extractRole("admin")).thenReturn("ADMIN");
+        mvc.perform(get("/api/bookings/" + wire("agent-booking") + "/cancellation-preview").header("Authorization", "Bearer admin"))
+                .andExpect(status().isOk());
+        envelope(mvc.perform(get("/api/bookings/" + wire("missing-booking") + "/cancellation-preview").header("Authorization", "Bearer customer")), 404, "NOT_FOUND");
+        verify(service, never()).cancelBooking(any(), any());
     }
 
     @Test void rejectedCancellationReturnsTheStandardEnvelopeWithoutTheExceptionText() throws Exception {

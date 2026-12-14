@@ -25,7 +25,13 @@ public record AgentProperties(
         @DefaultValue("0") int automaticRetries,
         @DefaultValue("false") boolean logPayloads,
         @DefaultValue("DETERMINISTIC") Nlu nlu,
-        @DefaultValue("IN_MEMORY") String conversationStore) {
+        @DefaultValue("IN_MEMORY") String conversationStore,
+        @DefaultValue Write write) {
+    /**
+     * Phase 8 {@code checkinn.agent.write.enabled} (CHECKINN_AGENT_WRITE_ENABLED): the cancellation buttons/commands and the
+     * {@code /booking} handoff link. Default false; Docker dev and run-hybrid-dev.ps1 set it true.
+     */
+    public record Write(@DefaultValue("false") boolean enabled) {}
     public enum Provider { FAKE, GEMINI, OPENAI }
     /**
      * Phase 4 NLU routing. DETERMINISTIC (default): regex grammar only, no model call on the public path. HYBRID: the
@@ -43,8 +49,18 @@ public record AgentProperties(
     public AgentProperties {
         if (nlu == null) nlu = Nlu.DETERMINISTIC;
         if (conversationStore == null) conversationStore = ConversationStoreType.IN_MEMORY.name();
+        if (write == null) write = new Write(false);
         if (!conversationStore.equals(ConversationStoreType.IN_MEMORY.name()) && !conversationStore.equals(ConversationStoreType.REDIS.name()))
             throw new IllegalArgumentException("checkinn.agent.conversation-store must be IN_MEMORY or REDIS");
+    }
+
+    /** Phase 5-7 shape: write disabled. */
+    public AgentProperties(boolean enabled, Provider provider, String modelId, String apiKeyEnvironmentVariable,
+                           Duration modelTimeout, Duration toolTimeout, Duration turnDeadline, int httpAttempts,
+                           int toolProposals, int modelRequests, int toolRounds, int automaticRetries, boolean logPayloads, Nlu nlu,
+                           String conversationStore) {
+        this(enabled, provider, modelId, apiKeyEnvironmentVariable, modelTimeout, toolTimeout, turnDeadline, httpAttempts,
+                toolProposals, modelRequests, toolRounds, automaticRetries, logPayloads, nlu, conversationStore, new Write(false));
     }
 
     /** Phase 4 shape: in-memory conversations. */
@@ -68,7 +84,7 @@ public record AgentProperties(
     /** Same limits with another NLU mode. */
     public AgentProperties withNlu(Nlu mode) {
         return new AgentProperties(enabled, provider, modelId, apiKeyEnvironmentVariable, modelTimeout, toolTimeout, turnDeadline,
-                httpAttempts, toolProposals, modelRequests, toolRounds, automaticRetries, logPayloads, mode, conversationStore);
+                httpAttempts, toolProposals, modelRequests, toolRounds, automaticRetries, logPayloads, mode, conversationStore, write);
     }
 
     @AssertTrue(message = "Agent configuration violates approved limits or provider/model selection")
@@ -91,6 +107,6 @@ public record AgentProperties(
     }
 
     @Override public String toString() {
-        return "AgentProperties[enabled=" + enabled + ", provider=" + provider + ", nlu=" + nlu + ", payloadLogging=false]";
+        return "AgentProperties[enabled=" + enabled + ", provider=" + provider + ", nlu=" + nlu + ", write=" + write.enabled() + ", payloadLogging=false]";
     }
 }

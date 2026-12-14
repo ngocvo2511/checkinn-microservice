@@ -79,6 +79,16 @@ number. No caller of the unsigned RPC was found in either repository.
   or CONFIRMED inventory once. Paid cancellation creates a full-amount refund
   request; it does not set payment to REFUNDED or erase paidAmount. Late/legacy
   paid bookings require review. Unpaid bookings may cancel before check-in.
+- `GET /api/bookings/{id}/cancellation-preview` (phase 8, 14/12/2026) is read-only and
+  uses the same `canCancel` authorization as `DELETE` (owner or ADMIN; 401/403/404).
+  It returns the decision `DELETE` would take now, from the shared
+  `CancellationDecision`: `CANCELLABLE_NO_CHARGE`, `CANCELLABLE_FULL_REFUND_REQUEST`
+  (with `refundAmount` = the payment amount and `currency`), `REVIEW_REQUIRED`,
+  `NOT_CANCELLABLE`, `ALREADY_CANCELLED`, `RECONCILIATION_REQUIRED` (`reasonCode`
+  `PAYMENT_NEEDS_RECONCILIATION` or `MISSING_INVENTORY_RESERVATION`) or `ORDER_BACKED`,
+  plus `freeCancellationUntil`, `checkInAt`, `policyVersion`, `pointsReversal` and
+  `evaluatedAt`; `Cache-Control: no-store`. No schema change; `DELETE` responses
+  (including 409/400 codes and messages) are unchanged.
 - `POST /api/bookings/{id}/cancel-reviewed`, ADMIN only, accepts a mandatory
   `reason` for exceptions such as `HOTEL_UNAVAILABLE`. Checked-in/out/no-show
   bookings are excluded from this automated full-cancellation workflow.
