@@ -1,5 +1,6 @@
 package com.example.aiagent.orchestration;
 
+import com.example.aiagent.nlu.PiiRedactor;
 import com.example.aiagent.tools.ToolId;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -22,7 +23,22 @@ public final class PublicAgentView {
                                List<String> requiredActions, List<String> disclosures, List<String> errors,
                                Long ingressGeneration, List<PendingProposal> pendingProposals, boolean retryable,
                                List<String> suggestedReads, List<BookingCard> bookings, PendingWriteView pendingWrite,
-                               WriteResult writeResult) {
+                               WriteResult writeResult, @JsonInclude(JsonInclude.Include.NON_NULL) List<HistoryEntry> history) {
+        /**
+         * Phase 8 shape without the Phase 9B {@code history}: absent (not serialized). {@code history} is set only on the
+         * {@code GET /{id}} snapshot (see {@link #withHistory}); every other response keeps its exact previous field set.
+         */
+        public Conversation(String conversationId, long revision, String status, String outcome, String message,
+                            Criteria criteria, List<String> missingCriteria, String pendingClarification,
+                            PendingConfirmation pendingConfirmation, Selection selection, List<Card> results,
+                            List<String> requiredActions, List<String> disclosures, List<String> errors,
+                            Long ingressGeneration, List<PendingProposal> pendingProposals, boolean retryable,
+                            List<String> suggestedReads, List<BookingCard> bookings, PendingWriteView pendingWrite,
+                            WriteResult writeResult) {
+            this(conversationId, revision, status, outcome, message, criteria, missingCriteria, pendingClarification, pendingConfirmation,
+                    selection, results, requiredActions, disclosures, errors, ingressGeneration, pendingProposals, retryable, suggestedReads,
+                    bookings, pendingWrite, writeResult, null);
+        }
         /**
          * Phase 7 shape without the Phase 8 personal fields: no booking cards, no pending write, no write result. Phase 8:
          * {@code bookings} are the caller's own booking cards of this response only (never stored beyond their opaque
@@ -79,12 +95,31 @@ public final class PublicAgentView {
     static Conversation withIngress(Conversation c, long generation) {
         return new Conversation(c.conversationId(), c.revision(), c.status(), c.outcome(), c.message(), c.criteria(), c.missingCriteria(),
                 c.pendingClarification(), c.pendingConfirmation(), c.selection(), c.results(), c.requiredActions(), c.disclosures(), c.errors(),
-                generation, c.pendingProposals(), c.retryable(), c.suggestedReads(), c.bookings(), c.pendingWrite(), c.writeResult());
+                generation, c.pendingProposals(), c.retryable(), c.suggestedReads(), c.bookings(), c.pendingWrite(), c.writeResult(), c.history());
     }
     private static Conversation withRetryable(Conversation c, boolean retryable, List<String> suggestedReads) {
         return new Conversation(c.conversationId(), c.revision(), c.status(), c.outcome(), c.message(), c.criteria(), c.missingCriteria(),
                 c.pendingClarification(), c.pendingConfirmation(), c.selection(), c.results(), c.requiredActions(), c.disclosures(), c.errors(),
-                c.ingressGeneration(), c.pendingProposals(), retryable, suggestedReads, c.bookings(), c.pendingWrite(), c.writeResult());
+                c.ingressGeneration(), c.pendingProposals(), retryable, suggestedReads, c.bookings(), c.pendingWrite(), c.writeResult(), c.history());
+    }
+    /**
+     * Phase 9B: the short text history the state already keeps ({@code recentMessages}, at most
+     * {@link ConversationCommitRules#MAX_RECENT_MESSAGES}, oldest first), for the owner's {@code GET /{id}} only. Text is
+     * the stored, PII-masked form; {@link PiiRedactor} is applied here too so the in-memory store returns exactly what the
+     * Redis store returns (masking is idempotent). Personal flows store fixed request labels, so those come back as labels.
+     * No cards, references or ids: history is text only.
+     */
+    static Conversation withHistory(Conversation c, ConversationState state) {
+        var history = state.recentMessages().stream().filter(m -> m.text() != null)
+                .map(m -> new HistoryEntry(m.user() ? "USER" : "ASSISTANT", PiiRedactor.redact(m.text()))).toList();
+        return new Conversation(c.conversationId(), c.revision(), c.status(), c.outcome(), c.message(), c.criteria(), c.missingCriteria(),
+                c.pendingClarification(), c.pendingConfirmation(), c.selection(), c.results(), c.requiredActions(), c.disclosures(), c.errors(),
+                c.ingressGeneration(), c.pendingProposals(), c.retryable(), c.suggestedReads(), c.bookings(), c.pendingWrite(), c.writeResult(),
+                history);
+    }
+    /** Phase 9B: one stored history line; {@code role} is USER or ASSISTANT. */
+    public record HistoryEntry(String role, String text) {
+        @Override public String toString() { return "HistoryEntry[role=" + role + "]"; }
     }
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Criteria(String cityName, String cityId, String provinceId, String hotelName, String checkIn, String checkOut,

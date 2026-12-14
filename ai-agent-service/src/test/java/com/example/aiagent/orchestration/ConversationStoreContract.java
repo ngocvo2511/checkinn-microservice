@@ -41,6 +41,31 @@ abstract class ConversationStoreContract {
     }
     static String lastText(ConversationState s) { return s.recentMessages().getLast().text(); }
 
+    /**
+     * Phase 9B: the owner's {@code GET /{id}} history is the stored text, masked, oldest first, at most eight lines, and
+     * every store gives the same list (the in-memory store keeps raw text; the view masks it as the Redis store does).
+     */
+    @Test void theGetHistoryIsTheSameMaskedBoundedListInEveryStore() {
+        var created = store.create(A);
+        String id = created.conversationId();
+        assertThat(PublicAgentView.withHistory(PublicAgentView.snapshot(created, "SNAPSHOT", clock), created).history()).isEmpty();
+        var lines = new ArrayList<ConversationState.Message>();
+        lines.add(new ConversationState.Message(true, "Gọi 0901 234 567 hoặc mail khach.test@example.invalid"));
+        for (int i = 1; i < 8; i++) lines.add(new ConversationState.Message(i % 2 == 0, "dòng " + i));
+        try (var lease = store.beginOwned(id, A, 0)) {
+            var s = lease.state();
+            lease.commit(new ConversationState(id, 1, 8, lines, s.criteria(), s.evidence(), s.lastActivity(), s.expiresAt()));
+        }
+        var stored = store.findOwned(id, A).orElseThrow();
+        var history = PublicAgentView.withHistory(PublicAgentView.snapshot(stored, "SNAPSHOT", clock), stored).history();
+        assertThat(history).hasSize(8);
+        assertThat(history.getFirst()).isEqualTo(new PublicAgentView.HistoryEntry("USER", "Gọi [SĐT] hoặc mail [EMAIL]"));
+        assertThat(history.get(1)).isEqualTo(new PublicAgentView.HistoryEntry("ASSISTANT", "dòng 1"));
+        assertThat(history.getLast()).isEqualTo(new PublicAgentView.HistoryEntry("ASSISTANT", "dòng 7"));
+        assertThat(String.join("\n", history.stream().map(PublicAgentView.HistoryEntry::text).toList())).doesNotContain("0901", "example.invalid");
+        assertThat(store.findOwned(id, B)).isEmpty();
+    }
+
     @Test void createdConversationIsReadableOnlyByItsOwner() {
         var created = store.create(A);
         assertThat(created.conversationId()).matches("[A-Za-z0-9_-]{22}");

@@ -51,7 +51,8 @@ public final class PublicAgentApplication {
 
     public PublicAgentView.Conversation read(String owner, String id) {
         enabled(owner);
-        return PublicAgentView.snapshot(owned(owner, id), "SNAPSHOT", clock);
+        var state = owned(owner, id);
+        return PublicAgentView.withHistory(PublicAgentView.snapshot(state, "SNAPSHOT", clock), state);
     }
 
     /**
