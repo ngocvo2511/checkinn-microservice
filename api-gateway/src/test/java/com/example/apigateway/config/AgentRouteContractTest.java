@@ -51,6 +51,11 @@ class AgentRouteContractTest {
                     int status = path.endsWith("/fail503") ? 503 : exchange.getRequestMethod().equals("POST") && path.equals("/api/agent/conversations") ? 201 : 200;
                     if (path.endsWith("/slow")) Thread.sleep(2000);
                     if (path.endsWith("/hang")) Thread.sleep(6000);
+                    if (exchange.getRequestMethod().equals("DELETE")) { // Phase 9: 204 without a body
+                        exchange.getResponseHeaders().set("Cache-Control", "no-store");
+                        exchange.sendResponseHeaders(204, -1);
+                        return;
+                    }
                     byte[] out = (status == 503
                             ? "{\"status\":503,\"code\":\"DEPENDENCY_UNAVAILABLE\",\"message\":\"Service temporarily unavailable\",\"requestId\":\"upstream-req-1\"}"
                             : "{\"conversationId\":\"AAAAAAAAAAAAAAAAAAAAAA\",\"revision\":0,\"echo\":" + (body.isEmpty() ? "null" : body) + "}").getBytes(StandardCharsets.UTF_8);
@@ -101,6 +106,23 @@ class AgentRouteContractTest {
             assertThat(s.authorization()).isEqualTo(BEARER); // never rewritten or dropped
             assertThat(s.userIdHeader()).isFalse(); assertThat(s.roleHeader()).isFalse();
         }
+    }
+
+    /** Phase 9: DELETE of one conversation is routed unchanged (204, no body) and the browser preflight allows it. */
+    @Test void deleteIsForwardedAndAllowedByCorsPreflight() {
+        String path = "/api/agent/conversations/AAAAAAAAAAAAAAAAAAAAAA";
+        client().delete().uri(path).header("Authorization", BEARER).header("X-User-Id", "spoofed-user").exchange()
+                .expectStatus().isNoContent().expectHeader().valueEquals("Cache-Control", "no-store").expectBody().isEmpty();
+        assertThat(seen).singleElement().satisfies(s -> {
+            assertThat(s.method()).isEqualTo("DELETE"); assertThat(s.path()).isEqualTo(path);
+            assertThat(s.authorization()).isEqualTo(BEARER); assertThat(s.userIdHeader()).isFalse();
+        });
+        client().options().uri(path).header("Origin", "http://localhost:3000").header("Access-Control-Request-Method", "DELETE")
+                .header("Access-Control-Request-Headers", "authorization").exchange()
+                .expectStatus().isOk()
+                .expectHeader().valueEquals("Access-Control-Allow-Origin", "http://localhost:3000")
+                .expectHeader().value("Access-Control-Allow-Methods", methods -> assertThat(methods).contains("DELETE"));
+        assertThat(seen).hasSize(1); // the preflight is answered by the Gateway, never forwarded
     }
 
     @Test void queryIsPreserved() {
