@@ -57,6 +57,18 @@ public final class InMemoryConversationStore implements ConversationStore {
         var entry = id == null || owner == null ? null : states.get(id);
         return entry != null && owner.equals(entry.owner()) ? Optional.of(entry.state()) : Optional.empty();
     }
+    @Override public synchronized boolean deleteOwned(String id, String owner) {
+        if (owner == null || !ConversationCommitRules.validId(id)) return false;
+        expire();
+        var entry = states.get(id);
+        if (entry == null || !owner.equals(entry.owner())) return false;
+        // A running turn or a message waiting for the lease is never interrupted.
+        var c = ingress.get(id);
+        if (busy.containsKey(id) || c != null && c.pending != null) throw new TurnBudget.Stop("SESSION_BUSY");
+        states.remove(id);
+        ingress.remove(id);
+        return true;
+    }
     @Override public synchronized Lease begin(String id, long expectedRevision) {
         if (!ConversationCommitRules.validId(id)) throw new IllegalArgumentException("Invalid local conversation ID");
         expire();
@@ -142,6 +154,8 @@ public final class InMemoryConversationStore implements ConversationStore {
                     }
                     if (closed || committed || busy.get(id) != token || !ConversationCommitRules.admissible(id, expectedRevision, next))
                         throw new TurnBudget.Stop("REVISION_CONFLICT");
+                    // Phase 9: an owned conversation that is gone (deleted) is never re-created by a commit.
+                    if (owner != null && !states.containsKey(id)) throw new TurnBudget.Stop("REVISION_CONFLICT");
                     // An ordered message turn never resurrects a conversation whose TTL elapsed during execution.
                     if (ticket != null && !clock.instant().isBefore(state.expiresAt())) {
                         ticket.event("COMMIT_REJECTED_EXPIRED"); throw new TurnBudget.Stop("EXPIRED");

@@ -35,6 +35,14 @@ class AgentApiController {
         return respond(HttpStatus.OK, application.read(owner(jwt), id(conversationId)));
     }
 
+    /** Phase 9: the owner closes the conversation (204, no body); missing/foreign/expired is the same 404 as GET. */
+    @DeleteMapping("/{conversationId}")
+    ResponseEntity<Void> delete(@AuthenticationPrincipal Jwt jwt, @PathVariable String conversationId) {
+        String owner = owner(jwt), id = id(conversationId);
+        application.delete(owner, id);
+        return ResponseEntity.noContent().header(HttpHeaders.CACHE_CONTROL, "no-store").build();
+    }
+
     @PostMapping(path = "/{conversationId}/messages", consumes = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<PublicAgentView.Conversation> message(@AuthenticationPrincipal Jwt jwt, @PathVariable String conversationId, @RequestBody byte[] body) {
         String owner = owner(jwt), id = id(conversationId);

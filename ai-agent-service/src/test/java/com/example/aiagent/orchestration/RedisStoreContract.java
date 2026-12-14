@@ -87,4 +87,31 @@ abstract class RedisStoreContract extends ConversationStoreContract {
         assertThat(stored).doesNotContain("0912 345 678", "345 678", "khach.thu@example.com").contains("[SĐT]", "[EMAIL]");
         assertThat(lastText(restarted().findOwned(id, A).orElseThrow())).isEqualTo("Gọi [SĐT] hoặc gửi thư tới [EMAIL] nhé");
     }
+
+    /**
+     * Phase 9: a turn whose process stalled past its lease TTL cannot resurrect a conversation its owner deleted meanwhile:
+     * the commit script refuses a lost lease (and a missing state) before writing anything.
+     */
+    @Test void aStalledTurnNeverResurrectsADeletedConversation() throws Exception {
+        String id = store.create(A).conversationId();
+        var stalled = store.beginOwned(id, A, 0);
+        var after = restarted(); // the delete arrives through an instance that does not hold the stalled lease
+        stop(() -> after.deleteOwned(id, A), "SESSION_BUSY");
+        expireLeases();
+        assertThat(after.deleteOwned(id, A)).isTrue();
+        assertThat(raw(redis().key("s", id))).isNull();
+        stop(() -> stalled.commit(next(stalled.state(), "zombie")), "REVISION_CONFLICT");
+        stalled.close();
+        assertThat(raw(redis().key("s", id))).isNull();
+        assertThat(after.findOwned(id, A)).isEmpty();
+        assertThat(store.findOwned(id, A)).isEmpty();
+    }
+
+    @Test void anUnreadableStateIsNotDeletedByTheOwnerDelete() {
+        String id = store.create(A).conversationId();
+        String key = redis().key("s", id);
+        putRaw(key, "{not json");
+        assertThat(store.deleteOwned(id, A)).isFalse();
+        assertThat(raw(key)).isEqualTo("{not json"); // left for its TTL, as for every other operation
+    }
 }

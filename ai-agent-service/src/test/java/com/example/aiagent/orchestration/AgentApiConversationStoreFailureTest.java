@@ -61,5 +61,7 @@ class AgentApiConversationStoreFailureTest {
                 .content("{\"message\":\"Tìm khách sạn ở Đà Lạt\",\"expectedRevision\":0}").header("Authorization", "Bearer " + t), t);
         failsClosed(post("/api/agent/conversations/" + ID + "/selections").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"expectedRevision\":0,\"reference\":\"ref_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}").header("Authorization", "Bearer " + t), t);
+        // Phase 9: an owner delete never reports 204 (or 404) it could not verify.
+        failsClosed(delete("/api/agent/conversations/" + ID).header("Authorization", "Bearer " + t), t);
     }
 }

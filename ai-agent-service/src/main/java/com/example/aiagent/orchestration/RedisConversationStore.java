@@ -27,7 +27,7 @@ import org.springframework.data.redis.core.script.RedisScript;
  * {@code agent:conversation:l:{id}} lease token, {@code agent:conversation:o:{sha256(owner)}} owner index (ZSET),
  * {@code agent:conversation:index} global index (ZSET). Every key is built by {@link #key} under the constant
  * {@link #KEY_PREFIX}; nothing else in Redis is read or written, and no SCAN/KEYS/FLUSH is ever issued.</li>
- * <li><b>Atomicity</b>: create, admission (lease), commit and lease release are each one Lua script.</li>
+ * <li><b>Atomicity</b>: create, admission (lease), commit, lease release and owner delete are each one Lua script.</li>
  * <li><b>Fail closed</b>: any Redis failure is {@link ConversationStoreUnavailable} (HTTP 503 DEPENDENCY_UNAVAILABLE),
  * never NOT_FOUND, never a 2xx, never a fallback to process memory. A corrupt or unknown-version envelope is NOT_FOUND
  * (WARN with a code only) and is left for its TTL.</li>
@@ -117,6 +117,24 @@ public final class RedisConversationStore implements ConversationStore {
                 end
                 redis.call('DEL', KEYS[2])
                 return {'OK'}
+                """.formatted(HEADER)),
+        /**
+         * Phase 9. KEYS: state, lease, index, owner set. ARGV: ownerHash, nowMs, id. Same order as ACQUIRE: missing/foreign/
+         * expired → NOT_FOUND, then busy (lease held: nothing deleted). Deletes the state and both index entries together.
+         */
+        DELETE("""
+                local raw = redis.call('GET', KEYS[1])
+                if not raw then return {'NOT_FOUND'} end
+                local v, owner, rev, exp = string.match(raw, %s)
+                if v ~= '1' then return {'CORRUPT'} end
+                if owner ~= ARGV[1] then return {'NOT_FOUND'} end
+                local busy = redis.call('EXISTS', KEYS[2]) == 1
+                if tonumber(exp) <= tonumber(ARGV[2]) and not busy then return {'NOT_FOUND'} end
+                if busy then return {'SESSION_BUSY'} end
+                redis.call('DEL', KEYS[1])
+                redis.call('ZREM', KEYS[3], ARGV[3])
+                redis.call('ZREM', KEYS[4], ARGV[3])
+                return {'DELETED'}
                 """.formatted(HEADER)),
         /** KEYS: lease. ARGV: token. Compare-and-delete: an old lease never releases a newer one. */
         RELEASE("""
@@ -317,6 +335,31 @@ public final class RedisConversationStore implements ConversationStore {
             } finally {
                 if (c.pending == ticket) c.pending = null;
                 if (!acquired) c.notifyAll();
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------ delete
+    @Override public boolean deleteOwned(String id, String owner) {
+        if (owner == null || !ConversationCommitRules.validId(id)) return false;
+        String hash = ownerHash(owner);
+        return withCoordination(id, c -> {
+            // Owner first, as for admission: a foreign or missing conversation is NOT_FOUND even while this one is busy.
+            if (c.pending != null || c.lease != null) {
+                if (!owned(read(id), owner)) return false;
+                throw new TurnBudget.Stop("SESSION_BUSY");
+            }
+            var reply = eval(Script.DELETE, leaseKeys(id, hash), List.of(hash, Long.toString(clock.instant().toEpochMilli()), id));
+            switch (reply.getFirst()) {
+                case "DELETED" -> {
+                    decoded.remove(id);
+                    c.expiresAt = Instant.MIN; // nothing left to order: the coordination retires with this call
+                    return true;
+                }
+                case "NOT_FOUND" -> { return false; }
+                case "SESSION_BUSY" -> throw new TurnBudget.Stop("SESSION_BUSY");
+                case "CORRUPT" -> { corrupt("HEADER"); return false; }
+                default -> throw new ConversationStoreUnavailable("UNEXPECTED_REPLY");
             }
         });
     }
