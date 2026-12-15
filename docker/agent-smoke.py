@@ -24,7 +24,8 @@ replayed without a second cancel, and MY_BOOKINGS shows the booking CANCELLED. R
 the agent container log are scanned for the caller's token (counts only). THIS CANCELS A REAL BOOKING OF THE ACCOUNT:
 use synthetic test data only. Statuses, codes, outcomes and counts only; never references, IDs or amounts' owners.
 
---phase9 (conversation lifecycle): the account opens conversations until the 11th live one is refused (429
+--phase9 (conversation lifecycle): a typed message with a synthetic phone number and e-mail comes back in the GET
+history as the typed sentence with both masked (9C), the account opens conversations until the 11th live one is refused (429
 CONVERSATION_LIMIT), closes one with DELETE (204; GET then 404; a second DELETE 404) and opens another (201). With
 --fixture2, the second account's DELETE of the first account's conversation is 404 and the conversation stays.
 
@@ -343,7 +344,9 @@ def phase9(gateway, token, other):
     report('phase9b: a new conversation has an empty history', status == 200 and (fresh or {}).get('history') == [] and 'history' not in first,
            http=status)
     phone = '09' + '1' * 8  # synthetic, never a real number
-    status, turn = http(gateway, 'POST', path + '/messages', {'message': 'Tìm khách sạn ở Đà Lạt, gọi ' + phone, 'expectedRevision': 0}, token)
+    email = 'smoke@example.invalid'  # reserved domain, never a real address
+    status, turn = http(gateway, 'POST', path + '/messages',
+                        {'message': 'Tìm khách sạn ở Đà Lạt, gọi ' + phone + ' hoặc ' + email, 'expectedRevision': 0}, token)
     report('phase9b: one message answered (no history field on /messages)', status == 200 and 'history' not in (turn or {}), http=status)
     status, snap = http(gateway, 'GET', path, None, token)
     history = (snap or {}).get('history') or []
@@ -351,6 +354,10 @@ def phase9(gateway, token, other):
            and [h.get('role') for h in history] == ['USER', 'ASSISTANT'] and set(history[0]) == {'role', 'text'}
            and history[1].get('text') == (turn or {}).get('message') and phone not in json.dumps(snap, ensure_ascii=False),
            http=status, entries=len(history))
+    raw = json.dumps(snap, ensure_ascii=False)
+    report('phase9c: the USER line is the typed sentence, phone and e-mail masked', bool(history)
+           and history[0].get('text') == 'Tìm khách sạn ở Đà Lạt, gọi [SĐT] hoặc [EMAIL]' and phone not in raw and email not in raw,
+           http=status)
     if other:
         status, foreign = http(gateway, 'GET', path, None, other)
         report('phase9b: another account GET is 404 without history', status == 404 and 'history' not in (foreign or {}), http=status)

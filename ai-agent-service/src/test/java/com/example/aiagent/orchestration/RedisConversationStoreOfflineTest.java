@@ -93,10 +93,14 @@ class RedisConversationStoreOfflineTest {
     }
 
     // ------------------------------------------------------------------ size ceiling
-    /** Worst case inside the current bounds: 8 messages, 24 evidence records at the 12 KiB projection cap, 32 receipts. */
+    /**
+     * Worst case inside the current bounds: 8 messages, 24 evidence records at the 12 KiB projection cap, 32 receipts.
+     * Phase 9C: a USER line is now the typed sentence (at most 4096 UTF-8 bytes; masking shortens a phone number and grows an
+     * e-mail address by at most 7/5), so each is a 4096-byte sentence of the character JSON escapes the most (2 bytes each).
+     */
     static ConversationState worstCase(String id, java.time.Instant now) {
         var messages = new ArrayList<ConversationState.Message>();
-        for (int i = 0; i < 8; i++) messages.add(new ConversationState.Message(i % 2 == 0, i % 2 == 0 ? "Yêu cầu READ: SEARCH" : "Câu trả lời đã xác minh. ".repeat(160)));
+        for (int i = 0; i < 8; i++) messages.add(new ConversationState.Message(i % 2 == 0, i % 2 == 0 ? "\"".repeat(4096) : "Câu trả lời đã xác minh. ".repeat(160)));
         var evidence = new ArrayList<EvidenceLedger.Record>();
         for (int i = 0; i < 24; i++) evidence.add(new EvidenceLedger.Record(UUID.randomUUID().toString(), ToolId.A01, "a".repeat(64), "/hotels/search",
                 UUID.randomUUID().toString(), now, now, 9, Set.of(H), Map.of(R, H), deepFacts(12 * 1024), ToolResult.Status.OK, UUID.randomUUID().toString()));

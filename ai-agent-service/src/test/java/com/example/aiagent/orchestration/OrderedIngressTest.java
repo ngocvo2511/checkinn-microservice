@@ -111,6 +111,9 @@ class OrderedIngressTest {
         assertThat(latest.criteria().cityName()).isEqualTo("Nha Trang"); // authoritative state, never R1's speculative criteria
         var state = inner.findById(id).orElseThrow();
         assertThat(state.revision()).isEqualTo(1); assertThat(state.criteria().confirmed("cityName").asText()).isEqualTo("Nha Trang");
+        // Phase 9C: only the committed turn's typed sentence is in the history; the superseded one leaves no orphan line.
+        assertThat(state.recentMessages()).filteredOn(ConversationState.Message::user).extracting(ConversationState.Message::text)
+                .containsExactly("Tìm khách sạn ở Nha Trang");
         // R1 dispatched no READ after cancellation; all READs after R2 admission belong to R2 (Nha Trang).
         assertThat(DISPATCHES.subList(dispatchesBefore, DISPATCHES.size())).allSatisfy(d -> assertThat(d.path("query").asText()).contains("Nha"));
         assertThat(inner.messagePending(id)).isFalse();
@@ -147,6 +150,8 @@ class OrderedIngressTest {
         assertThat(outcome(r1)).isEqualTo(PublicAgentApplication.Reason.REQUEST_SUPERSEDED);
         var latest = view(outcome(r2));
         assertThat(latest.revision()).isEqualTo(1); assertThat(latest.criteria().cityName()).isEqualTo("Nha Trang");
+        assertThat(inner.findById(id).orElseThrow().recentMessages()).filteredOn(ConversationState.Message::user)
+                .extracting(ConversationState.Message::text).containsExactly("Tìm khách sạn ở Nha Trang"); // no orphan R1 line
     }
 
     @Test void commitThatLinearizedFirstWinsAndIsNeverRolledBack() throws Exception {
