@@ -73,6 +73,8 @@ final class HybridLiveEvaluation {
     static final Path DATASETS_V6 = Path.of("../Docs/ai-agent/hybrid-nlu-live-v6/datasets");
     /** Phase 7 READ coverage dataset (v3 contract) and its GATES file, frozen before the first phase 7 live call. */
     static final Path PHASE7 = Path.of("src/test/resources/phase7");
+    /** Phase 10 advanced-sentence datasets: DEV (tuning) and HOLDOUT (frozen in FROZEN-SHA256-phase10.txt before any phase 10 live call). */
+    static final Path PHASE10 = Path.of("src/test/resources/phase10");
     static final Path CHALLENGE40 = Path.of("../Docs/ai-agent/hybrid-nlu-v1/challenge40-v1.json");
     static final Instant DEV_CLOCK = Instant.parse("2026-11-22T03:00:00Z"); // HybridChallengeFlowTest / HybridNluOrchestrationTest clock
 
@@ -133,7 +135,8 @@ final class HybridLiveEvaluation {
     static final class Datasets {
         static final List<String> NAMES = List.of("dev", "challenge40", "dev-multiturn", "supported60", "holdout", "adversarial",
                 "holdout-v2", "adversarial-v2", "holdout-v1.1", "holdout-v3", "adversarial-v3", "holdout-v4", "adversarial-v4",
-                "holdout-v5", "adversarial-v5", "holdout-v6", "adversarial-v6", "read-coverage-v1", "supported60-v2");
+                "holdout-v5", "adversarial-v5", "holdout-v6", "adversarial-v6", "read-coverage-v1", "supported60-v2",
+                "advanced-dev-v1", "advanced-holdout-v1");
         static Dataset load(String name) throws Exception {
             return switch (name) {
                 case "challenge40" -> challenge40();
@@ -148,6 +151,8 @@ final class HybridLiveEvaluation {
                 case "holdout-v6", "adversarial-v6" -> file(name, DATASETS_V6, name + ".json", true);
                 case "read-coverage-v1" -> file(name, PHASE7, name + ".json", true);
                 case "supported60-v2" -> supported60V2();
+                case "advanced-dev-v1" -> file(name, PHASE10, name + ".json", false);
+                case "advanced-holdout-v1" -> file(name, PHASE10, name + ".json", true);
                 case "dev" -> {
                     var a = challenge40(); var b = file("dev-multiturn", "dev-multiturn-v1.json", false);
                     var cases = new ArrayList<>(a.cases()); cases.addAll(b.cases());
@@ -233,6 +238,13 @@ final class HybridLiveEvaluation {
         /** Frozen datasets: the file's SHA-256 must equal the line in datasets/FROZEN-SHA256.txt written before any live call. */
         static void verifyFrozen(Dataset dataset) throws Exception {
             if (!dataset.frozen()) return;
+            if (dataset.name().equals("advanced-holdout-v1")) {
+                String file = dataset.name() + ".json";
+                var lines = Files.readAllLines(PHASE10.resolve("FROZEN-SHA256-phase10.txt"));
+                if (lines.stream().noneMatch(l -> l.equals(dataset.sha256() + "  " + file) || l.equals(dataset.sha256() + " *" + file)))
+                    throw new IllegalStateException("Dataset " + file + " does not match its frozen SHA-256; write a new dataset instead of editing it");
+                return;
+            }
             if (dataset.name().equals("read-coverage-v1") || dataset.name().equals("supported60-v2")) {
                 // r1 manifest stays as frozen; the r2 relabel has its own manifest.
                 boolean r2 = dataset.name().equals("supported60-v2");
