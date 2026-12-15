@@ -350,6 +350,15 @@ public final class ExtractionValidator {
                     return Outcome.rejected("NUMBER_MISMATCH");
                 patch.put("checkIn", checkIn);
                 patch.put("checkOut", new SearchCriteriaState.Slot(JSON.getNodeFactory().textNode(LocalDate.parse(checkIn.value().asText()).plusDays(draft.stay().nights()).toString()), checkIn.origin()));
+            } else if (v4 && checkOutOnly(draft.stay())) {
+                // v4: "trả phòng D" alone moves only the check-out of the current stay (code keeps the check-in).
+                var day = RelativeDateResolver.absolute(normalize(draft.stay().span()), RelativeDateResolver.today(clock));
+                if (day.isEmpty() || day.get().checkOut() != null || !day.get().checkIn().equals(draft.stay().checkOut())) return Outcome.rejected("DATE_MISMATCH");
+                var checkIn = criteria.slots().get("checkIn");
+                if (checkIn == null) return Outcome.rejected(BASE_MISSING);
+                if (!draft.stay().checkOut().isAfter(LocalDate.parse(checkIn.value().asText()))) return Outcome.rejected("INVALID_VALUE");
+                patch.put("checkIn", checkIn);
+                patch.put("checkOut", new SearchCriteriaState.Slot(JSON.getNodeFactory().textNode(draft.stay().checkOut().toString()), SearchCriteriaState.Origin.USER_PROVIDED));
             } else if (draft.stay() != null) {
                 var stay = v4 ? stayV4(draft.stay(), RelativeDateResolver.today(clock)) : stay(draft.stay(), RelativeDateResolver.today(clock));
                 if (stay == null) return Outcome.rejected("DATE_MISMATCH");
@@ -549,12 +558,16 @@ public final class ExtractionValidator {
                 }
                 case SHIFT_DAYS -> {
                     if (spanNumber(span) != Math.abs(op.amount())) return "NUMBER_MISMATCH";
+                    // The direction comes from the words of the span, never from the model's sign (dev round 1, ADV10D-013).
+                    boolean later = SHIFT_LATER.matcher(span).find(), earlier = SHIFT_EARLIER.matcher(span).find();
+                    if (later == earlier) return "INVALID_VALUE";
+                    int days = later ? Math.abs(op.amount()) : -Math.abs(op.amount());
                     if (patch.containsKey("checkIn") || patch.containsKey("checkOut")) return "OPERATION_CONFLICT";
                     var in = criteria.slots().get("checkIn");
                     if (in == null) return BASE_MISSING;
-                    patch.put("checkIn", new SearchCriteriaState.Slot(JSON.getNodeFactory().textNode(LocalDate.parse(in.value().asText()).plusDays(op.amount()).toString()), in.origin()));
+                    patch.put("checkIn", new SearchCriteriaState.Slot(JSON.getNodeFactory().textNode(LocalDate.parse(in.value().asText()).plusDays(days).toString()), in.origin()));
                     var out = criteria.slots().get("checkOut");
-                    if (out != null) patch.put("checkOut", new SearchCriteriaState.Slot(JSON.getNodeFactory().textNode(LocalDate.parse(out.value().asText()).plusDays(op.amount()).toString()), out.origin()));
+                    if (out != null) patch.put("checkOut", new SearchCriteriaState.Slot(JSON.getNodeFactory().textNode(LocalDate.parse(out.value().asText()).plusDays(days).toString()), out.origin()));
                 }
                 case REMOVE -> {
                     var fields = switch (op.field()) {
@@ -571,6 +584,15 @@ public final class ExtractionValidator {
             }
         }
         return null;
+    }
+    /** v4 group A: the direction words of a stay shift, read back from the span (normalized, accents removed). */
+    private static final Pattern SHIFT_LATER = Pattern.compile("(?<![a-z])(?:lui|hoan|muon hon|tre hon|doi lai|ve sau)(?![a-z])");
+    private static final Pattern SHIFT_EARLIER = Pattern.compile("(?<![a-z])(?:som hon|som|doi len|keo len|len som|truoc)(?![a-z])");
+    private static final Pattern CHECK_OUT_WORD = Pattern.compile("(?<![a-z])tra phong(?![a-z])");
+    /** v4: a stay that is only a written check-out date after "trả phòng" (no check-in, nights or computed form). */
+    private static boolean checkOutOnly(HybridExtraction.StayDraft stay) {
+        return stay != null && stay.kind() == HybridExtraction.Kind.ABSOLUTE && stay.checkIn() == null && stay.checkOut() != null
+                && stay.nights() == null && stay.v4() == null && CHECK_OUT_WORD.matcher(normalize(stay.span())).find();
     }
     /** The one number of an operation span ("thêm 1 người lớn", "dời 2 ngày", "ở thêm một đêm"); -1 when none or several. */
     private static int spanNumber(String grammarSpan) {

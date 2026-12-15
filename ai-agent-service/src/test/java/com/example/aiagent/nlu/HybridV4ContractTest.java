@@ -46,7 +46,7 @@ class HybridV4ContractTest {
 
     // ------------------------------------------------------------ parse
     @Test void v4IsItsOwnStrictContractAndOlderContractsAreUnchanged() {
-        assertThat(HybridExtraction.PROMPT_REVISION_V4).isEqualTo("v4-r1");
+        assertThat(HybridExtraction.PROMPT_REVISION_V4).isEqualTo("v4-r2");
         assertThat(HybridExtraction.schemaV4()).contains("starsAtLeast").contains("operations").contains("UNTIL_END_OF_DAY").doesNotContain("maxPrice");
         // empty keys may be left out in v4 only
         assertThat(HybridExtraction.parseV4("{\"action\":\"CRITERIA\",\"intent\":\"HOTEL_DETAIL\"}").slots()).isEmpty();
@@ -204,6 +204,36 @@ class HybridV4ContractTest {
                 .as("nothing to remove").isEqualTo(ExtractionValidator.BASE_MISSING);
         assertThat(validate(draft("REFINE", "\"operations\":[{\"op\":\"SHIFT_DAYS\",\"field\":\"stay\",\"amount\":2,\"span\":\"lùi lại 2 ngày\"}]"), "lùi lại 2 ngày").reason())
                 .isEqualTo(ExtractionValidator.BASE_MISSING);
+    }
+
+    /** Dev round 1 (ADV10D-013): the model returned -1 for "lùi lại 1 ngày"; the direction is read from the words. */
+    @Test void shiftDirectionComesFromTheWordsNotTheModelSign() {
+        for (int sign : List.of(1, -1)) {
+            var later = validate(draft("REFINE", "\"operations\":[{\"op\":\"SHIFT_DAYS\",\"field\":\"stay\",\"amount\":" + sign + ",\"span\":\"lùi lại 1 ngày\"}]"), "lùi lại 1 ngày", criteria(BASE));
+            accepted(later);
+            assertThat(value(later, "checkIn")).isEqualTo("\"2027-03-21\"");
+            var earlier = validate(draft("REFINE", "\"operations\":[{\"op\":\"SHIFT_DAYS\",\"field\":\"stay\",\"amount\":" + sign + ",\"span\":\"sớm hơn 2 ngày\"}]"), "sớm hơn 2 ngày", criteria(BASE));
+            assertThat(earlier.kind()).as(earlier.reason()).isEqualTo(ExtractionValidator.Kind.REJECTED); // amount 1 vs span 2
+            var earlier2 = validate(draft("REFINE", "\"operations\":[{\"op\":\"SHIFT_DAYS\",\"field\":\"stay\",\"amount\":" + 2 * sign + ",\"span\":\"sớm hơn 2 ngày\"}]"), "sớm hơn 2 ngày", criteria(BASE));
+            accepted(earlier2);
+            assertThat(value(earlier2, "checkIn")).isEqualTo("\"2027-03-18\"");
+            assertThat(value(earlier2, "checkOut")).isEqualTo("\"2027-03-20\"");
+        }
+        assertThat(validate(draft("REFINE", "\"operations\":[{\"op\":\"SHIFT_DAYS\",\"field\":\"stay\",\"amount\":2,\"span\":\"dời 2 ngày\"}]"), "dời 2 ngày", criteria(BASE)).reason())
+                .as("no direction word: asked again").isEqualTo("INVALID_VALUE");
+    }
+    /** Dev round 1 (ADV10D-026): "trả phòng D" alone keeps the current check-in. */
+    @Test void checkOutOnlyCorrectionKeepsTheCheckIn() {
+        String raw = draft("REFINE", "\"stay\":{\"kind\":\"ABSOLUTE\",\"span\":\"trả phòng 23/3/2027\",\"checkOut\":\"2027-03-23\"}");
+        var outcome = validate(raw, "sửa lại: trả phòng 23/3/2027", criteria(BASE));
+        accepted(outcome);
+        assertThat(value(outcome, "checkIn")).isEqualTo("\"2027-03-20\"");
+        assertThat(value(outcome, "checkOut")).isEqualTo("\"2027-03-23\"");
+        assertThat(validate(raw, "sửa lại: trả phòng 23/3/2027").reason()).isEqualTo(ExtractionValidator.BASE_MISSING);
+        assertThat(validate(draft("REFINE", "\"stay\":{\"kind\":\"ABSOLUTE\",\"span\":\"trả phòng 23/3/2027\",\"checkOut\":\"2027-03-24\"}"), "sửa lại: trả phòng 23/3/2027", criteria(BASE)).reason())
+                .isEqualTo("DATE_MISMATCH");
+        assertThat(validate(draft("REFINE", "\"stay\":{\"kind\":\"ABSOLUTE\",\"span\":\"trả phòng 19/3/2027\",\"checkOut\":\"2027-03-19\"}"), "trả phòng 19/3/2027", criteria(BASE)).reason())
+                .as("before the check-in").isEqualTo("INVALID_VALUE");
     }
 
     // ------------------------------------------------------------ corrections

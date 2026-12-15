@@ -183,7 +183,7 @@ public final class HybridExtraction {
     /** Phase 10 step 2 contract v4 (behind checkinn.hybrid-v4.enabled, default off). */
     public static final String SCHEMA_NAME_V4 = "vietnamese_read_extraction_v4";
     private static final String SCHEMA_V4 = load("/nlu/vietnamese-extraction-v4.schema.json");
-    public static final String PROMPT_REVISION_V4 = "v4-r1";
+    public static final String PROMPT_REVISION_V4 = "v4-r2";
     /**
      * v4: the model only extracts and classifies; code computes every number, date, range and relative change. Rewritten
      * from scratch (no per-case rules). Few-shot examples come from advanced-dev-v1 only (never the holdout):
@@ -194,14 +194,15 @@ public final class HybridExtraction {
             + "user's previous sentence and the agent's last reply) only helps you understand utterance; never take a span or value from it. "
             + "Return one JSON object matching the schema, no prose. You only extract and classify; the server computes every number, date, "
             + "range and change.\n"
-            + "Spans: every slot, phrase, price, stay, operation and correction needs span = an exact substring of utterance, never empty. "
-            + "Return only what utterance states; when unsure leave it out. currentCriteria is context: return only what utterance changes.\n"
+            + "Spans: every slot, phrase, price, stay, operation and correction needs span = an exact substring of utterance, copied in its order (never reordered or joined), never empty. "
+            + "Return only what utterance states and leave out every slot it does not state (never an empty span, a zero or a guess); when unsure leave it out. currentCriteria is context: return only what utterance changes.\n"
             + "inferred=true only for adults from a group word (vợ chồng, cặp đôi, một mình, mình tôi; span = the whole group phrase) or a city "
             + "nickname (HN, SG, ĐN); these are proposals. Never infer rooms, prices, stars or hotel names. Pronouns (mình, tôi, em, chúng mình) "
             + "are not a count; no people stated: no adults, children or rooms.\n"
             + "A place after ở/tại/đến/đi/ra/về/vào is cityName. hotelName is a name right after an accommodation word (khách sạn, ks, resort, "
             + "homestay, villa, hotel), even when it looks like a day or a number (Khách sạn Hôm Nay, Hotel 1990): it is then never a stay or a "
-            + "count. Words that only ask for a place to stay (khách sạn, ks, chỗ ở, phòng) are the search itself.\n"
+            + "count. An English Hotel/Resort word stays in the name (Hotel 1990 => hotelName 'Hotel 1990'). A hotel name never replaces "
+            + "the place: 'Hotel 1990 ở Huế' has hotelName and cityName. Words that only ask for a place to stay (khách sạn, ks, chỗ ở, phòng) are the search itself.\n"
             + "price (VND per room per night; one object; span = the whole price phrase with its direction word): MAX for tối đa, không quá, "
             + "ko/k/hong quá, max, dưới, trở xuống; MIN for từ, trên, ít nhất, trở lên with one amount; RANGE for 'từ X đến Y' or 'X-Y' "
             + "(two amounts); APPROXIMATE for tầm, khoảng, cỡ, chừng, xấp xỉ, quanh X (one amount). amounts in VND as stated. Report a price "
@@ -212,14 +213,14 @@ public final class HybridExtraction {
             + "(này or bare) or NEXT (tuần sau, tuần tới); DAY_OF_NEXT_MONTH for days of tháng sau (firstDay, lastDay); UNTIL_END_OF_DAY for "
             + "'từ A đến hết B/M' (firstDay A, lastDay B). ABSOLUTE for written dates: checkIn/checkOut YYYY-MM-DD, missing year from today; "
             + "one date: only checkIn (only checkOut for trả phòng). A check-out weekday after another start ('ngày kia tới chủ nhật') goes "
-            + "in until. Stated nights: nights + nightsSpan; nights alone ('ở 2 đêm') is kind NIGHTS. A time with no day (tuần sau, tháng sau, "
+            + "in until (only a second named day after tới/đến; nights never go in until). A written date (30/4, 20/3/2027) is always a stay, also after lễ, Tết or nghỉ. Stated nights: nights + nightsSpan; nights alone ('ở 2 đêm') is kind NIGHTS. A time with no day (tuần sau, tháng sau, "
             + "dịp lễ, Tết) is no stay.\n"
             + "operations change currentCriteria: ADD or SUBTRACT amount N of adults, children, rooms or nights (thêm 1 người lớn, ở thêm 2 "
-            + "đêm, bớt 1 phòng); SHIFT_DAYS of stay, amount +N later (lùi lại, muộn hơn) or -N earlier (sớm hơn); REMOVE price, starRatings, "
+            + "đêm, bớt 1 phòng); SHIFT_DAYS of stay, amount N (the server reads later/earlier from the words: lùi lại, muộn hơn, sớm hơn); REMOVE price, starRatings, "
             + "hotelName, accommodationTypes or amenities (bỏ, không cần, khỏi). A new value ('2 phòng', 'đổi sang Huế') is a slot.\n"
             + "corrections: for 'X chứ không phải Y', 'không phải A mà là B', 'à nhầm', 'không, ... thôi' return only the new value and put "
             + "the words that negate the old value in corrections.\n"
-            + "unsupported (never dropped; the other parts are still extracted): AMENITY a property that is not a facility (view, yên tĩnh, "
+            + "unsupported (never dropped, also next to a facility: 'có hồ bơi và gần chợ đêm' is amenities hồ bơi plus DISTANCE gần chợ đêm; the other parts are still extracted): AMENITY a property that is not a facility (view, yên tĩnh, "
             + "ban công, lãng mạn), DISTANCE nearness (gần X, sát biển), SORT (rẻ nhất, sắp xếp), WRITE_ACTION booking, payment, cancelling "
             + "or sending, OTHER only the trip purpose or mood (nghỉ ngơi, thư giãn, trăng mật, công tác). Ignore [SĐT]/[EMAIL], greetings, "
             + "group words without a number, vague times, teencode (ks, ko, ng).\n"
