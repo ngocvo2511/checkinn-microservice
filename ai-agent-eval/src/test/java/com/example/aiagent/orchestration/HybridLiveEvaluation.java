@@ -612,6 +612,9 @@ final class HybridLiveEvaluation {
     static Verdict phase7(Verdict base, List<JsonNode> acceptable, String category, PublicAgentView.Conversation view,
                           ObjectNode applied, ObjectNode proposed, String error, boolean uiTargeted) {
         boolean extrasOk = false;
+        // Phase 10 step 2: with unsupportedNote labels, one acceptable outcome must match both its values and its extras;
+        // otherwise an APPLY could borrow the extras of an ASK that has no note. Older labels keep the phase 7 rule.
+        boolean joint = acceptable.stream().anyMatch(x -> x.has("unsupportedNote"));
         for (var expect : acceptable) {
             if (view == null) break;
             var types = view.results().stream().map(PublicAgentView.Card::type).toList();
@@ -625,6 +628,7 @@ final class HybridLiveEvaluation {
             // oracles predate it, so personal reads are left out of the comparison (every public read must still match exactly).
             if (expect.has("suggestedReads")) ok &= JSON.valueToTree(view.suggestedReads().stream()
                     .filter(r -> !ReadType.valueOf(r).personal()).toList()).equals(expect.get("suggestedReads"));
+            if (joint) ok &= judge(List.of(expect), applied, proposed, view.status(), error).correct();
             extrasOk |= ok;
         }
         boolean hasExtras = acceptable.stream().anyMatch(x -> x.has("status") || x.has("cards") || x.has("noCards") || x.has("suggestedReads") || x.has("unsupportedNote"));

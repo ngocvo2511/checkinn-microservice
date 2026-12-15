@@ -49,6 +49,14 @@ def judge_turn(t, acceptable, before_applied):
     status, error, applied, proposed = t.get("status"), t.get("error"), t.get("appliedAfterTurn") or {}, t.get("proposedAfterTurn") or {}
     cards, message, reads = t.get("cardTypes") or [], t.get("message") or "", [r for r in (t.get("suggestedReads") or []) if r not in PERSONAL_READS]
     acceptable = [dict(x, applied=before_applied) if x.get("applied") == "SAME" else x for x in acceptable]
+    def base_ok(x):
+        if error: return False
+        unsupported = status in ("UNSUPPORTED", "UNVERIFIED_CLAIM")
+        kind = x["kind"]
+        kind_ok = unsupported if kind == "UNSUPPORTED" else (status != "GROUNDED" if kind == "NOT_APPLIED"
+                  else (not unsupported and status != "GROUNDED") if kind == "ASK" else not unsupported)
+        want = x.get("proposed")
+        return kind_ok and (want == "ANY" or same(proposed, want if isinstance(want, dict) else {})) and same(applied, x.get("applied") or {})
     correct = False
     for x in acceptable:
         if error: break
@@ -61,9 +69,11 @@ def judge_turn(t, acceptable, before_applied):
         if kind_ok and proposed_ok and same(applied, x.get("applied") or {}): correct = True
     has_extras = any(k in x for x in acceptable for k in ("status", "cards", "noCards", "suggestedReads", "unsupportedNote"))
     extras_ok = False
+    joint = any("unsupportedNote" in x for x in acceptable)  # one outcome must match values and extras together
     if status is not None:
         for x in acceptable:
             ok = True
+            if joint: ok &= base_ok(x)
             if "status" in x: ok &= status in x["status"]
             if "cards" in x: ok &= all(c in cards for c in x["cards"])
             if x.get("noCards"): ok &= not cards

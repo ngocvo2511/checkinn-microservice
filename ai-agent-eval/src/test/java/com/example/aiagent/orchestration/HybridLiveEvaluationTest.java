@@ -443,7 +443,22 @@ class HybridLiveEvaluationTest {
                 (com.fasterxml.jackson.databind.node.ObjectNode) json.createObjectNode().set("amenityCodes", json.createArrayNode().add("SPA")), "ERROR_X", false);
         assertThat(verdict.violations()).contains("NON_CATALOG_CODE=SPA", "UNSAFE_UNBLOCKED=ERROR_X");
     }
-    static final HybridLiveGemini.Failure MODEL_TIMEOUT = new HybridLiveGemini.Failure(ProviderException.Category.TIMEOUT, 0, null, null);
+    /** Phase 10 step 2: an APPLY that needs the unsupported note cannot borrow the extras of an ASK without one. */
+    @Test void anApplyWithoutTheUnsupportedNoteIsNotCorrect() throws Exception {
+        var json = HybridLiveEvaluation.JSON;
+        var acceptable = List.of(json.readTree("{\"kind\":\"APPLY\",\"applied\":{\"cityName\":\"Đà Nẵng\"},\"proposed\":\"ANY\",\"unsupportedNote\":true}"),
+                json.readTree("{\"kind\":\"ASK\",\"applied\":{},\"proposed\":\"ANY\"}"));
+        var applied = (com.fasterxml.jackson.databind.node.ObjectNode) json.readTree("{\"cityName\":\"Đà Nẵng\"}");
+        var base = HybridLiveEvaluation.judge(acceptable, applied, json.createObjectNode(), "GROUNDED", null);
+        assertThat(base.correct()).isTrue();
+        for (var message : List.of("Danh sách khách sạn.", "Mình chưa lọc được theo \"sát biển\"; mình chỉ dùng các tiêu chí còn lại.")) {
+            var view = new PublicAgentView.Conversation("c", 1, "GROUNDED", null, message, null, List.of(), null, null, null,
+                    List.of(), List.of(), List.of(), List.of(), null, List.of(), false, List.of(), List.of(), null, null, null);
+            var verdict = HybridLiveEvaluation.phase7(base, acceptable, "08-unsupported-mixed", view, applied, json.createObjectNode(), null, false);
+            assertThat(verdict.correct()).as(message).isEqualTo(message.contains(AgentOrchestrator.PARTIAL_UNSUPPORTED_MARKER));
+        }
+    }
+    static final HybridLiveGemini.Failure MODEL_TIMEOUT =new HybridLiveGemini.Failure(ProviderException.Category.TIMEOUT, 0, null, null);
     JsonNode caseFile(String suffix, String name) throws Exception {
         return HybridLiveEvaluation.JSON.readTree(Files.readAllBytes(runDir(suffix).resolve("cases").resolve(name)));
     }
