@@ -191,4 +191,76 @@ public final class RelativeDateResolver {
         } catch (DateTimeException | IllegalArgumentException | ArithmeticException invalid) { return Optional.empty(); }
     }
     private static int count(String value) { return VietnameseNumbers.integer(value); }
+
+    // ------------------------------------------------------------------ contract v4 (phase 10 step 2, decision 2026-12-15)
+    // Group A (date format) patterns only: they read the weekday, the week and the day numbers back from the model's span;
+    // they never decide what a sentence means. Every result below is a proposal the user confirms.
+    private static final Map<DayOfWeek, Pattern> WEEKDAY_WORDS = Map.of(
+            DayOfWeek.MONDAY, Pattern.compile("(?<![a-z])thu (?:2|hai)(?![a-z0-9])"),
+            DayOfWeek.TUESDAY, Pattern.compile("(?<![a-z])thu (?:3|ba)(?![a-z0-9])"),
+            DayOfWeek.WEDNESDAY, Pattern.compile("(?<![a-z])thu (?:4|tu)(?![a-z0-9])"),
+            DayOfWeek.THURSDAY, Pattern.compile("(?<![a-z])thu (?:5|nam)(?![a-z0-9])"),
+            DayOfWeek.FRIDAY, Pattern.compile("(?<![a-z])thu (?:6|sau)(?![a-z0-9])"),
+            DayOfWeek.SATURDAY, Pattern.compile("(?<![a-z])thu (?:7|bay)(?![a-z0-9])"),
+            DayOfWeek.SUNDAY, Pattern.compile("(?<![a-z])(?:chu nhat|cn)(?![a-z0-9])"));
+    private static final Pattern NEXT_WEEK = Pattern.compile("(?<![a-z])tuan (?:sau|toi)(?![a-z])");
+    private static final Pattern OTHER_WEEK = Pattern.compile("(?<![a-z])tuan (?:sau|toi|truoc|nua)(?![a-z])");
+    private static final Pattern NEXT_MONTH = Pattern.compile("(?<![a-z])thang (?:sau|toi)(?![a-z])");
+    private static final Pattern UNTIL_END = Pattern.compile("(?<![a-z])het(?![a-z])");
+    private static final Pattern DAY_NUMBER = Pattern.compile("(?<![0-9/])([0-9]{1,2})(?![0-9/])");
+
+    /**
+     * v4 WEEKDAY: the normalized span names exactly that weekday once, with "tuần sau/tới" when {@code next} and with no other
+     * week word otherwise. THIS = that day of the current Monday-to-Sunday week, empty when it is already past; NEXT = that
+     * day of the next calendar week (decision 2026-12-15).
+     */
+    public static Optional<LocalDate> weekday(DayOfWeek weekday, boolean next, String normalizedSpan, LocalDate today) {
+        String text = phrase(normalizedSpan);
+        for (var entry : WEEKDAY_WORDS.entrySet()) {
+            var m = entry.getValue().matcher(text);
+            int found = 0; while (m.find()) found++;
+            if (entry.getKey() == weekday ? found != 1 : found != 0) return Optional.empty();
+        }
+        if (next != NEXT_WEEK.matcher(text).find() || !next && OTHER_WEEK.matcher(text).find()) return Optional.empty();
+        var monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).plusWeeks(next ? 1 : 0);
+        var day = monday.plusDays(weekday.getValue() - 1L);
+        return day.isBefore(today) ? Optional.empty() : Optional.of(day);
+    }
+    /** v4 DAY_OF_NEXT_MONTH: "tháng sau/tới" and exactly the stated day numbers in the span; days of the month after today's. */
+    public static Optional<Stay> dayOfNextMonth(int firstDay, Integer lastDay, String normalizedSpan, LocalDate today) {
+        try {
+            String text = VietnameseNumbers.normalizeGrammar(phrase(normalizedSpan));
+            if (!NEXT_MONTH.matcher(text).find() || !dayNumbers(text).equals(lastDay == null ? List.of(firstDay) : List.of(firstDay, lastDay))) return Optional.empty();
+            var month = today.plusMonths(1).withDayOfMonth(1);
+            var checkIn = month.withDayOfMonth(firstDay);
+            if (lastDay == null) return Optional.of(new Stay(checkIn, null, true));
+            var checkOut = month.withDayOfMonth(lastDay);
+            return checkOut.isAfter(checkIn) ? Optional.of(new Stay(checkIn, checkOut, true)) : Optional.empty();
+        } catch (DateTimeException | IllegalArgumentException | ArithmeticException invalid) { return Optional.empty(); }
+    }
+    /**
+     * v4 UNTIL_END_OF_DAY ("từ 24 đến hết 26/3"): "hết" before one written date d/M[/y] whose day is {@code lastDay}, and the bare
+     * {@code firstDay} before it; check-in firstDay/M, check-out the day after lastDay. A year-less date takes its next occurrence.
+     */
+    public static Optional<Stay> untilEndOfDay(int firstDay, int lastDay, String normalizedSpan, LocalDate today) {
+        try {
+            String text = VietnameseNumbers.normalizeGrammar(phrase(normalizedSpan));
+            var end = UNTIL_END.matcher(text);
+            if (!end.find()) return Optional.empty();
+            var dates = DATE.matcher(text); var found = new ArrayList<int[]>();
+            while (dates.find()) found.add(new int[]{Integer.parseInt(dates.group(1)), Integer.parseInt(dates.group(2)), dates.group(3) == null ? -1 : Integer.parseInt(dates.group(3)), dates.start()});
+            if (found.size() != 1 || found.getFirst()[0] != lastDay || found.getFirst()[3] < end.end()) return Optional.empty();
+            if (!dayNumbers(text.substring(0, end.start())).equals(List.of(firstDay)) || firstDay >= lastDay) return Optional.empty();
+            int month = found.getFirst()[1], year = found.getFirst()[2];
+            var last = year > 0 ? LocalDate.of(year, month, lastDay) : LocalDate.of(today.getYear(), month, lastDay);
+            if (year < 0 && last.isBefore(today)) last = last.plusYears(1);
+            var checkIn = last.withDayOfMonth(firstDay);
+            return Optional.of(new Stay(checkIn, last.plusDays(1), true));
+        } catch (DateTimeException | IllegalArgumentException | ArithmeticException invalid) { return Optional.empty(); }
+    }
+    private static List<Integer> dayNumbers(String text) {
+        var out = new ArrayList<Integer>(); var m = DAY_NUMBER.matcher(text);
+        while (m.find()) out.add(Integer.parseInt(m.group(1)));
+        return out;
+    }
 }

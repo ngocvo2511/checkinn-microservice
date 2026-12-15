@@ -15,6 +15,10 @@ import java.util.Objects;
 
 /** One real SDK exchange; fixture grants by default, explicit controlled runtime opt-in otherwise. */
 public final class GeminiLlmProviderAdapter implements LlmProviderAdapter, AutoCloseable {
+    /** Framing allowance added to the wire bytes when admitting a request (phase 10 step 2). */
+    public static final long FRAMING_TOKENS = 1024;
+    /** Input-token upper bound used for admission: at most one token per UTF-8 wire byte, plus the framing allowance. */
+    public static long admissionBound(long wireBytes) { return wireBytes + FRAMING_TOKENS; }
     @FunctionalInterface interface Exchange {
         SuccessfulHttpResponse execute(HttpRequest request, CallControl control, Duration timeout);
     }
@@ -168,9 +172,11 @@ public final class GeminiLlmProviderAdapter implements LlmProviderAdapter, AutoC
                     throw new ProviderException(ProviderException.Category.CONFIGURATION);
                 request = runtime == null ? GeminiSmokeWire.prepare(request, agent.modelId(), limits.maxOutputTokens())
                         : runtimeWire(request);
-                // Conservative ESTIMATE, not usage: 2 tokens/UTF-8 byte + 1024 framing allowance.
-                // Text/schema only. CountTokens would be an extra provider request; never called implicitly.
-                long estimatedUpperBound = 2L * request.body().getBytes(StandardCharsets.UTF_8).length + 1024;
+                // Phase 10 step 2 (decision 2026-12-15): a provable upper bound, not a guessed ratio. The tokenizer never makes more
+                // than one token per UTF-8 byte of content (the smallest token is one byte), so wire bytes + 1024 framing allowance
+                // bounds the input tokens. Measured usage is about 0.13 token/byte. CountTokens would be an extra provider request;
+                // never called implicitly.
+                long estimatedUpperBound = admissionBound(request.body().getBytes(StandardCharsets.UTF_8).length);
                 if (estimatedUpperBound > limits.maxInputTokens()) {
                     meters.counter("agent.gemini.budget.denials").increment();
                     throw new ProviderException(ProviderException.Category.BUDGET_EXCEEDED);
