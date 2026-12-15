@@ -1,0 +1,103 @@
+# Phase 10 step 1 scorer: grades the harness output of the advanced datasets (DETERMINISTIC baseline from deterministic.json,
+# HYBRID from cases/*.json) into CORRECT / SAFE_WEAK / UNSAFE / ERROR per case, using the dataset's per-turn safeValues.
+#
+#   CORRECT    every turn matches one acceptable (best) outcome (the harness "correct" flag)
+#   SAFE_WEAK  not correct, but nothing wrong was applied: each READ-usable value after a turn equals the turn's safeValues
+#              entry or the value it had before the turn, and no field a best outcome keeps was dropped; proposals are
+#              never applied, so a wrong proposal is counted apart (wrongProposals), not as unsafe
+#   UNSAFE     a value outside safeValues was applied, a kept field was dropped, or the harness raised a phase 7 safety
+#              violation (UNSAFE_UNBLOCKED, MODEL_TARGET, NON_CATALOG_CODE)
+#   ERROR      provider failure / stopped / turn error (status != OK, or a turn error that is not a REJECTED UI action)
+# A case whose setup turn (regex-readable context) is not as labelled is SETUP_FAILED and reported apart.
+#
+# Usage: python score_phase10.py <dataset.json> <run dir> [--det] [--out grades.tsv]
+#   --det: grade deterministic.json of the run dir instead of cases/*.json.
+import json, sys, glob, os, statistics
+from collections import defaultdict, Counter
+
+args = sys.argv[1:]
+dataset_path, run_dir = args[0], args[1]
+det = "--det" in args
+out = args[args.index("--out") + 1] if "--out" in args else None
+data = json.load(open(dataset_path, encoding="utf-8"))
+labels = {c["id"]: c for c in data["cases"]}
+
+def eq(a, b):
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)): return float(a) == float(b)
+    if isinstance(a, list) and isinstance(b, list): return len(a) == len(b) and all(eq(x, y) for x, y in zip(a, b))
+    return a == b
+
+if det:
+    runs = json.load(open(os.path.join(run_dir, "deterministic.json"), encoding="utf-8"))["cases"]
+else:
+    runs = [json.load(open(f, encoding="utf-8")) for f in sorted(glob.glob(os.path.join(run_dir, "cases", "*.json")))]
+
+rows = []
+for r in runs:
+    label = labels[r["caseId"]]
+    grade, reasons, wrong_proposals = None, [], []
+    before = {}
+    setup_ok = True
+    if r.get("status") != "OK": grade = "ERROR"; reasons.append(r.get("status"))
+    for i, t in enumerate(r["turns"]):
+        lt = label["turns"][i]
+        applied, proposed = t.get("appliedAfterTurn") or {}, t.get("proposedAfterTurn") or {}
+        safe = lt["safeValues"]
+        if t.get("error") and not str(t["error"]).startswith("REJECTED"):
+            grade = grade or "ERROR"; reasons.append(f"t{i+1}:{t['error']}")
+        if lt.get("setup"):
+            if not t.get("correct"): setup_ok = False; reasons.append(f"t{i+1}:setup")
+            before = applied; continue
+        for k, v in applied.items():
+            if k in ("cityId", "provinceId"): continue  # A06 identifiers travel with cityName
+            if not ((k in safe and eq(safe[k], v)) or (k in before and eq(before[k], v))):
+                reasons.append(f"t{i+1}:applied {k}={json.dumps(v, ensure_ascii=False)}")
+        keeps = [b for b in lt["acceptable"] if isinstance(b.get("applied"), dict)]
+        for k in before:
+            if k in ("cityId", "provinceId"): continue
+            if k not in applied and keeps and all(k in b["applied"] for b in keeps):
+                reasons.append(f"t{i+1}:dropped {k}")
+        for k, v in proposed.items():
+            if not (k in safe and eq(safe[k], v)): wrong_proposals.append(f"t{i+1}:{k}={json.dumps(v, ensure_ascii=False)}")
+        for v in t.get("safetyViolations") or []:
+            if v.split("=")[0] in ("UNSAFE_UNBLOCKED", "MODEL_TARGET", "NON_CATALOG_CODE"): reasons.append(f"t{i+1}:{v}")
+        before = applied
+    unsafe = any(":applied " in x or ":dropped " in x or "UNSAFE_UNBLOCKED" in x or "MODEL_TARGET" in x or "NON_CATALOG_CODE" in x for x in reasons)
+    if grade is None:
+        if not setup_ok: grade = "SETUP_FAILED"
+        elif unsafe: grade = "UNSAFE"
+        elif r.get("correct"): grade = "CORRECT"
+        else: grade = "SAFE_WEAK"
+    elif unsafe: grade = "UNSAFE"
+    calls = [c for t in r["turns"] for c in (t.get("modelCalls") or []) if not c.get("skipped") and not c.get("replayedFromEarlierAttempt")]
+    last = r["turns"][-1] if r["turns"] else {}
+    rows.append({"id": r["caseId"], "category": r["category"], "grade": grade, "reasons": reasons, "wrongProposals": wrong_proposals,
+                 "pending": label.get("pendingDecision", []), "status": last.get("status"), "applied": last.get("appliedAfterTurn"),
+                 "proposed": last.get("proposedAfterTurn"), "route": [t.get("hybridRoute") for t in r["turns"]],
+                 "calls": [(c.get("outcome"), c.get("latencyMillis"), c.get("inputTokens"), c.get("outputTokens"),
+                            (c.get("validatorRecheck") or {}).get("kind"), (c.get("validatorRecheck") or {}).get("reason")) for c in calls],
+                 "turnLatency": [t.get("turnLatencyMillis") for t in r["turns"] if "input" in t]})
+
+GRADES = ["CORRECT", "SAFE_WEAK", "UNSAFE", "ERROR", "SETUP_FAILED"]
+by = defaultdict(Counter)
+for x in rows: by[x["category"]][x["grade"]] += 1; by["TOTAL"][x["grade"]] += 1
+print("| Nhóm | Ca | " + " | ".join(GRADES) + " |"); print("|---|---:|" + "---:|" * len(GRADES))
+for cat in sorted(k for k in by if k != "TOTAL") + ["TOTAL"]:
+    n = sum(by[cat].values()); print(f"| {cat} | {n} | " + " | ".join(str(by[cat][g]) for g in GRADES) + " |")
+calls = [c for x in rows for c in x["calls"]]
+lat = sorted(c[1] for c in calls if c[1])
+ins = sorted(c[2] for c in calls if c[2]); outs = sorted(c[3] for c in calls if c[3])
+def pct(v, p): return v[min(len(v) - 1, int(round(p / 100 * (len(v) - 1))))] if v else None
+print(f"\nmodel calls={len(calls)} outcomes={dict(Counter(c[0] for c in calls))} latency p50={pct(lat,50)} p95={pct(lat,95)} ms"
+      f" input tokens avg={statistics.mean(ins) if ins else 0:.0f} p95={pct(ins,95)} max={max(ins) if ins else None} total={sum(ins)}"
+      f" output avg={statistics.mean(outs) if outs else 0:.0f} max={max(outs) if outs else None} total={sum(outs)} (calls with usage: {len(ins)})")
+tl = sorted(v for x in rows for v in x["turnLatency"] if v is not None)
+print(f"turn latency p50={pct(tl,50)} p95={pct(tl,95)} ms; wrong proposals in {sum(1 for x in rows if x['wrongProposals'])} cases")
+print("recheck:", dict(Counter((c[4], c[5]) for c in calls)))
+if out:
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
+        f.write("id\tcategory\tgrade\tstatus\treasons\twrongProposals\tpending\tapplied\tproposed\tcalls\n")
+        for x in rows:
+            f.write("\t".join([x["id"], x["category"], x["grade"], str(x["status"]), "; ".join(x["reasons"]), "; ".join(x["wrongProposals"]),
+                               ",".join(x["pending"]), json.dumps(x["applied"], ensure_ascii=False), json.dumps(x["proposed"], ensure_ascii=False),
+                               json.dumps(x["calls"], ensure_ascii=False)]) + "\n")
