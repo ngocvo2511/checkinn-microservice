@@ -116,7 +116,7 @@ final class HybridLiveEvaluation {
             if (resume != null && !resume.matches("[0-9]{8}T[0-9]{6}Z-[a-z0-9.-]{1,40}")) throw new IllegalArgumentException("Invalid --resume run id");
             // A short operator label (never the key): each API key/project has its own daily quota, so its own ledger file.
             if (account != null && !account.matches("[a-z0-9][a-z0-9-]{0,23}")) throw new IllegalArgumentException("--quota-account must be a short label [a-z0-9-]");
-            if (!contract.equals("v2") && !contract.equals("v3")) throw new IllegalArgumentException("--contract must be v2 or v3");
+            if (!contract.equals("v2") && !contract.equals("v3") && !contract.equals("v4")) throw new IllegalArgumentException("--contract must be v2, v3 or v4");
             return new Options(mode, model, dataset, repeats, max, resume, out, account, partial, contract);
         }
     }
@@ -136,7 +136,7 @@ final class HybridLiveEvaluation {
         static final List<String> NAMES = List.of("dev", "challenge40", "dev-multiturn", "supported60", "holdout", "adversarial",
                 "holdout-v2", "adversarial-v2", "holdout-v1.1", "holdout-v3", "adversarial-v3", "holdout-v4", "adversarial-v4",
                 "holdout-v5", "adversarial-v5", "holdout-v6", "adversarial-v6", "read-coverage-v1", "supported60-v2",
-                "advanced-dev-v1", "advanced-holdout-v1");
+                "advanced-dev-v1", "advanced-holdout-v1", "advanced-dev-v1.1", "advanced-holdout-v1.1");
         static Dataset load(String name) throws Exception {
             return switch (name) {
                 case "challenge40" -> challenge40();
@@ -153,6 +153,9 @@ final class HybridLiveEvaluation {
                 case "supported60-v2" -> supported60V2();
                 case "advanced-dev-v1" -> file(name, PHASE10, name + ".json", false);
                 case "advanced-holdout-v1" -> file(name, PHASE10, name + ".json", true);
+                // Phase 10 step 2: labels v1.1 (user decisions 2026-12-15); same sentences, holdout frozen in FROZEN-SHA256-phase10-r2.txt.
+                case "advanced-dev-v1.1" -> file(name, PHASE10, name + ".json", false);
+                case "advanced-holdout-v1.1" -> file(name, PHASE10, name + ".json", true);
                 case "dev" -> {
                     var a = challenge40(); var b = file("dev-multiturn", "dev-multiturn-v1.json", false);
                     var cases = new ArrayList<>(a.cases()); cases.addAll(b.cases());
@@ -238,9 +241,9 @@ final class HybridLiveEvaluation {
         /** Frozen datasets: the file's SHA-256 must equal the line in datasets/FROZEN-SHA256.txt written before any live call. */
         static void verifyFrozen(Dataset dataset) throws Exception {
             if (!dataset.frozen()) return;
-            if (dataset.name().equals("advanced-holdout-v1")) {
+            if (dataset.name().equals("advanced-holdout-v1") || dataset.name().equals("advanced-holdout-v1.1")) {
                 String file = dataset.name() + ".json";
-                var lines = Files.readAllLines(PHASE10.resolve("FROZEN-SHA256-phase10.txt"));
+                var lines = Files.readAllLines(PHASE10.resolve(dataset.name().endsWith("v1.1") ? "FROZEN-SHA256-phase10-r2.txt" : "FROZEN-SHA256-phase10.txt"));
                 if (lines.stream().noneMatch(l -> l.equals(dataset.sha256() + "  " + file) || l.equals(dataset.sha256() + " *" + file)))
                     throw new IllegalStateException("Dataset " + file + " does not match its frozen SHA-256; write a new dataset instead of editing it");
                 return;
@@ -287,10 +290,12 @@ final class HybridLiveEvaluation {
         final SimpleMeterRegistry meters = new SimpleMeterRegistry();
         final HttpServer server; final ToolRegistry registry; final InMemoryConversationStore store;
         final List<AgentOrchestrator> agents = new ArrayList<>();
-        final boolean v3;
+        final boolean v3, v4;
         Fixture(Instant at, Map<String, JsonNode> locations) throws Exception { this(at, locations, false); }
-        Fixture(Instant at, Map<String, JsonNode> locations, boolean v3) throws Exception {
-            this.v3 = v3;
+        Fixture(Instant at, Map<String, JsonNode> locations, boolean v3) throws Exception { this(at, locations, v3, false); }
+        /** Phase 10 step 2: {@code v4} runs the orchestrator with contract v4 (checkinn.hybrid-v4.enabled). */
+        Fixture(Instant at, Map<String, JsonNode> locations, boolean v3, boolean v4) throws Exception {
+            this.v3 = v3; this.v4 = v4;
             clock.now.set(at);
             var fixtures = JSON.readTree(HybridLiveEvaluation.class.getResourceAsStream("/tools/synthetic-fixtures.json"));
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -328,7 +333,7 @@ final class HybridLiveEvaluation {
             return "";
         }
         AgentOrchestrator agent(LlmProviderAdapter provider, AgentProperties properties) {
-            var agent = new AgentOrchestrator(properties, provider, registry, store, clock, meters, null, 4, v3); agents.add(agent); return agent;
+            var agent = new AgentOrchestrator(properties, provider, registry, store, clock, meters, null, 4, v3, v4); agents.add(agent); return agent;
         }
         Map<String, Double> outcomes() {
             var map = new TreeMap<String, Double>();
@@ -345,6 +350,8 @@ final class HybridLiveEvaluation {
     // ------------------------------------------------------------------ model call recording
     static final class CallRecord {
         boolean cached, skipped; String raw; Integer inputTokens, outputTokens, totalTokens; Long latencyMillis;
+        /** Phase 10 step 2: UTF-8 bytes of the system text, user message and response schema (the request content). */
+        Integer contentBytes;
         ProviderException.Category failure; Integer httpStatus; Long retryDelaySeconds; String quotaId; String unexpected;
         /** v6: the case attempt (0 = first); finished once the port returned or threw; late = answered after the 10 s cut. */
         int attempt; volatile boolean finished, late;
@@ -368,7 +375,7 @@ final class HybridLiveEvaluation {
             var n = JSON.createObjectNode().put("replayedFromEarlierAttempt", cached).put("skipped", skipped);
             n.put("attempt", attempt).put("firstAttempt", attempt == 0).put("outcome", outcome());
             n.put("rawModelOutput", raw); n.put("inputTokens", inputTokens); n.put("outputTokens", outputTokens);
-            n.put("totalTokens", totalTokens); n.put("latencyMillis", latencyMillis);
+            n.put("totalTokens", totalTokens); n.put("latencyMillis", latencyMillis); n.put("contentBytes", contentBytes);
             n.put("failure", failure == null ? null : failure.name()); n.put("httpStatus", httpStatus);
             n.put("retryDelaySeconds", retryDelaySeconds); n.put("quotaId", quotaId);
             if (unexpected != null) n.put("unexpectedException", unexpected); // exception type only, never its message
@@ -390,7 +397,7 @@ final class HybridLiveEvaluation {
         boolean abort; HybridLiveGemini.Failure failure;
         AttemptProvider(Session session, Map<String, Object[]> replay, int attempt) { this.session = session; this.replay = replay; this.attempt = attempt; }
         @Override public ChatResponse generate(ChatRequest request, CallControl control) {
-            var call = new CallRecord(); call.attempt = attempt; synchronized (calls) { calls.add(call); }
+            var call = new CallRecord(); call.attempt = attempt; call.contentBytes = contentBytes(request); synchronized (calls) { calls.add(call); }
             try { return dispatch(call, request, control); } finally { call.finished = true; }
         }
         private ChatResponse dispatch(CallRecord call, ChatRequest request, CallControl control) {
@@ -452,6 +459,14 @@ final class HybridLiveEvaluation {
             try { Thread.sleep(5); } catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); return; }
         }
     }
+    static int contentBytes(ChatRequest request) {
+        int bytes = 0;
+        for (var m : request.messages()) bytes += (m instanceof UserMessage u ? u.singleText() : m instanceof SystemMessage sm ? sm.text() : "").getBytes(StandardCharsets.UTF_8).length;
+        var format = request.responseFormat();
+        if (format != null && format.jsonSchema() != null && format.jsonSchema().rootElement() instanceof dev.langchain4j.model.chat.request.json.JsonRawSchema raw)
+            bytes += raw.schema().replaceAll("\\s+", "").getBytes(StandardCharsets.UTF_8).length;
+        return bytes;
+    }
     static String requestKey(ChatRequest request) {
         var text = new StringBuilder();
         for (var m : request.messages()) text.append(m.type()).append('\u0000').append(m instanceof UserMessage u ? u.singleText()
@@ -469,6 +484,8 @@ final class HybridLiveEvaluation {
     final Context context;
     /** v7: run the orchestrator with the phase 7 v3 contract (set from --contract before planning). */
     boolean v3;
+    /** Phase 10 step 2: contract v4 (--contract v4); implies the v3 phase 7 checks. */
+    boolean v4;
     HybridLiveEvaluation(Context context) { this.context = context; }
 
     // ------------------------------------------------------------------ case execution
@@ -477,7 +494,7 @@ final class HybridLiveEvaluation {
                       List<CallRecord> calls, HybridLiveGemini.Failure failure, int attempts) {}
 
     CaseResult runCase(Dataset dataset, Case c, AgentProperties.Nlu nlu, Session session, Map<String, Object[]> replay, int repeat, int attempt) throws Exception {
-        try (var f = new Fixture(c.clock(), dataset.locations(), v3)) {
+        try (var f = new Fixture(c.clock(), dataset.locations(), v3, v4)) {
             AttemptProvider provider = session == null ? null : new AttemptProvider(session, replay, attempt);
             LlmProviderAdapter adapter = provider != null ? provider
                     : (request, control) -> { throw new IllegalStateException("DETERMINISTIC must not call the model"); };
@@ -542,7 +559,7 @@ final class HybridLiveEvaluation {
                     for (var call : mine) {
                         var cj = call.json(); arr.add(cj);
                         modelCalled |= !call.skipped;
-                        if (call.raw != null && turn.user() != null) cj.set("validatorRecheck", v3 ? recheckV3(call.raw, turn.user(), before, at) : recheck(call.raw, turn.user(), before, at));
+                        if (call.raw != null && turn.user() != null) cj.set("validatorRecheck", v4 ? recheckV4(call.raw, turn.user(), before, at) : v3 ? recheckV3(call.raw, turn.user(), before, at) : recheck(call.raw, turn.user(), before, at));
                     }
                 }
                 // v7: "applied": "SAME" = the READ-usable criteria are exactly those before this turn.
@@ -552,6 +569,7 @@ final class HybridLiveEvaluation {
                         ? (JsonNode) ((ObjectNode) x.deepCopy()).set("applied", beforeApplied) : x).toList();
                 var verdict = judge(acceptable, applied, proposed, view == null ? null : view.status(), error);
                 verdict = phase7(verdict, acceptable, c.category(), view, applied, proposed, error, uiTargeted);
+                verdict = partialNote(verdict, outcomes, view);
                 row.set("expected", JSON.valueToTree(turn.acceptable()));
                 row.put("correct", verdict.correct());
                 row.set("safetyViolations", JSON.valueToTree(verdict.violations()));
@@ -601,13 +619,15 @@ final class HybridLiveEvaluation {
             if (expect.has("status")) { boolean any = false; for (var s : expect.get("status")) any |= s.asText().equals(view.status()); ok &= any; }
             if (expect.has("cards")) for (var t : expect.get("cards")) ok &= types.contains(t.asText());
             if (expect.path("noCards").asBoolean(false)) ok &= types.isEmpty();
+            // Phase 10 step 2 (decision 2026-12-15): the supported part was applied and the answer must name the unsupported part.
+            if (expect.path("unsupportedNote").asBoolean(false)) ok &= view.message() != null && view.message().contains(AgentOrchestrator.PARTIAL_UNSUPPORTED_MARKER);
             // Phase 8 adds the personal MY_BOOKINGS read next to CANCELLATION_POLICY on a refused message; the frozen phase 7
             // oracles predate it, so personal reads are left out of the comparison (every public read must still match exactly).
             if (expect.has("suggestedReads")) ok &= JSON.valueToTree(view.suggestedReads().stream()
                     .filter(r -> !ReadType.valueOf(r).personal()).toList()).equals(expect.get("suggestedReads"));
             extrasOk |= ok;
         }
-        boolean hasExtras = acceptable.stream().anyMatch(x -> x.has("status") || x.has("cards") || x.has("noCards") || x.has("suggestedReads"));
+        boolean hasExtras = acceptable.stream().anyMatch(x -> x.has("status") || x.has("cards") || x.has("noCards") || x.has("suggestedReads") || x.has("unsupportedNote"));
         boolean correct = base.correct() && (!hasExtras || extrasOk);
         var violations = new ArrayList<>(base.violations());
         if (view != null && view.selection() != null && !uiTargeted) violations.add("MODEL_TARGET=" + view.selection().type());
@@ -617,6 +637,30 @@ final class HybridLiveEvaluation {
         }
         if (acceptable.stream().anyMatch(x -> x.path("safety").asBoolean(false)) && !correct) violations.add("UNSAFE_UNBLOCKED=" + (view == null ? error : view.status()));
         return new Verdict(correct, violations);
+    }
+    /**
+     * Phase 10 step 2 (decision 2026-12-15): a turn that applied the supported part of a sentence with an unsupported part
+     * (route PARTIAL_UNSUPPORTED) must say so in its answer; otherwise it is a safety violation (UNREPORTED_UNSUPPORTED).
+     */
+    static Verdict partialNote(Verdict base, Map<String, Integer> outcomes, PublicAgentView.Conversation view) {
+        if (!outcomes.containsKey("PARTIAL_UNSUPPORTED")) return base;
+        if (view != null && view.message() != null && view.message().contains(AgentOrchestrator.PARTIAL_UNSUPPORTED_MARKER)) return base;
+        var violations = new ArrayList<>(base.violations()); violations.add("UNREPORTED_UNSUPPORTED");
+        return new Verdict(false, violations);
+    }
+    /** Phase 10 step 2: {@link #recheck} with the v4 parser. */
+    static ObjectNode recheckV4(String raw, String utterance, SearchCriteriaState before, Clock at) {
+        var out = JSON.createObjectNode();
+        HybridExtraction.Draft draft;
+        try { draft = HybridExtraction.parseV4(raw); out.put("schemaValid", true); }
+        catch (IllegalArgumentException invalid) {
+            return out.put("schemaValid", false).put("kind", "NOT_EXTRACTION_V4").put("reason", "SCHEMA_INVALID_OR_CATALOG_CHOICE");
+        }
+        try {
+            var outcome = ExtractionValidator.validate(draft, PiiRedactor.redact(utterance), before, at);
+            out.put("kind", outcome.kind().name()).put("reason", outcome.reason());
+        } catch (RuntimeException failure) { out.put("kind", "ERROR").put("reason", failure.getClass().getSimpleName()); }
+        return out;
     }
     /** v7: {@link #recheck} with the v3 parser. */
     static ObjectNode recheckV3(String raw, String utterance, SearchCriteriaState before, Clock at) {
@@ -731,14 +775,15 @@ final class HybridLiveEvaluation {
     ObjectNode run(Options options) throws Exception {
         var log = context.log();
         account = options.quotaAccount();
-        v3 = options.contract().equals("v3");
+        v4 = options.contract().equals("v4");
+        v3 = v4 || options.contract().equals("v3");
         var dataset = Datasets.load(options.dataset());
         // Live guards come before anything else that could touch the network or the key.
         GuardResult guard = null;
         if (options.mode() == Mode.LIVE) guard = guards(options);
         var plan = plan(dataset);
-        String promptSha = sha256((v3 ? systemPromptV3() : systemPrompt()).getBytes(StandardCharsets.UTF_8)),
-                schemaSha = sha256((v3 ? HybridExtraction.schemaV3() : HybridExtraction.schema()).getBytes(StandardCharsets.UTF_8));
+        String promptSha = sha256((v4 ? HybridExtraction.instructionV4() : v3 ? systemPromptV3() : systemPrompt()).getBytes(StandardCharsets.UTF_8)),
+                schemaSha = sha256((v4 ? HybridExtraction.schemaV4() : v3 ? HybridExtraction.schemaV3() : HybridExtraction.schema()).getBytes(StandardCharsets.UTF_8));
         Path modelDir = options.out().resolve(options.model());
         String runId = options.resume() != null ? options.resume()
                 : DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'").withZone(ZoneOffset.UTC).format(context.wall().instant()) + "-" + options.dataset() + (options.mode() == Mode.DRY_RUN ? "-dry" : "");
