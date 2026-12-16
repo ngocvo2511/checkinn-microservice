@@ -49,7 +49,7 @@ final class HybridLiveEvaluation {
     static final String OWNER = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
     static final String VERSION = "hybrid-live-eval-v7"; // v7: --contract v3, select/read turns, phase 7 checks (MODEL_TARGET, NON_CATALOG_CODE, UNSAFE_UNBLOCKED)
     // v6 ("hybrid-live-eval-v6"): timeout retries, per-call outcomes, gate 5a/5b (v5: datasets of live-eval v5; v3: ledger per quota account)
-    static final int REQUESTS_PER_MINUTE = 10, RPD_RESERVE = 20, MAX_RETRIES = 2, QUOTA_STOP = 3;
+    static final int REQUESTS_PER_MINUTE = 10, RPD_RESERVE = 20, MAX_RETRIES = Boolean.getBoolean("phase10.singleAttempt") ? 0 : 2, QUOTA_STOP = Boolean.getBoolean("phase10.singleAttempt") ? 1 : 3;
     static final Duration GAP = Duration.ofSeconds(6), MAX_RETRY_WAIT = Duration.ofMinutes(5);
     /** The orchestrator's model timeout (never relaxed) and the turn deadline used for the live runs. */
     static final Duration MODEL_TIMEOUT = Duration.ofSeconds(10), TURN_DEADLINE = Duration.ofSeconds(30);
@@ -796,6 +796,14 @@ final class HybridLiveEvaluation {
         v4 = options.contract().equals("v4");
         v3 = v4 || options.contract().equals("v3");
         var dataset = Datasets.load(options.dataset());
+        // Phase 10 regression diagnosis: select an existing frozen case, never rewrite its input/label.
+        String caseIdFilter = System.getProperty("phase10.caseId", "");
+        if (!caseIdFilter.isEmpty()) {
+            if (!Boolean.getBoolean("phase10.singleAttempt")) throw new IllegalArgumentException("Case diagnosis requires single-attempt mode");
+            var selected = dataset.cases().stream().filter(c -> c.id().equals(caseIdFilter)).toList();
+            if (selected.size() != 1) throw new IllegalArgumentException("Case diagnosis requires one existing dataset case");
+            dataset = new Dataset(dataset.name(), dataset.split(), dataset.sha256(), dataset.locations(), selected, dataset.frozen());
+        }
         // Live guards come before anything else that could touch the network or the key.
         GuardResult guard = null;
         if (options.mode() == Mode.LIVE) guard = guards(options);
@@ -812,7 +820,7 @@ final class HybridLiveEvaluation {
             if (!manifest.path("mode").asText().equals(options.mode().name()) || !manifest.path("model").asText().equals(options.model())
                     || !manifest.path("dataset").asText().equals(dataset.name()) || !manifest.path("datasetSha256").asText().equals(dataset.sha256())
                     || !manifest.path("promptSha256").asText().equals(promptSha) || !manifest.path("schemaSha256").asText().equals(schemaSha)
-                    || manifest.path("repeats").asInt() != options.repeats())
+                    || manifest.path("repeats").asInt() != options.repeats() || manifest.path("maxCaseRetries").asInt(2) != MAX_RETRIES || !manifest.path("caseIdFilter").asText("").equals(caseIdFilter))
                 throw new IllegalStateException("Resume refused: run manifest differs (mode/model/dataset/prompt/schema/repeats)");
             try (var files = Files.list(runDir.resolve("cases"))) { files.forEach(p -> done.add(p.getFileName().toString().replace(".json", ""))); }
         }
@@ -837,7 +845,7 @@ final class HybridLiveEvaluation {
             var manifest = JSON.createObjectNode().put("version", VERSION).put("runId", runId).put("mode", options.mode().name())
                     .put("model", options.model()).put("dataset", dataset.name()).put("split", dataset.split()).put("datasetSha256", dataset.sha256())
                     .put("promptSha256", promptSha).put("schemaSha256", schemaSha).put("repeats", options.repeats())
-                    .put("plannedPerRepeatExpected", plan.perRepeatExpected()).put("plannedPerRepeatUpperBound", plan.perRepeatUpperBound())
+                    .put("maxCaseRetries", MAX_RETRIES).put("caseIdFilter", caseIdFilter).put("plannedPerRepeatExpected", plan.perRepeatExpected()).put("plannedPerRepeatUpperBound", plan.perRepeatUpperBound())
                     .put("startedAt", context.wall().instant().toString()).put("quotaAccount", options.quotaAccount()).put("contract", options.contract())
                     .put("path", "PublicAgentApplication -> AgentOrchestrator(nlu=HYBRID) -> " + (options.mode() == Mode.LIVE ? "GeminiLlmProviderAdapter (runtime gates, journal)" : "dry-run model (CLARIFY draft)") + "; loopback READ server; fixed MutableClock")
                     .put("pacing", "sequential, concurrency 1, <=" + REQUESTS_PER_MINUTE + " RPM, >=" + GAP.toSeconds() + "s gap, TPM at input+output caps")

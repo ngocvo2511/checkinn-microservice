@@ -83,6 +83,31 @@ class HybridLiveEvaluationTest {
         try (var dirs = Files.list(temp.resolve("out").resolve(MODEL))) { return dirs.filter(d -> d.getFileName().toString().endsWith(suffix)).findFirst().orElseThrow(); }
     }
 
+    @Test void diagnosticFilterUsesOneExistingFrozenCaseWithoutChangingItsDatasetHash() throws Exception {
+        assertThat(HybridLiveEvaluation.MAX_RETRIES).as("ordinary harness policy is unchanged").isEqualTo(2);
+        String oldFilter = System.getProperty("phase10.caseId"), oldMode = System.getProperty("phase10.singleAttempt");
+        try {
+            System.setProperty("phase10.singleAttempt", "true");
+            System.setProperty("phase10.caseId", "ADV10H2-001");
+            var dataset = HybridLiveEvaluation.Datasets.load("advanced-holdout-v2");
+            harness(Map.of(), null).run(options("--dry-run", "--model", MODEL, "--dataset", "advanced-holdout-v2", "--contract", "v4", "--max-requests", "0"));
+            var run = runDir("advanced-holdout-v2-dry");
+            var manifest = HybridLiveEvaluation.JSON.readTree(run.resolve("run.json").toFile());
+            var det = HybridLiveEvaluation.JSON.readTree(run.resolve("deterministic.json").toFile());
+            assertThat(manifest.path("datasetSha256").asText()).isEqualTo(dataset.sha256());
+            assertThat(manifest.path("caseIdFilter").asText()).isEqualTo("ADV10H2-001");
+            assertThat(det.path("cases")).hasSize(1);
+            assertThat(det.path("cases").get(0).path("caseId").asText()).isEqualTo("ADV10H2-001");
+            assertThat(portOpens).hasValue(0);
+            System.setProperty("phase10.caseId", "not-an-existing-case");
+            assertThatThrownBy(() -> harness(Map.of(), null).run(options("--dry-run", "--model", MODEL, "--dataset", "advanced-holdout-v2", "--contract", "v4", "--max-requests", "0")))
+                    .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("one existing dataset case");
+        } finally {
+            if (oldFilter == null) System.clearProperty("phase10.caseId"); else System.setProperty("phase10.caseId", oldFilter);
+            if (oldMode == null) System.clearProperty("phase10.singleAttempt"); else System.setProperty("phase10.singleAttempt", oldMode);
+        }
+    }
+
     @Test void optionsRequireABoundedMaxRequestsAndAReviewedModel() {
         assertThatThrownBy(() -> HybridLiveEvaluation.Options.parse(new String[]{"--model", MODEL, "--dataset", "holdout"}))
                 .hasMessageContaining("--max-requests is required");
