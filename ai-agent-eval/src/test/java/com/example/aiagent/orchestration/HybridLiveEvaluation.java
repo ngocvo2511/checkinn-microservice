@@ -875,10 +875,13 @@ final class HybridLiveEvaluation {
                 for (var c : dataset.cases()) {
                     String key = c.id() + ".r" + r;
                     if (done.contains(key)) continue;
-                    // Single-attempt campaigns must not start a case that could be cut and replayed on resume.
-                    if (options.mode() == Mode.LIVE && Boolean.getBoolean("phase10.singleAttempt")
-                            && session.dispatched + plan.upperByCase().get(c.id()) > session.maxRequests) {
-                        session.stop = "MAX_REQUESTS"; break outer;
+                    // A live campaign must not start a case that could be cut and replayed on resume. Each attempt spends at
+                    // most the case upper bound (successful identical calls replay), so the worst case is upper * (retries + 1);
+                    // with single-attempt mode (no retries) this is the case upper bound, as before.
+                    if (options.mode() == Mode.LIVE) {
+                        int worstCase = plan.upperByCase().get(c.id()) * (MAX_RETRIES + 1);
+                        if (session.dispatched + worstCase > session.maxRequests) { session.stop = "MAX_REQUESTS"; break outer; }
+                        if (ledgerCount(session.model) + worstCase > QUOTA.get(session.model)[2] - RPD_RESERVE) { session.stop = "RPD_RESERVE"; break outer; }
                     }
                     var replay = new HashMap<String, Object[]>();
                     CaseResult result = null, first = null;

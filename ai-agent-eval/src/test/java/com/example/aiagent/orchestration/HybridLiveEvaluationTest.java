@@ -162,10 +162,19 @@ class HybridLiveEvaluationTest {
         assertThat(port.calls).hasValue(0);
         assertThat(logs).anyMatch(l -> l.contains("planned model requests per repeat"));
         // v3 --allow-partial: the plan may exceed one process ceiling; the session still stops at --max-requests (resumable).
+        // Phase 10 step 3b r2: a case is admitted only when its worst case (upper bound x (retries + 1)) fits the session, so
+        // the first case is not started and cut mid-way: nothing is sent instead of two requests of an unfinished case.
         Files.delete(temp.resolve("ledger.log"));
+        assertThat(HybridLiveEvaluation.MAX_RETRIES).isEqualTo(2);
         var partial = harness(liveEnv(), port).run(options("--model", MODEL, "--dataset", "dev-multiturn", "--max-requests", "2", "--allow-partial"));
         assertThat(partial.path("stopReason").asText()).isEqualTo("MAX_REQUESTS");
-        assertThat(port.calls).hasValue(2);
+        assertThat(port.calls).hasValue(0);
+        assertThat(Files.exists(temp.resolve("ledger.log"))).isFalse();
+        // With room for the whole worst case, cases run and the session still stops at a case boundary.
+        var admitted = harness(liveEnv(), port).run(options("--model", MODEL, "--dataset", "dev-multiturn", "--max-requests", "20", "--allow-partial",
+                "--resume", runDir("-dev-multiturn").getFileName().toString()));
+        assertThat(port.calls.get()).isPositive().isLessThanOrEqualTo(20);
+        assertThat(admitted.path("stopReason").asText()).isIn("MAX_REQUESTS", "COMPLETED");
     }
     @Test void quotaAccountKeepsItsOwnLedgerSoAnotherKeysRequestsDoNotCount() throws Exception {
         dryRun("dev-multiturn");

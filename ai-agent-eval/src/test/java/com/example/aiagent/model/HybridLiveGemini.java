@@ -95,6 +95,7 @@ public final class HybridLiveGemini {
                 catch (ProviderException typed) {
                     String body = transport.errorBody();
                     failure = new Failure(typed.category(), transport.observedStatus(), retryDelay(body, transport.retryAfter()), quotaId(body));
+                    if (typed.category() == ProviderException.Category.BUDGET_EXCEEDED) budgetDiagnostic(journalDirectory, segment, typed);
                     close(); // the adapter already wrote STOP; a new journal segment opens on the next call
                     throw typed;
                 }
@@ -103,6 +104,28 @@ public final class HybridLiveGemini {
             @Override public boolean leaks(String text) { String k = key.get(); return text != null && k != null && !k.isBlank() && text.contains(k); }
             @Override public void close() { if (adapter != null) { try { adapter.close(); } finally { adapter = null; } } }
         };
+    }
+
+    /**
+     * Phase 10 step 3b r2 diagnosis (eval only): where a BUDGET_EXCEEDED was thrown. Records the wall time, the journal
+     * segment, whether the model thread was interrupted, and the application stack frames of the exception. No key, header,
+     * URL, request or response content is written.
+     */
+    static void budgetDiagnostic(Path journalDirectory, int segment, ProviderException typed) {
+        // An interrupted thread would close an interruptible file channel; clear the flag for this write and restore it after.
+        boolean interrupted = Thread.interrupted();
+        try {
+            var frames = new StringBuilder();
+            for (var frame : typed.getStackTrace())
+                if (frame.getClassName().startsWith("com.example.aiagent."))
+                    frames.append(frame.getClassName().substring("com.example.aiagent.".length())).append('.').append(frame.getMethodName())
+                            .append(':').append(frame.getLineNumber()).append(' ');
+            String line = java.time.Instant.now() + "|segment=" + segment + "|interrupted=" + interrupted
+                    + "|frames=" + frames.toString().strip() + System.lineSeparator();
+            java.nio.file.Files.writeString(journalDirectory.resolve("budget-diagnostics.log"), line, java.nio.charset.StandardCharsets.UTF_8,
+                    java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+        } catch (Exception ignored) { /* diagnosis must never change the call outcome */ }
+        finally { if (interrupted) Thread.currentThread().interrupt(); }
     }
 
     /** google.rpc.RetryInfo retryDelay ("37s", "1.5s") from a sanitized error body, else a numeric Retry-After header. */

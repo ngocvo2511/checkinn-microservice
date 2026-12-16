@@ -64,4 +64,14 @@ class HybridLiveGeminiTest {
         for (int i = 1; i < starts.size(); i++) assertThat(starts.get(i) - starts.get(i - 1)).isGreaterThanOrEqualTo(Duration.ofSeconds(6).toNanos());
         for (long s : starts) assertThat(starts.stream().filter(t -> t >= s && t < s + Duration.ofMinutes(1).toNanos()).count()).isLessThanOrEqualTo(10);
     }
+
+    @Test void budgetDiagnosticRecordsTheThrowSiteOnAnInterruptedThreadAndRestoresTheInterrupt(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        var denied = new ProviderException(ProviderException.Category.BUDGET_EXCEEDED);
+        Thread.currentThread().interrupt();
+        try { HybridLiveGemini.budgetDiagnostic(dir, 7, denied); }
+        finally { assertThat(Thread.interrupted()).as("interrupt restored").isTrue(); }
+        String line = java.nio.file.Files.readString(dir.resolve("budget-diagnostics.log"));
+        assertThat(line).contains("|segment=7|interrupted=true|frames=")
+                .contains("model.HybridLiveGeminiTest.budgetDiagnosticRecordsTheThrowSiteOnAnInterruptedThreadAndRestoresTheInterrupt:");
+    }
 }
