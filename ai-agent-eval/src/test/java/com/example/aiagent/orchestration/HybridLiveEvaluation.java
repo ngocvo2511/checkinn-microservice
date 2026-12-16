@@ -875,6 +875,11 @@ final class HybridLiveEvaluation {
                 for (var c : dataset.cases()) {
                     String key = c.id() + ".r" + r;
                     if (done.contains(key)) continue;
+                    // Single-attempt campaigns must not start a case that could be cut and replayed on resume.
+                    if (options.mode() == Mode.LIVE && Boolean.getBoolean("phase10.singleAttempt")
+                            && session.dispatched + plan.upperByCase().get(c.id()) > session.maxRequests) {
+                        session.stop = "MAX_REQUESTS"; break outer;
+                    }
                     var replay = new HashMap<String, Object[]>();
                     CaseResult result = null, first = null;
                     var failedAttempts = JSON.createArrayNode();

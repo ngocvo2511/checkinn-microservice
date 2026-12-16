@@ -108,6 +108,21 @@ class HybridLiveEvaluationTest {
         }
     }
 
+    @Test void singleAttemptReservesEnoughSessionCapacityForTheWholeCase() throws Exception {
+        dryRun("dev-multiturn");
+        var port = new Scripted(ALWAYS_CLARIFY);
+        String previous = System.getProperty("phase10.singleAttempt");
+        try {
+            System.setProperty("phase10.singleAttempt", "true");
+            var result = harness(liveEnv(), port).run(options("--model", MODEL, "--dataset", "dev-multiturn", "--max-requests", "1", "--allow-partial"));
+            assertThat(result.path("stopReason").asText()).isEqualTo("MAX_REQUESTS");
+            assertThat(port.calls).hasValue(0);
+            assertThat(Files.exists(temp.resolve("ledger.log"))).isFalse();
+        } finally {
+            if (previous == null) System.clearProperty("phase10.singleAttempt"); else System.setProperty("phase10.singleAttempt", previous);
+        }
+    }
+
     @Test void optionsRequireABoundedMaxRequestsAndAReviewedModel() {
         assertThatThrownBy(() -> HybridLiveEvaluation.Options.parse(new String[]{"--model", MODEL, "--dataset", "holdout"}))
                 .hasMessageContaining("--max-requests is required");
