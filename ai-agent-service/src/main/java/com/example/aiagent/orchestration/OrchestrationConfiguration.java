@@ -35,8 +35,11 @@ class OrchestrationConfiguration {
             @Value("${checkinn.model-calls.max-concurrent:" + AgentOrchestrator.DEFAULT_MAX_CONCURRENT_MODEL_CALLS + "}") int maxConcurrentModelCalls,
             // Phase 7: HYBRID extraction contract v3 (question types, catalog filters); false = contract v2 unchanged.
             // Environment: CHECKINN_HYBRID_V3_ENABLED. Only read when checkinn.agent.nlu=HYBRID (DETERMINISTIC never calls a model).
-            @Value("${checkinn.hybrid-v3.enabled:false}") boolean hybridV3) {
-        return new AgentOrchestrator(effective(properties, provider), provider, registry, store, clock, meters, tracer, maxConcurrentModelCalls, hybridV3);
+            @Value("${checkinn.hybrid-v3.enabled:false}") boolean hybridV3,
+            // Phase 10 step 2: HYBRID extraction contract v4 (computed relative changes, partial apply with a stated unsupported
+            // part, masked two-line history); default off. Environment: CHECKINN_HYBRID_V4_ENABLED. Takes precedence over v3.
+            @Value("${checkinn.hybrid-v4.enabled:false}") boolean hybridV4) {
+        return new AgentOrchestrator(effective(properties, provider), provider, registry, store, clock, meters, tracer, maxConcurrentModelCalls, hybridV3, hybridV4);
     }
     /**
      * Phase 8 personal booking transport (same trusted Gateway origin as the READ tools, caller's bearer per call). The write

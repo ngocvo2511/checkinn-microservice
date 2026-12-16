@@ -16,8 +16,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Phase 7: a HYBRID request must pass the adapter's conservative input admission (2 tokens per UTF-8 wire byte + 1024,
- * at most 16384) on the real runtime path; a request over it is refused locally (BUDGET_EXCEEDED) and never sent.
+ * Phase 7: a HYBRID request must pass the adapter's input admission on the real runtime path; a request over it is refused
+ * locally (BUDGET_EXCEEDED) and never sent. Phase 10 step 2 (decision 2026-12-15): the admission is UTF-8 wire bytes + 1024
+ * framing tokens, at most 16384 (one token never covers less than one byte; measured real use is about 0.13 token per byte).
  */
 class HybridWireBudgetTest {
     Path directory, journal; final SimpleMeterRegistry meters = new SimpleMeterRegistry();
@@ -39,7 +40,9 @@ class HybridWireBudgetTest {
         catch (ProviderException failure) {
             assertThat(failure.category()).as("wire bytes " + bytes.get()).isNotEqualTo(ProviderException.Category.BUDGET_EXCEEDED);
         } finally { provider.close(); }
-        System.out.println("wire bytes=" + bytes.get() + " conservative bound=" + (2 * bytes.get() + 1024));
+        long bound = GeminiLlmProviderAdapter.admissionBound(bytes.get());
+        System.out.println("wire bytes=" + bytes.get() + " admission bound=" + bound + " margin=" + (16384 - bound));
+        assertThat(bound).isLessThanOrEqualTo(16384);
         return bytes.get();
     }
     @Test void v2RequestIsAdmitted() {
@@ -58,5 +61,18 @@ class HybridWireBudgetTest {
     }
     @Test void v3RequestIsAdmitted() {
         assertThat(admitted(HybridExtraction.requestV3(SENTENCE, LocalDate.of(2026, 11, 22), null))).isPositive();
+    }
+    /** v4 worst case: the longest history (two 200-character lines) and every criteria key at its longest still fit. */
+    @Test void v4RequestWithTheLongestHistoryAndFullCriteriaIsAdmitted() {
+        var criteria = new com.fasterxml.jackson.databind.ObjectMapper().createObjectNode()
+                .put("cityName", "Thành phố Hồ Chí Minh".repeat(5)).put("hotelName", "Khách sạn Tổng Hợp Dài Tên ".repeat(4).strip())
+                .put("checkIn", "2026-12-20").put("checkOut", "2026-12-25").put("adults", 40).put("children", 40).put("rooms", 40)
+                .put("minPrice", 999_999_999).put("maxPrice", 1_999_999_999);
+        criteria.putArray("starRatings").add(1).add(2).add(3).add(4).add(5);
+        String line = "Đường Nguyễn Thị Minh Khai, quận Ba Đình — tìm khách sạn ".repeat(8);
+        var history = java.util.List.of(new HybridExtraction.RecentTurn(true, line), new HybridExtraction.RecentTurn(false, line));
+        String sentence = SENTENCE + " " + "và thêm một vài yêu cầu khác nữa ".repeat(10);
+        long bytes = admitted(HybridExtraction.requestV4(sentence, LocalDate.of(2026, 11, 22), criteria, history));
+        assertThat(bytes).isPositive();
     }
 }

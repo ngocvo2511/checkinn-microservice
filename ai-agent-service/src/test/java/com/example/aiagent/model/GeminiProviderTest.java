@@ -167,6 +167,12 @@ class GeminiProviderTest {
         var provider = provider(fake); error(() -> provider.fixture("text-v1", control()), BUDGET_EXCEEDED);
         error(() -> provider.fixture("text-v1", control()), BUDGET_EXCEEDED); assertThat(fake.calls).hasValue(1);
     }
+    /** Decision 2026-12-16: thinking tokens counted in totalTokenCount above the output cap do not fail the call. */
+    @Test void thinkingTokensAboveTheOutputCapAreAccepted() {
+        var fake = new FakeExchange(); fake.raw = text().replace("\"totalTokenCount\":20", "\"totalTokenCount\":1520,\"thoughtsTokenCount\":1500");
+        var result = provider(fake).fixture("text-v1", control());
+        assertThat(result.tokenUsage().totalTokenCount()).isEqualTo(1520);
+    }
     @Test void estimatedInputCapRejectsBeforeHttp() {
         var fake = new FakeExchange();
         var provider = new GeminiLlmProviderAdapter(agent(), limits("max-input-tokens=1024"), meters, "synthetic-noncredential", fake, new GeminiBudget());

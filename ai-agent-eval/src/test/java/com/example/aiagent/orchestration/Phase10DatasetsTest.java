@@ -13,7 +13,7 @@ import static org.assertj.core.api.Assertions.*;
  */
 class Phase10DatasetsTest {
     static final ObjectMapper JSON = new ObjectMapper();
-    static final List<String> PHASE10 = List.of("advanced-dev-v1", "advanced-holdout-v1");
+    static final List<String> PHASE10 = List.of("advanced-dev-v1", "advanced-holdout-v1", "advanced-dev-v1.1", "advanced-holdout-v1.1", "advanced-holdout-v2");
 
     @Test void phase10DatasetsLoadAndOnlyTheHoldoutIsFrozen() throws Exception {
         var dev = HybridLiveEvaluation.Datasets.load("advanced-dev-v1");
@@ -27,6 +27,31 @@ class Phase10DatasetsTest {
             dataset.cases().forEach(c -> categories.add(c.category().substring(0, 2)));
             assertThat(categories).as(dataset.name()).containsExactly("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11");
         }
+    }
+
+    /**
+     * Step 2: labels v1.1 keep every case, turn and sentence of v1 (only labels change), carry no pending decision, and the
+     * v1.1 holdout matches FROZEN-SHA256-phase10-r2.txt (written before the first step 2 live call).
+     */
+    @Test void labelsV11KeepTheSentencesAndTheHoldoutIsFrozen() throws Exception {
+        for (String split : List.of("dev", "holdout")) {
+            var v1 = JSON.readTree(Files.readAllBytes(HybridLiveEvaluation.PHASE10.resolve("advanced-" + split + "-v1.json")));
+            var v11 = JSON.readTree(Files.readAllBytes(HybridLiveEvaluation.PHASE10.resolve("advanced-" + split + "-v1.1.json")));
+            assertThat(v11.path("cases").size()).isEqualTo(v1.path("cases").size());
+            for (int i = 0; i < v1.path("cases").size(); i++) {
+                var a = v1.path("cases").get(i); var b = v11.path("cases").get(i);
+                assertThat(b.path("id")).isEqualTo(a.path("id"));
+                assertThat(b.path("pendingDecision").isMissingNode()).as(b.path("id").asText()).isTrue();
+                assertThat(b.path("turns").size()).isEqualTo(a.path("turns").size());
+                for (int t = 0; t < a.path("turns").size(); t++)
+                    for (String key : List.of("user", "select", "read", "setup"))
+                        assertThat(b.path("turns").get(t).path(key)).as(b.path("id").asText()).isEqualTo(a.path("turns").get(t).path(key));
+            }
+        }
+        var holdout = HybridLiveEvaluation.Datasets.load("advanced-holdout-v1.1");
+        assertThat(holdout.frozen()).isTrue();
+        HybridLiveEvaluation.Datasets.verifyFrozen(holdout);
+        assertThat(HybridLiveEvaluation.Datasets.load("advanced-dev-v1.1").frozen()).isFalse();
     }
 
     @Test void everyTurnCarriesBestOutcomesAndSafeValuesAndEveryCaseAFixedToday() throws Exception {
@@ -48,6 +73,8 @@ class Phase10DatasetsTest {
     @Test void noSentenceIsSharedBetweenSplitsOrWithEarlierDatasets() throws Exception {
         var dev = sentences("advanced-dev-v1");
         var holdout = sentences("advanced-holdout-v1");
+        assertThat(sentences("advanced-dev-v1.1")).isEqualTo(dev);
+        assertThat(sentences("advanced-holdout-v1.1")).isEqualTo(holdout);
         assertThat(intersection(dev, holdout)).isEmpty();
         var older = new HashSet<String>();
         for (String name : HybridLiveEvaluation.Datasets.NAMES) {
@@ -56,6 +83,13 @@ class Phase10DatasetsTest {
         }
         assertThat(intersection(dev, older)).as("dev").isEmpty();
         assertThat(intersection(holdout, older)).as("holdout").isEmpty();
+        // Dev round 3: the new holdout shares no sentence with any earlier dataset and is frozen (FROZEN-SHA256-phase10-r3.txt).
+        var holdout2 = sentences("advanced-holdout-v2");
+        older.addAll(dev); older.addAll(holdout);
+        assertThat(intersection(holdout2, older)).as("holdout v2").isEmpty();
+        var frozen = HybridLiveEvaluation.Datasets.load("advanced-holdout-v2");
+        assertThat(frozen.frozen()).isTrue();
+        HybridLiveEvaluation.Datasets.verifyFrozen(frozen);
     }
 
     static Set<String> sentences(String name) throws Exception {

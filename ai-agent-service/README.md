@@ -227,6 +227,12 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
   `CHECKINN_HYBRID_V3_ENABLED`: **bật cho dev** (Docker, runner Supabase, `run-hybrid-dev.ps1`) sau khi đạt gate r2
   (13/12/2026); mặc định trong `application.yml` vẫn `false`. Khi tắt, loại hình/tiện ích chưa lọc được bằng chữ
   ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE7_READ_COVERAGE_V1.md)); nút READ `/reads` dùng được ở mọi chế độ.
+- Giai đoạn 10 bước 2: HYBRID contract v4 (model chỉ trích và phân loại, code tính ngày/giá; lịch sử đã che tối đa 2 dòng;
+  áp dụng một phần kèm câu báo phần chưa làm), cờ `CHECKINN_HYBRID_V4_ENABLED`, ưu tiên hơn v3 khi bật: **bật cho dev chỉ
+  trong `run-hybrid-dev.ps1`** (quyết định của người dùng 16/12/2026); Docker và `application.yml` vẫn `false`. Gate vòng 3
+  trên holdout mới đạt G2–G6; G1 trượt 1 ca đối kháng (ADV10H2-098, v3 trượt y hệt), người dùng coi nhãn ca này là quá
+  chặt. Model đôi khi vẫn bỏ im lặng một ý chưa hỗ trợ; để sửa ở prompt sau
+  ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4_V1.md)).
 - Câu trả lời chỉ mô tả trang kết quả vừa đọc; không quét hết danh mục.
 - Không có endpoint xem bộ đếm RPD; actuator chỉ mở `health`.
 - Giai đoạn 8: chỉ đơn standalone (`/api/bookings`); đơn thuộc chuyến đi (orders/trips) không hiển thị. Hoàn tiền vẫn do
@@ -235,6 +241,7 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
 ## 9. Tài liệu
 
 - [HISTORY.md](HISTORY.md): nhật ký các batch 10B.1 → giai đoạn 6A.
+- [Phase 10 bước 2: prompt/contract v4](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4_V1.md),
 - [Phase 8: đơn của tôi, hủy có xác nhận, chuyển sang trang đặt phòng](../Docs/ai-agent/AI_AGENT_PHASE8_BOOKING_WRITE_V1.md),
 - [Phase 7: phủ câu hỏi READ](../Docs/ai-agent/AI_AGENT_PHASE7_READ_COVERAGE_V1.md),
   - [Phase 6A: Docker và `retryable`](../Docs/ai-agent/AI_AGENT_PHASE6A_DOCKER_AND_ERRORS_V1.md),

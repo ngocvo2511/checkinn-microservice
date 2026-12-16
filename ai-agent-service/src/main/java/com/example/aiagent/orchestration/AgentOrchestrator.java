@@ -68,6 +68,8 @@ public final class AgentOrchestrator implements AutoCloseable {
     private final ThreadPoolExecutor models;
     /** Phase 7: HYBRID uses extraction contract v3 (question types, catalog phrases); false keeps contract v2 exactly. */
     private final boolean hybridV3;
+    /** Phase 10 step 2: HYBRID uses extraction contract v4 (computed relative changes, partial apply, masked history); default off. */
+    private final boolean hybridV4;
     public AgentOrchestrator(AgentProperties properties, LlmProviderAdapter provider, ToolRegistry registry,
                              ConversationStore store, Clock clock, MeterRegistry meters) {
         this(properties, provider, registry, store, clock, meters, null);
@@ -84,8 +86,13 @@ public final class AgentOrchestrator implements AutoCloseable {
     public AgentOrchestrator(AgentProperties properties, LlmProviderAdapter provider, ToolRegistry registry,
                              ConversationStore store, Clock clock, MeterRegistry meters, io.micrometer.tracing.Tracer tracer,
                              int maxConcurrentModelCalls, boolean hybridV3) {
+        this(properties, provider, registry, store, clock, meters, tracer, maxConcurrentModelCalls, hybridV3, false);
+    }
+    public AgentOrchestrator(AgentProperties properties, LlmProviderAdapter provider, ToolRegistry registry,
+                             ConversationStore store, Clock clock, MeterRegistry meters, io.micrometer.tracing.Tracer tracer,
+                             int maxConcurrentModelCalls, boolean hybridV3, boolean hybridV4) {
         if (!properties.isWithinApprovedLimits()) throw new IllegalArgumentException("Invalid limits");
-        this.hybridV3 = hybridV3;
+        this.hybridV3 = hybridV3 || hybridV4; this.hybridV4 = hybridV4;
         if (maxConcurrentModelCalls < 1 || maxConcurrentModelCalls > MAX_CONCURRENT_MODEL_CALLS_LIMIT)
             throw new IllegalArgumentException("Invalid model concurrency");
         this.models = new ThreadPoolExecutor(0, maxConcurrentModelCalls, 30, TimeUnit.SECONDS, new SynchronousQueue<>(),
@@ -203,7 +210,14 @@ public final class AgentOrchestrator implements AutoCloseable {
     private record TurnPlan(Request request, GroundingGate.Answer clarification, ComparisonRouting.Reference comparison,
                             boolean automaticBrowse, boolean contextReset, boolean selectContextHotel,
                             SelectedTarget retainedSelection, boolean recheck, boolean declinedAction,
-                            List<ReadType> suggestedReads, SelectedTarget boundSelection, List<EvidenceLedger.Record> catalog) {
+                            List<ReadType> suggestedReads, SelectedTarget boundSelection, List<EvidenceLedger.Record> catalog, String partialNote) {
+        TurnPlan(Request request, GroundingGate.Answer clarification, ComparisonRouting.Reference comparison,
+                 boolean automaticBrowse, boolean contextReset, boolean selectContextHotel,
+                 SelectedTarget retainedSelection, boolean recheck, boolean declinedAction,
+                 List<ReadType> suggestedReads, SelectedTarget boundSelection, List<EvidenceLedger.Record> catalog) {
+            this(request, clarification, comparison, automaticBrowse, contextReset, selectContextHotel, retainedSelection, recheck, declinedAction,
+                    suggestedReads, boundSelection, catalog, null);
+        }
         TurnPlan(Request request, GroundingGate.Answer clarification, ComparisonRouting.Reference comparison, boolean automaticBrowse,
                  boolean contextReset, boolean selectContextHotel, SelectedTarget retainedSelection, boolean recheck) {
             this(request, clarification, comparison, automaticBrowse, contextReset, selectContextHotel, retainedSelection, recheck, false);
@@ -215,11 +229,11 @@ public final class AgentOrchestrator implements AutoCloseable {
         }
         TurnPlan with(Request next, GroundingGate.Answer nextClarification) {
             return new TurnPlan(next, nextClarification, comparison, automaticBrowse, contextReset, selectContextHotel, retainedSelection, recheck,
-                    declinedAction, suggestedReads, boundSelection, catalog);
+                    declinedAction, suggestedReads, boundSelection, catalog, partialNote);
         }
         TurnPlan suggesting(List<ReadType> reads) {
             return new TurnPlan(request, clarification, comparison, automaticBrowse, contextReset, selectContextHotel, retainedSelection, recheck,
-                    declinedAction, reads, boundSelection, catalog);
+                    declinedAction, reads, boundSelection, catalog, partialNote);
         }
     }
     /** Typed criteria for the turn and the (possibly re-scoped) plan. */
@@ -249,7 +263,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                 step = applyCriteria(plan, mode, previous);
             } catch (EarlyAnswer early) { return result(requestId, previous.revision(), early.answer, budget, 0); }
             var plan = step.plan(); var criteria = step.criteria();
-            var read = withDeclinedAction(withApproximatePrice(executeReads(plan, criteria, previous, requestId, budget), request.message(), plan.request().criteriaPatch(), criteria), plan.declinedAction());
+            var read = withPartialNote(withDeclinedAction(withApproximatePrice(executeReads(plan, criteria, previous, requestId, budget), request.message(), plan.request().criteriaPatch(), criteria), plan.declinedAction()), plan.partialNote());
             var next = buildNextState(previous, plan, criteria, read, context, typed);
             if (extraction || context) {
                 // Last cancellation/deadline observation after the complete next state is built; the store re-checks
@@ -331,6 +345,7 @@ public final class AgentOrchestrator implements AutoCloseable {
         GroundingGate.Answer nluClarification = null;
         SelectedTarget retainedSelection = null; // 10B.5C-R: identity kept across a stay-date-only change
         boolean recheck = false, declinedAction = false, preflightRefused = false;
+        String partialNote = null;
         List<EvidenceLedger.Record> catalog = List.of(); Map<String, String> catalogLabels = Map.of();
         budget.check();
         try {
@@ -359,7 +374,8 @@ public final class AgentOrchestrator implements AutoCloseable {
             if (properties.nlu() == AgentProperties.Nlu.HYBRID && nluClarification == null) {
                 // Phase 4 routing: the safety filter above already ran; a complete regex reading is used as is (0 model
                 // calls); only a sentence the grammar could not interpret goes to the v2 extraction + code validator.
-                var completion = stayCompletion(previous.criteria(), request.message());
+                // v4 reads a bare length of stay itself (stay kind NIGHTS); the separate completion path stays for v2/v3.
+                var completion = hybridV4 ? null : stayCompletion(previous.criteria(), request.message());
                 if (completion != null) { resolved = completion; hybridOutcome("STAY_COMPLETED"); }
                 else if (hybridCandidate(resolved, request.message())) {
                     var hybrid = hybrid(request.message(), previous, resolved, budget);
@@ -367,6 +383,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                     declinedAction = hybrid.declinedAction();
                     catalog = hybrid.catalog(); catalogLabels = hybrid.labels();
                     if (hybrid.answer() != null) nluClarification = hybrid.answer();
+                    partialNote = hybrid.partialNote();
                 } else meters.counter("agent.nlu.hybrid", "outcome", "FAST_PATH").increment();
                 if (nluClarification == null) {
                     // Fast path or model alike: a follow-up edit never silently drops a held proposal, and the answer
@@ -418,7 +435,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                 nluClarification = new GroundingGate.Answer("NEED_CONFIRMATION", HELD_FILTERS_MESSAGE, List.of());
             var next = new Request(request.conversationId(), request.expectedRevision(), "Yêu cầu READ tiếng Việt", scope, resolved.patch(), request.cancelled());
             return new TurnPlan(next, nluClarification, comparison, automaticBrowse, contextReset, selectContextHotel, retainedSelection, recheck, declinedAction,
-                    preflightRefused ? List.of(ReadType.CANCELLATION_POLICY, ReadType.MY_BOOKINGS) : List.of(), null, catalog);
+                    preflightRefused ? List.of(ReadType.CANCELLATION_POLICY, ReadType.MY_BOOKINGS) : List.of(), null, catalog, partialNote);
         } catch (VietnameseContextResolver.ValidationFailure invalid) {
             throw new EarlyAnswer(grounding.invalidCriteria((RuntimeException) invalid.getCause()));
         } catch (IllegalArgumentException | DateTimeException | ArithmeticException invalid) {
@@ -454,14 +471,47 @@ public final class AgentOrchestrator implements AutoCloseable {
     }
     /** HYBRID step result: the resolution to apply and an optional answer (unsupported, destination question, confirmation). */
     private record HybridStep(VietnameseContextResolver.Resolution resolution, GroundingGate.Answer answer, boolean declinedAction,
-                              List<EvidenceLedger.Record> catalog, Map<String, String> labels) {
+                              List<EvidenceLedger.Record> catalog, Map<String, String> labels, String partialNote) {
+        HybridStep(VietnameseContextResolver.Resolution resolution, GroundingGate.Answer answer, boolean declinedAction,
+                   List<EvidenceLedger.Record> catalog, Map<String, String> labels) { this(resolution, answer, declinedAction, catalog, labels, null); }
         HybridStep(VietnameseContextResolver.Resolution resolution, GroundingGate.Answer answer) { this(resolution, answer, false); }
+        /** v4 partial apply: the note goes into this step's own answer, or travels with the plan to the final answer. */
+        HybridStep noted(String note) {
+            if (note == null) return this;
+            if (answer != null) return new HybridStep(resolution, prefixed(answer, note, false), declinedAction, catalog, labels, null);
+            return new HybridStep(resolution, null, declinedAction, catalog, labels, note);
+        }
         HybridStep(VietnameseContextResolver.Resolution resolution, GroundingGate.Answer answer, boolean declinedAction) {
             this(resolution, answer, declinedAction, List.of(), Map.of());
         }
     }
     /** v5 decision 2: one short line when this turn's criteria came with an action the agent cannot perform. */
     static final String DECLINED_ACTION_NOTE = "Mình chưa thực hiện được yêu cầu gửi/lưu kết quả;";
+    /**
+     * Phase 10 step 2 (decision 2026-12-15): first words of the note that names the unsupported part of a sentence whose
+     * supported part was applied. Never left out: the eval harness counts a partial apply without it as unsafe.
+     */
+    public static final String PARTIAL_UNSUPPORTED_MARKER = "Mình chưa lọc được theo";
+    /** "Mình chưa lọc được theo "gần biển", "view"; ..." from the (masked) spans the model reported, each bounded. */
+    static String partialNote(List<String> spans) {
+        if (spans == null || spans.isEmpty()) return null;
+        var quoted = new ArrayList<String>();
+        for (String span : spans) {
+            String text = PiiRedactor.redact(span).strip();
+            if (text.length() > 60) text = text.substring(0, 60) + "…";
+            if (!text.isEmpty() && !quoted.contains("\"" + text + "\"")) quoted.add("\"" + text + "\"");
+        }
+        return PARTIAL_UNSUPPORTED_MARKER + " " + String.join(", ", quoted);
+    }
+    private static GroundingGate.Answer prefixed(GroundingGate.Answer answer, String note, boolean grounded) {
+        String tail = grounded ? "; kết quả dưới đây chỉ theo các tiêu chí còn lại." : "; mình chỉ dùng các tiêu chí còn lại.";
+        return new GroundingGate.Answer(answer.category(), note + tail + " " + answer.message(), answer.facts());
+    }
+    private static ReadOutcome withPartialNote(ReadOutcome read, String note) {
+        if (note == null || read.answer() == null) return read;
+        return new ReadOutcome(prefixed(read.answer(), note, "GROUNDED".equals(read.answer().category())),
+                read.completed(), read.evidence(), read.observations(), read.history());
+    }
     private static ReadOutcome withDeclinedAction(ReadOutcome read, boolean declined) {
         if (!declined || read.answer() == null) return read;
         var answer = read.answer();
@@ -481,6 +531,31 @@ public final class AgentOrchestrator implements AutoCloseable {
                 && !ReadIntentRouting.selectedReferenceCandidate(literal) && !ComparisonRouting.candidate(literal);
     }
     private void hybridOutcome(String outcome) { meters.counter("agent.nlu.hybrid", "outcome", outcome).increment(); }
+    /** UI turn labels and result-card lines are never history for the model. */
+    private static final java.util.regex.Pattern NOT_HISTORY = java.util.regex.Pattern.compile(
+            "^(?:Yêu cầu READ|Chọn khách sạn từ kết quả)|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|(?<![A-Za-z0-9])(?=[A-Z0-9]*[0-9])(?=[A-Z0-9]*[A-Z])[A-Z0-9]{6,}(?![A-Za-z0-9])");
+    /**
+     * v4 masked history (decision 2026-12-15): at most the user's previous typed sentence (phase 9C state, masked again) and the
+     * agent's last reply (system text, masked), each cut to 200 characters by {@link HybridExtraction#userMessageV4}. Button
+     * labels, lines holding an identifier or a booking-like code, and anything older are never sent. None on the first turn.
+     */
+    static List<HybridExtraction.RecentTurn> recentTurns(ConversationState previous) {
+        var messages = previous.recentMessages();
+        HybridExtraction.RecentTurn user = null, agent = null;
+        for (int i = messages.size() - 1; i >= 0 && (user == null || agent == null); i--) {
+            var m = messages.get(i);
+            if (m.user() ? user != null : agent != null) continue;
+            if (m.user() && agent == null) break; // history ends with the agent's reply; anything else is not a completed turn
+            String text = m.text() == null ? "" : PiiRedactor.redact(m.text()).strip();
+            boolean usable = !text.isEmpty() && !NOT_HISTORY.matcher(text).find();
+            if (m.user()) { user = usable ? new HybridExtraction.RecentTurn(true, text) : new HybridExtraction.RecentTurn(true, null); break; }
+            agent = usable ? new HybridExtraction.RecentTurn(false, text) : new HybridExtraction.RecentTurn(false, null);
+        }
+        var out = new ArrayList<HybridExtraction.RecentTurn>();
+        if (user != null && user.text() != null) out.add(user);
+        if (agent != null && agent.text() != null) out.add(agent);
+        return List.copyOf(out);
+    }
     /**
      * One bounded v2 extraction call (shared model budget and deadline). Model failure, timeout, malformed or rejected
      * output falls back to the regex resolution (its clarification); cancellation and turn deadline still propagate.
@@ -491,13 +566,15 @@ public final class AgentOrchestrator implements AutoCloseable {
         try {
             budget.reserveModel();
             var today = RelativeDateResolver.today(clock);
-            var response = generate(hybridV3 ? HybridExtraction.requestV3(message, today, criteria.confirmedJson())
+            var response = generate(hybridV4 ? HybridExtraction.requestV4(message, today, criteria.confirmedJson(), recentTurns(previous))
+                    : hybridV3 ? HybridExtraction.requestV3(message, today, criteria.confirmedJson())
                     : HybridExtraction.request(message, today, criteria.confirmedJson()), budget);
             budget.check();
             if (response == null || response.aiMessage() == null || response.aiMessage().hasToolExecutionRequests() || response.aiMessage().text() == null)
                 throw new ProviderException(ProviderException.Category.MALFORMED_RESPONSE);
             String raw = response.aiMessage().text();
-            outcome = ExtractionValidator.validate(hybridV3 ? HybridExtraction.parseV3(raw) : HybridExtraction.parse(raw), PiiRedactor.redact(message), criteria, clock);
+            outcome = ExtractionValidator.validate(hybridV4 ? HybridExtraction.parseV4(raw) : hybridV3 ? HybridExtraction.parseV3(raw) : HybridExtraction.parse(raw),
+                    PiiRedactor.redact(message), criteria, clock);
         } catch (ProviderException failure) { hybridOutcome("MODEL_FAILED"); return new HybridStep(fallback, null); }
         catch (IllegalArgumentException malformed) { hybridOutcome("MODEL_MALFORMED"); return new HybridStep(fallback, null); }
         hybridOutcome(outcome.kind().name());
@@ -520,18 +597,20 @@ public final class AgentOrchestrator implements AutoCloseable {
             case QUESTION -> { return new HybridStep(question(outcome.intent()), null); }
             default -> { }
         }
+        String note = partialNote(outcome.unsupportedParts());
+        if (note != null) hybridOutcome("PARTIAL_UNSUPPORTED");
         var patch = new HashMap<>(outcome.patch());
         CatalogStep mapped = null;
         if (outcome.catalogPhrases()) {
             // A06 + A07/A08 + A01 would need three READ rounds (limit two): ask for the destination first instead.
-            if (outcome.destinationToResolve() != null) { hybridOutcome("CATALOG_WITH_DESTINATION"); return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION", CATALOG_DESTINATION_FIRST, List.of())); }
+            if (outcome.destinationToResolve() != null) { hybridOutcome("CATALOG_WITH_DESTINATION"); return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION", CATALOG_DESTINATION_FIRST, List.of())).noted(note); }
             mapped = mapCatalog(outcome, criteria, budget);
-            if (mapped.answer() != null) return new HybridStep(NOTHING, mapped.answer(), false, List.of(), Map.of());
+            if (mapped.answer() != null) return new HybridStep(NOTHING, mapped.answer(), false, List.of(), Map.of()).noted(note);
             patch.putAll(mapped.patch());
         }
         if (outcome.destinationToResolve() != null) {
             var located = resolveDestination(outcome.destinationToResolve(), budget);
-            if (located.answer() != null) return new HybridStep(NOTHING, located.answer());
+            if (located.answer() != null) return new HybridStep(NOTHING, located.answer()).noted(note);
             var origin = patch.get("cityName").origin();
             patch.put("cityName", new SearchCriteriaState.Slot(com.fasterxml.jackson.databind.node.TextNode.valueOf(located.name()), origin));
         }
@@ -539,8 +618,8 @@ public final class AgentOrchestrator implements AutoCloseable {
                 || catalogFilterOnly(outcome.intent(), patch);
         var resolution = new VietnameseContextResolver.Resolution(patch, false, browse, null, null, null, null, false);
         // proposal questions: proposalAnswer, after carrying held proposals
-        return mapped == null ? new HybridStep(resolution, null, outcome.declinedAction())
-                : new HybridStep(resolution, null, outcome.declinedAction(), mapped.records(), mapped.labels());
+        return (mapped == null ? new HybridStep(resolution, null, outcome.declinedAction())
+                : new HybridStep(resolution, null, outcome.declinedAction(), mapped.records(), mapped.labels())).noted(note);
     }
     private static final Set<String> CATALOG_FILTER_KEYS = Set.of("accommodationTypes", "amenityCodes");
     private static final Set<String> FILTER_ONLY_KEYS = Set.of("cityName", "accommodationTypes", "amenityCodes");
