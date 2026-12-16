@@ -31,6 +31,12 @@ class VietnameseContextDevelopmentTest {
         var s = seed("dev"); var result = new VietnameseContextResolver().resolve(raw, s, f.clock);
         assertThat(result.clarification()).isNotBlank(); assertThat(result.patch()).isEmpty();
         assertThat(f.store.findById("dev").orElseThrow()).isSameAs(s);
+        assertThat(s.criteria().slots().get(field).value().asText()).isNotEqualTo(expected);
+        if (Set.of("adults", "children", "rooms").contains(field)) {
+            var candidate = s.criteria().update(result.patch(), f.clock);
+            assertThat(candidate.hasOccupancy()).isTrue();
+            assertThat(candidate.slots().get(field).origin()).isEqualTo(SearchCriteriaState.Origin.USER_CONFIRMED);
+        }
     }
     @ParameterizedTest @CsvSource(delimiter='|', value={
         "Dời cả chuyến đi muộn hơn hai ngày|2026-12-03", "Nhận phòng muộn hơn một ngày|2026-12-02"})

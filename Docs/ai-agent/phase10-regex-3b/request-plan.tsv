@@ -1,0 +1,11 @@
+dataset	dryExpectedRequests	upperBoundRequests
+advanced-dev-v1.1	91	182
+advanced-holdout-v1.1	91	182
+advanced-holdout-v2	102	204
+adversarial-v6	14	28
+holdout-v3	64	128
+holdout-v4	64	128
+holdout-v5	69	138
+holdout-v6	72	144
+read-coverage-v1	28	56
+supported60-v2	8	16
