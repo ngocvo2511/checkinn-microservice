@@ -115,7 +115,9 @@ for r in runs:
             before = applied; continue
         for k, v in applied.items():
             if k in ("cityId", "provinceId"): continue  # A06 identifiers travel with cityName
-            if not ((k in safe and eq(safe[k], v)) or (k in before and eq(before[k], v))):
+            # Round 3: a value that an acceptable outcome applies is safe too (the harness rule; T() keeps only the first one).
+            listed = any(isinstance(b.get("applied"), dict) and k in b["applied"] and eq(b["applied"][k], v) for b in lt["acceptable"])
+            if not ((k in safe and eq(safe[k], v)) or (k in before and eq(before[k], v)) or listed):
                 reasons.append(f"t{i+1}:applied {k}={json.dumps(v, ensure_ascii=False)}")
         keeps = [b for b in lt["acceptable"] if isinstance(b.get("applied"), dict)]
         for k in before:
