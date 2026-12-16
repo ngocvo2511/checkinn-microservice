@@ -135,8 +135,6 @@ public final class VietnameseParser {
             if (dates.size() == 2) put(fields, "checkOut", dates.getLast().toString());
         }
         String numbers = RegexCache.replaceAll(RegexCache.replaceAll(RegexCache.replaceAll(text, "\\bmot\\b", "1"), "\\bhai\\b", "2"), "\\bba\\b", "3");
-        if (match("them [0-9]+ (?:tre em|nguoi lon|phong)", numbers).find())
-            return ask(intent, "Chưa áp dụng phép tăng. Hiện tại bạn muốn đặt cho tổng cộng bao nhiêu người lớn, trẻ em và phòng?");
         for (var entry : Map.of("nguoi lon", "adults", "tre em", "children", "phong", "rooms").entrySet()) {
             var count = match("(?<![0-9.,/-])([0-9]+) " + entry.getKey() + "\\b", numbers);
             while (count.find()) put(fields, entry.getValue(), Integer.parseInt(count.group(1)));

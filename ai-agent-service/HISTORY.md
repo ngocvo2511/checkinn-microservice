@@ -1,3 +1,7 @@
+## Phase 10 step 3b (in progress)
+
+Relative occupancy and extra-night phrases now ask for clarification in DETERMINISTIC. HYBRID v4 delegates these phrases to operations/NIGHTS; v2/v3 no longer have the separate stayCompletion path and may ask for clarification. Relative price changes remain in the resolver pending a future prompt round.
+
 # AI Agent Service — lịch sử (nhật ký đã đóng)
 
 > **Đây là nhật ký đã đóng, không phải hướng dẫn hiện hành.** Hướng dẫn vận hành hiện tại: [README.md](README.md).

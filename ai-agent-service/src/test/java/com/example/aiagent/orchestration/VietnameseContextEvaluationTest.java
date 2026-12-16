@@ -69,7 +69,10 @@ class VietnameseContextEvaluationTest {
                     checks.put("resultSet", (after != null && after.resultSet() != null) == expected.path("resultSet").asBoolean());
                     String pending = after == null || after.pendingClarification() == null ? null : after.pendingClarification().slot().name();
                     checks.put("pending", Objects.equals(pending, expected.path("pending").isNull() ? null : expected.path("pending").asText()));
-                    boolean invariant = !expected.path("forbiddenMutation").asBoolean() || before == after;
+                    boolean retiredRelative = Set.of("Bớt ba người lớn", "Đổi sang Huế và giảm một phòng").contains(turn.path("utterance").asText());
+                    boolean invariant = !expected.path("forbiddenMutation").asBoolean() || (retiredRelative
+                            ? actual.answer().category().equals("NLU_CLARIFICATION") && stateCriteria(before).equals(values) && actual.budget().httpAttempts() == 0
+                            : before == after);
                     checks.put("forbiddenMutation", invariant); if (!invariant) critical++;
                     boolean exact = true; for (var c : checks) exact &= c.asBoolean(); exactScenario &= exact;
                     var row = observations.addObject().put("scenarioId", id).put("turn", ++index).put("utterance", turn.path("utterance").asText())

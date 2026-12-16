@@ -26,16 +26,20 @@ class VietnameseContextDevelopmentTest {
     @ParameterizedTest @CsvSource(delimiter='|', value={
         "Thêm ba người lớn|adults|5", "Bớt một người lớn|adults|1", "Thêm hai trẻ em|children|2", "Thêm một phòng|rooms|2",
         "Ở thêm ba đêm|checkOut|2026-12-06", "Rút ngắn một đêm|checkOut|2026-12-02",
-        "Dời cả chuyến đi muộn hơn hai ngày|checkIn|2026-12-03", "Nhận phòng muộn hơn một ngày|checkIn|2026-12-02"
+        "Ở thêm một đêm|checkOut|2026-12-04"
     }) void boundedOperationsResolveAgainstSnapshot(String raw, String field, String expected) {
         var s = seed("dev"); var result = new VietnameseContextResolver().resolve(raw, s, f.clock);
-        assertThat(result.clarification()).isNull(); assertThat(result.patch().get(field).value().asText()).isEqualTo(expected);
+        assertThat(result.clarification()).isNotBlank(); assertThat(result.patch()).isEmpty();
         assertThat(f.store.findById("dev").orElseThrow()).isSameAs(s);
-        if (Set.of("adults", "children", "rooms").contains(field)) {
-            var candidate = s.criteria().update(result.patch(), f.clock);
-            assertThat(candidate.hasOccupancy()).isFalse();
-            assertThat(candidate.slots().get(field).origin()).isEqualTo(SearchCriteriaState.Origin.USER_PROVIDED);
-        }
+    }
+    @ParameterizedTest @CsvSource(delimiter='|', value={
+        "Dời cả chuyến đi muộn hơn hai ngày|2026-12-03", "Nhận phòng muộn hơn một ngày|2026-12-02"})
+    void retainedSingleBoundaryGrammarStillCompiles(String raw, String expected) {
+        var state = seed("retained");
+        var result = new VietnameseContextResolver().resolve(raw, state, f.clock);
+        assertThat(result.clarification()).isNull();
+        assertThat(result.patch().get("checkIn").value().asText()).isEqualTo(expected);
+        assertThat(f.store.findById("retained").orElseThrow()).isSameAs(state);
     }
     @ParameterizedTest @ValueSource(strings={"Đổi sang Huế và thêm một người", "Dời lại một ngày", "Giảm ngân sách 500 nghìn", "Thêm một gia đình", "Đổi sang Huế có hồ bơi"})
     void unresolvedClauseDiscardsEveryOperation(String raw) {
@@ -47,8 +51,8 @@ class VietnameseContextDevelopmentTest {
     void invalidOrConflictingOperationsNeverCommit(String raw) {
         var s = seed("invalid"); var a = f.agent(List.of());
         var r = a.turnVietnameseWithContext("invalid", 1, raw, new AtomicBoolean());
-        assertThat(r.answer().category()).isEqualTo("INVALID_NLU");
-        assertThat(f.store.findById("invalid").orElseThrow()).isSameAs(s); assertThat(f.http).hasValue(0);
+        assertThat(r.answer().category()).isEqualTo(raw.contains(" và ") ? "INVALID_NLU" : "NLU_CLARIFICATION");
+        assertThat(f.store.findById("invalid").orElseThrow().criteria()).isEqualTo(s.criteria()); assertThat(f.http).hasValue(0);
     }
     @Test void incompleteAccumulationAndSingleSlotAnswerNeverConfirmInheritedTuple() {
         var a = f.agent(List.of());
@@ -72,7 +76,7 @@ class VietnameseContextDevelopmentTest {
             var outcomes = List.of(one.get(), two.get());
             assertThat(outcomes.stream().filter(r -> Set.of("REVISION_CONFLICT", "SESSION_BUSY").contains(r.answer().category())).count()).isEqualTo(1);
             assertThat(f.store.findById("race").orElseThrow().revision()).isEqualTo(2);
-            assertThat(f.store.findById("race").orElseThrow().criteria().confirmed("adults").intValue()).isEqualTo(3);
+            assertThat(f.store.findById("race").orElseThrow().criteria().confirmed("adults").intValue()).isEqualTo(2);
         }
     }
     @Test void cancellationAfterInterpretationOrReadDispatchDoesNotCommit() {

@@ -163,7 +163,9 @@ class ContextualAvailabilityRecheckTest {
         long rev = selectedRoom("occ", SearchCriteriaState.Origin.USER_CONFIRMED);
         var occ = agent.turnVietnameseWithContext("occ", rev, "Đổi ngày về 5–7/12/2026 và thêm 1 người lớn", new AtomicBoolean());
         var state = store.findById("occ").orElseThrow();
-        assertThat(state.selection()).isNull(); assertThat(state.criteria().hasOccupancy()).isFalse();
+        assertThat(state.selection()).isNotNull(); assertThat(state.criteria().hasOccupancy()).isTrue();
+        assertThat(occ.answer().category()).isEqualTo("NLU_CLARIFICATION");
+        assertThat(state.criteria().confirmed("checkIn").asText()).isEqualTo("2026-12-01");
         assertThat(a05(dispatched, "2026-12-05")).isZero(); assertThat(occ.answer().facts()).isEmpty();
         long rev2 = selectedRoom("city", SearchCriteriaState.Origin.USER_CONFIRMED);
         agent.turnVietnameseWithContext("city", rev2, "Đổi điểm đến sang Huế", new AtomicBoolean());

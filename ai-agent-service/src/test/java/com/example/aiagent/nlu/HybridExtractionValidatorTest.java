@@ -251,11 +251,11 @@ class HybridExtractionValidatorTest {
         assertThat(origin(o, "checkIn")).isEqualTo(SearchCriteriaState.Origin.MODEL_PROPOSED);
         assertThat(origin(o, "checkOut")).isEqualTo(SearchCriteriaState.Origin.MODEL_PROPOSED);
     }
-    @Test void nightsReplyIsOnlyABareLengthOfStay() {
-        assertThat(RelativeDateResolver.nightsReply("ở 2 đêm")).hasValue(2);
-        assertThat(RelativeDateResolver.nightsReply("Mình ở hai đêm nhé.")).hasValue(2);
-        assertThat(RelativeDateResolver.nightsReply("2 đêm ở Huế")).isEmpty();
-        assertThat(RelativeDateResolver.nightsReply("ở 0 đêm")).isEmpty();
-        assertThat(RelativeDateResolver.nightsReply("ở 31 đêm")).isEmpty();
+    @Test void nightsSpanReadsNumbersWithoutInterpretingContext() {
+        assertThat(RelativeDateResolver.nights("o 2 dem")).hasValue(2);
+        assertThat(RelativeDateResolver.nights("minh o hai dem nhe.")).hasValue(2);
+        assertThat(RelativeDateResolver.nights("2 dem o hue")).hasValue(2);
+        assertThat(RelativeDateResolver.nights("o 0 dem")).hasValue(0);
+        assertThat(RelativeDateResolver.nights("o 31 dem")).hasValue(31);
     }
 }

@@ -57,7 +57,7 @@ class VietnameseConversationFixTest {
         var before = harness.store.findById("ux-c").orElseThrow().criteria();
         var result = turn(harness.agent(List.of()), "ux-c", 1, "Thêm 1 trẻ em.");
         assertThat(result.answer().category()).isEqualTo("NLU_CLARIFICATION");
-        assertThat(result.answer().message()).contains("Chưa áp dụng phép tăng", "tổng cộng", "người lớn", "trẻ em", "phòng").doesNotContain("ngày", "ở đâu");
+        assertThat(result.answer().message()).contains("chưa được áp dụng", "chưa hiểu", "thay đổi", "giá trị cần sửa").doesNotContain("ngày", "ở đâu");
         assertThat(harness.store.findById("ux-c").orElseThrow().criteria()).isEqualTo(before);
         assertThat(result.budget().modelRequests()).isZero(); assertThat(result.budget().httpAttempts()).isZero();
     }

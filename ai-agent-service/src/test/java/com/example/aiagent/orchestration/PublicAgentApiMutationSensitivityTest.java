@@ -57,7 +57,7 @@ class PublicAgentApiMutationSensitivityTest {
         var id = c.app().create(A).conversationId();
         c.app().message(A, id, 0, "Tìm khách sạn ở Đà Lạt từ 01/12/2026 đến 03/12/2026, 2 người lớn, 0 trẻ em, 1 phòng.");
         clock.advance(Duration.ofSeconds(1));
-        c.app().message(A, id, 1, "Thêm một người lớn"); // server target becomes (3, 0, 1), unconfirmed
+        c.app().message(A, id, 1, "3 người lớn"); // server target becomes (3, 0, 1), unconfirmed
         clock.advance(Duration.ofSeconds(1));
         var state = c.real().findById(id).orElseThrow();
         assertThat(PublicAgentView.pendingOccupancy(state.criteria())).isEqualTo(new PublicAgentView.PendingConfirmation("OCCUPANCY", 3, 0, 1));

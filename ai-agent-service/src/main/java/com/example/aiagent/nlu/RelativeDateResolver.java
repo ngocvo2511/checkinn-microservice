@@ -135,19 +135,6 @@ public final class RelativeDateResolver {
         return m.find() ? OptionalInt.empty() : OptionalInt.of(value);
     }
 
-    private static final Pattern NIGHTS_REPLY = Pattern.compile("(?:(?:minh|toi|chung minh|chung toi) )?(?:se )?(?:(?:o|nghi|luu tru|o lai) )?"
-            + COUNT + " dem(?: (?:thoi|nhe|nha|a))?");
-    /**
-     * A bare length-of-stay reply ("ở 2 đêm", "hai đêm nhé") and nothing else; 1..30 nights. Used only to complete a
-     * check-in proposal the server already holds, never as a date on its own.
-     */
-    public static OptionalInt nightsReply(String utterance) {
-        var m = NIGHTS_REPLY.matcher(phrase(VietnameseParser.normalize(VietnameseExtraction.literalUtterance(utterance))));
-        if (!m.matches()) return OptionalInt.empty();
-        int value; try { value = count(m.group(1)); } catch (IllegalArgumentException invalid) { return OptionalInt.empty(); }
-        return value < 1 || value > 30 ? OptionalInt.empty() : OptionalInt.of(value);
-    }
-
     /**
      * Code parse of an absolute span: one date or a range in d/M[/yyyy], d-d/M[/yyyy] or "ngày d tháng M [năm y]". A
      * year-less date takes its next occurrence on/after today (needs confirmation); a year-less check-out follows the

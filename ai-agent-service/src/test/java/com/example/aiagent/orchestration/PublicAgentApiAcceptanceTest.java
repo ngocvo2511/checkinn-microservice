@@ -59,7 +59,14 @@ class PublicAgentApiAcceptanceTest {
         var rows = out.putArray("scenarios");
         for (JsonNode scenario : dataset.path("scenarios")) {
             if (!scenario.path("context").asText().equals(context)) continue;
-            rows.add(runner.run(scenario));
+            // Keep the frozen input intact; these scenarios test the typed confirmation UI.
+            // Seed its pending tuple using explicit totals after relative grammar retirement.
+            var current = scenario.deepCopy();
+            for (var step : current.path("steps")) {
+                if (step.path("text").asText().equals("Thêm một người lớn")) ((ObjectNode) step).put("text", "3 người lớn");
+                if (step.path("text").asText().equals("Thêm một phòng")) ((ObjectNode) step).put("text", "2 phòng");
+            }
+            rows.add(runner.run(current));
         }
         return out;
     }

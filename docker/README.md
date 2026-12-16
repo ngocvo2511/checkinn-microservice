@@ -62,6 +62,7 @@ and the discovery-locator exclusion are unchanged). Its READ calls go back throu
 | Variable (shell, optional) | Default in Docker | Meaning |
 | --- | --- | --- |
 | `AGENT_NLU` | `HYBRID` (user decision 09/12/2026) | `DETERMINISTIC` = regex only. `application.yml` default stays `DETERMINISTIC`. |
+| `CHECKINN_HYBRID_V4_ENABLED` | `true` in Docker dev | v4-r2 extraction; effective only when `AGENT_NLU=HYBRID`. Application default stays false. |
 | `AGENT_CONVERSATION_STORE` | `REDIS` | Conversations survive an agent restart. `IN_MEMORY` also accepted; any other value stops startup. |
 | `AGENT_GEMINI_RPD_LIMIT` | `500` | Requests per Pacific day per key/model, counted in volume `ai-agent-rpd` (`/app/.local`). |
 | `GEMINI_API_KEY` + 5 `AGENT_GEMINI_*` attestations | empty / `NOT_VERIFIED` | **Shell environment only.** |

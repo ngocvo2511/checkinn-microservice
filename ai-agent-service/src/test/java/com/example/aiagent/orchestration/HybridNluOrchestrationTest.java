@@ -280,15 +280,15 @@ class HybridNluOrchestrationTest {
         assertThat(criteria(id).slots().get("checkIn").origin()).isEqualTo(SearchCriteriaState.Origin.MODEL_PROPOSED);
         var second = app.message(OWNER, id, other.revision(), "ở 2 đêm");
         noDeadEnd(second);
-        assertThat(second.status()).isEqualTo("NEED_CONFIRMATION");
-        assertThat(second.message()).contains("nhận phòng 25/11/2026, trả phòng 27/11/2026");
-        assertThat(second.pendingProposals()).containsExactly(new PublicAgentView.PendingProposal("STAY_DATES", "2026-11-25", "2026-11-27", null));
-        assertThat(second.requiredActions()).contains("CONFIRM_STAY_DATES");
+        assertThat(second.status()).isEqualTo("NLU_CLARIFICATION");
+        assertThat(second.message()).isNotBlank();
+        assertThat(second.pendingProposals()).isEmpty();
+        assertThat(second.requiredActions()).contains("REPHRASE");
         assertThat(second.criteria().checkIn()).isNull();
-        assertThat(f.meters.counter("agent.nlu.hybrid", "outcome", "STAY_COMPLETED").count()).isEqualTo(1.0);
-        var confirmed = app.confirmStayDates(OWNER, id, second.revision(), "2026-11-25", "2026-11-27");
-        assertThat(confirmed.status()).isEqualTo("STAY_DATES_CONFIRMED");
-        assertThat(criteria(id).hasDates()).isTrue();
+        assertThat(f.meters.counter("agent.nlu.hybrid", "outcome", "STAY_COMPLETED").count()).isZero();
+        assertThat(criteria(id).slots().get("checkIn").value().asText()).isEqualTo("2026-11-25");
+        assertThat(criteria(id).slots()).doesNotContainKey("checkOut");
+        assertThat(criteria(id).hasDates()).isFalse();
     }
     @Test void yearlessCheckInProposalIsCompletedByAFastPathCheckOut() {
         var app = scripted(v2("{\"cityName\":" + slot("Đà Lạt", "Đà Lạt", false) + "}",
@@ -319,9 +319,11 @@ class HybridNluOrchestrationTest {
         var first = app.message(OWNER, id, 0, "Tầm 15/12 mình muốn nghỉ ở Đà Lạt giúp mình");
         var second = app.message(OWNER, id, first.revision(), "ở 2 đêm");
         noDeadEnd(second);
-        assertThat(second.status()).isEqualTo("NEED_CONFIRMATION");
-        assertThat(second.pendingProposals()).containsExactly(new PublicAgentView.PendingProposal("STAY_DATES", "2026-12-15", "2026-12-17", null));
-        assertThat(app.confirmStayDates(OWNER, id, second.revision(), "2026-12-15", "2026-12-17").status()).isEqualTo("STAY_DATES_CONFIRMED");
+        assertThat(second.status()).isEqualTo("NLU_CLARIFICATION");
+        assertThat(second.pendingProposals()).isEmpty();
+        assertThat(criteria(id).slots()).doesNotContainKey("checkOut");
+        assertThatThrownBy(() -> app.confirmStayDates(OWNER, id, second.revision(), "2026-12-15", "2026-12-17"))
+                .isInstanceOf(PublicAgentApplication.Rejected.class);
     }
     @Test void nightsReplyWithoutAHeldProposalIsNotCompleted() {
         var app = scripted(v2("{}", "null", "[]").replace("\"CRITERIA\"", "\"CLARIFY\""));
