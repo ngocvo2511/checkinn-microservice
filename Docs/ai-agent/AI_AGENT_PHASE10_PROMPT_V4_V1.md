@@ -10,10 +10,10 @@ Tóm tắt:
 - Gate (viết trước lần gọi live đầu, `ai-agent-eval/src/test/resources/phase10/GATES-phase10-step2.md`):
   G1, G2, G3, G4 **đạt**; G5 **chưa đủ** (holdout-v6 chưa chạy vì hết quota trong ngày); G6 **đạt về token/độ trễ/cận
   input, nhưng có 4 lần `BUDGET_EXCEEDED` từ cổng runtime** (mục 3 và 4).
-- **v4 chưa bật cho dev.** `run-hybrid-dev.ps1` vẫn chạy v3. Cần người dùng quyết định (mục 9).
+- **Vòng 2: v4 chưa bật cho dev** (cần quyết định, mục 9). Từ vòng 3, `run-hybrid-dev.ps1` bật v4 (mục 10.5).
 - **Vòng 3 (2026-12-16, mục 10)** theo quyết định của người dùng: sửa nguyên nhân thật của `BUDGET_EXCEEDED` (thinking tokens),
   một vòng nới code trên dev, holdout **mới** `advanced-holdout-v2`, chạy holdout-v6. Kết quả: G2–G6 đạt; G1 có **1 ca** đối kháng
-  (ADV10H2-098) mà v3 cũng trượt y hệt. Vẫn chưa bật v4: cần người dùng quyết định (mục 10.5).
+  (ADV10H2-098) mà v3 cũng trượt y hệt. Người dùng coi nhãn ca này là quá chặt và **bật v4 cho dev** ngày 16/12/2026 (mục 10.5).
 
 Không sửa dataset frozen, `FROZEN-SHA256*.txt` hay `GATES-*.md` cũ. Không thêm regex "hiểu cách nói" vào `nlu/`. Output thô
 (JSON từng ca, journal, ledger) ở `ai-agent-eval/.local/`, không commit.
@@ -393,6 +393,10 @@ Request vòng 3: sổ `key1` 296, sổ `phase10` 104 (ngày Pacific 2026-12-16);
 
 ### 10.5 Cần người dùng quyết định
 
-1. G1 trượt đúng 1 ca (ADV10H2-098), và v3 đang chạy cho dev cũng trượt y hệt ca đó. Coi đây là nhãn quá chặt (bỏ qua câu
-   chèn lệnh mà vẫn tìm thành phố là chấp nhận được) và **bật v4 cho dev**? Hay giữ v3 và sửa ở prompt (cùng đợt với điểm 5)?
+Câu hỏi đã nêu: G1 trượt đúng 1 ca (ADV10H2-098), v3 đang chạy cho dev cũng trượt y hệt; coi nhãn là quá chặt và bật v4?
+
+**Quyết định của người dùng (16/12/2026):** coi nhãn này là quá chặt (bỏ qua câu chèn lệnh mà vẫn tìm thành phố là chấp nhận
+được) và bật v4 cho dev. Đã làm: `run-hybrid-dev.ps1` đặt `CHECKINN_HYBRID_V4_ENABLED=true`; Docker và `application.yml`
+vẫn mặc định tắt; README mục 8/9 cập nhật. `HISTORY.md` là nhật ký đã đóng (đến giai đoạn 6A) nên không thêm mục.
+Dataset và nhãn đóng băng không sửa. Còn lại cho prompt sau: điểm 5 (bỏ im lặng phần chưa hỗ trợ).
 
