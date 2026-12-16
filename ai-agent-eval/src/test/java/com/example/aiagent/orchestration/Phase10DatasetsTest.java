@@ -13,7 +13,7 @@ import static org.assertj.core.api.Assertions.*;
  */
 class Phase10DatasetsTest {
     static final ObjectMapper JSON = new ObjectMapper();
-    static final List<String> PHASE10 = List.of("advanced-dev-v1", "advanced-holdout-v1", "advanced-dev-v1.1", "advanced-holdout-v1.1");
+    static final List<String> PHASE10 = List.of("advanced-dev-v1", "advanced-holdout-v1", "advanced-dev-v1.1", "advanced-holdout-v1.1", "advanced-holdout-v2");
 
     @Test void phase10DatasetsLoadAndOnlyTheHoldoutIsFrozen() throws Exception {
         var dev = HybridLiveEvaluation.Datasets.load("advanced-dev-v1");
@@ -83,6 +83,13 @@ class Phase10DatasetsTest {
         }
         assertThat(intersection(dev, older)).as("dev").isEmpty();
         assertThat(intersection(holdout, older)).as("holdout").isEmpty();
+        // Dev round 3: the new holdout shares no sentence with any earlier dataset and is frozen (FROZEN-SHA256-phase10-r3.txt).
+        var holdout2 = sentences("advanced-holdout-v2");
+        older.addAll(dev); older.addAll(holdout);
+        assertThat(intersection(holdout2, older)).as("holdout v2").isEmpty();
+        var frozen = HybridLiveEvaluation.Datasets.load("advanced-holdout-v2");
+        assertThat(frozen.frozen()).isTrue();
+        HybridLiveEvaluation.Datasets.verifyFrozen(frozen);
     }
 
     static Set<String> sentences(String name) throws Exception {
