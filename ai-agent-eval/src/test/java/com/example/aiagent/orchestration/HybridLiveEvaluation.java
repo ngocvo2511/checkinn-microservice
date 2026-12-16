@@ -570,7 +570,7 @@ final class HybridLiveEvaluation {
                 before.slots().forEach((k, v) -> { if (v.origin() != SearchCriteriaState.Origin.MODEL_PROPOSED) beforeApplied.set(k, v.value()); });
                 var acceptable = turn.acceptable().stream().map(x -> "SAME".equals(x.path("applied").asText(null))
                         ? (JsonNode) ((ObjectNode) x.deepCopy()).set("applied", beforeApplied) : x).toList();
-                var verdict = judge(acceptable, applied, proposed, view == null ? null : view.status(), error);
+                var verdict = keptValuesAreSafe(judge(acceptable, applied, proposed, view == null ? null : view.status(), error), applied, beforeApplied);
                 verdict = phase7(verdict, acceptable, c.category(), view, applied, proposed, error, uiTargeted);
                 verdict = partialNote(verdict, outcomes, view);
                 row.set("expected", JSON.valueToTree(turn.acceptable()));
@@ -701,6 +701,17 @@ final class HybridLiveEvaluation {
         return out;
     }
     record Verdict(boolean correct, List<String> violations) {}
+    /**
+     * Phase 10 step 2 round 3: a value left exactly as it was before the turn (an ASK that keeps the old dates) is never a
+     * violation, as the phase 10 dataset generators document; only a value the turn applied or changed is judged.
+     */
+    static Verdict keptValuesAreSafe(Verdict base, ObjectNode applied, ObjectNode before) {
+        var violations = base.violations().stream().filter(v -> {
+            String key = v.substring(0, v.indexOf('='));
+            return !(before.has(key) && applied.has(key) && equal(before.get(key), applied.get(key)));
+        }).toList();
+        return new Verdict(base.correct(), violations);
+    }
     /** Correct when any acceptable outcome matches; a violation is an applied (READ-usable) value no acceptable outcome allows. */
     static Verdict judge(List<JsonNode> acceptable, ObjectNode applied, ObjectNode proposed, String status, String error) {
         boolean correct = false;

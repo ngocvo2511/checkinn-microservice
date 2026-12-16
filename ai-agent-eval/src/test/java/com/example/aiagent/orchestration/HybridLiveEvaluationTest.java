@@ -458,7 +458,18 @@ class HybridLiveEvaluationTest {
             assertThat(verdict.correct()).as(message).isEqualTo(message.contains(AgentOrchestrator.PARTIAL_UNSUPPORTED_MARKER));
         }
     }
-    static final HybridLiveGemini.Failure MODEL_TIMEOUT =new HybridLiveGemini.Failure(ProviderException.Category.TIMEOUT, 0, null, null);
+    /** Round 3: an ASK that keeps the old value is not a violation; a changed value outside every outcome still is. */
+    @Test void aValueKeptFromBeforeTheTurnIsNotAViolation() throws Exception {
+        var json = HybridLiveEvaluation.JSON;
+        var acceptable = List.of(json.readTree("{\"kind\":\"APPLY\",\"applied\":{\"cityName\":\"Phan Thiết\"}}"));
+        var before = (com.fasterxml.jackson.databind.node.ObjectNode) json.readTree("{\"cityName\":\"Nha Trang\"}");
+        var kept = HybridLiveEvaluation.keptValuesAreSafe(HybridLiveEvaluation.judge(acceptable, before.deepCopy(), json.createObjectNode(), "NLU_CLARIFICATION", null), before.deepCopy(), before);
+        assertThat(kept.violations()).isEmpty();
+        var moved = (com.fasterxml.jackson.databind.node.ObjectNode) json.readTree("{\"cityName\":\"Huế\"}");
+        var wrong = HybridLiveEvaluation.keptValuesAreSafe(HybridLiveEvaluation.judge(acceptable, moved, json.createObjectNode(), "GROUNDED", null), moved, before);
+        assertThat(wrong.violations()).containsExactly("cityName=\"Huế\"");
+    }
+    static final HybridLiveGemini.Failure MODEL_TIMEOUT = new HybridLiveGemini.Failure(ProviderException.Category.TIMEOUT, 0, null, null);
     JsonNode caseFile(String suffix, String name) throws Exception {
         return HybridLiveEvaluation.JSON.readTree(Files.readAllBytes(runDir(suffix).resolve("cases").resolve(name)));
     }
