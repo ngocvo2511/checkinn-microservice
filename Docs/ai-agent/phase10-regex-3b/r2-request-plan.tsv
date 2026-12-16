@@ -1,0 +1,12 @@
+order	dataset	cases	expected	upper	worst_with_2_retries
+1	advanced-holdout-v2	99	102	204	612
+2	advanced-dev-v1.1	99	91	182	546
+3	supported60-v2	60	8	16	48
+4	holdout-v3	68	64	128	384
+5	holdout-v4	72	64	128	384
+6	holdout-v5	72	69	138	414
+7	holdout-v6	74	72	144	432
+8	adversarial-v6	14	14	28	84
+9	read-coverage-v1	41	28	56	168
+10	advanced-holdout-v1.1	99	91	182	546
+total		698	603	1206	3618

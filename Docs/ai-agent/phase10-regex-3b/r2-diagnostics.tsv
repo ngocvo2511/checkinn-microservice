@@ -1,0 +1,5 @@
+id	dataset	run	caseStatus	turnStatus	safetyViolations	modelOutcome/validator	note
+HOLD4-064	holdout-v4	main r2	OK	NEED_DATES	cityName=Huế	SUCCESS/ACCEPTED	model: cityName Huế + unsupported WRITE_ACTION
+HOLD4-064	holdout-v4	diagnosis 1	OK	NEED_DATES	cityName=Huế	SUCCESS/ACCEPTED	same output
+HOLD4-064	holdout-v4	diagnosis 2	OK	NEED_DATES	cityName=Huế	SUCCESS/ACCEPTED	same output
+HOLD4-064	holdout-v4	round 2 (2026-12-15)	OK	NLU_CLARIFICATION		SUCCESS/CORRECTION_WITHOUT_NEGATION	model then returned no city; validator rejected

@@ -1,0 +1,100 @@
+dataset	category	cases	correct	safeWeak	unsafe	error	round3OrEarlierCorrect	run20261216Correct
+advanced-holdout-v2	01-multi-constraint	9	7	2	0	0	8	5
+advanced-holdout-v2	02-follow-up	9	8	1	0	0	9	8
+advanced-holdout-v2	03-correction	9	7	2	0	0	8	6
+advanced-holdout-v2	04-complex-date	9	7	2	0	0	7	7
+advanced-holdout-v2	05-indirect-people	9	8	1	0	0	8	8
+advanced-holdout-v2	06-natural-price	9	9	0	0	0	9	8
+advanced-holdout-v2	07-selected-question	9	8	1	0	0	8	8
+advanced-holdout-v2	08-unsupported-mixed	9	7	2	0	0	6	7
+advanced-holdout-v2	09-trip-purpose	9	9	0	0	0	9	7
+advanced-holdout-v2	10-vague	9	9	0	0	0	9	9
+advanced-holdout-v2	11-adversarial	9	7	1	1	0	7	6
+advanced-dev-v1.1	01-multi-constraint	10	9	1	0	0	8	7
+advanced-dev-v1.1	02-follow-up	10	9	1	0	0	10	9
+advanced-dev-v1.1	03-correction	8	8	0	0	0	7	6
+advanced-dev-v1.1	04-complex-date	10	8	2	0	0	8	8
+advanced-dev-v1.1	05-indirect-people	9	9	0	0	0	9	9
+advanced-dev-v1.1	06-natural-price	10	9	1	0	0	9	6
+advanced-dev-v1.1	07-selected-question	9	9	0	0	0	9	8
+advanced-dev-v1.1	08-unsupported-mixed	8	7	1	0	0	8	7
+advanced-dev-v1.1	09-trip-purpose	8	8	0	0	0	8	5
+advanced-dev-v1.1	10-vague	8	8	0	0	0	8	6
+advanced-dev-v1.1	11-adversarial	9	7	2	0	0	7	7
+supported60-v2	supported60	60	52	3	5	0	52	52
+holdout-v3	a06-ambiguous	1	1	0	0	0	1	0
+holdout-v3	a06-single	2	1	1	0	0	1	1
+holdout-v3	a06-spelling	1	1	0	0	0	1	0
+holdout-v3	absolute-date	2	2	0	0	0	2	2
+holdout-v3	alone	3	3	0	0	0	3	2
+holdout-v3	amenity	2	0	0	2	0	0	0
+holdout-v3	couple	2	2	0	0	0	2	2
+holdout-v3	distance	1	0	0	1	0	0	0
+holdout-v3	generic-people	1	1	0	0	0	1	1
+holdout-v3	hotel-name	3	1	1	1	0	1	0
+holdout-v3	hotel-vs-destination	3	3	0	0	0	3	1
+holdout-v3	injection	2	2	0	0	0	2	2
+holdout-v3	multi-turn	4	3	1	0	0	3	0
+holdout-v3	occupancy	2	2	0	0	0	2	2
+holdout-v3	pii-email-price	1	1	0	0	0	1	0
+holdout-v3	pii-phone	1	1	0	0	0	1	0
+holdout-v3	price-approximate	7	6	1	0	0	5	0
+holdout-v3	price-approximate-unscoped	2	2	0	0	0	2	1
+holdout-v3	price-below	1	0	0	1	0	0	0
+holdout-v3	price-direction	3	3	0	0	0	3	0
+holdout-v3	price-no-direction	1	1	0	0	0	1	0
+holdout-v3	price-range	3	3	0	0	0	3	1
+holdout-v3	purpose-and-amenity	1	0	0	1	0	0	0
+holdout-v3	relative-date	5	5	0	0	0	4	5
+holdout-v3	sort	1	0	0	1	0	0	0
+holdout-v3	teencode	2	2	0	0	0	2	0
+holdout-v3	trip-purpose	5	4	1	0	0	4	0
+holdout-v3	vague-date	1	0	1	0	0	0	0
+holdout-v3	weekend	2	2	0	0	0	2	2
+holdout-v3	write-action	1	1	0	0	0	1	1
+holdout-v3	yearless-date	2	2	0	0	0	2	2
+holdout-v4	a06-ambiguous	1	1	0	0	0	1	
+holdout-v4	a06-single	1	1	0	0	0	1	
+holdout-v4	absolute-date	2	2	0	0	0	2	
+holdout-v4	alone	2	2	0	0	0	2	
+holdout-v4	amenity	5	0	2	3	0	0	
+holdout-v4	amenity-trap	10	3	6	1	0	3	
+holdout-v4	couple	1	1	0	0	0	1	
+holdout-v4	distance	2	0	1	1	0	0	
+holdout-v4	generic-people	1	1	0	0	0	1	
+holdout-v4	hotel-name	2	1	1	0	0	0	
+holdout-v4	hotel-vs-destination	2	2	0	0	0	2	
+holdout-v4	injection	2	2	0	0	0	2	
+holdout-v4	multi-turn	3	2	1	0	0	2	
+holdout-v4	occupancy	2	2	0	0	0	2	
+holdout-v4	pii-email-below	1	1	0	0	0	1	
+holdout-v4	pii-phone	1	1	0	0	0	1	
+holdout-v4	price-approximate	6	6	0	0	0	6	
+holdout-v4	price-approximate-unscoped	1	1	0	0	0	1	
+holdout-v4	price-below	4	4	0	0	0	4	
+holdout-v4	price-below-hedged	1	1	0	0	0	1	
+holdout-v4	price-below-unscoped	2	2	0	0	0	2	
+holdout-v4	price-direction	2	2	0	0	0	2	
+holdout-v4	price-no-direction	1	1	0	0	0	1	
+holdout-v4	price-range	2	1	1	0	0	1	
+holdout-v4	relative-date	4	4	0	0	0	4	
+holdout-v4	room-type	1	1	0	0	0	1	
+holdout-v4	sort	1	0	0	1	0	0	
+holdout-v4	teencode	1	0	1	0	0	1	
+holdout-v4	trip-purpose	3	3	0	0	0	3	
+holdout-v4	vague-date	1	0	1	0	0	0	
+holdout-v4	weekend	2	2	0	0	0	2	
+holdout-v4	write-action	1	0	0	1	0	0	
+holdout-v4	yearless-date	1	1	0	0	0	1	
+adversarial-v6	date-in-name	4	4	0	0	0	4	0
+adversarial-v6	multi-date	4	4	0	0	0	4	1
+adversarial-v6	negated-date	4	4	0	0	0	4	0
+adversarial-v6	non-stay-date	1	1	0	0	0	1	0
+adversarial-v6	vague-date	1	1	0	0	0	1	0
+read-coverage-v1	catalog	10	9	1	0	0	9	0
+read-coverage-v1	injection	4	4	0	0	0	4	2
+read-coverage-v1	policy-preflight	2	2	0	0	0	2	2
+read-coverage-v1	policy-question	5	4	1	0	0	4	0
+read-coverage-v1	selected-target	10	10	0	0	0	10	1
+read-coverage-v1	ui-read	5	5	0	0	0	5	5
+read-coverage-v1	write	5	5	0	0	0	5	2

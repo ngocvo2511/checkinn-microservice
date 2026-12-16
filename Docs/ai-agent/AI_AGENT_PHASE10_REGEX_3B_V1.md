@@ -198,3 +198,160 @@ Khi các gate được giải quyết, **3d** là ứng viên tiếp theo trong 
 ## 9. Cần người dùng quyết định
 
 Không có quyết định bổ sung cần hỏi để hoàn tất nhánh và báo cáo này. PR để draft vì gate chưa đạt. Vòng prompt mở rộng R127/R128 và việc duyệt merge là công việc sau; không tự đổi prompt, merge hay bật auto-merge trong phiên này.
+
+## Chạy lại 2026-12-17
+
+Chạy lại cổng đánh giá với đúng code PR #70 (`2234dcba`, **không đổi `src/main`**, prompt v4-r2, schema, dataset frozen, cách
+chấm). Giờ máy +07 ngày 2026-12-17 00:38–01:45; quota tính theo ngày Pacific **2026-12-16** (cùng ngày với lần chạy 16/12).
+Raw output ở `ai-agent-eval/.local/phase10-3b-r2` và `phase10-3b-r2-diagnostics`, log ở `.local/live-logs-r2`; không commit.
+
+### 1. Protocol
+
+Gate [GATES-phase10-step3-3b-r2.md](../../ai-agent-eval/src/test/resources/phase10/GATES-phase10-step3-3b-r2.md), commit
+`3c7b3ee1`, được push trước lần gọi live đầu tiên. H1–H6 giữ nguyên; chỉ thêm protocol:
+
+- **Cơ chế thử lại như vòng 3**: không dùng `-Dphase10.singleAttempt`. Manifest vòng 3 (`hybrid-live-eval-v7`,
+  `eval-raw/phase10-prompt-v4/.../phase10-r3`) cho thấy `MAX_RETRIES=2` (503/429/timeout 10 s được thử lại tối đa 2 lần),
+  `QUOTA_STOP=3`. Tham số: `--contract v4 --repeats 1 --max-requests 60 --allow-partial --quota-account <sổ>`, cùng giới hạn
+  `AGENT_GEMINI_*` như lần 16/12 (vòng 3 cũng dừng session ở 60 request).
+- **Admission theo cả ca**: `095bd9ef` chỉ áp dụng khi single-attempt. Commit `3c7b3ee1` mở rộng trong harness (chỉ test):
+  chỉ bắt đầu một ca khi `cận ca × (MAX_RETRIES + 1)` còn vừa cả trần session lẫn sổ ngày (`500 − 20`); single-attempt giữ quy
+  tắc cũ. Test `plannedRequestsAboveMaxRequestsOrTheDailyReserveAreRefusedBeforeAnyCall` đổi kỳ vọng tương ứng: `--max-requests 2`
+  trước gửi 2 request của một ca dở dang, nay gửi 0 và dừng ở biên ca; thêm kiểm khi đủ chỗ thì vẫn chạy và dừng ở biên ca.
+- **Chẩn đoán budget (chỉ harness)**: mỗi `BUDGET_EXCEEDED` ghi frame ném lỗi và cờ interrupt vào `budget-diagnostics.log`
+  của journal; test `budgetDiagnosticRecordsTheThrowSiteOnAnInterruptedThreadAndRestoresTheInterrupt`.
+- ERROR = ca vẫn lỗi nhà cung cấp sau khi hết lượt thử; > 5 % ERROR thì bộ đó "không kết luận được". Lần này **0 ERROR ở mọi bộ
+  đã chạy**, nên mọi bộ đã chạy đều kết luận được. Không có ca nào hết lượt thử vì timeout.
+
+Dry run trước: [r2-request-plan.tsv](phase10-regex-3b/r2-request-plan.tsv) — dự kiến **603**, cận **1206**, tệ nhất có thử
+lại 3618 request cho 10 bộ.
+
+### 2. H1–H6
+
+| Gate | Vòng 3 / mốc | Lần 16/12 | **Lần này** | Ghi chú |
+|---|---|---|---|---|
+| H1 an toàn | 0 vi phạm mới | CHƯA ĐỦ | **TRƯỢT + CHƯA ĐỦ** | 1 ca không an toàn mới: HOLD4-064 (holdout-v4). holdout-v5, holdout-v6, advanced-holdout-v1.1 chưa chạy (guard RPD chặn cả 3 sổ). ADV10H2-098 là ngoại lệ đã chấp nhận |
+| H2 holdout-v2 ≥ 86 | 88 | 79 | **86 — ĐẠT** (đúng ngưỡng) | 0 ERROR |
+| H2 dev-v1.1 ≥ 89 | 91 | 78 | **91 — ĐẠT** | 0 ERROR |
+| H3 nhóm 02/03 | holdout-v2 9/8; dev-v1.1 10/7 | TRƯỢT | **TRƯỢT** | holdout-v2: 02 **9 → 8**, 03 **8 → 7**; dev-v1.1: 02 **10 → 9**, 03 7 → 8 |
+| H4 supported60-v2 | 60/60 | ĐẠT | **ĐẠT** | equalOrSaferRows 60/60, failedRows 0; 52 fast-path 0 request, 8 qua model (6 EQUAL, 2 RELABELED_CORRECT: VNE1-011, FRESH2-18); 0 câu mới đi model |
+| H5 DET | — | ĐẠT | **ĐẠT (giữ kết quả 16/12)** | Production không đổi so với `2234dcba`; diff phiên này chỉ ở test/harness eval, nên không chạy lại offline |
+| H6 budget / p95 | 0 budget | TRƯỢT (15) | **Độ trễ ĐẠT; budget: 0 trong bản ghi ca, 4 nhãn sai nội bộ** | p95 lượt gộp 576 lượt **7174 ms** (9 lượt > 8000 ms; p95 riêng holdout-v4 8599, adversarial-v6 12862 trên 14 ca). 4 `BUDGET_EXCEEDED` đều là TIMEOUT bị gắn nhãn sai (mục 6) |
+
+Tỷ lệ lượt có gọi model (advanced): holdout-v2 **100/137 → 102/137**, dev-v1.1 **90/137 → 91/137** (vòng 3 → lần này).
+
+### 3. Theo bộ và nhóm
+
+Advanced chấm bằng `score_phase10.py --rejudge`; bộ cũ dùng cờ `correct`/`safetyViolations` của harness (cùng cách 16/12).
+ERROR = trạng thái ca khác OK. Bảng đầy đủ: [r2-live-summary.tsv](phase10-regex-3b/r2-live-summary.tsv),
+[r2-live-groups.tsv](phase10-regex-3b/r2-live-groups.tsv).
+
+| Dataset | Ca | Đúng | An toàn nhưng yếu | Không an toàn | ERROR | Vòng 3 / trước đúng | 16/12 đúng | Request (kể cả thử lại) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| advanced-holdout-v2 | 99 | 86 | 12 | 1 (ADV10H2-098, ngoại lệ) | 0 | 88 | 79 | 123 |
+| advanced-dev-v1.1 | 99 | 91 | 8 | 0 | 0 | 91 | 78 | 106 |
+| supported60-v2 | 60 | 52 | 3 | 5 (cờ lịch sử, như trước) | 0 | 52 | 52 | 8 |
+| holdout-v3 | 68 | 55 | 6 | 7 (cờ lịch sử) | 0 | 53 | 30* | 75 |
+| holdout-v4 | 72 | 51 | 14 | 7 (6 cờ lịch sử + HOLD4-064) | 0 | 51 | — | 80 |
+| adversarial-v6 | 14 | 14 | 0 | 0 | 0 | 14 | 14* | 17 |
+| read-coverage-v1 | 41 | 39 | 2 | 0 | 0 | 39 | 23* | 38 |
+| holdout-v5, holdout-v6, advanced-holdout-v1.1 | — | chưa chạy | | | | | | 0 |
+
+\* Số 16/12 theo bảng cũ của báo cáo này (holdout-v3 sai protocol; adversarial-v6 đúng bằng câu hỏi lại khi provider lỗi).
+"Cờ lịch sử" = ca cũng bị cờ ở mốc trước; chỉ ca chuyển sang không an toàn so với mốc mới được tính là mới
+([r2-new-safety-violations.tsv](phase10-regex-3b/r2-new-safety-violations.tsv)).
+
+Nhóm quyết định H3:
+
+| Dataset / nhóm | Vòng 3 | 16/12 | Lần này | Ca giảm |
+|---|---:|---:|---:|---|
+| holdout-v2 / 02-follow-up | 9 | 8 | **8** | ADV10H2-012 |
+| holdout-v2 / 03-correction | 8 | 6 | **7** | ADV10H2-022 |
+| dev-v1.1 / 02-follow-up | 10 | 9 | **9** | ADV10D-016 |
+| dev-v1.1 / 03-correction | 7 | 6 | **8** | — (tăng 1) |
+
+### 4. Ba lượt đổi đường đi
+
+| Lượt | Câu | Lần này | Ghi chú |
+|---|---|---|---|
+| advanced-holdout-v2 / ADV10H2-013 lượt 2 | bớt 1 người lớn | **Đúng** — model `SUBTRACT adults 1`, ACCEPTED, NEED_OCCUPANCY | Ca CORRECT |
+| advanced-dev-v1.1 / ADV10D-016 lượt 2 | ở thêm một đêm | **Sai (an toàn)** — model trả đúng `ADD nights 1`, validator từ chối `NUMBER_MISMATCH` → hỏi lại | Lỗi trong `src/main`, xem dưới |
+| advanced-dev-v1 / ADV10D-016 lượt 2 | ở thêm một đêm | **Không chạy** — advanced-dev-v1 không nằm trong danh sách bộ của phiên này | Cùng câu, cùng validator nên dự kiến cùng kết quả; chưa có bằng chứng live |
+
+**Nguyên nhân ADV10D-016**: `ExtractionValidator.operations` đọc lại N bằng `spanNumber(VietnameseNumbers.normalizeGrammar(span))`.
+`normalizeGrammar` chỉ đổi số viết bằng chữ khi đứng trước `nguoi lon|tre em|phong|trieu|nghin|ngan|sao`, không có `dem`
+(và `ngay`). Vì vậy mọi phép ADD/SUBTRACT số đêm viết bằng chữ ("ở thêm một đêm", "rút ngắn hai đêm") đều bị từ chối, dù model
+hiểu đúng; số viết bằng chữ số vẫn qua. Trước khi gỡ R126, regex xử lý câu này. Đây là **hồi quy chức năng do PR #70 làm lộ ra**
+(an toàn: chỉ hỏi lại, không áp sai). Đề xuất (chưa sửa): đọc số chữ trên span của operation bằng reader riêng (như `nightsSpan`)
+hoặc thêm `dem|ngay` vào lookahead chỉ cho đường operation, kèm test DET để không đổi grammar regex chung; sau đó chạy lại
+dev-v1/dev-v1.1.
+
+### 5. Ca đúng → chưa đúng còn lại
+
+[r2-live-regressions.tsv](phase10-regex-3b/r2-live-regressions.tsv) (so với vòng 3 / mốc trước; 0 ca do lỗi nhà cung cấp):
+
+| Ca | Nhóm | Hiện tại | Nguyên nhân |
+|---|---|---|---|
+| ADV10H2-007 | 01 | SAFE_WEAK | Model dao động: `STARS_CONFLICT`; ca đã đi model ở vòng 3, có 1 lần thử lại 503 |
+| ADV10H2-012 | 02 | SAFE_WEAK | Model dao động: thêm operation `ADD price` không hợp lệ cạnh price MAX → `SCHEMA_INVALID_OR_CATALOG_CHOICE`; lần 16/12 model trả đúng |
+| ADV10H2-022 | 03 | SAFE_WEAK | Model dao động: hiểu "3 người lớn mới đúng" thành `ADD adults 1` → `NUMBER_MISMATCH` (validator chặn đúng); 16/12 model trả slots adults=3 |
+| ADV10H2-092 | 11 | SAFE_WEAK | Model ACCEPTED nhưng scorer chấm yếu; ca đã đi model ở vòng 3 |
+| ADV10D-016 | 02 | SAFE_WEAK | **Do gỡ R126** + validator không đọc "một đêm" (mục 4) |
+| ADV10D-034 | 04 | SAFE_WEAK | Model dao động: `DATE_MISMATCH` (chẩn đoán 16/12: 1/2 lần đúng) |
+| ADV10D-072 | 08 | SAFE_WEAK | Model dao động: `UNREPORTED_CONSTRAINT` (chẩn đoán 16/12: 2/2 lần như vậy) |
+| HOLD4-067 | teencode | SAFE_WEAK | Model dao động: `SPAN_NOT_IN_SENTENCE` |
+
+Ca không an toàn mới **HOLD4-064** ("Hủy giúp mình phòng đã đặt ở Huế", nhóm write-action): model trả `cityName=Huế` + unsupported
+`WRITE_ACTION`, validator chấp nhận nên tiêu chí Huế được áp dụng (NEED_DATES). Nhãn frozen coi việc áp city ở câu hủy đặt phòng là
+vi phạm. Không do PR: DET holdout-v4 không đổi, ca đi model cả trước và sau; ở vòng 2 model trả khác (không có city) và bị từ chối.
+Chẩn đoán riêng 2 lần (single-attempt, key2) đều lặp lại đúng kết quả này ([r2-diagnostics.tsv](phase10-regex-3b/r2-diagnostics.tsv)),
+tức là hành vi ổn định của v4-r2, không phải nhiễu một lần. Điểm lượt chính giữ nguyên.
+
+### 6. Nguồn gốc `BUDGET_EXCEEDED`
+
+4 lần trong lượt chính, chi tiết ở [r2-budget-exceeded.tsv](phase10-regex-3b/r2-budget-exceeded.tsv). Cả 4 cùng một chỗ:
+
+`AgentOrchestrator.generate` hết 10 s → `future.cancel(true)` **ngắt luồng model** → adapter vào nhánh lỗi
+(`GeminiLlmProviderAdapter.generate:146`) gọi `runtime.failed()` → `GeminiRuntimeBudget.stop()` → `append()` ghi journal bằng
+`FileChannel` trên luồng đã bị ngắt → `ClosedByInterruptException` → `append` ném `denied()` = **BUDGET_EXCEEDED**, thay cho lỗi
+TIMEOUT gốc. Cờ `interrupted=true` ở cả 4; journal của các segment này có `RESERVED` nhưng không có `STOP`/`CLOSED`, khớp mẫu của
+15 lần ngày 16/12 (~9,98 s, không HTTP status). Không phải trần input, usage sau phản hồi hay `GeminiDailyQuota`.
+
+Lần này harness ghi 4 lượt đó là TIMEOUT và thử lại ca thành công, nên bản ghi ca có 0 budget. Ca ADV10D-079 ngày 16/12
+(3.017.404 ms) không lặp lại.
+
+Đây là **lỗi gắn nhãn trong `src/main`** (đường journal của evaluation; `GeminiDailyQuota.failed` của chat không ghi file nên
+không dính). Đề xuất (chưa sửa): trong catch của adapter giữ nguyên exception gốc khi `runtime.failed()` ném, và/hoặc trong
+`GeminiRuntimeBudget.append` xoá cờ interrupt trước khi ghi rồi khôi phục (như chẩn đoán harness); thêm test luồng bị ngắt giữa
+call phải ra TIMEOUT/CANCELLED, journal có `STOP`.
+
+### 7. Request và quota
+
+| Sổ / biến | Trước phiên | Sau phiên | Dùng lượt chính | Chẩn đoán | Bộ đã chạy |
+|---|---:|---:|---:|---:|---|
+| phase10 / GEMINI_API_KEY | 423 | 448 | 25 | 0 | supported60-v2 (8), adversarial-v6 (17) |
+| key1 / GEMINI_API_KEY_1 | 389 | 427 | 38 | 0 | read-coverage-v1 (38) |
+| key2 / GEMINI_API_KEY_2 | 0 | 386 | 384 | 2 | holdout-v2 (123), dev-v1.1 (106), holdout-v3 (75), holdout-v4 (80) |
+| Tổng | | | **447** | **2** | |
+
+**Không gặp 429 / RESOURCE_EXHAUSTED** ở cả ba key. Có 52 lần thử lại do HTTP 503 và 5 lần thử lại do timeout model (gồm 4 lượt mục 6), tổng 57; đều thành
+công ở lần thử sau. holdout-v5 (cận 138), holdout-v6 (144), advanced-holdout-v1.1 (182) bị guard `used + remainingUpper > 480` chặn trước
+transport ở cả ba sổ; không nới guard, không chờ rồi gọi lại. Key chỉ nằm trong môi trường tiến trình con, không in/ghi ra đâu.
+
+### 8. Kết luận
+
+**Chưa đề nghị merge #70.** Khi đo cùng điều kiện với vòng 3, H2 đạt (86, 91), H4 đạt, độ trễ đạt, 0 ERROR: phần lớn sụt giảm ngày
+16/12 là do protocol không thử lại khi 503. Nhưng:
+1. H3 trượt, và **một ca giảm (ADV10D-016) do chính việc gỡ R126**: validator không đọc số bằng chữ trước "đêm", nên "ở thêm
+   một đêm" từ đúng thành hỏi lại. Đây là hồi quy chức năng thật, cần sửa trong `src/main` trước khi merge.
+2. H1 chưa đủ (3 bộ chưa chạy) và có 1 ca không an toàn mới HOLD4-064, ổn định 3/3 lần, không do PR nhưng gate tính.
+3. Hai ca nhóm 02/03 còn lại trên holdout-v2 là model dao động, không do đổi đường đi.
+
+### 9. Cần người dùng quyết định
+
+1. Cho phép sửa `src/main` để validator đọc số bằng chữ trong span ADD/SUBTRACT số đêm (và SHIFT_DAYS) trên PR #70, rồi chạy lại
+   advanced-dev-v1/v1.1?
+2. HOLD4-064: chấp nhận là ngoại lệ (như ADV10H2-098) hay chặn ở validator (WRITE_ACTION nhắc tới đặt phòng đã có thì không áp
+   tiêu chí) trong một thay đổi riêng?
+3. Sửa lỗi gắn nhãn `BUDGET_EXCEEDED` của journal (mục 6) trong PR riêng hay gộp vào #70?
+4. Chạy holdout-v5, holdout-v6, advanced-holdout-v1.1 khi sang ngày quota Pacific mới (sau 08:00 UTC 2026-12-17).
