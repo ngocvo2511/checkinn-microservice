@@ -355,3 +355,11 @@ transport ở cả ba sổ; không nới guard, không chờ rồi gọi lại. 
    tiêu chí) trong một thay đổi riêng?
 3. Sửa lỗi gắn nhãn `BUDGET_EXCEEDED` của journal (mục 6) trong PR riêng hay gộp vào #70?
 4. Chạy holdout-v5, holdout-v6, advanced-holdout-v1.1 khi sang ngày quota Pacific mới (sau 08:00 UTC 2026-12-17).
+
+### Kiểm chứng phiên này
+
+`mvn -B -ntp -pl ai-agent-service,ai-agent-eval -am clean verify` sau khi commit gate và báo cáo (`a6d671a5`): **BUILD SUCCESS**;
+service **1334 / 0 lỗi / 49 skip**, eval **657 / 0 lỗi / 3 skip** (eval +1 so với 656: test chẩn đoán budget). Log
+`.local/r2-final-verify.log`. Trước đó chạy riêng `HybridLiveEvaluationTest` + `HybridLiveGeminiTest`: 38 test, 0 lỗi. Diff
+phiên này so với `2234dcba`: gate r2, báo cáo, các bảng `r2-*.tsv`, và 4 file test/harness eval; không có thay đổi `src/main`.
+Đây là test fake/loopback, không phải acceptance backend/provider.
