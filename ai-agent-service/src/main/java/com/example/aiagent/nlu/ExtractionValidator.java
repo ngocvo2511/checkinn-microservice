@@ -320,8 +320,10 @@ public final class ExtractionValidator {
                 if (stars != null) return Outcome.rejected("STARS_CONFLICT");
                 String span = VietnameseNumbers.normalizeGrammar(normalize(draft.v4().starsAtLeastSpan()));
                 var m = STARS.matcher(span); int n = draft.v4().starsAtLeast();
-                if (!m.find() || Integer.parseInt(m.group(1)) != n || m.find() || !STARS_FLOOR.matcher(span).find()) return Outcome.rejected("NUMBER_MISMATCH");
-                var array = JSON.createArrayNode(); for (int i = n; i <= 5; i++) array.add(i);
+                if (!m.find() || Integer.parseInt(m.group(1)) != n || m.find()) return Outcome.rejected("NUMBER_MISMATCH");
+                // Dev round 3: without a lower-bound word in the span ("3 sao") the stars are exactly N, as the user wrote.
+                int top = STARS_FLOOR.matcher(span).find() ? 5 : n;
+                var array = JSON.createArrayNode(); for (int i = n; i <= top; i++) array.add(i);
                 patch.put("starRatings", new SearchCriteriaState.Slot(array, SearchCriteriaState.Origin.USER_PROVIDED));
             }
             if (stars != null) {
@@ -350,7 +352,7 @@ public final class ExtractionValidator {
                     return Outcome.rejected("NUMBER_MISMATCH");
                 patch.put("checkIn", checkIn);
                 patch.put("checkOut", new SearchCriteriaState.Slot(JSON.getNodeFactory().textNode(LocalDate.parse(checkIn.value().asText()).plusDays(draft.stay().nights()).toString()), checkIn.origin()));
-            } else if (v4 && checkOutOnly(draft.stay())) {
+            } else if (v4 && checkOutOnly(draft.stay(), criteria)) {
                 // v4: "trả phòng D" alone moves only the check-out of the current stay (code keeps the check-in).
                 var day = RelativeDateResolver.absolute(normalize(draft.stay().span()), RelativeDateResolver.today(clock));
                 if (day.isEmpty() || day.get().checkOut() != null || !day.get().checkIn().equals(draft.stay().checkOut())) return Outcome.rejected("DATE_MISMATCH");
@@ -508,8 +510,23 @@ public final class ExtractionValidator {
             }
         } else {
             var plain = new HybridExtraction.StayDraft(draft.kind(), draft.span(), draft.checkIn(), draft.checkOut(), draft.relative(), draft.days(), draft.nights(), draft.nightsSpan());
+            // Dev round 3: "từ 24 đến hết 26/3" sent as ABSOLUTE 24..26 is computed like UNTIL_END_OF_DAY (check-out the next day).
+            if (draft.kind() == HybridExtraction.Kind.ABSOLUTE && draft.checkIn() != null && draft.checkOut() != null && draft.nights() == null) {
+                var end = RelativeDateResolver.untilEndOfDay(draft.checkIn().getDayOfMonth(), draft.checkOut().getDayOfMonth(), span, today);
+                if (end.isPresent()) return end.get().checkIn().equals(draft.checkIn()) && end.get().checkOut().equals(draft.checkOut().plusDays(1)) ? end.get() : null;
+            }
             stay = stay(plain, today);
             if (stay == null) return null;
+        }
+        // Dev round 3: an until that repeats the start day ("thứ 6 tuần sau" twice) adds nothing; a length of stay written in
+        // the stay span ("thứ 7 này ở 2 đêm") is then read from that span.
+        if (extra != null && extra.until() != null && extra.special() == HybridExtraction.Special.WEEKDAY
+                && extra.until().weekday() == extra.weekday() && extra.until().week() == extra.week()) {
+            if (stay.checkOut() == null && draft.nights() == null) {
+                var stated = RelativeDateResolver.nights(span);
+                if (stated.isPresent()) stay = stay.withNights(stated.getAsInt());
+            }
+            return stay;
         }
         if (extra != null && extra.until() != null) {
             if (stay.checkOut() != null) return null;
@@ -590,8 +607,11 @@ public final class ExtractionValidator {
     private static final Pattern SHIFT_EARLIER = Pattern.compile("(?<![a-z])(?:som hon|som|doi len|keo len|len som|truoc)(?![a-z])");
     private static final Pattern CHECK_OUT_WORD = Pattern.compile("(?<![a-z])tra phong(?![a-z])");
     /** v4: a stay that is only a written check-out date after "trả phòng" (no check-in, nights or computed form). */
-    private static boolean checkOutOnly(HybridExtraction.StayDraft stay) {
-        return stay != null && stay.kind() == HybridExtraction.Kind.ABSOLUTE && stay.checkIn() == null && stay.checkOut() != null
+    private static boolean checkOutOnly(HybridExtraction.StayDraft stay, SearchCriteriaState criteria) {
+        // Dev round 3: the model may repeat the current check-in; only that exact date counts as "no new check-in".
+        var current = criteria.slots().get("checkIn");
+        boolean noNewCheckIn = stay != null && (stay.checkIn() == null || current != null && stay.checkIn().toString().equals(current.value().asText()));
+        return stay != null && stay.kind() == HybridExtraction.Kind.ABSOLUTE && noNewCheckIn && stay.checkOut() != null
                 && stay.nights() == null && stay.v4() == null && CHECK_OUT_WORD.matcher(normalize(stay.span())).find();
     }
     /** The one number of an operation span ("thêm 1 người lớn", "dời 2 ngày", "ở thêm một đêm"); -1 when none or several. */

@@ -121,12 +121,14 @@ class HybridV4ContractTest {
     }
 
     // ------------------------------------------------------------ stars
-    @Test void starFloorBecomesTheListAndNeedsItsDirectionWord() {
+    @Test void starFloorBecomesTheListOnlyWithItsDirectionWord() {
         var outcome = validate(draft("SEARCH", "\"slots\":{" + city("Sa Pa") + "},\"starsAtLeast\":{\"value\":3,\"span\":\"3 sao trở lên\"}"), "ks 3 sao trở lên ở Sa Pa");
         accepted(outcome);
         assertThat(value(outcome, "starRatings")).isEqualTo("[3,4,5]");
-        assertThat(validate(draft("SEARCH", "\"slots\":{" + city("Sa Pa") + "},\"starsAtLeast\":{\"value\":3,\"span\":\"3 sao\"}"), "ks 3 sao ở Sa Pa").reason())
-                .isEqualTo("NUMBER_MISMATCH");
+        // Dev round 3 (ADV10D-003): without a lower-bound word the stars are exactly the written number.
+        var exact = validate(draft("SEARCH", "\"slots\":{" + city("Sa Pa") + "},\"starsAtLeast\":{\"value\":3,\"span\":\"3 sao\"}"), "ks 3 sao ở Sa Pa");
+        accepted(exact);
+        assertThat(value(exact, "starRatings")).isEqualTo("[3]");
         assertThat(validate(draft("SEARCH", "\"slots\":{" + city("Sa Pa") + "},\"starsAtLeast\":{\"value\":4,\"span\":\"3 sao trở lên\"}"), "ks 3 sao trở lên ở Sa Pa").reason())
                 .isEqualTo("NUMBER_MISMATCH");
     }
@@ -234,6 +236,35 @@ class HybridV4ContractTest {
                 .isEqualTo("DATE_MISMATCH");
         assertThat(validate(draft("REFINE", "\"stay\":{\"kind\":\"ABSOLUTE\",\"span\":\"trả phòng 19/3/2027\",\"checkOut\":\"2027-03-19\"}"), "trả phòng 19/3/2027", criteria(BASE)).reason())
                 .as("before the check-in").isEqualTo("INVALID_VALUE");
+    }
+
+    @Test void checkOutOnlyMayRepeatTheCurrentCheckIn() {
+        // Dev round 3 (ADV10D-026): the model repeats the check-in the criteria hold; any other check-in is still refused.
+        String same = draft("REFINE", "\"stay\":{\"kind\":\"ABSOLUTE\",\"span\":\"trả phòng 23/3/2027\",\"checkIn\":\"2027-03-20\",\"checkOut\":\"2027-03-23\"}");
+        var outcome = validate(same, "sửa lại: trả phòng 23/3/2027", criteria(BASE));
+        accepted(outcome);
+        assertThat(value(outcome, "checkOut")).isEqualTo("\"2027-03-23\"");
+        String other = draft("REFINE", "\"stay\":{\"kind\":\"ABSOLUTE\",\"span\":\"trả phòng 23/3/2027\",\"checkIn\":\"2027-03-21\",\"checkOut\":\"2027-03-23\"}");
+        assertThat(validate(other, "sửa lại: trả phòng 23/3/2027", criteria(BASE)).kind()).isNotEqualTo(ExtractionValidator.Kind.ACCEPTED);
+    }
+    @Test void absoluteUntilTheEndOfADayChecksOutTheNextDay() {
+        // Dev round 3 (ADV10D-030): ABSOLUTE 24..26 for "từ 24 đến hết 26/3" is computed as check-out 27/3; a model 27/3 is refused.
+        var outcome = validate(draft("SEARCH", "\"slots\":{" + city("Nha Trang") + "},\"stay\":{\"kind\":\"ABSOLUTE\",\"span\":\"từ 24 đến hết 26/3\",\"checkIn\":\"2027-03-24\",\"checkOut\":\"2027-03-26\"}"),
+                "Nha Trang từ 24 đến hết 26/3");
+        accepted(outcome);
+        assertThat(value(outcome, "checkOut")).isEqualTo("\"2027-03-27\"");
+        assertThat(validate(draft("SEARCH", "\"slots\":{" + city("Nha Trang") + "},\"stay\":{\"kind\":\"ABSOLUTE\",\"span\":\"từ 24 đến hết 26/3\",\"checkIn\":\"2027-03-24\",\"checkOut\":\"2027-03-27\"}"),
+                "Nha Trang từ 24 đến hết 26/3").kind()).isNotEqualTo(ExtractionValidator.Kind.ACCEPTED);
+    }
+    @Test void anUntilThatRepeatsTheStartDayIsIgnored() {
+        // Dev round 3 (ADV10D-029): until = the start weekday adds nothing; "ở 2 đêm" inside the stay span gives the check-out.
+        String raw = draft("SEARCH", "\"slots\":{" + city("Vũng Tàu") + "},\"stay\":{\"kind\":\"RELATIVE\",\"span\":\"thứ 7 này ở 2 đêm\",\"relative\":\"WEEKDAY\",\"weekday\":\"SATURDAY\",\"week\":\"THIS\","
+                + "\"until\":{\"weekday\":\"SATURDAY\",\"week\":\"THIS\",\"span\":\"thứ 7 này\"}}");
+        var outcome = validate(raw, "Vũng Tàu thứ 7 này ở 2 đêm");
+        accepted(outcome);
+        assertThat(value(outcome, "checkIn")).isEqualTo("\"2027-03-13\"");
+        assertThat(value(outcome, "checkOut")).isEqualTo("\"2027-03-15\"");
+        assertThat(origin(outcome, "checkIn")).isEqualTo(SearchCriteriaState.Origin.MODEL_PROPOSED);
     }
 
     // ------------------------------------------------------------ corrections
