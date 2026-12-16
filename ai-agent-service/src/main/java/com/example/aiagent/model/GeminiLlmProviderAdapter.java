@@ -253,7 +253,10 @@ public final class GeminiLlmProviderAdapter implements LlmProviderAdapter, AutoC
                     throw new ProviderException(ProviderException.Category.UNKNOWN_USAGE);
             long input = usage.path("promptTokenCount").longValue(), output = usage.path("candidatesTokenCount").longValue();
             long total = usage.path("totalTokenCount").longValue();
-            if (input + output > total || input > limits.maxInputTokens() || total - input > limits.maxOutputTokens()
+            // Phase 10 step 2 (decision 2026-12-16): the output cap applies to the answer (candidates). Thinking tokens, which
+            // the model sometimes spends and which totalTokenCount includes, no longer fail the turn; the per-call total stays
+            // capped at the reserved input + output tokens.
+            if (input + output > total || input > limits.maxInputTokens() || output > limits.maxOutputTokens()
                     || total > (long) limits.maxInputTokens() + limits.maxOutputTokens())
                 throw new ProviderException(ProviderException.Category.BUDGET_EXCEEDED);
         } catch (ProviderException typed) { throw typed; }
