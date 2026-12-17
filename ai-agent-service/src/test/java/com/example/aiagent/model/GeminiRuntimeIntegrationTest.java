@@ -116,6 +116,73 @@ public class GeminiRuntimeIntegrationTest {
         }
         assertThat(Files.readString(journal)).contains("RESERVED|1", "STOP|1", "UNKNOWN_IN_FLIGHT").doesNotContain("USAGE|");
     }
+    /**
+     * Phase 10 PR A (step 3b report, section 6): the turn deadline cancels the model future with interruption, so the adapter
+     * records the failure on an interrupted thread. The journal write must not close the FileChannel
+     * (ClosedByInterruptException) and turn the original TIMEOUT/CANCELLED into BUDGET_EXCEEDED; STOP is written and the
+     * interrupt flag survives.
+     */
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.EnumSource(value = ProviderException.Category.class, names = {"TIMEOUT", "CANCELLED"})
+    void interruptedCallKeepsItsOriginalCategoryAndTheJournalRecordsStop(ProviderException.Category category) throws Exception {
+        var interruptedAfter = new java.util.concurrent.atomic.AtomicBoolean();
+        try (var provider = provider((wire, control, timeout) -> {
+            Thread.currentThread().interrupt(); // what future.cancel(true) does to the model thread mid-call
+            if (category == ProviderException.Category.CANCELLED) { control.cancel(); control.check(); }
+            throw new ProviderException(category);
+        }); var pool = java.util.concurrent.Executors.newSingleThreadExecutor()) {
+            var future = pool.submit(() -> {
+                try { provider.generate(request(), GeminiProviderTest.control()); return null; }
+                catch (ProviderException failure) { interruptedAfter.set(Thread.currentThread().isInterrupted()); return failure; }
+            });
+            var failure = future.get(5, java.util.concurrent.TimeUnit.SECONDS);
+            assertThat(failure).isNotNull();
+            assertThat(failure.category()).isEqualTo(category).isNotEqualTo(ProviderException.Category.BUDGET_EXCEEDED);
+            assertThat(interruptedAfter).as("interrupt flag restored").isTrue();
+            assertThat(meters.counter("agent.gemini.accounting.failures").count()).isZero();
+        }
+        assertThat(Files.readString(journal)).contains("RESERVED|1", "STOP|1").doesNotContain("USAGE|");
+    }
+    /** A journal that cannot record the failure still fails closed, and the caller still sees the original category. */
+    @Test void accountingFailureNeverReplacesTheOriginalCategory() throws Exception {
+        var runtime = new GeminiRuntimeAccounting() {
+            public void reserve(LlmProviderAdapter.CallControl control) { }
+            public void complete(int input, int output, int total) { }
+            public void response(String raw) { }
+            public Duration remaining() { return Duration.ofMinutes(1); }
+            public void failed(ProviderException.Category category) { throw new ProviderException(ProviderException.Category.BUDGET_EXCEEDED); }
+            public void close() { }
+        };
+        try (var provider = new GeminiLlmProviderAdapter(agent(), limits(), meters, "synthetic-key",
+                (wire, control, timeout) -> { throw new ProviderException(ProviderException.Category.TIMEOUT); }, new GeminiBudget(),
+                null, new GeminiSmokeDiagnostics(), runtime)) {
+            assertThatThrownBy(() -> provider.generate(request(), GeminiProviderTest.control()))
+                    .isInstanceOfSatisfying(ProviderException.class, f -> assertThat(f.category()).isEqualTo(ProviderException.Category.TIMEOUT));
+        }
+        assertThat(meters.counter("agent.gemini.accounting.failures").count()).isEqualTo(1.0);
+    }
+    /** Interrupted while waiting for the 5 s spacing: CANCELLED (not BUDGET_EXCEEDED), the flag kept, no reservation made. */
+    @Test void interruptWhileWaitingForSpacingIsCancelledNotBudget() throws Exception {
+        try (var budget = new GeminiRuntimeBudget(journal.toString(), 2); var pool = java.util.concurrent.Executors.newSingleThreadExecutor()) {
+            budget.reserve(GeminiProviderTest.control()); budget.complete(12, 8, 20);
+            var interruptedAfter = new java.util.concurrent.atomic.AtomicBoolean();
+            var thrown = new java.util.concurrent.atomic.AtomicReference<ProviderException>();
+            var waiting = new java.util.concurrent.CountDownLatch(1);
+            pool.submit(() -> {
+                waiting.countDown();
+                try { budget.reserve(GeminiProviderTest.control()); }
+                catch (ProviderException failure) { thrown.set(failure); interruptedAfter.set(Thread.currentThread().isInterrupted()); }
+            });
+            assertThat(waiting.await(2, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+            Thread.sleep(200);
+            pool.shutdownNow(); // interrupts the reservation waiting for the 5 s spacing
+            assertThat(pool.awaitTermination(5, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+            assertThat(thrown.get()).isNotNull();
+            assertThat(thrown.get().category()).isEqualTo(ProviderException.Category.CANCELLED);
+            assertThat(interruptedAfter).isTrue();
+        }
+        assertThat(Files.readString(journal)).contains("RESERVED|1").doesNotContain("RESERVED|2");
+    }
     @Test void exhaustedOrInFlightBudgetRejectsAndReservationsAreNeverRefunded() {
         try (var budget = new GeminiRuntimeBudget(journal.toString(), 1)) {
             budget.reserve(GeminiProviderTest.control());
