@@ -19,6 +19,8 @@ public final class GeminiLlmProviderAdapter implements LlmProviderAdapter, AutoC
     public static final long FRAMING_TOKENS = 1024;
     /** Input-token upper bound used for admission: at most one token per UTF-8 wire byte, plus the framing allowance. */
     public static long admissionBound(long wireBytes) { return wireBytes + FRAMING_TOKENS; }
+    /** Phase 10 v4-r4 (decision 2026-12-18): hard cap on the UTF-8 wire body of every request, whatever the token cap. */
+    public static final int MAX_WIRE_BYTES = 24_576;
     @FunctionalInterface interface Exchange {
         SuccessfulHttpResponse execute(HttpRequest request, CallControl control, Duration timeout);
     }
@@ -181,12 +183,14 @@ public final class GeminiLlmProviderAdapter implements LlmProviderAdapter, AutoC
                 // than one token per UTF-8 byte of content (the smallest token is one byte), so wire bytes + 1024 framing allowance
                 // bounds the input tokens. Measured usage is about 0.13 token/byte. CountTokens would be an extra provider request;
                 // never called implicitly.
-                long estimatedUpperBound = admissionBound(request.body().getBytes(StandardCharsets.UTF_8).length);
-                if (estimatedUpperBound > limits.maxInputTokens()) {
+                long wireBytes = request.body().getBytes(StandardCharsets.UTF_8).length;
+                long estimatedUpperBound = admissionBound(wireBytes);
+                if (wireBytes > MAX_WIRE_BYTES || estimatedUpperBound > limits.maxInputTokens()) {
                     meters.counter("agent.gemini.budget.denials").increment();
                     throw new ProviderException(ProviderException.Category.BUDGET_EXCEEDED);
                 }
-                if (runtime != null) runtime.reserve(control);
+                // v4-r4: the journal reserves this request's own bound (input bound + max output), not the full caps.
+                if (runtime != null) runtime.reserve(control, estimatedUpperBound + limits.maxOutputTokens());
                 attempted = true; meters.counter("agent.gemini.requests").increment();
                 diagnostics.stage(GeminiSmokeDiagnostics.Stage.TRANSPORT);
                 Duration timeout = min(agent.modelTimeout(), control.remaining());

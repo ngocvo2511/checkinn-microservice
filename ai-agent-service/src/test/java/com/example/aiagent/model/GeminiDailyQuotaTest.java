@@ -68,7 +68,7 @@ class GeminiDailyQuotaTest {
     void reserve(GeminiDailyQuota quota, int times) {
         for (int i = 0; i < times; i++) {
             clock.advance(Duration.ofSeconds(6));
-            quota.reserve(GeminiProviderTest.control());
+            quota.reserve(GeminiProviderTest.control(), 1);
             quota.release();
         }
     }
@@ -151,9 +151,9 @@ class GeminiDailyQuotaTest {
     @Test void aNewPacificDayResetsTheCount() {
         var quota = quota(KEY, 2);
         reserve(quota, 2);
-        assertThatThrownBy(() -> quota.reserve(GeminiProviderTest.control())).isInstanceOf(ProviderException.class);
+        assertThatThrownBy(() -> quota.reserve(GeminiProviderTest.control(), 1)).isInstanceOf(ProviderException.class);
         clock.now = Instant.parse("2026-12-09T07:59:00Z"); // 23:59 PST, still 08/12 in the quota zone
-        assertThatThrownBy(() -> quota.reserve(GeminiProviderTest.control())).isInstanceOf(ProviderException.class);
+        assertThatThrownBy(() -> quota.reserve(GeminiProviderTest.control(), 1)).isInstanceOf(ProviderException.class);
         clock.now = Instant.parse("2026-12-09T08:00:00Z"); // midnight PST: 09/12 Pacific
         reserve(quota, 1);
         assertThat(quota.status()).satisfies(status -> {
@@ -190,20 +190,20 @@ class GeminiDailyQuotaTest {
 
     @Test void inFlightAndRollingMinuteBoundsRefuseInsteadOfQueueing() {
         var quota = quota(KEY, 500);
-        quota.reserve(GeminiProviderTest.control());
-        assertThatThrownBy(() -> quota.reserve(GeminiProviderTest.control())).isInstanceOf(ProviderException.class);
+        quota.reserve(GeminiProviderTest.control(), 1);
+        assertThatThrownBy(() -> quota.reserve(GeminiProviderTest.control(), 1)).isInstanceOf(ProviderException.class);
         quota.release();
-        for (int i = 1; i < GeminiDailyQuota.PER_MINUTE; i++) { quota.reserve(GeminiProviderTest.control()); quota.release(); }
-        assertThatThrownBy(() -> quota.reserve(GeminiProviderTest.control())).isInstanceOf(ProviderException.class);
+        for (int i = 1; i < GeminiDailyQuota.PER_MINUTE; i++) { quota.reserve(GeminiProviderTest.control(), 1); quota.release(); }
+        assertThatThrownBy(() -> quota.reserve(GeminiProviderTest.control(), 1)).isInstanceOf(ProviderException.class);
         clock.advance(Duration.ofSeconds(61));
-        assertThatCode(() -> { quota.reserve(GeminiProviderTest.control()); quota.release(); }).doesNotThrowAnyException();
+        assertThatCode(() -> { quota.reserve(GeminiProviderTest.control(), 1); quota.release(); }).doesNotThrowAnyException();
         assertThat(quota.status().used()).as("refused admissions are not counted").isEqualTo(GeminiDailyQuota.PER_MINUTE + 1);
     }
 
     @Test void theExposureCeilingAppliesOnlyWhenNoDailyLimitIsKnown() {
         var capped = new GeminiDailyQuota(directory, GeminiDailyQuota.fingerprint(KEY), MODEL, 0, 0.8, 1, 2, clock, (l, m) -> { });
         reserve(capped, 2);
-        assertThatThrownBy(() -> capped.reserve(GeminiProviderTest.control())).isInstanceOf(ProviderException.class);
+        assertThatThrownBy(() -> capped.reserve(GeminiProviderTest.control(), 1)).isInstanceOf(ProviderException.class);
     }
 
     @Test void neitherTheKeyNorUserTextIsLoggedOrStored() throws Exception {

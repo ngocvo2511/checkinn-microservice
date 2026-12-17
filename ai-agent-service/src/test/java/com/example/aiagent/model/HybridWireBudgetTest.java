@@ -1,6 +1,7 @@
 package com.example.aiagent.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.example.aiagent.nlu.HybridExtraction;
 import dev.langchain4j.model.chat.request.ChatRequest;
@@ -18,7 +19,8 @@ import org.junit.jupiter.api.Test;
 /**
  * Phase 7: a HYBRID request must pass the adapter's input admission on the real runtime path; a request over it is refused
  * locally (BUDGET_EXCEEDED) and never sent. Phase 10 step 2 (decision 2026-12-15): the admission is UTF-8 wire bytes + 1024
- * framing tokens, at most 16384 (one token never covers less than one byte; measured real use is about 0.13 token per byte).
+ * framing tokens (one token never covers less than one byte; measured real use is about 0.13 token per byte). Phase 10 v4-r4
+ * (decision 2026-12-18): the token cap is 32768 and every request is also at most 24576 wire bytes.
  */
 class HybridWireBudgetTest {
     Path directory, journal; final SimpleMeterRegistry meters = new SimpleMeterRegistry();
@@ -41,8 +43,11 @@ class HybridWireBudgetTest {
             assertThat(failure.category()).as("wire bytes " + bytes.get()).isNotEqualTo(ProviderException.Category.BUDGET_EXCEEDED);
         } finally { provider.close(); }
         long bound = GeminiLlmProviderAdapter.admissionBound(bytes.get());
-        System.out.println("wire bytes=" + bytes.get() + " admission bound=" + bound + " margin=" + (16384 - bound));
-        assertThat(bound).isLessThanOrEqualTo(16384);
+        System.out.println("wire bytes=" + bytes.get() + " (cap " + GeminiLlmProviderAdapter.MAX_WIRE_BYTES + ", margin "
+                + (GeminiLlmProviderAdapter.MAX_WIRE_BYTES - bytes.get()) + ") admission bound=" + bound + " (cap "
+                + GeminiProperties.RUNTIME_INPUT_TOKENS + ", margin " + (GeminiProperties.RUNTIME_INPUT_TOKENS - bound) + ")");
+        assertThat(bytes.get()).isLessThanOrEqualTo(GeminiLlmProviderAdapter.MAX_WIRE_BYTES);
+        assertThat(bound).isLessThanOrEqualTo(GeminiProperties.RUNTIME_INPUT_TOKENS);
         return bytes.get();
     }
     @Test void v2RequestIsAdmitted() {
@@ -74,5 +79,20 @@ class HybridWireBudgetTest {
         String sentence = SENTENCE + " " + "và thêm một vài yêu cầu khác nữa ".repeat(10);
         long bytes = admitted(HybridExtraction.requestV4(sentence, LocalDate.of(2026, 11, 22), criteria, history));
         assertThat(bytes).isPositive();
+    }
+    /** v4-r4: a request over the hard wire cap is refused locally (BUDGET_EXCEEDED) even when the token bound would allow it. */
+    @Test void aRequestOverTheWireCapIsNeverSent() {
+        var sent = new java.util.concurrent.atomic.AtomicBoolean();
+        var provider = (GeminiLlmProviderAdapter) GeminiRuntimeIntegrationTest.offline(journal, wire -> {
+            sent.set(true); return GeminiRuntimeIntegrationTest.envelope("[{\"text\":\"{}\"}]");
+        }, meters);
+        String sentence = "x".repeat(GeminiLlmProviderAdapter.MAX_WIRE_BYTES);
+        try {
+            assertThatThrownBy(() -> provider.generate(HybridExtraction.requestV4(sentence, LocalDate.of(2026, 11, 22),
+                    new com.fasterxml.jackson.databind.ObjectMapper().createObjectNode(), java.util.List.of()),
+                    new LlmProviderAdapter.CallControl(Duration.ofSeconds(5))))
+                    .isInstanceOfSatisfying(ProviderException.class, f -> assertThat(f.category()).isEqualTo(ProviderException.Category.BUDGET_EXCEEDED));
+        } finally { provider.close(); }
+        assertThat(sent).isFalse();
     }
 }

@@ -126,7 +126,8 @@ quay về bộ nhớ. Số điện thoại, e-mail trong nội dung lưu bị ch
 - **5 xác nhận** của người vận hành, mỗi biến `VERIFIED` chỉ sau khi bạn tự rà soát mục đó (mặc định `NOT_VERIFIED`):
   `AGENT_GEMINI_MODEL_VERIFICATION`, `AGENT_GEMINI_ACCOUNT_REGION_FREE_TIER_VERIFICATION`,
   `AGENT_GEMINI_DATA_TERMS_VERIFICATION`, `AGENT_GEMINI_QUOTA_BILLING_VERIFICATION`, `AGENT_GEMINI_TRANSPORT_ACCEPTANCE`.
-- Giới hạn cố định (mặc định trong `application.yml` là `0`, tức chưa cấu hình): input `16384`, output `1024` token,
+- Giới hạn cố định (mặc định trong `application.yml` là `0`, tức chưa cấu hình): input `32768` (từ phase 10 v4-r4, trước là
+  `16384`), output `1024` token, mỗi request tối đa `24576` byte wire,
   `AGENT_GEMINI_MAX_RUN_REQUESTS=1`, `..._MAX_PROCESS_REQUESTS=60`, `..._MAX_CONCURRENT_REQUESTS=1`,
   `..._MAX_EXPOSURE_USD=1`, giá trần `0.30`/`2.50` USD mỗi triệu token. `run-hybrid-dev.ps1` và Docker đặt sẵn các giá trị này.
 - **Bộ đếm RPD**: mỗi request gửi Gemini đều được đếm (kể cả lỗi), theo dấu vân tay key (8 hex của SHA-256) và model,

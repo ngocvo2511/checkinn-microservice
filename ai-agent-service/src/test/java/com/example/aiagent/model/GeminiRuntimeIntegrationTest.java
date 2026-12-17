@@ -32,7 +32,7 @@ public class GeminiRuntimeIntegrationTest {
                 Duration.ofSeconds(10), Duration.ofSeconds(10), Duration.ofSeconds(30), 6, 6, 3, 2, 0, false);
     }
     static GeminiProperties limits() {
-        return GeminiProviderTest.limits("max-input-tokens=16384", "max-output-tokens=1024", "max-process-requests=60",
+        return GeminiProviderTest.limits("max-input-tokens=32768", "max-output-tokens=1024", "max-process-requests=60",
                 "reviewed-model-id=gemini-3.5-flash-lite",
                 "max-exposure-usd=1", "input-usd-per-million-upper-bound=0.30", "output-usd-per-million-upper-bound=2.50");
     }
@@ -146,7 +146,7 @@ public class GeminiRuntimeIntegrationTest {
     /** A journal that cannot record the failure still fails closed, and the caller still sees the original category. */
     @Test void accountingFailureNeverReplacesTheOriginalCategory() throws Exception {
         var runtime = new GeminiRuntimeAccounting() {
-            public void reserve(LlmProviderAdapter.CallControl control) { }
+            public void reserve(LlmProviderAdapter.CallControl control, long tokenBound) { }
             public void complete(int input, int output, int total) { }
             public void response(String raw) { }
             public Duration remaining() { return Duration.ofMinutes(1); }
@@ -164,13 +164,13 @@ public class GeminiRuntimeIntegrationTest {
     /** Interrupted while waiting for the 5 s spacing: CANCELLED (not BUDGET_EXCEEDED), the flag kept, no reservation made. */
     @Test void interruptWhileWaitingForSpacingIsCancelledNotBudget() throws Exception {
         try (var budget = new GeminiRuntimeBudget(journal.toString(), 2); var pool = java.util.concurrent.Executors.newSingleThreadExecutor()) {
-            budget.reserve(GeminiProviderTest.control()); budget.complete(12, 8, 20);
+            budget.reserve(GeminiProviderTest.control(), 17408); budget.complete(12, 8, 20);
             var interruptedAfter = new java.util.concurrent.atomic.AtomicBoolean();
             var thrown = new java.util.concurrent.atomic.AtomicReference<ProviderException>();
             var waiting = new java.util.concurrent.CountDownLatch(1);
             pool.submit(() -> {
                 waiting.countDown();
-                try { budget.reserve(GeminiProviderTest.control()); }
+                try { budget.reserve(GeminiProviderTest.control(), 17408); }
                 catch (ProviderException failure) { thrown.set(failure); interruptedAfter.set(Thread.currentThread().isInterrupted()); }
             });
             assertThat(waiting.await(2, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
@@ -185,16 +185,16 @@ public class GeminiRuntimeIntegrationTest {
     }
     @Test void exhaustedOrInFlightBudgetRejectsAndReservationsAreNeverRefunded() {
         try (var budget = new GeminiRuntimeBudget(journal.toString(), 1)) {
-            budget.reserve(GeminiProviderTest.control());
-            assertThatThrownBy(() -> budget.reserve(GeminiProviderTest.control())).isInstanceOf(ProviderException.class);
+            budget.reserve(GeminiProviderTest.control(), 17408);
+            assertThatThrownBy(() -> budget.reserve(GeminiProviderTest.control(), 17408)).isInstanceOf(ProviderException.class);
             budget.complete(12, 8, 20);
-            assertThatThrownBy(() -> budget.reserve(GeminiProviderTest.control())).isInstanceOf(ProviderException.class);
+            assertThatThrownBy(() -> budget.reserve(GeminiProviderTest.control(), 17408)).isInstanceOf(ProviderException.class);
         }
     }
     @Test void syntheticDiagnosticsAreBoundedAndOptIn() throws Exception {
         Path raw = directory.resolve("campaign.journal.response-1.json");
         try (var budget = new GeminiRuntimeBudget(journal.toString(), 1, Clock.systemUTC(), true)) {
-            budget.reserve(GeminiProviderTest.control()); budget.response("{\"synthetic\":true}"); budget.complete(1, 1, 2);
+            budget.reserve(GeminiProviderTest.control(), 17408); budget.response("{\"synthetic\":true}"); budget.complete(1, 1, 2);
         }
         assertThat(Files.readString(raw)).isEqualTo("{\"synthetic\":true}"); Files.delete(raw);
     }
@@ -204,16 +204,48 @@ public class GeminiRuntimeIntegrationTest {
     }
     @Test void knownUsageResumePreservesAttemptsAndUnknownInFlightCannotResume() throws Exception {
         try (var budget = new GeminiRuntimeBudget(journal.toString(), 2)) {
-            budget.reserve(GeminiProviderTest.control()); budget.complete(12, 8, 20);
+            budget.reserve(GeminiProviderTest.control(), 17408); budget.complete(12, 8, 20);
         }
         try (var resumed = new GeminiRuntimeBudget(journal.toString(), 2)) {
-            assertThatThrownBy(() -> resumed.reserve(new LlmProviderAdapter.CallControl(Duration.ofMillis(50))))
+            assertThatThrownBy(() -> resumed.reserve(new LlmProviderAdapter.CallControl(Duration.ofMillis(50)), 17408))
                     .isInstanceOf(ProviderException.class); // original spacing is retained
         }
         assertThat(Files.readString(journal)).contains("RESUMED|1");
         Files.delete(journal);
-        try (var budget = new GeminiRuntimeBudget(journal.toString(), 2)) { budget.reserve(GeminiProviderTest.control()); }
+        try (var budget = new GeminiRuntimeBudget(journal.toString(), 2)) { budget.reserve(GeminiProviderTest.control(), 17408); }
         assertThatThrownBy(() -> new GeminiRuntimeBudget(journal.toString(), 2)).isInstanceOf(ProviderException.class);
+    }
+    /** v4-r4 journal v2: each reservation records its own bound; small requests are limited by spacing, not by the caps. */
+    @Test void journalV2ReservesEachRequestsOwnBound() throws Exception {
+        var now = new java.util.concurrent.atomic.AtomicReference<>(Instant.parse("2026-12-18T00:00:00Z"));
+        var clock = new Clock() {
+            public ZoneId getZone() { return ZoneOffset.UTC; }
+            public Clock withZone(ZoneId zone) { return this; }
+            public Instant instant() { return now.get(); }
+        };
+        try (var budget = new GeminiRuntimeBudget(journal.toString(), 60, clock)) {
+            assertThatThrownBy(() -> budget.reserve(GeminiProviderTest.control(), GeminiRuntimeBudget.MAX_RESERVATION + 1))
+                    .isInstanceOf(ProviderException.class);
+            for (int i = 0; i < 12; i++) { // 12 x 6000 = 72000: twelve per minute fit (the old full-cap rule allowed 11)
+                budget.reserve(GeminiProviderTest.control(), 6000); budget.complete(2400, 80, 2480);
+                now.updateAndGet(t -> t.plusSeconds(5));
+            }
+        }
+        assertThat(Files.readString(journal)).startsWith("OPEN2|60|32768|1024|3600|200000\n").contains("RESERVED|12|").contains("|6000\n");
+        try (var resumed = new GeminiRuntimeBudget(journal.toString(), 60, clock)) {
+            now.updateAndGet(t -> t.plusSeconds(5));
+            resumed.reserve(GeminiProviderTest.control(), 33792); resumed.complete(10, 1, 11);
+            now.updateAndGet(t -> t.plusSeconds(5));
+            // window: 11 x 6000 + 33792 = 99792; five more full-cap bounds would pass 200000
+            for (int i = 0; i < 3; i++) { resumed.reserve(GeminiProviderTest.control(), 33792); resumed.complete(10, 1, 11); now.updateAndGet(t -> t.plusSeconds(5)); }
+            assertThatThrownBy(() -> resumed.reserve(new LlmProviderAdapter.CallControl(Duration.ofMillis(50)), 33792))
+                    .isInstanceOf(ProviderException.class);
+        }
+    }
+    /** A v1 journal (full-cap reservations) is never resumed under the v2 rules. */
+    @Test void aVersionOneJournalIsRefusedNotReinterpreted() throws Exception {
+        Files.writeString(journal, "OPEN|60|16384|1024|3600\nRESERVED|1|" + Instant.now().minusSeconds(30) + "|17408\nUSAGE|1|12|8|20\n");
+        assertThatThrownBy(() -> new GeminiRuntimeBudget(journal.toString(), 60)).isInstanceOf(ProviderException.class);
     }
     @Test void rollingRateTokenReservationAndAggregateDeadlineAreEnforced() {
         var now = new java.util.concurrent.atomic.AtomicReference<>(Instant.parse("2026-11-30T00:00:00Z"));
@@ -223,18 +255,18 @@ public class GeminiRuntimeIntegrationTest {
             public Instant instant() { return now.get(); }
         };
         try (var budget = new GeminiRuntimeBudget(journal.toString(), 60, clock)) {
-            budget.reserve(GeminiProviderTest.control()); budget.complete(12, 8, 20);
-            assertThatThrownBy(() -> budget.reserve(new LlmProviderAdapter.CallControl(Duration.ofMillis(50))))
+            budget.reserve(GeminiProviderTest.control(), 17408); budget.complete(12, 8, 20);
+            assertThatThrownBy(() -> budget.reserve(new LlmProviderAdapter.CallControl(Duration.ofMillis(50)), 17408))
                     .isInstanceOf(ProviderException.class); // minimum 5s spacing
             for (int i = 1; i < 11; i++) {
-                now.updateAndGet(t -> t.plusSeconds(5)); budget.reserve(GeminiProviderTest.control()); budget.complete(12, 8, 20);
+                now.updateAndGet(t -> t.plusSeconds(5)); budget.reserve(GeminiProviderTest.control(), 17408); budget.complete(12, 8, 20);
             }
             now.updateAndGet(t -> t.plusSeconds(5));
-            assertThatThrownBy(() -> budget.reserve(new LlmProviderAdapter.CallControl(Duration.ofMillis(50))))
+            assertThatThrownBy(() -> budget.reserve(new LlmProviderAdapter.CallControl(Duration.ofMillis(50)), 17408))
                     .isInstanceOf(ProviderException.class); // 12th reservation = 208896 > rolling 200000
-            now.updateAndGet(t -> t.plusSeconds(5)); budget.reserve(GeminiProviderTest.control()); budget.complete(12, 8, 20);
+            now.updateAndGet(t -> t.plusSeconds(5)); budget.reserve(GeminiProviderTest.control(), 17408); budget.complete(12, 8, 20);
             now.updateAndGet(t -> t.plusSeconds(3600));
-            assertThatThrownBy(() -> budget.reserve(GeminiProviderTest.control())).isInstanceOf(ProviderException.class);
+            assertThatThrownBy(() -> budget.reserve(GeminiProviderTest.control(), 17408)).isInstanceOf(ProviderException.class);
         }
     }
 }

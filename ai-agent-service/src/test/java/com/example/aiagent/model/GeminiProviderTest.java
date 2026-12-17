@@ -208,7 +208,7 @@ class GeminiProviderTest {
     }
     @ParameterizedTest @ValueSource(strings = {"live-enabled=false", "synthetic-only=false", "reviewed-model-id=gemini-other",
             "model-verification=NOT_VERIFIED", "account-region-free-tier-verification=NOT_VERIFIED", "data-terms-verification=NOT_VERIFIED",
-            "quota-billing-verification=NOT_VERIFIED", "transport-acceptance=NOT_VERIFIED", "max-input-tokens=0", "max-input-tokens=16385",
+            "quota-billing-verification=NOT_VERIFIED", "transport-acceptance=NOT_VERIFIED", "max-input-tokens=0", "max-input-tokens=32769",
             "max-output-tokens=0", "max-output-tokens=1025", "max-run-requests=0", "max-run-requests=4", "max-process-requests=0",
             "max-process-requests=10", "max-concurrent-requests=0", "max-concurrent-requests=2", "max-exposure-usd=0", "max-exposure-usd=1.01",
             "input-usd-per-million-upper-bound=0", "output-usd-per-million-upper-bound=-1"})

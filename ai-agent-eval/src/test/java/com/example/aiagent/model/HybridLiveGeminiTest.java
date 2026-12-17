@@ -13,9 +13,11 @@ class HybridLiveGeminiTest {
         env.put("AGENT_GEMINI_LIVE_ENABLED", "true"); env.put("AGENT_GEMINI_SYNTHETIC_ONLY", "true"); env.put("AGENT_GEMINI_REVIEWED_MODEL_ID", model);
         for (String v : List.of("MODEL_VERIFICATION", "ACCOUNT_REGION_FREE_TIER_VERIFICATION", "DATA_TERMS_VERIFICATION", "QUOTA_BILLING_VERIFICATION", "TRANSPORT_ACCEPTANCE"))
             env.put("AGENT_GEMINI_" + v, "VERIFIED");
-        env.put("AGENT_GEMINI_MAX_INPUT_TOKENS", "16384"); env.put("AGENT_GEMINI_MAX_OUTPUT_TOKENS", "1024"); env.put("AGENT_GEMINI_MAX_RUN_REQUESTS", "1");
+        env.put("AGENT_GEMINI_MAX_INPUT_TOKENS", "32768"); env.put("AGENT_GEMINI_MAX_OUTPUT_TOKENS", "1024"); env.put("AGENT_GEMINI_MAX_RUN_REQUESTS", "1");
         env.put("AGENT_GEMINI_MAX_PROCESS_REQUESTS", "60"); env.put("AGENT_GEMINI_MAX_CONCURRENT_REQUESTS", "1"); env.put("AGENT_GEMINI_MAX_EXPOSURE_USD", "1");
-        env.put("AGENT_GEMINI_INPUT_USD_PER_MILLION_UPPER_BOUND", "0.5"); env.put("AGENT_GEMINI_OUTPUT_USD_PER_MILLION_UPPER_BOUND", "1.5");
+        // v4-r4: the operational price bounds of run-hybrid-dev.ps1 and the live runner. With the 32768 input cap the per-request
+        // exposure reservation doubles; at 0.30/2.50 USD per million it still admits the 60-request journal (1 / 0.0124 = 80).
+        env.put("AGENT_GEMINI_INPUT_USD_PER_MILLION_UPPER_BOUND", "0.30"); env.put("AGENT_GEMINI_OUTPUT_USD_PER_MILLION_UPPER_BOUND", "2.50");
         return env;
     }
     static AgentProperties agent(String model) {

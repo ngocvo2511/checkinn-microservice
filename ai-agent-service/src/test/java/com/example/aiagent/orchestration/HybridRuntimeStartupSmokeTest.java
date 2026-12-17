@@ -48,7 +48,7 @@ class HybridRuntimeStartupSmokeTest {
         env.put("AGENT_GEMINI_REVIEWED_MODEL_ID", "gemini-3.5-flash-lite");
         for (String gate : List.of("MODEL", "ACCOUNT_REGION_FREE_TIER", "DATA_TERMS", "QUOTA_BILLING")) env.put("AGENT_GEMINI_" + gate + "_VERIFICATION", "VERIFIED");
         env.put("AGENT_GEMINI_TRANSPORT_ACCEPTANCE", "VERIFIED");
-        env.put("AGENT_GEMINI_MAX_INPUT_TOKENS", "16384");
+        env.put("AGENT_GEMINI_MAX_INPUT_TOKENS", "32768");
         env.put("AGENT_GEMINI_MAX_OUTPUT_TOKENS", "1024");
         env.put("AGENT_GEMINI_MAX_RUN_REQUESTS", "1");
         env.put("AGENT_GEMINI_MAX_PROCESS_REQUESTS", "60");

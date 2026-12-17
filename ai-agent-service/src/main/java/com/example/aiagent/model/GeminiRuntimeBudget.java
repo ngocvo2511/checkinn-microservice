@@ -7,11 +7,20 @@ import java.nio.file.*;
 import java.time.*;
 import java.util.*;
 
-/** Durable one-batch accounting. Resume requires complete known usage; counters/deadline never reset. */
+/**
+ * Durable one-batch accounting. Resume requires complete known usage; counters/deadline never reset.
+ * <p>Journal v2 (phase 10 v4-r4, decision 2026-12-18): each RESERVED line carries the request's own provable token bound
+ * (wire bytes + 1024 framing + max output tokens, at most {@link #MAX_RESERVATION}) instead of the full caps (17408), and
+ * the reserved bounds of the last 60 s never exceed {@link #TOKENS_PER_MINUTE}. A v1 journal (header {@code OPEN|n|16384|...})
+ * is never resumed under v2 rules: it is refused, not reinterpreted.
+ */
 final class GeminiRuntimeBudget implements GeminiRuntimeAccounting {
+    static final int INPUT_CAP = GeminiProperties.RUNTIME_INPUT_TOKENS, OUTPUT_CAP = 1024;
+    static final long MAX_RESERVATION = INPUT_CAP + OUTPUT_CAP, TOKENS_PER_MINUTE = 200_000;
+    private record Reservation(Instant at, long tokens) {}
     private final FileChannel file;
     private final FileLock lock;
-    private final Deque<Instant> recent = new ArrayDeque<>();
+    private final Deque<Reservation> recent = new ArrayDeque<>();
     private Instant first, last;
     private long firstNanos;
     private int attempts;
@@ -41,7 +50,7 @@ final class GeminiRuntimeBudget implements GeminiRuntimeAccounting {
             }
             lock = opened.tryLock(); if (lock == null) throw new IllegalArgumentException();
             file = opened;
-            if (fresh) append("OPEN|" + maximum + "|16384|1024|3600\n");
+            if (fresh) append(header() + "\n");
             else { restore(); append("RESUMED|" + attempts + "\n"); }
         } catch (Exception failure) {
             try { if (opened != null) opened.close(); } catch (Exception ignored) { }
@@ -54,22 +63,28 @@ final class GeminiRuntimeBudget implements GeminiRuntimeAccounting {
         while (bytes.hasRemaining()) if (file.read(bytes) < 0) throw denied();
         String raw = new String(bytes.array(), StandardCharsets.UTF_8);
         String[] lines = raw.split("\n");
-        if (!raw.endsWith("\n") || !lines[0].equals("OPEN|" + maximum + "|16384|1024|3600")) throw denied();
+        if (!raw.endsWith("\n") || !lines[0].equals(header())) throw denied();
         boolean pending = false;
+        long reservedTokens = 0;
         for (int i = 1; i < lines.length; i++) {
             String[] fields = lines[i].split("\\|", -1);
             switch (fields[0]) {
                 case "RESERVED" -> {
-                    if (pending || fields.length != 4 || Integer.parseInt(fields[1]) != attempts + 1 || !fields[3].equals("17408")) throw denied();
+                    if (pending || fields.length != 4 || Integer.parseInt(fields[1]) != attempts + 1) throw denied();
                     Instant at = Instant.parse(fields[2]);
+                    reservedTokens = Long.parseLong(fields[3]);
+                    if (reservedTokens < 1 || reservedTokens > MAX_RESERVATION) throw denied();
                     if (last != null && at.isBefore(last.plusSeconds(5))) throw denied();
+                    while (!recent.isEmpty() && !recent.peekFirst().at().isAfter(at.minusSeconds(60))) recent.removeFirst();
+                    if (window() + reservedTokens > TOKENS_PER_MINUTE) throw denied();
                     if (first == null) first = at;
-                    last = at; recent.addLast(at); attempts++; pending = true;
+                    last = at; recent.addLast(new Reservation(at, reservedTokens)); attempts++; pending = true;
                 }
                 case "USAGE" -> {
                     if (!pending || fields.length != 5 || Integer.parseInt(fields[1]) != attempts) throw denied();
                     int input = Integer.parseInt(fields[2]), output = Integer.parseInt(fields[3]), total = Integer.parseInt(fields[4]);
-                    if (input < 0 || input > 16384 || output < 0 || output > 1024 || total < input + output || total > 17408) throw denied();
+                    if (input < 0 || input > INPUT_CAP || input > reservedTokens || output < 0 || output > OUTPUT_CAP
+                            || total < input + output || total > MAX_RESERVATION) throw denied();
                     pending = false;
                 }
                 case "CLOSED" -> {
@@ -84,19 +99,22 @@ final class GeminiRuntimeBudget implements GeminiRuntimeAccounting {
         firstNanos = System.nanoTime() - Duration.between(first, clock.instant()).toNanos();
         file.position(file.size());
     }
-    @Override public void reserve(LlmProviderAdapter.CallControl control) {
+    private String header() { return "OPEN2|" + maximum + "|" + INPUT_CAP + "|" + OUTPUT_CAP + "|3600|" + TOKENS_PER_MINUTE; }
+    private long window() { long sum = 0; for (var r : recent) sum += r.tokens(); return sum; }
+    @Override public void reserve(LlmProviderAdapter.CallControl control, long tokenBound) {
+        if (tokenBound < 1 || tokenBound > MAX_RESERVATION) throw denied();
         while (true) {
             control.check();
             synchronized (this) {
                 Instant now = clock.instant();
                 if (stopped || active || attempts >= maximum || first != null
                         && (!now.isBefore(first.plusSeconds(3600)) || System.nanoTime() - firstNanos >= Duration.ofHours(1).toNanos())) throw denied();
-                while (!recent.isEmpty() && !recent.peekFirst().isAfter(now.minusSeconds(60))) recent.removeFirst();
-                // Each call reserves the full token caps. 11 * 17408 = 191488 < 200000.
-                if ((last == null || !now.isBefore(last.plusSeconds(5))) && recent.size() < 11) {
+                while (!recent.isEmpty() && !recent.peekFirst().at().isAfter(now.minusSeconds(60))) recent.removeFirst();
+                // v2: each call reserves its own bound; the bounds of the last minute stay within 200000 (never refunded).
+                if ((last == null || !now.isBefore(last.plusSeconds(5))) && window() + tokenBound <= TOKENS_PER_MINUTE) {
                     if (first == null) { first = now; firstNanos = System.nanoTime(); }
-                    attempts++; active = true; last = now; recent.addLast(now);
-                    append("RESERVED|" + attempts + "|" + now + "|17408\n");
+                    attempts++; active = true; last = now; recent.addLast(new Reservation(now, tokenBound));
+                    append("RESERVED|" + attempts + "|" + now + "|" + tokenBound + "\n");
                     return;
                 }
             }
