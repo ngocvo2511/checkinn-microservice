@@ -101,7 +101,7 @@ final class GeminiRuntimeBudget implements GeminiRuntimeAccounting {
                 }
             }
             try { Thread.sleep(20); }
-            catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); throw denied(); }
+            catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); throw new ProviderException(ProviderException.Category.CANCELLED); }
         }
     }
     @Override public synchronized void complete(int input, int output, int total) {
@@ -127,12 +127,19 @@ final class GeminiRuntimeBudget implements GeminiRuntimeAccounting {
     /** Batch semantics: any unaccounted or error outcome closes this journal, no retry. */
     @Override public void failed(ProviderException.Category category) { stop(); }
     synchronized void stop() { if (!stopped) { stopped = true; append("STOP|" + attempts + "\n"); } }
+    /**
+     * Phase 10 PR A: a FileChannel closes itself when written on an interrupted thread (ClosedByInterruptException). The turn
+     * deadline interrupts the model thread, which then records STOP here, so the flag is cleared for the write and restored
+     * afterwards; the journal still fails closed on any real write error.
+     */
     private void append(String line) {
+        boolean interrupted = Thread.interrupted();
         try {
             ByteBuffer bytes = StandardCharsets.UTF_8.encode(line);
             while (bytes.hasRemaining()) file.write(bytes);
             file.force(true);
         } catch (Exception failure) { stopped = true; throw denied(); }
+        finally { if (interrupted) Thread.currentThread().interrupt(); }
     }
     private static ProviderException denied() { return new ProviderException(ProviderException.Category.BUDGET_EXCEEDED); }
     @Override public synchronized void close() {

@@ -71,6 +71,18 @@ class HybridV3ReadCoverageTest {
         mine.add(agent);
         return new PublicAgentApplication(props, agent, f.store, f.clock);
     }
+    /** Contract v3 ({@code v4=false}) or v4 (the dev setting since phase 10 step 2); the catalog step is shared. */
+    PublicAgentApplication appContract(LlmProviderAdapter model, boolean v4) {
+        var props = limits().withNlu(AgentProperties.Nlu.HYBRID);
+        var agent = new AgentOrchestrator(props, model, f.registry, f.store, f.clock, f.meters, null, AgentOrchestrator.DEFAULT_MAX_CONCURRENT_MODEL_CALLS, true, v4);
+        mine.add(agent);
+        return new PublicAgentApplication(props, agent, f.store, f.clock);
+    }
+    Scripted failingChoice(String draft, Function<ChatRequest, String> second) {
+        var steps = new ArrayList<Function<ChatRequest, String>>();
+        steps.add(r -> draft); steps.add(second);
+        return new Scripted(steps, new CopyOnWriteArrayList<>());
+    }
     static String question(String intent) {
         return "{\"action\":\"CLARIFY\",\"intent\":\"" + intent + "\",\"slots\":{},\"stay\":null,\"unsupported\":[]}";
     }
@@ -256,21 +268,27 @@ class HybridV3ReadCoverageTest {
         assertThat(criteria(id).slots().get("accommodationTypes").origin()).isEqualTo(SearchCriteriaState.Origin.USER_CONFIRMED);
         assertThat(confirmed.pendingProposals()).isEmpty();
     }
-    @Test void typeTheCatalogLacksIsAskedWithTheCatalogOptionsAndNothingApplied() {
+    /** A successful choice that names no catalog entry keeps the "not in the catalog" answer (v3 and v4). */
+    @org.junit.jupiter.params.ParameterizedTest @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void typeTheCatalogLacksIsAskedWithTheCatalogOptionsAndNothingApplied(boolean v4) {
         var model = script(draft("SEARCH", city("Đà Lạt", "Đà Lạt"), spans("motel"), "[]"), choice("TYPE", "motel", null));
-        var app = app(model, true); String id = app.create(OWNER).conversationId();
+        var app = appContract(model, v4); String id = app.create(OWNER).conversationId();
         var view = app.message(OWNER, id, 0, "Có motel nào ở Đà Lạt hông");
         assertThat(view.status()).isEqualTo("NLU_CLARIFICATION");
-        assertThat(view.message()).contains("Danh mục không có loại hình \"motel\"").contains("Loại hình hiện có: Hotel, Villa, Apartment, Guest House");
+        assertThat(view.message()).contains("Danh mục không có loại hình \"motel\"").contains("Loại hình hiện có: Hotel, Villa, Apartment, Guest House")
+                .contains("Chưa áp dụng thay đổi nào").doesNotContain(AgentOrchestrator.CATALOG_CHOICE_FAILED_PREFIX);
         assertThat(criteria(id).slots()).isEmpty();
         assertThat(paths).noneMatch(p -> p.contains("offers/page"));
+        assertThat(outcome("CATALOG_CHOICE_FAILED")).isZero();
+        assertThat(outcome("CATALOG_ASKED")).isEqualTo(1.0);
     }
+    /** A code outside the catalog is a malformed choice: a failure of the call, so nothing is said about the catalog content. */
     @Test void aCodeOutsideTheCatalogIsNeverApplied() {
         var model = script(draft("SEARCH", city("Đà Lạt", "Đà Lạt"), spans("resort"), "[]"), choice("TYPE", "resort", "RESORT"));
         var app = app(model, true); String id = app.create(OWNER).conversationId();
         var view = app.message(OWNER, id, 0, "Mình kiếm resort ở Đà Lạt");
         assertThat(view.status()).isEqualTo("NLU_CLARIFICATION");
-        assertThat(view.message()).contains("Danh mục không có loại hình \"resort\"");
+        assertThat(view.message()).contains(AgentOrchestrator.CATALOG_CHOICE_FAILED_PREFIX + " \"resort\"").doesNotContain("Danh mục không có");
         assertThat(criteria(id).slots()).isEmpty();
         assertThat(outcome("CATALOG_CHOICE_FAILED")).isEqualTo(1.0);
     }
@@ -293,16 +311,45 @@ class HybridV3ReadCoverageTest {
         assertThat(view.message()).isEqualTo(AgentOrchestrator.CATALOG_UNAVAILABLE);
         assertThat(criteria(id).slots()).isEmpty();
     }
-    @Test void failedCodeChoiceAsksInsteadOfGuessing() {
-        var steps = new ArrayList<Function<ChatRequest, String>>();
-        steps.add(r -> draft("BROWSE", city("Đà Lạt", "Đà Lạt"), spans("căn hộ"), "[]"));
-        steps.add(r -> { throw new ProviderException(ProviderException.Category.TIMEOUT); });
-        var model = new Scripted(steps, new CopyOnWriteArrayList<>());
-        var app = app(model, true); String id = app.create(OWNER).conversationId();
-        var view = app.message(OWNER, id, 0, "Kiếm căn hộ ở Đà Lạt cho mình");
+    /**
+     * Phase 10 PR A (HOLD5-058 review): a code-choice call that fails (provider error, timeout, malformed or invalid output) is a
+     * dependency failure. The answer never claims the catalog lacks the entry, applies nothing of the turn (not even the city),
+     * searches nothing, and keeps the catalog labels read this turn so the user can pick one. v3 and v4.
+     */
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"false,TIMEOUT", "true,TIMEOUT", "true,UNAVAILABLE", "true,MALFORMED", "false,MALFORMED", "true,WRONG_PHRASE"})
+    void failedCodeChoiceAppliesNothingAndNeverClaimsTheCatalogLacksIt(boolean v4, String failure) {
+        Function<ChatRequest, String> second = switch (failure) {
+            case "TIMEOUT" -> r -> { throw new ProviderException(ProviderException.Category.TIMEOUT); };
+            case "UNAVAILABLE" -> r -> { throw new ProviderException(ProviderException.Category.UNAVAILABLE); };
+            case "MALFORMED" -> r -> "{\"choices\":";
+            default -> r -> choice("AMENITY", "phòng tập", "POOL");
+        };
+        var model = failingChoice(draft("SEARCH", city("Đà Lạt", "Đà Lạt"), "[]", spans("phòng gym")), second);
+        var app = appContract(model, v4); String id = app.create(OWNER).conversationId();
+        var view = app.message(OWNER, id, 0, "Khách sạn có phòng gym ở Đà Lạt");
+        assertThat(model.seen()).hasSize(2);
         assertThat(view.status()).isEqualTo("NLU_CLARIFICATION");
-        assertThat(view.message()).contains("Danh mục không có loại hình \"căn hộ\"");
-        assertThat(criteria(id).slots()).isEmpty();
+        assertThat(view.message()).startsWith(AgentOrchestrator.CATALOG_CHOICE_FAILED_PREFIX + " \"phòng gym\"")
+                .contains("Chưa áp dụng thay đổi nào").contains("Một số tiện ích có sẵn: Hồ bơi, Bãi đỗ xe, Wifi")
+                .doesNotContain("Danh mục không có").doesNotContain("không có tiện ích");
+        assertThat(criteria(id).slots()).as("atomic: the city of the same sentence is not applied either").isEmpty();
+        assertThat(view.pendingProposals()).isEmpty();
+        assertThat(paths).noneMatch(p -> p.contains("offers/page") || p.contains("/hotels/search"));
+        assertThat(outcome("CATALOG_CHOICE_FAILED")).isEqualTo(1.0);
+        assertThat(outcome("CATALOG_ASKED")).isZero();
+    }
+    @Test void failedCodeChoiceKeepsEarlierCriteriaUnchanged() {
+        var model = failingChoice(draft("REFINE", "{}", spans("căn hộ"), "[]"), r -> { throw new ProviderException(ProviderException.Category.TIMEOUT); });
+        var app = appContract(model, true); String id = app.create(OWNER).conversationId();
+        var first = app.message(OWNER, id, 0, "Tìm khách sạn ở Đà Lạt");
+        var before = criteria(id).slots();
+        assertThat(before).containsKey("cityName");
+        long searches = paths.stream().filter(p -> p.contains("offers/page") || p.contains("/hotels/search")).count();
+        var view = app.message(OWNER, id, first.revision(), "đổi qua căn hộ dịch vụ đi nha");
+        assertThat(view.message()).startsWith(AgentOrchestrator.CATALOG_CHOICE_FAILED_PREFIX).doesNotContain("Danh mục không có");
+        assertThat(criteria(id).slots()).isEqualTo(before);
+        assertThat(paths.stream().filter(p -> p.contains("offers/page") || p.contains("/hotels/search")).count()).isEqualTo(searches);
     }
     @Test void genericStayWordIsNotATypeFilter() {
         var model = script(draft("BROWSE", city("Đà Lạt", "Đà Lạt"), spans("khách sạn"), "[]"));

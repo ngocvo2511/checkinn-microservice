@@ -700,20 +700,25 @@ public final class AgentOrchestrator implements AutoCloseable {
                     choices = CatalogChoice.parse(response.aiMessage().text(), unresolved, catalogs);
             } catch (ProviderException | IllegalArgumentException failed) { choices = null; }
             catch (TurnBudget.Stop stop) { if (!stop.category().equals("MODEL_BUDGET")) throw stop; }
-            if (choices == null) hybridOutcome("CATALOG_CHOICE_FAILED");
+            if (choices == null) {
+                // Phase 10 PR A (HOLD5-058 review): a failed, timed-out or malformed choice is a dependency failure, never
+                // evidence that the catalog lacks the entry. Nothing of the turn is applied; the catalog labels read now stay.
+                hybridOutcome("CATALOG_CHOICE_FAILED");
+                var quoted = unresolved.stream().map(p -> "\"" + p.text() + "\"").toList();
+                return new CatalogStep(Map.of(), new GroundingGate.Answer("NLU_CLARIFICATION",
+                        catalogQuestion(CATALOG_CHOICE_FAILED_PREFIX + " " + String.join(", ", quoted) + " lúc này", catalogs,
+                                " Bạn thử lại sau hoặc chọn một mục có trong danh mục nhé."), List.of()), List.of(), Map.of());
+            }
             for (var phrase : unresolved) {
-                var choice = choices == null ? null : choices.stream().filter(c -> c.phrase().equals(phrase)).findFirst().map(CatalogChoice.Choice::code).orElse(null);
+                var choice = choices.stream().filter(c -> c.phrase().equals(phrase)).findFirst().map(CatalogChoice.Choice::code).orElse(null);
                 if (choice != null) proposed.put(phrase, choice);
                 else questions.add((phrase.kind() == CatalogChoice.Kind.TYPE ? "Danh mục không có loại hình \"" : "Danh mục không có tiện ích \"") + phrase.text() + "\"");
             }
         }
         if (!questions.isEmpty()) {
             hybridOutcome("CATALOG_ASKED");
-            var text = new StringBuilder(String.join("; ", questions)).append(". Chưa áp dụng thay đổi nào.");
-            if (catalogs.containsKey(CatalogChoice.Kind.TYPE)) text.append(" Loại hình hiện có: ").append(labels(catalogs.get(CatalogChoice.Kind.TYPE), null)).append('.');
-            if (catalogs.containsKey(CatalogChoice.Kind.AMENITY)) text.append(" Một số tiện ích có sẵn: ").append(labels(catalogs.get(CatalogChoice.Kind.AMENITY), null)).append('.');
-            text.append(" Bạn chọn mục có trong danh mục hoặc bỏ tiêu chí này nhé.");
-            return new CatalogStep(Map.of(), new GroundingGate.Answer("NLU_CLARIFICATION", text.toString(), List.of()), List.of(), Map.of());
+            return new CatalogStep(Map.of(), new GroundingGate.Answer("NLU_CLARIFICATION",
+                    catalogQuestion(String.join("; ", questions), catalogs, " Bạn chọn mục có trong danh mục hoặc bỏ tiêu chí này nhé."), List.of()), List.of(), Map.of());
         }
         var patch = new HashMap<String, SearchCriteriaState.Slot>();
         var labels = new HashMap<String, String>();
@@ -738,6 +743,15 @@ public final class AgentOrchestrator implements AutoCloseable {
         }
         hybridOutcome(proposed.isEmpty() ? "CATALOG_EXACT" : "CATALOG_PROPOSED");
         return new CatalogStep(patch, null, records, labels);
+    }
+    /** First words of the answer when the code-choice call failed: it says nothing about what the catalog holds. */
+    static final String CATALOG_CHOICE_FAILED_PREFIX = "Mình chưa chọn được mục danh mục cho";
+    /** "<lead>. Chưa áp dụng thay đổi nào." + the catalog labels read this turn + the closing line. */
+    private static String catalogQuestion(String lead, Map<CatalogChoice.Kind, Map<String, String>> catalogs, String closing) {
+        var text = new StringBuilder(lead).append(". Chưa áp dụng thay đổi nào.");
+        if (catalogs.containsKey(CatalogChoice.Kind.TYPE)) text.append(" Loại hình hiện có: ").append(labels(catalogs.get(CatalogChoice.Kind.TYPE), null)).append('.');
+        if (catalogs.containsKey(CatalogChoice.Kind.AMENITY)) text.append(" Một số tiện ích có sẵn: ").append(labels(catalogs.get(CatalogChoice.Kind.AMENITY), null)).append('.');
+        return text.append(closing).toString();
     }
     /** Up to eight catalog labels (all when {@code codes} is null), catalog order. */
     private static String labels(Map<String, String> catalog, List<String> codes) {
