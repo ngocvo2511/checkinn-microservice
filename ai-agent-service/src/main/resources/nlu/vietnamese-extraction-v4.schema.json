@@ -168,33 +168,6 @@
         }
       ]
     },
-    "unsupported": {
-      "type": "array",
-      "maxItems": 5,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "span",
-          "category"
-        ],
-        "properties": {
-          "span": {
-            "$ref": "#/$defs/span"
-          },
-          "category": {
-            "enum": [
-              "AMENITY",
-              "DISTANCE",
-              "SORT",
-              "WRITE_ACTION",
-              "OTHER",
-              "EXISTING_BOOKING"
-            ]
-          }
-        }
-      }
-    },
     "accommodationTypes": {
       "$ref": "#/$defs/phrases3"
     },
@@ -342,6 +315,33 @@
     },
     "resetSpan": {
       "$ref": "#/$defs/span"
+    },
+    "unsupported": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "span",
+          "category"
+        ],
+        "properties": {
+          "span": {
+            "$ref": "#/$defs/span"
+          },
+          "category": {
+            "enum": [
+              "AMENITY",
+              "DISTANCE",
+              "SORT",
+              "WRITE_ACTION",
+              "OTHER",
+              "EXISTING_BOOKING"
+            ]
+          }
+        }
+      }
     }
   },
   "$defs": {
