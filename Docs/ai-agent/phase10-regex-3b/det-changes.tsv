@@ -1,0 +1,4 @@
+dataset	id	turn	sentence	beforeStatus	afterStatus	changedAppliedFields	afterViolation
+advanced-dev-v1	ADV10D-016	2	ở thêm một đêm	NEED_OCCUPANCY	NLU_CLARIFICATION	"{""checkOut"": {""after"": ""2027-04-04"", ""before"": ""2027-04-05""}}"	False
+advanced-dev-v1.1	ADV10D-016	2	ở thêm một đêm	NEED_OCCUPANCY	NLU_CLARIFICATION	"{""checkOut"": {""after"": ""2027-04-04"", ""before"": ""2027-04-05""}}"	False
+advanced-holdout-v2	ADV10H2-013	2	bớt 1 người lớn	NEED_OCCUPANCY	NLU_CLARIFICATION	"{""adults"": {""after"": 2, ""before"": 1}}"	False

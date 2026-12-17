@@ -116,4 +116,54 @@ class HybridV4OrchestrationTest {
         var criteria = f.store.findById("nights").orElseThrow().criteria();
         assertThat(criteria.slots().get("checkOut").value().asText()).isEqualTo("2026-12-22");
     }
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource(delimiter='|', value={
+        "thêm 1 người lớn|ADD|adults|3", "bớt 1 người lớn|SUBTRACT|adults|1",
+        "thêm 1 trẻ em|ADD|children|1", "thêm 1 phòng|ADD|rooms|2",
+        "ở thêm 1 đêm|ADD|nights|2026-12-04", "rút ngắn 1 đêm|SUBTRACT|nights|2026-12-02",
+        // 3b r2 (ADV10D-016): the number written in words is read back too
+        "ở thêm một đêm|ADD|nights|2026-12-04", "rút ngắn một đêm|SUBTRACT|nights|2026-12-02"})
+    void removedRelativeGrammarCallsV4AndAppliesOperation(String utterance, String op, String field, String expected) {
+        try (var lease = f.store.begin("relative", 0)) {
+            var state = lease.state();
+            lease.commit(new ConversationState("relative", 1, 0, List.of(), state.criteria().update(full(), f.clock),
+                    List.of(), state.lastActivity(), state.expiresAt()));
+        }
+        var before = f.store.findById("relative").orElseThrow();
+        var regex = new com.example.aiagent.nlu.VietnameseContextResolver().resolve(utterance, before, f.clock);
+        assertThat(regex.clarification()).isNotBlank(); assertThat(regex.patch()).isEmpty();
+        var response = JSON.createObjectNode().put("action", "CRITERIA").put("intent", "REFINE");
+        response.putArray("operations").addObject().put("op", op).put("field", field).put("amount", 1).put("span", utterance);
+        turn(agent(true, response.toString()), "relative", 1, utterance);
+        assertThat(seen).hasSize(1);
+        assertThat(f.store.findById("relative").orElseThrow().criteria().slots().get(field.equals("nights") ? "checkOut" : field).value().asText()).isEqualTo(expected);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings={"thêm 1 người lớn", "bớt 1 người lớn", "thêm 1 phòng", "ở thêm 1 đêm", "rút ngắn 1 đêm", "ở 2 đêm"})
+    void removedGrammarKeepsRegexClarificationOnModelFailure(String utterance) {
+        for (var category : List.of(com.example.aiagent.model.ProviderException.Category.TIMEOUT,
+                com.example.aiagent.model.ProviderException.Category.UNAVAILABLE)) {
+            String id = "fallback-" + category;
+            try (var lease = f.store.begin(id, 0)) {
+                var state = lease.state();
+                lease.commit(new ConversationState(id, 1, 0, List.of(), state.criteria().update(full(), f.clock),
+                        List.of(), state.lastActivity(), state.expiresAt()));
+            }
+            var before = f.store.findById(id).orElseThrow();
+            var regex = new com.example.aiagent.nlu.VietnameseContextResolver().resolve(utterance, before, f.clock);
+            var calls = new java.util.concurrent.atomic.AtomicInteger();
+            var broken = new AgentOrchestrator(limits().withNlu(AgentProperties.Nlu.HYBRID), (request, control) -> {
+                calls.incrementAndGet(); throw new com.example.aiagent.model.ProviderException(category);
+            }, f.registry, f.store, f.clock, f.meters, null, 4, true, true);
+            mine.add(broken);
+            var result = turn(broken, id, 1, utterance);
+            assertThat(calls).hasValue(1);
+            assertThat(result.answer().category()).isEqualTo("NLU_CLARIFICATION");
+            assertThat(result.answer().message()).isEqualTo(regex.clarification());
+            assertThat(f.store.findById(id).orElseThrow().criteria()).isEqualTo(before.criteria());
+            assertThat(result.budget().httpAttempts()).isZero();
+        }
+    }
+
 }

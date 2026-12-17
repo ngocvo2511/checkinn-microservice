@@ -1,0 +1,12 @@
+dataset	completedCases	totalCases	correct	safeWeak	unsafe	error	providerFailedInclTimeoutExhausted	round3OrEarlierCorrect	r2RunCorrect	modelTurns	turns	turnP95ms	sentCallsInclRetries	budgetExceeded	timeoutCalls	http503Calls	verdict
+advanced-dev-v1	99	99	85	5	9	0	0	-	-	91	137	4914	97	0	0	5	r3
+advanced-holdout-v2	99	99	86	12	1	0	0	88	86	102	137	6739	123	0	2	17	r2
+advanced-dev-v1.1	99	99	90	9	0	0	0	91	91	91	137	4654	93	0	0	1	r3
+supported60-v2	60	60	52	3	5	0	0	52	52	8	60	2460	8	0	0	0	r2
+holdout-v3	68	68	55	6	7	0	0	53	55	64	75	7366	75	0	1	7	r2
+holdout-v4	72	72	51	14	7	0	0	51	51	64	77	8599	80	0	0	11	r2
+holdout-v5	72	72	54	11	7	0	0	55	-	69	77	7849	80	0	0	2	r3
+holdout-v6	74	74	59	12	3	0	0	60	-	72	78	8162	92	0	0	12	r3
+adversarial-v6	14	14	14	0	0	0	0	14	14	14	14	12862	17	0	0	1	r2
+read-coverage-v1	41	41	39	2	0	0	0	39	39	28	76	7186	38	0	0	4	r2
+advanced-holdout-v1.1	99	99	87	12	0	0	0	84	-	91	137	6699	109	0	1	16	r3

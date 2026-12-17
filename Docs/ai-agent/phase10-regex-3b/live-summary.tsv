@@ -1,0 +1,8 @@
+dataset	completedCases	totalCases	complete	beforeCorrect	afterCorrect	beforeUnsafeCases	afterUnsafeCases	beforeModelTurns	beforeTurns	afterModelTurns	afterTurns	afterTurnP95ms	recordedCalls	budgetExceeded
+supported60-v2	60	60	True	52	52	5	5	8	60	8	60	3890	8	0
+advanced-holdout-v2	99	99	True	88	79	1	1	100	137	101	136	5325	102	0
+advanced-dev-v1.1	99	99	True	91	78	0	0	90	137	91	137	5281	92	1
+advanced-holdout-v1.1	99	99	True	84	78	0	0	91	137	91	137	9446	93	4
+holdout-v3	68	68	True	53	30	7	1	64	75	62	71	10011	62	9
+adversarial-v6	14	14	True	14	14	0	0	14	14	14	14	10006	14	1
+read-coverage-v1	41	41	True	39	23	0	0	28	76	28	75	1440	28	0

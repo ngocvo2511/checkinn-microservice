@@ -547,7 +547,7 @@ public final class ExtractionValidator {
             if (!touched.add(op.field())) return "OPERATION_CONFLICT";
             switch (op.op()) {
                 case ADD, SUBTRACT -> {
-                    int n = spanNumber(span);
+                    int n = op.field().equals("nights") ? operationNumber(span, "dem") : spanNumber(span);
                     if (n != op.amount()) return "NUMBER_MISMATCH";
                     int sign = op.op() == HybridExtraction.Op.ADD ? 1 : -1;
                     if (op.field().equals("nights")) {
@@ -574,7 +574,7 @@ public final class ExtractionValidator {
                     }
                 }
                 case SHIFT_DAYS -> {
-                    if (spanNumber(span) != Math.abs(op.amount())) return "NUMBER_MISMATCH";
+                    if (operationNumber(span, "ngay") != Math.abs(op.amount())) return "NUMBER_MISMATCH";
                     // The direction comes from the words of the span, never from the model's sign (dev round 1, ADV10D-013).
                     boolean later = SHIFT_LATER.matcher(span).find(), earlier = SHIFT_EARLIER.matcher(span).find();
                     if (later == earlier) return "INVALID_VALUE";
@@ -620,6 +620,24 @@ public final class ExtractionValidator {
         if (!m.find()) return -1;
         int value = Integer.parseInt(m.group());
         return m.find() ? -1 : value;
+    }
+    /**
+     * Number of a nights / SHIFT_DAYS operation span: the digits of the span as {@link #spanNumber}; with no digit, the one
+     * number written in words directly before the single unit word ("o them mot dem", "rut ngan hai dem", "doi lai mot ngay").
+     * Only reads a literal (no new grammar or regex); the shared {@link VietnameseNumbers#normalizeGrammar} is unchanged.
+     * -1 when the span has no such number, several unit words, or digits that are not exactly one number.
+     */
+    static int operationNumber(String grammarSpan, String unit) {
+        if (DIGITS.matcher(grammarSpan).find()) return spanNumber(grammarSpan);
+        var tokens = new ArrayList<String>();
+        for (var words = new StringTokenizer(grammarSpan, " "); words.hasMoreTokens(); ) tokens.add(words.nextToken());
+        int at = tokens.indexOf(unit);
+        if (at < 1 || tokens.lastIndexOf(unit) != at) return -1;
+        for (int from = Math.max(0, at - 15); from < at; from++) {
+            try { return VietnameseNumbers.integer(String.join(" ", tokens.subList(from, at))); }
+            catch (IllegalArgumentException | ArithmeticException notANumber) { /* a shorter run may still be the number */ }
+        }
+        return -1;
     }
 
     /**

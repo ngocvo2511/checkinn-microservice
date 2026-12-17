@@ -28,7 +28,7 @@ checkinn:
   hybrid-v3:
     enabled: ${CHECKINN_HYBRID_V3_ENABLED:false}
   # Phase 10 step 2 HYBRID contract v4; safe default off (takes precedence over v3 when on). run-hybrid-dev.ps1 sets
-  # CHECKINN_HYBRID_V4_ENABLED=true (user decision 2026-12-16); Docker does not.
+  # CHECKINN_HYBRID_V4_ENABLED=true (user decision 2026-12-16); Docker dev also enables v4 for HYBRID.
   hybrid-v4:
     enabled: ${CHECKINN_HYBRID_V4_ENABLED:false}
   read-tools:

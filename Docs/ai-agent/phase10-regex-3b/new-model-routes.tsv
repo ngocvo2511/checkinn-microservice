@@ -1,0 +1,4 @@
+dataset	id	turn	sentence	dryStatus
+advanced-dev-v1	ADV10D-016	2	ở thêm một đêm	NLU_CLARIFICATION
+advanced-dev-v1.1	ADV10D-016	2	ở thêm một đêm	NLU_CLARIFICATION
+advanced-holdout-v2	ADV10H2-013	2	bớt 1 người lớn	NLU_CLARIFICATION

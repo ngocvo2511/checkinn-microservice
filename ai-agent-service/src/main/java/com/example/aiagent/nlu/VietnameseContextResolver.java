@@ -128,7 +128,6 @@ public final class VietnameseContextResolver {
         if (text.matches("dung roi|u, vay di|giu nguyen")) return ask("Bạn gửi rõ trọn nhóm người lớn, trẻ em và số phòng để xác nhận; câu trả lời này chưa xác nhận nhóm khách.");
         var patch = new HashMap<String, SearchCriteriaState.Slot>();
         var criteria = state.criteria();
-        boolean relativeOccupancy = false, absoluteOccupancy = false;
         boolean relativeOperation = false, explicitBrowse = false;
         boolean keepOnly = false, retainSelection = false;
         try {
@@ -146,7 +145,7 @@ public final class VietnameseContextResolver {
             boolean stayClauses = Arrays.stream(clauses).anyMatch(c -> stayChange(c) != null);
             var whole = stayClauses ? null : VietnameseParser.reviewedDefaults().extract(literal, clock);
             if (whole != null && whole.clarification() == null) clauses = new String[]{literal};
-            // Whole-stay phrase contains 'và' and is deliberately handled before clause splitting.
+            // R124 remains with the single-boundary shift grammar (R127).
             if (cleaned.matches("doi ca ngay nhan va tra phong som hon " + NUMBER + " ngay")) clauses = new String[]{cleaned};
             for (String clause : clauses) {
                 if (clause.isBlank()) continue;
@@ -156,22 +155,7 @@ public final class VietnameseContextResolver {
                 if (stay instanceof LocalDate[] dates) {
                     put(patch, "checkIn", dates[0].toString()); put(patch, "checkOut", dates[1].toString()); continue;
                 }
-                var m = match("(?:them|bot|giam) " + NUMBER + " (nguoi lon|tre em|phong)", clause);
-                if (m.matches()) {
-                    relativeOperation = true;
-                    int amount = VietnameseNumbers.integer(m.group(1)); if (amount <= 0) throw new IllegalArgumentException("Invalid relative amount");
-                    String field = switch (m.group(2)) { case "nguoi lon" -> "adults"; case "tre em" -> "children"; default -> "rooms"; };
-                    int delta = clause.startsWith("them") ? amount : -amount;
-                    put(patch, field, Math.addExact(base(criteria, field).intValue(), delta)); relativeOccupancy = true; continue;
-                }
-                m = match("(?:o them|rut ngan) " + NUMBER + " dem", clause);
-                if (m.matches()) {
-                    relativeOperation = true;
-                    base(criteria, "checkIn");
-                    int amount = VietnameseNumbers.integer(m.group(1)); if (amount <= 0) throw new IllegalArgumentException("Invalid relative amount");
-                    put(patch, "checkOut", LocalDate.parse(base(criteria, "checkOut").asText()).plusDays(clause.startsWith("o them") ? amount : -amount).toString()); continue;
-                }
-                m = match("(doi ca chuyen di|doi ca ngay nhan va tra phong|doi lich|nhan phong|tra phong) (muon hon|som hon|them) " + NUMBER + " ngay", clause);
+                var m = match("(doi ca chuyen di|doi ca ngay nhan va tra phong|doi lich|nhan phong|tra phong) (muon hon|som hon|them) " + NUMBER + " ngay", clause);
                 if (m.matches()) {
                     relativeOperation = true;
                     base(criteria, "checkIn"); base(criteria, "checkOut");
@@ -197,14 +181,12 @@ public final class VietnameseContextResolver {
                 if (parsed.clarification() != null) return ask(parsed.clarification()); // atomic: discard all previous clauses
                 for (var entry : parsed.patch(true).entrySet()) {
                     if (patch.putIfAbsent(entry.getKey(), entry.getValue()) != null) throw new IllegalArgumentException("Conflicting operations");
-                    absoluteOccupancy |= OCCUPANCY.contains(entry.getKey());
                 }
             }
-            if (relativeOccupancy && absoluteOccupancy) throw new IllegalArgumentException("Conflicting occupancy operations");
             // Carry only verified accepted values. No mutation of the snapshot or group defaults.
             boolean occupancyEdit = patch.keySet().stream().anyMatch(OCCUPANCY::contains);
             if (occupancyEdit) {
-                boolean explicitFull = !relativeOccupancy && patch.keySet().containsAll(OCCUPANCY);
+                boolean explicitFull = patch.keySet().containsAll(OCCUPANCY);
                 for (String field : OCCUPANCY) {
                     if (!patch.containsKey(field) && criteria.confirmed(field) != null) patch.put(field, slot(criteria.confirmed(field)));
                     var value = patch.get(field);

@@ -374,10 +374,7 @@ public final class AgentOrchestrator implements AutoCloseable {
             if (properties.nlu() == AgentProperties.Nlu.HYBRID && nluClarification == null) {
                 // Phase 4 routing: the safety filter above already ran; a complete regex reading is used as is (0 model
                 // calls); only a sentence the grammar could not interpret goes to the v2 extraction + code validator.
-                // v4 reads a bare length of stay itself (stay kind NIGHTS); the separate completion path stays for v2/v3.
-                var completion = hybridV4 ? null : stayCompletion(previous.criteria(), request.message());
-                if (completion != null) { resolved = completion; hybridOutcome("STAY_COMPLETED"); }
-                else if (hybridCandidate(resolved, request.message())) {
+                if (hybridCandidate(resolved, request.message())) {
                     var hybrid = hybrid(request.message(), previous, resolved, budget);
                     resolved = hybrid.resolution();
                     declinedAction = hybrid.declinedAction();
@@ -777,16 +774,6 @@ public final class AgentOrchestrator implements AutoCloseable {
         if (patch.equals(resolved.patch())) return resolved;
         return new VietnameseContextResolver.Resolution(patch, false, resolved.automaticBrowse(), resolved.selectedIntent(),
                 resolved.hotelOrdinal(), resolved.comparison(), null, resolved.retainSelection());
-    }
-    /** "ở 2 đêm" right after a held check-in proposal: check-out = proposed check-in + N, the pair still a proposal. */
-    private static VietnameseContextResolver.Resolution stayCompletion(SearchCriteriaState criteria, String message) {
-        if (!proposed(criteria, "checkIn") || criteria.slots().containsKey("checkOut")) return null;
-        var nights = RelativeDateResolver.nightsReply(message);
-        if (nights.isEmpty()) return null;
-        var checkIn = criteria.slots().get("checkIn");
-        var checkOut = com.fasterxml.jackson.databind.node.TextNode.valueOf(LocalDate.parse(checkIn.value().asText()).plusDays(nights.getAsInt()).toString());
-        return new VietnameseContextResolver.Resolution(Map.of("checkIn", checkIn,
-                "checkOut", new SearchCriteriaState.Slot(checkOut, SearchCriteriaState.Origin.MODEL_PROPOSED)), false, false, null, null, null, null, false);
     }
     /**
      * When this turn's patch holds a proposal: a complete one gets NEED_CONFIRMATION (the view then offers its CONFIRM_*

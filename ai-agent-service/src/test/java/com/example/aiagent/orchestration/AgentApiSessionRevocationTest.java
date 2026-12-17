@@ -167,7 +167,7 @@ class AgentApiSessionRevocationTest {
     Primed pendingConfirmation(String actor) throws Exception {
         var p = searched(actor);
         CLOCK.advance(Duration.ofSeconds(1));
-        var more = call("MESSAGE", tok(actor), p.id(), message("Thêm một người lớn", p.revision()));
+        var more = call("MESSAGE", tok(actor), p.id(), message("3 người lớn", p.revision()));
         assertThat(more.status()).isEqualTo(200); assertThat(more.json().path("status").asText()).isEqualTo("NEED_OCCUPANCY");
         return new Primed(p.id(), more.json().path("revision").asLong(), null);
     }

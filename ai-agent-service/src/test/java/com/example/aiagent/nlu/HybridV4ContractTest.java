@@ -194,6 +194,36 @@ class HybridV4ContractTest {
         assertThat(validate(draft("REFINE", "\"operations\":[{\"op\":\"ADD\",\"field\":\"adults\",\"amount\":1,\"span\":\"thêm 1 người lớn\"}]"), "thêm 1 người lớn").reason())
                 .as("no base value: asked again").isEqualTo(ExtractionValidator.BASE_MISSING);
     }
+    /**
+     * 3b r2 (ADV10D-016): with R126 retired, "ở thêm một đêm" reaches the model, which answers ADD nights 1; the amount of a
+     * nights / SHIFT_DAYS operation is read back from a number written in words before "đêm"/"ngày" too. The shared
+     * normalizeGrammar is not changed, so the regex (DETERMINISTIC) reading of these sentences stays as it was.
+     */
+    @Test void nightsAndShiftAmountsWrittenInWordsAreReadBackFromTheSpan() {
+        String longStay = BASE.replace("\"checkOut\":\"2027-03-22\"", "\"checkOut\":\"2027-03-25\"");
+        var more = validate(draft("REFINE", "\"operations\":[{\"op\":\"ADD\",\"field\":\"nights\",\"amount\":1,\"span\":\"ở thêm một đêm\"}]"), "ở thêm một đêm", criteria(BASE));
+        accepted(more);
+        assertThat(value(more, "checkIn")).isEqualTo("\"2027-03-20\"");
+        assertThat(value(more, "checkOut")).isEqualTo("\"2027-03-23\"");
+        var shorter = validate(draft("REFINE", "\"operations\":[{\"op\":\"SUBTRACT\",\"field\":\"nights\",\"amount\":2,\"span\":\"rút ngắn hai đêm\"}]"), "rút ngắn hai đêm", criteria(longStay));
+        accepted(shorter);
+        assertThat(value(shorter, "checkOut")).isEqualTo("\"2027-03-23\"");
+        var shift = validate(draft("REFINE", "\"operations\":[{\"op\":\"SHIFT_DAYS\",\"field\":\"stay\",\"amount\":1,\"span\":\"dời lại một ngày\"}]"), "dời lại một ngày", criteria(BASE));
+        accepted(shift);
+        assertThat(value(shift, "checkIn")).isEqualTo("\"2027-03-21\"");
+        assertThat(value(shift, "checkOut")).isEqualTo("\"2027-03-23\"");
+        // the word number is still checked against the model amount, and needs its unit word
+        assertThat(validate(draft("REFINE", "\"operations\":[{\"op\":\"ADD\",\"field\":\"nights\",\"amount\":2,\"span\":\"ở thêm một đêm\"}]"), "ở thêm một đêm", criteria(BASE)).reason())
+                .isEqualTo("NUMBER_MISMATCH");
+        assertThat(validate(draft("REFINE", "\"operations\":[{\"op\":\"ADD\",\"field\":\"nights\",\"amount\":1,\"span\":\"ở thêm một chút\"}]"), "ở thêm một chút", criteria(BASE)).reason())
+                .isEqualTo("NUMBER_MISMATCH");
+        assertThat(validate(draft("REFINE", "\"operations\":[{\"op\":\"SHIFT_DAYS\",\"field\":\"stay\",\"amount\":1,\"span\":\"dời lại một đêm\"}]"), "dời lại một đêm", criteria(BASE)).reason())
+                .as("a shift counts days, not nights").isEqualTo("NUMBER_MISMATCH");
+        assertThat(ExtractionValidator.operationNumber("o them hai muoi dem", "dem")).isEqualTo(20);
+        assertThat(ExtractionValidator.operationNumber("o them 2 dem", "dem")).isEqualTo(2);
+        assertThat(ExtractionValidator.operationNumber("mot dem roi them mot dem", "dem")).as("two unit words").isEqualTo(-1);
+        assertThat(ExtractionValidator.operationNumber("dem", "dem")).isEqualTo(-1);
+    }
     @Test void shiftAndRemoveChangeOnlyWhatTheCriteriaHold() {
         var shift = validate(draft("REFINE", "\"operations\":[{\"op\":\"SHIFT_DAYS\",\"field\":\"stay\",\"amount\":2,\"span\":\"lùi lại 2 ngày\"}]"), "lùi lại 2 ngày", criteria(BASE));
         accepted(shift);
