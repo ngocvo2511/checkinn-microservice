@@ -42,6 +42,7 @@ class HybridV4R4FewShotTest {
                 // v4-r4: dev examples for the v4-r3 errors
                 "à không phải 2 người lớn mà là 3", "sửa lại: trả phòng 29/3/2027", "ngày trả phòng lùi thêm 2 ngày",
                 "à quên, nhà mình có thêm 1 bé nữa", "ở đây có phòng gym không", "phòng đã đặt ở Cần Thơ mình không đi nữa",
+                "hạ giá tối đa xuống 1,5 triệu/đêm",
                 "Khách sạn Hôm Nay ở Huế có gì hay");
     }
     @Test void everyExampleIsAValidV4ObjectInSchemaOrder() throws Exception {
@@ -80,5 +81,22 @@ class HybridV4R4FewShotTest {
         assertThat(booked.kind()).isEqualTo(ExtractionValidator.Kind.UNSUPPORTED);
         assertThat(booked.reason()).isEqualTo(ExtractionValidator.EXISTING_BOOKING);
         assertThat(booked.patch()).isEmpty();
+    }
+    /** v4-r4 dev round 2: a question other than AVAILABILITY applies nothing, so a number inside it is answered, not asked again. */
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource(delimiter = '|', value = {
+            "nơi này có đạt 4 sao không|HOTEL_DETAIL",
+            "chỗ này giá phòng bao nhiêu một đêm|ROOMS",
+            "phòng ở đây có loại nào cho 4 người không|ROOMS"})
+    void aNumberInsideAQuestionIsAnswered(String sentence, String intent) {
+        var outcome = validate(draft(intent, "\"target\":{\"kind\":\"SELECTED\",\"span\":\"" + (sentence.contains("nơi này") ? "nơi này" : sentence.contains("chỗ này") ? "chỗ này" : "ở đây") + "\"}"),
+                sentence, criteria(BASE));
+        assertThat(outcome.kind()).as(outcome.reason()).isEqualTo(ExtractionValidator.Kind.QUESTION);
+        assertThat(outcome.patch()).isEmpty();
+    }
+    /** AVAILABILITY keeps the stay rules: an unreported date is still asked again. */
+    @Test void anAvailabilityQuestionStillReportsItsDate() {
+        var outcome = validate(draft("AVAILABILITY", ""), "ở đây còn phòng ngày 25/3/2027 không", criteria(BASE));
+        assertThat(outcome.kind()).isEqualTo(ExtractionValidator.Kind.REJECTED);
     }
 }
