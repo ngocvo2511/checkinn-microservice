@@ -10,7 +10,8 @@
     "action": {
       "enum": [
         "CRITERIA",
-        "CLARIFY"
+        "CLARIFY",
+        "RESET"
       ]
     },
     "intent": {
@@ -187,7 +188,8 @@
               "DISTANCE",
               "SORT",
               "WRITE_ACTION",
-              "OTHER"
+              "OTHER",
+              "EXISTING_BOOKING"
             ]
           }
         }
@@ -293,7 +295,9 @@
               "starRatings",
               "hotelName",
               "accommodationTypes",
-              "amenities"
+              "amenities",
+              "maxPrice",
+              "minPrice"
             ]
           },
           "amount": {
@@ -303,6 +307,17 @@
           },
           "span": {
             "$ref": "#/$defs/span"
+          },
+          "amountVnd": {
+            "type": "number",
+            "minimum": 1
+          },
+          "target": {
+            "enum": [
+              "CHECK_IN",
+              "CHECK_OUT",
+              "STAY"
+            ]
           }
         }
       }
@@ -313,6 +328,20 @@
       "items": {
         "$ref": "#/$defs/phrase"
       }
+    },
+    "target": {
+      "$ref": "#/$defs/itemRef"
+    },
+    "compare": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "$ref": "#/$defs/itemRef"
+      }
+    },
+    "resetSpan": {
+      "$ref": "#/$defs/span"
     }
   },
   "$defs": {
@@ -417,6 +446,31 @@
         "span"
       ],
       "properties": {
+        "span": {
+          "$ref": "#/$defs/span"
+        }
+      }
+    },
+    "itemRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "SELECTED",
+            "ORDINAL",
+            "NAME"
+          ]
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
         "span": {
           "$ref": "#/$defs/span"
         }

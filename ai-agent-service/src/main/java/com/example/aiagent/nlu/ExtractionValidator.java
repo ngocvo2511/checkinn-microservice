@@ -23,7 +23,16 @@ import java.util.regex.*;
  */
 public final class ExtractionValidator {
     /** Phase 7: QUESTION = a v3 question about the selected target / general policy, with nothing else in the draft. */
-    public enum Kind { ACCEPTED, UNSUPPORTED, CLARIFY, REJECTED, INVALID_CRITERIA, QUESTION }
+    /** v4-r3: RESET = start again with nothing else; COMPARE = two result items to compare, with nothing else. */
+    public enum Kind { ACCEPTED, UNSUPPORTED, CLARIFY, REJECTED, INVALID_CRITERIA, QUESTION, RESET, COMPARE }
+    /**
+     * v4-r3 references, checked against the sentence only: an ORDINAL's number is read back from its span. The orchestrator maps
+     * them to the result cards held in the conversation state (never to an identifier the model wrote).
+     * @param retainSelection a stay-date change of the selected item ("đổi ngày cho phòng này"): keep the selection, re-check
+     */
+    public record Refs(HybridExtraction.ItemRef target, List<HybridExtraction.ItemRef> compare, boolean retainSelection) {
+        public Refs { compare = compare == null ? List.of() : List.copyOf(compare); }
+    }
     /**
      * @param destinationToResolve non-null when the accepted cityName is not a reviewed label and must be resolved through A06
      * @param reason short code for metrics/tests (never shown to users)
@@ -33,8 +42,15 @@ public final class ExtractionValidator {
     public record Outcome(Kind kind, Map<String, SearchCriteriaState.Slot> patch, HybridExtraction.Intent intent,
                           List<HybridExtraction.UnsupportedCategory> unsupported, String destinationToResolve,
                           String reason, RuntimeException invalid, boolean declinedAction,
-                          List<String> accommodationTypes, List<String> amenities, List<String> unsupportedParts) {
+                          List<String> accommodationTypes, List<String> amenities, List<String> unsupportedParts, Refs refs) {
         public Outcome { patch = Map.copyOf(patch); unsupported = List.copyOf(unsupported); accommodationTypes = List.copyOf(accommodationTypes); amenities = List.copyOf(amenities); unsupportedParts = List.copyOf(unsupportedParts); }
+        /** v4 shape: no v4-r3 references. */
+        public Outcome(Kind kind, Map<String, SearchCriteriaState.Slot> patch, HybridExtraction.Intent intent,
+                       List<HybridExtraction.UnsupportedCategory> unsupported, String destinationToResolve,
+                       String reason, RuntimeException invalid, boolean declinedAction,
+                       List<String> accommodationTypes, List<String> amenities, List<String> unsupportedParts) {
+            this(kind, patch, intent, unsupported, destinationToResolve, reason, invalid, declinedAction, accommodationTypes, amenities, unsupportedParts, null);
+        }
         /** v3 shape: no partial-apply spans. */
         public Outcome(Kind kind, Map<String, SearchCriteriaState.Slot> patch, HybridExtraction.Intent intent,
                        List<HybridExtraction.UnsupportedCategory> unsupported, String destinationToResolve,
@@ -105,6 +121,8 @@ public final class ExtractionValidator {
     private static final Pattern DIGITS = Pattern.compile("[0-9]+");
     /** v4: a relative change needs a value the criteria already hold ("thêm 1 đêm" without dates); the sentence is asked again. */
     public static final String BASE_MISSING = "BASE_MISSING";
+    /** v4-r3 reason of the EXISTING_BOOKING outcome: nothing applied; the orchestrator answers like the preflight refusal. */
+    public static final String EXISTING_BOOKING = "EXISTING_BOOKING";
     // ---- contract v4 (phase 10 step 2). Group A only: these read numbers, dates, money and direction/negation words back from
     // a span the model reported; they never decide what a sentence means (the model classifies, code computes).
     /** A correction span must hold a negation of the old value (closed set from decision 2026-12-15: chứ không phải, không phải, nhầm, sai). */
@@ -130,6 +148,10 @@ public final class ExtractionValidator {
         draft = withoutGenericTypes(draft);
         // Spans first: anything not literally in the sentence makes the whole draft untrustworthy.
         for (var item : draft.unsupported()) if (!within(item.span(), sentence)) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
+        // v4-r3 (HOLD4-064): a sentence about a booking the user already made (cancel/change/view it) applies nothing at all: its
+        // city, dates or hotel describe that booking, not a new search. Answered like a preflight refusal (booking buttons only).
+        if (draft.v4() != null && draft.unsupported().stream().anyMatch(u -> u.category() == HybridExtraction.UnsupportedCategory.EXISTING_BOOKING))
+            return new Outcome(Kind.UNSUPPORTED, Map.of(), draft.intent(), List.of(HybridExtraction.UnsupportedCategory.EXISTING_BOOKING), null, EXISTING_BOOKING, null, false);
         // A masked phone number / e-mail is not a search constraint: an "unsupported" item that is only that is ignored,
         // so the rest of the sentence is still read. Any other word in the span keeps the item (and the atomic rule).
         // v3 (decision 08/12/2026): OTHER = trip purpose/inspiration ("hóng mát", "nghỉ dưỡng") is ignored entirely, never
@@ -245,14 +267,34 @@ public final class ExtractionValidator {
         }
         if (!unsupportedItems.isEmpty())
             return new Outcome(Kind.UNSUPPORTED, Map.of(), draft.intent(), unsupportedItems.stream().map(HybridExtraction.Unsupported::category).distinct().toList(), null, "UNSUPPORTED", null, false);
+        // v4-r3: RESET and COMPARE stand alone; any criterion, partial part or other reference next to them asks again
+        // (the regex resolver has no such combined form either).
+        var refs = v4 ? draft.v4() : null;
+        if (refs != null && (draft.action() == HybridExtraction.Action.RESET || !refs.compare().isEmpty())) {
+            boolean reset = draft.action() == HybridExtraction.Action.RESET;
+            if (content(draft) || !partial.isEmpty() || declined || reset && (refs.target() != null || !refs.compare().isEmpty()))
+                return Outcome.rejected(reset ? "RESET_WITH_CONTENT" : "COMPARE_WITH_CONTENT");
+            for (var ref : refs.compare()) if (ordinalMismatch(ref)) return Outcome.rejected("NUMBER_MISMATCH");
+            var standalone = covered(sentence, draft);
+            if (unreportedNumber(sentence, standalone)) return Outcome.rejected("UNREPORTED_NUMBER");
+            if (unreportedDate(sentence, standalone)) return Outcome.rejected(UNREPORTED_DATE);
+            return new Outcome(reset ? Kind.RESET : Kind.COMPARE, Map.of(), draft.intent(), List.of(), null, reset ? "RESET" : "COMPARE", null, false,
+                    List.of(), List.of(), List.of(), new Refs(null, refs.compare(), false));
+        }
+        var target = refs == null ? null : refs.target();
+        if (target != null && ordinalMismatch(target)) return Outcome.rejected("NUMBER_MISMATCH");
         // Phase 7 (v3): a question type with nothing else in the draft. A question that also states a search criterion is
         // read as criteria below (the question type is ignored). Uncovered numbers/dates are still never dropped.
         if (draft.intent().question() && draft.slots().isEmpty() && draft.stay() == null && !draft.catalogPhrases() && !draft.v4Content() && partial.isEmpty()) {
             var questionCovered = covered(sentence, draft);
             if (unreportedNumber(sentence, questionCovered)) return Outcome.rejected("UNREPORTED_NUMBER");
             if (unreportedDate(sentence, questionCovered)) return Outcome.rejected(UNREPORTED_DATE);
-            return new Outcome(Kind.QUESTION, Map.of(), draft.intent(), List.of(), null, "QUESTION", null, false);
+            return new Outcome(Kind.QUESTION, Map.of(), draft.intent(), List.of(), null, "QUESTION", null, false,
+                    List.of(), List.of(), List.of(), target == null ? null : new Refs(target, List.of(), false));
         }
+        // v4-r3: a target next to criteria only for a stay-date change of the selected item (checked on the patch below).
+        if (target != null && (target.kind() != HybridExtraction.RefKind.SELECTED || draft.action() == HybridExtraction.Action.CLARIFY))
+            return Outcome.rejected("TARGET_WITH_CRITERIA");
         if (draft.action() == HybridExtraction.Action.CLARIFY) return new Outcome(Kind.CLARIFY, Map.of(), draft.intent(), List.of(), null, "MODEL_CLARIFY", null, false);
         if (!content(draft)) return Outcome.rejected("EMPTY");
 
@@ -337,7 +379,15 @@ public final class ExtractionValidator {
                 patch.put("starRatings", new SearchCriteriaState.Slot(array, SearchCriteriaState.Origin.USER_PROVIDED));
             }
             // Prices: never inferred, exact VND amount from the span, explicit per-room-night scope, inclusive bound only.
-            String priceRejection = v4 ? pricesV4(draft.v4().price(), maskedUtterance, sentence, patch) : prices(draft, maskedUtterance, sentence, patch);
+            // v4-r3: the amount of a relative price change ("thêm 300k") is no absolute price; its span is read by
+            // priceOperation and taken out of the sentence the absolute price check reads.
+            String priceText = maskedUtterance;
+            if (v4) for (var op : draft.v4().operations()) if (op.amountVnd() != null && op.span() != null) {
+                int at = priceText.indexOf(op.span());
+                if (at < 0) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
+                priceText = priceText.substring(0, at) + " " + priceText.substring(at + op.span().length());
+            }
+            String priceRejection = v4 ? pricesV4(draft.v4().price(), priceText, normalize(priceText), patch) : prices(draft, maskedUtterance, sentence, patch);
             if (priceRejection != null) return Outcome.rejected(priceRejection);
             // Stay: dates are computed by code from the span; a model date must agree.
             // v6 (ADV6-011): a day phrase right after an accommodation noun may be the hotel's name; never read as the stay.
@@ -381,8 +431,10 @@ public final class ExtractionValidator {
         try { criteria.update(patch, clock); }
         catch (RuntimeException invalid) { return new Outcome(Kind.INVALID_CRITERIA, Map.of(), draft.intent(), List.of(), null, "CRITERIA_VALIDATOR", invalid, false); }
         var intent = draft.intent().question() ? HybridExtraction.Intent.REFINE : draft.intent();
+        if (target != null && (patch.isEmpty() || !Set.of("checkIn", "checkOut").containsAll(patch.keySet()) || !partial.isEmpty() || declined || draft.catalogPhrases()))
+            return Outcome.rejected("TARGET_WITH_CRITERIA");
         return new Outcome(Kind.ACCEPTED, patch, intent, List.of(), destination, partial.isEmpty() ? "ACCEPTED" : "ACCEPTED_PARTIAL", null, declined,
-                draft.accommodationTypes(), draft.amenities(), partial);
+                draft.accommodationTypes(), draft.amenities(), partial, target == null ? null : new Refs(target, List.of(), true));
     }
     // ------------------------------------------------------------------ contract v4 helpers
     /** Draft content that can change criteria: slots, stay, catalog phrases, or (v4) a price, a star floor or an operation. */
@@ -398,6 +450,9 @@ public final class ExtractionValidator {
         if (v4.starsAtLeastSpan() != null) out.add(v4.starsAtLeastSpan());
         for (var op : v4.operations()) out.add(op.span());
         out.addAll(v4.corrections());
+        if (v4.target() != null) out.add(v4.target().span());
+        for (var ref : v4.compare()) out.add(ref.span());
+        if (v4.resetSpan() != null) out.add(v4.resetSpan());
         if (draft.stay() != null && draft.stay().v4() != null && draft.stay().v4().until() != null) out.add(draft.stay().v4().until().span());
         return out;
     }
@@ -547,6 +602,7 @@ public final class ExtractionValidator {
             if (!touched.add(op.field())) return "OPERATION_CONFLICT";
             switch (op.op()) {
                 case ADD, SUBTRACT -> {
+                    if (op.amountVnd() != null) { String rejection = priceOperation(op, criteria, patch); if (rejection != null) return rejection; continue; }
                     int n = op.field().equals("nights") ? operationNumber(span, "dem") : spanNumber(span);
                     if (n != op.amount()) return "NUMBER_MISMATCH";
                     int sign = op.op() == HybridExtraction.Op.ADD ? 1 : -1;
@@ -574,7 +630,9 @@ public final class ExtractionValidator {
                     }
                 }
                 case SHIFT_DAYS -> {
-                    if (operationNumber(span, "ngay") != Math.abs(op.amount())) return "NUMBER_MISMATCH";
+                    int stated = operationNumber(span, "ngay");
+                    if (stated < 0) stated = operationNumber(span, "hom"); // "sớm hơn một hôm" (v4-r3)
+                    if (stated != Math.abs(op.amount())) return "NUMBER_MISMATCH";
                     // The direction comes from the words of the span, never from the model's sign (dev round 1, ADV10D-013).
                     boolean later = SHIFT_LATER.matcher(span).find(), earlier = SHIFT_EARLIER.matcher(span).find();
                     if (later == earlier) return "INVALID_VALUE";
@@ -582,8 +640,23 @@ public final class ExtractionValidator {
                     if (patch.containsKey("checkIn") || patch.containsKey("checkOut")) return "OPERATION_CONFLICT";
                     var in = criteria.slots().get("checkIn");
                     if (in == null) return BASE_MISSING;
-                    patch.put("checkIn", new SearchCriteriaState.Slot(JSON.getNodeFactory().textNode(LocalDate.parse(in.value().asText()).plusDays(days).toString()), in.origin()));
                     var out = criteria.slots().get("checkOut");
+                    // v4-r3 (R124/R127): one boundary only. The boundary word must stand in the span (group A read-back of the
+                    // model's choice); the other date is kept, and check-in < check-out is required here and by StayLimits.
+                    var target = op.shiftTarget();
+                    boolean inWord = CHECK_IN_WORD.matcher(span).find(), outWord = CHECK_OUT_WORD.matcher(span).find();
+                    if (target == HybridExtraction.ShiftTarget.CHECK_IN && (!inWord || outWord)
+                            || target == HybridExtraction.ShiftTarget.CHECK_OUT && (!outWord || inWord)) return "SHIFT_TARGET_MISMATCH";
+                    if (target != HybridExtraction.ShiftTarget.STAY) {
+                        if (out == null) return BASE_MISSING;
+                        var newIn = LocalDate.parse(in.value().asText()).plusDays(target == HybridExtraction.ShiftTarget.CHECK_IN ? days : 0);
+                        var newOut = LocalDate.parse(out.value().asText()).plusDays(target == HybridExtraction.ShiftTarget.CHECK_OUT ? days : 0);
+                        if (!newOut.isAfter(newIn)) return "INVALID_VALUE";
+                        patch.put("checkIn", new SearchCriteriaState.Slot(JSON.getNodeFactory().textNode(newIn.toString()), in.origin()));
+                        patch.put("checkOut", new SearchCriteriaState.Slot(JSON.getNodeFactory().textNode(newOut.toString()), out.origin()));
+                        continue;
+                    }
+                    patch.put("checkIn", new SearchCriteriaState.Slot(JSON.getNodeFactory().textNode(LocalDate.parse(in.value().asText()).plusDays(days).toString()), in.origin()));
                     if (out != null) patch.put("checkOut", new SearchCriteriaState.Slot(JSON.getNodeFactory().textNode(LocalDate.parse(out.value().asText()).plusDays(days).toString()), out.origin()));
                 }
                 case REMOVE -> {
@@ -606,6 +679,61 @@ public final class ExtractionValidator {
     private static final Pattern SHIFT_LATER = Pattern.compile("(?<![a-z])(?:lui|hoan|muon hon|tre hon|doi lai|ve sau)(?![a-z])");
     private static final Pattern SHIFT_EARLIER = Pattern.compile("(?<![a-z])(?:som hon|som|doi len|keo len|len som|truoc)(?![a-z])");
     private static final Pattern CHECK_OUT_WORD = Pattern.compile("(?<![a-z])tra phong(?![a-z])");
+    /** v4-r3 group A: the check-in boundary word of a one-boundary shift, read back from the span. */
+    private static final Pattern CHECK_IN_WORD = Pattern.compile("(?<![a-z])nhan phong(?![a-z])");
+    /** v4-r3 group A: direction words of a relative price change, read back from the span; exactly one family must appear. */
+    private static final Pattern PRICE_UP = Pattern.compile("(?<![a-z])(?:tang|them|noi|nang|cong)(?![a-z])");
+    private static final Pattern PRICE_DOWN = Pattern.compile("(?<![a-z])(?:giam|bot|ha|tru)(?![a-z])");
+    /** "còn X" / "lên X" / "xuống còn X" state the new value, not a difference: asked again (never computed). */
+    private static final Pattern PRICE_TO = Pattern.compile("(?<![a-z])(?:con|thanh|bang)(?![a-z])");
+    /**
+     * v4-r3 (R128): ADD/SUBTRACT of maxPrice/minPrice. The amount is read back from the span (units and teencode as any v4
+     * price) and must equal amountVnd; the direction words of the span must agree with the op. Code adds it to the confirmed
+     * value: no base asks again, the result must stay positive and min ≤ max (criteria validation), and a maxPrice change keeps
+     * the R128 referencePriceExclusive marker.
+     */
+    private static String priceOperation(HybridExtraction.Operation op, SearchCriteriaState criteria, Map<String, SearchCriteriaState.Slot> patch) {
+        String span = normalize(shortMillions(op.span()));
+        var amount = PriceExpressions.money(span);
+        if (amount == null || amount.compareTo(op.amountVnd()) != 0) return "NUMBER_MISMATCH";
+        boolean up = PRICE_UP.matcher(span).find(), down = PRICE_DOWN.matcher(span).find();
+        if (up == down || (op.op() == HybridExtraction.Op.ADD) != up || PRICE_TO.matcher(span).find()) return "PRICE_DIRECTION";
+        if (patch.containsKey(op.field())) return "OPERATION_CONFLICT";
+        var base = criteria.confirmed(op.field());
+        if (base == null || !base.isNumber()) return BASE_MISSING;
+        var value = base.decimalValue().add(op.op() == HybridExtraction.Op.ADD ? amount : amount.negate());
+        if (value.signum() <= 0) return "INVALID_VALUE";
+        patch.put(op.field(), new SearchCriteriaState.Slot(JSON.getNodeFactory().numberNode(value), SearchCriteriaState.Origin.USER_PROVIDED));
+        if (op.field().equals("maxPrice") && criteria.confirmed("referencePriceExclusive") != null && !patch.containsKey("referencePriceExclusive"))
+            patch.put("referencePriceExclusive", new SearchCriteriaState.Slot(JSON.getNodeFactory().booleanNode(true), SearchCriteriaState.Origin.USER_PROVIDED));
+        return null;
+    }
+    /** v4-r3: an ORDINAL reference whose span does not state exactly that ordinal (read by code). */
+    private static boolean ordinalMismatch(HybridExtraction.ItemRef ref) {
+        return ref.kind() == HybridExtraction.RefKind.ORDINAL && ordinalIn(normalize(ref.span())) != ref.ordinal();
+    }
+    /**
+     * v4-r3 group A: the one ordinal of a normalized span, read token by token ("đầu tiên"/"thứ nhất" = 1, "thứ|số N" with N in
+     * digits or words, "thứ tư" = 4); -1 when none or several. No new grammar: numbers go through {@link VietnameseNumbers}.
+     */
+    static int ordinalIn(String normalizedSpan) {
+        var tokens = normalizedSpan.replaceAll("[^a-z0-9 ]", " ").trim().split("\\s+");
+        int found = -1;
+        for (int i = 0; i < tokens.length; i++) {
+            int value = -1;
+            if (tokens[i].equals("dau") && i + 1 < tokens.length && tokens[i + 1].equals("tien")) value = 1;
+            else if ((tokens[i].equals("thu") || tokens[i].equals("so")) && i + 1 < tokens.length) {
+                String next = tokens[i + 1];
+                if (next.equals("nhat")) value = 1;
+                else if (next.equals("tu")) value = 4;
+                else try { value = VietnameseNumbers.integer(next); } catch (IllegalArgumentException | ArithmeticException notANumber) { value = -1; }
+            }
+            if (value < 1) continue;
+            if (found >= 0 && found != value) return -1;
+            found = value;
+        }
+        return found;
+    }
     /** v4: a stay that is only a written check-out date after "trả phòng" (no check-in, nights or computed form). */
     private static boolean checkOutOnly(HybridExtraction.StayDraft stay, SearchCriteriaState criteria) {
         // Dev round 3: the model may repeat the current check-in; only that exact date counts as "no new check-in".

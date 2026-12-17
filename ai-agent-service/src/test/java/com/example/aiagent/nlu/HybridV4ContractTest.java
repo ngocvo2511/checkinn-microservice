@@ -45,9 +45,11 @@ class HybridV4ContractTest {
     }
 
     // ------------------------------------------------------------ parse
-    @Test void v4IsItsOwnStrictContractAndOlderContractsAreUnchanged() {
-        assertThat(HybridExtraction.PROMPT_REVISION_V4).isEqualTo("v4-r2");
-        assertThat(HybridExtraction.schemaV4()).contains("starsAtLeast").contains("operations").contains("UNTIL_END_OF_DAY").doesNotContain("maxPrice");
+    @Test void v4IsItsOwnStrictContractAndOlderContractsAreUnchanged() throws Exception {
+        assertThat(HybridExtraction.PROMPT_REVISION_V4).isEqualTo("v4-r3");
+        assertThat(HybridExtraction.schemaV4()).contains("starsAtLeast").contains("operations").contains("UNTIL_END_OF_DAY");
+        // v4-r3: maxPrice/minPrice exist only as relative-change operation fields, never as a model slot
+        assertThat(JSON.readTree(HybridExtraction.schemaV4()).at("/properties/slots/properties").has("maxPrice")).isFalse();
         // empty keys may be left out in v4 only
         assertThat(HybridExtraction.parseV4("{\"action\":\"CRITERIA\",\"intent\":\"HOTEL_DETAIL\"}").slots()).isEmpty();
         assertThatThrownBy(() -> HybridExtraction.parseV3("{\"action\":\"CRITERIA\",\"intent\":\"HOTEL_DETAIL\"}")).isInstanceOf(IllegalArgumentException.class);
