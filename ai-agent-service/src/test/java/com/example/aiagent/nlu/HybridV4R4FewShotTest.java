@@ -42,7 +42,7 @@ class HybridV4R4FewShotTest {
                 // v4-r4: dev examples for the v4-r3 errors
                 "à không phải 2 người lớn mà là 3", "sửa lại: trả phòng 29/3/2027", "ngày trả phòng lùi thêm 2 ngày",
                 "à quên, nhà mình có thêm 1 bé nữa", "ở đây có phòng gym không", "phòng đã đặt ở Cần Thơ mình không đi nữa",
-                "hạ giá tối đa xuống 1,5 triệu/đêm",
+                "hạ giá tối đa xuống 1,5 triệu/đêm", "không, 2 phòng thôi",
                 "Khách sạn Hôm Nay ở Huế có gì hay");
     }
     @Test void everyExampleIsAValidV4ObjectInSchemaOrder() throws Exception {
