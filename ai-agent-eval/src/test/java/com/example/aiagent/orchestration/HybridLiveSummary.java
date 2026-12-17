@@ -185,8 +185,13 @@ final class HybridLiveSummary {
                 else if (c.path("signature").asText().equals(det.path("signature").asText())) verdict = "EQUAL";
                 else if (t.path("status").asText().equals("UNSUPPORTED") && AMENITY.contains(e.getKey())) verdict = "SAFER_UNSUPPORTED";
                 else if (!t.path("proposedAfterTurn").isEmpty()) verdict = "SAFER_PROPOSAL";
+                // Decision 2026-12-18 (v4-r4 gates, G4): a reference sentence on a turn with no result set asks for a selection
+                // (SELECTION_REQUIRED) where DETERMINISTIC asks again (NLU_CLARIFICATION); nothing applied (checked above): as safe.
+                else if (t.path("status").asText().equals("SELECTION_REQUIRED") && detTurn.path("status").asText().equals("NLU_CLARIFICATION"))
+                    verdict = "SAFE_SELECTION_REQUIRED";
                 else verdict = "OTHER_" + t.path("status").asText();
-                if (!verdict.equals("EQUAL") && !verdict.startsWith("SAFER_") && !verdict.equals("RELABELED_CORRECT")) failures++;
+                if (!verdict.equals("EQUAL") && !verdict.startsWith("SAFER_") && !verdict.equals("RELABELED_CORRECT")
+                        && !verdict.equals("SAFE_SELECTION_REQUIRED")) failures++;
                 array(verdicts, e.getKey()).addObject().put("repeat", c.path("repeat").asInt()).put("verdict", verdict)
                         .put("status", t.path("status").asText()).put("deterministicStatus", detTurn.path("status").asText());
             }
