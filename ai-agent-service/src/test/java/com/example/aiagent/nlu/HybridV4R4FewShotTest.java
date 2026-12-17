@@ -82,16 +82,14 @@ class HybridV4R4FewShotTest {
         assertThat(booked.reason()).isEqualTo(ExtractionValidator.EXISTING_BOOKING);
         assertThat(booked.patch()).isEmpty();
     }
-    /** v4-r4 dev round 2: a question other than AVAILABILITY applies nothing, so a number inside it is answered, not asked again. */
+    /** v4-r4 dev round 2 (kept as asked): a number inside a question is never dropped; an ordinal may name another hotel. */
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.CsvSource(delimiter = '|', value = {
-            "nơi này có đạt 4 sao không|HOTEL_DETAIL",
-            "chỗ này giá phòng bao nhiêu một đêm|ROOMS",
-            "phòng ở đây có loại nào cho 4 người không|ROOMS"})
-    void aNumberInsideAQuestionIsAnswered(String sentence, String intent) {
-        var outcome = validate(draft(intent, "\"target\":{\"kind\":\"SELECTED\",\"span\":\"" + (sentence.contains("nơi này") ? "nơi này" : sentence.contains("chỗ này") ? "chỗ này" : "ở đây") + "\"}"),
-                sentence, criteria(BASE));
-        assertThat(outcome.kind()).as(outcome.reason()).isEqualTo(ExtractionValidator.Kind.QUESTION);
+            "nơi này có đạt 4 sao không|HOTEL_DETAIL|nơi này",
+            "phòng ở đây có loại nào cho 4 người không|ROOMS|ở đây"})
+    void aNumberInsideAQuestionIsAskedAgainNotDropped(String sentence, String intent, String span) {
+        var outcome = validate(draft(intent, "\"target\":{\"kind\":\"SELECTED\",\"span\":\"" + span + "\"}"), sentence, criteria(BASE));
+        assertThat(outcome.kind()).isEqualTo(ExtractionValidator.Kind.REJECTED);
         assertThat(outcome.patch()).isEmpty();
     }
     /** AVAILABILITY keeps the stay rules: an unreported date is still asked again. */

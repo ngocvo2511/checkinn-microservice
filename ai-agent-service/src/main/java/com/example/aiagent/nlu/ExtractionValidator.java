@@ -251,11 +251,8 @@ public final class ExtractionValidator {
                     && catalogPhrases(reported.intent().question() ? reported : draft).stream().noneMatch(p -> normalize(p).contains(constraint))
                     && (!v4 || draft.v4().corrections().stream().noneMatch(c -> normalize(c).contains(constraint)))) return Outcome.rejected("UNREPORTED_CONSTRAINT");
         }
-        // v4-r4 dev round 2 (decision 2026-12-18): a question other than AVAILABILITY applies nothing (questionOnly above), so
-        // a count, star, price or date inside it ("nơi này có đạt 4 sao không", "phòng cho 4 người") is answered, not asked again.
-        boolean answeredQuestion = reported.intent().question() && reported.intent() != HybridExtraction.Intent.AVAILABILITY;
         // Same rule as the regex grammar: generic people are ambiguous; the whole sentence is asked again.
-        if (!answeredQuestion && GENERIC_PEOPLE.matcher(VietnameseNumbers.normalizeGrammar(sentence)).find()) return Outcome.rejected("AMBIGUOUS_PEOPLE");
+        if (GENERIC_PEOPLE.matcher(VietnameseNumbers.normalizeGrammar(sentence)).find()) return Outcome.rejected("AMBIGUOUS_PEOPLE");
         // v3: a draft that reports the same price words both as a price slot and as an unsupported constraint ("giá dưới
         // 1 triệu mỗi đêm" as AMENITY, ADV1-014) contradicts itself; it is asked again, neither applied nor refused.
         // A write action keeps its atomic refusal.
@@ -304,8 +301,6 @@ public final class ExtractionValidator {
         // read as criteria below (the question type is ignored). Uncovered numbers/dates are still never dropped.
         if (draft.intent().question() && draft.slots().isEmpty() && draft.stay() == null && !draft.catalogPhrases() && !draft.v4Content() && partial.isEmpty()) {
             var questionCovered = covered(sentence, reported);
-            if (answeredQuestion) return new Outcome(Kind.QUESTION, Map.of(), draft.intent(), List.of(), null, "QUESTION", null, false,
-                    List.of(), List.of(), List.of(), target == null ? null : new Refs(target, List.of(), false));
             if (unreportedNumber(sentence, questionCovered)) return Outcome.rejected("UNREPORTED_NUMBER");
             if (unreportedDate(sentence, questionCovered)) return Outcome.rejected(UNREPORTED_DATE);
             return new Outcome(Kind.QUESTION, Map.of(), draft.intent(), List.of(), null, "QUESTION", null, false,
