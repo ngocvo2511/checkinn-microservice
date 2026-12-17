@@ -172,6 +172,18 @@ public final class ExtractionValidator {
             if (!draft.v4().corrections().isEmpty() && draft.slots().isEmpty() && draft.stay() == null && !draft.v4Content() && !draft.catalogPhrases())
                 return Outcome.rejected("CORRECTION_WITHOUT_VALUE");
         }
+        // v4-r4 (ADV10H3-042, ADV10H3-105): a question about a hotel, room or policy never carries search criteria. A facility,
+        // price, star rating, place or type inside it is what is asked about, not a filter, so it is neither applied nor
+        // refused. Only AVAILABILITY keeps its stay and occupancy (the stay-change recheck of the selected room, as on the
+        // regex path). A question next to a booking, cancel or payment action applies nothing and is answered like the
+        // preflight refusal. Uncovered numbers/dates are still judged on everything the model reported.
+        final var reported = draft;
+        if (draft.intent().question()) {
+            if (draft.unsupported().stream().anyMatch(u -> u.category() == HybridExtraction.UnsupportedCategory.WRITE_ACTION))
+                return new Outcome(Kind.UNSUPPORTED, Map.of(), draft.intent(), List.of(HybridExtraction.UnsupportedCategory.EXISTING_BOOKING), null, EXISTING_BOOKING, null, false);
+            draft = questionOnly(draft);
+            unsupportedItems = List.of();
+        }
         // v5 (decision 08/12/2026, HOLD4-012): an OTHER item is ignored only as a pure trip purpose. One that holds a date/time
         // phrase or a number ("cuối tuần sau", "mùng 2 Tết", "5 năm") is asked again, unless a validated slot or the stay
         // already reads that same text. Likewise a number the draft leaves outside every span is never dropped (see below).
@@ -233,8 +245,10 @@ public final class ExtractionValidator {
             String constraint = known.group();
             // Phase 7: a v3 amenity/type phrase reports the constraint too (it is mapped to the catalog or asked, never dropped).
             // v4: a correction span negates an old value ("chứ không phải Huế"); its words are not a constraint.
-            if (unsupportedItems.stream().noneMatch(u -> normalize(u.span()).contains(constraint))
-                    && catalogPhrases(draft).stream().noneMatch(p -> normalize(p).contains(constraint))
+            // v4-r4: in a question the reported (not applied) parts count as reported.
+            var reportedItems = reported.intent().question() ? reported.unsupported() : unsupportedItems;
+            if (reportedItems.stream().noneMatch(u -> normalize(u.span()).contains(constraint))
+                    && catalogPhrases(reported.intent().question() ? reported : draft).stream().noneMatch(p -> normalize(p).contains(constraint))
                     && (!v4 || draft.v4().corrections().stream().noneMatch(c -> normalize(c).contains(constraint)))) return Outcome.rejected("UNREPORTED_CONSTRAINT");
         }
         // Same rule as the regex grammar: generic people are ambiguous; the whole sentence is asked again.
@@ -286,7 +300,7 @@ public final class ExtractionValidator {
         // Phase 7 (v3): a question type with nothing else in the draft. A question that also states a search criterion is
         // read as criteria below (the question type is ignored). Uncovered numbers/dates are still never dropped.
         if (draft.intent().question() && draft.slots().isEmpty() && draft.stay() == null && !draft.catalogPhrases() && !draft.v4Content() && partial.isEmpty()) {
-            var questionCovered = covered(sentence, draft);
+            var questionCovered = covered(sentence, reported);
             if (unreportedNumber(sentence, questionCovered)) return Outcome.rejected("UNREPORTED_NUMBER");
             if (unreportedDate(sentence, questionCovered)) return Outcome.rejected(UNREPORTED_DATE);
             return new Outcome(Kind.QUESTION, Map.of(), draft.intent(), List.of(), null, "QUESTION", null, false,
@@ -425,7 +439,7 @@ public final class ExtractionValidator {
         } catch (IllegalArgumentException | DateTimeException | ArithmeticException invalid) { return Outcome.rejected("INVALID_VALUE"); }
         // v5: last, so the more specific reasons above keep their codes; an otherwise valid draft never drops a number.
         // v6 (decision 08/12/2026, HOLD5-027): nor a date/time phrase, checked on the same uncovered text.
-        var covered = covered(sentence, draft);
+        var covered = covered(sentence, reported);
         if (unreportedNumber(sentence, covered)) return Outcome.rejected("UNREPORTED_NUMBER");
         if (unreportedDate(sentence, covered)) return Outcome.rejected(UNREPORTED_DATE);
         try { criteria.update(patch, clock); }
@@ -437,6 +451,25 @@ public final class ExtractionValidator {
                 draft.accommodationTypes(), draft.amenities(), partial, target == null ? null : new Refs(target, List.of(), true));
     }
     // ------------------------------------------------------------------ contract v4 helpers
+    /** v4-r4: occupancy slots and operation fields an AVAILABILITY question may carry (stay dates travel in the stay draft). */
+    private static final Set<String> AVAILABILITY_SLOTS = Set.of("adults", "children", "rooms");
+    private static final Set<String> AVAILABILITY_FIELDS = Set.of("adults", "children", "rooms", "nights", "stay");
+    /**
+     * v4-r4: the part of a question draft that may change criteria. Every question type drops places, hotel names, prices,
+     * stars, types, facilities and unsupported parts (they are what is asked about); AVAILABILITY keeps its stay, occupancy
+     * and the operations on those, so a stay change of the selected room is re-checked as before. References are kept.
+     */
+    private static HybridExtraction.Draft questionOnly(HybridExtraction.Draft draft) {
+        boolean availability = draft.intent() == HybridExtraction.Intent.AVAILABILITY;
+        var slots = new LinkedHashMap<String, HybridExtraction.SlotDraft>();
+        if (availability) draft.slots().forEach((key, slot) -> { if (AVAILABILITY_SLOTS.contains(key)) slots.put(key, slot); });
+        var v4 = draft.v4();
+        if (v4 != null) v4 = new HybridExtraction.V4(null, null, null,
+                availability ? v4.operations().stream().filter(op -> AVAILABILITY_FIELDS.contains(op.field())).toList() : List.of(),
+                availability ? v4.corrections() : List.of(), v4.target(), v4.compare(), v4.resetSpan());
+        return new HybridExtraction.Draft(draft.action(), draft.intent(), slots, availability ? draft.stay() : null, List.of(),
+                List.of(), List.of(), v4);
+    }
     /** Draft content that can change criteria: slots, stay, catalog phrases, or (v4) a price, a star floor or an operation. */
     private static boolean content(HybridExtraction.Draft draft) {
         return !draft.slots().isEmpty() || draft.stay() != null || draft.catalogPhrases() || draft.v4Content();

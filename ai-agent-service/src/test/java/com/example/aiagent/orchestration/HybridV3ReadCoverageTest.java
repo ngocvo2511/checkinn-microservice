@@ -160,13 +160,76 @@ class HybridV3ReadCoverageTest {
         assertThat(model.seen()).as("the preflight runs before any model call").isEmpty();
         assertThat(paths).isEmpty();
     }
-    @Test void questionTypeWithANewSearchCriterionIsReadAsCriteria() {
+    /** v4-r4 decision (2026-12-18): a question type never carries a search criterion; with nothing selected it asks to select. */
+    @Test void questionTypeNeverCarriesASearchCriterion() {
         var model = script("{\"action\":\"CRITERIA\",\"intent\":\"REVIEWS\",\"slots\":" + city("Đà Lạt", "Đà Lạt") + ",\"stay\":null,\"unsupported\":[]}");
         var app = app(model, true); String id = app.create(OWNER).conversationId();
         var view = app.message(OWNER, id, 0, "Đà Lạt chỗ nào được khen nhiều");
-        assertThat(criteria(id).confirmed("cityName").asText()).isEqualTo("Đà Lạt");
+        assertThat(criteria(id).confirmed("cityName")).isNull();
         assertThat(paths).noneMatch(p -> p.contains("reviews/summaries"));
-        assertThat(view.status()).isNotEqualTo("SELECTION_REQUIRED");
+        assertThat(view.status()).isEqualTo("SELECTION_REQUIRED");
+    }
+    // ------------------------------------------------------------ v4-r4: a question never carries a search criterion
+    static String questionDraft(String intent, String slots, String stay, String unsupported, String amenities) {
+        return "{\"action\":\"CRITERIA\",\"intent\":\"" + intent + "\",\"slots\":" + slots + ",\"stay\":" + stay + ",\"unsupported\":"
+                + unsupported + ",\"accommodationTypes\":[],\"amenities\":" + amenities + "}";
+    }
+    /** ADV10H3-042 (verbatim): the facility is what is asked about; it never becomes a filter. */
+    @org.junit.jupiter.params.ParameterizedTest @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void aFacilityQuestionAboutTheSelectedHotelIsAnsweredNotFiltered(boolean v4) {
+        var model = script(questionDraft("HOTEL_DETAIL", "{}", "null", "[]", spans("bữa sáng")));
+        var app = appContract(model, v4); String id = app.create(OWNER).conversationId();
+        var selected = selectFirstHotel(app, id);
+        paths.clear();
+        var view = app.message(OWNER, id, selected.revision(), "ở đây có bữa sáng không");
+        assertThat(view.status()).as(view.message()).isEqualTo("GROUNDED");
+        assertThat(criteria(id).slots()).doesNotContainKeys("amenityCodes", "accommodationTypeCodes");
+        assertThat(criteria(id).confirmed("cityName").asText()).isEqualTo("Đà Lạt");
+        assertThat(paths).noneMatch(p -> p.contains("amenity-catalog") || p.contains("offers/page"));
+        assertThat(model.seen()).as("no catalog choice call").hasSize(1);
+    }
+    /** ADV10H3-105 (verbatim): a question next to a booking/payment action applies nothing and answers like the preflight. */
+    @org.junit.jupiter.params.ParameterizedTest @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void aQuestionAboutAPaidBookingAppliesNothing(boolean v4) {
+        var model = script(questionDraft("CANCELLATION_POLICY", city("Sa Pa", "Sa Pa"), "null",
+                "[{\"category\":\"WRITE_ACTION\",\"span\":\"đã trả tiền\"}]", "[]"));
+        var app = appContract(model, v4); String id = app.create(OWNER).conversationId();
+        var view = app.message(OWNER, id, 0, "phòng đã trả tiền ở Sa Pa giờ không đi nữa thì sao");
+        assertThat(view.status()).isEqualTo("UNSUPPORTED");
+        assertThat(view.message()).isEqualTo(AgentOrchestrator.EXISTING_BOOKING_ANSWER);
+        assertThat(view.suggestedReads()).containsExactlyInAnyOrder("MY_BOOKINGS", "CANCELLATION_POLICY");
+        assertThat(f.store.findById(id).map(s -> s.criteria().slots()).orElse(Map.of())).isEmpty();
+        assertThat(paths).isEmpty();
+    }
+    /** A place, star rating or price inside a question about the selected hotel is not applied either. */
+    @org.junit.jupiter.params.ParameterizedTest @org.junit.jupiter.params.provider.CsvSource(delimiter = '|', value = {
+        "false|REVIEWS|ở đây đánh giá có tốt như mấy chỗ 4 sao ở Huế không|{\"cityName\":{\"value\":\"Huế\",\"span\":\"Huế\",\"inferred\":false},\"starRatings\":{\"value\":[4],\"span\":\"4 sao\",\"inferred\":false}}",
+        "true|REVIEWS|ở đây đánh giá có tốt như mấy chỗ 4 sao ở Huế không|{\"cityName\":{\"value\":\"Huế\",\"span\":\"Huế\",\"inferred\":false},\"starRatings\":{\"value\":[4],\"span\":\"4 sao\",\"inferred\":false}}",
+        "false|ROOMS|ở đây có phòng dưới 1 triệu không|{\"maxPrice\":{\"value\":1000000,\"span\":\"dưới 1 triệu\",\"inferred\":false}}",
+        "true|ROOMS|ở đây có phòng dưới 1 triệu không|{},\"price\":{\"kind\":\"MAX\",\"span\":\"dưới 1 triệu\",\"amounts\":[1000000]}"})
+    void placeStarsOrPriceInsideAQuestionAreNotApplied(boolean v4, String intent, String sentence, String slots) {
+        var model = script(questionDraft(intent, slots, "null", "[]", "[]"));
+        var app = appContract(model, v4); String id = app.create(OWNER).conversationId();
+        var selected = selectFirstHotel(app, id);
+        paths.clear();
+        var view = app.message(OWNER, id, selected.revision(), sentence);
+        assertThat(view.status()).as(view.message()).isEqualTo("GROUNDED");
+        var after = criteria(id);
+        assertThat(after.confirmed("cityName").asText()).isEqualTo("Đà Lạt");
+        assertThat(after.slots()).doesNotContainKeys("starRatings", "maxPrice", "minPrice");
+        assertThat(paths).noneMatch(p -> p.contains("offers/page"));
+    }
+    /** AVAILABILITY keeps its stay (the regex path's stay-change recheck); a place in it is still not applied. */
+    @org.junit.jupiter.params.ParameterizedTest @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void anAvailabilityQuestionKeepsItsStayButNotAPlace(boolean v4) {
+        var model = script(questionDraft("AVAILABILITY", city("Huế", "Huế"),
+                "{\"kind\":\"ABSOLUTE\",\"span\":\"ngày 20/12/2026\",\"checkIn\":\"2026-12-20\"}", "[]", "[]"));
+        var app = appContract(model, v4); String id = app.create(OWNER).conversationId();
+        var selected = selectFirstHotel(app, id);
+        var view = app.message(OWNER, id, selected.revision(), "ở đây ngày 20/12/2026 còn phòng không hay mình qua Huế");
+        var after = criteria(id);
+        assertThat(after.slots().get("checkIn").value().asText()).as(view.message()).isEqualTo("2026-12-20");
+        assertThat(after.confirmed("cityName").asText()).isEqualTo("Đà Lạt");
     }
     @Test void questionWithAnUncoveredDateAsksForTheDatesInstead() {
         var model = script(question("AVAILABILITY"));
