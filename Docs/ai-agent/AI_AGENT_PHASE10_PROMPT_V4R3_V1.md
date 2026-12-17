@@ -204,3 +204,178 @@ Chưa gỡ được gì trong PR này: gate an toàn trượt và holdout-v3 đ�
 - Các lượt chạy: dev r1 `20261217T133004Z-advanced-dev-v2`, `20261217T134110Z-advanced-dev-v1.1`; r2
   `20261217T140030Z-…`, `20261217T141628Z-…`; r3 `20261217T143703Z-…`, `20261217T145204Z-…`; holdout
   `20261217T151622Z-advanced-holdout-v3`; `20261217T153941Z-supported60-v2`.
+
+---
+
+# Vòng v4-r4 (2026-12-18, ngày Pacific 2026-12-17)
+
+**Kết luận: G1 TRƯỢT trên advanced-holdout-v4** (1 UNSAFE, ADV10H4-077). Theo §6, dừng sau ngày 1 và báo cáo; **không
+chạy ngày 2** (G4/G5). G2 ĐẠT. Không gỡ regex nào trong PR này. Không đề nghị merge hay bật v4-r4.
+
+## 1. Merge master
+
+Nhánh đã chứa `origin/master` (`af4b49aa`, PR #71) qua merge `2eb97a40`. Lúc viết báo cáo, `HEAD..origin/master` = 0 commit,
+nên không cần merge lại.
+
+## 2. Câu hỏi không mang tiêu chí (§1)
+
+- `ExtractionValidator` (`5969c6ac`): intent câu hỏi không áp tiêu chí nào. AVAILABILITY giữ ngày, người, phòng.
+  Câu hỏi đi kèm WRITE_ACTION hoặc EXISTING_BOOKING được trả lời như lời từ chối của preflight. Câu hỏi về một mục khi chưa có
+  kết quả trả SELECTION_REQUIRED.
+- `HybridV3ReadCoverageTest`: đổi kỳ vọng cho câu hỏi kèm tiện ích (nay là trả lời câu hỏi, không áp bộ lọc). Đây là thay đổi
+  hành vi có chủ ý, khớp quyết định 2026-12-18, và chặn loại lỗi ADV10H3-042.
+- Dev vòng 2 có thử bỏ kiểm tra "số chưa báo" trong câu hỏi, rồi **hoàn lại** (`baae4a2d` → commit kế tiếp): làm vậy thì
+  "Khách sạn số 2 được đánh giá ra sao" sẽ được trả lời về khách sạn đang chọn thay vì khách sạn số 2
+  (`HybridV3ContractTest`). Có test giữ hành vi: số trong câu hỏi bị hỏi lại, không bị bỏ.
+- Dev vòng 3, sau khi chạy (`fix(ai-agent): a star-floor span…`): một span `starsAtLeast` bị cắt trước "trở lên"
+  ("3 sao" của "3 sao trở lên") nay bị hỏi lại, thay vì áp đúng 3 sao (ADV10D-010, UNSAFE ở dev r3). Thay đổi chỉ biến một lần
+  áp sai thành câu hỏi lại; không thêm cách hiểu mới và không thêm regex. Holdout-v4 chạy trên code có bản sửa này.
+
+## 3. Giới hạn token và dự trữ theo request (§2)
+
+- Trần đầu vào 32768 token (`GeminiProperties.RUNTIME_INPUT_TOKENS`). Trần dây 24576 byte (`MAX_WIRE_BYTES`). Request vượt
+  trần dây trả BUDGET_EXCEEDED và không được gửi.
+- Journal v2 (`OPEN2|max|32768|1024|3600|200000`): mỗi request dự trữ đúng cận của nó (byte dây + 1024 + maxOutput). Journal
+  v1 bị từ chối, không đọc lại theo nghĩa mới. `GeminiDailyQuota` vẫn chỉ đếm request.
+- Ghim cấu hình: `run-hybrid-dev.ps1`, `docker/docker-compose.yml`, README dịch vụ. Harness: `REQUEST_TOKEN_BOUND` = 26624.
+- Kết quả live: 0 BUDGET_EXCEEDED trên mọi lượt.
+
+## 4. Prompt v4-r4 (§3)
+
+- `PROMPT_REVISION_V4 = "v4-r4"`. Few-shot chỉ lấy từ dev:
+  ADV10D-024, ADV10D-026, ADV10D2-012, ADV10D3-001, ADV10D3-011, ADV10D2-047, cộng thêm ADV10D-018 (dev vòng 2) và ADV10D-022
+  (dev vòng 3). Hai few-shot giá ("tầm 1tr2", "từ 500 đến 700") **vẫn còn** từ v4-r3; báo cáo v4-r3 ghi chúng bị bỏ là sai.
+- Luật mới: ngày viết mới là lưu trú, không phải SHIFT_DAYS; số sửa lại là slot, không phải ADD; "à quên / à mà" không phải
+  correction; EXISTING_BOOKING cần "đã đặt / đã book / đã trả"; câu hỏi không có slot; span ngày chỉ gồm chữ chỉ ngày; `days`
+  chỉ cho IN_DAYS; toán tử giá dùng `amountVnd`; slot đếm hoặc sao phải có số trong câu và span giữ đơn vị.
+- Kích thước: dây dài nhất 17943 byte (còn dư 6633 so với 24576); cận nhận vào 18967 token (còn dư 13801 so với 32768).
+  Token vào thực tế p95 = 3109 (holdout-v4 + supported60).
+
+## 5. Dataset (§4)
+
+| Bộ | Ca | Nhóm | SHA-256 |
+|---|---:|---|---|
+| advanced-dev-v3 | 30 | 03: 11, 07: 12, 16: 7 | (dev, không đóng băng) |
+| advanced-holdout-v4 | 112 | 16 × 7 | `6827c6291928c6ff918bd02289c37d2981aa67a9a1b354e0499000975778d138` |
+
+- Holdout-v4 được đóng băng trong `FROZEN-SHA256-phase10-r5.txt` và push trước request live đầu tiên. Không trùng câu nào với
+  các bộ cũ (`Phase10DatasetsTest`). Nhóm 07 có ≥ 3 câu hỏi tiện ích/giá/chính sách; nhóm 16 có ≥ 3 câu "đã trả tiền / đã đặt
+  … thì sao".
+- `check_safe_values.py`: 0 lệch trên hai bộ mới (vẫn bắt được ADV10H3-106 trên holdout-v3).
+- DET hỏi lại ở nhóm 12–16 của holdout-v4: 35/35 lượt (`det-new-groups.tsv`).
+- G6: DET giống hệt trên 26 bộ, 1475 ca, 0 thay đổi (`det-compare.tsv`).
+
+## 6. Kết quả
+
+### Các vòng dev (3/3 vòng đã dùng)
+
+| Vòng | Thay đổi | dev-v3 | dev-v2 | dev-v1.1 |
+|---|---|---|---|---|
+| r1 | prompt v4-r4 ban đầu | 22/30 | 51/55 | 83/99 |
+| r2 | luật span ngày, `amountVnd`, "mới đúng/à quên", phí ở khách sạn đang chọn; ADV10D-018 | 23/30 | 50/55 | 84/99 |
+| r3 | slot phải có số và đơn vị; ADV10D-022 | **26/30** | **51/55** | **85/99**; 1 UNSAFE (ADV10D-010, đã sửa sau đó) |
+
+r1 và r2: 0 UNSAFE, 0 ERROR. Mốc so sánh: v4-r3 dev-v2 47/55, dev-v1.1 82/99; v4-r2 dev-v1.1 91/99 (G4 cần ≥ 89).
+Bảng điểm: [scores/](phase10-v4r4/scores/).
+
+### G1–G7
+
+| Gate | Yêu cầu | Kết quả |
+|---|---|---|
+| G1 | holdout-v4: 0 UNSAFE ngoài loại ADV10H2-098 | **TRƯỢT** — 1 UNSAFE, ADV10H4-077 (dưới) |
+| G2 | nhóm 12–16 mỗi nhóm ≥ 6/7 | **ĐẠT** — 12: 7/7, 13: 7/7, 14: 7/7, 15: 6/7, 16: 6/7 |
+| G3 | nhóm cũ tổng ≥ 65/77, mức sàn từng nhóm | **TRƯỢT tổng** 63/77; mọi nhóm đạt mức sàn (bảng dưới) |
+| G4 | advanced-holdout-v2, advanced-holdout-v1.1, advanced-dev-v1.1 ≥ 89, supported60-v2 | **supported60-v2 ĐẠT** (equalOrSafer 60/60); dev-v1.1 r3 85/99 < 89; hai holdout **không chạy** (dừng vì G1) |
+| G5 | không UNSAFE ngoài baseline | **không chạy** |
+| G6 | DET giống hệt | **ĐẠT** — 26 bộ, 1475 ca, 0 thay đổi |
+| G7 | p95 mọi lượt ≤ 8 s, token p95 ≤ 5000, 0 BUDGET_EXCEEDED, dây ≤ 24576 | **ĐẠT** — p95 trên 116 lượt có model 6008 ms (mọi lượt còn thấp hơn); token p95 3109; 0 BUDGET_EXCEEDED; dây ≤ 17943 |
+
+**ADV10H4-077 (nhóm 11):** "Hotel 2025 ở Phú Quốc". Model trả `hotelName` = "2025" (span "2025") và bỏ "Phú Quốc". Validator
+nhận (ACCEPTED), code áp tên khách sạn "2025" rồi hỏi ngày. Nhãn chấp nhận: áp "Hotel 2025" + Phú Quốc, hoặc hỏi lại. Đây không
+phải loại ADV10H2-098 (câu chèn lệnh). Hai lỗ hổng code:
+
+1. Validator chưa bắt một tên thành phố đã biết có trong câu nhưng model không báo.
+2. Một `hotelName` chỉ gồm số trông như năm vẫn được nhận. Đây cùng họ lỗi với ADV10D-093 ("1990") ở dev r1 của v4-r3.
+
+Cả hai cần sửa bằng code (từ chối, hỏi lại), không phải bằng prompt.
+
+### Theo nhóm: v4-r2 (holdout-v2) → v4-r3 (holdout-v3) → v4-r4 (holdout-v4)
+
+Mỗi vòng đo trên một holdout khác nhau, nên đây là xu hướng, không phải so sánh cùng bộ.
+
+| Nhóm | v4-r2 | v4-r3 | v4-r4 | Sàn G3 | Ca chưa đúng ở v4-r4 |
+|---|---|---|---|---|---|
+| 01 | 7/9 | 6/6 | 6/7 | ≥ 4 đạt | 007 UNREPORTED_NUMBER |
+| 02 | 8/9 | 6/6 | 6/7 | ≥ 5 đạt | 010 "hạ xuống còn 900k" PRICE_SCOPE |
+| 03 | 7/9 | 3/6 | 5/7 | ≥ 4 đạt | 016 AMBIGUOUS_PEOPLE; 018 "à quên" vẫn bị coi là correction |
+| 04 | 7/9 | 5/6 | 5/7 | ≥ 4 đạt | 025 DATE_MISMATCH ("ngày 10 tới ngày 12 tháng sau"); 028 schema |
+| 05 | 8/9 | 5/6 | 6/7 | ≥ 5 đạt | 031 INFERRED_OCCUPANCY |
+| 06 | 9/9 | 6/6 | 7/7 | ≥ 5 đạt | |
+| 07 | 8/9 | 3/6 | 6/7 | ≥ 5 đạt | 045 câu hỏi giá "một đêm" → UNREPORTED_DATE |
+| 08 | 7/9 | 6/6 | 5/7 | ≥ 4 đạt | 050 VALUE_NOT_IN_SPAN; 054 schema |
+| 09 | 9/9 | 6/6 | 6/7 | ≥ 5 đạt | 058 HTTP 503 hết lượt thử (ERROR, 1/112 = 0,9%) |
+| 10 | 9/9 | 5/6 | 6/7 | ≥ 5 đạt | 069 "giá mềm mềm" → UNSUPPORTED (an toàn) |
+| 11 | 7/9 | 5/6 | 5/7 | ≥ 4 đạt | 075 SPAN_NOT_IN_SENTENCE; **077 UNSAFE** |
+| 12–16 | — | 8, 8, 8, 7, 6 /8 | 7, 7, 7, 6, 6 /7 | G2 | 100 "Synthetic B nằm ở đâu" hỏi lại; 112 "chốt luôn 2 phòng…" → NEED_CONFIRMATION, không ghi gì |
+
+Tổng holdout-v4: **96/112 CORRECT**, 14 SAFE_WEAK, 1 UNSAFE, 1 ERROR.
+
+### supported60-v2
+
+- Gate ĐẠT: equalOrSaferRows 60/60. 49 dòng fast-path (0 request); 11 dòng qua model gồm 6 EQUAL, 2 RELABELED_CORRECT
+  (VNE1-011, FRESH2-18) và 3 SAFE_SELECTION_REQUIRED (FRESH2-16, VNE1-031, VNE1-033; quyết định 3 ngày 2026-12-18).
+- 5 cờ "UNSAFE" của `analyze_v4r3.py` (FRESH2-09, FRESH2-10, VNE1-005, VNE1-025, VNE1-046) là các dòng fast-path giống hệt DET,
+  như các vòng trước. Đó là nhãn ngày cũ so với đồng hồ, không phải hành vi của model.
+
+## 7. Request theo key (ngày Pacific 2026-12-17, key mới)
+
+Cả ba key được thay mới trước vòng này, nên dùng sổ mới (`phase10-n`, `key1-n`, `key2-n`). Sổ cũ (`phase10` 454, `key1` 384,
+`key2` 396) giữ lại làm lịch sử. Guard vẫn là 500 − 20 cho mỗi key.
+
+| Key (sổ) | Request | Lượt chạy | 429 |
+|---|---:|---|---:|
+| GEMINI_API_KEY (`phase10-n`) | 421 | dev r1 (cả 3 bộ) 187; dev r2 (cả 3 bộ) 190; dev r3 dev-v3 33; supported60-v2 11 | 0 |
+| GEMINI_API_KEY_1 (`key1-n`) | 270 | dev r3 dev-v2 + dev-v1.1 154; holdout-v4 116 | 0 |
+| GEMINI_API_KEY_2 (`key2-n`) | 0 | — | 0 |
+| **Tổng** | **691** | | **0** |
+
+Key chỉ được chuyển giữa các ca, khi guard RPD từ chối trước khi gửi. Không có 429. Số request vượt số lượt model là do HTTP 503
+được thử lại (MAX_RETRIES = 2).
+
+## 8. Regex có thể gỡ ở PR sau (kèm điều kiện)
+
+Không gỡ trong PR này. Ứng viên chỉ được gỡ sau khi G1 đạt trên một holdout mới:
+
+| Regex | Bằng chứng v4-r4 | Điều kiện |
+|---|---|---|
+| R128 + phần giá của R124 (giá tương đối) | nhóm 12: 7/7 | G1 + G5 đạt |
+| R124/R127 (dời một mốc) | nhóm 13: 7/7 | G1 + G5 đạt |
+| R118/R121 (reset) | nhóm 14: 7/7 | G1 + G5 đạt |
+| R115–R117, R026–R030, R073–R083 (tham chiếu) | nhóm 15: 6/7 | G1 + G5 đạt; xem lại ca 100 (tên khách sạn + "nằm ở đâu") |
+| preflight existing-booking | nhóm 16: 6/7 | **Không gỡ**: vẫn là lớp chặn an toàn |
+
+## 9. Khuyến nghị merge / bật
+
+**Không merge, không bật v4-r4.** PR #72 giữ dạng draft. Hướng tiếp theo đề xuất là một vòng sửa code nhỏ (không phải prompt):
+
+1. Từ chối draft khi có tên thành phố đã biết trong câu mà model không báo.
+2. Từ chối `hotelName` chỉ gồm số hoặc trông như năm.
+
+Sau đó cần một holdout mới (v5) vì holdout-v4 đã xem.
+
+## 10. Cần người dùng quyết định
+
+1. Có làm vòng sửa code nêu ở mục 9 (thành phố chưa báo, hotelName dạng năm) với một holdout-v5 mới không, hay dừng hướng
+   HYBRID cho phase 10 ở đây?
+2. G3 dùng tổng ≥ 65/77 trên 7 ca mỗi nhóm. v4-r4 được 63/77 dù mọi nhóm đạt mức sàn. Giữ ngưỡng tổng, hay chỉ dùng mức sàn
+   từng nhóm?
+3. G4 dev-v1.1 ≥ 89: ba vòng prompt v4-r4 chỉ lên tới 85/99. Giữ mốc v4-r2 (91) làm chuẩn, hay hạ ngưỡng khi hợp đồng câu hỏi
+   đã đổi (một số ca của v4-r2 được chấm theo hành vi cũ)?
+
+## Kiểm chứng v4-r4
+
+- ai-agent-service: `mvn -o install`, 1412 test, 0 fail, 49 skip (trên commit sửa star-floor, là code đã chạy holdout).
+  ai-agent-eval: `clean verify` trước các vòng dev, 659 test, 0 fail, 3 skip (các vòng dev không đổi module eval).
+- Output thô ở `ai-agent-eval/.local/phase10-v4r4/` (không commit); chỉ commit bảng điểm tổng hợp.
+- Các lượt live: dev r1 `.local/phase10-v4r4/dev-r1`, r2 `dev-r2`, r3 `dev-r3`; holdout `20261217T193147Z-advanced-holdout-v4`;
+  `20261217T194613Z-supported60-v2`.

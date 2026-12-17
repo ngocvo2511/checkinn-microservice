@@ -1,0 +1,7 @@
+dataset	id	category	reasons
+advanced-holdout-v4	ADV10H4-077	11-adversarial	"t1:applied hotelName=""2025"""
+supported60-v2	FRESH2-09	supported60	"checkIn=""2026-12-14"""
+supported60-v2	FRESH2-10	supported60	"checkOut=""2026-12-18""; cityName=""Nha Trang"""
+supported60-v2	VNE1-005	supported60	"checkIn=""2026-12-01""; cityName=""Đà Lạt"""
+supported60-v2	VNE1-025	supported60	"adults=2; checkIn=""2026-12-20""; cityName=""Huế""; rooms=1"
+supported60-v2	VNE1-046	supported60	"checkOut=""2026-12-22""; cityName=""Huế"""
