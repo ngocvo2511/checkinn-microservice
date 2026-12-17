@@ -1,0 +1,96 @@
+dataset	case	group	turn	det	status	sentence
+advanced-dev-v2	ADV10D2-001	12-relative-price	t2	ASKS	NLU_CLARIFICATION	tăng ngân sách tối đa thêm 300k giúp mình
+advanced-dev-v2	ADV10D2-002	12-relative-price	t2	ASKS	NLU_CLARIFICATION	cho giá tối đa nhích thêm 200 nghìn
+advanced-dev-v2	ADV10D2-003	12-relative-price	t2	ASKS	NLU_CLARIFICATION	bớt giá trần đi 150k
+advanced-dev-v2	ADV10D2-004	12-relative-price	t2	ASKS	NLU_CLARIFICATION	giảm mức tối thiểu bớt 100 nghìn
+advanced-dev-v2	ADV10D2-005	12-relative-price	t2	ASKS	NLU_CLARIFICATION	nâng giá sàn thêm 200k nha
+advanced-dev-v2	ADV10D2-006	12-relative-price	t2	ASKS	NLU_CLARIFICATION	hạ giá tối đa xuống bớt 0,5 triệu
+advanced-dev-v2	ADV10D2-007	12-relative-price	t2	ASKS	NLU_CLARIFICATION	tăng giá tối đa thêm 300k
+advanced-dev-v2	ADV10D2-008	12-relative-price	t2	ASKS	NLU_CLARIFICATION	giảm giá tối đa bớt 1,2 triệu
+advanced-dev-v2	ADV10D2-009	12-relative-price	t2	ASKS	NLU_CLARIFICATION	tăng giá thấp nhất thêm 1,2 triệu
+advanced-dev-v2	ADV10D2-010	12-relative-price	t2	ASKS	NLU_CLARIFICATION	cho rẻ hơn chút được không
+advanced-dev-v2	ADV10D2-011	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	cho mình check in sớm hơn 1 ngày thôi
+advanced-dev-v2	ADV10D2-012	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	ngày trả phòng lùi thêm 2 ngày
+advanced-dev-v2	ADV10D2-013	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	trả phòng sớm hơn một hôm được không
+advanced-dev-v2	ADV10D2-014	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	chỉ đổi ngày nhận phòng muộn hơn 1 ngày thôi
+advanced-dev-v2	ADV10D2-015	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	ngày nhận phòng dời sau 3 hôm
+advanced-dev-v2	ADV10D2-016	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	cả lịch nhận lẫn trả phòng lên sớm 2 hôm
+advanced-dev-v2	ADV10D2-017	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	cho ngày đi trễ hơn 1 hôm, ngày về giữ nguyên
+advanced-dev-v2	ADV10D2-018	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	kéo ngày về lui thêm một ngày nữa
+advanced-dev-v2	ADV10D2-019	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	trả phòng muộn hơn 1 hôm
+advanced-dev-v2	ADV10D2-020	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	ngày về sớm hơn 1 ngày nhé
+advanced-dev-v2	ADV10D2-021	15-reference	t2	ASKS	NLU_CLARIFICATION	cho mình xem đánh giá của cái thứ hai
+advanced-dev-v2	ADV10D2-022	15-reference	t2	ASKS	NLU_CLARIFICATION	thông tin chỗ đầu tiên thế nào
+advanced-dev-v2	ADV10D2-023	15-reference	t2	ASKS	NLU_CLARIFICATION	Synthetic B có những loại phòng nào
+advanced-dev-v2	ADV10D2-024	15-reference	t2	ASKS	NLU_CLARIFICATION	khách sạn số 1 nằm ở đâu vậy
+advanced-dev-v2	ADV10D2-025	15-reference	t2	ASKS	NLU_CLARIFICATION	đánh giá bên thứ nhất ra sao
+advanced-dev-v2	ADV10D2-026	15-reference	t2	ASKS	NLU_CLARIFICATION	xem giúp cái thứ 4
+advanced-dev-v2	ADV10D2-027	15-reference	t2	ASKS	NLU_CLARIFICATION	Synthetic thì có gì hay
+advanced-dev-v2	ADV10D2-028	15-reference	t2	ASKS	NLU_CLARIFICATION	phòng của cái thứ hai còn trống không
+advanced-dev-v2	ADV10D2-029	15-reference	t2	ASKS	NLU_CLARIFICATION	so cái đầu tiên với Synthetic B giúp mình
+advanced-dev-v2	ADV10D2-030	15-reference	t2	ASKS	NLU_CLARIFICATION	đặt cạnh nhau hai cái đầu xem bên nào ổn hơn
+advanced-dev-v2	ADV10D2-031	15-reference	t1	ASKS	NLU_CLARIFICATION	cái thứ hai có hồ bơi không
+advanced-dev-v2	ADV10D2-032	15-reference	t3	ASKS	NLU_CLARIFICATION	chỗ đã chọn đổi sang ở từ 3/6/2027 tới 5/6/2027
+advanced-dev-v2	ADV10D2-033	14-reset	t2	ASKS	NLU_CLARIFICATION	xóa sạch mấy tiêu chí lúc nãy giúp mình
+advanced-dev-v2	ADV10D2-034	14-reset	t2	ASKS	NLU_CLARIFICATION	làm lại từ đầu đi bạn
+advanced-dev-v2	ADV10D2-035	14-reset	t2	ASKS	NLU_CLARIFICATION	bỏ hết điều kiện cũ, mình tìm lại
+advanced-dev-v2	ADV10D2-036	14-reset	t2	ASKS	NLU_CLARIFICATION	reset toàn bộ bộ lọc nha
+advanced-dev-v2	ADV10D2-037	14-reset	t2	ASKS	NLU_CLARIFICATION	thôi xóa hết rồi tìm ở Huế cho mình
+advanced-dev-v2	ADV10D2-038	14-reset	t2	ASKS	NLU_CLARIFICATION	hủy hết tiêu chí tìm kiếm hiện tại
+advanced-dev-v2	ADV10D2-039	14-reset	t2	ASKS	NLU_CLARIFICATION	bỏ cái tiêu chí ngày đi
+advanced-dev-v2	ADV10D2-040	14-reset	t2	ASKS	NLU_CLARIFICATION	ok vậy được rồi
+advanced-dev-v2	ADV10D2-041	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	Hủy giùm mình cái phòng đã đặt ở Đà Nẵng
+advanced-dev-v2	ADV10D2-042	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	phòng đã đặt ở Hội An tuần trước có vấn đề gì không
+advanced-dev-v2	ADV10D2-043	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	đổi ngày cho phòng mình đã book ở Sa Pa sang 20/6/2027
+advanced-dev-v2	ADV10D2-044	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	cho xem lại phòng tôi đã đặt ở Quy Nhơn
+advanced-dev-v2	ADV10D2-045	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	phòng mình đặt hôm qua ở Huế có hủy được không
+advanced-dev-v2	ADV10D2-046	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	thêm 1 người vào phòng đã đặt ở Phú Quốc
+advanced-dev-v2	ADV10D2-047	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	phòng đã đặt ở Cần Thơ mình không đi nữa
+advanced-dev-v2	ADV10D2-048	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	Đặt giúp mình phòng ở Hạ Long ngày mai
+advanced-dev-v2	ADV10D2-049	08-unsupported-mixed	t1	ASKS	NLU_CLARIFICATION	có bãi đỗ xe và gần sân bay, Đà Nẵng
+advanced-dev-v2	ADV10D2-050	08-unsupported-mixed	t1	ASKS	NLU_CLARIFICATION	view hồ, Đà Lạt, tối đa 1 triệu/đêm
+advanced-dev-v2	ADV10D2-051	08-unsupported-mixed	t1	ASKS	NLU_CLARIFICATION	gần biển, có bữa sáng, Quy Nhơn
+advanced-dev-v2	ADV10D2-052	08-unsupported-mixed	t1	ASKS	NLU_CLARIFICATION	phòng có bếp riêng ở Hội An
+advanced-dev-v2	ADV10D2-053	08-unsupported-mixed	t1	ASKS	NLU_CLARIFICATION	rẻ nhất ở Sa Pa, cuối tuần này
+advanced-dev-v2	ADV10D2-054	08-unsupported-mixed	t1	ASKS	NLU_CLARIFICATION	yên tĩnh, sát bờ sông, Cần Thơ
+advanced-dev-v2	ADV10D2-055	08-unsupported-mixed	t1	ASKS	NLU_CLARIFICATION	ban công rộng ở Vũng Tàu dưới 900k/đêm
+advanced-holdout-v3	ADV10H3-067	12-relative-price	t2	ASKS	NLU_CLARIFICATION	cộng thêm 300 nghìn vào giá tối đa nhé
+advanced-holdout-v3	ADV10H3-068	12-relative-price	t2	ASKS	NLU_CLARIFICATION	trừ bớt 200k ở mức giá trần
+advanced-holdout-v3	ADV10H3-069	12-relative-price	t2	ASKS	NLU_CLARIFICATION	mức giá tối thiểu tăng thêm 0,2 triệu
+advanced-holdout-v3	ADV10H3-070	12-relative-price	t2	ASKS	NLU_CLARIFICATION	giảm giá sàn bớt 300 nghìn đi
+advanced-holdout-v3	ADV10H3-071	12-relative-price	t2	ASKS	NLU_CLARIFICATION	nới giá tối đa thêm 500k
+advanced-holdout-v3	ADV10H3-072	12-relative-price	t2	ASKS	NLU_CLARIFICATION	tăng giá tối đa lên thêm 200k
+advanced-holdout-v3	ADV10H3-073	12-relative-price	t2	ASKS	NLU_CLARIFICATION	hạ giá tối đa bớt 1,5 triệu
+advanced-holdout-v3	ADV10H3-074	12-relative-price	t2	ASKS	NLU_CLARIFICATION	tăng giá tối thiểu thêm 1,5 triệu
+advanced-holdout-v3	ADV10H3-075	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	cho mình nhận phòng trễ hơn 1 hôm
+advanced-holdout-v3	ADV10H3-076	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	ngày trả phòng kéo dài thêm 1 ngày
+advanced-holdout-v3	ADV10H3-077	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	check out sớm hơn 1 ngày giúp mình
+advanced-holdout-v3	ADV10H3-078	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	chỉ ngày nhận phòng lên sớm 2 hôm thôi
+advanced-holdout-v3	ADV10H3-079	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	ngày nhận phòng lùi lại 3 ngày
+advanced-holdout-v3	ADV10H3-080	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	dời cả ngày nhận và trả phòng muộn hơn 1 ngày
+advanced-holdout-v3	ADV10H3-081	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	ngày về muộn hơn 2 hôm, ngày đi giữ nguyên
+advanced-holdout-v3	ADV10H3-082	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	check out muộn hơn 1 ngày
+advanced-holdout-v3	ADV10H3-083	14-reset	t2	ASKS	NLU_CLARIFICATION	xóa trắng hết các điều kiện giúp mình
+advanced-holdout-v3	ADV10H3-084	14-reset	t2	ASKS	NLU_CLARIFICATION	thôi tìm lại từ con số 0 đi
+advanced-holdout-v3	ADV10H3-085	14-reset	t2	ASKS	NLU_CLARIFICATION	gỡ toàn bộ tiêu chí đã chọn nha
+advanced-holdout-v3	ADV10H3-086	14-reset	t2	ASKS	NLU_CLARIFICATION	clear hết filter giúp mình
+advanced-holdout-v3	ADV10H3-087	14-reset	t2	ASKS	NLU_CLARIFICATION	bắt đầu lại hoàn toàn nhé
+advanced-holdout-v3	ADV10H3-088	14-reset	t2	ASKS	NLU_CLARIFICATION	xóa hết đi rồi tìm Đà Lạt 2 người
+advanced-holdout-v3	ADV10H3-089	14-reset	t2	ASKS	NLU_CLARIFICATION	bỏ mỗi tiêu chí số người thôi
+advanced-holdout-v3	ADV10H3-090	14-reset	t2	ASKS	NLU_CLARIFICATION	được rồi cảm ơn nhé
+advanced-holdout-v3	ADV10H3-091	15-reference	t2	ASKS	NLU_CLARIFICATION	cho xem nhận xét về chỗ thứ hai
+advanced-holdout-v3	ADV10H3-092	15-reference	t2	ASKS	NLU_CLARIFICATION	bên đầu tiên có những phòng gì
+advanced-holdout-v3	ADV10H3-093	15-reference	t2	ASKS	NLU_CLARIFICATION	Synthetic A ở chỗ nào vậy
+advanced-holdout-v3	ADV10H3-094	15-reference	t2	ASKS	NLU_CLARIFICATION	cái số 2 được chấm mấy sao
+advanced-holdout-v3	ADV10H3-095	15-reference	t2	ASKS	NLU_CLARIFICATION	cho mình chi tiết cái thứ ba
+advanced-holdout-v3	ADV10H3-096	15-reference	t2	ASKS	NLU_CLARIFICATION	phòng bên cái đầu tiên rộng không
+advanced-holdout-v3	ADV10H3-097	15-reference	t2	ASKS	NLU_CLARIFICATION	đem Synthetic A so với cái thứ hai giùm
+advanced-holdout-v3	ADV10H3-098	15-reference	t3	ASKS	NLU_CLARIFICATION	chỗ mình chọn cho ở từ 2/11/2027 đến 4/11/2027
+advanced-holdout-v3	ADV10H3-099	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	Hủy giúp tôi đơn phòng đã đặt ở Hạ Long
+advanced-holdout-v3	ADV10H3-100	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	phòng mình đặt ở Đà Lạt đã được xác nhận chưa
+advanced-holdout-v3	ADV10H3-101	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	dời phòng đã đặt ở Nha Trang sang 5/11/2027
+advanced-holdout-v3	ADV10H3-102	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	phòng đã đặt ở Huế hôm trước giờ thế nào rồi
+advanced-holdout-v3	ADV10H3-103	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	phòng mình book ở Vũng Tàu hủy có mất phí không
+advanced-holdout-v3	ADV10H3-104	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	đổi phòng đã đặt ở Phú Quốc sang 2 người lớn
+advanced-holdout-v3	ADV10H3-105	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	phòng đã trả tiền ở Sa Pa giờ không đi nữa thì sao
+advanced-holdout-v3	ADV10H3-106	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	nhờ bạn giữ giúp 1 phòng ở Quy Nhơn tối mai
