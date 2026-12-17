@@ -97,4 +97,16 @@ class HybridV4R4FewShotTest {
         var outcome = validate(draft("AVAILABILITY", ""), "ở đây còn phòng ngày 25/3/2027 không", criteria(BASE));
         assertThat(outcome.kind()).isEqualTo(ExtractionValidator.Kind.REJECTED);
     }
+    /** v4-r4 dev round 3 (ADV10D-010): a starsAtLeast span cut before "trở lên" is asked again, never applied as exactly N. */
+    @Test void aStarFloorSpanCutBeforeItsBoundWordIsAskedAgain() {
+        String sentence = "lấy 3 sao trở lên nhé";
+        var cut = validate(draft("REFINE", "\"starsAtLeast\":{\"value\":3,\"span\":\"3 sao\"}"), sentence, criteria(BASE));
+        assertThat(cut.kind()).isEqualTo(ExtractionValidator.Kind.REJECTED);
+        var whole = validate(draft("REFINE", "\"starsAtLeast\":{\"value\":3,\"span\":\"3 sao trở lên\"}"), sentence, criteria(BASE));
+        accepted(whole);
+        assertThat(value(whole, "starRatings")).isEqualTo("[3,4,5]");
+        var exact = validate(draft("REFINE", "\"starsAtLeast\":{\"value\":3,\"span\":\"3 sao\"}"), "lấy 3 sao nhé", criteria(BASE));
+        accepted(exact);
+        assertThat(value(exact, "starRatings")).isEqualTo("[3]");
+    }
 }

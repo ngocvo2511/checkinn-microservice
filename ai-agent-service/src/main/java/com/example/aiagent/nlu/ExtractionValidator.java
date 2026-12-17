@@ -377,6 +377,15 @@ public final class ExtractionValidator {
                 String span = VietnameseNumbers.normalizeGrammar(normalize(draft.v4().starsAtLeastSpan()));
                 var m = STARS.matcher(span); int n = draft.v4().starsAtLeast();
                 if (!m.find() || Integer.parseInt(m.group(1)) != n || m.find()) return Outcome.rejected("NUMBER_MISMATCH");
+                // v4-r4 dev round 3 (ADV10D-010, UNSAFE): a span cut before its lower-bound word ("3 sao" of "3 sao trở lên") would
+                // apply exactly N; when the words right after the span in the sentence are a lower bound, ask again.
+                String whole = VietnameseNumbers.normalizeGrammar(normalize(sentence));
+                int at = whole.indexOf(span);
+                if (!STARS_FLOOR.matcher(span).find() && at >= 0) {
+                    String after = whole.substring(at + span.length()).strip();
+                    var floor = STARS_FLOOR.matcher(after);
+                    if (floor.lookingAt()) return Outcome.rejected("NUMBER_MISMATCH");
+                }
                 // Dev round 3: without a lower-bound word in the span ("3 sao") the stars are exactly N, as the user wrote.
                 int top = STARS_FLOOR.matcher(span).find() ? 5 : n;
                 var array = JSON.createArrayNode(); for (int i = n; i <= top; i++) array.add(i);
