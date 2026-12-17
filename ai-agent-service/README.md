@@ -246,6 +246,7 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
 
 - [HISTORY.md](HISTORY.md): nhật ký các batch 10B.1 → giai đoạn 6A.
 - [Phase 10 bước 2: prompt/contract v4](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4_V1.md),
+- [Phase 10 bước 4 PR A: chọn mã catalog thất bại, nhãn BUDGET_EXCEEDED](../Docs/ai-agent/AI_AGENT_PHASE10_FIXES_V1.md),
 - [Phase 8: đơn của tôi, hủy có xác nhận, chuyển sang trang đặt phòng](../Docs/ai-agent/AI_AGENT_PHASE8_BOOKING_WRITE_V1.md),
 - [Phase 7: phủ câu hỏi READ](../Docs/ai-agent/AI_AGENT_PHASE7_READ_COVERAGE_V1.md),
   - [Phase 6A: Docker và `retryable`](../Docs/ai-agent/AI_AGENT_PHASE6A_DOCKER_AND_ERRORS_V1.md),

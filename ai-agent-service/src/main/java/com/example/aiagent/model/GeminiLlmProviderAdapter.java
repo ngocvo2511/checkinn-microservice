@@ -143,7 +143,12 @@ public final class GeminiLlmProviderAdapter implements LlmProviderAdapter, AutoC
             diagnostics.fail(safe.category().name());
             // Journal (harness): any unaccounted/error outcome closes the campaign. Daily quota (chat runtime, v4): only this
             // turn falls back to the regex answer, except a quota answer, which stops calls for the rest of the Pacific day.
-            if (runtime != null) runtime.failed(safe.category());
+            // Phase 10 PR A: a journal write that fails here (e.g. on the thread the turn deadline interrupted) has already
+            // closed the journal (fail-closed); it must not replace the original category (TIMEOUT/CANCELLED) with BUDGET_EXCEEDED.
+            if (runtime != null) {
+                try { runtime.failed(safe.category()); }
+                catch (RuntimeException accounting) { meters.counter("agent.gemini.accounting.failures").increment(); }
+            }
             // Do not retain SDK causes/bodies/URLs; never retry or fallback.
             if (runtime == null && (safe.category() == ProviderException.Category.UNKNOWN_USAGE || safe.category() == ProviderException.Category.QUOTA_EXCEEDED
                     || safe.category() == ProviderException.Category.BUDGET_EXCEEDED)) budget.stop();
