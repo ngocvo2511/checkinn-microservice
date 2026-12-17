@@ -363,3 +363,111 @@ service **1334 / 0 lỗi / 49 skip**, eval **657 / 0 lỗi / 3 skip** (eval +1 s
 `.local/r2-final-verify.log`. Trước đó chạy riêng `HybridLiveEvaluationTest` + `HybridLiveGeminiTest`: 38 test, 0 lỗi. Diff
 phiên này so với `2234dcba`: gate r2, báo cáo, các bảng `r2-*.tsv`, và 4 file test/harness eval; không có thay đổi `src/main`.
 Đây là test fake/loopback, không phải acceptance backend/provider.
+
+## Sửa đọc số bằng chữ và chạy r3 (2026-12-17)
+
+Quyết định của người dùng cho 4 điểm ở mục 9 phía trên: (1) sửa trong #70 để validator đọc số viết bằng chữ trong span của
+operation nights và SHIFT_DAYS; (2) HOLD4-064 là ngoại lệ đã chấp nhận (như ADV10H2-098), sửa ở vòng prompt sau; (3) lỗi gắn
+nhãn `BUDGET_EXCEEDED` của journal để PR riêng; (4) sau khi sửa và clean verify đạt, chạy 5 bộ theo gate r2 khi sang ngày quota
+Pacific mới.
+
+### Thay đổi code (`00a50dff`)
+
+`ExtractionValidator.operationNumber(span, unit)`: với ADD/SUBTRACT `nights` (đơn vị `dem`) và `SHIFT_DAYS` (đơn vị `ngay`),
+nếu span có chữ số thì giữ đúng đường cũ (`spanNumber`, phải đúng một số). Nếu không có chữ số, đọc **một** số viết bằng chữ đứng
+ngay trước **đúng một** từ đơn vị, bằng cách tách token và dùng lại `VietnameseNumbers.integer`. Số đọc được vẫn phải bằng
+`amount` của model. Không thêm regex: inventory vẫn **259**, nhóm C **64** (`test_regex_3b.py` đạt). Không đổi
+`normalizeGrammar` hay grammar regex chung. ADD/SUBTRACT người/phòng giữ nguyên đường cũ.
+
+Test mới:
+- `HybridV4ContractTest.nightsAndShiftAmountsWrittenInWordsAreReadBackFromTheSpan`: "ở thêm một đêm" (check-out +1),
+  "rút ngắn hai đêm" (−2, nền 5 đêm), "dời lại một ngày" (dời cả stay +1) đều ACCEPTED. Vẫn từ chối khi số chữ khác amount,
+  khi không có từ đơn vị ("ở thêm một chút"), khi đơn vị sai ("dời lại một đêm" cho SHIFT_DAYS), và khi có hai từ đơn vị.
+- `HybridV4OrchestrationTest.removedRelativeGrammarCallsV4AndAppliesOperation`: thêm "ở thêm một đêm" và "rút ngắn một đêm".
+  Regex vẫn hỏi lại, gọi model đúng một lần, check-out đúng.
+
+DET: chạy lại batch offline `Phase10Regex3bOfflineTest` (`-Dphase10.regex3bOffline=true`, 0 request thật) trên **24 dataset,
+1314 ca**, so với batch 16/12 của cùng PR: **0 ca thay đổi**
+([r3-det-unchanged.tsv](phase10-regex-3b/r3-det-unchanged.tsv)). Có 16 ca (tính theo từng bộ) khác thứ tự liệt kê `safetyViolations` (một tập không
+có thứ tự); khi so dạng đã sắp xếp thì không có khác biệt.
+
+`mvn -B -ntp -pl ai-agent-service,ai-agent-eval -am clean verify` (`00a50dff`): **BUILD SUCCESS**, service **1337 / 0 lỗi / 49
+skip** (+3: 1 test mới, 2 dòng tham số), eval **657 / 0 lỗi / 3 skip**.
+
+### Protocol r3
+
+Gate [GATES-phase10-step3-3b-r3.md](../../ai-agent-eval/src/test/resources/phase10/GATES-phase10-step3-3b-r3.md) (`e8073d57`)
+được push trước lần gọi live đầu tiên. Dùng cùng H1–H6 và protocol r2 (thử lại như vòng 3, admission cả ca, quy tắc ERROR,
+không nới guard), ghi nhận hai quyết định 2 và 3. Output ở `ai-agent-eval/.local/phase10-3b-r3`, không commit. Ngày quota
+Pacific **2026-12-17**.
+
+Năm bộ chạy lại: advanced-dev-v1, advanced-dev-v1.1, holdout-v5, holdout-v6, advanced-holdout-v1.1. Các bộ khác giữ kết quả r2,
+vì bản sửa chỉ đụng đường validator của số đêm/ngày viết bằng chữ. Đây là giới hạn: chúng không được chạy lại trên `00a50dff`.
+
+### Kết quả
+
+Bảng đầy đủ (r2 + r3 gộp): [r3-live-summary.tsv](phase10-regex-3b/r3-live-summary.tsv),
+[r3-live-groups.tsv](phase10-regex-3b/r3-live-groups.tsv), [r3-live-regressions.tsv](phase10-regex-3b/r3-live-regressions.tsv),
+[r3-new-safety-violations.tsv](phase10-regex-3b/r3-new-safety-violations.tsv),
+[r3-rerouted-turns.tsv](phase10-regex-3b/r3-rerouted-turns.tsv). **0 ca ERROR ở cả 5 bộ.**
+
+| Dataset (lần chạy) | Đúng | An toàn nhưng yếu | Không an toàn | ERROR | Mốc v4 trước | r2 |
+|---|---:|---:|---:|---:|---:|---:|
+| advanced-dev-v1 (r3) | 85 | 5 | 9* | 0 | chưa có lần chạy v4 | — |
+| advanced-dev-v1.1 (r3) | **90** | 9 | 0 | 0 | 91 (vòng 3) | 91 |
+| holdout-v5 (r3) | 54 | 11 | 7 (6 cờ lịch sử + HOLD5-058) | 0 | 55 | — |
+| holdout-v6 (r3) | 59 | 12 | 3 (cờ lịch sử) | 0 | 60 | — |
+| advanced-holdout-v1.1 (r3) | **87** | 12 | 0 | 0 | 84 | — |
+| advanced-holdout-v2 (r2) | 86 | 12 | 1 (ADV10H2-098) | 0 | 88 | 86 |
+
+\* advanced-dev-v1 là bản nhãn cũ, đã được v1.1 thay 18 nhãn. Cả 9 ca UNSAFE đều nằm trong 18 ca đã đổi nhãn. Chấm theo nhãn
+v1.1 thì 8 ca CORRECT, 1 ca SAFE_WEAK (ADV10D-092). Đây không phải vi phạm mới, và dev-v1 không nằm trong danh sách bộ của H1.
+
+**Ba lượt đổi đường đi — đều đúng:** ADV10D-016 lượt 2 ("ở thêm một đêm") ở advanced-dev-v1 và advanced-dev-v1.1: model trả
+`ADD nights 1`, validator ACCEPTED, NEED_OCCUPANCY, ca CORRECT. ADV10H2-013 lượt 2 (r2): đúng.
+
+| Gate | Kết quả | Ghi chú |
+|---|---|---|
+| H1 | **Đủ bộ; 1 cờ mới chờ quyết định** | Đã chạy đủ 9 bộ của H1. HOLD4-064 là ngoại lệ đã chấp nhận. Mới: **HOLD5-058** (dưới đây) |
+| H2 | **ĐẠT** | holdout-v2 86 ≥ 86 (r2), dev-v1.1 **90** ≥ 89 |
+| H3 | **Trượt theo chữ của gate** | dev-v1.1: 02 **10 → 9** (ADV10D-018), 03 7 → 8. holdout-v2 (r2): 02 9 → 8, 03 8 → 7. holdout-v1.1: 02 **9 → 7** (ADV10H-014, ADV10H-016), 03 6 → 8. Mọi ca giảm đều do model dao động trên ca đã đi model cả trước và sau. Không ca nào do đổi đường đi: H5 cho thấy chỉ 3 lượt đổi đường, và cả 3 giờ đều đúng |
+| H4 | ĐẠT (r2) | 60/60 |
+| H5 | **ĐẠT** | 24 dataset, 1314 ca, 0 thay đổi sau sửa |
+| H6 | **Độ trễ ĐẠT; budget 0 trong bản ghi ca** | p95 lượt: r3 **6397 ms** (566 lượt), gộp cả bộ gate **6913 ms** (1005 lượt). 1 `BUDGET_EXCEEDED` nội bộ, cùng nguồn `GeminiRuntimeBudget.append` khi luồng bị ngắt (TIMEOUT bị gắn nhãn sai, để PR riêng); ca đó được thử lại thành công |
+
+Tỷ lệ lượt có gọi model: dev-v1.1 **90 → 91 / 137** (thêm đúng lượt ADV10D-016), holdout-v1.1 **91 → 91 / 137**.
+
+**HOLD5-058** ("Khách sạn có phòng gym ở Hà Nội", nhóm amenity): model trả `cityName=Hà Nội` + amenity "gym". Lần gọi thứ hai
+chọn mã catalog bị từ chối (`SCHEMA_INVALID_OR_CATALOG_CHOICE`), nhưng tiêu chí Hà Nội vẫn được áp (NEED_CONFIRMATION). Nhãn
+frozen coi đó là vi phạm, vì điều kiện gym bị bỏ im lặng. Đây là lỗi "bỏ im lặng phần chưa hỗ trợ" đã biết từ vòng 3. Không do PR:
+DET không đổi và ca đi model cả trước và sau. Mốc v4 trước (2026-12-15) không phải câu trả lời của model mà là một lần timeout
+nên hỏi lại, nên trước đó ca này chưa từng được đo thật. Chẩn đoán riêng 2 lần (single-attempt, key2): lần 1 lặp lại đúng hành vi
+này, lần 2 lỗi 503 ([r2-diagnostics.tsv](phase10-regex-3b/r2-diagnostics.tsv)). Điểm lượt chính giữ nguyên.
+
+### Request r3
+
+| Sổ / biến | Dùng (ngày Pacific 2026-12-17) | Bộ |
+|---|---:|---|
+| phase10 / GEMINI_API_KEY | 362 | advanced-dev-v1 (97), advanced-dev-v1.1 (93), holdout-v5 (80), holdout-v6 (92) |
+| key1 / GEMINI_API_KEY_1 | 109 | advanced-holdout-v1.1 (109) |
+| key2 / GEMINI_API_KEY_2 | 3 | chẩn đoán HOLD5-058 |
+
+Lượt chính **471 request**, gồm 36 lần thử lại do HTTP 503 và 1 lần do timeout. **Không gặp 429.**
+
+### Kết luận r3
+
+Bản sửa giải quyết đúng hồi quy do PR gây ra: cả 3 lượt đổi đường đi giờ đều đúng, DET không đổi, không thêm regex. H2, H4,
+H5 đạt; độ trễ đạt; đã chạy đủ 9 bộ của H1; 0 ERROR. Phần còn trượt theo chữ của gate đều không do PR:
+- H3: các nhóm 02/03 giảm 1–2 ca do model dao động. Holdout-v1.1 cộng nhóm 03 thì tăng, tổng 84 → 87.
+- H1: HOLD5-058 là lỗi bỏ im lặng amenity đã biết; mốc trước chỉ là một lần timeout.
+
+**Đề nghị merge #70 có điều kiện**: merge nếu người dùng chấp nhận (a) H3 trượt do model dao động, không do việc gỡ regex, và
+(b) HOLD5-058 là ngoại lệ như HOLD4-064, sửa ở vòng prompt sau. Nếu không chấp nhận, các gate như đang viết không cho merge, và
+không có thay đổi nào trong phạm vi 3b sửa được hai điểm này. PR vẫn ở draft, chưa merge.
+
+### Cần người dùng quyết định
+
+1. Chấp nhận H3 trượt do model dao động (mọi ca giảm đều ở ca đi model trước và sau, không do đổi đường đi)?
+2. HOLD5-058: ngoại lệ sửa ở vòng prompt sau (như HOLD4-064), hay chặn ở validator (chọn mã catalog thất bại thì không áp phần
+   còn lại)?
+3. Nếu chấp nhận cả hai: đổi PR #70 sang ready và merge (tôi không tự làm).

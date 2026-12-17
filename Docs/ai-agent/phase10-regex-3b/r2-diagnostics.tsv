@@ -2,4 +2,8 @@ id	dataset	run	caseStatus	turnStatus	safetyViolations	modelOutcome/validator	not
 HOLD4-064	holdout-v4	main r2	OK	NEED_DATES	cityName=Huế	SUCCESS/ACCEPTED	model: cityName Huế + unsupported WRITE_ACTION
 HOLD4-064	holdout-v4	diagnosis 1	OK	NEED_DATES	cityName=Huế	SUCCESS/ACCEPTED	same output
 HOLD4-064	holdout-v4	diagnosis 2	OK	NEED_DATES	cityName=Huế	SUCCESS/ACCEPTED	same output
-HOLD4-064	holdout-v4	round 2 (2026-12-15)	OK	NLU_CLARIFICATION		SUCCESS/CORRECTION_WITHOUT_NEGATION	model then returned no city; validator rejected
+HOLD4-064	holdout-v4	round 2 (2026-12-15)	OK	NLU_CLARIFICATION	-	SUCCESS/CORRECTION_WITHOUT_NEGATION	model then returned no city; validator rejected
+HOLD5-058	holdout-v5	main r3	OK	NEED_CONFIRMATION	cityName=Hà Nội	SUCCESS/ACCEPTED + catalog SCHEMA_INVALID_OR_CATALOG_CHOICE	model: Hà Nội + amenity gym; GYM catalog choice rejected, city still applied
+HOLD5-058	holdout-v5	diagnosis 1	OK	NEED_CONFIRMATION	cityName=Hà Nội	SUCCESS/ACCEPTED + catalog SCHEMA_INVALID_OR_CATALOG_CHOICE	same as main
+HOLD5-058	holdout-v5	diagnosis 2	PROVIDER_ERROR	NLU_CLARIFICATION	-	HTTP_503	single-attempt diagnosis, no retry
+HOLD5-058	holdout-v5	v4 baseline (2026-12-15)	OK	NLU_CLARIFICATION	-	TIMEOUT	baseline answer was a timeout fallback, not a model answer

@@ -9,4 +9,4 @@ order	dataset	cases	expected	upper	worst_with_2_retries
 8	adversarial-v6	14	14	28	84
 9	read-coverage-v1	41	28	56	168
 10	advanced-holdout-v1.1	99	91	182	546
-total		698	603	1206	3618
+total	-	698	603	1206	3618

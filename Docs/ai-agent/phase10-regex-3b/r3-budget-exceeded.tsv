@@ -1,0 +1,2 @@
+dataset	runSession	timeUtc	journalSegment	interrupted	throwSite	callChain	harnessRecord
+advanced-holdout-v1.1	session-1	2026-12-17T09:45:54.203118200Z	12	true	model.GeminiRuntimeBudget.append:135	model.GeminiRuntimeBudget.stop:129 <- model.GeminiRuntimeBudget.failed:128 <- model.GeminiLlmProviderAdapter.generate:146 <- model.HybridLiveGemini$1.generate:94	TIMEOUT (model call cut at 10 s; case retried)
