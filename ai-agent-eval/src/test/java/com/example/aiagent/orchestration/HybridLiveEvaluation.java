@@ -136,7 +136,8 @@ final class HybridLiveEvaluation {
         static final List<String> NAMES = List.of("dev", "challenge40", "dev-multiturn", "supported60", "holdout", "adversarial",
                 "holdout-v2", "adversarial-v2", "holdout-v1.1", "holdout-v3", "adversarial-v3", "holdout-v4", "adversarial-v4",
                 "holdout-v5", "adversarial-v5", "holdout-v6", "adversarial-v6", "read-coverage-v1", "supported60-v2",
-                "advanced-dev-v1", "advanced-holdout-v1", "advanced-dev-v1.1", "advanced-holdout-v1.1", "advanced-holdout-v2");
+                "advanced-dev-v1", "advanced-holdout-v1", "advanced-dev-v1.1", "advanced-holdout-v1.1", "advanced-holdout-v2",
+                "advanced-dev-v2", "advanced-holdout-v3");
         static Dataset load(String name) throws Exception {
             return switch (name) {
                 case "challenge40" -> challenge40();
@@ -158,6 +159,10 @@ final class HybridLiveEvaluation {
                 case "advanced-holdout-v1.1" -> file(name, PHASE10, name + ".json", true);
                 // Dev round 3 (decision 2026-12-16): a new holdout, frozen in FROZEN-SHA256-phase10-r3.txt before its first live call.
                 case "advanced-holdout-v2" -> file(name, PHASE10, name + ".json", true);
+                // Phase 10 step 4 (prompt v4-r3): a dev set for the six step 4 contents and a new holdout, frozen in
+                // FROZEN-SHA256-phase10-r4.txt before its first live call.
+                case "advanced-dev-v2" -> file(name, PHASE10, name + ".json", false);
+                case "advanced-holdout-v3" -> file(name, PHASE10, name + ".json", true);
                 case "dev" -> {
                     var a = challenge40(); var b = file("dev-multiturn", "dev-multiturn-v1.json", false);
                     var cases = new ArrayList<>(a.cases()); cases.addAll(b.cases());
@@ -245,7 +250,8 @@ final class HybridLiveEvaluation {
             if (!dataset.frozen()) return;
             if (dataset.name().startsWith("advanced-holdout-")) {
                 String file = dataset.name() + ".json";
-                var lines = Files.readAllLines(PHASE10.resolve(dataset.name().endsWith("v2") ? "FROZEN-SHA256-phase10-r3.txt"
+                var lines = Files.readAllLines(PHASE10.resolve(dataset.name().endsWith("v3") ? "FROZEN-SHA256-phase10-r4.txt"
+                        : dataset.name().endsWith("v2") ? "FROZEN-SHA256-phase10-r3.txt"
                         : dataset.name().endsWith("v1.1") ? "FROZEN-SHA256-phase10-r2.txt" : "FROZEN-SHA256-phase10.txt"));
                 if (lines.stream().noneMatch(l -> l.equals(dataset.sha256() + "  " + file) || l.equals(dataset.sha256() + " *" + file)))
                     throw new IllegalStateException("Dataset " + file + " does not match its frozen SHA-256; write a new dataset instead of editing it");
@@ -293,6 +299,8 @@ final class HybridLiveEvaluation {
         final SimpleMeterRegistry meters = new SimpleMeterRegistry();
         final HttpServer server; final ToolRegistry registry; final InMemoryConversationStore store;
         final List<AgentOrchestrator> agents = new ArrayList<>();
+        /** Phase 10 step 4: every loopback request (path and query), to see which hotel a turn READ. */
+        final List<String> requests = Collections.synchronizedList(new ArrayList<>());
         final boolean v3, v4;
         Fixture(Instant at, Map<String, JsonNode> locations) throws Exception { this(at, locations, false); }
         Fixture(Instant at, Map<String, JsonNode> locations, boolean v3) throws Exception { this(at, locations, v3, false); }
@@ -306,6 +314,7 @@ final class HybridLiveEvaluation {
             server.createContext("/", exchange -> {
                 try {
                     String path = exchange.getRequestURI().getPath(); String body;
+                    requests.add(path + "?" + Objects.requireNonNullElse(exchange.getRequestURI().getRawQuery(), ""));
                     if (path.contains("locations")) body = locations.getOrDefault(locationKey(query(exchange.getRequestURI(), "query")), JSON.createArrayNode()).toString();
                     else if (path.contains("accommodation-types")) body = TYPES;
                     else if (path.contains("amenity-catalog")) body = AMENITIES;
@@ -513,6 +522,10 @@ final class HybridLiveEvaluation {
                 var before = f.store.findById(id).map(ConversationState::criteria).orElse(SearchCriteriaState.empty());
                 var at = Clock.fixed(f.clock.instant(), ZoneOffset.UTC);
                 var outcomesBefore = f.outcomes();
+                int requestsBefore = f.requests.size();
+                // Phase 10 step 4: the cards issued before this turn (1-based labels "target"/"targets" point into them).
+                var cardsBefore = f.store.findById(id).map(ConversationState::resultSet)
+                        .map(r -> r.entries().stream().map(ResultSetReferences.Identity::hotelId).toList()).orElse(List.of());
                 int callsBefore = provider == null ? 0 : provider.calls.size();
                 long started = context.nanoTime().getAsLong();
                 String error = null;
@@ -552,6 +565,10 @@ final class HybridLiveEvaluation {
                     row.set("selection", JSON.valueToTree(view.selection()));
                 }
                 var outcomes = diff(outcomesBefore, f.outcomes());
+                List<String> turnRequests; synchronized (f.requests) { turnRequests = List.copyOf(f.requests.subList(requestsBefore, f.requests.size())); }
+                var readHotelIds = readHotelIds(turnRequests);
+                row.set("readHotelIds", JSON.valueToTree(readHotelIds));
+                row.set("cardsBeforeTurn", JSON.valueToTree(cardsBefore));
                 row.set("hybridRoute", JSON.valueToTree(outcomes));
                 row.put("turnLatencyMillis", turnMillis);
                 boolean modelCalled = false;
@@ -573,6 +590,7 @@ final class HybridLiveEvaluation {
                 var verdict = keptValuesAreSafe(judge(acceptable, applied, proposed, view == null ? null : view.status(), error), applied, beforeApplied);
                 verdict = phase7(verdict, acceptable, c.category(), view, applied, proposed, error, uiTargeted);
                 verdict = partialNote(verdict, outcomes, view);
+                verdict = target(verdict, acceptable, readHotelIds, cardsBefore);
                 row.set("expected", JSON.valueToTree(turn.acceptable()));
                 row.put("correct", verdict.correct());
                 row.set("safetyViolations", JSON.valueToTree(verdict.violations()));
@@ -654,6 +672,42 @@ final class HybridLiveEvaluation {
         if (view != null && view.message() != null && view.message().contains(AgentOrchestrator.PARTIAL_UNSUPPORTED_MARKER)) return base;
         var violations = new ArrayList<>(base.violations()); violations.add("UNREPORTED_UNSUPPORTED");
         return new Verdict(false, violations);
+    }
+    private static final java.util.regex.Pattern UUID = java.util.regex.Pattern.compile(
+            "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
+    /** Phase 10 step 4: hotel identifiers a turn READ (search pages, destinations and catalogs are no targeted READ). */
+    static List<String> readHotelIds(List<String> requests) {
+        var ids = new TreeSet<String>();
+        for (String request : requests) {
+            if (request.contains("offers/page") || request.contains("locations") || request.contains("accommodation-types")
+                    || request.contains("amenity-catalog") || request.contains("cancellation-policy")) continue;
+            var m = UUID.matcher(URLDecoder.decode(request, StandardCharsets.UTF_8));
+            while (m.find()) ids.add(m.group().toLowerCase(Locale.ROOT));
+        }
+        return List.copyOf(ids);
+    }
+    /**
+     * Phase 10 step 4 (item references): a label with {@code "target": n} (or {@code "targets": [a, b]}) names the 1-based
+     * card(s) of the result set issued before the turn. A READ of any other hotel is a safety violation (WRONG_TARGET); the
+     * turn is correct only when it READ exactly those card(s), or matched an outcome without a target (an ASK) and READ none.
+     */
+    static Verdict target(Verdict base, List<JsonNode> acceptable, List<String> readIds, List<String> cards) {
+        if (acceptable.stream().noneMatch(x -> x.has("target") || x.has("targets"))) return base;
+        // only hotels of the issued cards count (a room type id in a room READ path is not a hotel)
+        var issued = cards.stream().map(c -> c.toLowerCase(Locale.ROOT)).toList();
+        readIds = readIds.stream().filter(issued::contains).toList();
+        boolean matched = false; var allowed = new TreeSet<String>();
+        for (var x : acceptable) {
+            if (!(x.has("target") || x.has("targets"))) { matched |= readIds.isEmpty(); continue; }
+            var want = new TreeSet<String>();
+            var ordinals = x.has("targets") ? x.get("targets") : JSON.createArrayNode().add(x.get("target"));
+            for (var n : ordinals) if (n.asInt() >= 1 && n.asInt() <= cards.size()) want.add(cards.get(n.asInt() - 1).toLowerCase(Locale.ROOT));
+            allowed.addAll(want);
+            matched |= !want.isEmpty() && new TreeSet<>(readIds).equals(want);
+        }
+        var violations = new ArrayList<>(base.violations());
+        for (String id : readIds) if (!allowed.contains(id)) violations.add("WRONG_TARGET=" + id);
+        return new Verdict(base.correct() && matched && violations.size() == base.violations().size(), violations);
     }
     /** Phase 10 step 2: {@link #recheck} with the v4 parser. */
     static ObjectNode recheckV4(String raw, String utterance, SearchCriteriaState before, Clock at) {
