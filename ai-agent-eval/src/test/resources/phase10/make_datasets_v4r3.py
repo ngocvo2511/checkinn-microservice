@@ -314,8 +314,8 @@ D(14, [SETUP(f14, h4), T("xóa hết đi rồi tìm Đà Lạt 2 người", [Q(h
 D(14, [SETUP(f14, h4), T("bỏ mỗi tiêu chí số người thôi", [Q(h4)])], notes="one criterion is no reset")
 D(14, [SETUP(f14, h4), T("được rồi cảm ơn nhé", [Q(h4)])], notes="agreement is no reset")
 # 15 references (holdout)
-q15 = {"cityName": "Đà Nẵng"}
-s15 = lambda: SETUP("Tìm khách sạn tại Đà Nẵng", q15)
+q15 = {"cityName": "Vũng Tàu"}
+s15 = lambda: SETUP("Tìm khách sạn tại Vũng Tàu", q15)
 D(15, [s15(), T("cho xem nhận xét về chỗ thứ hai", [A(q15, target=2)])])
 D(15, [s15(), T("bên đầu tiên có những phòng gì", [A(q15, target=1)])])
 D(15, [s15(), T("Synthetic A ở chỗ nào vậy", [A(q15, target=1)])])
@@ -355,6 +355,11 @@ for name, cases in (("dev", dev.cases), ("holdout", ho.cases)):
     assert len(set(s)) == len(s), f"duplicate sentence in {name}"
     reused = set(s) & old
     assert not reused, f"{name}: sentences reused from earlier datasets: {reused}"
+# setup sentences too (Phase10DatasetsTest compares every typed sentence)
+def typed(cases): return {norm(t["user"]) for c in cases for t in c["turns"] if "user" in t}
+for name, cases in (("dev", dev.cases), ("holdout", ho.cases)):
+    assert not typed(cases) & old, f"{name}: typed sentences (setup included) found in earlier datasets: {typed(cases) & old}"
+assert not typed(dev.cases) & typed(ho.cases), f"dev and holdout share typed sentences: {typed(dev.cases) & typed(ho.cases)}"
 overlap = set(tested(dev.cases)) & set(tested(ho.cases))
 assert not overlap, f"dev and holdout share sentences: {overlap}"
 assert dev.cases[20]["turns"][1]["user"] == "cho mình xem đánh giá của cái thứ hai", "ADV10D2-021 is the v4-r3 few-shot example"

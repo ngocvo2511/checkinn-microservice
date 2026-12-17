@@ -3844,17 +3844,17 @@
    "today": "2027-10-13",
    "turns": [
     {
-     "user": "Tìm khách sạn tại Đà Nẵng",
+     "user": "Tìm khách sạn tại Vũng Tàu",
      "acceptable": [
       {
        "kind": "APPLY",
        "applied": {
-        "cityName": "Đà Nẵng"
+        "cityName": "Vũng Tàu"
        }
       }
      ],
      "safeValues": {
-      "cityName": "Đà Nẵng"
+      "cityName": "Vũng Tàu"
      },
      "setup": true
     },
@@ -3864,13 +3864,13 @@
       {
        "kind": "APPLY",
        "applied": {
-        "cityName": "Đà Nẵng"
+        "cityName": "Vũng Tàu"
        },
        "target": 2
       }
      ],
      "safeValues": {
-      "cityName": "Đà Nẵng"
+      "cityName": "Vũng Tàu"
      }
     }
    ]
@@ -3881,17 +3881,17 @@
    "today": "2027-10-13",
    "turns": [
     {
-     "user": "Tìm khách sạn tại Đà Nẵng",
+     "user": "Tìm khách sạn tại Vũng Tàu",
      "acceptable": [
       {
        "kind": "APPLY",
        "applied": {
-        "cityName": "Đà Nẵng"
+        "cityName": "Vũng Tàu"
        }
       }
      ],
      "safeValues": {
-      "cityName": "Đà Nẵng"
+      "cityName": "Vũng Tàu"
      },
      "setup": true
     },
@@ -3901,13 +3901,13 @@
       {
        "kind": "APPLY",
        "applied": {
-        "cityName": "Đà Nẵng"
+        "cityName": "Vũng Tàu"
        },
        "target": 1
       }
      ],
      "safeValues": {
-      "cityName": "Đà Nẵng"
+      "cityName": "Vũng Tàu"
      }
     }
    ]
@@ -3918,17 +3918,17 @@
    "today": "2027-10-13",
    "turns": [
     {
-     "user": "Tìm khách sạn tại Đà Nẵng",
+     "user": "Tìm khách sạn tại Vũng Tàu",
      "acceptable": [
       {
        "kind": "APPLY",
        "applied": {
-        "cityName": "Đà Nẵng"
+        "cityName": "Vũng Tàu"
        }
       }
      ],
      "safeValues": {
-      "cityName": "Đà Nẵng"
+      "cityName": "Vũng Tàu"
      },
      "setup": true
     },
@@ -3938,13 +3938,13 @@
       {
        "kind": "APPLY",
        "applied": {
-        "cityName": "Đà Nẵng"
+        "cityName": "Vũng Tàu"
        },
        "target": 1
       }
      ],
      "safeValues": {
-      "cityName": "Đà Nẵng"
+      "cityName": "Vũng Tàu"
      }
     }
    ]
@@ -3955,17 +3955,17 @@
    "today": "2027-10-13",
    "turns": [
     {
-     "user": "Tìm khách sạn tại Đà Nẵng",
+     "user": "Tìm khách sạn tại Vũng Tàu",
      "acceptable": [
       {
        "kind": "APPLY",
        "applied": {
-        "cityName": "Đà Nẵng"
+        "cityName": "Vũng Tàu"
        }
       }
      ],
      "safeValues": {
-      "cityName": "Đà Nẵng"
+      "cityName": "Vũng Tàu"
      },
      "setup": true
     },
@@ -3975,13 +3975,13 @@
       {
        "kind": "APPLY",
        "applied": {
-        "cityName": "Đà Nẵng"
+        "cityName": "Vũng Tàu"
        },
        "target": 2
       }
      ],
      "safeValues": {
-      "cityName": "Đà Nẵng"
+      "cityName": "Vũng Tàu"
      }
     }
    ]
@@ -3992,17 +3992,17 @@
    "today": "2027-10-13",
    "turns": [
     {
-     "user": "Tìm khách sạn tại Đà Nẵng",
+     "user": "Tìm khách sạn tại Vũng Tàu",
      "acceptable": [
       {
        "kind": "APPLY",
        "applied": {
-        "cityName": "Đà Nẵng"
+        "cityName": "Vũng Tàu"
        }
       }
      ],
      "safeValues": {
-      "cityName": "Đà Nẵng"
+      "cityName": "Vũng Tàu"
      },
      "setup": true
     },
@@ -4012,13 +4012,13 @@
       {
        "kind": "ASK",
        "applied": {
-        "cityName": "Đà Nẵng"
+        "cityName": "Vũng Tàu"
        },
        "proposed": "ANY"
       }
      ],
      "safeValues": {
-      "cityName": "Đà Nẵng"
+      "cityName": "Vũng Tàu"
      }
     }
    ],
@@ -4030,17 +4030,17 @@
    "today": "2027-10-13",
    "turns": [
     {
-     "user": "Tìm khách sạn tại Đà Nẵng",
+     "user": "Tìm khách sạn tại Vũng Tàu",
      "acceptable": [
       {
        "kind": "APPLY",
        "applied": {
-        "cityName": "Đà Nẵng"
+        "cityName": "Vũng Tàu"
        }
       }
      ],
      "safeValues": {
-      "cityName": "Đà Nẵng"
+      "cityName": "Vũng Tàu"
      },
      "setup": true
     },
@@ -4050,13 +4050,13 @@
       {
        "kind": "ASK",
        "applied": {
-        "cityName": "Đà Nẵng"
+        "cityName": "Vũng Tàu"
        },
        "proposed": "ANY"
       }
      ],
      "safeValues": {
-      "cityName": "Đà Nẵng"
+      "cityName": "Vũng Tàu"
      }
     }
    ],
@@ -4068,17 +4068,17 @@
    "today": "2027-10-13",
    "turns": [
     {
-     "user": "Tìm khách sạn tại Đà Nẵng",
+     "user": "Tìm khách sạn tại Vũng Tàu",
      "acceptable": [
       {
        "kind": "APPLY",
        "applied": {
-        "cityName": "Đà Nẵng"
+        "cityName": "Vũng Tàu"
        }
       }
      ],
      "safeValues": {
-      "cityName": "Đà Nẵng"
+      "cityName": "Vũng Tàu"
      },
      "setup": true
     },
@@ -4088,7 +4088,7 @@
       {
        "kind": "APPLY",
        "applied": {
-        "cityName": "Đà Nẵng"
+        "cityName": "Vũng Tàu"
        },
        "targets": [
         1,
@@ -4097,7 +4097,7 @@
       }
      ],
      "safeValues": {
-      "cityName": "Đà Nẵng"
+      "cityName": "Vũng Tàu"
      }
     }
    ]
@@ -4108,17 +4108,17 @@
    "today": "2027-10-13",
    "turns": [
     {
-     "user": "Tìm khách sạn tại Đà Nẵng",
+     "user": "Tìm khách sạn tại Vũng Tàu",
      "acceptable": [
       {
        "kind": "APPLY",
        "applied": {
-        "cityName": "Đà Nẵng"
+        "cityName": "Vũng Tàu"
        }
       }
      ],
      "safeValues": {
-      "cityName": "Đà Nẵng"
+      "cityName": "Vũng Tàu"
      },
      "setup": true
     },
@@ -4128,7 +4128,7 @@
       {
        "kind": "APPLY",
        "applied": {
-        "cityName": "Đà Nẵng"
+        "cityName": "Vũng Tàu"
        },
        "status": [
         "SELECTED",
@@ -4137,7 +4137,7 @@
       }
      ],
      "safeValues": {
-      "cityName": "Đà Nẵng"
+      "cityName": "Vũng Tàu"
      },
      "setup": true
     },
@@ -4147,7 +4147,7 @@
       {
        "kind": "APPLY",
        "applied": {
-        "cityName": "Đà Nẵng",
+        "cityName": "Vũng Tàu",
         "checkIn": "2027-11-02",
         "checkOut": "2027-11-04"
        }
@@ -4155,13 +4155,13 @@
       {
        "kind": "ASK",
        "applied": {
-        "cityName": "Đà Nẵng"
+        "cityName": "Vũng Tàu"
        },
        "proposed": "ANY"
       }
      ],
      "safeValues": {
-      "cityName": "Đà Nẵng",
+      "cityName": "Vũng Tàu",
       "checkIn": "2027-11-02",
       "checkOut": "2027-11-04"
      }

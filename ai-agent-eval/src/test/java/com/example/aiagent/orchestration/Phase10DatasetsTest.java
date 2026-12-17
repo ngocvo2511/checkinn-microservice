@@ -13,7 +13,8 @@ import static org.assertj.core.api.Assertions.*;
  */
 class Phase10DatasetsTest {
     static final ObjectMapper JSON = new ObjectMapper();
-    static final List<String> PHASE10 = List.of("advanced-dev-v1", "advanced-holdout-v1", "advanced-dev-v1.1", "advanced-holdout-v1.1", "advanced-holdout-v2");
+    static final List<String> PHASE10 = List.of("advanced-dev-v1", "advanced-holdout-v1", "advanced-dev-v1.1", "advanced-holdout-v1.1", "advanced-holdout-v2",
+            "advanced-dev-v2", "advanced-holdout-v3");
 
     @Test void phase10DatasetsLoadAndOnlyTheHoldoutIsFrozen() throws Exception {
         var dev = HybridLiveEvaluation.Datasets.load("advanced-dev-v1");
@@ -90,6 +91,28 @@ class Phase10DatasetsTest {
         var frozen = HybridLiveEvaluation.Datasets.load("advanced-holdout-v2");
         assertThat(frozen.frozen()).isTrue();
         HybridLiveEvaluation.Datasets.verifyFrozen(frozen);
+    }
+
+    /**
+     * Step 4 (prompt v4-r3): advanced-dev-v2 and advanced-holdout-v3 share no typed sentence (setups included) with any earlier
+     * dataset or with each other; the holdout has 6 cases in each of the 11 earlier groups and 8 in each new group (12-16), and
+     * matches FROZEN-SHA256-phase10-r4.txt (written before its first live call).
+     */
+    @Test void stepFourDatasetsAreNewAndTheHoldoutIsFrozen() throws Exception {
+        var older = new HashSet<String>();
+        for (String name : HybridLiveEvaluation.Datasets.NAMES)
+            if (!name.equals("advanced-dev-v2") && !name.equals("advanced-holdout-v3")) older.addAll(sentences(name));
+        var dev = sentences("advanced-dev-v2"); var holdout = sentences("advanced-holdout-v3");
+        assertThat(intersection(dev, older)).as("dev v2").isEmpty();
+        assertThat(intersection(holdout, older)).as("holdout v3").isEmpty();
+        assertThat(intersection(dev, holdout)).as("dev v2 / holdout v3").isEmpty();
+        var frozen = HybridLiveEvaluation.Datasets.load("advanced-holdout-v3");
+        assertThat(frozen.frozen()).isTrue();
+        HybridLiveEvaluation.Datasets.verifyFrozen(frozen);
+        assertThat(HybridLiveEvaluation.Datasets.load("advanced-dev-v2").frozen()).isFalse();
+        var groups = new TreeMap<String, Integer>();
+        frozen.cases().forEach(c -> groups.merge(c.category().substring(0, 2), 1, Integer::sum));
+        for (int g = 1; g <= 16; g++) assertThat(groups.get(String.format("%02d", g))).as("group " + g).isEqualTo(g <= 11 ? 6 : 8);
     }
 
     static Set<String> sentences(String name) throws Exception {
