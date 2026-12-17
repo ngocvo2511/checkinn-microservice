@@ -120,7 +120,9 @@ class HybridV4OrchestrationTest {
     @org.junit.jupiter.params.provider.CsvSource(delimiter='|', value={
         "thêm 1 người lớn|ADD|adults|3", "bớt 1 người lớn|SUBTRACT|adults|1",
         "thêm 1 trẻ em|ADD|children|1", "thêm 1 phòng|ADD|rooms|2",
-        "ở thêm 1 đêm|ADD|nights|2026-12-04", "rút ngắn 1 đêm|SUBTRACT|nights|2026-12-02"})
+        "ở thêm 1 đêm|ADD|nights|2026-12-04", "rút ngắn 1 đêm|SUBTRACT|nights|2026-12-02",
+        // 3b r2 (ADV10D-016): the number written in words is read back too
+        "ở thêm một đêm|ADD|nights|2026-12-04", "rút ngắn một đêm|SUBTRACT|nights|2026-12-02"})
     void removedRelativeGrammarCallsV4AndAppliesOperation(String utterance, String op, String field, String expected) {
         try (var lease = f.store.begin("relative", 0)) {
             var state = lease.state();
