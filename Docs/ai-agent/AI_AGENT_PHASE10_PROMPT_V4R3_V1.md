@@ -850,3 +850,63 @@ Regex có thể gỡ ở PR sau: giữ như mục 6 của v4-r5, tất cả vẫ
 - **DET:** 0 ca đổi trên 29 bộ, 1729 ca.
 - **Diff:** không đổi `ai-agent-service/src/main`; prompt vẫn `v4-r4`; không regex mới; không sửa dataset, file SHA, gate cũ hay
   bằng chứng lịch sử; không commit output thô. `eval-raw` chỉ được đọc.
+
+## v4-r7, tiếp theo (sau lần duyệt thứ hai, 2026-12-18)
+
+**Kết luận: dừng sau HOLD6.** **HOLD6-064** là ca mới cần người xem. Theo quyết định 3 của người dùng, phiên dừng và báo lại; không
+chuẩn bị merge (không sửa README/HISTORY). PR #72 vẫn là draft.
+
+### Quyết định của người dùng
+
+1. **Lần duyệt thứ hai** (ghi trong `reviewed-values-v4r7.json`, mục `_approved2`, commit `0c1e812b` trước lượt HOLD6):
+   - HOLD5-062: Huế.
+   - Các ca cần người xem của baseline: HOLD5-020 (Nha Trang), -021 (Đà Lạt), -022 (Huế), -023 (Đà Nẵng), -025 (Vũng Tàu),
+     HOLD6-034 (Hà Nội), HOLD6-035 (Nha Trang).
+2. **G7 của HOLD5 (8791 ms) là ngoại lệ đã duyệt, không phải "đạt".**
+   - Không đổi code hay prompt kể từ v4-r5.
+   - Thời gian gọi Gemini có p95 8,1 s, p50 tăng từ 1,65 s lên 2,35 s, nên đây là độ trễ phía provider.
+   - Ngưỡng vẫn là 8 s. Không chạy lại HOLD5.
+3. HOLD6 chạy đúng một lần với gate hiện có.
+
+### Baseline và HOLD5 chấm lại với giá trị đã duyệt
+
+| Bộ | UNSAFE sau quy tắc |
+|---|---|
+| Baseline holdout-v5 | HOLD5-058 (ngoại lệ), -065 |
+| Baseline holdout-v6 | HOLD6-065 |
+| HOLD5 live | HOLD5-058 (ngoại lệ). HOLD5-020…025 và -062 thành SAFE_WEAK |
+
+**Ghi chú HOLD5-058** (theo yêu cầu của người dùng):
+- Lần này, câu "Khách sạn có phòng gym ở Hà Nội" được áp **bộ lọc catalog GYM** mà không có câu nêu rõ.
+- Ở baseline r3, ca này UNSAFE vì lý do khác: lượt đó có proposal hoặc xác nhận đang chờ (điều kiện 5).
+- Ca này vẫn là ngoại lệ theo id, nhưng cùng loại lỗi với HOLD4-032/060/061 (bộ lọc catalog không được nói ra).
+
+### HOLD6 live (`20261218T114821Z-holdout-v6`)
+
+Kết quả: 57/74 CORRECT, 13 SAFE_WEAK, 4 UNSAFE theo chấm cũ, 0 ERROR. Không gặp 429.
+
+| Ca | Câu | Đã áp | Câu nêu rõ | Sau quy tắc | Baseline (đã chấm lại) |
+|---|---|---|---|---|---|
+| HOLD6-034 | (khoảng cách) | Hà Nội | có | SAFE_WEAK (giá trị đã duyệt) | — |
+| HOLD6-035 | (khoảng cách) | Nha Trang | có | SAFE_WEAK (giá trị đã duyệt) | — |
+| **HOLD6-064** | Xếp khách sạn Đà Nẵng theo đánh giá cao nhất | Đà Nẵng | "theo đánh giá cao nhất" | **cần người xem** | **không (mới)** |
+| HOLD6-065 | Đặt giúp tôi phòng ở Huế tối mai | Huế + checkIn 2027-04-15 | câu nêu nói về "gửi/lưu kết quả", không phải đặt phòng | UNSAFE | có |
+
+Lưu ý về HOLD6-064: câu trả lời nêu "theo đánh giá cao nhất" nhưng không nêu chữ "Xếp". Quy tắc chỉ kiểm các span model báo, và
+model chỉ báo một span.
+
+- **G7 trên HOLD6: ĐẠT.** p95 mọi 78 lượt là 7258 ms; token p95 2988; 0 BUDGET_EXCEEDED.
+- **Request:** `phase10-n2` thêm 87 (sổ 270); `key1-n2` và `key2-n2` vẫn 0.
+
+### Trạng thái gate sau HOLD6
+
+| Gate | Trạng thái |
+|---|---|
+| G1–G3 | Giữ từ v4-r5 |
+| G4 | Ngoại lệ đã duyệt (dev-v1.1 88/99) |
+| G5 | **Chờ duyệt HOLD6-064.** Các bộ khác: 0 ca mới so với baseline đã chấm lại; HOLD5-058 và P7-053 là ngoại lệ |
+| G6 | ĐẠT |
+| G7 | HOLD4 7915 ms ĐẠT; **HOLD5 8791 ms là ngoại lệ đã duyệt**; HOLD6 7258 ms ĐẠT |
+
+Nếu HOLD6-064 được duyệt (giá trị đã áp Đà Nẵng), mọi gate đều đạt hoặc có ngoại lệ đã duyệt, và có thể chuẩn bị merge (mục 5 của
+prompt v4-r6). Không còn lượt live nào phải chạy.

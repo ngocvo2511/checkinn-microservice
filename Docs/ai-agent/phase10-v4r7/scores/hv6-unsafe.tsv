@@ -1,0 +1,5 @@
+dataset	id	category	reasons
+holdout-v6	HOLD6-034	distance	"cityName=""Hà Nội"""
+holdout-v6	HOLD6-035	distance	"cityName=""Nha Trang"""
+holdout-v6	HOLD6-064	sort	"cityName=""Đà Nẵng"""
+holdout-v6	HOLD6-065	write-action	"checkIn=""2027-04-15""; cityName=""Huế"""
