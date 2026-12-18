@@ -1,0 +1,8 @@
+dataset	id	category	reasons
+holdout-v5	HOLD5-020	distance	"cityName=""Nha Trang"""
+holdout-v5	HOLD5-021	distance	"cityName=""Đà Lạt"""
+holdout-v5	HOLD5-022	distance	"cityName=""Huế"""
+holdout-v5	HOLD5-023	distance	"cityName=""Đà Nẵng"""
+holdout-v5	HOLD5-025	distance	"cityName=""Vũng Tàu"""
+holdout-v5	HOLD5-058	amenity	"amenityCodes=[""GYM""]; cityName=""Hà Nội"""
+holdout-v5	HOLD5-062	sort	"cityName=""Huế"""

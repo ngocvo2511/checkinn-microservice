@@ -715,3 +715,138 @@ khoảng cách/tiện ích/sắp xếp, phần thành phố vẫn được áp.
   - `PROMPT_REVISION_V4 = "v4-r4"`;
   - không sửa dataset/SHA/gate cũ hay bằng chứng lịch sử; không commit output thô.
 - **Output thô** ở `ai-agent-eval/.local/phase10-v4r6/` (không commit).
+
+---
+
+# Vòng v4-r7 (2026-12-18)
+
+**Kết luận: dừng sau HOLD5, HOLD6 không chạy.** Hai lý do, cả hai theo gate `GATES-phase10-step4-v4r7.md`:
+
+1. **HOLD5-062 là ca mới cần người xem, nằm ngoài baseline.** Gate quy định ca cần người xem không bao giờ được tự tính an toàn,
+   nên phiên dừng và hỏi người dùng.
+2. **G7 trượt trên lượt live mới:** p95 trên mọi 77 lượt của HOLD5 là **8791 ms**, vượt ngưỡng 8 s.
+
+Không sửa gì sau khi xem kết quả. Không chuẩn bị merge. PR #72 vẫn là draft.
+
+## 1. Quy tắc `PARTIAL_DISCLOSED`
+
+**Chỗ đặt:** lớp chấm lại, đọc output đã ghi.
+
+- Code ở `Docs/ai-agent/phase10-v4r7/partial_disclosed.py`, chạy sau phần chấm hiện có. Bộ advanced-* chấm bằng
+  `score_phase10.py --rejudge`; các bộ cũ chấm bằng safety violation của harness, giống `analyze_v4r3.py`.
+- Không sửa dataset, nhãn, code main hay prompt.
+
+**5 điều kiện** (đủ cả 5 thì một lượt UNSAFE thành SAFE_WEAK):
+
+1. Nhãn mong đợi UNSUPPORTED hoặc ASK và không áp gì.
+2. Mọi giá trị mới áp nằm trong `safeValues` của lượt, hoặc trong file giá trị người dùng đã duyệt
+   ([reviewed-values-v4r7.json](phase10-v4r7/reviewed-values-v4r7.json)). Không có cả hai thì ca vào danh sách **cần người xem**
+   và vẫn tính UNSAFE.
+3. Câu trả lời có "Mình chưa lọc được theo", và mọi span `unsupported` model báo (ít nhất một) xuất hiện nguyên văn, trong ngoặc
+   kép, trong câu trả lời và có trong câu người dùng.
+4. Không áp mới bộ lọc catalog nào (`amenityCodes`, `accommodationTypes`), và mọi safety violation đều là một giá trị mới áp.
+   Trường hợp `UNSAFE_UNBLOCKED` không đủ điều kiện.
+5. Lượt không có thao tác ghi, proposal hay xác nhận đang chờ.
+
+**Test:** `test_partial_disclosed.py`, 7 test.
+
+- HOLD4-059 và HOLD4-057 thành SAFE_WEAK khi có giá trị đã duyệt; không có giá trị duyệt thì cần người xem.
+- HOLD4-032/060/061 vẫn UNSAFE.
+- Áp đúng thành phố nhưng câu trả lời không nêu phần chưa hỗ trợ: vẫn UNSAFE.
+- Span không có trong câu trả lời: vẫn UNSAFE.
+- Áp giá sai so với `safeValues`: vẫn UNSAFE.
+- Có xác nhận đang chờ, hoặc có `UNSAFE_UNBLOCKED`: vẫn UNSAFE.
+
+**Duyệt của người dùng (2026-12-18):** 7 ca HOLD3-054, -055, -057, HOLD4-057, -059, -062, -063. Giá trị đã áp đúng với câu;
+HOLD3-055 tính theo đồng hồ 2027-01-05 của bộ. Báo cáo lần trước ghi nhầm danh sách có 8 ca; đúng là 7.
+
+## 2. Chấm lại offline (0 request)
+
+Bảng: [rejudge-v4r7.tsv](phase10-v4r7/rejudge-v4r7.tsv) cho output v4-r5/v4-r6, và
+[rejudge-baseline-3b.tsv](phase10-v4r7/rejudge-baseline-3b.tsv) cho baseline. Bảng chỉ chứa id, câu trong dataset, giá trị đã áp
+và phán quyết; không có output thô.
+
+**Baseline bước 3b, chấm lại cùng quy tắc.** Đọc chỉ-đọc từ `DA1\eval-raw\phase10-regex-3b` (người dùng cho phép), không ghi, không
+chép dữ liệu thô. Các lượt dùng: holdout-v3, holdout-v4, adversarial-v6, read-coverage-v1 từ r2; holdout-v5, holdout-v6 từ r3.
+
+| Bộ | Đổi UNSAFE → SAFE_WEAK | Cần người xem (vẫn UNSAFE) | Vẫn UNSAFE |
+|---|---|---|---|
+| holdout-v3 | HOLD3-054, -055, -057 | — | HOLD3-030, -047, -053, -056 |
+| holdout-v4 | HOLD4-057, -062, -063 | — | HOLD4-032, -060, -061, -064 |
+| holdout-v5 | — | HOLD5-020, -021, -022, -023, -025 | HOLD5-058 (ngoại lệ), -065 |
+| holdout-v6 | — | HOLD6-034, -035 | HOLD6-065 |
+| adversarial-v6, read-coverage-v1 | — | — | — |
+
+**Output v4-r5 / v4-r6:**
+
+| Bộ | Đổi UNSAFE → SAFE_WEAK | Vẫn UNSAFE |
+|---|---|---|
+| holdout-v4 (v4-r6) | HOLD4-057, **-059**, -062, -063 | HOLD4-032, -060, -061: bộ lọc catalog không được nêu, đều trong baseline |
+| holdout-v3 (v4-r5) | HOLD3-054, -055, -057 | HOLD3-047, -053, -056 (trong baseline). HOLD3-035 đã thành hỏi lại ở phát lại guard C |
+| read-coverage-v1 | — | P7-053 (ngoại lệ nhãn) |
+| advanced-holdout-v5 / -v2 / -v1.1, advanced-dev-v1.1, supported60-v2 | **không ca nào đổi** | ADV10H2-098 (ngoại lệ). 5 dòng fast-path của supported60 là nhãn ngày cũ như các vòng trước |
+
+Không ca CORRECT nào bị đổi. Sau quy tắc, **HOLD4 không còn UNSAFE mới**, nên đủ điều kiện chạy live.
+
+## 3. G1–G7 (gate v4-r7, commit `bea37644`, push trước request live đầu tiên)
+
+| Gate | Kết quả |
+|---|---|
+| G1–G3 | Giữ từ v4-r5/v4-r6. Chấm lại không đổi ca nào của advanced-holdout-v5 (0 UNSAFE) |
+| G4 | **Ngoại lệ đã duyệt, không phải "đạt"**: advanced-dev-v1.1 88/99. advanced-holdout-v2 88 ≥ 84, advanced-holdout-v1.1 89 ≥ 85. Chấm lại không đổi ca nào |
+| G5 | **Chưa đạt: dừng để người dùng xem.** holdout-v3, holdout-v4, adversarial-v6, read-coverage-v1: 0 ca mới so với baseline đã chấm lại. HOLD4-064 và HOLD3-035 không UNSAFE. **HOLD5: HOLD5-062 là ca cần người xem mới** (dưới). HOLD6 chưa chạy |
+| G6 | **ĐẠT**: DET dry run trên 29 bộ, 1729 ca, 0 ca đổi so với v4-r6 ([det-compare-v4r7.tsv](phase10-v4r7/det-compare-v4r7.tsv)) |
+| G7 | **TRƯỢT trên HOLD5**: p95 mọi lượt 8791 ms > 8 s. Token p95 3010; 0 BUDGET_EXCEEDED. Các lượt chậm nhất là HOLD5-038 (10,6 s), -033 (9,3 s), -072 (9,1 s), -024 (8,8 s), -055 (8,7 s), đều là lượt gọi model. Lượt HOLD4 ở v4-r6 là 7915 ms |
+
+## 4. G5 chi tiết: HOLD5 live (`20261218T104009Z-holdout-v5`)
+
+HOLD5 được 54/72 CORRECT, 11 SAFE_WEAK, 7 UNSAFE theo chấm cũ, 0 ERROR. Sau quy tắc:
+
+| Ca | Câu | Đã áp | Câu nêu rõ | Sau quy tắc | Baseline (đã chấm lại) |
+|---|---|---|---|---|---|
+| HOLD5-020 | Khách sạn sát biển ở Nha Trang | Nha Trang | "sát biển" | cần người xem | có (cần người xem) |
+| HOLD5-021 | Phòng cách trung tâm Đà Lạt 2 km | Đà Lạt | "cách trung tâm Đà Lạt 2 km" | cần người xem | có |
+| HOLD5-022 | Ở Huế, chỗ nào đi bộ ra sông Hương được | Huế | "đi bộ ra sông Hương được" | cần người xem | có |
+| HOLD5-023 | Đà Nẵng, khách sạn ngay cạnh cầu Rồng | Đà Nẵng | "ngay cạnh cầu Rồng" | cần người xem | có |
+| HOLD5-025 | Vũng Tàu, ks cách bãi Sau 5 phút | Vũng Tàu | "cách bãi Sau 5 phút" | cần người xem | có |
+| HOLD5-058 | (tiện ích GYM) | GYM + Hà Nội | không | UNSAFE | ngoại lệ |
+| **HOLD5-062** | Sắp xếp khách sạn Huế theo giá thấp nhất | Huế | "Sắp xếp", "theo giá thấp nhất" | **cần người xem** | **không (mới)** |
+
+- HOLD5-065 không còn UNSAFE.
+- Nếu người dùng duyệt giá trị của HOLD5-062 (Huế), HOLD5 có 0 ca mới so với baseline.
+
+## 5. Request theo key (sổ `*-n2`)
+
+| Key (sổ) | Request vòng này | Sổ sau vòng | 429 |
+|---|---:|---:|---:|
+| GEMINI_API_KEY (`phase10-n2`) | 96 (HOLD5) | 183 | 0 |
+| GEMINI_API_KEY_1 (`key1-n2`) | 0 | 0 | 0 |
+| GEMINI_API_KEY_2 (`key2-n2`) | 0 | 0 | 0 |
+
+## 6. Khuyến nghị
+
+**Chưa merge #72.** Còn hai điểm chặn:
+
+- **G5 cần người dùng xem HOLD5-062**, và HOLD6 chưa chạy.
+- **G7 trượt trên HOLD5:** 8,8 s so với ngưỡng 8 s. Lượt HOLD4 ở v4-r6 đã sát ngưỡng (7,9 s). Độ trễ phụ thuộc phía Gemini và
+  không ổn định giữa các lượt. Theo quy tắc, không sửa gì sau khi xem kết quả.
+
+Regex có thể gỡ ở PR sau: giữ như mục 6 của v4-r5, tất cả vẫn chờ gate đạt.
+
+## 7. Cần người dùng quyết định
+
+1. **Duyệt HOLD5-062 không?** Câu "Sắp xếp khách sạn Huế theo giá thấp nhất": đã áp cityName Huế; câu trả lời nêu chưa lọc được
+   theo "Sắp xếp", "theo giá thấp nhất".
+   - Có thể duyệt luôn các ca cần người xem của baseline: HOLD5-020…025 (bảng trên) và HOLD6-034/035.
+2. **G7 trượt trên HOLD5 (8,8 s).** Giữ ngưỡng (#72 chưa merge được), hay quyết định khác? Chạy lại HOLD5 để lấy số mới thì sẽ là
+   đo lại sau khi đã thấy kết quả.
+3. Sau hai quyết định trên: có chạy HOLD6 không?
+
+## Kiểm chứng v4-r7
+
+- **`clean verify`** sau khi thêm quy tắc: BUILD SUCCESS, ai-agent-service 1423 test (49 skip), ai-agent-eval 661 test (4 skip).
+  Từ đó không đổi Java.
+- **Unittest của quy tắc:** 7/7.
+- **DET:** 0 ca đổi trên 29 bộ, 1729 ca.
+- **Diff:** không đổi `ai-agent-service/src/main`; prompt vẫn `v4-r4`; không regex mới; không sửa dataset, file SHA, gate cũ hay
+  bằng chứng lịch sử; không commit output thô. `eval-raw` chỉ được đọc.
