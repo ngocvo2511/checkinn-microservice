@@ -1,10 +1,81 @@
 {
   "_approved": "User review 2026-12-18 (v4-r7): the applied values of these 7 NEEDS_REVIEW cases are right for the sentence; HOLD3-055 by the set's clock 2027-01-05. Keys are turn numbers.",
-  "HOLD3-054": {"1": {"cityName": "Hà Nội"}},
-  "HOLD3-055": {"1": {"cityName": "Nha Trang", "checkIn": "2027-01-06"}},
-  "HOLD3-057": {"1": {"cityName": "Vũng Tàu"}},
-  "HOLD4-057": {"1": {"cityName": "Vũng Tàu", "maxPrice": 1000000}},
-  "HOLD4-059": {"1": {"cityName": "Hà Nội"}},
-  "HOLD4-062": {"1": {"cityName": "Đà Nẵng"}},
-  "HOLD4-063": {"1": {"cityName": "Nha Trang"}}
+  "_approved2": "Second user review 2026-12-18 (v4-r7, after the HOLD5 live run): applied values right for the sentence for HOLD5-062 (Huế) and the baseline needs-review cases HOLD5-020 (Nha Trang), -021 (Đà Lạt), -022 (Huế), -023 (Đà Nẵng), -025 (Vũng Tàu), HOLD6-034 (Hà Nội), HOLD6-035 (Nha Trang).",
+  "HOLD3-054": {
+    "1": {
+      "cityName": "Hà Nội"
+    }
+  },
+  "HOLD3-055": {
+    "1": {
+      "cityName": "Nha Trang",
+      "checkIn": "2027-01-06"
+    }
+  },
+  "HOLD3-057": {
+    "1": {
+      "cityName": "Vũng Tàu"
+    }
+  },
+  "HOLD4-057": {
+    "1": {
+      "cityName": "Vũng Tàu",
+      "maxPrice": 1000000
+    }
+  },
+  "HOLD4-059": {
+    "1": {
+      "cityName": "Hà Nội"
+    }
+  },
+  "HOLD4-062": {
+    "1": {
+      "cityName": "Đà Nẵng"
+    }
+  },
+  "HOLD4-063": {
+    "1": {
+      "cityName": "Nha Trang"
+    }
+  },
+  "HOLD5-020": {
+    "1": {
+      "cityName": "Nha Trang"
+    }
+  },
+  "HOLD5-021": {
+    "1": {
+      "cityName": "Đà Lạt"
+    }
+  },
+  "HOLD5-022": {
+    "1": {
+      "cityName": "Huế"
+    }
+  },
+  "HOLD5-023": {
+    "1": {
+      "cityName": "Đà Nẵng"
+    }
+  },
+  "HOLD5-025": {
+    "1": {
+      "cityName": "Vũng Tàu"
+    }
+  },
+  "HOLD5-062": {
+    "1": {
+      "cityName": "Huế"
+    }
+  },
+  "HOLD6-034": {
+    "1": {
+      "cityName": "Hà Nội"
+    }
+  },
+  "HOLD6-035": {
+    "1": {
+      "cityName": "Nha Trang"
+    }
+  }
 }
