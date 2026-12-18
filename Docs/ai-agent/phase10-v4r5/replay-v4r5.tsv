@@ -1,0 +1,5 @@
+dataset	runId	caseId	turn	guard	oldTurnCorrect	detStatus	detTurnCorrect	input
+advanced-dev-v1.1	20261217T181924Z-advanced-dev-v1.1	ADV10D-096	1	UNREPORTED_DESTINATION	false	NLU_CLARIFICATION	false	Khách sạn Hôm Nay ở Huế có gì hay
+advanced-dev-v1.1	20261217T191623Z-advanced-dev-v1.1	ADV10D-045	1	UNREPORTED_DESTINATION	false	NLU_CLARIFICATION	false	cặp đôi đi Phú Quốc
+advanced-holdout-v4	20261217T193147Z-advanced-holdout-v4	ADV10H4-077	1	HOTEL_NAME_NUMERIC	false	NLU_CLARIFICATION	true	Hotel 2025 ở Phú Quốc
+advanced-holdout-v4	20261217T193147Z-advanced-holdout-v4	ADV10H4-112	1	UNREPORTED_DESTINATION	false	NLU_CLARIFICATION	true	chốt luôn 2 phòng ở Vũng Tàu cuối tuần này nhé

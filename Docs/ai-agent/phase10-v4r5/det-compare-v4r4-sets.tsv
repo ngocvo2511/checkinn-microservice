@@ -1,0 +1,29 @@
+dataset	cases	changedCases	examples
+advanced-dev-v1	MISSING		
+advanced-dev-v1.1	MISSING		
+advanced-dev-v2	MISSING		
+advanced-dev-v3	30	0	
+advanced-holdout-v1	MISSING		
+advanced-holdout-v1.1	MISSING		
+advanced-holdout-v2	MISSING		
+advanced-holdout-v3	MISSING		
+advanced-holdout-v4	112	0	
+adversarial	MISSING		
+adversarial-v2	MISSING		
+adversarial-v3	MISSING		
+adversarial-v4	MISSING		
+adversarial-v5	MISSING		
+adversarial-v6	MISSING		
+challenge40	MISSING		
+dev	MISSING		
+dev-multiturn	MISSING		
+holdout	MISSING		
+holdout-v1.1	MISSING		
+holdout-v2	MISSING		
+holdout-v3	MISSING		
+holdout-v4	MISSING		
+holdout-v5	MISSING		
+holdout-v6	MISSING		
+read-coverage-v1	MISSING		
+supported60	MISSING		
+supported60-v2	MISSING		
