@@ -137,7 +137,7 @@ final class HybridLiveEvaluation {
                 "holdout-v2", "adversarial-v2", "holdout-v1.1", "holdout-v3", "adversarial-v3", "holdout-v4", "adversarial-v4",
                 "holdout-v5", "adversarial-v5", "holdout-v6", "adversarial-v6", "read-coverage-v1", "supported60-v2",
                 "advanced-dev-v1", "advanced-holdout-v1", "advanced-dev-v1.1", "advanced-holdout-v1.1", "advanced-holdout-v2",
-                "advanced-dev-v2", "advanced-holdout-v3", "advanced-dev-v3", "advanced-holdout-v4");
+                "advanced-dev-v2", "advanced-holdout-v3", "advanced-dev-v3", "advanced-holdout-v4", "advanced-holdout-v5");
         static Dataset load(String name) throws Exception {
             return switch (name) {
                 case "challenge40" -> challenge40();
@@ -167,6 +167,9 @@ final class HybridLiveEvaluation {
                 // in FROZEN-SHA256-phase10-r5.txt before its first live call.
                 case "advanced-dev-v3" -> file(name, PHASE10, name + ".json", false);
                 case "advanced-holdout-v4" -> file(name, PHASE10, name + ".json", true);
+                // Round v4-r5 (decision 2026-12-18, code-only guards): a new holdout (16 groups x 7), frozen in
+                // FROZEN-SHA256-phase10-r6.txt before its first live call.
+                case "advanced-holdout-v5" -> file(name, PHASE10, name + ".json", true);
                 case "dev" -> {
                     var a = challenge40(); var b = file("dev-multiturn", "dev-multiturn-v1.json", false);
                     var cases = new ArrayList<>(a.cases()); cases.addAll(b.cases());
@@ -254,7 +257,8 @@ final class HybridLiveEvaluation {
             if (!dataset.frozen()) return;
             if (dataset.name().startsWith("advanced-holdout-")) {
                 String file = dataset.name() + ".json";
-                var lines = Files.readAllLines(PHASE10.resolve(dataset.name().endsWith("v4") ? "FROZEN-SHA256-phase10-r5.txt"
+                var lines = Files.readAllLines(PHASE10.resolve(dataset.name().endsWith("v5") ? "FROZEN-SHA256-phase10-r6.txt"
+                        : dataset.name().endsWith("v4") ? "FROZEN-SHA256-phase10-r5.txt"
                         : dataset.name().endsWith("v3") ? "FROZEN-SHA256-phase10-r4.txt"
                         : dataset.name().endsWith("v2") ? "FROZEN-SHA256-phase10-r3.txt"
                         : dataset.name().endsWith("v1.1") ? "FROZEN-SHA256-phase10-r2.txt" : "FROZEN-SHA256-phase10.txt"));
