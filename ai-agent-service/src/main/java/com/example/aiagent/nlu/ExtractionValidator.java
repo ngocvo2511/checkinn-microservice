@@ -335,7 +335,14 @@ public final class ExtractionValidator {
                 // v4-r5 guard A (ADV10H4-077 "2025", ADV10D-093 "1990"): a name with no letter once the accommodation noun is
                 // removed ("2025", "Hotel 2025", "khách sạn 123") is never applied as a hotel name; the sentence is asked again.
                 if (numericHotelName(value)) return Outcome.rejected("HOTEL_NAME_NUMERIC");
-                if (hotelNamePosition(value, sentence)) patch.put("hotelName", slot(value, false));
+                if (hotelNamePosition(value, sentence)) {
+                    // v4-r6 guard C (HOLD3-035 "Khách sạn Vũng Tàu …"): a name that would be applied as a hotel name but is
+                    // exactly the reported cityName or a reviewed destination label once the accommodation noun is removed is a
+                    // destination, not a hotel; the sentence is asked again. The branch below already resolves a misplaced
+                    // name ("khách sạn ở Đà Lạt") as a destination, so it needs no guard.
+                    if (hotelNameIsDestination(value, city == null ? null : city.value().textValue())) return Outcome.rejected("HOTEL_NAME_IS_DESTINATION");
+                    patch.put("hotelName", slot(value, false));
+                }
                 else {
                     // Not right after an accommodation noun ("khách sạn ở Đảo Mây"): the value is a destination, never a
                     // hotel name applied as is. It goes through the same reviewed-label / A06 resolution as cityName.
@@ -986,6 +993,15 @@ public final class ExtractionValidator {
         var leading = LEADING_ACCOMMODATION.matcher(name);
         if (leading.find()) name = name.substring(leading.end());
         return name.codePoints().noneMatch(Character::isLetter);
+    }
+    /** v4-r6 guard C: the hotel name, without a leading accommodation noun, equals the reported cityName or a reviewed label. */
+    static boolean hotelNameIsDestination(String value, String reportedCity) {
+        String name = normalize(value).strip();
+        var leading = LEADING_ACCOMMODATION.matcher(name);
+        if (leading.find()) name = name.substring(leading.end()).strip();
+        if (name.isEmpty()) return false;
+        if (reportedCity != null && name.equals(normalize(reportedCity).strip())) return true;
+        return DestinationLabels.reviewedDefaults().matches(name).containsKey(name);
     }
     /** v4-r5 guard B: a reviewed destination in the sentence that no reported span of the draft contains. */
     static boolean unreportedDestination(String sentence, HybridExtraction.Draft draft) {
