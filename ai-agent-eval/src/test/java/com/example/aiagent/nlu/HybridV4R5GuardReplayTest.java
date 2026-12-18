@@ -9,7 +9,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 /**
- * Round v4-r5, offline (0 requests): replays the two new guards on model outputs already recorded under {@code .local/}.
+ * Rounds v4-r5 and v4-r6, offline (0 requests): replays guards A, B and C (v4-r6, {@code HOTEL_NAME_IS_DESTINATION}) on
+ * model outputs already recorded under {@code .local/}.
  * A guard only adds a refusal, so a recorded turn changes exactly when its last extraction call was ACCEPTED under the old
  * validator and a guard now fires on the same sentence and draft; the turn then takes the DETERMINISTIC answer, read from
  * the same run's {@code deterministic.json}. Reads local raw output only and writes a TSV given by
@@ -40,7 +41,11 @@ class HybridV4R5GuardReplayTest {
                         String sentence = ExtractionValidator.normalize(PiiRedactor.redact(turn.path("input").asText()));
                         String guard = null;
                         var hotel = draft.slots().get("hotelName");
+                        var city = draft.slots().get("cityName");
                         if (hotel != null && ExtractionValidator.numericHotelName(hotel.value().asText())) guard = "HOTEL_NAME_NUMERIC";
+                        else if (hotel != null && ExtractionValidator.hotelNamePosition(hotel.value().asText(), sentence)
+                                && ExtractionValidator.hotelNameIsDestination(hotel.value().asText(), city == null ? null : city.value().asText()))
+                            guard = "HOTEL_NAME_IS_DESTINATION";
                         else if (ExtractionValidator.unreportedDestination(sentence, draft)) guard = "UNREPORTED_DESTINATION";
                         if (guard == null) continue;
                         var detTurn = det.get(c.path("caseId").asText()).path("turns").path(index - 1);
