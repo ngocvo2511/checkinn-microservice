@@ -1,0 +1,7 @@
+dataset	runId	completedCases	totalCases	correct	safeWeak	unsafe	error	modelTurns	calls
+advanced-holdout-v2	20261218T045412Z-advanced-holdout-v2	99	99	88	10	1	0	102	102
+advanced-holdout-v1.1	20261218T051002Z-advanced-holdout-v1.1	99	99	89	10	0	0	92	94
+advanced-dev-v1.1	20261218T052326Z-advanced-dev-v1.1	99	99	88	11	0	0	92	93
+holdout-v3	20261218T053718Z-holdout-v3	68	68	52	9	7	0	64	65
+adversarial-v6	20261218T054925Z-adversarial-v6	14	14	14	0	0	0	14	15
+read-coverage-v1	20261218T055203Z-read-coverage-v1	41	41	39	1	1	0	28	32
