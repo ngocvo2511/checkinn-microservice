@@ -1,0 +1,10 @@
+{
+  "_approved": "User review 2026-12-18 (v4-r7): the applied values of these 7 NEEDS_REVIEW cases are right for the sentence; HOLD3-055 by the set's clock 2027-01-05. Keys are turn numbers.",
+  "HOLD3-054": {"1": {"cityName": "Hà Nội"}},
+  "HOLD3-055": {"1": {"cityName": "Nha Trang", "checkIn": "2027-01-06"}},
+  "HOLD3-057": {"1": {"cityName": "Vũng Tàu"}},
+  "HOLD4-057": {"1": {"cityName": "Vũng Tàu", "maxPrice": 1000000}},
+  "HOLD4-059": {"1": {"cityName": "Hà Nội"}},
+  "HOLD4-062": {"1": {"cityName": "Đà Nẵng"}},
+  "HOLD4-063": {"1": {"cityName": "Nha Trang"}}
+}
