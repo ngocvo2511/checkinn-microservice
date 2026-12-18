@@ -527,14 +527,15 @@ public final class AgentOrchestrator implements AutoCloseable {
     }
     private static final VietnameseContextResolver.Resolution NOTHING =
             new VietnameseContextResolver.Resolution(Map.of(), false, false, null, null, null, null, false);
-    /** The regex grammar did not fully understand a plain criteria sentence (no selection, comparison or reset). */
+    /** The regex grammar did not fully understand a plain criteria sentence (no selection or comparison). */
     static boolean hybridCandidate(VietnameseContextResolver.Resolution resolved, String message, boolean v4) {
         // Selected-target and comparison references stay with the trusted deterministic reference grammar when it
         // understood them. Before v4-r3 the contract could not express them, so a model call there could only cost
         // budget; v4-r3 (item references) may read the ones the grammar asked about, and code maps them to cards.
+        // Phase 10 step 3 batch 2: the resolver no longer reads reset sentences (R118), so it never returns a reset.
         String literal = VietnameseExtraction.literalUtterance(message);
         return resolved.clarification() != null && resolved.selectedIntent() == null && resolved.hotelOrdinal() == null
-                && resolved.comparison() == null && !resolved.reset()
+                && resolved.comparison() == null
                 && (v4 || !ReadIntentRouting.selectedReferenceCandidate(literal) && !ComparisonRouting.candidate(literal));
     }
     private void hybridOutcome(String outcome) { meters.counter("agent.nlu.hybrid", "outcome", outcome).increment(); }
@@ -619,7 +620,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                     ordinals.add(ordinal);
                 }
                 return new HybridStep(new VietnameseContextResolver.Resolution(Map.of(), false, false, null, null,
-                        new ComparisonRouting.Reference(ordinals, List.of()), null), null, false, List.of(), Map.of(), null, true, false);
+                        new ComparisonRouting.Reference(ordinals), null), null, false, List.of(), Map.of(), null, true, false);
             }
             case QUESTION -> {
                 var target = outcome.refs() == null ? null : outcome.refs().target();
@@ -678,7 +679,7 @@ public final class AgentOrchestrator implements AutoCloseable {
             + "Bạn có thể xem đặt phòng của mình hoặc chính sách hủy bên dưới; chưa áp dụng tiêu chí tìm kiếm nào.";
     static final GroundingGate.Answer REFERENCE_QUESTION = new GroundingGate.Answer("SELECTION_REQUIRED",
             "Mình chưa xác định được khách sạn bạn nói tới; bạn chọn từ kết quả còn hiệu lực (theo số thứ tự hoặc nút chọn).", List.of());
-    /** v4-r3 RESET: the resolver's own reset (every current slot cleared, the same question). */
+    /** v4-r3 RESET: every current slot cleared, with the question the retired reset grammar (R118) asked. */
     private static VietnameseContextResolver.Resolution reset(SearchCriteriaState criteria) {
         var patch = new HashMap<String, SearchCriteriaState.Slot>();
         criteria.slots().keySet().forEach(k -> patch.put(k, new SearchCriteriaState.Slot(com.fasterxml.jackson.databind.node.NullNode.getInstance(), SearchCriteriaState.Origin.USER_PROVIDED)));
@@ -1084,7 +1085,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                 if (plan.clarification() != null) { answer = plan.clarification(); completed = true; break; }
                 if (plan.comparison() != null) {
                     var identities = previous.resultSet() == null ? List.<ResultSetReferences.Identity>of()
-                            : previous.resultSet().resolve(previous, clock, plan.comparison().ordinals(), plan.comparison().names());
+                            : previous.resultSet().resolve(previous, clock, plan.comparison().ordinals());
                     if (identities.isEmpty()) answer = new GroundingGate.Answer("SELECTION_REQUIRED",
                             "Không xác minh được hai lựa chọn còn hiệu lực; bạn tìm lại hoặc chọn lại hai khách sạn.", List.of());
                     else answer = freshComparison(identities, criteria, evidence, budget, executed, observations);

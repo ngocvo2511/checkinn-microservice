@@ -69,7 +69,9 @@ class ContextAcceptanceV2Test {
                     checks.put("resultSet", (after != null && after.resultSet() != null) == expected.path("resultSet").asBoolean());
                     String pending = after == null || after.pendingClarification() == null ? null : after.pendingClarification().slot().name();
                     checks.put("pending", Objects.equals(pending, expected.path("pending").isNull() ? null : expected.path("pending").asText()));
-                    boolean retiredRelative = Set.of("Bớt ba người lớn", "Đổi sang Huế và giảm một phòng").contains(turn.path("utterance").asText());
+                    // Retired relative grammar: 3b (R125) and phase 10 step 3 batch 2 (R128) ask again instead.
+                    boolean retiredRelative = Set.of("Bớt ba người lớn", "Đổi sang Huế và giảm một phòng",
+                            "Giảm mức giá tối đa 800 nghìn").contains(turn.path("utterance").asText());
                     boolean invariant = !expected.path("forbiddenMutation").asBoolean() || (retiredRelative
                             ? actual.answer().category().equals("NLU_CLARIFICATION") && stateCriteria(before).equals(values) && actual.budget().httpAttempts() == 0
                             : before == after);

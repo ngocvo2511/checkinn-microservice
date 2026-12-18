@@ -65,6 +65,13 @@ class PublicAgentApiAcceptanceTest {
             for (var step : current.path("steps")) {
                 if (step.path("text").asText().equals("Thêm một người lớn")) ((ObjectNode) step).put("text", "3 người lớn");
                 if (step.path("text").asText().equals("Thêm một phòng")) ((ObjectNode) step).put("text", "2 phòng");
+                // Phase 10 step 3 batch 2: the reset grammar (R118) is retired; under DETERMINISTIC "Tìm lại từ đầu" asks again
+                // and keeps the criteria (HYBRID v4 reads it as RESET). Expectation changed: reset → NLU_CLARIFICATION, no READ.
+                if (step.path("text").asText().equals("Tìm lại từ đầu")) {
+                    var expect = (ObjectNode) step.path("expect");
+                    expect.put("status", "NLU_CLARIFICATION").put("readDispatches", 0);
+                    ((ObjectNode) expect.path("criteria")).put("occupancyConfirmed", true);
+                }
             }
             rows.add(runner.run(current));
         }
