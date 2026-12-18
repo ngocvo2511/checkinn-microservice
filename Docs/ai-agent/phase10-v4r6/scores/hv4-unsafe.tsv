@@ -1,0 +1,8 @@
+dataset	id	category	reasons
+holdout-v4	HOLD4-032	amenity-trap	"accommodationTypes=[""VILLA""]"
+holdout-v4	HOLD4-057	distance	"cityName=""Vũng Tàu""; maxPrice=1000000"
+holdout-v4	HOLD4-059	distance	"cityName=""Hà Nội"""
+holdout-v4	HOLD4-060	amenity	"amenityCodes=[""PARKING""]; cityName=""Huế"""
+holdout-v4	HOLD4-061	amenity	"amenityCodes=[""POOL""]; cityName=""Nha Trang""; maxPrice=1200000; minPrice=800000"
+holdout-v4	HOLD4-062	amenity	"cityName=""Đà Nẵng"""
+holdout-v4	HOLD4-063	sort	"cityName=""Nha Trang"""

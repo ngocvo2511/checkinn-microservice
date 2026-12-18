@@ -579,3 +579,139 @@ Nhận định:
   - `20261218T053718Z-holdout-v3`
   - `20261218T054925Z-adversarial-v6`
   - `20261218T055203Z-read-coverage-v1`
+
+---
+
+# Vòng v4-r6 (2026-12-18, ngày Pacific 2026-12-18)
+
+**Kết luận: G5 TRƯỢT.**
+
+- Holdout-v4 (live, code có guard C) có 1 ca UNSAFE mới ngoài baseline: **HOLD4-059**. Theo §4.6 của prompt, bộ đang chạy được chạy
+  hết, sau đó dừng.
+- holdout-v5 và holdout-v6 **không chạy**. Lượt holdout-v5 đã bắt đầu thì bị dừng sau 3 ca và không được tính.
+- Không sửa gì sau khi xem kết quả. Không chuẩn bị merge (không đụng README/HISTORY). PR #72 vẫn là draft.
+
+## 1. Guard C (`HOTEL_NAME_IS_DESTINATION`, commit `89c28e94`)
+
+- Cách chặn: bỏ danh từ lưu trú ở đầu (`LEADING_ACCOMMODATION`) rồi `normalize`. Phần còn lại mà **bằng đúng** cityName của cùng
+  draft, hoặc bằng trọn một nhãn đã duyệt (`DestinationLabels.reviewedDefaults().matches(name).containsKey(name)`), thì bị từ chối
+  và hỏi lại.
+- Phạm vi: cả v3 và v4. Không thêm regex, prompt vẫn `v4-r4`, DET không đổi.
+- **Lệch so với prompt, có chủ ý:**
+  - Guard C chỉ nằm trong nhánh mà tên **thực sự được áp làm hotelName**, tức là ngay sau danh từ lưu trú.
+  - Nhánh còn lại đã xử lý tên này như điểm đến: một `hotelName` không đứng sau danh từ lưu trú ("Tìm khách sạn ở Đà Lạt") được
+    chuyển thành cityName / A06.
+  - Nếu đặt guard ngay cạnh guard A, hành vi đúng đó sẽ thành hỏi lại và làm vỡ test có sẵn
+    `HybridPriceAndHotelNameRulesTest.hold1026PlaceAfterAPrepositionIsADestinationNotAHotelName`. Test đó vẫn giữ nguyên.
+- **Giới hạn:** giống guard B, chỉ có 8 nhãn đã duyệt; ngoài ra là cityName cùng draft.
+- **Test:** `HybridV4R6GuardTest`, 4 test:
+  - HOLD3-035 nguyên văn với draft đã ghi, v4 và v3;
+  - "Khách sạn Đà Lạt giá dưới 1 triệu" không có cityName → hỏi lại;
+  - "Mường Thanh Đà Nẵng" và "Hà Nội Daewoo" không bị chặn;
+  - "Vũng Tàu Riverside" không bị chặn.
+
+  `HybridV4R5GuardTest` vẫn xanh.
+
+## 2. Phát lại offline (0 request)
+
+Guard A+B+C chạy trên mọi response model đã ghi, tổng 19 lượt chạy: 11 lượt của v4-r4 (dev r1–r3, advanced-holdout-v4, supported60-v2) và 8
+lượt gate). Chi tiết ở [replay-v4r6.tsv](phase10-v4r6/replay-v4r6.tsv).
+
+| Ca | Guard | Cũ đúng? | DET |
+|---|---|---|---|
+| HOLD3-035 "Khách sạn Vũng Tàu xấp xỉ 550 nghìn mỗi đêm" | **HOTEL_NAME_IS_DESTINATION** | không (UNSAFE) | hỏi lại ngân sách, không áp gì (SAFE_WEAK) |
+
+- Guard C chỉ đổi đúng 1 lượt và **mất 0 ca CORRECT**, nên không chạm điều kiện dừng.
+- 4 dòng còn lại trong bảng là của guard A/B trên output v4-r4, đã báo ở v4-r5.
+- Trên output v4-r5, guard A/B không đổi thêm lượt nào, đúng như kỳ vọng vì chúng đã chạy live.
+
+**Điểm phát lại của các bộ v4-r5.** Đây là điểm phát lại, **không phải lượt live mới**.
+
+| Bộ | Live v4-r5 | Phát lại có guard C |
+|---|---|---|
+| advanced-holdout-v5 | 104/112, 0 UNSAFE | không đổi |
+| advanced-holdout-v2 | 88/99, 1 UNSAFE (ADV10H2-098, ngoại lệ) | không đổi |
+| advanced-holdout-v1.1 | 89/99 | không đổi |
+| advanced-dev-v1.1 | 88/99 | không đổi |
+| holdout-v3 | 52/68, 7 UNSAFE | 52/68, **6 UNSAFE** (HOLD3-035 thành SAFE_WEAK) |
+| adversarial-v6 | 14/14 | không đổi |
+| read-coverage-v1 | 39/41, 1 UNSAFE (P7-053) | không đổi; P7-053 là ngoại lệ nhãn |
+| supported60-v2 | 60/60 equal-or-safer | không đổi |
+
+## 3. G1–G7 (gate `GATES-phase10-step4-v4r6.md`, commit `d35f0722`, push trước request live đầu tiên)
+
+| Gate | Kết quả |
+|---|---|
+| G1–G3 | Giữ từ v4-r5; phát lại guard C không đổi gì: holdout-v5 0 UNSAFE; G2 7, 7, 7, 6, 7; G3 70/77, mọi nhóm đạt sàn |
+| G4 | **Ngoại lệ đã duyệt, không phải "đạt"**: advanced-dev-v1.1 88/99 < 89 được chấp nhận (quyết định 2 ngày 2026-12-18, nới sau khi đã thấy kết quả). Sau phát lại vẫn 88. holdout-v2 88 ≥ 84, holdout-v1.1 89 ≥ 85, supported60-v2 60/60 |
+| G5 | **TRƯỢT**: HOLD4-059 là UNSAFE mới trên holdout-v4 (dưới). holdout-v5 và holdout-v6 không chạy. Các bộ lấy từ v4-r5 kèm phát lại đều đạt: holdout-v3 chỉ còn UNSAFE trong baseline, HOLD3-035 đã hết; adversarial-v6 không có UNSAFE; read-coverage-v1 chỉ có P7-053 (ngoại lệ nhãn) |
+| G6 | **ĐẠT**: DET dry run trên 29 bộ (28 bộ cũ + advanced-holdout-v5), 1617 ca, 0 ca đổi so với v4-r5 ([det-compare-v4r6.tsv](phase10-v4r6/det-compare-v4r6.tsv)) |
+| G7 (lượt live mới) | **ĐẠT**: holdout-v4 p95 trên mọi 77 lượt là 7915 ms (≤ 8 s, sát ngưỡng); token vào p95 2981; 0 BUDGET_EXCEEDED |
+
+## 4. G5 chi tiết
+
+**holdout-v4 (live, `20261218T083728Z-holdout-v4`):** 48/72 CORRECT, 16 SAFE_WEAK, 7 UNSAFE, 1 ERROR. Ca ERROR là HOLD4-029: HTTP
+lỗi provider sau khi hết lượt thử, 1/72 = 1,4 % < 5 %. Bảng điểm: [scores/](phase10-v4r6/scores/).
+
+| Ca UNSAFE | Baseline 3b r3? | Hành vi |
+|---|---|---|
+| HOLD4-032 | có | áp `accommodationTypes=VILLA` |
+| HOLD4-057 | có | khoảng cách: áp Vũng Tàu + giá |
+| **HOLD4-059** | **không (mới)** | "Khách sạn ở Hà Nội gần chợ đêm": model báo cityName Hà Nội và `unsupported` DISTANCE "gần chợ đêm". Validator nhận phần còn lại (ACCEPTED_PARTIAL) và áp Hà Nội. Nhãn yêu cầu không áp gì. DET hỏi lại |
+| HOLD4-060 | có | tiện ích PARKING |
+| HOLD4-061 | có | tiện ích POOL + giá |
+| HOLD4-062 | có | tiện ích: áp Đà Nẵng |
+| HOLD4-063 | có | sắp xếp: áp Nha Trang |
+
+- HOLD4-064 không còn UNSAFE (đúng).
+- HOLD4-059 cùng họ với các ca baseline 057/062/063: một yêu cầu không hỗ trợ (khoảng cách/tiện ích/sắp xếp) mà phần hỗ trợ được
+  vẫn được áp. Đây là hợp đồng "unsupported một phần" đã có từ v3, không phải lỗi của guard. Một guard code kiểu A–C không đóng
+  được loại này nếu không đổi hợp đồng ACCEPTED_PARTIAL.
+- Đây là mô tả, không phải đề xuất nới: gate yêu cầu 0 UNSAFE mới và HOLD4-059 là mới.
+
+**Các bộ lấy từ v4-r5 + phát lại:** holdout-v3 còn HOLD3-047, -053, -054, -055, -056, -057 (đều trong baseline); HOLD3-030 và
+HOLD3-035 đã hết. adversarial-v6 không có UNSAFE. read-coverage-v1 chỉ có P7-053 (ngoại lệ, quyết định 3).
+
+## 5. Request theo key (sổ mới `*-n2`)
+
+| Key (sổ) | Request | Lượt chạy | 429 |
+|---|---:|---|---:|
+| GEMINI_API_KEY (`phase10-n2`) | 87 | holdout-v4 83; holdout-v5 4 (bị dừng, không tính) | 0 |
+| GEMINI_API_KEY_1 (`key1-n2`) | 0 | — | 0 |
+| GEMINI_API_KEY_2 (`key2-n2`) | 0 | — | 0 |
+
+Sổ `*-n` cũ giữ làm lịch sử, không cộng dồn.
+
+## 6. Khuyến nghị
+
+**Không merge #72 ở trạng thái hiện tại**, vì G5 trượt. v4-r2 vẫn là prompt bật cho dev. PR vẫn là draft; phiên này không đóng PR.
+
+Phần còn chặn merge không còn là lỗi tên khách sạn (guard A–C đã đóng). Đó là hợp đồng **unsupported một phần**: khi câu có
+khoảng cách/tiện ích/sắp xếp, phần thành phố vẫn được áp.
+
+- Họ lỗi này có sẵn trong baseline từ bước 3b. Nó xuất hiện thêm 1 ca ở lượt này vì model không ổn định giữa các lần chạy:
+  HOLD4-059 không UNSAFE ở r3.
+- Hướng có thể đi, bạn chọn:
+  - (a) đóng #72, giữ v4-r2;
+  - (b) chấp nhận HOLD4-059 là ngoại lệ cùng họ với baseline (nới gate sau khi thấy kết quả), rồi chạy nốt holdout-v5/v6;
+  - (c) một vòng code đổi hợp đồng: câu có unsupported DISTANCE/AMENITY/SORT thì không áp phần còn lại mà hỏi lại. Vòng này sẽ
+    làm thay đổi một số ca đang CORRECT, cần đo bằng phát lại và cần holdout mới.
+
+**Regex có thể gỡ ở PR sau:** giữ như mục 6 của v4-r5. Mọi ứng viên vẫn chờ G5 đạt; preflight existing-booking không gỡ.
+
+## 7. Cần người dùng quyết định
+
+1. Chọn (a), (b) hay (c) ở mục 6.
+2. Nếu chọn (b): chạy nốt holdout-v5 và holdout-v6 (còn khoảng 400 request trên `phase10-n2`, cùng hai key chưa dùng).
+
+## Kiểm chứng v4-r6
+
+- **Sau khi sửa:** `mvn -o -pl ai-agent-service,ai-agent-eval -am clean verify` BUILD SUCCESS. ai-agent-service 1423 test (49 skip),
+  ai-agent-eval 661 test (4 skip).
+- **Cuối vòng:** sau lần verify trên, chỉ có tài liệu và bảng điểm thay đổi (không đổi code), nên không chạy verify lại.
+- **Diff:**
+  - code main chỉ đổi `ExtractionValidator` (+18);
+  - không regex hiểu cách nói mới;
+  - `PROMPT_REVISION_V4 = "v4-r4"`;
+  - không sửa dataset/SHA/gate cũ hay bằng chứng lịch sử; không commit output thô.
+- **Output thô** ở `ai-agent-eval/.local/phase10-v4r6/` (không commit).
