@@ -14,11 +14,12 @@ import static org.assertj.core.api.Assertions.*;
 
 /**
  * Phase 10 step 3 batch 2 through the real orchestrator with a scripted offline model (plumbing only, nothing about real model
- * quality). For each retired sentence (reset R118, relative price R128, explicit ordinal pair R028, name pair R029/R030):
- * the regex resolver asks again; DETERMINISTIC answers that question and changes nothing; HYBRID v4 calls the model exactly
- * once and code applies RESET / the price operation / compare; a model failure keeps the regex question with nothing applied.
- * The forms kept because v4 has no reading with the same effect (R026/R027 comparisons, R124/R127 date shifts) stay on the
- * fast path with no model call.
+ * quality). For each retired sentence (reset R118, relative price R128): the regex resolver asks again; DETERMINISTIC answers
+ * that question and changes nothing; HYBRID v4 calls the model exactly once and code applies RESET / the price operation; a
+ * model failure keeps the regex question with nothing applied. The comparison grammar stays on the fast path with no model
+ * call: R026/R027 because v4 has no reading with the same effect, and the explicit ordinal pair and name pair (R028-R030)
+ * because they were restored after the batch 2 live probe (v4 read "rẻ hơn" / "giá và đánh giá" as an unsupported SORT and
+ * refused the whole sentence). The R124/R127 date shifts also stay.
  */
 class HybridV4RegexBatch2Test {
     static final String A = "11111111-1111-4111-8111-111111111111", B = "22222222-2222-4222-8222-222222222222";
@@ -62,10 +63,7 @@ class HybridV4RegexBatch2Test {
             "Bắt đầu tìm khách sạn mới", reset("Bắt đầu tìm khách sạn mới"),
             "Xóa các tiêu chí tìm kiếm trước", reset("Xóa các tiêu chí tìm kiếm trước"),
             "Giảm mức giá tối đa 200 nghìn", price("SUBTRACT", "maxPrice", 200000, "Giảm mức giá tối đa 200 nghìn"),
-            "Tăng mức giá tối thiểu 100 nghìn", price("ADD", "minPrice", 100000, "Tăng mức giá tối thiểu 100 nghìn"),
-            "So sánh khách sạn thứ nhất và thứ hai", compareDraft(ordinalRef(1, "thứ nhất"), ordinalRef(2, "thứ hai")),
-            "So sánh khách sạn số 2 và số 1", compareDraft(ordinalRef(2, "số 2"), ordinalRef(1, "số 1")),
-            "Khách sạn \"Synthetic A\" hay \"Synthetic B\" rẻ hơn?", compareDraft(nameRef("Synthetic A"), nameRef("Synthetic B")));
+            "Tăng mức giá tối thiểu 100 nghìn", price("ADD", "minPrice", 100000, "Tăng mức giá tối thiểu 100 nghìn"));
 
     @ParameterizedTest @ValueSource(strings = {"Tìm lại từ đầu", "Bắt đầu tìm khách sạn mới", "Xóa các tiêu chí tìm kiếm trước"})
     void resetSentencesAskUnderDeterministicAndV4ClearsEveryCriterion(String sentence) {
@@ -89,22 +87,6 @@ class HybridV4RegexBatch2Test {
         turn(f.hybridV4(RETIRED::get), "price", revision, sentence);
         assertThat(f.model.get()).isEqualTo(calls + 1);
         assertThat(f.store.findById("price").orElseThrow().criteria().confirmed(field).decimalValue()).isEqualByComparingTo(expected);
-    }
-    @ParameterizedTest @CsvSource(delimiter = '|', value = {
-            "So sánh khách sạn thứ nhất và thứ hai|A|B",
-            "So sánh khách sạn số 2 và số 1|B|A",
-            "Khách sạn \"Synthetic A\" hay \"Synthetic B\" rẻ hơn?|A|B"})
-    void comparisonPairAsksUnderDeterministicAndV4ComparesTheSameCards(String sentence, String first, String second) {
-        long revision = searched("compare");
-        regexAsks("compare", sentence);
-        var calls = f.model.get();
-        var result = turn(f.hybridV4(RETIRED::get), "compare", revision, sentence);
-        assertThat(f.model.get()).isEqualTo(calls + 1);
-        assertThat(result.answer().category()).as(result.answer().message()).isNotIn("SELECTION_REQUIRED", "NLU_CLARIFICATION");
-        String a = first.equals("A") ? A : B, b = second.equals("A") ? A : B;
-        assertThat(paths.stream().filter(p -> !p.contains("offers/page")).anyMatch(p -> p.contains(a))).isTrue();
-        assertThat(paths.stream().filter(p -> !p.contains("offers/page")).anyMatch(p -> p.contains(b))).isTrue();
-        assertThat(f.store.findById("compare").orElseThrow().selection()).as("a compare never selects").isNull();
     }
     /** DETERMINISTIC (the context agent without a model): the regex question, nothing applied, no READ. */
     @ParameterizedTest @MethodSource("retiredSentences")
@@ -142,8 +124,13 @@ class HybridV4RegexBatch2Test {
     }
     static List<String> retiredSentences() { return List.copyOf(new TreeSet<>(RETIRED.keySet())); }
 
-    /** Kept because v4 has no reading with the same effect: still understood by the grammar, no model call under HYBRID v4. */
-    @ParameterizedTest @ValueSource(strings = {"So sánh hai khách sạn đầu tiên", "So sánh hai khách sạn vừa tìm", "Khách sạn nào phù hợp hơn?"})
+    /**
+     * Kept (R026/R027, no v4 reading with the same effect) or restored after the live probe (R028 ordinal pair, R029/R030 name
+     * pair): still understood by the grammar, no model call under HYBRID v4.
+     */
+    @ParameterizedTest @ValueSource(strings = {"So sánh hai khách sạn đầu tiên", "So sánh hai khách sạn vừa tìm", "Khách sạn nào phù hợp hơn?",
+            "So sánh khách sạn thứ nhất và thứ hai", "So sánh khách sạn số 2 và số 1", "So sánh giá và đánh giá của khách sạn thứ hai với thứ nhất",
+            "Khách sạn \"Synthetic A\" hay \"Synthetic B\" rẻ hơn?", "Khách sạn Synthetic B hay Synthetic A rẻ hơn?"})
     void keptComparisonFormsStayOnTheFastPath(String sentence) {
         long revision = searched("kept");
         var calls = f.model.get();

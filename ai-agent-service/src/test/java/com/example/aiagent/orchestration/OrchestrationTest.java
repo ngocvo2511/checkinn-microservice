@@ -73,7 +73,7 @@ class OrchestrationTest {
     }
     /**
      * Phase 10 step 3 batch 2: HYBRID with contract v4 and a scripted model answering by the utterance it receives (null =
-     * provider failure). Drives the READ paths a retired comparison/reset/relative-price sentence now reaches through v4.
+     * provider failure). Drives the paths a retired reset/relative-price sentence now reaches through v4.
      */
     AgentOrchestrator hybridV4(Function<String, String> byUtterance) {
         var agent = new AgentOrchestrator(limits().withNlu(AgentProperties.Nlu.HYBRID), (request, control) -> {
@@ -87,12 +87,6 @@ class OrchestrationTest {
         }, registry, store, clock, meters, null, AgentOrchestrator.DEFAULT_MAX_CONCURRENT_MODEL_CALLS, true, true);
         agents.add(agent); return agent;
     }
-    /** A v4 compare draft with two item references, each {@link #ordinalRef} or {@link #nameRef}. */
-    static String compareDraft(String first, String second) {
-        return "{\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"compare\":[" + first + "," + second + "]}";
-    }
-    static String ordinalRef(int ordinal, String span) { return "{\"kind\":\"ORDINAL\",\"ordinal\":" + ordinal + ",\"span\":\"" + span + "\"}"; }
-    static String nameRef(String span) { return "{\"kind\":\"NAME\",\"span\":\"" + span + "\"}"; }
     static ChatResponse text(String text) { return ChatResponse.builder().aiMessage(AiMessage.from(text)).build(); }
     static ToolExecutionRequest proposal(String name, String args) { return ToolExecutionRequest.builder().id(UUID.randomUUID().toString()).name(name).arguments(args).build(); }
     static ChatResponse tools(ToolExecutionRequest... proposals) { return ChatResponse.builder().aiMessage(AiMessage.from(List.of(proposals))).build(); }

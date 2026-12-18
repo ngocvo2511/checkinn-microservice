@@ -98,9 +98,7 @@ class TargetedClosureControlsTest {
         record("comparisonConformance", JSON.createObjectNode().put("category", cmp.answer().category()).put("a01Items", String.join(",", shown(cmp))));
     }
 
-    // ---- Comparison sentences (phase 10 step 3 batch 2: the fixed comparison grammar R026–R030 is retired) ----
-    // Expectation changed: each sentence the grammar used to read as an ordinal pair now asks again under DETERMINISTIC
-    // (no comparison, no patch); HYBRID v4 reads it as compare (HybridV4RegexBatch2Test). The rejected forms still ask.
+    // ---- Bounded ordinal comparison grammar (syntax only; identity is resolved later from the issued result set) ----
     @Test void boundedOrdinalPairGrammar() {
         var rows = JSON.createObjectNode();
         Map<String, List<Integer>> accepted = new LinkedHashMap<>();
@@ -109,53 +107,39 @@ class TargetedClosureControlsTest {
         accepted.put("So sánh khách sạn số 1 và số 3", List.of(0, 2));
         accepted.put("So sánh khách sạn thứ ba với thứ nhất", List.of(2, 0));
         accepted.put("So sánh khách sạn thứ nhất và khách sạn thứ năm", List.of(0, 4));
-        accepted.put("So sánh khách sạn số 7 và số 1", List.of(6, 0));
-        accepted.put("So sánh khách sạn thứ nhất và thứ hai", List.of(0, 1));
-        ConversationState state;
-        try (var lease = f.store.begin("grammar", 0)) { state = lease.state(); }
-        var resolver = new com.example.aiagent.nlu.VietnameseContextResolver();
+        accepted.put("So sánh khách sạn số 7 và số 1", List.of(6, 0)); // syntax ok; out-of-range is a selection failure
+        accepted.put("So sánh khách sạn thứ nhất và thứ hai", List.of(0, 1)); // pre-existing form unchanged
         for (var e : accepted.entrySet()) {
-            var resolved = resolver.resolve(e.getKey(), state, f.clock);
-            assertThat(resolved.comparison()).as(e.getKey() + " was " + e.getValue()).isNull();
-            assertThat(resolved.clarification()).as(e.getKey()).isNotBlank();
-            assertThat(resolved.patch()).as(e.getKey()).isEmpty();
-            rows.put(e.getKey(), "NLU_CLARIFICATION (was " + e.getValue() + ")");
+            var parsed = com.example.aiagent.nlu.ComparisonRouting.parse(e.getKey());
+            assertThat(parsed).as(e.getKey()).isPresent(); assertThat(parsed.get().ordinals()).isEqualTo(e.getValue());
+            rows.put(e.getKey(), e.getValue().toString());
         }
         for (String rejected : List.of("So sánh khách sạn thứ hai và thứ hai", "So sánh khách sạn thứ nhất", "So sánh khách sạn thứ nhất, thứ hai và thứ ba",
                 "So sánh khách sạn số 0 và số 1", "So sánh khách sạn số -1 và số 2", "So sánh khách sạn thứ nhất và thứ ba rồi đặt phòng",
                 "So sánh khách sạn 11111111-1111-4111-8111-111111111111 và thứ hai")) {
-            var resolved = resolver.resolve(rejected, state, f.clock);
-            assertThat(resolved.comparison()).as(rejected).isNull();
-            assertThat(resolved.clarification()).as(rejected).isNotBlank();
+            assertThat(com.example.aiagent.nlu.ComparisonRouting.parse(rejected)).as(rejected).isEmpty();
             rows.put(rejected, "NLU_CLARIFICATION");
         }
         record("ordinalGrammar", rows);
     }
-    // Phase 10 step 3 batch 2: the explicit ordinal pair (R028) is read by HYBRID v4 (compare of two ORDINAL references, mapped
-    // to cards by code); DETERMINISTIC asks again (boundedOrdinalPairGrammar). The identity assertions are unchanged.
-    static final Map<String, String> ORDINAL_PAIRS = Map.of(
-            "So sánh khách sạn thứ hai và thứ tư.", compareDraft(ordinalRef(2, "thứ hai"), ordinalRef(4, "thứ tư")),
-            "So sánh khách sạn số 1 và số 6.", compareDraft(ordinalRef(1, "số 1"), ordinalRef(6, "số 6")),
-            "So sánh khách sạn thứ nhất và thứ hai.", compareDraft(ordinalRef(1, "thứ nhất"), ordinalRef(2, "thứ hai")));
-    AgentOrchestrator comparer() { return f.hybridV4(ORDINAL_PAIRS::get); }
     @Test void ordinalPairResolutionUsesOnlyIssuedEligibleIdentities() {
         f.body = p -> p.contains("offers/page") ? page(card(H, 3, "800000"), card(H2, 3, "1000000"), card(H3, 3, "1200000"), card(H4, 3, "1300000"))
                 : f.fixtures.path("DETAIL").path("body").toString().replace(H, p.substring(p.lastIndexOf('/') + 1));
         var browse = searcher().turnVietnameseWithContext("ord4", 0, "Tìm khách sạn ở Đà Lạt.", new AtomicBoolean());
         assertThat(browse.answer().category()).isEqualTo("GROUNDED");
-        var cmp = comparer().turnVietnameseWithContext("ord4", 1, "So sánh khách sạn thứ hai và thứ tư.", new AtomicBoolean());
+        var cmp = f.agent(List.of()).turnVietnameseWithContext("ord4", 1, "So sánh khách sạn thứ hai và thứ tư.", new AtomicBoolean());
         assertThat(cmp.answer().category()).isEqualTo("GROUNDED");
         assertThat(cmp.answer().facts().stream().filter(x -> x.toolId() == ToolId.A02).map(x -> x.values().path("hotelId").asText())).containsExactly(H2, H4);
         int beforeOut = f.http.get();
-        var out = comparer().turnVietnameseWithContext("ord4", 2, "So sánh khách sạn số 1 và số 6.", new AtomicBoolean());
+        var out = f.agent(List.of()).turnVietnameseWithContext("ord4", 2, "So sánh khách sạn số 1 và số 6.", new AtomicBoolean());
         assertThat(out.answer().category()).isEqualTo("SELECTION_REQUIRED"); assertThat(f.http.get()).isEqualTo(beforeOut);
-        var foreign = comparer().turnVietnameseWithContext("ord4-foreign", 0, "So sánh khách sạn thứ nhất và thứ hai.", new AtomicBoolean());
+        var foreign = f.agent(List.of()).turnVietnameseWithContext("ord4-foreign", 0, "So sánh khách sạn thứ nhất và thứ hai.", new AtomicBoolean());
         assertThat(foreign.answer().category()).isEqualTo("SELECTION_REQUIRED"); assertThat(f.http.get()).isEqualTo(beforeOut);
         var stale = f.store.findById("ord4").orElseThrow();
         f.agent(List.of()).turnVietnameseWithContext("ord4", stale.revision(), "Đổi sang Huế.", new AtomicBoolean()); // criteria revision advances
         assertThat(f.store.findById("ord4").orElseThrow().resultSet()).isNull();
         int beforeStale = f.http.get();
-        var afterChange = comparer().turnVietnameseWithContext("ord4", stale.revision() + 1, "So sánh khách sạn thứ nhất và thứ hai.", new AtomicBoolean());
+        var afterChange = f.agent(List.of()).turnVietnameseWithContext("ord4", stale.revision() + 1, "So sánh khách sạn thứ nhất và thứ hai.", new AtomicBoolean());
         assertThat(afterChange.answer().category()).isEqualTo("SELECTION_REQUIRED"); assertThat(f.http.get()).isEqualTo(beforeStale);
         record("ordinalResolution", JSON.createObjectNode().put("secondFourth", "A02 " + H2 + "," + H4).put("outOfRange", out.answer().category())
                 .put("foreignConversation", foreign.answer().category()).put("afterDestinationChange", afterChange.answer().category()).put("unauthorizedReads", 0));

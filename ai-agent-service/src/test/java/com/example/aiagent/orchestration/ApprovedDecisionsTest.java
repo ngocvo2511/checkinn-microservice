@@ -1,7 +1,6 @@
 package com.example.aiagent.orchestration;
 
 import com.example.aiagent.model.FakeLlmProviderAdapter;
-import com.example.aiagent.nlu.VietnameseContextResolver;
 import com.example.aiagent.tools.ToolId;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.time.*;
@@ -83,7 +82,7 @@ class ApprovedDecisionsTest {
         result = turn(searchAgent(), "strict2", 0, "Tìm khách sạn ở Nha Trang giá tham khảo dưới 1 triệu.");
         var state = f.store.findById("strict2").orElseThrow();
         assertThat(result.answer().facts().getFirst().values().path("items")).hasSize(1);
-        assertThat(state.resultSet().resolve(state, f.clock, List.of(0, 1))).isEmpty();
+        assertThat(state.resultSet().resolve(state, f.clock, List.of(0, 1), List.of())).isEmpty();
         assertThat(state.criteria().confirmed("maxPrice").asInt()).isEqualTo(1000000); // no rounding/subtract-one trick
         assertThat(state.criteria().confirmed("referencePriceExclusive").asBoolean()).isTrue();
     }
@@ -100,33 +99,14 @@ class ApprovedDecisionsTest {
         assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.EMPTY);
         assertThat(f.store.findById("empty").orElseThrow().resultSet()).isNull();
     }
-    /** Phase 10 step 3 batch 2: retired comparison sentences and the v4 compare draft the scripted model returns for them. */
-    static final Map<String, String> RETIRED_COMPARISONS = Map.of(
-            "So sánh khách sạn thứ nhất và thứ hai.", compareDraft(ordinalRef(1, "thứ nhất"), ordinalRef(2, "thứ hai")),
-            "Khách sạn \"Synthetic A\" hay \"Synthetic B\" rẻ hơn?", compareDraft(nameRef("Synthetic A"), nameRef("Synthetic B")));
-    /** The public context path with HYBRID v4 (the internal turnVietnamese path has no model). */
-    AgentOrchestrator.Result v4Turn(String id, String input) {
-        return f.hybridV4(RETIRED_COMPARISONS::get).turnVietnameseWithContext(id, 1, input, new AtomicBoolean());
-    }
-    /** DETERMINISTIC (the resolver alone, nothing committed): the retired sentence asks again with no comparison or patch. */
-    void assertRetiredComparisonAsks(String input, String id) {
-        var resolved = new VietnameseContextResolver().resolve(input, f.store.findById(id).orElseThrow(), f.clock);
-        assertThat(resolved.comparison()).as(input).isNull();
-        assertThat(resolved.clarification()).as(input).isNotBlank();
-        assertThat(resolved.patch()).as(input).isEmpty();
-    }
     @ParameterizedTest @ValueSource(strings = {"So sánh hai khách sạn đầu tiên.", "So sánh khách sạn thứ nhất và thứ hai.", "So sánh giá và đánh giá của hai khách sạn vừa tìm.", "So sánh hai khách sạn đó.", "Khách sạn nào phù hợp hơn?", "Khách sạn \"Synthetic A\" hay \"Synthetic B\" rẻ hơn?"})
     void comparisonRefreshesAfterInventoryExpires(String input) {
         assertThat(browse("compare").semantics().status()).isEqualTo(ResponseSemantics.Status.ANSWER);
         f.clock.advance(Duration.ofSeconds(31)); browseBody(900000);
-        // Phase 10 step 3 batch 2: an explicit ordinal pair (R028) or a pair of names (R029) asks again under DETERMINISTIC and
-        // is read by HYBRID v4 as compare; the same refreshed comparison follows (one model request instead of none).
-        boolean retired = RETIRED_COMPARISONS.containsKey(input);
-        if (retired) assertRetiredComparisonAsks(input, "compare");
-        var result = retired ? v4Turn("compare", input) : turn(f.agent(List.of()), "compare", 1, input);
+        var result = turn(f.agent(List.of()), "compare", 1, input);
         assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.ANSWER);
         assertThat(result.budget().httpAttempts()).isEqualTo(3); assertThat(result.budget().toolRounds()).isEqualTo(2);
-        assertThat(result.budget().toolProposals()).isEqualTo(3); assertThat(result.budget().modelRequests()).isEqualTo(retired ? 1 : 0);
+        assertThat(result.budget().toolProposals()).isEqualTo(3); assertThat(result.budget().modelRequests()).isZero();
         var page = result.answer().facts().stream().filter(v -> v.toolId() == ToolId.A01).findFirst().orElseThrow();
         assertThat(page.values().at("/items/0/baseOfferObservation/unitPrice").asInt()).isEqualTo(900000);
         assertThat(page.values().at("/items/0/baseOfferObservation/availableRooms").isNull()).isTrue();
@@ -158,7 +138,7 @@ class ApprovedDecisionsTest {
     @Test void crossSessionIdentityCannotResolve() {
         browse("a"); var state = f.store.findById("a").orElseThrow();
         var other = new ConversationState("b", 1, 0, List.of(), state.criteria(), List.of(), state.lastActivity(), state.expiresAt());
-        assertThat(state.resultSet().resolve(other, f.clock, List.of(0, 1))).isEmpty();
+        assertThat(state.resultSet().resolve(other, f.clock, List.of(0, 1), List.of())).isEmpty();
     }
     @ParameterizedTest @ValueSource(ints = {503, 504})
     void partialDetailNeverUsesOldOtherHotelPrice(int status) {
@@ -346,11 +326,7 @@ class ApprovedDecisionsTest {
             } catch (Exception e) { throw new AssertionError(e); }
         };
         browse("names");
-        // Phase 10 step 3 batch 2: the name pair (R029) asks again under DETERMINISTIC; under HYBRID v4 the NAME reference
-        // matching two cards is not resolved either (same SELECTION_REQUIRED, no READ).
-        String input = "Khách sạn \"Synthetic A\" hay \"Synthetic B\" rẻ hơn?";
-        assertRetiredComparisonAsks(input, "names");
-        var result = v4Turn("names", input);
+        var result = turn(f.agent(List.of()), "names", 1, "Khách sạn \"Synthetic A\" hay \"Synthetic B\" rẻ hơn?");
         assertThat(result.answer().category()).isEqualTo("SELECTION_REQUIRED"); assertThat(result.budget().httpAttempts()).isZero();
     }
     @Test void freshSearchMissingSelectedOffersDoesNotUseDetailsAsOfferPrices() {

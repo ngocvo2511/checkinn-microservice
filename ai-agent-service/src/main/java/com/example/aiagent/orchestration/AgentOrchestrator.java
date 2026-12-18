@@ -620,7 +620,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                     ordinals.add(ordinal);
                 }
                 return new HybridStep(new VietnameseContextResolver.Resolution(Map.of(), false, false, null, null,
-                        new ComparisonRouting.Reference(ordinals), null), null, false, List.of(), Map.of(), null, true, false);
+                        new ComparisonRouting.Reference(ordinals, List.of()), null), null, false, List.of(), Map.of(), null, true, false);
             }
             case QUESTION -> {
                 var target = outcome.refs() == null ? null : outcome.refs().target();
@@ -1085,7 +1085,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                 if (plan.clarification() != null) { answer = plan.clarification(); completed = true; break; }
                 if (plan.comparison() != null) {
                     var identities = previous.resultSet() == null ? List.<ResultSetReferences.Identity>of()
-                            : previous.resultSet().resolve(previous, clock, plan.comparison().ordinals());
+                            : previous.resultSet().resolve(previous, clock, plan.comparison().ordinals(), plan.comparison().names());
                     if (identities.isEmpty()) answer = new GroundingGate.Answer("SELECTION_REQUIRED",
                             "Không xác minh được hai lựa chọn còn hiệu lực; bạn tìm lại hoặc chọn lại hai khách sạn.", List.of());
                     else answer = freshComparison(identities, criteria, evidence, budget, executed, observations);
