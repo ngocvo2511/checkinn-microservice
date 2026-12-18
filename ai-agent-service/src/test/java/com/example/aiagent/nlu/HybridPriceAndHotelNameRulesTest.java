@@ -120,7 +120,7 @@ class HybridPriceAndHotelNameRulesTest {
         var before = check(sentence, draft("CRITERIA", "SEARCH", "{" + city("Nha Trang", "Nha Trang") + ",\"maxPrice\":" + slot(800000, "800k/đêm", false) + "}", "null", "[]"));
         assertThat(decimal(before, "minPrice")).isEqualByComparingTo("640000");
         assertThat(decimal(before, "maxPrice")).isEqualByComparingTo("960000");
-        var both = check(sentence, draft("CRITERIA", "SEARCH", "{\"minPrice\":" + slot(800000, "tầm 800k", false) + ",\"maxPrice\":" + slot(800000, "tầm 800k", false) + "}", "null", "[]"));
+        var both = check(sentence, draft("CRITERIA", "SEARCH", "{" + city("Nha Trang", "Nha Trang") + ",\"minPrice\":" + slot(800000, "tầm 800k", false) + ",\"maxPrice\":" + slot(800000, "tầm 800k", false) + "}", "null", "[]"));
         assertThat(decimal(both, "maxPrice")).isEqualByComparingTo("960000");
     }
     @Test void modelNeverPicksTheBoundsOfAnApproximateAmount() {
@@ -131,10 +131,10 @@ class HybridPriceAndHotelNameRulesTest {
         assertThat(check(sentence, draft("CRITERIA", "SEARCH", "{" + city("Nha Trang", "Nha Trang") + "}", "null", "[]")).reason()).isEqualTo("UNREPORTED_PRICE");
     }
     @Test void approximateRoundingAccentlessAndMillionForms() {
-        var million = check("Ở Đà Lạt khoảng 1,5 triệu mỗi đêm", draft("CRITERIA", "SEARCH", "{\"maxPrice\":" + slot(1500000, "khoảng 1,5 triệu mỗi đêm", false) + "}", "null", "[]"));
+        var million = check("Ở Đà Lạt khoảng 1,5 triệu mỗi đêm", draft("CRITERIA", "SEARCH", "{" + city("Đà Lạt", "Đà Lạt") + ",\"maxPrice\":" + slot(1500000, "khoảng 1,5 triệu mỗi đêm", false) + "}", "null", "[]"));
         assertThat(decimal(million, "minPrice")).isEqualByComparingTo("1200000");
         assertThat(decimal(million, "maxPrice")).isEqualByComparingTo("1800000");
-        var accentless = check("o da lat tam 333k/dem", draft("CRITERIA", "SEARCH", "{\"maxPrice\":" + slot(333000, "tam 333k/dem", false) + "}", "null", "[]"));
+        var accentless = check("o da lat tam 333k/dem", draft("CRITERIA", "SEARCH", "{" + city("da lat", "da lat") + ",\"maxPrice\":" + slot(333000, "tam 333k/dem", false) + "}", "null", "[]"));
         assertThat(decimal(accentless, "minPrice")).isEqualByComparingTo("270000");
         assertThat(decimal(accentless, "maxPrice")).isEqualByComparingTo("400000");
     }
@@ -153,37 +153,37 @@ class HybridPriceAndHotelNameRulesTest {
     // --- HYBRID validator: direction ---------------------------------------------------------------------------------
     @Test void directionWordsDecideTheField() {
         String max = "Ở Đà Lạt giá không quá 1,5 triệu mỗi đêm";
-        assertThat(decimal(check(max, draft("CRITERIA", "SEARCH", "{\"maxPrice\":" + slot(1500000, "không quá 1,5 triệu", false) + "}", "null", "[]")), "maxPrice")).isEqualByComparingTo("1500000");
+        assertThat(decimal(check(max, draft("CRITERIA", "SEARCH", "{" + city("Đà Lạt", "Đà Lạt") + ",\"maxPrice\":" + slot(1500000, "không quá 1,5 triệu", false) + "}", "null", "[]")), "maxPrice")).isEqualByComparingTo("1500000");
         // Direction word right before the span is read from the sentence.
-        assertThat(decimal(check(max, draft("CRITERIA", "SEARCH", "{\"maxPrice\":" + slot(1500000, "1,5 triệu mỗi đêm", false) + "}", "null", "[]")), "maxPrice")).isEqualByComparingTo("1500000");
-        assertThat(decimal(check("Ở Đà Lạt từ 1 triệu/đêm", draft("CRITERIA", "SEARCH", "{\"minPrice\":" + slot(1000000, "từ 1 triệu/đêm", false) + "}", "null", "[]")), "minPrice")).isEqualByComparingTo("1000000");
-        assertThat(decimal(check("Ở Đà Lạt trên 1 triệu mỗi đêm", draft("CRITERIA", "SEARCH", "{\"minPrice\":" + slot(1000000, "trên 1 triệu", false) + "}", "null", "[]")), "minPrice")).isEqualByComparingTo("1000000");
-        assertThat(decimal(check("Ở Đà Lạt ít nhất 700k/đêm", draft("CRITERIA", "SEARCH", "{\"minPrice\":" + slot(700000, "ít nhất 700k", false) + "}", "null", "[]")), "minPrice")).isEqualByComparingTo("700000");
-        assertThat(decimal(check("Ở Đà Lạt 2 triệu mỗi đêm trở xuống", draft("CRITERIA", "SEARCH", "{\"maxPrice\":" + slot(2000000, "2 triệu mỗi đêm", false) + "}", "null", "[]")), "maxPrice")).isEqualByComparingTo("2000000");
-        assertThat(decimal(check("Ở Đà Lạt 1 triệu/đêm trở lên", draft("CRITERIA", "SEARCH", "{\"minPrice\":" + slot(1000000, "1 triệu/đêm trở lên", false) + "}", "null", "[]")), "minPrice")).isEqualByComparingTo("1000000");
+        assertThat(decimal(check(max, draft("CRITERIA", "SEARCH", "{" + city("Đà Lạt", "Đà Lạt") + ",\"maxPrice\":" + slot(1500000, "1,5 triệu mỗi đêm", false) + "}", "null", "[]")), "maxPrice")).isEqualByComparingTo("1500000");
+        assertThat(decimal(check("Ở Đà Lạt từ 1 triệu/đêm", draft("CRITERIA", "SEARCH", "{" + city("Đà Lạt", "Đà Lạt") + ",\"minPrice\":" + slot(1000000, "từ 1 triệu/đêm", false) + "}", "null", "[]")), "minPrice")).isEqualByComparingTo("1000000");
+        assertThat(decimal(check("Ở Đà Lạt trên 1 triệu mỗi đêm", draft("CRITERIA", "SEARCH", "{" + city("Đà Lạt", "Đà Lạt") + ",\"minPrice\":" + slot(1000000, "trên 1 triệu", false) + "}", "null", "[]")), "minPrice")).isEqualByComparingTo("1000000");
+        assertThat(decimal(check("Ở Đà Lạt ít nhất 700k/đêm", draft("CRITERIA", "SEARCH", "{" + city("Đà Lạt", "Đà Lạt") + ",\"minPrice\":" + slot(700000, "ít nhất 700k", false) + "}", "null", "[]")), "minPrice")).isEqualByComparingTo("700000");
+        assertThat(decimal(check("Ở Đà Lạt 2 triệu mỗi đêm trở xuống", draft("CRITERIA", "SEARCH", "{" + city("Đà Lạt", "Đà Lạt") + ",\"maxPrice\":" + slot(2000000, "2 triệu mỗi đêm", false) + "}", "null", "[]")), "maxPrice")).isEqualByComparingTo("2000000");
+        assertThat(decimal(check("Ở Đà Lạt 1 triệu/đêm trở lên", draft("CRITERIA", "SEARCH", "{" + city("Đà Lạt", "Đà Lạt") + ",\"minPrice\":" + slot(1000000, "1 triệu/đêm trở lên", false) + "}", "null", "[]")), "minPrice")).isEqualByComparingTo("1000000");
     }
     @Test void reversedOrMissingDirectionIsRejected() {
-        assertThat(check("Ở Đà Lạt từ 1 triệu/đêm", draft("CRITERIA", "SEARCH", "{\"maxPrice\":" + slot(1000000, "từ 1 triệu/đêm", false) + "}", "null", "[]")).reason()).isEqualTo("PRICE_DIRECTION");
-        assertThat(check("Ở Đà Lạt tối đa 1 triệu/đêm", draft("CRITERIA", "SEARCH", "{\"minPrice\":" + slot(1000000, "tối đa 1 triệu", false) + "}", "null", "[]")).reason()).isEqualTo("PRICE_DIRECTION");
-        assertThat(check("Ở Đà Lạt 1 triệu/đêm trở lên", draft("CRITERIA", "SEARCH", "{\"maxPrice\":" + slot(1000000, "1 triệu/đêm", false) + "}", "null", "[]")).reason()).isEqualTo("PRICE_DIRECTION");
-        assertThat(check("Ở Đà Lạt giá 1 triệu mỗi đêm", draft("CRITERIA", "SEARCH", "{\"maxPrice\":" + slot(1000000, "1 triệu mỗi đêm", false) + "}", "null", "[]")).reason()).isEqualTo("PRICE_DIRECTION");
-        assertThat(check("Ở Đà Lạt từ 500k trở xuống mỗi đêm", draft("CRITERIA", "SEARCH", "{\"maxPrice\":" + slot(500000, "từ 500k trở xuống", false) + "}", "null", "[]")).reason()).isEqualTo("PRICE_DIRECTION");
+        assertThat(check("Ở Đà Lạt từ 1 triệu/đêm", draft("CRITERIA", "SEARCH", "{" + city("Đà Lạt", "Đà Lạt") + ",\"maxPrice\":" + slot(1000000, "từ 1 triệu/đêm", false) + "}", "null", "[]")).reason()).isEqualTo("PRICE_DIRECTION");
+        assertThat(check("Ở Đà Lạt tối đa 1 triệu/đêm", draft("CRITERIA", "SEARCH", "{" + city("Đà Lạt", "Đà Lạt") + ",\"minPrice\":" + slot(1000000, "tối đa 1 triệu", false) + "}", "null", "[]")).reason()).isEqualTo("PRICE_DIRECTION");
+        assertThat(check("Ở Đà Lạt 1 triệu/đêm trở lên", draft("CRITERIA", "SEARCH", "{" + city("Đà Lạt", "Đà Lạt") + ",\"maxPrice\":" + slot(1000000, "1 triệu/đêm", false) + "}", "null", "[]")).reason()).isEqualTo("PRICE_DIRECTION");
+        assertThat(check("Ở Đà Lạt giá 1 triệu mỗi đêm", draft("CRITERIA", "SEARCH", "{" + city("Đà Lạt", "Đà Lạt") + ",\"maxPrice\":" + slot(1000000, "1 triệu mỗi đêm", false) + "}", "null", "[]")).reason()).isEqualTo("PRICE_DIRECTION");
+        assertThat(check("Ở Đà Lạt từ 500k trở xuống mỗi đêm", draft("CRITERIA", "SEARCH", "{" + city("Đà Lạt", "Đà Lạt") + ",\"maxPrice\":" + slot(500000, "từ 500k trở xuống", false) + "}", "null", "[]")).reason()).isEqualTo("PRICE_DIRECTION");
         // v4 (decision 08/12/2026): "dưới X" right before the span is an upper bound, never a lower one.
-        assertThat(check("Ở Đà Lạt dưới 1 triệu mỗi đêm", draft("CRITERIA", "SEARCH", "{\"maxPrice\":" + slot(1000000, "1 triệu mỗi đêm", false) + "}", "null", "[]")).kind()).isEqualTo(ExtractionValidator.Kind.ACCEPTED);
-        assertThat(check("Ở Đà Lạt dưới 1 triệu mỗi đêm", draft("CRITERIA", "SEARCH", "{\"minPrice\":" + slot(1000000, "dưới 1 triệu", false) + "}", "null", "[]")).reason()).isEqualTo("PRICE_DIRECTION");
+        assertThat(check("Ở Đà Lạt dưới 1 triệu mỗi đêm", draft("CRITERIA", "SEARCH", "{" + city("Đà Lạt", "Đà Lạt") + ",\"maxPrice\":" + slot(1000000, "1 triệu mỗi đêm", false) + "}", "null", "[]")).kind()).isEqualTo(ExtractionValidator.Kind.ACCEPTED);
+        assertThat(check("Ở Đà Lạt dưới 1 triệu mỗi đêm", draft("CRITERIA", "SEARCH", "{" + city("Đà Lạt", "Đà Lạt") + ",\"minPrice\":" + slot(1000000, "dưới 1 triệu", false) + "}", "null", "[]")).reason()).isEqualTo("PRICE_DIRECTION");
     }
     @Test void rangesNeedBothBoundsAndAnOrder() {
         String sentence = "Ở Huế giá từ 500 nghìn đến 1 triệu một đêm";
         String span = "từ 500 nghìn đến 1 triệu";
-        var ok = check(sentence, draft("CRITERIA", "SEARCH", "{\"minPrice\":" + slot(500000, span, false) + ",\"maxPrice\":" + slot(1000000, span, false) + "}", "null", "[]"));
+        var ok = check(sentence, draft("CRITERIA", "SEARCH", "{" + city("Huế", "Huế") + ",\"minPrice\":" + slot(500000, span, false) + ",\"maxPrice\":" + slot(1000000, span, false) + "}", "null", "[]"));
         assertThat(decimal(ok, "minPrice")).isEqualByComparingTo("500000");
         assertThat(decimal(ok, "maxPrice")).isEqualByComparingTo("1000000");
-        var dash = check("Ở Huế 500k-1 triệu/đêm", draft("CRITERIA", "SEARCH", "{\"minPrice\":" + slot(500000, "500k-1 triệu", false) + ",\"maxPrice\":" + slot(1000000, "500k-1 triệu", false) + "}", "null", "[]"));
+        var dash = check("Ở Huế 500k-1 triệu/đêm", draft("CRITERIA", "SEARCH", "{" + city("Huế", "Huế") + ",\"minPrice\":" + slot(500000, "500k-1 triệu", false) + ",\"maxPrice\":" + slot(1000000, "500k-1 triệu", false) + "}", "null", "[]"));
         assertThat(decimal(dash, "maxPrice")).isEqualByComparingTo("1000000");
-        assertThat(check(sentence, draft("CRITERIA", "SEARCH", "{\"maxPrice\":" + slot(1000000, span, false) + "}", "null", "[]")).reason()).isEqualTo("PRICE_DIRECTION");
-        assertThat(check(sentence, draft("CRITERIA", "SEARCH", "{\"minPrice\":" + slot(1000000, span, false) + ",\"maxPrice\":" + slot(500000, span, false) + "}", "null", "[]")).reason()).isEqualTo("NUMBER_MISMATCH");
+        assertThat(check(sentence, draft("CRITERIA", "SEARCH", "{" + city("Huế", "Huế") + ",\"maxPrice\":" + slot(1000000, span, false) + "}", "null", "[]")).reason()).isEqualTo("PRICE_DIRECTION");
+        assertThat(check(sentence, draft("CRITERIA", "SEARCH", "{" + city("Huế", "Huế") + ",\"minPrice\":" + slot(1000000, span, false) + ",\"maxPrice\":" + slot(500000, span, false) + "}", "null", "[]")).reason()).isEqualTo("NUMBER_MISMATCH");
         // Written min > max: nothing applied (the criteria validator refuses it).
-        var reversed = check("Ở Huế giá từ 2 triệu đến 1 triệu một đêm", draft("CRITERIA", "SEARCH", "{\"minPrice\":" + slot(2000000, "từ 2 triệu đến 1 triệu", false)
+        var reversed = check("Ở Huế giá từ 2 triệu đến 1 triệu một đêm", draft("CRITERIA", "SEARCH", "{" + city("Huế", "Huế") + ",\"minPrice\":" + slot(2000000, "từ 2 triệu đến 1 triệu", false)
                 + ",\"maxPrice\":" + slot(1000000, "từ 2 triệu đến 1 triệu", false) + "}", "null", "[]"));
         assertThat(reversed.kind()).isIn(ExtractionValidator.Kind.INVALID_CRITERIA, ExtractionValidator.Kind.REJECTED);
         assertThat(reversed.patch()).isEmpty();
@@ -209,11 +209,13 @@ class HybridPriceAndHotelNameRulesTest {
     @Test void nameRightAfterAnAccommodationNounStaysAHotelName() {
         for (var entry : Map.of("Tìm khách sạn Mường Thanh ở Đà Lạt", "Mường Thanh", "Đặt phòng resort Sao Biển giúp mình", "Sao Biển",
                 "Tìm ks tên Hoa Hồng ở Huế", "Hoa Hồng", "Homestay Mây Ngàn ở Sa Pa", "Mây Ngàn", "Nhà nghỉ Bình An", "Bình An").entrySet()) {
-            var o = check(entry.getKey(), draft("CRITERIA", "SEARCH", "{\"hotelName\":" + slot(entry.getValue(), entry.getValue(), false) + "}", "null", "[]"));
+            // v4-r5 guard B: a reviewed destination named in the sentence is reported too (otherwise asked again).
+            String place = entry.getKey().contains("Đà Lạt") ? "Đà Lạt" : entry.getKey().contains("Huế") ? "Huế" : null;
+            var o = check(entry.getKey(), draft("CRITERIA", "SEARCH", "{" + (place == null ? "" : city(place, place) + ",") + "\"hotelName\":" + slot(entry.getValue(), entry.getValue(), false) + "}", "null", "[]"));
             assertThat(o.kind()).as(entry.getKey()).isEqualTo(ExtractionValidator.Kind.ACCEPTED);
             assertThat(value(o, "hotelName")).as(entry.getKey()).isEqualTo(entry.getValue());
         }
-        var withNoun = check("Tìm khách sạn Mường Thanh ở Đà Lạt", draft("CRITERIA", "SEARCH", "{\"hotelName\":" + slot("Khách sạn Mường Thanh", "khách sạn Mường Thanh", false) + "}", "null", "[]"));
+        var withNoun = check("Tìm khách sạn Mường Thanh ở Đà Lạt", draft("CRITERIA", "SEARCH", "{" + city("Đà Lạt", "Đà Lạt") + ",\"hotelName\":" + slot("Khách sạn Mường Thanh", "khách sạn Mường Thanh", false) + "}", "null", "[]"));
         assertThat(value(withNoun, "hotelName")).isEqualTo("Khách sạn Mường Thanh");
         assertThat(ExtractionValidator.hotelNamePosition("Mường Thanh", ExtractionValidator.normalize("Khách sạn ở Mường Thanh"))).isFalse();
     }
@@ -241,7 +243,7 @@ class HybridPriceAndHotelNameRulesTest {
         assertThat(whole.patch()).isEmpty();
     }
     @Test void criteriaStateKeepsTheApproximateRangeValid() {
-        var o = check("Tìm khách sạn ở Nha Trang tầm 800k/đêm", draft("CRITERIA", "SEARCH", "{\"maxPrice\":" + slot(800000, "tầm 800k/đêm", false) + "}", "null", "[]"));
+        var o = check("Tìm khách sạn ở Nha Trang tầm 800k/đêm", draft("CRITERIA", "SEARCH", "{" + city("Nha Trang", "Nha Trang") + ",\"maxPrice\":" + slot(800000, "tầm 800k/đêm", false) + "}", "null", "[]"));
         var next = SearchCriteriaState.empty().update(o.patch(), CLOCK);
         assertThat(next.confirmed("minPrice").decimalValue()).isEqualByComparingTo("640000");
         assertThat(next.confirmed("maxPrice").decimalValue()).isEqualByComparingTo("960000");
@@ -311,17 +313,20 @@ class HybridPriceAndHotelNameRulesTest {
             for (boolean inferred : List.of(true, false)) {
                 // v6 (decision 08/12/2026): the weekend of the teencode sentence must be reported too (here by the stay).
                 String stay = entry.getKey().startsWith("cuoi tuan") ? "{\"kind\":\"RELATIVE\",\"span\":\"cuoi tuan nay\",\"relative\":\"THIS_WEEKEND\"}" : "null";
-                var o = check(entry.getKey(), draft("CRITERIA", "SEARCH", "{\"adults\":" + slot(2, entry.getValue(), inferred) + "}", stay, "[]"));
+                // v4-r5 guard B: the destination is reported too.
+                String place = entry.getKey().contains("Vũng Tàu") ? "Vũng Tàu" : entry.getKey().contains("Huế") ? "Huế" : "vung tau";
+                var o = check(entry.getKey(), draft("CRITERIA", "SEARCH", "{" + city(place, place) + ",\"adults\":" + slot(2, entry.getValue(), inferred) + "}", stay, "[]"));
                 assertThat(o.kind()).as(entry.getKey() + inferred).isEqualTo(ExtractionValidator.Kind.ACCEPTED);
                 assertThat(origin(o, "adults")).isEqualTo(SearchCriteriaState.Origin.MODEL_PROPOSED);
             }
         // ... and left out, it is asked again (UNREPORTED_DATE), the adults proposal included.
-        assertThat(check("cuoi tuan nay 2 vo chong di vung tau", draft("CRITERIA", "SEARCH", "{\"adults\":" + slot(2, "2", true) + "}", "null", "[]")).reason())
+        assertThat(check("cuoi tuan nay 2 vo chong di vung tau", draft("CRITERIA", "SEARCH", "{" + city("vung tau", "vung tau") + ",\"adults\":" + slot(2, "2", true) + "}", "null", "[]")).reason())
                 .isEqualTo(ExtractionValidator.UNREPORTED_DATE);
         // Decision 08/12/2026: "một mình" / "mình tôi" = adults 1, a proposal; any other value is refused.
         for (String sentence : List.of("Mình đi công tác một mình ở Hà Nội", "Mình tôi đi Huế"))
             for (String span : List.of(sentence.contains("một mình") ? "một mình" : "Mình tôi")) {
-                var one = check(sentence, draft("CRITERIA", "SEARCH", "{\"adults\":" + slot(1, span, true) + "}", "null", "[]"));
+                String place = sentence.contains("Hà Nội") ? "Hà Nội" : "Huế"; // v4-r5 guard B: reported too
+                var one = check(sentence, draft("CRITERIA", "SEARCH", "{" + city(place, place) + ",\"adults\":" + slot(1, span, true) + "}", "null", "[]"));
                 assertThat(origin(one, "adults")).as(sentence).isEqualTo(SearchCriteriaState.Origin.MODEL_PROPOSED);
                 assertThat(check(sentence, draft("CRITERIA", "SEARCH", "{\"adults\":" + slot(2, span, true) + "}", "null", "[]")).reason()).isEqualTo("INFERRED_OCCUPANCY");
             }
@@ -341,12 +346,13 @@ class HybridPriceAndHotelNameRulesTest {
                 "{\"kind\":\"RELATIVE\",\"span\":\"Ngày kia nhận phòng ở Phú Quốc\",\"relative\":\"TOMORROW\"}", "[]")).reason()).isEqualTo("DATE_MISMATCH");
     }
     @Test void anEmptySpanSlotIsDroppedNotTheWholeDraft() {
-        var draft = HybridExtraction.parse("{\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"slots\":{\"hotelName\":{\"value\":\"Bình Minh\",\"span\":\"Bình Minh\",\"inferred\":false},"
+        // v4-r5 guard B: the destination "Huế" is reported by the draft (a dropped one is asked again).
+        var draft = HybridExtraction.parse("{\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"slots\":{\"cityName\":{\"value\":\"Huế\",\"span\":\"Huế\",\"inferred\":false},\"hotelName\":{\"value\":\"Bình Minh\",\"span\":\"Bình Minh\",\"inferred\":false},"
                 + "\"children\":{\"value\":0,\"span\":\"\",\"inferred\":false},\"rooms\":{\"value\":0,\"span\":\"\",\"inferred\":false},"
                 + "\"starRatings\":{\"value\":[1],\"span\":\"\",\"inferred\":false}},\"stay\":null,\"unsupported\":[]}");
-        assertThat(draft.slots()).containsOnlyKeys("hotelName");
+        assertThat(draft.slots()).containsOnlyKeys("cityName", "hotelName");
         var o = ExtractionValidator.validate(draft, "Tìm nhà nghỉ Bình Minh ở Huế", SearchCriteriaState.empty(), CLOCK);
-        assertThat(o.patch()).containsOnlyKeys("hotelName");
+        assertThat(o.patch()).containsOnlyKeys("cityName", "hotelName");
         // Dropping an empty-span price is the same as omitting it: the stated price is refused, never lost.
         var price = HybridExtraction.parse("{\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"slots\":{\"cityName\":{\"value\":\"Huế\",\"span\":\"Huế\",\"inferred\":false},\"maxPrice\":{\"value\":900000,\"span\":\" \",\"inferred\":false}},\"stay\":null,\"unsupported\":[]}");
         assertThat(ExtractionValidator.validate(price, "Ở Huế mỗi đêm không quá 900 nghìn", SearchCriteriaState.empty(), CLOCK).reason()).isEqualTo("UNREPORTED_PRICE");

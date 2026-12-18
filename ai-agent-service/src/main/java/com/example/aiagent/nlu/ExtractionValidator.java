@@ -332,6 +332,9 @@ public final class ExtractionValidator {
                 if (hotel.inferred()) return Outcome.rejected("INFERRED_HOTEL_NAME");
                 if (unsafe(value) || VietnameseSecurityPreflight.refused(value) || value.contains("[")) return Outcome.rejected("UNSAFE_VALUE");
                 if (!normalize(hotel.span()).contains(normalize(value))) return Outcome.rejected("VALUE_NOT_IN_SPAN");
+                // v4-r5 guard A (ADV10H4-077 "2025", ADV10D-093 "1990"): a name with no letter once the accommodation noun is
+                // removed ("2025", "Hotel 2025", "khách sạn 123") is never applied as a hotel name; the sentence is asked again.
+                if (numericHotelName(value)) return Outcome.rejected("HOTEL_NAME_NUMERIC");
                 if (hotelNamePosition(value, sentence)) patch.put("hotelName", slot(value, false));
                 else {
                     // Not right after an accommodation noun ("khách sạn ở Đảo Mây"): the value is a destination, never a
@@ -446,6 +449,10 @@ public final class ExtractionValidator {
             if (patch.containsKey("cityName") && criteria.confirmed("hotelName") != null && !patch.containsKey("hotelName")
                     && !Objects.equals(criteria.confirmed("cityName"), patch.get("cityName").value())) return Outcome.rejected("HOTEL_CITY_CONFLICT");
         } catch (IllegalArgumentException | DateTimeException | ArithmeticException invalid) { return Outcome.rejected("INVALID_VALUE"); }
+        // v4-r5 guard B (ADV10H4-077): a reviewed destination named in this sentence must lie in a span the draft reported
+        // (cityName, hotelName, corrections, unsupported, operations, target/compare). Only the reviewed labels are known
+        // here; other places (A06) are not protected by this check. A question without filter content applies nothing.
+        if (!v4Question && unreportedDestination(sentence, reported)) return Outcome.rejected("UNREPORTED_DESTINATION");
         // v5: last, so the more specific reasons above keep their codes; an otherwise valid draft never drops a number.
         // v6 (decision 08/12/2026, HOLD5-027): nor a date/time phrase, checked on the same uncovered text.
         var covered = covered(sentence, reported);
@@ -972,6 +979,33 @@ public final class ExtractionValidator {
             if (span.startsWith(amount) && sentence.contains(word + " " + span)) return candidate;
         }
         return null;
+    }
+    /** v4-r5 guard A: the hotel name has no letter once a leading accommodation noun is removed. */
+    static boolean numericHotelName(String value) {
+        String name = normalize(value);
+        var leading = LEADING_ACCOMMODATION.matcher(name);
+        if (leading.find()) name = name.substring(leading.end());
+        return name.codePoints().noneMatch(Character::isLetter);
+    }
+    /** v4-r5 guard B: a reviewed destination in the sentence that no reported span of the draft contains. */
+    static boolean unreportedDestination(String sentence, HybridExtraction.Draft draft) {
+        var found = DestinationLabels.reviewedDefaults().matches(sentence);
+        if (found.isEmpty()) return false;
+        var spans = new ArrayList<String>();
+        for (var key : List.of("cityName", "hotelName")) { var slot = draft.slots().get(key); if (slot != null && slot.span() != null) spans.add(normalize(slot.span())); }
+        for (var u : draft.unsupported()) if (u.span() != null) spans.add(normalize(u.span()));
+        var v4 = draft.v4();
+        if (v4 != null) {
+            for (var c : v4.corrections()) if (c != null) spans.add(normalize(c));
+            for (var o : v4.operations()) if (o.span() != null) spans.add(normalize(o.span()));
+            if (v4.target() != null && v4.target().span() != null) spans.add(normalize(v4.target().span()));
+            for (var ref : v4.compare()) if (ref.span() != null) spans.add(normalize(ref.span()));
+        }
+        for (String alias : found.keySet()) {
+            var label = java.util.regex.Pattern.compile("(?<![a-z])" + java.util.regex.Pattern.quote(alias) + "(?![a-z])");
+            if (spans.stream().noneMatch(span -> label.matcher(span).find())) return true;
+        }
+        return false;
     }
     /** hotelName is only a name right after an accommodation noun (optionally "tên"), no place preposition between. */
     static boolean hotelNamePosition(String value, String sentence) {
