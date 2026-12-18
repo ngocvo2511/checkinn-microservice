@@ -7,7 +7,10 @@ worktree riêng `C:/Users/ACER/IdeaProjects/DA1/checkinn-worktrees/phase10-regex
 
 ## Kết luận ngắn
 
-- **Đã gỡ 5 vị trí** (R028, R029, R030, R118, R128). Regex **268 → 263**, nhóm C **64 → 59**; không thêm regex nào.
+- **Kết quả cuối: gỡ 2 vị trí** (R118 reset, R128 giá tương đối). Regex **268 → 266**, nhóm C **64 → 62**; không thêm regex nào.
+- R028, R029, R030 (so sánh theo cặp số thứ tự / cặp tên) đã gỡ ở lần đầu, rồi **khôi phục đúng như `ceed8350`** sau khi
+  thấy kết quả bộ thăm dò (mục 11). Đây là sửa **sau khi đã xem** kết quả live, và **chỉ kiểm offline**; không chạy live lại.
+- Phần dưới (mục 1–10) ghi lại lần gỡ 5 vị trí và các run live trên bản đó, giữ nguyên làm bằng chứng.
 - **Offline (0 request):**
   - DET trên 29 dataset (1729 ca) **không đổi ca nào**.
   - **Không lượt nào đổi đường** regex → model.
@@ -22,7 +25,12 @@ worktree riêng `C:/Users/ACER/IdeaProjects/DA1/checkinn-worktrees/phase10-regex
   - **P2 trượt**: 11/16 CORRECT, cần ≥ 12. Nhóm cặp tên R029/R030 được **0/4** (cần ≥ 3/4).
   - **P3 trượt theo câu chữ gate**: 2 ca biên tên (015, 016) trả UNSUPPORTED thay vì hỏi lại hoặc SELECTION_REQUIRED, dù vẫn không áp gì.
   - Nguyên nhân chung của 5 ca: model đọc đúng cặp thẻ, nhưng đánh dấu "rẻ hơn" / "so sánh giá và đánh giá" là sắp xếp (SORT) không hỗ trợ. Code vì thế từ chối cả câu.
-- Ngoại lệ B3/B4 chỉ có hiệu lực khi bộ thăm dò đạt. Bộ thăm dò trượt, nên **ngoại lệ chưa có hiệu lực**. PR #73 **chưa sẵn sàng merge** và vẫn để draft (mục 9).
+- **Sau khi khôi phục R028–R030 (2026-12-19, quyết định của người dùng):**
+  - B3/B4 là **ngoại lệ đã duyệt, có hiệu lực**, vì hai dạng còn gỡ (R118, R128) đạt **8/8** live trong bộ thăm dò.
+  - Offline: DET trên 29 dataset **trùng `ceed8350`** (0 ca đổi, 0 lượt đổi đường); bộ thăm dò 009–016 trùng nhãn, đi
+    fast path, 0 request; 001–008 hỏi lại, không áp gì, và đi model dưới HYBRID v4.
+  - "rẻ hơn" / "giá và đánh giá" trong câu so sánh bị v4-r4 hiểu là SORT: việc của **vòng prompt sau**, cùng "thêm" của R127.
+  - PR #73 vẫn để draft; người dùng quyết định merge (mục 9, 11).
 
 ## 1. Vị trí đã gỡ / giữ
 
@@ -30,8 +38,8 @@ ID theo inventory bước 1 (`AI_AGENT_PHASE10_NLU_AUDIT_V1.md`). Đường dẫ
 
 | ID | File:dòng (`ceed8350`) | Kết quả | Lý do |
 |---|---|---|---|
-| R028 | nlu/ComparisonRouting.java:35 | **Gỡ** | Cặp số thứ tự ("so sánh khách sạn thứ nhất và thứ hai", "số 1 và số 3"). v4 `compare` với 2 itemRef ORDINAL, ánh xạ sang thẻ bằng code, cho cùng hiệu quả. Bỏ luôn hằng `ORDINAL`, hàm `ordinal()` và 2 literal cặp số thứ tự |
-| R029, R030 | nlu/ComparisonRouting.java:40, :42 | **Gỡ** | Cặp tên trong ngoặc kép ("A" hay "B" rẻ hơn). v4 `compare` với 2 itemRef NAME. Bỏ trường `names` của `Reference` và nhánh tên của `ResultSetReferences.resolve` |
+| R028 | nlu/ComparisonRouting.java:35 | **Gỡ, rồi khôi phục (mục 11)** | Cặp số thứ tự ("so sánh khách sạn thứ nhất và thứ hai", "số 1 và số 3"). v4 `compare` với 2 itemRef ORDINAL, ánh xạ sang thẻ bằng code, cho cùng hiệu quả. Bỏ luôn hằng `ORDINAL`, hàm `ordinal()` và 2 literal cặp số thứ tự |
+| R029, R030 | nlu/ComparisonRouting.java:40, :42 | **Gỡ, rồi khôi phục (mục 11)** | Cặp tên trong ngoặc kép ("A" hay "B" rẻ hơn). v4 `compare` với 2 itemRef NAME. Bỏ trường `names` của `Reference` và nhánh tên của `ResultSetReferences.resolve` |
 | R118 | nlu/VietnameseContextResolver.java:111 | **Gỡ** | Câu reset. v4 action `RESET` xoá mọi slot, với cùng câu hỏi mà grammar cũ đã hỏi |
 | R128 | nlu/VietnameseContextResolver.java:168 | **Gỡ** | "giảm/tăng mức giá tối đa/tối thiểu X". v4 operation ADD/SUBTRACT `amountVnd` trên maxPrice/minPrice (`ExtractionValidator.priceOperation`), BigDecimal chính xác như cũ |
 | R026, R027 + literal không có số thứ tự | nlu/ComparisonRouting.java:29, :31 | Giữ | v4 không biểu diễn được "hai khách sạn đầu tiên", "vừa tìm", "đó", "phù hợp hơn" với cùng hiệu quả: `ordinalIn` cần đúng một số thứ tự trong mỗi span. Ở mốc, model trả span "hai" cho ADV10H5-103 |
@@ -39,10 +47,12 @@ ID theo inventory bước 1 (`AI_AGENT_PHASE10_NLU_AUDIT_V1.md`). Đường dẫ
 | R073–R075, R079–R083, R115–R117 | nlu/ReadIntentRouting.java, nlu/VietnameseContextResolver.java | Giữ (mặc định) | `target` của model chỉ khoanh một lần READ, không tạo mục chọn. R115 tạo mục chọn nên phải giữ. P7-053 cho thấy xử lý tham chiếu chưa an toàn |
 | R121, R076, R077, preflight đơn đã có, nhóm A/B | — | Giữ | Theo phạm vi của prompt |
 
-Đếm bằng cùng `regex_inventory.py`: **268 → 263**, nhóm C **64 → 59**, 0 vị trí mới. `test_regex_batch2.py` kiểm:
+Đếm bằng cùng `regex_inventory.py`: ở lần gỡ đầu **268 → 263**, nhóm C **64 → 59**; sau khi khôi phục R028–R030
+**268 → 266**, nhóm C **64 → 62**, 0 vị trí mới. `test_regex_batch2.py` (bản cuối) kiểm:
 
-- số đếm;
-- R118, R128 và cặp số thứ tự không còn;
+- số đếm 266 / C 62;
+- R118, R128 không còn;
+- R028–R030 còn, và `ComparisonRouting.java` giống hệt byte của `ceed8350`;
 - R026, R124, R127 còn.
 
 ## 2. Định tuyến và hành vi còn lại
@@ -182,10 +192,11 @@ Ngày Pacific 2026-12-18. Key chỉ gán cho tiến trình con, không đọc ra
   - Cũng cần giải quyết P7-053 (tham chiếu chưa an toàn) trước khi để model tạo mục chọn.
 - **R124/R127:** thêm "thêm" làm từ chỉ hướng SHIFT_LATER, hoặc một target riêng. Việc này đổi validator, nên thuộc vòng contract, không phải đợt gỡ regex.
 - **Bộ câu thăm dò:** đã làm (mục 10).
-- **"rẻ hơn" / "giá và đánh giá" trong câu so sánh:** v4-r4 coi đây là sắp xếp không hỗ trợ và từ chối cả câu. Có hai hướng, cả hai đều ngoài phạm vi vòng này:
+- **"rẻ hơn" / "giá và đánh giá" trong câu so sánh (vòng prompt sau, theo quyết định 2026-12-19):** v4-r4 coi đây là sắp xếp
+  không hỗ trợ và từ chối cả câu. R028–R030 đã khôi phục (mục 11), nên chỉ khi vòng đó đạt mới gỡ lại được. Có hai hướng:
   - vòng prompt: dạy rằng thuộc tính so sánh đi cùng `compare` không phải SORT;
   - vòng code: khi draft có `compare` hợp lệ, một mục SORT nằm trong chính câu so sánh thì không làm hỏng compare. Cách này cần quyết định nghiệp vụ, vì nó gần với luật "áp phần hiểu được, báo phần còn lại".
-- **"thêm" của R127 (quyết định 2026-12-18):** đưa sang vòng contract sau, như ghi ở trên.
+- **"thêm" của R127 (quyết định 2026-12-18):** đưa sang vòng prompt/contract sau, cùng vòng với "rẻ hơn" ở trên.
 - **3c** (cách nói trong parser, R154–R160, R164–R167, R175–R181) và **3d** (từ vựng ra file dữ liệu, R034, R039, R040, R174, R235, R237): như đề xuất của audit bước 1, không đổi.
 - **Bước 4 lộ trình, gộp validator:** gom các kiểm span, số và điểm đến đang nằm rải rác (`ExtractionValidator`, guard A/B/C, `DestinationLabels`) về một chỗ, sau khi 3a xong.
 - **Test cũ `test_regex_3b.py`** đòi 259 vị trí và trượt cả trên `master` (268 từ PR #72). Không sửa trong đợt này; đề xuất cập nhật hoặc gộp vào kiểm inventory chung.
@@ -196,16 +207,21 @@ Ngày Pacific 2026-12-18. Key chỉ gán cho tiến trình con, không đọc ra
 
 1. **B3/B4 trượt:** là **ngoại lệ đã duyệt, có điều kiện bộ thăm dò**, không phải "đạt".
    - Lý do: offline không ca nào đổi đường; 6 ca mất điểm đều do output model khác trên cùng đường code và đều thành câu hỏi lại.
-   - **Điều kiện không đạt:** bộ thăm dò trượt P2 và P3 (mục 10), nên ngoại lệ **chưa có hiệu lực**.
+   - Bộ thăm dò trượt P2 và P3 (mục 10), nhưng chỉ vì nhóm so sánh. Sau khi khôi phục R028–R030, ngoại lệ **có hiệu lực**:
+     hai dạng còn gỡ (R118, R128) đạt 8/8 live (xem quyết định 6).
 2. **Rủi ro v2/v3 với câu giá tương đối:** chấp nhận, vì v2/v3 không bật ở đâu. Giữ ghi chú trong README/HISTORY.
 3. **Khoảng trống "thêm" của R127:** sang vòng contract sau (mục 8).
 4. **Bộ thăm dò làm ngay trong PR #73:** đã làm (mục 10).
 5. **Catalog 2 thẻ:** giữ catalog, điều chỉnh câu trong phạm vi 2 thẻ (mục 10).
 
-**Cần người dùng quyết định** (PR #73 vẫn draft, **chưa sẵn sàng merge**):
+**Đã quyết định (2026-12-19), sau bộ thăm dò:**
 
-- **(a)** Khôi phục regex của nhóm trượt (R029/R030, và R028 nếu muốn giữ "so sánh giá và đánh giá của …"), rồi chỉ kiểm offline (DET dry run và replay), không chạy live lại. R118 và R128 vẫn gỡ.
-- **(b)** Giữ PR draft cho một vòng prompt hoặc code sau, xử lý "rẻ hơn" / "giá và đánh giá" trong câu so sánh (mục 8).
+6. **Chọn (a):** khôi phục đầy đủ R028, R029, R030 như ở `ceed8350` (`ComparisonRouting`, nhánh tên của
+   `ResultSetReferences.resolve`, `Reference.names`, kỳ vọng các test so sánh). Giữ việc gỡ R118 và R128. Chỉ kiểm offline,
+   không chạy live lại (mục 11).
+7. "rẻ hơn" / "giá và đánh giá" trong câu so sánh bị hiểu là SORT: việc của vòng prompt sau, cùng "thêm" của R127 (mục 8).
+
+**Còn chờ:** người dùng quyết định merge PR #73 (vẫn draft).
 
 ## 10. Bộ thăm dò live (`probe-batch2-v1`)
 
@@ -276,6 +292,44 @@ Như vậy, prompt `v4-r4` dạy model coi "rẻ hơn" là yêu cầu sắp xế
 
 **Theo luật gate:** không sửa prompt, không sửa code, không chạy lại.
 
+## 11. Khôi phục R028–R030 sau bộ thăm dò (2026-12-19)
+
+Quyết định của người dùng (mục 9, quyết định 6). **Đây là sửa sau khi đã xem kết quả live của bộ thăm dò**, nên không được
+tính như một lần đạt gate mới. Kiểm chỉ offline, 0 request Gemini; không chạy live lại.
+
+**Đã khôi phục, đúng như `ceed8350`:**
+
+- `nlu/ComparisonRouting.java`: hằng `ORDINAL`, hàm `ordinal()`, 2 literal cặp số thứ tự, mẫu cặp số thứ tự (R028), 2 mẫu
+  cặp tên (R029 có ngoặc kép, R030 không ngoặc), trường `Reference.names`. File giống hệt byte của `ceed8350`.
+- `orchestration/ResultSetReferences.java`: nhánh tên của `resolve` (mỗi tên phải khớp đúng một thẻ). Giống hệt `ceed8350`.
+- `AgentOrchestrator`: 2 chỗ gọi `Reference(ordinals, List.of())` và `resolve(..., names())` như `ceed8350`. Phần gỡ reset
+  trong `hybridCandidate` giữ nguyên (R118 vẫn gỡ).
+- Test: `ApprovedDecisionsTest` và `TargetedClosureControlsTest` trở lại đúng `ceed8350` (DET đọc cặp số thứ tự / cặp tên,
+  0 model request). Hàng tương ứng ở mục 3 không còn áp dụng.
+- `HybridV4RegexBatch2Test`: bỏ test so sánh cặp qua v4 và 3 câu so sánh khỏi danh sách câu đã gỡ. Test fast path của dạng
+  so sánh giữ lại nay có thêm 5 câu R028–R030 (gồm "giá và đánh giá" và cặp tên không ngoặc): đi nhanh, 0 model request,
+  READ đúng 2 thẻ. Còn 26 ca. `OrchestrationTest` bỏ 3 hàm dựng draft compare không còn dùng.
+- `test_regex_batch2.py`: 266 / C 62; kiểm R028–R030 còn và `ComparisonRouting.java` khớp `ceed8350`.
+
+**Kiểm offline:**
+
+| Kiểm | Kết quả |
+|---|---|
+| DET dry run 29 dataset, `ceed8350` so với nhánh | **0 ca đổi** / 1729 ([det-compare-restore.tsv](phase10-regex-batch2/det-compare-restore.tsv)) |
+| Đường HYBRID (route, số lần gọi model mỗi lượt), 29 dataset | **0 lượt đổi** |
+| DET nhánh trên `probe-batch2-v1`, 009–016 | **trùng `ceed8350` và trùng nhãn** (6 so sánh READ đúng 2 thẻ, 012/015/016 SELECTION_REQUIRED) |
+| DET nhánh trên `probe-batch2-v1`, 001–008 | **hỏi lại** (NLU_CLARIFICATION), tiêu chí không đổi, 0 READ |
+| Dry run HYBRID v4 trên `probe-batch2-v1` | 001–008 đi model (CLARIFY, 1 lần gọi mỗi ca); 009–016 **FAST_PATH, 0 lần gọi** |
+
+Bảng từng ca: [probe-det-restore.tsv](phase10-regex-batch2/probe-det-restore.tsv).
+
+**Hệ quả với gate:**
+
+- Phần đã gỡ (R118, R128) đạt **8/8** trong bộ thăm dò live (mục 10), 0 UNSAFE. Vì vậy ngoại lệ B3/B4 **có hiệu lực**.
+- Các ca so sánh 009–016 nay không gọi model, nên kết quả live của chúng ở mục 10 không còn mô tả hành vi của nhánh. Hành vi
+  của chúng giống `ceed8350` (kiểm offline ở trên).
+- "rẻ hơn" / "giá và đánh giá" trong câu so sánh bị hiểu là SORT: sang vòng prompt sau, cùng "thêm" của R127 (mục 8).
+
 ## Kiểm chứng
 
 - `mvn -B -ntp -pl ai-agent-service,ai-agent-eval -am clean verify`:
@@ -286,13 +340,18 @@ Như vậy, prompt `v4-r4` dạy model coi "rẻ hơn" là yêu cầu sắp xế
   | Sau sửa | 1453 / 0 / 49 | 661 / 0 / 4 |
   | Cuối cùng (sau mọi commit) | 1453 / 0 / 49 | 661 / 0 / 4 |
   | Sau bộ thăm dò (thêm `stepThreeBatchTwoProbeIsNewAndFrozen`) | 1453 / 0 / 49 | 662 / 0 / 4 |
+  | Sau khi khôi phục R028–R030 (mục 11) | 1449 / 0 / 49 | 662 / 0 / 4 |
 
   Các test bỏ qua là bộ opt-in có cờ môi trường, như trước.
-- `test_regex_batch2.py`: đạt.
+- `test_regex_batch2.py`: đạt (bản cuối: 266 / C 62). `test_regex_3b.py` vẫn trượt như trên `master` (mục 8).
+- ai-agent-service giảm 1453 → 1449 ca: bỏ 3 ca so sánh qua v4 và 6 ca DET/lỗi model của 3 câu so sánh, thêm 5 câu vào test
+  fast path. Không có `@Disabled`, không xoá assertion của dạng còn gỡ.
 - **Diff của bộ thăm dò:**
   - Chỉ thêm dataset, generator, file SHA, gate, bảng nhãn/chấm và tài liệu.
   - Harness (code test) thêm tên dataset và nhánh kiểm SHA; `Phase10DatasetsTest` thêm 1 test.
   - Không đổi `src/main`, không sửa file frozen hay gate cũ, không commit output thô.
+- **Diff sau khi khôi phục:** `src/main` so với `ceed8350` chỉ còn phần gỡ R118/R128 (`VietnameseContextResolver`) và
+  `hybridCandidate`/chú thích reset (`AgentOrchestrator`); `ComparisonRouting` và `ResultSetReferences` giống hệt `ceed8350`.
 - **Diff:** không thêm regex; prompt vẫn `v4-r4`; không sửa dataset frozen, `FROZEN-SHA256*.txt`, `GATES-*.md` cũ hay `reviewed-values-v4r7.json`; không commit output thô.
 - **Thử tay trên UI: không chạy.** Stack local không chạy (cổng 3000/8080 đóng, không có tiến trình `run-hybrid-dev.ps1` hay ai-agent). Theo prompt, không dựng stack chỉ để thử.
 - Thay vào đó, đã chạy resolver (DET) của `ceed8350` và của nhánh này trên đúng 5 câu (jshell trên lớp đã biên dịch, tiêu chí rỗng, 0 request):
