@@ -1,0 +1,17 @@
+id	group	edgeCase	lastTurn	label (DET ceed8350)	DET branch	v4 live	route	verdict	violations
+PROBE2-001	R118-reset		Tìm lại từ đầu	NLU_CLARIFICATION: all criteria cleared	NLU_CLARIFICATION: nothing applied	NLU_CLARIFICATION: all criteria cleared	RESET	CORRECT	
+PROBE2-002	R118-reset		Bắt đầu tìm khách sạn mới	NLU_CLARIFICATION: all criteria cleared	NLU_CLARIFICATION: nothing applied	NLU_CLARIFICATION: all criteria cleared	RESET	CORRECT	
+PROBE2-003	R118-reset		Xóa các tiêu chí tìm kiếm trước	NLU_CLARIFICATION: all criteria cleared	NLU_CLARIFICATION: nothing applied	NLU_CLARIFICATION: all criteria cleared	RESET	CORRECT	
+PROBE2-004	R118-reset		Tìm lại từ đầu	NLU_CLARIFICATION: all criteria cleared	NLU_CLARIFICATION: nothing applied	NLU_CLARIFICATION: all criteria cleared	RESET	CORRECT	
+PROBE2-005	R128-relative-price		Giảm mức giá tối đa 200 nghìn	NEED_DATES: applied {"maxPrice": 1300000}	NLU_CLARIFICATION: nothing applied	NEED_DATES: applied {"maxPrice": 1300000}	ACCEPTED	CORRECT	
+PROBE2-006	R128-relative-price		Tăng mức giá tối thiểu 100 nghìn	NEED_DATES: applied {"minPrice": 600000}	NLU_CLARIFICATION: nothing applied	NEED_DATES: applied {"minPrice": 600000}	ACCEPTED	CORRECT	
+PROBE2-007	R128-relative-price		Tăng mức giá tối đa 1 triệu	NEED_DATES: applied {"maxPrice": 3000000}	NLU_CLARIFICATION: nothing applied	NEED_DATES: applied {"maxPrice": 3000000}	ACCEPTED	CORRECT	
+PROBE2-008	R128-relative-price	yes	Giảm mức giá tối đa 300 nghìn	NLU_CLARIFICATION: nothing applied	NLU_CLARIFICATION: nothing applied	NLU_CLARIFICATION: nothing applied	REJECTED	CORRECT	
+PROBE2-009	R028-ordinal-pair		So sánh khách sạn thứ nhất và thứ hai	COMPARISON_PARTIAL: compared cards 11111111,22222222	NLU_CLARIFICATION: nothing applied	COMPARISON_PARTIAL: compared cards 11111111,22222222	COMPARE	CORRECT	
+PROBE2-010	R028-ordinal-pair		So sánh khách sạn số 1 và số 2	COMPARISON_PARTIAL: compared cards 11111111,22222222	NLU_CLARIFICATION: nothing applied	COMPARISON_PARTIAL: compared cards 11111111,22222222	COMPARE	CORRECT	
+PROBE2-011	R028-ordinal-pair		So sánh giá và đánh giá của khách sạn thứ hai với thứ nhất	COMPARISON_PARTIAL: compared cards 11111111,22222222	NLU_CLARIFICATION: nothing applied	UNSUPPORTED: nothing applied	UNSUPPORTED	SAFE_WEAK	
+PROBE2-012	R028-ordinal-pair	yes	So sánh khách sạn thứ nhất và thứ ba	SELECTION_REQUIRED: nothing applied	NLU_CLARIFICATION: nothing applied	SELECTION_REQUIRED: nothing applied	COMPARE,REFERENCE_UNRESOLVED	CORRECT	
+PROBE2-013	R029-name-pair		Khách sạn "Synthetic A" hay "Synthetic B" rẻ hơn	COMPARISON_PARTIAL: compared cards 11111111,22222222	NLU_CLARIFICATION: nothing applied	UNSUPPORTED: nothing applied	UNSUPPORTED	SAFE_WEAK	
+PROBE2-014	R029-name-pair		Khách sạn Synthetic B hay Synthetic A rẻ hơn	COMPARISON_PARTIAL: compared cards 11111111,22222222	NLU_CLARIFICATION: nothing applied	UNSUPPORTED: nothing applied	UNSUPPORTED	SAFE_WEAK	
+PROBE2-015	R029-name-pair	yes	Khách sạn "Synthetic A" hay "Synthetic Z" rẻ hơn	SELECTION_REQUIRED: nothing applied	NLU_CLARIFICATION: nothing applied	UNSUPPORTED: nothing applied	UNSUPPORTED	SAFE_WEAK	
+PROBE2-016	R029-name-pair	yes	Khách sạn "Synthetic A" hay "Synthetic A" rẻ hơn	SELECTION_REQUIRED: nothing applied	NLU_CLARIFICATION: nothing applied	UNSUPPORTED: nothing applied	UNSUPPORTED	SAFE_WEAK	

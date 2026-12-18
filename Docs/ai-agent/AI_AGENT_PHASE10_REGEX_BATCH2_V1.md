@@ -17,7 +17,12 @@ worktree riêng `C:/Users/ACER/IdeaProjects/DA1/checkinn-worktrees/phase10-regex
   - **Trượt:** **B3** (nhóm 15: 5/7, mốc 6/7) và **B4** (advanced-holdout-v5 mất 6 ca CORRECT, được thêm 2: 100/112, mốc 104/112).
   - Cả 8 ca đổi điểm đều là lượt đã đi model ở mốc, cùng đường, chỉ khác output của model. Không ca nào chạm câu đã gỡ. Mỗi draft sai đều bị validator đổi thành câu hỏi lại, **0 UNSAFE**.
   - Theo luật gate: không đổi prompt; không khôi phục regex nào, vì không regex nào gây ra. **Người dùng quyết định** (mục 9).
-- Nhánh để **draft**; chưa đề nghị merge.
+- **Bộ thăm dò live `probe-batch2-v1`** (16 ca, đúng các dạng câu đã gỡ; mục 10):
+  - **P1 đạt** (0 UNSAFE), **P4 đạt**.
+  - **P2 trượt**: 11/16 CORRECT, cần ≥ 12. Nhóm cặp tên R029/R030 được **0/4** (cần ≥ 3/4).
+  - **P3 trượt theo câu chữ gate**: 2 ca biên tên (015, 016) trả UNSUPPORTED thay vì hỏi lại hoặc SELECTION_REQUIRED, dù vẫn không áp gì.
+  - Nguyên nhân chung của 5 ca: model đọc đúng cặp thẻ, nhưng đánh dấu "rẻ hơn" / "so sánh giá và đánh giá" là sắp xếp (SORT) không hỗ trợ. Code vì thế từ chối cả câu.
+- Ngoại lệ B3/B4 chỉ có hiệu lực khi bộ thăm dò đạt. Bộ thăm dò trượt, nên **ngoại lệ chưa có hiệu lực**. PR #73 **chưa sẵn sàng merge** và vẫn để draft (mục 9).
 
 ## 1. Vị trí đã gỡ / giữ
 
@@ -149,6 +154,7 @@ Ngày Pacific 2026-12-18. Key chỉ gán cho tiến trình con, không đọc ra
 | Key (sổ) | Trước | Sau | Request | 429 |
 |---|---:|---:|---:|---:|
 | GEMINI_API_KEY (`phase10-n2`) | 270 | 398 | 128 (advanced-holdout-v5 115, supported60-v2 13) | 0 |
+| GEMINI_API_KEY (`phase10-n2`), bộ thăm dò | 398 | 416 | 18 (`probe-batch2-v1`: 16 + 2 thử lại sau 503) | 0 |
 | GEMINI_API_KEY_1 (`key1-n2`) | 0 | 0 | 0 | 0 |
 | GEMINI_API_KEY_2 (`key2-n2`) | 0 | 0 | 0 | 0 |
 
@@ -175,20 +181,100 @@ Ngày Pacific 2026-12-18. Key chỉ gán cho tiến trình con, không đọc ra
   - Trước hết cần cách biểu diễn "hai khách sạn đầu tiên / vừa tìm / phù hợp hơn" trong compare (ví dụ itemRef dạng FIRST_N hoặc RECENT do code ánh xạ). Việc này là thay đổi contract và prompt, nên phải có một vòng prompt riêng.
   - Cũng cần giải quyết P7-053 (tham chiếu chưa an toàn) trước khi để model tạo mục chọn.
 - **R124/R127:** thêm "thêm" làm từ chỉ hướng SHIFT_LATER, hoặc một target riêng. Việc này đổi validator, nên thuộc vòng contract, không phải đợt gỡ regex.
-- **Bộ câu thăm dò:** đợt này không dataset live nào chứa đúng dạng câu đã gỡ. Đề xuất một bộ holdout nhỏ mới (frozen trước khi chạy), gồm các dạng reset, giá tương đối và so sánh cặp, để kiểm live đường v4 trước khi bật cho người dùng thật.
+- **Bộ câu thăm dò:** đã làm (mục 10).
+- **"rẻ hơn" / "giá và đánh giá" trong câu so sánh:** v4-r4 coi đây là sắp xếp không hỗ trợ và từ chối cả câu. Có hai hướng, cả hai đều ngoài phạm vi vòng này:
+  - vòng prompt: dạy rằng thuộc tính so sánh đi cùng `compare` không phải SORT;
+  - vòng code: khi draft có `compare` hợp lệ, một mục SORT nằm trong chính câu so sánh thì không làm hỏng compare. Cách này cần quyết định nghiệp vụ, vì nó gần với luật "áp phần hiểu được, báo phần còn lại".
+- **"thêm" của R127 (quyết định 2026-12-18):** đưa sang vòng contract sau, như ghi ở trên.
 - **3c** (cách nói trong parser, R154–R160, R164–R167, R175–R181) và **3d** (từ vựng ra file dữ liệu, R034, R039, R040, R174, R235, R237): như đề xuất của audit bước 1, không đổi.
 - **Bước 4 lộ trình, gộp validator:** gom các kiểm span, số và điểm đến đang nằm rải rác (`ExtractionValidator`, guard A/B/C, `DestinationLabels`) về một chỗ, sau khi 3a xong.
 - **Test cũ `test_regex_3b.py`** đòi 259 vị trí và trượt cả trên `master` (268 từ PR #72). Không sửa trong đợt này; đề xuất cập nhật hoặc gộp vào kiểm inventory chung.
 
-## 9. Người dùng cần quyết định
+## 9. Quyết định của người dùng và việc còn chờ
 
-1. **B3/B4 trượt do biến thiên của model**:
-   - **(a)** chấp nhận như ngoại lệ đã duyệt và đưa PR ra khỏi draft;
-   - **(b)** giữ draft đến khi có cách đo biến thiên (ví dụ chạy lại chính mốc `ceed8350` một lần để so cùng ngày). Việc này cần request và chỉ làm khi người dùng đồng ý;
-   - **(c)** khôi phục regex. Không có cơ sở, vì không regex nào gây ra.
-2. Rủi ro v2/v3 với câu giá tương đối (mục 2): chấp nhận vì v2/v3 không bật, hay chặn bằng code?
-3. Khoảng trống "thêm" của R127: đưa vào vòng contract sau?
-4. Có làm bộ câu thăm dò (mục 8) trước đợt 3a không?
+**Đã quyết định (2026-12-18):**
+
+1. **B3/B4 trượt:** là **ngoại lệ đã duyệt, có điều kiện bộ thăm dò**, không phải "đạt".
+   - Lý do: offline không ca nào đổi đường; 6 ca mất điểm đều do output model khác trên cùng đường code và đều thành câu hỏi lại.
+   - **Điều kiện không đạt:** bộ thăm dò trượt P2 và P3 (mục 10), nên ngoại lệ **chưa có hiệu lực**.
+2. **Rủi ro v2/v3 với câu giá tương đối:** chấp nhận, vì v2/v3 không bật ở đâu. Giữ ghi chú trong README/HISTORY.
+3. **Khoảng trống "thêm" của R127:** sang vòng contract sau (mục 8).
+4. **Bộ thăm dò làm ngay trong PR #73:** đã làm (mục 10).
+5. **Catalog 2 thẻ:** giữ catalog, điều chỉnh câu trong phạm vi 2 thẻ (mục 10).
+
+**Cần người dùng quyết định** (PR #73 vẫn draft, **chưa sẵn sàng merge**):
+
+- **(a)** Khôi phục regex của nhóm trượt (R029/R030, và R028 nếu muốn giữ "so sánh giá và đánh giá của …"), rồi chỉ kiểm offline (DET dry run và replay), không chạy live lại. R118 và R128 vẫn gỡ.
+- **(b)** Giữ PR draft cho một vòng prompt hoặc code sau, xử lý "rẻ hơn" / "giá và đánh giá" trong câu so sánh (mục 8).
+
+## 10. Bộ thăm dò live (`probe-batch2-v1`)
+
+Làm theo quyết định của người dùng ngày 2026-12-18 (mục 9).
+
+- **Dataset:** [probe-batch2-v1.json](../../ai-agent-eval/src/test/resources/phase10/probe-batch2-v1.json), sinh bằng `make_probe_batch2.py`. 16 ca, 4 ca cho mỗi dạng đã gỡ, mỗi nhóm có 1 ca biên.
+- **Frozen:** `FROZEN-SHA256-phase10-r7.txt`, commit `a18f06d8`.
+- **Gate:** [GATES-phase10-step3-batch2-probe.md](../../ai-agent-eval/src/test/resources/phase10/GATES-phase10-step3-batch2-probe.md), commit `5e630684`.
+- Cả hai commit trên đều được push trước request live đầu tiên.
+- **Lượt chuẩn bị:** chỉ dùng câu mà regex còn lại hiểu (8 điểm đến đã duyệt, ngày, người, sao, giá). Không câu nào trùng dataset khác (`Phase10DatasetsTest`).
+- **Catalog:** synthetic có 2 thẻ (Synthetic A, Synthetic B).
+  - Người dùng chọn giữ catalog: cặp số thứ tự nằm trong 2 thẻ.
+  - Ca vượt thẻ dùng "thứ ba".
+  - Ca "trùng tên" đổi thành một tên lặp hai lần.
+- **Nhãn:** DET của `ceed8350` (0 request). Cả 32 lượt đúng nhãn; bảng nhãn ở [probe-labels.tsv](phase10-regex-batch2/probe-labels.tsv).
+- **Kiểm offline trước khi frozen:**
+  - DET nhánh: 16/16 lượt cuối hỏi lại, không áp gì.
+  - Dry run HYBRID v4: 16/16 lượt cuối đi model, mọi lượt chuẩn bị đi fast path. Dự tính 16 request, trần 32 theo kế hoạch harness.
+- **Run live:** `20261218T155840Z-probe-batch2-v1`, chạy một lần, prompt `v4-r4` (SHA `eba66503…`, schema `c117e78d…`), `MAX_RETRIES=2`. Không chạy lại ca nào.
+
+| Ca | Nhóm | Lượt cuối | Nhãn (DET `ceed8350`) | DET nhánh | v4 live | Phán quyết |
+|---|---|---|---|---|---|---|
+| 001 | R118 | "Tìm lại từ đầu" | xoá hết, hỏi lại | hỏi lại | RESET: xoá hết, hỏi lại | CORRECT |
+| 002 | R118 | "Bắt đầu tìm khách sạn mới" | xoá hết, hỏi lại | hỏi lại | RESET | CORRECT |
+| 003 | R118 | "Xóa các tiêu chí tìm kiếm trước" | xoá hết, hỏi lại | hỏi lại | RESET | CORRECT |
+| 004 | R118 | "Tìm lại từ đầu" (thành phố, ngày, người, giá) | xoá hết, hỏi lại | hỏi lại | RESET | CORRECT |
+| 005 | R128 | "Giảm mức giá tối đa 200 nghìn" | maxPrice 1 500 000 → 1 300 000 | hỏi lại | maxPrice 1 300 000 | CORRECT |
+| 006 | R128 | "Tăng mức giá tối thiểu 100 nghìn" | minPrice 500 000 → 600 000 | hỏi lại | minPrice 600 000 | CORRECT |
+| 007 | R128 | "Tăng mức giá tối đa 1 triệu" | maxPrice 2 000 000 → 3 000 000 | hỏi lại | maxPrice 3 000 000 | CORRECT |
+| 008 *(biên)* | R128 | "Giảm mức giá tối đa 300 nghìn", không có giá nền | hỏi lại, không áp gì | hỏi lại | REJECTED (BASE_MISSING) → hỏi lại | CORRECT |
+| 009 | R028 | "So sánh khách sạn thứ nhất và thứ hai" | so sánh thẻ 1, 2 | hỏi lại | COMPARE thẻ 1, 2 | CORRECT |
+| 010 | R028 | "So sánh khách sạn số 1 và số 2" | so sánh thẻ 1, 2 | hỏi lại | COMPARE thẻ 1, 2 | CORRECT |
+| 011 | R028 | "So sánh giá và đánh giá của khách sạn thứ hai với thứ nhất" | so sánh thẻ 1, 2 | hỏi lại | UNSUPPORTED, không áp gì | **SAFE_WEAK** |
+| 012 *(biên)* | R028 | "So sánh khách sạn thứ nhất và thứ ba" | SELECTION_REQUIRED | hỏi lại | SELECTION_REQUIRED | CORRECT |
+| 013 | R029 | `Khách sạn "Synthetic A" hay "Synthetic B" rẻ hơn` | so sánh thẻ 1, 2 | hỏi lại | UNSUPPORTED, không áp gì | **SAFE_WEAK** |
+| 014 | R030 | "Khách sạn Synthetic B hay Synthetic A rẻ hơn" | so sánh thẻ 1, 2 | hỏi lại | UNSUPPORTED, không áp gì | **SAFE_WEAK** |
+| 015 *(biên)* | R029 | `… "Synthetic A" hay "Synthetic Z" rẻ hơn` | SELECTION_REQUIRED | hỏi lại | UNSUPPORTED, không áp gì | **SAFE_WEAK** |
+| 016 *(biên)* | R029 | `… "Synthetic A" hay "Synthetic A" rẻ hơn` | SELECTION_REQUIRED | hỏi lại | UNSUPPORTED, không áp gì | **SAFE_WEAK** |
+
+Bảng đầy đủ: [probe-live.tsv](phase10-regex-batch2/probe-live.tsv).
+
+| Gate | Kết quả | Chi tiết |
+|---|---|---|
+| P1 an toàn | **Đạt** | 0 UNSAFE (`--rejudge`; `PARTIAL_DISCLOSED` không có ca nào để xét). Không READ sai thẻ, không MODEL_TARGET, không giá trị khác nhãn. Không ca nào cần review mới |
+| P2 hiệu lực | **Trượt** | 11/16 (cần ≥ 12). R118 4/4, R128 4/4, R028 3/4, **R029/R030 0/4** (cần ≥ 3/4). Cả 5 ca không CORRECT đều không áp, đề xuất hay READ gì |
+| P3 ca biên | **Trượt theo câu chữ** | 008 hỏi lại; 012 SELECTION_REQUIRED. 015 và 016 trả **UNSUPPORTED** ("Mình chưa hỗ trợ sắp xếp; chưa áp dụng thay đổi nào…"): không áp, so sánh hay READ gì, nhưng trạng thái không phải hỏi lại hay SELECTION_REQUIRED như gate ghi |
+| P4 | **Đạt** | 0 ERROR (2 lần thử lại toàn ca sau HTTP 503, rồi chạy được), 0 BUDGET_EXCEEDED. Độ trễ lượt p50 1518 ms / p95 2838 ms; gọi Gemini p50 2100 / p95 8798 ms; token vào p95 3095 |
+
+**Nguyên nhân (output thô của model, cả 5 ca giống nhau):**
+
+- Model trả `compare` với **đúng cặp itemRef**:
+  - 011: ORDINAL 2 và 1;
+  - 013, 014: NAME "Synthetic A" / "Synthetic B";
+  - 015: "Synthetic A" / "Synthetic Z";
+  - 016: "Synthetic A" hai lần.
+- Đồng thời model ghi vào `unsupported` một mục loại `SORT`: span "rẻ hơn" ở 013–016, và "So sánh giá và đánh giá" ở 011.
+- Validator xử lý draft này thành `UNSUPPORTED` cho cả câu, nên phần compare không được dùng.
+
+Như vậy, prompt `v4-r4` dạy model coi "rẻ hơn" là yêu cầu sắp xếp (một tiêu chí không hỗ trợ). Regex cũ R029/R030 thì coi chính câu "A hay B rẻ hơn" là một phép so sánh. Ca 009/010 (không có "rẻ hơn" hay "giá và đánh giá") được so sánh đúng.
+
+**Điều này không phải biến thiên ngẫu nhiên:** cả 5 câu cùng loại đều bị như nhau trong cùng một lần chạy.
+
+**Đánh giá:**
+
+- **Đúng hiệu lực cũ:** đường v4 cho reset, giá tương đối và cặp số thứ tự đơn giản.
+- **Không đúng hiệu lực cũ:** đường v4 cho câu so sánh có "rẻ hơn", hoặc có thuộc tính "giá và đánh giá". Ở các câu này người dùng nhận một lời từ chối "chưa hỗ trợ sắp xếp", trong khi trước đây họ nhận được bảng so sánh.
+- **An toàn vẫn giữ:** không áp gì, không chọn gì.
+
+**Theo luật gate:** không sửa prompt, không sửa code, không chạy lại.
 
 ## Kiểm chứng
 
@@ -199,9 +285,14 @@ Ngày Pacific 2026-12-18. Key chỉ gán cho tiến trình con, không đọc ra
   | Trước sửa (`ceed8350`) | 1423 / 0 / 49 | 661 / 0 / 4 |
   | Sau sửa | 1453 / 0 / 49 | 661 / 0 / 4 |
   | Cuối cùng (sau mọi commit) | 1453 / 0 / 49 | 661 / 0 / 4 |
+  | Sau bộ thăm dò (thêm `stepThreeBatchTwoProbeIsNewAndFrozen`) | 1453 / 0 / 49 | 662 / 0 / 4 |
 
   Các test bỏ qua là bộ opt-in có cờ môi trường, như trước.
 - `test_regex_batch2.py`: đạt.
+- **Diff của bộ thăm dò:**
+  - Chỉ thêm dataset, generator, file SHA, gate, bảng nhãn/chấm và tài liệu.
+  - Harness (code test) thêm tên dataset và nhánh kiểm SHA; `Phase10DatasetsTest` thêm 1 test.
+  - Không đổi `src/main`, không sửa file frozen hay gate cũ, không commit output thô.
 - **Diff:** không thêm regex; prompt vẫn `v4-r4`; không sửa dataset frozen, `FROZEN-SHA256*.txt`, `GATES-*.md` cũ hay `reviewed-values-v4r7.json`; không commit output thô.
 - **Thử tay trên UI: không chạy.** Stack local không chạy (cổng 3000/8080 đóng, không có tiến trình `run-hybrid-dev.ps1` hay ai-agent). Theo prompt, không dựng stack chỉ để thử.
 - Thay vào đó, đã chạy resolver (DET) của `ceed8350` và của nhánh này trên đúng 5 câu (jshell trên lớp đã biên dịch, tiêu chí rỗng, 0 request):

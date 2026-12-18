@@ -254,7 +254,9 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
     áp bộ lọc tiện ích/loại hình mà không nói ra (HOLD4-032/060/061, HOLD5-058).
 - Giai đoạn 10 bước 3 đợt 2: đã gỡ regex so sánh theo cặp số thứ tự/tên ("so sánh khách sạn thứ nhất và thứ hai",
   "\"A\" hay \"B\" rẻ hơn"), câu tìm lại từ đầu và "giảm/tăng mức giá tối đa/tối thiểu X". Với `AGENT_NLU=DETERMINISTIC`
-  các câu này được hỏi lại; HYBRID v4 đọc chúng thành compare, RESET hoặc phép cộng/trừ giá. "So sánh hai khách sạn đầu tiên",
+  các câu này được hỏi lại; HYBRID v4 đọc chúng thành compare, RESET hoặc phép cộng/trừ giá. Bộ thăm dò live (2026-12-18) cho
+  thấy câu so sánh có "rẻ hơn" hoặc "giá và đánh giá" (kể cả cặp tên) bị model đánh dấu là sắp xếp và bị từ chối, không áp gì;
+  vì vậy PR chưa sẵn sàng merge. "So sánh hai khách sạn đầu tiên",
   "dời lịch thêm N ngày" và câu tham chiếu mục đang chọn vẫn đi regex ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_REGEX_BATCH2_V1.md)).
 - Câu trả lời chỉ mô tả trang kết quả vừa đọc; không quét hết danh mục.
 - Không có endpoint xem bộ đếm RPD; actuator chỉ mở `health`.

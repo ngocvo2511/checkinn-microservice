@@ -5,7 +5,9 @@ Removed five group C regex sites whose job contract v4 already does: the ordinal
 DETERMINISTIC now asks again for these sentences; HYBRID v4 reads them as compare, RESET or an ADD/SUBTRACT price operation.
 Prompt, contract and guards are unchanged. The DETERMINISTIC dry run of all 29 datasets is unchanged and no turn was
 rerouted. Live: B1, B2, B5–B7 passed; B3/B4 failed on advanced-holdout-v5 (100/112 vs 104/112) through model run-to-run
-variance on turns not touched by the change. See [the report](../Docs/ai-agent/AI_AGENT_PHASE10_REGEX_BATCH2_V1.md).
+variance on turns not touched by the change. The live probe probe-batch2-v1 (16 cases) then failed P2 (11/16; name pair 0/4):
+the model reads "rẻ hơn" and "so sánh giá và đánh giá" as an unsupported sort, so those comparisons are refused, nothing
+applied (0 UNSAFE). The PR stays a draft. See [the report](../Docs/ai-agent/AI_AGENT_PHASE10_REGEX_BATCH2_V1.md).
 
 ## Phase 10 step 4, PR B (rounds v4-r3 to v4-r7)
 
