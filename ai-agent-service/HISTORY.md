@@ -1,3 +1,16 @@
+## Phase 10 step 4, PR B (rounds v4-r3 to v4-r7)
+
+The HYBRID v4 prompt is revision `v4-r4`, replacing v4-r2 under the same `CHECKINN_HYBRID_V4_ENABLED` flag.
+
+- **Questions carry no criteria.** AVAILABILITY keeps dates, people and rooms.
+- **Limits:** input 32768 tokens, wire 24576 bytes, and a per-request token reservation (journal v2).
+- **Model-draft guards** A `HOTEL_NAME_NUMERIC`, B `UNREPORTED_DESTINATION` and C `HOTEL_NAME_IS_DESTINATION` turn a wrong
+  apply into a question. Guards B and C know only the 8 reviewed destination labels. DETERMINISTIC is unchanged.
+- **Gates** passed with approved exceptions: G4 advanced-dev-v1.1 88/99, G7 on HOLD5 8.8 s, HOLD5-058 and P7-053. The older
+  holdout sets were re-judged with the `PARTIAL_DISCLOSED` rule plus user-reviewed values.
+
+See [the report](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4R3_V1.md).
+
 ## Phase 10 step 3b
 
 Relative occupancy and extra-night phrases now ask for clarification in DETERMINISTIC. HYBRID v4 delegates these phrases to operations/NIGHTS; v2/v3 no longer have the separate stayCompletion path and may ask for clarification. Relative price changes remain in the resolver pending a future prompt round. Live gates H2/H3/H6 failed and H1 remains incomplete; see [the regression report](../Docs/ai-agent/AI_AGENT_PHASE10_REGEX_3B_V1.md).

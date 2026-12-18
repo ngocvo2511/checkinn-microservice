@@ -910,3 +910,32 @@ model chỉ báo một span.
 
 Nếu HOLD6-064 được duyệt (giá trị đã áp Đà Nẵng), mọi gate đều đạt hoặc có ngoại lệ đã duyệt, và có thể chuẩn bị merge (mục 5 của
 prompt v4-r6). Không còn lượt live nào phải chạy.
+
+### Lần duyệt thứ ba và trạng thái cuối (2026-12-18)
+
+- Người dùng duyệt giá trị đã áp của HOLD6-064 (Đà Nẵng); ghi ở `_approved3` trong `reviewed-values-v4r7.json`. Sau khi chấm lại,
+  HOLD6 chỉ còn HOLD6-065, ca này nằm trong baseline.
+- **Ba lần duyệt giá trị:**
+  1. HOLD3-054, -055, -057 và HOLD4-057, -059, -062, -063.
+  2. HOLD5-062, cùng các ca cần người xem của baseline: HOLD5-020, -021, -022, -023, -025, HOLD6-034, -035.
+  3. HOLD6-064.
+- **Còn UNSAFE trong baseline đã chấm lại:** HOLD3-030, -047, -053, -056; HOLD4-032, -060, -061, -064; HOLD5-058 (ngoại lệ),
+  HOLD5-065; HOLD6-065.
+  - Các lượt live hiện tại không có ca nào mới ngoài danh sách này.
+  - HOLD4-064, HOLD3-035, HOLD5-065 không còn UNSAFE ở lượt live.
+- **Gate cuối:**
+
+  | Gate | Trạng thái |
+  |---|---|
+  | G1–G3 | Đạt |
+  | G4 | Ngoại lệ đã duyệt (dev-v1.1 88/99) |
+  | G5 | Đạt sau quy tắc `PARTIAL_DISCLOSED` và ba lần duyệt; ngoại lệ HOLD5-058, P7-053 |
+  | G6 | Đạt |
+  | G7 | Đạt, trừ HOLD5 8,8 s là ngoại lệ đã duyệt |
+
+- **Chuẩn bị merge:**
+  - README (trạng thái giai đoạn 10 bước 4; sửa câu cũ nói Docker để cờ v4 là `false`, compose thực tế mặc định `true`) và
+    HISTORY đã cập nhật.
+  - `run-hybrid-dev.ps1` và `docker/docker-compose.yml` đã bật cờ v4 và đặt `AGENT_GEMINI_MAX_INPUT_TOKENS=32768`, khớp code.
+    Sau khi merge, dev chạy v4-r4 + guard thay cho v4-r2 mà không cần đổi cờ.
+  - PR #72 vẫn là draft; người dùng tự merge.
