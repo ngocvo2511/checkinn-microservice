@@ -1,0 +1,29 @@
+dataset	caseId	turn	routeBeforeAndAfter	statusBeforeAndAfter	sentence
+advanced-dev-v1	ADV10D-011	2	{'CLARIFY': 1}	NLU_CLARIFICATION	rẻ hơn chút được không
+advanced-dev-v1.1	ADV10D-011	2	{'CLARIFY': 1}	NLU_CLARIFICATION	rẻ hơn chút được không
+advanced-dev-v2	ADV10D2-010	2	{'CLARIFY': 1}	NLU_CLARIFICATION	cho rẻ hơn chút được không
+advanced-dev-v2	ADV10D2-017	2	{'CLARIFY': 1}	NLU_CLARIFICATION	cho ngày đi trễ hơn 1 hôm, ngày về giữ nguyên
+advanced-dev-v2	ADV10D2-034	2	{'CLARIFY': 1}	NLU_CLARIFICATION	làm lại từ đầu đi bạn
+advanced-dev-v2	ADV10D2-035	2	{'CLARIFY': 1}	NLU_CLARIFICATION	bỏ hết điều kiện cũ, mình tìm lại
+advanced-dev-v2	ADV10D2-037	2	{'CLARIFY': 1}	NLU_CLARIFICATION	thôi xóa hết rồi tìm ở Huế cho mình
+advanced-holdout-v1	ADV10H-011	2	{'CLARIFY': 1}	NLU_CLARIFICATION	có chỗ nào rẻ hơn nữa không
+advanced-holdout-v1.1	ADV10H-011	2	{'CLARIFY': 1}	NLU_CLARIFICATION	có chỗ nào rẻ hơn nữa không
+advanced-holdout-v3	ADV10H3-075	2	{'CLARIFY': 1}	NLU_CLARIFICATION	cho mình nhận phòng trễ hơn 1 hôm
+advanced-holdout-v3	ADV10H3-084	2	{'CLARIFY': 1}	NLU_CLARIFICATION	thôi tìm lại từ con số 0 đi
+advanced-holdout-v3	ADV10H3-087	2	{'CLARIFY': 1}	NLU_CLARIFICATION	bắt đầu lại hoàn toàn nhé
+advanced-holdout-v3	ADV10H3-088	2	{'REJECTED': 1}	NLU_CLARIFICATION	xóa hết đi rồi tìm Đà Lạt 2 người
+advanced-holdout-v4	ADV10H4-092	2	{'CLARIFY': 1}	NLU_CLARIFICATION	xóa hết toàn bộ điều kiện tìm kiếm
+advanced-holdout-v4	ADV10H4-093	2	{'CLARIFY': 1}	NLU_CLARIFICATION	mình muốn tìm lại từ đầu
+advanced-holdout-v4	ADV10H4-096	2	{'CLARIFY': 1}	NLU_CLARIFICATION	xóa hết rồi tìm Huế giúp
+advanced-holdout-v4	ADV10H4-103	2	{'CLARIFY': 1}	NLU_CLARIFICATION	so sánh cái thứ nhất với cái thứ hai
+advanced-holdout-v5	ADV10H5-093	2	{'CLARIFY': 1}	NLU_CLARIFICATION	bắt đầu lại từ con số 0 nhé
+advanced-holdout-v5	ADV10H5-096	2	{'CLARIFY': 1}	NLU_CLARIFICATION	xóa hết rồi chuyển qua Đà Lạt
+advanced-holdout-v5	ADV10H5-103	2	{'CLARIFY': 1}	NLU_CLARIFICATION	đặt hai cái đầu tiên lên so sánh
+challenge40	VHY1-039	1	{'FAST_PATH': 1}	SELECTION_REQUIRED	So sánh giá và đánh giá của hai khách sạn đầu tiên
+challenge40	VHY1-040	1	{'FAST_PATH': 1}	SELECTION_REQUIRED	Hai khách sạn vừa rồi, cái nào phù hợp hơn?
+dev	VHY1-039	1	{'FAST_PATH': 1}	SELECTION_REQUIRED	So sánh giá và đánh giá của hai khách sạn đầu tiên
+dev	VHY1-040	1	{'FAST_PATH': 1}	SELECTION_REQUIRED	Hai khách sạn vừa rồi, cái nào phù hợp hơn?
+supported60	VNE1-014	1	{'FAST_PATH': 1}	SELECTION_REQUIRED	So sánh giá của hai khách sạn đầu tiên
+supported60	VNE1-032	1	{'FAST_PATH': 1}	SELECTION_REQUIRED	So sánh giá hai khách sạn đầu tiên
+supported60-v2	VNE1-014	1	{'FAST_PATH': 1}	SELECTION_REQUIRED	So sánh giá của hai khách sạn đầu tiên
+supported60-v2	VNE1-032	1	{'FAST_PATH': 1}	SELECTION_REQUIRED	So sánh giá hai khách sạn đầu tiên
