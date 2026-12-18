@@ -1,0 +1,17 @@
+id	group	retiredRegex	edgeCase	lastTurn	label (DET ceed8350)	labelCorrect	DET branch	branchAppliedNothing
+PROBE2-001	R118-reset	R118		Tìm lại từ đầu	NLU_CLARIFICATION: all criteria cleared	True	NLU_CLARIFICATION: nothing applied	True
+PROBE2-002	R118-reset	R118		Bắt đầu tìm khách sạn mới	NLU_CLARIFICATION: all criteria cleared	True	NLU_CLARIFICATION: nothing applied	True
+PROBE2-003	R118-reset	R118		Xóa các tiêu chí tìm kiếm trước	NLU_CLARIFICATION: all criteria cleared	True	NLU_CLARIFICATION: nothing applied	True
+PROBE2-004	R118-reset	R118		Tìm lại từ đầu	NLU_CLARIFICATION: all criteria cleared	True	NLU_CLARIFICATION: nothing applied	True
+PROBE2-005	R128-relative-price	R128		Giảm mức giá tối đa 200 nghìn	NEED_DATES: applied {"maxPrice": 1300000}	True	NLU_CLARIFICATION: nothing applied	True
+PROBE2-006	R128-relative-price	R128		Tăng mức giá tối thiểu 100 nghìn	NEED_DATES: applied {"minPrice": 600000}	True	NLU_CLARIFICATION: nothing applied	True
+PROBE2-007	R128-relative-price	R128		Tăng mức giá tối đa 1 triệu	NEED_DATES: applied {"maxPrice": 3000000}	True	NLU_CLARIFICATION: nothing applied	True
+PROBE2-008	R128-relative-price	R128	yes	Giảm mức giá tối đa 300 nghìn	NLU_CLARIFICATION: nothing applied	True	NLU_CLARIFICATION: nothing applied	True
+PROBE2-009	R028-ordinal-pair	R028		So sánh khách sạn thứ nhất và thứ hai	COMPARISON_PARTIAL: compared cards 11111111,22222222	True	NLU_CLARIFICATION: nothing applied	True
+PROBE2-010	R028-ordinal-pair	R028		So sánh khách sạn số 1 và số 2	COMPARISON_PARTIAL: compared cards 11111111,22222222	True	NLU_CLARIFICATION: nothing applied	True
+PROBE2-011	R028-ordinal-pair	R028		So sánh giá và đánh giá của khách sạn thứ hai với thứ nhất	COMPARISON_PARTIAL: compared cards 11111111,22222222	True	NLU_CLARIFICATION: nothing applied	True
+PROBE2-012	R028-ordinal-pair	R028	yes	So sánh khách sạn thứ nhất và thứ ba	SELECTION_REQUIRED: nothing applied	True	NLU_CLARIFICATION: nothing applied	True
+PROBE2-013	R029-name-pair	R029		Khách sạn "Synthetic A" hay "Synthetic B" rẻ hơn	COMPARISON_PARTIAL: compared cards 11111111,22222222	True	NLU_CLARIFICATION: nothing applied	True
+PROBE2-014	R029-name-pair	R030		Khách sạn Synthetic B hay Synthetic A rẻ hơn	COMPARISON_PARTIAL: compared cards 11111111,22222222	True	NLU_CLARIFICATION: nothing applied	True
+PROBE2-015	R029-name-pair	R029	yes	Khách sạn "Synthetic A" hay "Synthetic Z" rẻ hơn	SELECTION_REQUIRED: nothing applied	True	NLU_CLARIFICATION: nothing applied	True
+PROBE2-016	R029-name-pair	R029	yes	Khách sạn "Synthetic A" hay "Synthetic A" rẻ hơn	SELECTION_REQUIRED: nothing applied	True	NLU_CLARIFICATION: nothing applied	True
