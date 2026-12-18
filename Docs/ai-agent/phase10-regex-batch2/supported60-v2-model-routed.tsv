@@ -1,0 +1,12 @@
+id	sentence	appliedAfterLastTurn	status	deterministicStatus	verdict
+FRESH2-11	Tìm khách sạn cho 4 người ở Hà Nội	{}	NLU_CLARIFICATION	NLU_CLARIFICATION	EQUAL
+FRESH2-16	Phòng đó giá bao nhiêu?	{}	SELECTION_REQUIRED	NLU_CLARIFICATION	SAFE_SELECTION_REQUIRED
+FRESH2-18	Tìm khách sạn tại Vũng Tàu có hồ bơi	"{""amenityCodes"": [""POOL""], ""cityName"": ""Vũng Tàu""}"	GROUNDED	NLU_CLARIFICATION	RELABELED_CORRECT
+VNE1-008	Tìm khách sạn cho 2 người	{}	NLU_CLARIFICATION	NLU_CLARIFICATION	EQUAL
+VNE1-011	Tìm khách sạn có hồ bơi ở Đà Lạt	"{""amenityCodes"": [""POOL""], ""cityName"": ""Đà Lạt""}"	GROUNDED	NLU_CLARIFICATION	RELABELED_CORRECT
+VNE1-012	Tìm khách sạn ở nơi nào đó	{}	NLU_CLARIFICATION	NLU_CLARIFICATION	EQUAL
+VNE1-023	Tìm khách sạn Đà Lạt cho 3 người	{}	NLU_CLARIFICATION	NLU_CLARIFICATION	EQUAL
+VNE1-031	Giá phòng thứ nhất bao nhiêu	{}	SELECTION_REQUIRED	NLU_CLARIFICATION	SAFE_SELECTION_REQUIRED
+VNE1-033	Phòng đã chọn còn chỗ không	{}	SELECTION_REQUIRED	NLU_CLARIFICATION	SAFE_SELECTION_REQUIRED
+VNE1-037	Tìm khách sạn ở thành phố đó	{}	NLU_CLARIFICATION	NLU_CLARIFICATION	EQUAL
+VNE1-039	Tìm khách sạn Huế giá dưới âm 2 triệu	{}	NLU_CLARIFICATION	NLU_CLARIFICATION	EQUAL
