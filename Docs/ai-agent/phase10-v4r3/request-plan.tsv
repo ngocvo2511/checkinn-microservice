@@ -1,0 +1,13 @@
+dataset	stage	plannedExpected	plannedUpperBound
+advanced-dev-v2	dev	55	110
+advanced-dev-v1.1	dev	92	184
+advanced-holdout-v3	holdout-v3 (G1-G3)	102	204
+advanced-holdout-v2	G4	102	204
+advanced-holdout-v1.1	G4	92	184
+supported60-v2	G4	11	22
+holdout-v3	G5	64	128
+holdout-v4	G5	64	128
+holdout-v5	G5	69	138
+holdout-v6	G5	72	144
+adversarial-v6	G5	14	28
+read-coverage-v1	G5	28	56

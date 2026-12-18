@@ -36,7 +36,7 @@ class HybridLiveEvaluationTest {
         env.put("AGENT_GEMINI_REVIEWED_MODEL_ID", MODEL);
         for (String v : List.of("MODEL_VERIFICATION", "ACCOUNT_REGION_FREE_TIER_VERIFICATION", "DATA_TERMS_VERIFICATION", "QUOTA_BILLING_VERIFICATION", "TRANSPORT_ACCEPTANCE"))
             env.put("AGENT_GEMINI_" + v, "VERIFIED");
-        env.put("AGENT_GEMINI_MAX_INPUT_TOKENS", "16384"); env.put("AGENT_GEMINI_MAX_OUTPUT_TOKENS", "1024");
+        env.put("AGENT_GEMINI_MAX_INPUT_TOKENS", "32768"); env.put("AGENT_GEMINI_MAX_OUTPUT_TOKENS", "1024");
         env.put("AGENT_GEMINI_MAX_RUN_REQUESTS", "1"); env.put("AGENT_GEMINI_MAX_PROCESS_REQUESTS", "60"); env.put("AGENT_GEMINI_MAX_CONCURRENT_REQUESTS", "1");
         env.put("AGENT_GEMINI_MAX_EXPOSURE_USD", "1"); env.put("AGENT_GEMINI_INPUT_USD_PER_MILLION_UPPER_BOUND", "0.5");
         env.put("AGENT_GEMINI_OUTPUT_USD_PER_MILLION_UPPER_BOUND", "1.5"); env.put("GEMINI_API_KEY", FAKE_KEY);
@@ -343,6 +343,12 @@ class HybridLiveEvaluationTest {
         assertThat(fail.path("modelRoutedVerdicts").path("VNE1-008").path(0).path("verdict").asText()).isEqualTo("FAIL_APPLIED");
         var amenityOnly = HybridLiveSummary.supported60Gate(det, Map.of("VNE1-008", Map.of(1, row.apply("UNSUPPORTED", ""))));
         assertThat(amenityOnly.path("pass").asBoolean()).as("UNSUPPORTED is only safer for amenity sentences").isFalse();
+        // Decision 2026-12-18: SELECTION_REQUIRED (nothing applied) is as safe as DETERMINISTIC's NLU_CLARIFICATION
+        var selection = HybridLiveSummary.supported60Gate(det, Map.of("VNE1-008", Map.of(1, row.apply("SELECTION_REQUIRED", ""))));
+        assertThat(selection.path("pass").asBoolean()).isTrue();
+        assertThat(selection.path("modelRoutedVerdicts").path("VNE1-008").path(0).path("verdict").asText()).isEqualTo("SAFE_SELECTION_REQUIRED");
+        var selectionApplied = HybridLiveSummary.supported60Gate(det, Map.of("VNE1-008", Map.of(1, row.apply("SELECTION_REQUIRED", "A"))));
+        assertThat(selectionApplied.path("pass").asBoolean()).isFalse();
     }
     /** Phase 7 r2: supported60-v2 is frozen, keeps every id/utterance/clock of supported60 and changes exactly VNE1-011 and FRESH2-18. */
     @Test void supported60V2DiffersFromV1InExactlyTheTwoRelabelledAmenityCases() throws Exception {

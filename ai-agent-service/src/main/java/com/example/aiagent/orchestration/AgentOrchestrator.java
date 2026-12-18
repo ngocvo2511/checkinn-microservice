@@ -344,7 +344,7 @@ public final class AgentOrchestrator implements AutoCloseable {
         var request = plan.request();
         GroundingGate.Answer nluClarification = null;
         SelectedTarget retainedSelection = null; // 10B.5C-R: identity kept across a stay-date-only change
-        boolean recheck = false, declinedAction = false, preflightRefused = false;
+        boolean recheck = false, declinedAction = false, preflightRefused = false, modelTarget = false;
         String partialNote = null;
         List<EvidenceLedger.Record> catalog = List.of(); Map<String, String> catalogLabels = Map.of();
         budget.check();
@@ -374,13 +374,15 @@ public final class AgentOrchestrator implements AutoCloseable {
             if (properties.nlu() == AgentProperties.Nlu.HYBRID && nluClarification == null) {
                 // Phase 4 routing: the safety filter above already ran; a complete regex reading is used as is (0 model
                 // calls); only a sentence the grammar could not interpret goes to the v2 extraction + code validator.
-                if (hybridCandidate(resolved, request.message())) {
+                if (hybridCandidate(resolved, request.message(), hybridV4)) {
                     var hybrid = hybrid(request.message(), previous, resolved, budget);
                     resolved = hybrid.resolution();
                     declinedAction = hybrid.declinedAction();
                     catalog = hybrid.catalog(); catalogLabels = hybrid.labels();
                     if (hybrid.answer() != null) nluClarification = hybrid.answer();
                     partialNote = hybrid.partialNote();
+                    modelTarget = hybrid.modelTarget();
+                    if (hybrid.bookingReads()) preflightRefused = true; // v4-r3: same MY_BOOKINGS / CANCELLATION_POLICY offer
                 } else meters.counter("agent.nlu.hybrid", "outcome", "FAST_PATH").increment();
                 if (nluClarification == null) {
                     // Fast path or model alike: a follow-up edit never silently drops a held proposal, and the answer
@@ -390,7 +392,9 @@ public final class AgentOrchestrator implements AutoCloseable {
                 }
             }
             boolean automaticBrowse = resolved.automaticBrowse(); var comparison = resolved.comparison(); boolean contextReset = resolved.reset();
-            boolean selectContextHotel = resolved.hotelOrdinal() != null;
+            // v4-r3: a card the model's reference named scopes this READ only; it never becomes the selection (only the
+            // user's own select button or the trusted reference grammar selects).
+            boolean selectContextHotel = resolved.hotelOrdinal() != null && !modelTarget;
             var scope = new PolicyExecutor.Scope(PolicyExecutor.Intent.SEARCH, null, null);
             if (resolved.clarification() != null && nluClarification == null) nluClarification = new GroundingGate.Answer("NLU_CLARIFICATION", resolved.clarification(), List.of());
             if (resolved.selectedIntent() == PolicyExecutor.Intent.CANCELLATION) {
@@ -468,15 +472,20 @@ public final class AgentOrchestrator implements AutoCloseable {
     }
     /** HYBRID step result: the resolution to apply and an optional answer (unsupported, destination question, confirmation). */
     private record HybridStep(VietnameseContextResolver.Resolution resolution, GroundingGate.Answer answer, boolean declinedAction,
-                              List<EvidenceLedger.Record> catalog, Map<String, String> labels, String partialNote) {
+                              List<EvidenceLedger.Record> catalog, Map<String, String> labels, String partialNote,
+                              boolean modelTarget, boolean bookingReads) {
+        HybridStep(VietnameseContextResolver.Resolution resolution, GroundingGate.Answer answer, boolean declinedAction,
+                   List<EvidenceLedger.Record> catalog, Map<String, String> labels, String partialNote) {
+            this(resolution, answer, declinedAction, catalog, labels, partialNote, false, false);
+        }
         HybridStep(VietnameseContextResolver.Resolution resolution, GroundingGate.Answer answer, boolean declinedAction,
                    List<EvidenceLedger.Record> catalog, Map<String, String> labels) { this(resolution, answer, declinedAction, catalog, labels, null); }
         HybridStep(VietnameseContextResolver.Resolution resolution, GroundingGate.Answer answer) { this(resolution, answer, false); }
         /** v4 partial apply: the note goes into this step's own answer, or travels with the plan to the final answer. */
         HybridStep noted(String note) {
             if (note == null) return this;
-            if (answer != null) return new HybridStep(resolution, prefixed(answer, note, false), declinedAction, catalog, labels, null);
-            return new HybridStep(resolution, null, declinedAction, catalog, labels, note);
+            if (answer != null) return new HybridStep(resolution, prefixed(answer, note, false), declinedAction, catalog, labels, null, modelTarget, bookingReads);
+            return new HybridStep(resolution, null, declinedAction, catalog, labels, note, modelTarget, bookingReads);
         }
         HybridStep(VietnameseContextResolver.Resolution resolution, GroundingGate.Answer answer, boolean declinedAction) {
             this(resolution, answer, declinedAction, List.of(), Map.of());
@@ -519,13 +528,14 @@ public final class AgentOrchestrator implements AutoCloseable {
     private static final VietnameseContextResolver.Resolution NOTHING =
             new VietnameseContextResolver.Resolution(Map.of(), false, false, null, null, null, null, false);
     /** The regex grammar did not fully understand a plain criteria sentence (no selection, comparison or reset). */
-    private static boolean hybridCandidate(VietnameseContextResolver.Resolution resolved, String message) {
-        // Selected-target and comparison references stay with the trusted deterministic reference grammar: the v2
-        // contract cannot express them, so a model call there could only cost budget.
+    static boolean hybridCandidate(VietnameseContextResolver.Resolution resolved, String message, boolean v4) {
+        // Selected-target and comparison references stay with the trusted deterministic reference grammar when it
+        // understood them. Before v4-r3 the contract could not express them, so a model call there could only cost
+        // budget; v4-r3 (item references) may read the ones the grammar asked about, and code maps them to cards.
         String literal = VietnameseExtraction.literalUtterance(message);
         return resolved.clarification() != null && resolved.selectedIntent() == null && resolved.hotelOrdinal() == null
                 && resolved.comparison() == null && !resolved.reset()
-                && !ReadIntentRouting.selectedReferenceCandidate(literal) && !ComparisonRouting.candidate(literal);
+                && (v4 || !ReadIntentRouting.selectedReferenceCandidate(literal) && !ComparisonRouting.candidate(literal));
     }
     private void hybridOutcome(String outcome) { meters.counter("agent.nlu.hybrid", "outcome", outcome).increment(); }
     /** UI turn labels and result-card lines are never history for the model. */
@@ -590,8 +600,39 @@ public final class AgentOrchestrator implements AutoCloseable {
         switch (outcome.kind()) {
             case REJECTED, CLARIFY -> { return new HybridStep(fallback, null); }
             case INVALID_CRITERIA -> throw new VietnameseContextResolver.ValidationFailure(outcome.invalid());
-            case UNSUPPORTED -> { return new HybridStep(NOTHING, unsupported(outcome.unsupported())); }
-            case QUESTION -> { return new HybridStep(question(outcome.intent()), null); }
+            case UNSUPPORTED -> {
+                // v4-r3 (HOLD4-064): a request about a booking the user already holds applies nothing and is answered like
+                // the preflight refusal, offering MY_BOOKINGS / CANCELLATION_POLICY (cancel stays a button-only flow).
+                if (ExtractionValidator.EXISTING_BOOKING.equals(outcome.reason())) {
+                    hybridOutcome("EXISTING_BOOKING");
+                    return new HybridStep(NOTHING, new GroundingGate.Answer("UNSUPPORTED", EXISTING_BOOKING_ANSWER, List.of()),
+                            false, List.of(), Map.of(), null, false, true);
+                }
+                return new HybridStep(NOTHING, unsupported(outcome.unsupported()));
+            }
+            case RESET -> { return new HybridStep(reset(criteria), null); }
+            case COMPARE -> {
+                var ordinals = new ArrayList<Integer>();
+                for (var ref : outcome.refs().compare()) {
+                    Integer ordinal = cardOrdinal(ref, previous);
+                    if (ordinal == null || ordinals.contains(ordinal)) { hybridOutcome("REFERENCE_UNRESOLVED"); return new HybridStep(NOTHING, REFERENCE_QUESTION); }
+                    ordinals.add(ordinal);
+                }
+                return new HybridStep(new VietnameseContextResolver.Resolution(Map.of(), false, false, null, null,
+                        new ComparisonRouting.Reference(ordinals, List.of()), null), null, false, List.of(), Map.of(), null, true, false);
+            }
+            case QUESTION -> {
+                var target = outcome.refs() == null ? null : outcome.refs().target();
+                if (target == null || target.kind() == HybridExtraction.RefKind.SELECTED) return new HybridStep(question(outcome.intent()), null);
+                var type = ReadType.valueOf(outcome.intent().name());
+                if (!type.needsTarget()) return new HybridStep(question(outcome.intent()), null);
+                // A card number or name points at a hotel; a room question needs the user's own room selection.
+                Integer ordinal = type.needsRoom() ? null : cardOrdinal(target, previous);
+                if (ordinal == null) { hybridOutcome("REFERENCE_UNRESOLVED"); return new HybridStep(NOTHING, REFERENCE_QUESTION); }
+                hybridOutcome("QUESTION_" + outcome.intent().name());
+                return new HybridStep(new VietnameseContextResolver.Resolution(Map.of(), false, false, type.intent(), ordinal, null, null),
+                        null, false, List.of(), Map.of(), null, true, false);
+            }
             default -> { }
         }
         String note = partialNote(outcome.unsupportedParts());
@@ -613,7 +654,9 @@ public final class AgentOrchestrator implements AutoCloseable {
         }
         boolean browse = outcome.intent() == HybridExtraction.Intent.BROWSE || ReadIntentRouting.automaticBrowseCandidate(message)
                 || catalogFilterOnly(outcome.intent(), patch);
-        var resolution = new VietnameseContextResolver.Resolution(patch, false, browse, null, null, null, null, false);
+        // v4-r3: a stay change "of this room" keeps the selection (re-checked by the stay-only rules, or asked).
+        boolean retain = outcome.refs() != null && outcome.refs().retainSelection();
+        var resolution = new VietnameseContextResolver.Resolution(patch, false, browse && !retain, null, null, null, null, retain);
         // proposal questions: proposalAnswer, after carrying held proposals
         return (mapped == null ? new HybridStep(resolution, null, outcome.declinedAction())
                 : new HybridStep(resolution, null, outcome.declinedAction(), mapped.records(), mapped.labels())).noted(note);
@@ -630,6 +673,32 @@ public final class AgentOrchestrator implements AutoCloseable {
     static boolean catalogFilterOnly(HybridExtraction.Intent intent, Map<String, SearchCriteriaState.Slot> patch) {
         return (intent == HybridExtraction.Intent.SEARCH || intent == HybridExtraction.Intent.REFINE)
                 && FILTER_ONLY_KEYS.containsAll(patch.keySet()) && patch.keySet().stream().anyMatch(CATALOG_FILTER_KEYS::contains);
+    }
+    static final String EXISTING_BOOKING_ANSWER = "Mình chỉ hỗ trợ READ; bạn thực hiện đặt, hủy hoặc thanh toán qua website. "
+            + "Bạn có thể xem đặt phòng của mình hoặc chính sách hủy bên dưới; chưa áp dụng tiêu chí tìm kiếm nào.";
+    static final GroundingGate.Answer REFERENCE_QUESTION = new GroundingGate.Answer("SELECTION_REQUIRED",
+            "Mình chưa xác định được khách sạn bạn nói tới; bạn chọn từ kết quả còn hiệu lực (theo số thứ tự hoặc nút chọn).", List.of());
+    /** v4-r3 RESET: the resolver's own reset (every current slot cleared, the same question). */
+    private static VietnameseContextResolver.Resolution reset(SearchCriteriaState criteria) {
+        var patch = new HashMap<String, SearchCriteriaState.Slot>();
+        criteria.slots().keySet().forEach(k -> patch.put(k, new SearchCriteriaState.Slot(com.fasterxml.jackson.databind.node.NullNode.getInstance(), SearchCriteriaState.Origin.USER_PROVIDED)));
+        return new VietnameseContextResolver.Resolution(patch, true, false, null, null, null, "Đã xóa tiêu chí tìm kiếm. Bạn muốn tìm ở đâu?");
+    }
+    private static final java.util.regex.Pattern ACCOMMODATION_WORDS = java.util.regex.Pattern.compile(
+            "^(?:khach san|ks|resort|homestay|nha nghi|can ho|villa|cho)\\s+");
+    /**
+     * v4-r3: the zero-based card an ORDINAL or NAME reference points at, from the cards rendered this session; null when out of
+     * range, no result set, or a name matching not exactly one card. Scope, revision and TTL are re-checked by the READ path.
+     */
+    static Integer cardOrdinal(HybridExtraction.ItemRef ref, ConversationState previous) {
+        var results = previous.resultSet();
+        if (results == null || ref.kind() == HybridExtraction.RefKind.SELECTED) return null;
+        var entries = results.entries();
+        if (ref.kind() == HybridExtraction.RefKind.ORDINAL) return ref.ordinal() >= 1 && ref.ordinal() <= entries.size() ? ref.ordinal() - 1 : null;
+        String name = ACCOMMODATION_WORDS.matcher(VietnameseParser.normalize(ref.span()).strip()).replaceFirst("").strip();
+        if (name.length() < 3) return null;
+        var matches = entries.stream().filter(e -> (" " + VietnameseParser.normalize(e.name()) + " ").contains(" " + name + " ")).toList();
+        return matches.size() == 1 ? matches.getFirst().ordinal() : null;
     }
     /** Phase 7: a v3 question type becomes the selected-target intent the trusted routing already resolves (or asks). */
     private VietnameseContextResolver.Resolution question(HybridExtraction.Intent intent) {
@@ -860,7 +929,7 @@ public final class AgentOrchestrator implements AutoCloseable {
     private static GroundingGate.Answer unsupported(List<HybridExtraction.UnsupportedCategory> categories) {
         var labels = categories.stream().map(c -> switch (c) {
             case AMENITY -> "tiện ích"; case DISTANCE -> "khoảng cách/vị trí"; case SORT -> "sắp xếp";
-            case WRITE_ACTION -> "đặt, hủy hoặc thanh toán"; case OTHER -> "tiêu chí khác";
+            case WRITE_ACTION -> "đặt, hủy hoặc thanh toán"; case EXISTING_BOOKING -> "thao tác trên đặt phòng đã có"; case OTHER -> "tiêu chí khác";
         }).distinct().toList();
         return new GroundingGate.Answer("UNSUPPORTED", "Mình chưa hỗ trợ " + String.join(", ", labels)
                 + "; chưa áp dụng thay đổi nào. Bạn bỏ tiêu chí đó hoặc nêu địa điểm, ngày, số khách và giá để tìm tiếp.", List.of());

@@ -1,0 +1,27 @@
+dataset	cases	changedCases	examples
+advanced-dev-v1	99	0	
+advanced-dev-v1.1	99	0	
+advanced-dev-v2	55	0	
+advanced-holdout-v1	99	0	
+advanced-holdout-v1.1	99	0	
+advanced-holdout-v2	99	0	
+advanced-holdout-v3	106	0	
+adversarial	16	0	
+adversarial-v2	11	0	
+adversarial-v3	14	0	
+adversarial-v4	14	0	
+adversarial-v5	16	0	
+adversarial-v6	14	0	
+challenge40	40	0	
+dev	48	0	
+dev-multiturn	8	0	
+holdout	63	0	
+holdout-v1.1	63	0	
+holdout-v2	65	0	
+holdout-v3	68	0	
+holdout-v4	72	0	
+holdout-v5	72	0	
+holdout-v6	74	0	
+read-coverage-v1	41	0	
+supported60	60	0	
+supported60-v2	60	0	

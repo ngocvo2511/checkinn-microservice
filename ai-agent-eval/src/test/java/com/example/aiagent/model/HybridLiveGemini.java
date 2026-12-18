@@ -68,7 +68,8 @@ public final class HybridLiveGemini {
     public static int journalMaximum(GeminiProperties gemini) {
         return Math.min(gemini.maxProcessRequests(), gemini.maxExposureUsd().divideToIntegralValue(gemini.reservation()).intValueExact());
     }
-    public static int inputCap() { return GeminiExtractionProtocol.INPUT_CAP; }
+    /** v4-r4 (decision 2026-12-18): the runtime input cap (32768), not the historical extraction-protocol cap. */
+    public static int inputCap() { return GeminiProperties.RUNTIME_INPUT_TOKENS; }
     public static int outputCap() { return GeminiExtractionProtocol.OUTPUT_CAP; }
 
     /**
@@ -151,13 +152,19 @@ public final class HybridLiveGemini {
         return null;
     }
 
-    /** Client-side pacing reusing {@link GeminiLocalEvaluation.Limiter}: minimum gap, rolling RPM and TPM at full caps. */
+    /**
+     * Client-side pacing reusing {@link GeminiLocalEvaluation.Limiter}: minimum gap, rolling RPM and TPM. v4-r4: each request
+     * reserves the largest bound the adapter can admit (24576 wire bytes + 1024 framing + 1024 output = 26624 tokens), a
+     * provable upper bound that no longer grows with the 32768 token cap; the exact per-request bound is in the journal.
+     */
+    public static final long REQUEST_TOKEN_BOUND = GeminiLlmProviderAdapter.MAX_WIRE_BYTES + GeminiLlmProviderAdapter.FRAMING_TOKENS
+            + GeminiExtractionProtocol.OUTPUT_CAP;
     public static final class Throttle {
         private final GeminiLocalEvaluation.Limiter limiter;
         public interface Pause { void sleep(long nanos) throws InterruptedException; }
         public Throttle(LongSupplier time, Pause pause, Duration gap, int requestsPerMinute, long tokensPerMinute, Duration lifetime) {
             limiter = new GeminiLocalEvaluation.Limiter(time, pause::sleep, gap, requestsPerMinute, tokensPerMinute,
-                    GeminiExtractionProtocol.INPUT_CAP + GeminiExtractionProtocol.OUTPUT_CAP, lifetime);
+                    REQUEST_TOKEN_BOUND, lifetime);
         }
         /** Waits until one more request may start now (no reservation). */
         public void awaitSlot() throws InterruptedException { limiter.awaitSlot(); }

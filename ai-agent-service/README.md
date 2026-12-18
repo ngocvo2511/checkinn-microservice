@@ -126,7 +126,8 @@ quay về bộ nhớ. Số điện thoại, e-mail trong nội dung lưu bị ch
 - **5 xác nhận** của người vận hành, mỗi biến `VERIFIED` chỉ sau khi bạn tự rà soát mục đó (mặc định `NOT_VERIFIED`):
   `AGENT_GEMINI_MODEL_VERIFICATION`, `AGENT_GEMINI_ACCOUNT_REGION_FREE_TIER_VERIFICATION`,
   `AGENT_GEMINI_DATA_TERMS_VERIFICATION`, `AGENT_GEMINI_QUOTA_BILLING_VERIFICATION`, `AGENT_GEMINI_TRANSPORT_ACCEPTANCE`.
-- Giới hạn cố định (mặc định trong `application.yml` là `0`, tức chưa cấu hình): input `16384`, output `1024` token,
+- Giới hạn cố định (mặc định trong `application.yml` là `0`, tức chưa cấu hình): input `32768` (từ phase 10 v4-r4, trước là
+  `16384`), output `1024` token, mỗi request tối đa `24576` byte wire,
   `AGENT_GEMINI_MAX_RUN_REQUESTS=1`, `..._MAX_PROCESS_REQUESTS=60`, `..._MAX_CONCURRENT_REQUESTS=1`,
   `..._MAX_EXPOSURE_USD=1`, giá trần `0.30`/`2.50` USD mỗi triệu token. `run-hybrid-dev.ps1` và Docker đặt sẵn các giá trị này.
 - **Bộ đếm RPD**: mỗi request gửi Gemini đều được đếm (kể cả lỗi), theo dấu vân tay key (8 hex của SHA-256) và model,
@@ -232,11 +233,25 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
   (13/12/2026); mặc định trong `application.yml` vẫn `false`. Khi tắt, loại hình/tiện ích chưa lọc được bằng chữ
   ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE7_READ_COVERAGE_V1.md)); nút READ `/reads` dùng được ở mọi chế độ.
 - Giai đoạn 10 bước 2: HYBRID contract v4 (model chỉ trích và phân loại, code tính ngày/giá; lịch sử đã che tối đa 2 dòng;
-  áp dụng một phần kèm câu báo phần chưa làm), cờ `CHECKINN_HYBRID_V4_ENABLED`, ưu tiên hơn v3 khi bật: **bật cho dev chỉ
-  trong `run-hybrid-dev.ps1`** (quyết định của người dùng 16/12/2026); Docker và `application.yml` vẫn `false`. Gate vòng 3
-  trên holdout mới đạt G2–G6; G1 trượt 1 ca đối kháng (ADV10H2-098, v3 trượt y hệt), người dùng coi nhãn ca này là quá
-  chặt. Model đôi khi vẫn bỏ im lặng một ý chưa hỗ trợ; để sửa ở prompt sau
-  ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4_V1.md)).
+  áp dụng một phần kèm câu báo phần chưa làm), cờ `CHECKINN_HYBRID_V4_ENABLED`, ưu tiên hơn v3 khi bật: **bật cho dev** trong
+  `run-hybrid-dev.ps1` (quyết định của người dùng 16/12/2026) và trong Docker (`docker/docker-compose.yml` mặc định `true`);
+  `application.yml` vẫn `false`. Gate vòng 3 trên holdout mới đạt G2–G6; G1 trượt 1 ca đối kháng (ADV10H2-098, v3 trượt y
+  hệt), người dùng coi nhãn ca này là quá chặt ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4_V1.md)).
+- Giai đoạn 10 bước 4 (PR B, các vòng v4-r3 → v4-r7): prompt v4 bản **`v4-r4`** (`HybridExtraction.PROMPT_REVISION_V4`) thay
+  cho v4-r2, cùng cờ v4 ở trên, không cần đổi cấu hình. Điểm chính:
+  - **Câu hỏi không mang tiêu chí:** intent câu hỏi không áp bộ lọc nào (AVAILABILITY giữ ngày/người/phòng); câu hỏi kèm
+    thao tác ghi hoặc đơn đã có được trả lời như lời từ chối của preflight; hỏi về một mục khi chưa có kết quả thì trả
+    `SELECTION_REQUIRED`.
+  - **Giới hạn:** input `32768` token, output `1024`, dây tối đa `24576` byte (request vượt trả `BUDGET_EXCEEDED` và không
+    được gửi). Journal v2 dự trữ token theo từng request (byte dây + 1024 + output tối đa); journal v1 bị từ chối.
+  - **Guard trên draft của model** (chỉ biến áp sai thành hỏi lại, DETERMINISTIC không đổi): A `HOTEL_NAME_NUMERIC` (tên
+    khách sạn không có chữ cái, ví dụ "Hotel 2025"); B `UNREPORTED_DESTINATION` (điểm đến đã duyệt có trong câu nhưng model
+    không báo); C `HOTEL_NAME_IS_DESTINATION` (tên khách sạn chỉ là điểm đến hoặc trùng cityName). Guard B/C chỉ biết **8 nhãn
+    đã duyệt** (Đà Lạt, Nha Trang, Đà Nẵng, Hà Nội, Hồ Chí Minh, Phú Quốc, Huế, Vũng Tàu); địa điểm khác và A06 không được
+    bảo vệ.
+  - Gate: đạt kèm ngoại lệ đã duyệt (G4 dev-v1.1 88/99, G7 HOLD5 8,8 s, HOLD5-058, P7-053) và quy tắc chấm
+    `PARTIAL_DISCLOSED` cho các bộ nhãn cũ ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4R3_V1.md)). Model vẫn có thể
+    áp bộ lọc tiện ích/loại hình mà không nói ra (HOLD4-032/060/061, HOLD5-058).
 - Câu trả lời chỉ mô tả trang kết quả vừa đọc; không quét hết danh mục.
 - Không có endpoint xem bộ đếm RPD; actuator chỉ mở `health`.
 - Giai đoạn 8: chỉ đơn standalone (`/api/bookings`); đơn thuộc chuyến đi (orders/trips) không hiển thị. Hoàn tiền vẫn do
@@ -246,6 +261,7 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
 
 - [HISTORY.md](HISTORY.md): nhật ký các batch 10B.1 → giai đoạn 6A.
 - [Phase 10 bước 2: prompt/contract v4](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4_V1.md),
+- [Phase 10 bước 4 PR B: prompt v4-r3 → v4-r7, guard A/B/C](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4R3_V1.md),
 - [Phase 10 bước 4 PR A: chọn mã catalog thất bại, nhãn BUDGET_EXCEEDED](../Docs/ai-agent/AI_AGENT_PHASE10_FIXES_V1.md),
 - [Phase 8: đơn của tôi, hủy có xác nhận, chuyển sang trang đặt phòng](../Docs/ai-agent/AI_AGENT_PHASE8_BOOKING_WRITE_V1.md),
 - [Phase 7: phủ câu hỏi READ](../Docs/ai-agent/AI_AGENT_PHASE7_READ_COVERAGE_V1.md),

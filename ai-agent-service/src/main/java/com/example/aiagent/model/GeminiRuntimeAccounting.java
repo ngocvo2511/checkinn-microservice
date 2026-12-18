@@ -12,8 +12,11 @@ import java.time.Duration;
  * </ul>
  */
 interface GeminiRuntimeAccounting extends AutoCloseable {
-    /** Admits one wire request right before it is sent (counted even if it later fails); throws BUDGET_EXCEEDED otherwise. */
-    void reserve(LlmProviderAdapter.CallControl control);
+    /**
+     * Admits one wire request right before it is sent (counted even if it later fails); throws BUDGET_EXCEEDED otherwise.
+     * {@code tokenBound} is the request's own provable token upper bound: wire bytes + 1024 framing + max output tokens.
+     */
+    void reserve(LlmProviderAdapter.CallControl control, long tokenBound);
     /** Known usage of the admitted request. */
     void complete(int input, int output, int total);
     /** Raw successful response (diagnostics only). */

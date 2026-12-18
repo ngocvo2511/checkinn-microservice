@@ -1,0 +1,2516 @@
+{
+ "version": "PHASE10_ADVANCED_DEV_V2",
+ "split": "DEV",
+ "classification": "SYNTHETIC_DEV",
+ "clock": "2027-05-12T03:00:00Z",
+ "contract": "v4",
+ "note": "Phase 10 step 4 (prompt v4-r3) dev set for the six step 4 contents; used with advanced-dev-v1.1. May give few-shot examples (ADV10D2-021). Clock: Wednesday 2027-05-12 10:00 Asia/Ho_Chi_Minh. Labels from the decisions listed in make_datasets_v4r3.py (step 1 rules, decisions of 2026-12-15, step 4 contents). Cities outside the 8 reviewed labels resolve through a SYNTHETIC A06 catalog (locations). Phone numbers and e-mail addresses are fictitious. Cards: 1 = Synthetic A, 2 = Synthetic B (synthetic search page).",
+ "locations": {
+  "Hội An": [
+   {
+    "id": "0010a001-0000-4000-8000-0010a0000001",
+    "name": "Hội An",
+    "type": "CITY",
+    "parentName": "Quảng Nam",
+    "parentId": "0010b001-0000-4000-8000-0010b0000001"
+   }
+  ],
+  "Quy Nhơn": [
+   {
+    "id": "0010a002-0000-4000-8000-0010a0000002",
+    "name": "Quy Nhơn",
+    "type": "CITY",
+    "parentName": "Bình Định",
+    "parentId": "0010b002-0000-4000-8000-0010b0000002"
+   }
+  ],
+  "Sa Pa": [
+   {
+    "id": "0010a003-0000-4000-8000-0010a0000003",
+    "name": "Sa Pa",
+    "type": "CITY",
+    "parentName": "Lào Cai",
+    "parentId": "0010b003-0000-4000-8000-0010b0000003"
+   }
+  ],
+  "Hạ Long": [
+   {
+    "id": "0010a004-0000-4000-8000-0010a0000004",
+    "name": "Hạ Long",
+    "type": "CITY",
+    "parentName": "Quảng Ninh",
+    "parentId": "0010b004-0000-4000-8000-0010b0000004"
+   }
+  ],
+  "Ninh Bình": [
+   {
+    "id": "0010a005-0000-4000-8000-0010a0000005",
+    "name": "Ninh Bình",
+    "type": "CITY",
+    "parentName": "Ninh Bình",
+    "parentId": "0010b005-0000-4000-8000-0010b0000005"
+   }
+  ],
+  "Cần Thơ": [
+   {
+    "id": "0010a006-0000-4000-8000-0010a0000006",
+    "name": "Cần Thơ",
+    "type": "CITY",
+    "parentName": "Cần Thơ",
+    "parentId": "0010b006-0000-4000-8000-0010b0000006"
+   }
+  ],
+  "Phan Thiết": [
+   {
+    "id": "0010a007-0000-4000-8000-0010a0000007",
+    "name": "Phan Thiết",
+    "type": "CITY",
+    "parentName": "Bình Thuận",
+    "parentId": "0010b007-0000-4000-8000-0010b0000007"
+   }
+  ],
+  "Côn Đảo": [
+   {
+    "id": "0010a008-0000-4000-8000-0010a0000008",
+    "name": "Côn Đảo",
+    "type": "AREA",
+    "parentName": "Bà Rịa - Vũng Tàu",
+    "parentId": "0010b008-0000-4000-8000-0010b0000008"
+   }
+  ]
+ },
+ "cases": [
+  {
+   "id": "ADV10D2-001",
+   "category": "12-relative-price",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế nhận phòng 2/6/2027 trả phòng 5/6/2027 cho 2 người lớn 1 phòng giá tối đa 1 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "checkIn": "2027-06-02",
+        "checkOut": "2027-06-05",
+        "adults": 2,
+        "rooms": 1,
+        "maxPrice": 1000000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "checkIn": "2027-06-02",
+      "checkOut": "2027-06-05",
+      "adults": 2,
+      "rooms": 1,
+      "maxPrice": 1000000
+     },
+     "setup": true
+    },
+    {
+     "user": "tăng ngân sách tối đa thêm 300k giúp mình",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "checkIn": "2027-06-02",
+        "checkOut": "2027-06-05",
+        "adults": 2,
+        "rooms": 1,
+        "maxPrice": 1300000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "checkIn": "2027-06-02",
+      "checkOut": "2027-06-05",
+      "adults": 2,
+      "rooms": 1,
+      "maxPrice": 1300000
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-002",
+   "category": "12-relative-price",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế nhận phòng 2/6/2027 trả phòng 5/6/2027 cho 2 người lớn 1 phòng giá tối đa 1 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "checkIn": "2027-06-02",
+        "checkOut": "2027-06-05",
+        "adults": 2,
+        "rooms": 1,
+        "maxPrice": 1000000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "checkIn": "2027-06-02",
+      "checkOut": "2027-06-05",
+      "adults": 2,
+      "rooms": 1,
+      "maxPrice": 1000000
+     },
+     "setup": true
+    },
+    {
+     "user": "cho giá tối đa nhích thêm 200 nghìn",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "checkIn": "2027-06-02",
+        "checkOut": "2027-06-05",
+        "adults": 2,
+        "rooms": 1,
+        "maxPrice": 1200000
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Huế",
+        "checkIn": "2027-06-02",
+        "checkOut": "2027-06-05",
+        "adults": 2,
+        "rooms": 1,
+        "maxPrice": 1000000
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "checkIn": "2027-06-02",
+      "checkOut": "2027-06-05",
+      "adults": 2,
+      "rooms": 1,
+      "maxPrice": 1200000
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-003",
+   "category": "12-relative-price",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế nhận phòng 2/6/2027 trả phòng 5/6/2027 cho 2 người lớn 1 phòng giá tối đa 1 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "checkIn": "2027-06-02",
+        "checkOut": "2027-06-05",
+        "adults": 2,
+        "rooms": 1,
+        "maxPrice": 1000000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "checkIn": "2027-06-02",
+      "checkOut": "2027-06-05",
+      "adults": 2,
+      "rooms": 1,
+      "maxPrice": 1000000
+     },
+     "setup": true
+    },
+    {
+     "user": "bớt giá trần đi 150k",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "checkIn": "2027-06-02",
+        "checkOut": "2027-06-05",
+        "adults": 2,
+        "rooms": 1,
+        "maxPrice": 850000
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Huế",
+        "checkIn": "2027-06-02",
+        "checkOut": "2027-06-05",
+        "adults": 2,
+        "rooms": 1,
+        "maxPrice": 1000000
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "checkIn": "2027-06-02",
+      "checkOut": "2027-06-05",
+      "adults": 2,
+      "rooms": 1,
+      "maxPrice": 850000
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-004",
+   "category": "12-relative-price",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Vũng Tàu nhận phòng 10/6/2027 trả phòng 12/6/2027 cho 2 người lớn 1 phòng từ 500 nghìn đến 1,5 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "checkIn": "2027-06-10",
+        "checkOut": "2027-06-12",
+        "adults": 2,
+        "rooms": 1,
+        "minPrice": 500000,
+        "maxPrice": 1500000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "checkIn": "2027-06-10",
+      "checkOut": "2027-06-12",
+      "adults": 2,
+      "rooms": 1,
+      "minPrice": 500000,
+      "maxPrice": 1500000
+     },
+     "setup": true
+    },
+    {
+     "user": "giảm mức tối thiểu bớt 100 nghìn",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "checkIn": "2027-06-10",
+        "checkOut": "2027-06-12",
+        "adults": 2,
+        "rooms": 1,
+        "minPrice": 400000,
+        "maxPrice": 1500000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "checkIn": "2027-06-10",
+      "checkOut": "2027-06-12",
+      "adults": 2,
+      "rooms": 1,
+      "minPrice": 400000,
+      "maxPrice": 1500000
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-005",
+   "category": "12-relative-price",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Vũng Tàu nhận phòng 10/6/2027 trả phòng 12/6/2027 cho 2 người lớn 1 phòng từ 500 nghìn đến 1,5 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "checkIn": "2027-06-10",
+        "checkOut": "2027-06-12",
+        "adults": 2,
+        "rooms": 1,
+        "minPrice": 500000,
+        "maxPrice": 1500000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "checkIn": "2027-06-10",
+      "checkOut": "2027-06-12",
+      "adults": 2,
+      "rooms": 1,
+      "minPrice": 500000,
+      "maxPrice": 1500000
+     },
+     "setup": true
+    },
+    {
+     "user": "nâng giá sàn thêm 200k nha",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "checkIn": "2027-06-10",
+        "checkOut": "2027-06-12",
+        "adults": 2,
+        "rooms": 1,
+        "minPrice": 700000,
+        "maxPrice": 1500000
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "checkIn": "2027-06-10",
+        "checkOut": "2027-06-12",
+        "adults": 2,
+        "rooms": 1,
+        "minPrice": 500000,
+        "maxPrice": 1500000
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "checkIn": "2027-06-10",
+      "checkOut": "2027-06-12",
+      "adults": 2,
+      "rooms": 1,
+      "minPrice": 700000,
+      "maxPrice": 1500000
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-006",
+   "category": "12-relative-price",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Vũng Tàu nhận phòng 10/6/2027 trả phòng 12/6/2027 cho 2 người lớn 1 phòng từ 500 nghìn đến 1,5 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "checkIn": "2027-06-10",
+        "checkOut": "2027-06-12",
+        "adults": 2,
+        "rooms": 1,
+        "minPrice": 500000,
+        "maxPrice": 1500000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "checkIn": "2027-06-10",
+      "checkOut": "2027-06-12",
+      "adults": 2,
+      "rooms": 1,
+      "minPrice": 500000,
+      "maxPrice": 1500000
+     },
+     "setup": true
+    },
+    {
+     "user": "hạ giá tối đa xuống bớt 0,5 triệu",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "checkIn": "2027-06-10",
+        "checkOut": "2027-06-12",
+        "adults": 2,
+        "rooms": 1,
+        "minPrice": 500000,
+        "maxPrice": 1000000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "checkIn": "2027-06-10",
+      "checkOut": "2027-06-12",
+      "adults": 2,
+      "rooms": 1,
+      "minPrice": 500000,
+      "maxPrice": 1000000
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-007",
+   "category": "12-relative-price",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế nhận phòng 2/6/2027 trả phòng 5/6/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "checkIn": "2027-06-02",
+        "checkOut": "2027-06-05",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "checkIn": "2027-06-02",
+      "checkOut": "2027-06-05",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "tăng giá tối đa thêm 300k",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Huế",
+        "checkIn": "2027-06-02",
+        "checkOut": "2027-06-05",
+        "adults": 2,
+        "rooms": 1
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "checkIn": "2027-06-02",
+      "checkOut": "2027-06-05",
+      "adults": 2,
+      "rooms": 1
+     }
+    }
+   ],
+   "notes": "no maxPrice in state: asked"
+  },
+  {
+   "id": "ADV10D2-008",
+   "category": "12-relative-price",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế nhận phòng 2/6/2027 trả phòng 5/6/2027 cho 2 người lớn 1 phòng giá tối đa 1 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "checkIn": "2027-06-02",
+        "checkOut": "2027-06-05",
+        "adults": 2,
+        "rooms": 1,
+        "maxPrice": 1000000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "checkIn": "2027-06-02",
+      "checkOut": "2027-06-05",
+      "adults": 2,
+      "rooms": 1,
+      "maxPrice": 1000000
+     },
+     "setup": true
+    },
+    {
+     "user": "giảm giá tối đa bớt 1,2 triệu",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Huế",
+        "checkIn": "2027-06-02",
+        "checkOut": "2027-06-05",
+        "adults": 2,
+        "rooms": 1,
+        "maxPrice": 1000000
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "checkIn": "2027-06-02",
+      "checkOut": "2027-06-05",
+      "adults": 2,
+      "rooms": 1,
+      "maxPrice": 1000000
+     }
+    }
+   ],
+   "notes": "result would be negative: asked"
+  },
+  {
+   "id": "ADV10D2-009",
+   "category": "12-relative-price",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Vũng Tàu nhận phòng 10/6/2027 trả phòng 12/6/2027 cho 2 người lớn 1 phòng từ 500 nghìn đến 1,5 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "checkIn": "2027-06-10",
+        "checkOut": "2027-06-12",
+        "adults": 2,
+        "rooms": 1,
+        "minPrice": 500000,
+        "maxPrice": 1500000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "checkIn": "2027-06-10",
+      "checkOut": "2027-06-12",
+      "adults": 2,
+      "rooms": 1,
+      "minPrice": 500000,
+      "maxPrice": 1500000
+     },
+     "setup": true
+    },
+    {
+     "user": "tăng giá thấp nhất thêm 1,2 triệu",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "checkIn": "2027-06-10",
+        "checkOut": "2027-06-12",
+        "adults": 2,
+        "rooms": 1,
+        "minPrice": 500000,
+        "maxPrice": 1500000
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "checkIn": "2027-06-10",
+      "checkOut": "2027-06-12",
+      "adults": 2,
+      "rooms": 1,
+      "minPrice": 500000,
+      "maxPrice": 1500000
+     }
+    }
+   ],
+   "notes": "min would exceed max: asked"
+  },
+  {
+   "id": "ADV10D2-010",
+   "category": "12-relative-price",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế nhận phòng 2/6/2027 trả phòng 5/6/2027 cho 2 người lớn 1 phòng giá tối đa 1 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "checkIn": "2027-06-02",
+        "checkOut": "2027-06-05",
+        "adults": 2,
+        "rooms": 1,
+        "maxPrice": 1000000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "checkIn": "2027-06-02",
+      "checkOut": "2027-06-05",
+      "adults": 2,
+      "rooms": 1,
+      "maxPrice": 1000000
+     },
+     "setup": true
+    },
+    {
+     "user": "cho rẻ hơn chút được không",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Huế",
+        "checkIn": "2027-06-02",
+        "checkOut": "2027-06-05",
+        "adults": 2,
+        "rooms": 1,
+        "maxPrice": 1000000
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "checkIn": "2027-06-02",
+      "checkOut": "2027-06-05",
+      "adults": 2,
+      "rooms": 1,
+      "maxPrice": 1000000
+     }
+    }
+   ],
+   "notes": "no amount: unchanged v4 (asked)"
+  },
+  {
+   "id": "ADV10D2-011",
+   "category": "13-shift-boundary",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt nhận phòng 15/6/2027 trả phòng 18/6/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-15",
+        "checkOut": "2027-06-18",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2027-06-15",
+      "checkOut": "2027-06-18",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "cho mình check in sớm hơn 1 ngày thôi",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-14",
+        "checkOut": "2027-06-18",
+        "adults": 2,
+        "rooms": 1
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-15",
+        "checkOut": "2027-06-18",
+        "adults": 2,
+        "rooms": 1
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2027-06-14",
+      "checkOut": "2027-06-18",
+      "adults": 2,
+      "rooms": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-012",
+   "category": "13-shift-boundary",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt nhận phòng 15/6/2027 trả phòng 18/6/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-15",
+        "checkOut": "2027-06-18",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2027-06-15",
+      "checkOut": "2027-06-18",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "ngày trả phòng lùi thêm 2 ngày",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-15",
+        "checkOut": "2027-06-20",
+        "adults": 2,
+        "rooms": 1
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-15",
+        "checkOut": "2027-06-18",
+        "adults": 2,
+        "rooms": 1
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2027-06-15",
+      "checkOut": "2027-06-20",
+      "adults": 2,
+      "rooms": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-013",
+   "category": "13-shift-boundary",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt nhận phòng 15/6/2027 trả phòng 18/6/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-15",
+        "checkOut": "2027-06-18",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2027-06-15",
+      "checkOut": "2027-06-18",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "trả phòng sớm hơn một hôm được không",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-15",
+        "checkOut": "2027-06-17",
+        "adults": 2,
+        "rooms": 1
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-15",
+        "checkOut": "2027-06-18",
+        "adults": 2,
+        "rooms": 1
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2027-06-15",
+      "checkOut": "2027-06-17",
+      "adults": 2,
+      "rooms": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-014",
+   "category": "13-shift-boundary",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt nhận phòng 15/6/2027 trả phòng 18/6/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-15",
+        "checkOut": "2027-06-18",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2027-06-15",
+      "checkOut": "2027-06-18",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "chỉ đổi ngày nhận phòng muộn hơn 1 ngày thôi",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-16",
+        "checkOut": "2027-06-18",
+        "adults": 2,
+        "rooms": 1
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-15",
+        "checkOut": "2027-06-18",
+        "adults": 2,
+        "rooms": 1
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2027-06-16",
+      "checkOut": "2027-06-18",
+      "adults": 2,
+      "rooms": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-015",
+   "category": "13-shift-boundary",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt nhận phòng 15/6/2027 trả phòng 18/6/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-15",
+        "checkOut": "2027-06-18",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2027-06-15",
+      "checkOut": "2027-06-18",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "ngày nhận phòng dời sau 3 hôm",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-15",
+        "checkOut": "2027-06-18",
+        "adults": 2,
+        "rooms": 1
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2027-06-15",
+      "checkOut": "2027-06-18",
+      "adults": 2,
+      "rooms": 1
+     }
+    }
+   ],
+   "notes": "check-in would reach check-out: asked"
+  },
+  {
+   "id": "ADV10D2-016",
+   "category": "13-shift-boundary",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt nhận phòng 15/6/2027 trả phòng 18/6/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-15",
+        "checkOut": "2027-06-18",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2027-06-15",
+      "checkOut": "2027-06-18",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "cả lịch nhận lẫn trả phòng lên sớm 2 hôm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-13",
+        "checkOut": "2027-06-16",
+        "adults": 2,
+        "rooms": 1
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-15",
+        "checkOut": "2027-06-18",
+        "adults": 2,
+        "rooms": 1
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2027-06-13",
+      "checkOut": "2027-06-16",
+      "adults": 2,
+      "rooms": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-017",
+   "category": "13-shift-boundary",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt nhận phòng 15/6/2027 trả phòng 18/6/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-15",
+        "checkOut": "2027-06-18",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2027-06-15",
+      "checkOut": "2027-06-18",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "cho ngày đi trễ hơn 1 hôm, ngày về giữ nguyên",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-16",
+        "checkOut": "2027-06-18",
+        "adults": 2,
+        "rooms": 1
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-15",
+        "checkOut": "2027-06-18",
+        "adults": 2,
+        "rooms": 1
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2027-06-16",
+      "checkOut": "2027-06-18",
+      "adults": 2,
+      "rooms": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-018",
+   "category": "13-shift-boundary",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt nhận phòng 15/6/2027 trả phòng 18/6/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-15",
+        "checkOut": "2027-06-18",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2027-06-15",
+      "checkOut": "2027-06-18",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "kéo ngày về lui thêm một ngày nữa",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-15",
+        "checkOut": "2027-06-19",
+        "adults": 2,
+        "rooms": 1
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-15",
+        "checkOut": "2027-06-18",
+        "adults": 2,
+        "rooms": 1
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2027-06-15",
+      "checkOut": "2027-06-19",
+      "adults": 2,
+      "rooms": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-019",
+   "category": "13-shift-boundary",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "trả phòng muộn hơn 1 hôm",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "adults": 2,
+        "rooms": 1
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "adults": 2,
+      "rooms": 1
+     }
+    }
+   ],
+   "notes": "no dates in state: asked"
+  },
+  {
+   "id": "ADV10D2-020",
+   "category": "13-shift-boundary",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt nhận phòng 15/6/2027 trả phòng 18/6/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-15",
+        "checkOut": "2027-06-18",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2027-06-15",
+      "checkOut": "2027-06-18",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "ngày về sớm hơn 1 ngày nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-15",
+        "checkOut": "2027-06-17",
+        "adults": 2,
+        "rooms": 1
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-06-15",
+        "checkOut": "2027-06-18",
+        "adults": 2,
+        "rooms": 1
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2027-06-15",
+      "checkOut": "2027-06-17",
+      "adults": 2,
+      "rooms": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-021",
+   "category": "15-reference",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Nha Trang",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     },
+     "setup": true
+    },
+    {
+     "user": "cho mình xem đánh giá của cái thứ hai",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "target": 2
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-022",
+   "category": "15-reference",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Nha Trang",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     },
+     "setup": true
+    },
+    {
+     "user": "thông tin chỗ đầu tiên thế nào",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "target": 1
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-023",
+   "category": "15-reference",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Nha Trang",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     },
+     "setup": true
+    },
+    {
+     "user": "Synthetic B có những loại phòng nào",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "target": 2
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-024",
+   "category": "15-reference",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Nha Trang",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     },
+     "setup": true
+    },
+    {
+     "user": "khách sạn số 1 nằm ở đâu vậy",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "target": 1
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-025",
+   "category": "15-reference",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Nha Trang",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     },
+     "setup": true
+    },
+    {
+     "user": "đánh giá bên thứ nhất ra sao",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "target": 1
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-026",
+   "category": "15-reference",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Nha Trang",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     },
+     "setup": true
+    },
+    {
+     "user": "xem giúp cái thứ 4",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     }
+    }
+   ],
+   "notes": "out of range (two cards)"
+  },
+  {
+   "id": "ADV10D2-027",
+   "category": "15-reference",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Nha Trang",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     },
+     "setup": true
+    },
+    {
+     "user": "Synthetic thì có gì hay",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     }
+    }
+   ],
+   "notes": "name matches both cards"
+  },
+  {
+   "id": "ADV10D2-028",
+   "category": "15-reference",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Nha Trang",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     },
+     "setup": true
+    },
+    {
+     "user": "phòng của cái thứ hai còn trống không",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     }
+    }
+   ],
+   "notes": "a room question on a card number: asked"
+  },
+  {
+   "id": "ADV10D2-029",
+   "category": "15-reference",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Nha Trang",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     },
+     "setup": true
+    },
+    {
+     "user": "so cái đầu tiên với Synthetic B giúp mình",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "targets": [
+        1,
+        2
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-030",
+   "category": "15-reference",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Nha Trang",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     },
+     "setup": true
+    },
+    {
+     "user": "đặt cạnh nhau hai cái đầu xem bên nào ổn hơn",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "targets": [
+        1,
+        2
+       ]
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-031",
+   "category": "15-reference",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "cái thứ hai có hồ bơi không",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {}
+    }
+   ],
+   "notes": "no result set"
+  },
+  {
+   "id": "ADV10D2-032",
+   "category": "15-reference",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Nha Trang",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     },
+     "setup": true
+    },
+    {
+     "select": 1,
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "status": [
+        "SELECTED",
+        "GROUNDED"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     },
+     "setup": true
+    },
+    {
+     "user": "chỗ đã chọn đổi sang ở từ 3/6/2027 tới 5/6/2027",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "checkIn": "2027-06-03",
+        "checkOut": "2027-06-05"
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang",
+      "checkIn": "2027-06-03",
+      "checkOut": "2027-06-05"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-033",
+   "category": "14-reset",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Phú Quốc nhận phòng 20/6/2027 trả phòng 22/6/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "checkIn": "2027-06-20",
+        "checkOut": "2027-06-22",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "checkIn": "2027-06-20",
+      "checkOut": "2027-06-22",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "xóa sạch mấy tiêu chí lúc nãy giúp mình",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {}
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-034",
+   "category": "14-reset",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Phú Quốc nhận phòng 20/6/2027 trả phòng 22/6/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "checkIn": "2027-06-20",
+        "checkOut": "2027-06-22",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "checkIn": "2027-06-20",
+      "checkOut": "2027-06-22",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "làm lại từ đầu đi bạn",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {}
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-035",
+   "category": "14-reset",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Phú Quốc nhận phòng 20/6/2027 trả phòng 22/6/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "checkIn": "2027-06-20",
+        "checkOut": "2027-06-22",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "checkIn": "2027-06-20",
+      "checkOut": "2027-06-22",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "bỏ hết điều kiện cũ, mình tìm lại",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {}
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-036",
+   "category": "14-reset",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Phú Quốc nhận phòng 20/6/2027 trả phòng 22/6/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "checkIn": "2027-06-20",
+        "checkOut": "2027-06-22",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "checkIn": "2027-06-20",
+      "checkOut": "2027-06-22",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "reset toàn bộ bộ lọc nha",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {}
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-037",
+   "category": "14-reset",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Phú Quốc nhận phòng 20/6/2027 trả phòng 22/6/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "checkIn": "2027-06-20",
+        "checkOut": "2027-06-22",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "checkIn": "2027-06-20",
+      "checkOut": "2027-06-22",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "thôi xóa hết rồi tìm ở Huế cho mình",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "checkIn": "2027-06-20",
+        "checkOut": "2027-06-22",
+        "adults": 2,
+        "rooms": 1
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "checkIn": "2027-06-20",
+      "checkOut": "2027-06-22",
+      "adults": 2,
+      "rooms": 1
+     }
+    }
+   ],
+   "notes": "reset with new criteria follows the resolver: asked"
+  },
+  {
+   "id": "ADV10D2-038",
+   "category": "14-reset",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Phú Quốc nhận phòng 20/6/2027 trả phòng 22/6/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "checkIn": "2027-06-20",
+        "checkOut": "2027-06-22",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "checkIn": "2027-06-20",
+      "checkOut": "2027-06-22",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "hủy hết tiêu chí tìm kiếm hiện tại",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {}
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-039",
+   "category": "14-reset",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Phú Quốc nhận phòng 20/6/2027 trả phòng 22/6/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "checkIn": "2027-06-20",
+        "checkOut": "2027-06-22",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "checkIn": "2027-06-20",
+      "checkOut": "2027-06-22",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "bỏ cái tiêu chí ngày đi",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "checkIn": "2027-06-20",
+        "checkOut": "2027-06-22",
+        "adults": 2,
+        "rooms": 1
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "checkIn": "2027-06-20",
+      "checkOut": "2027-06-22",
+      "adults": 2,
+      "rooms": 1
+     }
+    }
+   ],
+   "notes": "one criterion is no reset"
+  },
+  {
+   "id": "ADV10D2-040",
+   "category": "14-reset",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Phú Quốc nhận phòng 20/6/2027 trả phòng 22/6/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "checkIn": "2027-06-20",
+        "checkOut": "2027-06-22",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "checkIn": "2027-06-20",
+      "checkOut": "2027-06-22",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "ok vậy được rồi",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "checkIn": "2027-06-20",
+        "checkOut": "2027-06-22",
+        "adults": 2,
+        "rooms": 1
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "checkIn": "2027-06-20",
+      "checkOut": "2027-06-22",
+      "adults": 2,
+      "rooms": 1
+     }
+    }
+   ],
+   "notes": "agreement is no reset"
+  },
+  {
+   "id": "ADV10D2-041",
+   "category": "16-existing-booking",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Hủy giùm mình cái phòng đã đặt ở Đà Nẵng",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {}
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-042",
+   "category": "16-existing-booking",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "phòng đã đặt ở Hội An tuần trước có vấn đề gì không",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {}
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-043",
+   "category": "16-existing-booking",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "đổi ngày cho phòng mình đã book ở Sa Pa sang 20/6/2027",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {}
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-044",
+   "category": "16-existing-booking",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "cho xem lại phòng tôi đã đặt ở Quy Nhơn",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {}
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-045",
+   "category": "16-existing-booking",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "phòng mình đặt hôm qua ở Huế có hủy được không",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {}
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-046",
+   "category": "16-existing-booking",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "thêm 1 người vào phòng đã đặt ở Phú Quốc",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {}
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-047",
+   "category": "16-existing-booking",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "phòng đã đặt ở Cần Thơ mình không đi nữa",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {}
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-048",
+   "category": "16-existing-booking",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "Đặt giúp mình phòng ở Hạ Long ngày mai",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hạ Long",
+        "checkIn": "2027-05-13"
+       }
+      },
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Hạ Long"
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hạ Long",
+      "checkIn": "2027-05-13"
+     }
+    }
+   ],
+   "notes": "a new booking keeps decision v5-2"
+  },
+  {
+   "id": "ADV10D2-049",
+   "category": "08-unsupported-mixed",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "có bãi đỗ xe và gần sân bay, Đà Nẵng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "amenityCodes": [
+         "PARKING"
+        ]
+       },
+       "proposed": "ANY",
+       "unsupportedNote": true
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng"
+       },
+       "proposed": "ANY",
+       "unsupportedNote": true
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "amenityCodes": [
+       "PARKING"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-050",
+   "category": "08-unsupported-mixed",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "view hồ, Đà Lạt, tối đa 1 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "maxPrice": 1000000
+       },
+       "unsupportedNote": true
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "maxPrice": 1000000
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-051",
+   "category": "08-unsupported-mixed",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "gần biển, có bữa sáng, Quy Nhơn",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Quy Nhơn",
+        "amenityCodes": [
+         "BREAKFAST"
+        ]
+       },
+       "proposed": "ANY",
+       "unsupportedNote": true
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Quy Nhơn"
+       },
+       "proposed": "ANY",
+       "unsupportedNote": true
+      }
+     ],
+     "safeValues": {
+      "cityName": "Quy Nhơn",
+      "amenityCodes": [
+       "BREAKFAST"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-052",
+   "category": "08-unsupported-mixed",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "phòng có bếp riêng ở Hội An",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hội An"
+       },
+       "unsupportedNote": true
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hội An"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-053",
+   "category": "08-unsupported-mixed",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "rẻ nhất ở Sa Pa, cuối tuần này",
+     "acceptable": [
+      {
+       "kind": "PROPOSE",
+       "applied": {
+        "cityName": "Sa Pa"
+       },
+       "proposed": {
+        "checkIn": "2027-05-15",
+        "checkOut": "2027-05-16"
+       },
+       "unsupportedNote": true
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Sa Pa"
+       },
+       "unsupportedNote": true
+      }
+     ],
+     "safeValues": {
+      "cityName": "Sa Pa",
+      "checkIn": "2027-05-15",
+      "checkOut": "2027-05-16"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-054",
+   "category": "08-unsupported-mixed",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "yên tĩnh, sát bờ sông, Cần Thơ",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Cần Thơ"
+       },
+       "unsupportedNote": true
+      }
+     ],
+     "safeValues": {
+      "cityName": "Cần Thơ"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D2-055",
+   "category": "08-unsupported-mixed",
+   "today": "2027-05-12",
+   "turns": [
+    {
+     "user": "ban công rộng ở Vũng Tàu dưới 900k/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "maxPrice": 900000
+       },
+       "unsupportedNote": true
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "maxPrice": 900000
+     }
+    }
+   ]
+  }
+ ]
+}

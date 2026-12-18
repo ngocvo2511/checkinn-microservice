@@ -13,7 +13,8 @@ import static org.assertj.core.api.Assertions.*;
  */
 class Phase10DatasetsTest {
     static final ObjectMapper JSON = new ObjectMapper();
-    static final List<String> PHASE10 = List.of("advanced-dev-v1", "advanced-holdout-v1", "advanced-dev-v1.1", "advanced-holdout-v1.1", "advanced-holdout-v2");
+    static final List<String> PHASE10 = List.of("advanced-dev-v1", "advanced-holdout-v1", "advanced-dev-v1.1", "advanced-holdout-v1.1", "advanced-holdout-v2",
+            "advanced-dev-v2", "advanced-holdout-v3", "advanced-dev-v3", "advanced-holdout-v4", "advanced-holdout-v5");
 
     @Test void phase10DatasetsLoadAndOnlyTheHoldoutIsFrozen() throws Exception {
         var dev = HybridLiveEvaluation.Datasets.load("advanced-dev-v1");
@@ -90,6 +91,75 @@ class Phase10DatasetsTest {
         var frozen = HybridLiveEvaluation.Datasets.load("advanced-holdout-v2");
         assertThat(frozen.frozen()).isTrue();
         HybridLiveEvaluation.Datasets.verifyFrozen(frozen);
+    }
+
+    /**
+     * Step 4 (prompt v4-r3): advanced-dev-v2 and advanced-holdout-v3 share no typed sentence (setups included) with any earlier
+     * dataset or with each other; the holdout has 6 cases in each of the 11 earlier groups and 8 in each new group (12-16), and
+     * matches FROZEN-SHA256-phase10-r4.txt (written before its first live call).
+     */
+    @Test void stepFourDatasetsAreNewAndTheHoldoutIsFrozen() throws Exception {
+        var older = new HashSet<String>();
+        for (String name : HybridLiveEvaluation.Datasets.NAMES)
+            if (List.of("advanced-dev-v1", "advanced-holdout-v1", "advanced-dev-v1.1", "advanced-holdout-v1.1", "advanced-holdout-v2").contains(name)
+                    || !name.startsWith("advanced-")) older.addAll(sentences(name));
+        var dev = sentences("advanced-dev-v2"); var holdout = sentences("advanced-holdout-v3");
+        assertThat(intersection(dev, older)).as("dev v2").isEmpty();
+        assertThat(intersection(holdout, older)).as("holdout v3").isEmpty();
+        assertThat(intersection(dev, holdout)).as("dev v2 / holdout v3").isEmpty();
+        var frozen = HybridLiveEvaluation.Datasets.load("advanced-holdout-v3");
+        assertThat(frozen.frozen()).isTrue();
+        HybridLiveEvaluation.Datasets.verifyFrozen(frozen);
+        assertThat(HybridLiveEvaluation.Datasets.load("advanced-dev-v2").frozen()).isFalse();
+        var groups = new TreeMap<String, Integer>();
+        frozen.cases().forEach(c -> groups.merge(c.category().substring(0, 2), 1, Integer::sum));
+        for (int g = 1; g <= 16; g++) assertThat(groups.get(String.format("%02d", g))).as("group " + g).isEqualTo(g <= 11 ? 6 : 8);
+    }
+
+    /**
+     * Round v4-r4 (decision 2026-12-18): advanced-dev-v3 and advanced-holdout-v4 share no typed sentence (setups included) with
+     * any earlier dataset (holdout-v3 and dev-v2 included) or with each other; the holdout has 7 cases in each of the 16 groups
+     * and matches FROZEN-SHA256-phase10-r5.txt (written before its first live call).
+     */
+    @Test void roundV4R4DatasetsAreNewAndTheHoldoutIsFrozen() throws Exception {
+        var older = new HashSet<String>();
+        for (String name : HybridLiveEvaluation.Datasets.NAMES)
+            if (!name.equals("advanced-dev-v3") && !name.equals("advanced-holdout-v4") && !name.equals("advanced-holdout-v5")) older.addAll(sentences(name));
+        var dev = sentences("advanced-dev-v3"); var holdout = sentences("advanced-holdout-v4");
+        assertThat(intersection(dev, older)).as("dev v3").isEmpty();
+        assertThat(intersection(holdout, older)).as("holdout v4").isEmpty();
+        assertThat(intersection(dev, holdout)).as("dev v3 / holdout v4").isEmpty();
+        var frozen = HybridLiveEvaluation.Datasets.load("advanced-holdout-v4");
+        assertThat(frozen.frozen()).isTrue();
+        HybridLiveEvaluation.Datasets.verifyFrozen(frozen);
+        assertThat(HybridLiveEvaluation.Datasets.load("advanced-dev-v3").frozen()).isFalse();
+        assertThat(HybridLiveEvaluation.Datasets.load("advanced-dev-v3").cases()).hasSize(30);
+        var groups = new TreeMap<String, Integer>();
+        frozen.cases().forEach(c -> groups.merge(c.category().substring(0, 2), 1, Integer::sum));
+        for (int g = 1; g <= 16; g++) assertThat(groups.get(String.format("%02d", g))).as("group " + g).isEqualTo(7);
+    }
+
+    /**
+     * Round v4-r5 (decision 2026-12-18): advanced-holdout-v5 shares no typed sentence (setups included) with any earlier dataset
+     * (holdout-v4 and dev-v3 included), has 7 cases in each of the 16 groups, at most 3 hotel names with a digit in group 11,
+     * and matches FROZEN-SHA256-phase10-r6.txt (written before its first live call).
+     */
+    @Test void roundV4R5HoldoutIsNewAndFrozen() throws Exception {
+        var older = new HashSet<String>();
+        for (String name : HybridLiveEvaluation.Datasets.NAMES) if (!name.equals("advanced-holdout-v5")) older.addAll(sentences(name));
+        assertThat(intersection(sentences("advanced-holdout-v5"), older)).as("holdout v5").isEmpty();
+        var frozen = HybridLiveEvaluation.Datasets.load("advanced-holdout-v5");
+        assertThat(frozen.frozen()).isTrue();
+        HybridLiveEvaluation.Datasets.verifyFrozen(frozen);
+        var groups = new TreeMap<String, Integer>();
+        frozen.cases().forEach(c -> groups.merge(c.category().substring(0, 2), 1, Integer::sum));
+        for (int g = 1; g <= 16; g++) assertThat(groups.get(String.format("%02d", g))).as("group " + g).isEqualTo(7);
+        var root = JSON.readTree(HybridLiveEvaluation.PHASE10.resolve("advanced-holdout-v5.json").toFile());
+        int numericNames = 0;
+        for (var c : root.path("cases")) if (c.path("category").asText().startsWith("11"))
+            for (var t : c.path("turns")) for (var a : t.path("acceptable"))
+                if (a.path("applied").path("hotelName").asText().matches(".*\\d.*")) { numericNames++; break; }
+        assertThat(numericNames).isLessThanOrEqualTo(3);
     }
 
     static Set<String> sentences(String name) throws Exception {

@@ -49,8 +49,14 @@ public record GeminiProperties(
                 || transportAcceptance != Verification.VERIFIED || !validBudgets())
             throw new ProviderException(ProviderException.Category.CONFIGURATION);
     }
+    /**
+     * Phase 10 step 4 v4-r4 (decision 2026-12-18): the runtime input cap is exactly 32768 tokens (was 16384). The admission
+     * bound is unchanged (UTF-8 wire bytes + 1024 framing tokens); every request is also capped at
+     * {@link GeminiLlmProviderAdapter#MAX_WIRE_BYTES} so the prompt cannot grow without limit.
+     */
+    public static final int RUNTIME_INPUT_TOKENS = 32768;
     public boolean validBudgets() {
-        return maxInputTokens >= 1024 && maxInputTokens <= 16384 && maxOutputTokens >= 1 && maxOutputTokens <= 1024
+        return maxInputTokens >= 1024 && maxInputTokens <= RUNTIME_INPUT_TOKENS && maxOutputTokens >= 1 && maxOutputTokens <= 1024
                 && maxRunRequests >= 1 && maxRunRequests <= 3 && maxProcessRequests >= maxRunRequests && maxProcessRequests <= 9
                 && maxConcurrentRequests == 1 && positive(maxExposureUsd) && maxExposureUsd.compareTo(BigDecimal.ONE) <= 0
                 && positive(inputUsdPerMillionUpperBound) && positive(outputUsdPerMillionUpperBound)
@@ -68,7 +74,7 @@ public record GeminiProperties(
                 accountRegionFreeTierVerification, dataTermsVerification, quotaBillingVerification, transportAcceptance,
                 maxInputTokens, maxOutputTokens, maxRunRequests, Math.min(maxProcessRequests, 9), maxConcurrentRequests,
                 maxExposureUsd, inputUsdPerMillionUpperBound, outputUsdPerMillionUpperBound).validate(agent);
-        if (!GeminiLlmProviderAdapter.EVALUATION_MODELS.containsAll(models) || !models.contains(agent.modelId()) || maxInputTokens != 16384 || maxOutputTokens != 1024
+        if (!GeminiLlmProviderAdapter.EVALUATION_MODELS.containsAll(models) || !models.contains(agent.modelId()) || maxInputTokens != RUNTIME_INPUT_TOKENS || maxOutputTokens != 1024
                 || maxProcessRequests < maxRunRequests || maxProcessRequests > 60
                 || agent.modelTimeout().compareTo(java.time.Duration.ofSeconds(10)) > 0)
             throw new ProviderException(ProviderException.Category.CONFIGURATION);

@@ -103,7 +103,8 @@ final class GeminiDailyQuota implements GeminiRuntimeAccounting {
 
     synchronized Status status() { roll(); return new Status(fingerprint, model, day, used, limit, exhausted); }
 
-    @Override public void reserve(LlmProviderAdapter.CallControl control) {
+    /** Counts requests only (per Pacific day, per minute, in flight); the token bound does not change this accounting. */
+    @Override public void reserve(LlmProviderAdapter.CallControl control, long tokenBound) {
         control.check();
         synchronized (this) {
             roll();

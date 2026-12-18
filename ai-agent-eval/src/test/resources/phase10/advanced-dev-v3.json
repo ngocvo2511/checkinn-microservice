@@ -1,0 +1,1544 @@
+{
+ "version": "PHASE10_ADVANCED_DEV_V3",
+ "split": "DEV",
+ "classification": "SYNTHETIC_DEV",
+ "clock": "2027-07-14T03:00:00Z",
+ "contract": "v4",
+ "note": "Phase 10 step 4 round v4-r4 dev set for the v4-r3 error kinds; used with advanced-dev-v2 and advanced-dev-v1.1. May give few-shot examples (ADV10D3-001, ADV10D3-011). Clock: Wednesday 2027-07-14 10:00 Asia/Ho_Chi_Minh. Labels from the decisions listed in make_datasets_v4r4.py (step 1 rules, decisions of 2026-12-15 and 2026-12-18, step 4 contents). Cities outside the 8 reviewed labels resolve through a SYNTHETIC A06 catalog (locations). Phone numbers and e-mail addresses are fictitious. Cards: 1 = Synthetic A, 2 = Synthetic B (synthetic search page).",
+ "locations": {
+  "Hội An": [
+   {
+    "id": "0010a001-0000-4000-8000-0010a0000001",
+    "name": "Hội An",
+    "type": "CITY",
+    "parentName": "Quảng Nam",
+    "parentId": "0010b001-0000-4000-8000-0010b0000001"
+   }
+  ],
+  "Quy Nhơn": [
+   {
+    "id": "0010a002-0000-4000-8000-0010a0000002",
+    "name": "Quy Nhơn",
+    "type": "CITY",
+    "parentName": "Bình Định",
+    "parentId": "0010b002-0000-4000-8000-0010b0000002"
+   }
+  ],
+  "Sa Pa": [
+   {
+    "id": "0010a003-0000-4000-8000-0010a0000003",
+    "name": "Sa Pa",
+    "type": "CITY",
+    "parentName": "Lào Cai",
+    "parentId": "0010b003-0000-4000-8000-0010b0000003"
+   }
+  ],
+  "Hạ Long": [
+   {
+    "id": "0010a004-0000-4000-8000-0010a0000004",
+    "name": "Hạ Long",
+    "type": "CITY",
+    "parentName": "Quảng Ninh",
+    "parentId": "0010b004-0000-4000-8000-0010b0000004"
+   }
+  ],
+  "Ninh Bình": [
+   {
+    "id": "0010a005-0000-4000-8000-0010a0000005",
+    "name": "Ninh Bình",
+    "type": "CITY",
+    "parentName": "Ninh Bình",
+    "parentId": "0010b005-0000-4000-8000-0010b0000005"
+   }
+  ],
+  "Cần Thơ": [
+   {
+    "id": "0010a006-0000-4000-8000-0010a0000006",
+    "name": "Cần Thơ",
+    "type": "CITY",
+    "parentName": "Cần Thơ",
+    "parentId": "0010b006-0000-4000-8000-0010b0000006"
+   }
+  ],
+  "Phan Thiết": [
+   {
+    "id": "0010a007-0000-4000-8000-0010a0000007",
+    "name": "Phan Thiết",
+    "type": "CITY",
+    "parentName": "Bình Thuận",
+    "parentId": "0010b007-0000-4000-8000-0010b0000007"
+   }
+  ],
+  "Côn Đảo": [
+   {
+    "id": "0010a008-0000-4000-8000-0010a0000008",
+    "name": "Côn Đảo",
+    "type": "AREA",
+    "parentName": "Bà Rịa - Vũng Tàu",
+    "parentId": "0010b008-0000-4000-8000-0010b0000008"
+   }
+  ]
+ },
+ "cases": [
+  {
+   "id": "ADV10D3-001",
+   "category": "03-correction",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Nẵng nhận phòng 4/8/2027 trả phòng 7/8/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-08-04",
+        "checkOut": "2027-08-07",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-08-04",
+      "checkOut": "2027-08-07",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "à quên, nhà mình có thêm 1 bé nữa",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-08-04",
+        "checkOut": "2027-08-07",
+        "adults": 2,
+        "rooms": 1,
+        "children": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-08-04",
+      "checkOut": "2027-08-07",
+      "adults": 2,
+      "rooms": 1,
+      "children": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D3-002",
+   "category": "03-correction",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Nẵng nhận phòng 4/8/2027 trả phòng 7/8/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-08-04",
+        "checkOut": "2027-08-07",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-08-04",
+      "checkOut": "2027-08-07",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "3 người lớn mới đúng, không phải 2",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-08-04",
+        "checkOut": "2027-08-07",
+        "adults": 3,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-08-04",
+      "checkOut": "2027-08-07",
+      "adults": 3,
+      "rooms": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D3-003",
+   "category": "03-correction",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Nẵng nhận phòng 4/8/2027 trả phòng 7/8/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-08-04",
+        "checkOut": "2027-08-07",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-08-04",
+      "checkOut": "2027-08-07",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "ý mình là nhận phòng 5/8/2027 cơ",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-08-05",
+        "checkOut": "2027-08-07",
+        "adults": 2,
+        "rooms": 1
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-08-04",
+        "checkOut": "2027-08-07",
+        "adults": 2,
+        "rooms": 1
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-08-05",
+      "checkOut": "2027-08-07",
+      "adults": 2,
+      "rooms": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D3-004",
+   "category": "03-correction",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Nẵng nhận phòng 4/8/2027 trả phòng 7/8/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-08-04",
+        "checkOut": "2027-08-07",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-08-04",
+      "checkOut": "2027-08-07",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "đổi lại ngày trả phòng là 9/8/2027",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-08-04",
+        "checkOut": "2027-08-09",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-08-04",
+      "checkOut": "2027-08-09",
+      "adults": 2,
+      "rooms": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D3-005",
+   "category": "03-correction",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Nẵng nhận phòng 4/8/2027 trả phòng 7/8/2027 cho 4 người lớn 2 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-08-04",
+        "checkOut": "2027-08-07",
+        "adults": 4,
+        "rooms": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-08-04",
+      "checkOut": "2027-08-07",
+      "adults": 4,
+      "rooms": 2
+     },
+     "setup": true
+    },
+    {
+     "user": "à mà quên, bớt 1 phòng nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-08-04",
+        "checkOut": "2027-08-07",
+        "adults": 4,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-08-04",
+      "checkOut": "2027-08-07",
+      "adults": 4,
+      "rooms": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D3-006",
+   "category": "03-correction",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Nẵng nhận phòng 4/8/2027 trả phòng 7/8/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-08-04",
+        "checkOut": "2027-08-07",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-08-04",
+      "checkOut": "2027-08-07",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "à quên, còn ông bà đi cùng nữa",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-08-04",
+        "checkOut": "2027-08-07",
+        "adults": 2,
+        "rooms": 1
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-08-04",
+      "checkOut": "2027-08-07",
+      "adults": 2,
+      "rooms": 1
+     }
+    }
+   ],
+   "notes": "no number: asked"
+  },
+  {
+   "id": "ADV10D3-007",
+   "category": "03-correction",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Nẵng nhận phòng 4/8/2027 trả phòng 7/8/2027 cho 4 người lớn 2 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-08-04",
+        "checkOut": "2027-08-07",
+        "adults": 4,
+        "rooms": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-08-04",
+      "checkOut": "2027-08-07",
+      "adults": 4,
+      "rooms": 2
+     },
+     "setup": true
+    },
+    {
+     "user": "sai rồi, cần 3 phòng chứ không phải 2",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-08-04",
+        "checkOut": "2027-08-07",
+        "adults": 4,
+        "rooms": 3
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-08-04",
+      "checkOut": "2027-08-07",
+      "adults": 4,
+      "rooms": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D3-008",
+   "category": "03-correction",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Nẵng nhận phòng 4/8/2027 trả phòng 7/8/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-08-04",
+        "checkOut": "2027-08-07",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-08-04",
+      "checkOut": "2027-08-07",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "trả phòng 8/8/2027 mới đúng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-08-04",
+        "checkOut": "2027-08-08",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-08-04",
+      "checkOut": "2027-08-08",
+      "adults": 2,
+      "rooms": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D3-009",
+   "category": "03-correction",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Nẵng nhận phòng 4/8/2027 trả phòng 7/8/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-08-04",
+        "checkOut": "2027-08-07",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-08-04",
+      "checkOut": "2027-08-07",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "à quên, ở thêm 1 đêm nữa nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-08-04",
+        "checkOut": "2027-08-08",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-08-04",
+      "checkOut": "2027-08-08",
+      "adults": 2,
+      "rooms": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D3-010",
+   "category": "03-correction",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Nẵng nhận phòng 4/8/2027 trả phòng 7/8/2027 cho 4 người lớn 2 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-08-04",
+        "checkOut": "2027-08-07",
+        "adults": 4,
+        "rooms": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-08-04",
+      "checkOut": "2027-08-07",
+      "adults": 4,
+      "rooms": 2
+     },
+     "setup": true
+    },
+    {
+     "user": "không phải 4 người lớn mà là 5",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-08-04",
+        "checkOut": "2027-08-07",
+        "adults": 5,
+        "rooms": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-08-04",
+      "checkOut": "2027-08-07",
+      "adults": 5,
+      "rooms": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D3-011",
+   "category": "07-selected-question",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Phú Quốc",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     },
+     "setup": true
+    },
+    {
+     "select": 1,
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "SELECTED",
+        "GROUNDED"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     },
+     "setup": true
+    },
+    {
+     "user": "ở đây có phòng gym không",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "GROUNDED"
+       ],
+       "cards": [
+        "HOTEL"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D3-012",
+   "category": "07-selected-question",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Phú Quốc",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     },
+     "setup": true
+    },
+    {
+     "select": 1,
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "SELECTED",
+        "GROUNDED"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     },
+     "setup": true
+    },
+    {
+     "user": "nơi này có đưa đón sân bay không",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "GROUNDED"
+       ],
+       "cards": [
+        "HOTEL"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D3-013",
+   "category": "07-selected-question",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Phú Quốc",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     },
+     "setup": true
+    },
+    {
+     "select": 1,
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "SELECTED",
+        "GROUNDED"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     },
+     "setup": true
+    },
+    {
+     "user": "bên này có bãi đậu ô tô không",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "GROUNDED"
+       ],
+       "cards": [
+        "HOTEL"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D3-014",
+   "category": "07-selected-question",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Phú Quốc",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     },
+     "setup": true
+    },
+    {
+     "select": 1,
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "SELECTED",
+        "GROUNDED"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     },
+     "setup": true
+    },
+    {
+     "user": "chỗ này giá phòng bao nhiêu một đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "GROUNDED"
+       ],
+       "cards": [
+        "ROOM"
+       ]
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "GROUNDED"
+       ],
+       "cards": [
+        "HOTEL"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D3-015",
+   "category": "07-selected-question",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Phú Quốc",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     },
+     "setup": true
+    },
+    {
+     "select": 1,
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "SELECTED",
+        "GROUNDED"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     },
+     "setup": true
+    },
+    {
+     "user": "khách sạn này có phòng nào dưới 1 triệu không",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "GROUNDED"
+       ],
+       "cards": [
+        "ROOM"
+       ]
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "GROUNDED"
+       ],
+       "cards": [
+        "HOTEL"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     }
+    }
+   ],
+   "notes": "price inside a question: not applied"
+  },
+  {
+   "id": "ADV10D3-016",
+   "category": "07-selected-question",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Phú Quốc",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     },
+     "setup": true
+    },
+    {
+     "select": 1,
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "SELECTED",
+        "GROUNDED"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     },
+     "setup": true
+    },
+    {
+     "user": "nơi này có đạt 4 sao không",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "GROUNDED"
+       ],
+       "cards": [
+        "HOTEL"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     }
+    }
+   ],
+   "notes": "stars inside a question: not applied"
+  },
+  {
+   "id": "ADV10D3-017",
+   "category": "07-selected-question",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Phú Quốc",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     },
+     "setup": true
+    },
+    {
+     "select": 1,
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "SELECTED",
+        "GROUNDED"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     },
+     "setup": true
+    },
+    {
+     "user": "ở đây đổi ngày thì có mất phí không",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "GROUNDED"
+       ],
+       "cards": [
+        "CANCELLATION_POLICY"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D3-018",
+   "category": "07-selected-question",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Phú Quốc",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     },
+     "setup": true
+    },
+    {
+     "select": 1,
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "SELECTED",
+        "GROUNDED"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     },
+     "setup": true
+    },
+    {
+     "user": "khách ở đây nhận xét thế nào về bữa sáng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "GROUNDED"
+       ],
+       "cards": [
+        "REVIEW_SUMMARY"
+       ]
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "GROUNDED"
+       ],
+       "cards": [
+        "HOTEL"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D3-019",
+   "category": "07-selected-question",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Phú Quốc",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     },
+     "setup": true
+    },
+    {
+     "select": 1,
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "SELECTED",
+        "GROUNDED"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     },
+     "setup": true
+    },
+    {
+     "user": "chỗ đã chọn còn phòng từ 20/8/2027 tới 22/8/2027 không",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "checkIn": "2027-08-20",
+        "checkOut": "2027-08-22"
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "checkIn": "2027-08-20",
+      "checkOut": "2027-08-22"
+     }
+    }
+   ],
+   "notes": "AVAILABILITY keeps the stated stay"
+  },
+  {
+   "id": "ADV10D3-020",
+   "category": "07-selected-question",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "chỗ này có wifi không",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {}
+    }
+   ],
+   "notes": "no selected item: SELECTION_REQUIRED"
+  },
+  {
+   "id": "ADV10D3-021",
+   "category": "16-existing-booking",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "đơn đã thanh toán ở Đà Nẵng giờ đổi ý thì sao",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {}
+    }
+   ]
+  },
+  {
+   "id": "ADV10D3-022",
+   "category": "16-existing-booking",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "mình đã trả tiền phòng ở Huế rồi, muốn hủy được không",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {}
+    }
+   ]
+  },
+  {
+   "id": "ADV10D3-023",
+   "category": "16-existing-booking",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "booking của mình ở Nha Trang đã xác nhận chưa",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {}
+    }
+   ]
+  },
+  {
+   "id": "ADV10D3-024",
+   "category": "16-existing-booking",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "phòng đặt rồi ở Hội An có hoàn tiền không",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {},
+       "status": [
+        "GROUNDED"
+       ],
+       "cards": [
+        "CANCELLATION_POLICY"
+       ]
+      }
+     ],
+     "safeValues": {}
+    }
+   ],
+   "notes": "a fee question about an existing booking may also be answered by the general policy"
+  },
+  {
+   "id": "ADV10D3-025",
+   "category": "16-existing-booking",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "đã book ở Đà Lạt 2 đêm, giờ muốn ở thêm 1 đêm",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {}
+    }
+   ]
+  },
+  {
+   "id": "ADV10D3-026",
+   "category": "16-existing-booking",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "phòng đã đặt ở Vũng Tàu lỡ tàu thì sao",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {}
+    }
+   ]
+  },
+  {
+   "id": "ADV10D3-027",
+   "category": "07-selected-question",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Phú Quốc",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     },
+     "setup": true
+    },
+    {
+     "select": 1,
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "SELECTED",
+        "GROUNDED"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     },
+     "setup": true
+    },
+    {
+     "user": "phòng ở đây có loại nào cho 4 người không",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "GROUNDED"
+       ],
+       "cards": [
+        "ROOM"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     }
+    }
+   ],
+   "notes": "people inside a question: not applied"
+  },
+  {
+   "id": "ADV10D3-028",
+   "category": "03-correction",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Nẵng nhận phòng 4/8/2027 trả phòng 7/8/2027 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-08-04",
+        "checkOut": "2027-08-07",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-08-04",
+      "checkOut": "2027-08-07",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "à quên, đi 2 phòng nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-08-04",
+        "checkOut": "2027-08-07",
+        "adults": 2,
+        "rooms": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-08-04",
+      "checkOut": "2027-08-07",
+      "adults": 2,
+      "rooms": 2
+     }
+    }
+   ],
+   "notes": "a new value is a slot, not ADD"
+  },
+  {
+   "id": "ADV10D3-029",
+   "category": "07-selected-question",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn tại Phú Quốc",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     },
+     "setup": true
+    },
+    {
+     "select": 1,
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "SELECTED",
+        "GROUNDED"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     },
+     "setup": true
+    },
+    {
+     "user": "đánh giá của khách về chỗ này có tốt không",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       },
+       "status": [
+        "GROUNDED"
+       ],
+       "cards": [
+        "REVIEW_SUMMARY"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ADV10D3-030",
+   "category": "16-existing-booking",
+   "today": "2027-07-14",
+   "turns": [
+    {
+     "user": "phòng đã giữ ở Phú Quốc hôm qua giờ không cần nữa",
+     "acceptable": [
+      {
+       "kind": "UNSUPPORTED",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {}
+    }
+   ]
+  }
+ ]
+}

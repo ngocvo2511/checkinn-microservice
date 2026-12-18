@@ -10,7 +10,8 @@
     "action": {
       "enum": [
         "CRITERIA",
-        "CLARIFY"
+        "CLARIFY",
+        "RESET"
       ]
     },
     "intent": {
@@ -167,32 +168,6 @@
         }
       ]
     },
-    "unsupported": {
-      "type": "array",
-      "maxItems": 5,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "span",
-          "category"
-        ],
-        "properties": {
-          "span": {
-            "$ref": "#/$defs/span"
-          },
-          "category": {
-            "enum": [
-              "AMENITY",
-              "DISTANCE",
-              "SORT",
-              "WRITE_ACTION",
-              "OTHER"
-            ]
-          }
-        }
-      }
-    },
     "accommodationTypes": {
       "$ref": "#/$defs/phrases3"
     },
@@ -293,7 +268,9 @@
               "starRatings",
               "hotelName",
               "accommodationTypes",
-              "amenities"
+              "amenities",
+              "maxPrice",
+              "minPrice"
             ]
           },
           "amount": {
@@ -303,6 +280,17 @@
           },
           "span": {
             "$ref": "#/$defs/span"
+          },
+          "amountVnd": {
+            "type": "number",
+            "minimum": 1
+          },
+          "target": {
+            "enum": [
+              "CHECK_IN",
+              "CHECK_OUT",
+              "STAY"
+            ]
           }
         }
       }
@@ -312,6 +300,47 @@
       "maxItems": 3,
       "items": {
         "$ref": "#/$defs/phrase"
+      }
+    },
+    "target": {
+      "$ref": "#/$defs/itemRef"
+    },
+    "compare": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "$ref": "#/$defs/itemRef"
+      }
+    },
+    "resetSpan": {
+      "$ref": "#/$defs/span"
+    },
+    "unsupported": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "span",
+          "category"
+        ],
+        "properties": {
+          "span": {
+            "$ref": "#/$defs/span"
+          },
+          "category": {
+            "enum": [
+              "AMENITY",
+              "DISTANCE",
+              "SORT",
+              "WRITE_ACTION",
+              "OTHER",
+              "EXISTING_BOOKING"
+            ]
+          }
+        }
       }
     }
   },
@@ -417,6 +446,31 @@
         "span"
       ],
       "properties": {
+        "span": {
+          "$ref": "#/$defs/span"
+        }
+      }
+    },
+    "itemRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "SELECTED",
+            "ORDINAL",
+            "NAME"
+          ]
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
         "span": {
           "$ref": "#/$defs/span"
         }

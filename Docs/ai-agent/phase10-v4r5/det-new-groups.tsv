@@ -1,0 +1,36 @@
+dataset	case	group	turn	det	status	sentence
+advanced-holdout-v5	ADV10H5-078	12-relative-price	t2	ASKS	NLU_CLARIFICATION	nới giá trần thêm 400k
+advanced-holdout-v5	ADV10H5-079	12-relative-price	t2	ASKS	NLU_CLARIFICATION	giá tối đa bớt đi 200 nghìn
+advanced-holdout-v5	ADV10H5-080	12-relative-price	t2	ASKS	NLU_CLARIFICATION	nâng giá sàn thêm 100k
+advanced-holdout-v5	ADV10H5-081	12-relative-price	t2	ASKS	NLU_CLARIFICATION	mức giá thấp nhất giảm 200 nghìn nhé
+advanced-holdout-v5	ADV10H5-082	12-relative-price	t2	ASKS	NLU_CLARIFICATION	cộng thêm 0,2 triệu vào giá tối đa
+advanced-holdout-v5	ADV10H5-083	12-relative-price	t2	ASKS	NLU_CLARIFICATION	giá trần tăng thêm 200k
+advanced-holdout-v5	ADV10H5-084	12-relative-price	t2	ASKS	NLU_CLARIFICATION	trừ bớt 3 triệu ở giá tối đa
+advanced-holdout-v5	ADV10H5-085	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	nhận phòng sớm thêm 2 hôm
+advanced-holdout-v5	ADV10H5-086	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	ngày trả phòng lui lại 1 hôm
+advanced-holdout-v5	ADV10H5-087	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	trả phòng sớm hơn 2 hôm
+advanced-holdout-v5	ADV10H5-088	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	chỉ ngày nhận phòng chậm lại 1 hôm
+advanced-holdout-v5	ADV10H5-089	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	ngày nhận phòng muộn thêm 4 hôm
+advanced-holdout-v5	ADV10H5-090	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	cả hai ngày đều lùi thêm 1 hôm
+advanced-holdout-v5	ADV10H5-091	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	nhận phòng sớm 1 hôm
+advanced-holdout-v5	ADV10H5-092	14-reset	t2	ASKS	NLU_CLARIFICATION	xóa sạch mọi tiêu chí giúp mình
+advanced-holdout-v5	ADV10H5-093	14-reset	t2	ASKS	NLU_CLARIFICATION	bắt đầu lại từ con số 0 nhé
+advanced-holdout-v5	ADV10H5-094	14-reset	t2	ASKS	NLU_CLARIFICATION	làm mới toàn bộ bộ lọc đi
+advanced-holdout-v5	ADV10H5-095	14-reset	t2	ASKS	NLU_CLARIFICATION	hủy bỏ mọi điều kiện đã chọn
+advanced-holdout-v5	ADV10H5-096	14-reset	t2	ASKS	NLU_CLARIFICATION	xóa hết rồi chuyển qua Đà Lạt
+advanced-holdout-v5	ADV10H5-097	14-reset	t2	ASKS	NLU_CLARIFICATION	chỉ bỏ điều kiện số người thôi
+advanced-holdout-v5	ADV10H5-098	14-reset	t2	ASKS	NLU_CLARIFICATION	được rồi, cám ơn nha
+advanced-holdout-v5	ADV10H5-099	15-reference	t2	ASKS	NLU_CLARIFICATION	cho xem nhận xét về khách sạn đầu tiên
+advanced-holdout-v5	ADV10H5-100	15-reference	t2	ASKS	NLU_CLARIFICATION	Synthetic A có những tiện ích gì
+advanced-holdout-v5	ADV10H5-101	15-reference	t2	ASKS	NLU_CLARIFICATION	cái số 2 có loại phòng nào
+advanced-holdout-v5	ADV10H5-102	15-reference	t2	ASKS	NLU_CLARIFICATION	xem giúp cái thứ tư
+advanced-holdout-v5	ADV10H5-103	15-reference	t2	ASKS	NLU_CLARIFICATION	đặt hai cái đầu tiên lên so sánh
+advanced-holdout-v5	ADV10H5-104	15-reference	t2	ASKS	NLU_CLARIFICATION	cái Synthetic ấy thế nào
+advanced-holdout-v5	ADV10H5-105	15-reference	t3	ASKS	NLU_CLARIFICATION	chỗ đã chọn đổi lịch sang nhận 8/8/2028 trả 10/8/2028
+advanced-holdout-v5	ADV10H5-106	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	phòng đã trả tiền ở Huế mà trời bão không đi được thì sao
+advanced-holdout-v5	ADV10H5-107	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	chỗ ở Đà Lạt mình đã đặt, giờ muốn đi muộn hơn thì sao
+advanced-holdout-v5	ADV10H5-108	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	mình đã trả tiền phòng ở Phú Quốc, con bị sốt thì sao
+advanced-holdout-v5	ADV10H5-109	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	hủy giúp mình phòng đã book ở Nha Trang
+advanced-holdout-v5	ADV10H5-110	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	phòng đã đặt ở Đà Nẵng thêm 1 trẻ em được không
+advanced-holdout-v5	ADV10H5-111	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	xem lại giúp đơn phòng mình đã đặt ở Vũng Tàu
+advanced-holdout-v5	ADV10H5-112	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	chốt cho mình 1 phòng ở Hội An thứ 7 này nhé

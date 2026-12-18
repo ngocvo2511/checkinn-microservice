@@ -1,0 +1,66 @@
+dataset	case	group	turn	det	status	sentence
+advanced-dev-v3	ADV10D3-001	03-correction	t2	ASKS	NLU_CLARIFICATION	à quên, nhà mình có thêm 1 bé nữa
+advanced-dev-v3	ADV10D3-002	03-correction	t2	ASKS	NLU_CLARIFICATION	3 người lớn mới đúng, không phải 2
+advanced-dev-v3	ADV10D3-003	03-correction	t2	ASKS	NLU_CLARIFICATION	ý mình là nhận phòng 5/8/2027 cơ
+advanced-dev-v3	ADV10D3-004	03-correction	t2	ASKS	NLU_CLARIFICATION	đổi lại ngày trả phòng là 9/8/2027
+advanced-dev-v3	ADV10D3-005	03-correction	t2	ASKS	NLU_CLARIFICATION	à mà quên, bớt 1 phòng nhé
+advanced-dev-v3	ADV10D3-006	03-correction	t2	ASKS	NLU_CLARIFICATION	à quên, còn ông bà đi cùng nữa
+advanced-dev-v3	ADV10D3-007	03-correction	t2	ASKS	NLU_CLARIFICATION	sai rồi, cần 3 phòng chứ không phải 2
+advanced-dev-v3	ADV10D3-008	03-correction	t2	ASKS	NLU_CLARIFICATION	trả phòng 8/8/2027 mới đúng
+advanced-dev-v3	ADV10D3-009	03-correction	t2	ASKS	NLU_CLARIFICATION	à quên, ở thêm 1 đêm nữa nhé
+advanced-dev-v3	ADV10D3-010	03-correction	t2	ASKS	NLU_CLARIFICATION	không phải 4 người lớn mà là 5
+advanced-dev-v3	ADV10D3-011	07-selected-question	t3	ASKS	NLU_CLARIFICATION	ở đây có phòng gym không
+advanced-dev-v3	ADV10D3-012	07-selected-question	t3	ASKS	NLU_CLARIFICATION	nơi này có đưa đón sân bay không
+advanced-dev-v3	ADV10D3-013	07-selected-question	t3	ASKS	NLU_CLARIFICATION	bên này có bãi đậu ô tô không
+advanced-dev-v3	ADV10D3-014	07-selected-question	t3	ASKS	NLU_CLARIFICATION	chỗ này giá phòng bao nhiêu một đêm
+advanced-dev-v3	ADV10D3-015	07-selected-question	t3	ASKS	NLU_CLARIFICATION	khách sạn này có phòng nào dưới 1 triệu không
+advanced-dev-v3	ADV10D3-016	07-selected-question	t3	ASKS	NLU_CLARIFICATION	nơi này có đạt 4 sao không
+advanced-dev-v3	ADV10D3-017	07-selected-question	t3	ASKS	NLU_CLARIFICATION	ở đây đổi ngày thì có mất phí không
+advanced-dev-v3	ADV10D3-018	07-selected-question	t3	ASKS	NLU_CLARIFICATION	khách ở đây nhận xét thế nào về bữa sáng
+advanced-dev-v3	ADV10D3-019	07-selected-question	t3	ASKS	NLU_CLARIFICATION	chỗ đã chọn còn phòng từ 20/8/2027 tới 22/8/2027 không
+advanced-dev-v3	ADV10D3-020	07-selected-question	t1	ASKS	NLU_CLARIFICATION	chỗ này có wifi không
+advanced-dev-v3	ADV10D3-021	16-existing-booking	t1	UNDERSTOOD	UNSUPPORTED	đơn đã thanh toán ở Đà Nẵng giờ đổi ý thì sao
+advanced-dev-v3	ADV10D3-022	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	mình đã trả tiền phòng ở Huế rồi, muốn hủy được không
+advanced-dev-v3	ADV10D3-023	16-existing-booking	t1	UNDERSTOOD	UNSUPPORTED	booking của mình ở Nha Trang đã xác nhận chưa
+advanced-dev-v3	ADV10D3-024	16-existing-booking	t1	UNDERSTOOD	UNSUPPORTED	phòng đặt rồi ở Hội An có hoàn tiền không
+advanced-dev-v3	ADV10D3-025	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	đã book ở Đà Lạt 2 đêm, giờ muốn ở thêm 1 đêm
+advanced-dev-v3	ADV10D3-026	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	phòng đã đặt ở Vũng Tàu lỡ tàu thì sao
+advanced-dev-v3	ADV10D3-027	07-selected-question	t3	ASKS	NLU_CLARIFICATION	phòng ở đây có loại nào cho 4 người không
+advanced-dev-v3	ADV10D3-028	03-correction	t2	ASKS	NLU_CLARIFICATION	à quên, đi 2 phòng nhé
+advanced-dev-v3	ADV10D3-029	07-selected-question	t3	ASKS	NLU_CLARIFICATION	đánh giá của khách về chỗ này có tốt không
+advanced-dev-v3	ADV10D3-030	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	phòng đã giữ ở Phú Quốc hôm qua giờ không cần nữa
+advanced-holdout-v4	ADV10H4-078	12-relative-price	t2	ASKS	NLU_CLARIFICATION	giá tối đa cho thêm 250k nữa
+advanced-holdout-v4	ADV10H4-079	12-relative-price	t2	ASKS	NLU_CLARIFICATION	kéo giá trần xuống bớt 300 nghìn
+advanced-holdout-v4	ADV10H4-080	12-relative-price	t2	ASKS	NLU_CLARIFICATION	nâng mức giá thấp nhất lên thêm 200k
+advanced-holdout-v4	ADV10H4-081	12-relative-price	t2	ASKS	NLU_CLARIFICATION	hạ giá sàn bớt 100k
+advanced-holdout-v4	ADV10H4-082	12-relative-price	t2	ASKS	NLU_CLARIFICATION	tăng thêm 0,5 triệu cho giá tối đa
+advanced-holdout-v4	ADV10H4-083	12-relative-price	t2	ASKS	NLU_CLARIFICATION	giá tối đa thêm 300k nhé
+advanced-holdout-v4	ADV10H4-084	12-relative-price	t2	ASKS	NLU_CLARIFICATION	giảm giá trần đi 2 triệu
+advanced-holdout-v4	ADV10H4-085	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	nhận phòng sớm hơn 1 hôm nhé
+advanced-holdout-v4	ADV10H4-086	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	ngày trả phòng dời thêm 2 hôm
+advanced-holdout-v4	ADV10H4-087	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	trả phòng sớm 1 ngày thôi
+advanced-holdout-v4	ADV10H4-088	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	riêng ngày nhận phòng lùi 1 ngày
+advanced-holdout-v4	ADV10H4-089	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	ngày nhận phòng trễ thêm 3 hôm
+advanced-holdout-v4	ADV10H4-090	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	cả nhận lẫn trả phòng sớm hơn 1 ngày
+advanced-holdout-v4	ADV10H4-091	13-shift-boundary	t2	ASKS	NLU_CLARIFICATION	trả phòng trễ 1 hôm
+advanced-holdout-v4	ADV10H4-092	14-reset	t2	ASKS	NLU_CLARIFICATION	xóa hết toàn bộ điều kiện tìm kiếm
+advanced-holdout-v4	ADV10H4-093	14-reset	t2	ASKS	NLU_CLARIFICATION	mình muốn tìm lại từ đầu
+advanced-holdout-v4	ADV10H4-094	14-reset	t2	ASKS	NLU_CLARIFICATION	reset lại hết nha bạn
+advanced-holdout-v4	ADV10H4-095	14-reset	t2	ASKS	NLU_CLARIFICATION	gỡ bỏ tất cả bộ lọc
+advanced-holdout-v4	ADV10H4-096	14-reset	t2	ASKS	NLU_CLARIFICATION	xóa hết rồi tìm Huế giúp
+advanced-holdout-v4	ADV10H4-097	14-reset	t2	ASKS	NLU_CLARIFICATION	bỏ riêng điều kiện ngày thôi
+advanced-holdout-v4	ADV10H4-098	14-reset	t2	ASKS	NLU_CLARIFICATION	ok, cảm ơn bạn nhiều
+advanced-holdout-v4	ADV10H4-099	15-reference	t2	ASKS	NLU_CLARIFICATION	xem đánh giá của chỗ thứ nhất giúp mình
+advanced-holdout-v4	ADV10H4-100	15-reference	t2	ASKS	NLU_CLARIFICATION	Synthetic B nằm ở đâu
+advanced-holdout-v4	ADV10H4-101	15-reference	t2	ASKS	NLU_CLARIFICATION	cái thứ hai có những phòng nào
+advanced-holdout-v4	ADV10H4-102	15-reference	t2	ASKS	NLU_CLARIFICATION	chi tiết cái số 5 đi
+advanced-holdout-v4	ADV10H4-103	15-reference	t2	ASKS	NLU_CLARIFICATION	so sánh cái thứ nhất với cái thứ hai
+advanced-holdout-v4	ADV10H4-104	15-reference	t2	ASKS	NLU_CLARIFICATION	Synthetic thì sao
+advanced-holdout-v4	ADV10H4-105	15-reference	t3	ASKS	NLU_CLARIFICATION	khách sạn đã chọn đổi sang nhận 10/4/2028 trả 12/4/2028
+advanced-holdout-v4	ADV10H4-106	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	phòng đã trả tiền ở Đà Nẵng mà bị ốm không đi được thì sao
+advanced-holdout-v4	ADV10H4-107	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	phòng ở Hội An đã đặt rồi, giờ đổi ý thì sao
+advanced-holdout-v4	ADV10H4-108	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	tiền phòng ở Nha Trang mình đã trả rồi, lỡ chuyến bay thì sao
+advanced-holdout-v4	ADV10H4-109	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	hủy dùm mình chỗ đã đặt ở Huế
+advanced-holdout-v4	ADV10H4-110	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	phòng đã book ở Đà Lạt có đổi sang 3 người lớn được không
+advanced-holdout-v4	ADV10H4-111	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	kiểm tra giúp phòng mình đã chốt ở Phú Quốc
+advanced-holdout-v4	ADV10H4-112	16-existing-booking	t1	ASKS	NLU_CLARIFICATION	chốt luôn 2 phòng ở Vũng Tàu cuối tuần này nhé
