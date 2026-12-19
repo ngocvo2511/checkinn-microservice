@@ -252,6 +252,14 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
   - Gate: đạt kèm ngoại lệ đã duyệt (G4 dev-v1.1 88/99, G7 HOLD5 8,8 s, HOLD5-058, P7-053) và quy tắc chấm
     `PARTIAL_DISCLOSED` cho các bộ nhãn cũ ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4R3_V1.md)). Model vẫn có thể
     áp bộ lọc tiện ích/loại hình mà không nói ra (HOLD4-032/060/061, HOLD5-058).
+- Giai đoạn 10 contract C1 (nhánh `feat/agent-nlu-contract-compare-shift`, PR draft): prompt v4 bản **`v4-r5`**. Contract v4
+  nhận tham chiếu nhóm `FIRST_TWO` ("hai khách sạn đầu tiên", thẻ 1 và 2) và `CURRENT_PAIR` ("hai khách sạn vừa tìm / đó /
+  vừa rồi / này", chỉ khi đang hiển thị đúng 2 thẻ); "rẻ hơn" / "giá và đánh giá" cạnh một compare hợp lệ bị bỏ im lặng
+  (lưới SORT); "dời lịch / nhận phòng / trả phòng thêm N ngày" dời muộn hơn. Đã gỡ regex R026–R030, R124, R127 (266 → 258): với
+  `AGENT_NLU=DETERMINISTIC` các câu so sánh và dời ngày tương đối được hỏi lại; HYBRID v4 đọc chúng và code ánh xạ đúng thẻ /
+  ngày như grammar cũ. Holdout 35/40, 0 UNSAFE (C2 là ngoại lệ đã duyệt); 10 bộ hồi quy 0 UNSAFE mới
+  ngoài ngoại lệ có tên HOLD5-059/-060; read-coverage-v1 36/41 (C4 thiếu 1 ca) chờ người dùng quyết định
+  ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_CONTRACT_C1_V1.md)).
 - Giai đoạn 10 bước 3 đợt 2: đã gỡ regex cho câu tìm lại từ đầu và "giảm/tăng mức giá tối đa/tối thiểu X". Với
   `AGENT_NLU=DETERMINISTIC` các câu này được hỏi lại; HYBRID v4 đọc chúng thành RESET hoặc phép cộng/trừ giá. Regex so sánh
   theo cặp số thứ tự/tên ("so sánh khách sạn thứ nhất và thứ hai", "\"A\" hay \"B\" rẻ hơn") đã được khôi phục sau bộ thăm dò
@@ -266,6 +274,7 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
 ## 9. Tài liệu
 
 - [HISTORY.md](HISTORY.md): nhật ký các batch 10B.1 → giai đoạn 6A.
+- [Phase 10 contract C1: so sánh có tiêu chí, tham chiếu nhóm, dời ngày "thêm"](../Docs/ai-agent/AI_AGENT_PHASE10_CONTRACT_C1_V1.md),
 - [Phase 10 bước 3 đợt 2: gỡ regex mà v4-r4 đã thay](../Docs/ai-agent/AI_AGENT_PHASE10_REGEX_BATCH2_V1.md),
 - [Phase 10 bước 2: prompt/contract v4](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4_V1.md),
 - [Phase 10 bước 4 PR B: prompt v4-r3 → v4-r7, guard A/B/C](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4R3_V1.md),

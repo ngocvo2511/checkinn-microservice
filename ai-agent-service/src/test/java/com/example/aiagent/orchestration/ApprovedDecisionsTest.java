@@ -1,6 +1,7 @@
 package com.example.aiagent.orchestration;
 
 import com.example.aiagent.model.FakeLlmProviderAdapter;
+import com.example.aiagent.nlu.VietnameseContextResolver;
 import com.example.aiagent.tools.ToolId;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.time.*;
@@ -82,7 +83,7 @@ class ApprovedDecisionsTest {
         result = turn(searchAgent(), "strict2", 0, "Tìm khách sạn ở Nha Trang giá tham khảo dưới 1 triệu.");
         var state = f.store.findById("strict2").orElseThrow();
         assertThat(result.answer().facts().getFirst().values().path("items")).hasSize(1);
-        assertThat(state.resultSet().resolve(state, f.clock, List.of(0, 1), List.of())).isEmpty();
+        assertThat(state.resultSet().resolve(state, f.clock, List.of(0, 1))).isEmpty();
         assertThat(state.criteria().confirmed("maxPrice").asInt()).isEqualTo(1000000); // no rounding/subtract-one trick
         assertThat(state.criteria().confirmed("referencePriceExclusive").asBoolean()).isTrue();
     }
@@ -99,14 +100,50 @@ class ApprovedDecisionsTest {
         assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.EMPTY);
         assertThat(f.store.findById("empty").orElseThrow().resultSet()).isNull();
     }
+    /**
+     * Retired comparison sentences and the v4 compare draft the scripted model returns for them: the explicit ordinal and
+     * name pairs since phase 10 step 3 batch 2 (R028, R029), "the first two" and "the two just found" since contract C1
+     * (R026, R027 and its literals). Every comparison sentence now asks again under DETERMINISTIC.
+     */
+    static final Map<String, String> RETIRED_COMPARISONS = Map.of(
+            "So sánh khách sạn thứ nhất và thứ hai.", compareDraft(ordinalRef(1, "thứ nhất"), ordinalRef(2, "thứ hai")),
+            "Khách sạn \"Synthetic A\" hay \"Synthetic B\" rẻ hơn?", compareDraft(nameRef("Synthetic A"), nameRef("Synthetic B")),
+            "So sánh hai khách sạn đầu tiên.", groupDraft("FIRST_TWO", "hai khách sạn đầu tiên"),
+            "So sánh hai khách sạn đầu tiên", groupDraft("FIRST_TWO", "hai khách sạn đầu tiên"),
+            "So sánh giá và đánh giá của hai khách sạn vừa tìm.", groupDraft("CURRENT_PAIR", "hai khách sạn vừa tìm"),
+            "So sánh hai khách sạn đó.", groupDraft("CURRENT_PAIR", "hai khách sạn đó"),
+            "Khách sạn nào phù hợp hơn?", groupDraft("CURRENT_PAIR", "Khách sạn nào"));
+    /**
+     * The public context path with HYBRID v4 (the internal turnVietnamese path has no model). Contract C1: the tests below
+     * whose subject is the comparison READ path (expired, changed, partial, all-fail, budget, withdrawn, no-offers,
+     * fresh-stay) sent "So sánh hai khách sạn đầu tiên" to DETERMINISTIC (R026); they now send it through HYBRID v4 as
+     * compare FIRST_TWO. Their expectations are unchanged; each such turn makes one scripted model request.
+     */
+    AgentOrchestrator.Result v4Turn(String id, String input) { return v4Turn(id, 1, input); }
+    AgentOrchestrator.Result v4Turn(String id, long revision, String input) {
+        return f.hybridV4(RETIRED_COMPARISONS::get).turnVietnameseWithContext(id, revision, input, new AtomicBoolean());
+    }
+    /** DETERMINISTIC (the resolver alone, nothing committed): the retired sentence asks again with no comparison or patch. */
+    void assertRetiredComparisonAsks(String input, String id) {
+        var resolved = new VietnameseContextResolver().resolve(input, f.store.findById(id).orElseThrow(), f.clock);
+        assertThat(resolved.comparison()).as(input).isNull();
+        assertThat(resolved.clarification()).as(input).isNotBlank();
+        assertThat(resolved.patch()).as(input).isEmpty();
+    }
     @ParameterizedTest @ValueSource(strings = {"So sánh hai khách sạn đầu tiên.", "So sánh khách sạn thứ nhất và thứ hai.", "So sánh giá và đánh giá của hai khách sạn vừa tìm.", "So sánh hai khách sạn đó.", "Khách sạn nào phù hợp hơn?", "Khách sạn \"Synthetic A\" hay \"Synthetic B\" rẻ hơn?"})
     void comparisonRefreshesAfterInventoryExpires(String input) {
         assertThat(browse("compare").semantics().status()).isEqualTo(ResponseSemantics.Status.ANSWER);
         f.clock.advance(Duration.ofSeconds(31)); browseBody(900000);
-        var result = turn(f.agent(List.of()), "compare", 1, input);
+        // Phase 10 step 3 batch 2 (R028, R029) and contract C1 (R026, R027): every comparison sentence asks again under
+        // DETERMINISTIC and is read by HYBRID v4 as compare; the same refreshed comparison follows (one model request instead
+        // of none).
+        boolean retired = RETIRED_COMPARISONS.containsKey(input);
+        assertThat(retired).as(input).isTrue();
+        assertRetiredComparisonAsks(input, "compare");
+        var result = v4Turn("compare", input);
         assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.ANSWER);
         assertThat(result.budget().httpAttempts()).isEqualTo(3); assertThat(result.budget().toolRounds()).isEqualTo(2);
-        assertThat(result.budget().toolProposals()).isEqualTo(3); assertThat(result.budget().modelRequests()).isZero();
+        assertThat(result.budget().toolProposals()).isEqualTo(3); assertThat(result.budget().modelRequests()).isEqualTo(retired ? 1 : 0);
         var page = result.answer().facts().stream().filter(v -> v.toolId() == ToolId.A01).findFirst().orElseThrow();
         assertThat(page.values().at("/items/0/baseOfferObservation/unitPrice").asInt()).isEqualTo(900000);
         assertThat(page.values().at("/items/0/baseOfferObservation/availableRooms").isNull()).isTrue();
@@ -124,7 +161,7 @@ class ApprovedDecisionsTest {
     }
     @Test void expiredIdentityDoesNotRefresh() {
         browse("expired"); f.clock.advance(Duration.ofSeconds(300));
-        var result = turn(f.agent(List.of()), "expired", 1, "So sánh hai khách sạn đầu tiên");
+        var result = v4Turn("expired", 1, "So sánh hai khách sạn đầu tiên");
         assertThat(result.answer().category()).isEqualTo("SELECTION_REQUIRED"); assertThat(result.budget().httpAttempts()).isZero();
     }
     @Test void criteriaChangeInvalidatesIdentity() {
@@ -132,19 +169,19 @@ class ApprovedDecisionsTest {
         var agent = f.agent(List.of());
         turn(agent, "changed", 1, "Đổi sang Hà Nội");
         assertThat(f.store.findById("changed").orElseThrow().resultSet()).isNull();
-        var result = turn(agent, "changed", 2, "So sánh hai khách sạn đầu tiên");
+        var result = v4Turn("changed", 2, "So sánh hai khách sạn đầu tiên");
         assertThat(result.answer().category()).isEqualTo("SELECTION_REQUIRED");
     }
     @Test void crossSessionIdentityCannotResolve() {
         browse("a"); var state = f.store.findById("a").orElseThrow();
         var other = new ConversationState("b", 1, 0, List.of(), state.criteria(), List.of(), state.lastActivity(), state.expiresAt());
-        assertThat(state.resultSet().resolve(other, f.clock, List.of(0, 1), List.of())).isEmpty();
+        assertThat(state.resultSet().resolve(other, f.clock, List.of(0, 1))).isEmpty();
     }
     @ParameterizedTest @ValueSource(ints = {503, 504})
     void partialDetailNeverUsesOldOtherHotelPrice(int status) {
         browse("partial"); var good = f.body;
         f.body = path -> { if (path.endsWith(H2)) { f.status = status; return "{\"code\":\"DEPENDENCY_UNAVAILABLE\",\"message\":\"SECRET SQL token\"}"; } return good.apply(path); };
-        var result = turn(f.agent(List.of()), "partial", 1, "So sánh hai khách sạn đầu tiên");
+        var result = v4Turn("partial", 1, "So sánh hai khách sạn đầu tiên");
         assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.PARTIAL);
         assertThat(result.answer().message()).contains("Chưa đủ giá mới").doesNotContain("có giá cơ sở thấp hơn");
         assertThat(result.answer().toString()).doesNotContain(H2, "1000000", "SECRET", "SQL", "token");
@@ -152,13 +189,14 @@ class ApprovedDecisionsTest {
     }
     @Test void allRefreshFailuresAreUnavailable() {
         browse("all-fail"); f.status = 503; f.body = p -> "{\"code\":\"DEPENDENCY_UNAVAILABLE\"}";
-        var result = turn(f.agent(List.of()), "all-fail", 1, "So sánh hai khách sạn đầu tiên");
+        var result = v4Turn("all-fail", 1, "So sánh hai khách sạn đầu tiên");
         assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.UNAVAILABLE); assertThat(result.answer().facts()).isEmpty();
     }
     @Test void comparisonCannotResetBudget() {
         browse("budget");
-        var a = f.agent(new FakeLlmProviderAdapter(List.of()), limits(3, 6, 1, 2, Duration.ofSeconds(10)));
-        var result = turn(a, "budget", 1, "So sánh hai khách sạn đầu tiên");
+        // Phase 10 contract C1: "the first two" (R026) is read by HYBRID v4 as compare FIRST_TWO; same one-attempt budget.
+        var a = f.hybridV4(RETIRED_COMPARISONS::get, limits(3, 6, 1, 2, Duration.ofSeconds(10)));
+        var result = a.turnVietnameseWithContext("budget", 1, "So sánh hai khách sạn đầu tiên", new AtomicBoolean());
         assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.POLICY_STOP);
         assertThat(result.budget().httpAttempts()).isEqualTo(1); assertThat(result.answer().facts()).isEmpty();
     }
@@ -281,9 +319,9 @@ class ApprovedDecisionsTest {
     }
     @Test void missingPublicHotelInvalidatesRememberedPair() {
         browse("withdrawn"); f.status = 404; f.body = p -> "{\"code\":\"NOT_FOUND\"}";
-        turn(f.agent(List.of()), "withdrawn", 1, "So sánh hai khách sạn đầu tiên");
+        v4Turn("withdrawn", 1, "So sánh hai khách sạn đầu tiên");
         assertThat(f.store.findById("withdrawn").orElseThrow().resultSet()).isNull();
-        var result = turn(f.agent(List.of()), "withdrawn", 2, "So sánh hai khách sạn đầu tiên");
+        var result = v4Turn("withdrawn", 2, "So sánh hai khách sạn đầu tiên");
         assertThat(result.answer().category()).isEqualTo("SELECTION_REQUIRED"); assertThat(result.budget().httpAttempts()).isZero();
     }
     @Test void copiedOrCrossSessionCapabilityIsNotSessionAuthority() {
@@ -326,13 +364,17 @@ class ApprovedDecisionsTest {
             } catch (Exception e) { throw new AssertionError(e); }
         };
         browse("names");
-        var result = turn(f.agent(List.of()), "names", 1, "Khách sạn \"Synthetic A\" hay \"Synthetic B\" rẻ hơn?");
+        // Phase 10 step 3 batch 2: the name pair (R029) asks again under DETERMINISTIC; under HYBRID v4 the NAME reference
+        // matching two cards is not resolved either (same SELECTION_REQUIRED, no READ).
+        String input = "Khách sạn \"Synthetic A\" hay \"Synthetic B\" rẻ hơn?";
+        assertRetiredComparisonAsks(input, "names");
+        var result = v4Turn("names", input);
         assertThat(result.answer().category()).isEqualTo("SELECTION_REQUIRED"); assertThat(result.budget().httpAttempts()).isZero();
     }
     @Test void freshSearchMissingSelectedOffersDoesNotUseDetailsAsOfferPrices() {
         browse("no-offers"); var body = f.body;
         f.body = p -> p.contains("offers/page") ? "{\"content\":[],\"page\":0,\"size\":5,\"totalElements\":0,\"totalPages\":0,\"sort\":\"DEFAULT\"}" : body.apply(p);
-        var result = turn(f.agent(List.of()), "no-offers", 1, "So sánh hai khách sạn đầu tiên");
+        var result = v4Turn("no-offers", 1, "So sánh hai khách sạn đầu tiên");
         assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.PARTIAL);
         assertThat(result.answer().facts()).allMatch(v -> v.toolId() == ToolId.A02 && !v.values().has("lowestBasePrice"));
         assertThat(result.answer().message()).contains("Chưa đủ giá mới");
@@ -353,7 +395,7 @@ class ApprovedDecisionsTest {
             }
             var body = (ObjectNode) detailBody.deepCopy(); body.put("id", path.endsWith(H2) ? H2 : H); return body.toString();
         };
-        var result = turn(f.agent(List.of()), "fresh-stay", 1, "So sánh hai khách sạn đầu tiên");
+        var result = v4Turn("fresh-stay", 1, "So sánh hai khách sạn đầu tiên");
         assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.ANSWER);
         var page = result.answer().facts().stream().filter(v -> v.toolId() == ToolId.A01).findFirst().orElseThrow().values();
         assertThat(page.at("/items/0/baseOfferObservation/availableRooms").asInt()).isEqualTo(1);

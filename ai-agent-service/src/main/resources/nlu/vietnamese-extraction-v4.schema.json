@@ -307,7 +307,7 @@
     },
     "compare": {
       "type": "array",
-      "minItems": 2,
+      "minItems": 1,
       "maxItems": 2,
       "items": {
         "$ref": "#/$defs/itemRef"
@@ -463,7 +463,9 @@
           "enum": [
             "SELECTED",
             "ORDINAL",
-            "NAME"
+            "NAME",
+            "FIRST_TWO",
+            "CURRENT_PAIR"
           ]
         },
         "ordinal": {

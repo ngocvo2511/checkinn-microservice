@@ -533,6 +533,7 @@ public final class AgentOrchestrator implements AutoCloseable {
         // understood them. Before v4-r3 the contract could not express them, so a model call there could only cost
         // budget; v4-r3 (item references) may read the ones the grammar asked about, and code maps them to cards.
         // Phase 10 step 3 batch 2: the resolver no longer reads reset sentences (R118), so it never returns a reset.
+        // Phase 10 contract C1: nor comparisons (R026-R030) or relative date shifts (R124/R127): they ask, and v4 reads them.
         String literal = VietnameseExtraction.literalUtterance(message);
         return resolved.clarification() != null && resolved.selectedIntent() == null && resolved.hotelOrdinal() == null
                 && resolved.comparison() == null
@@ -614,13 +615,23 @@ public final class AgentOrchestrator implements AutoCloseable {
             case RESET -> { return new HybridStep(reset(criteria), null); }
             case COMPARE -> {
                 var ordinals = new ArrayList<Integer>();
+                // v4-r5 (C1): a group reference is mapped by code only, to exactly what the retired grammar returned:
+                // FIRST_TWO = cards 1 and 2 (R026), CURRENT_PAIR = the shown pair, valid only when exactly two cards are shown
+                // (R027 and its literals). ResultSetReferences.resolve re-checks range, scope, revision, TTL and distinctness.
+                var group = outcome.refs().compare().getFirst().kind();
+                if (group.group()) {
+                    hybridOutcome("COMPARE_" + group.name());
+                    return new HybridStep(new VietnameseContextResolver.Resolution(Map.of(), false, false, null, null,
+                            new ComparisonRouting.Reference(group == HybridExtraction.RefKind.FIRST_TWO ? List.of(0, 1) : List.of()), null),
+                            null, false, List.of(), Map.of(), null, true, false);
+                }
                 for (var ref : outcome.refs().compare()) {
                     Integer ordinal = cardOrdinal(ref, previous);
                     if (ordinal == null || ordinals.contains(ordinal)) { hybridOutcome("REFERENCE_UNRESOLVED"); return new HybridStep(NOTHING, REFERENCE_QUESTION); }
                     ordinals.add(ordinal);
                 }
                 return new HybridStep(new VietnameseContextResolver.Resolution(Map.of(), false, false, null, null,
-                        new ComparisonRouting.Reference(ordinals, List.of()), null), null, false, List.of(), Map.of(), null, true, false);
+                        new ComparisonRouting.Reference(ordinals), null), null, false, List.of(), Map.of(), null, true, false);
             }
             case QUESTION -> {
                 var target = outcome.refs() == null ? null : outcome.refs().target();
@@ -691,12 +702,22 @@ public final class AgentOrchestrator implements AutoCloseable {
      * v4-r3: the zero-based card an ORDINAL or NAME reference points at, from the cards rendered this session; null when out of
      * range, no result set, or a name matching not exactly one card. Scope, revision and TTL are re-checked by the READ path.
      */
+    /**
+     * C1 (dev run 2026-12-19, C1D-003): a NAME span may keep the user's quotes ("\"Synthetic A\""); with R029 retired, the
+     * quotes around the name are dropped here, character by character (no regular expression), before matching a card.
+     */
+    static String unquoted(String span) {
+        int start = 0, end = span.length();
+        while (start < end && (Character.isWhitespace(span.charAt(start)) || "\"“”'".indexOf(span.charAt(start)) >= 0)) start++;
+        while (end > start && (Character.isWhitespace(span.charAt(end - 1)) || "\"“”'".indexOf(span.charAt(end - 1)) >= 0)) end--;
+        return span.substring(start, end);
+    }
     static Integer cardOrdinal(HybridExtraction.ItemRef ref, ConversationState previous) {
         var results = previous.resultSet();
-        if (results == null || ref.kind() == HybridExtraction.RefKind.SELECTED) return null;
+        if (results == null || ref.kind() == HybridExtraction.RefKind.SELECTED || ref.kind().group()) return null;
         var entries = results.entries();
         if (ref.kind() == HybridExtraction.RefKind.ORDINAL) return ref.ordinal() >= 1 && ref.ordinal() <= entries.size() ? ref.ordinal() - 1 : null;
-        String name = ACCOMMODATION_WORDS.matcher(VietnameseParser.normalize(ref.span()).strip()).replaceFirst("").strip();
+        String name = unquoted(ACCOMMODATION_WORDS.matcher(unquoted(VietnameseParser.normalize(ref.span()))).replaceFirst(""));
         if (name.length() < 3) return null;
         var matches = entries.stream().filter(e -> (" " + VietnameseParser.normalize(e.name()) + " ").contains(" " + name + " ")).toList();
         return matches.size() == 1 ? matches.getFirst().ordinal() : null;
@@ -998,8 +1019,8 @@ public final class AgentOrchestrator implements AutoCloseable {
                 }
             }
             if (comparing) {
-                comparison = nluClarification == null ? ComparisonRouting.parse(utterance).orElse(null) : null;
-                if (comparison == null && nluClarification == null) nluClarification = new GroundingGate.Answer("NLU_CLARIFICATION",
+                // Phase 10 contract C1: the comparison grammar is retired; this internal path asks (no model compare here).
+                if (nluClarification == null) nluClarification = new GroundingGate.Answer("NLU_CLARIFICATION",
                         "Bạn chọn đúng hai khách sạn từ kết quả vừa xem và nêu giá hoặc đánh giá cần so sánh; tiêu chí khác chưa được xác minh.", List.of());
             }
             var route = ReadIntentRouting.selectedIntent(utterance);
@@ -1085,7 +1106,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                 if (plan.clarification() != null) { answer = plan.clarification(); completed = true; break; }
                 if (plan.comparison() != null) {
                     var identities = previous.resultSet() == null ? List.<ResultSetReferences.Identity>of()
-                            : previous.resultSet().resolve(previous, clock, plan.comparison().ordinals(), plan.comparison().names());
+                            : previous.resultSet().resolve(previous, clock, plan.comparison().ordinals());
                     if (identities.isEmpty()) answer = new GroundingGate.Answer("SELECTION_REQUIRED",
                             "Không xác minh được hai lựa chọn còn hiệu lực; bạn tìm lại hoặc chọn lại hai khách sạn.", List.of());
                     else answer = freshComparison(identities, criteria, evidence, budget, executed, observations);

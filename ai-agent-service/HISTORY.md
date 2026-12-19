@@ -1,3 +1,18 @@
+## Phase 10 contract C1 (prompt v4-r5; comparison qualities, group references, "thêm" shift)
+
+Contract v4 gains one group reference in `compare` (FIRST_TWO = cards 1 and 2; CURRENT_PAIR = the shown pair, only when
+exactly two cards are shown), a SORT safety net (a comparison quality next to a valid compare is dropped silently) and "thêm"
+as a later word of a date shift. The comparison grammar R026–R030 and the relative shift R124/R127 are removed: regex 266 → 258,
+group C 62 → 55, no site added. DETERMINISTIC asks again for these sentences; HYBRID v4 maps them by code to the same cards and
+dates. Offline: only the 7 forms change in DET (to asking); the replay of recorded v4 outputs turns PROBE2-011/-013/-014 into
+COMPARE. Live: dev set 30/30 after two small fixes (quoted names, "hai cái này"); holdout compare-shift-holdout-v1 35/40 with
+0 UNSAFE; C2 (35 < 36) is an approved exception, not a pass: two compare + amenity/distance negatives are refused as UNSUPPORTED as
+on master, the others ask again. All ten regression sets ran once: no new UNSAFE apart from HOLD5-059/-060, partial-apply cases
+excepted by name like HOLD5-058 (exceptions-c1.json; the PARTIAL_DISCLOSED rule blocks them at its conditions 4 and 5 and is
+unchanged). read-coverage-v1 36/41 misses C4 by one case (model variance, no C1 sentence) and awaits the user's decision. The PR
+stays a draft. See
+[the report](../Docs/ai-agent/AI_AGENT_PHASE10_CONTRACT_C1_V1.md).
+
 ## Phase 10 step 3, batch 2 (regex covered by prompt v4-r4)
 
 Removed two group C regex sites whose job contract v4 already does: the reset sentences (R118) and "giảm/tăng mức giá tối

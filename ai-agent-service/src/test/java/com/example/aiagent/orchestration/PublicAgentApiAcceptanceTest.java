@@ -72,6 +72,18 @@ class PublicAgentApiAcceptanceTest {
                     expect.put("status", "NLU_CLARIFICATION").put("readDispatches", 0);
                     ((ObjectNode) expect.path("criteria")).put("occupancyConfirmed", true);
                 }
+                // Phase 10 contract C1: the relative date shift (R127) and the "first two" comparison (R026) are retired; under
+                // DETERMINISTIC both ask again (HYBRID v4 reads them as SHIFT_DAYS and compare FIRST_TWO). Expectation changed:
+                // shift GROUNDED A01 with 12-02..12-04 → NLU_CLARIFICATION, no READ, dates kept 12-01..12-03;
+                // comparison GROUNDED A01+A02+A02 → NLU_CLARIFICATION, no READ, no model call.
+                if (step.path("text").asText().equals("Dời cả chuyến đi muộn hơn một ngày")) {
+                    var expect = (ObjectNode) step.path("expect");
+                    expect.put("status", "NLU_CLARIFICATION").put("readDispatches", 0).putArray("tools");
+                    ((ObjectNode) expect.path("criteria")).put("checkIn", "2026-12-01").put("checkOut", "2026-12-03");
+                }
+                if (step.path("text").asText().equals("So sánh hai khách sạn đầu tiên.")) {
+                    ((ObjectNode) step.path("expect")).put("status", "NLU_CLARIFICATION").put("readDispatches", 0).putArray("tools");
+                }
             }
             rows.add(runner.run(current));
         }

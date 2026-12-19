@@ -80,7 +80,6 @@ class ContextualAvailabilityRecheckTest {
             "Đổi sang 05/12/2026 đến 07/12/2026.|2026-12-05|2026-12-07",
             "Vẫn phòng này nhưng đổi ngày sang 5-7/12/2026.|2026-12-05|2026-12-07",
             "Đổi lịch sang 30/11-2/12/2026|2026-11-30|2026-12-02",
-            "Dời lịch thêm 2 ngày.|2026-12-03|2026-12-05",
             "Đổi ngày về 5 — 7/12/2026|2026-12-05|2026-12-07"})
     void stayDateChangeCompilesToAbsolutePair(String utterance, String checkIn, String checkOut) {
         var id = "grammar-" + Math.abs(utterance.hashCode()); selectedRoom(id, SearchCriteriaState.Origin.USER_CONFIRMED);
@@ -90,6 +89,21 @@ class ContextualAvailabilityRecheckTest {
         assertThat(resolved.patch().get("checkIn").value().asText()).isEqualTo(checkIn);
         assertThat(resolved.patch().get("checkOut").value().asText()).isEqualTo(checkOut);
         assertThat(resolved.retainSelection()).isEqualTo(utterance.startsWith("Vẫn phòng này"));
+    }
+    // Phase 10 contract C1: the relative shift grammar (R127) is retired, so "Dời lịch thêm 2 ngày." left the absolute-pair
+    // table above. Expectation changed: DETERMINISTIC asks again (was 2026-12-03..2026-12-05); HYBRID v4 reads SHIFT_DAYS 2
+    // and the validator compiles the same absolute pair.
+    @Test void retiredShiftAsksAndV4CompilesTheSamePair() {
+        var id = "grammar-shift"; selectedRoom(id, SearchCriteriaState.Origin.USER_CONFIRMED);
+        var state = store.findById(id).orElseThrow();
+        var resolved = new VietnameseContextResolver().resolve("Dời lịch thêm 2 ngày.", state, clock);
+        assertThat(resolved.clarification()).isNotBlank(); assertThat(resolved.patch()).isEmpty();
+        var draft = com.example.aiagent.nlu.HybridExtraction.parseV4("{\"action\":\"CRITERIA\",\"intent\":\"REFINE\",\"operations\":"
+                + "[{\"op\":\"SHIFT_DAYS\",\"field\":\"stay\",\"amount\":2,\"span\":\"Dời lịch thêm 2 ngày\"}]}");
+        var outcome = com.example.aiagent.nlu.ExtractionValidator.validate(draft, "Dời lịch thêm 2 ngày.", state.criteria(), clock);
+        assertThat(outcome.kind()).as(outcome.reason()).isEqualTo(com.example.aiagent.nlu.ExtractionValidator.Kind.ACCEPTED);
+        assertThat(outcome.patch().get("checkIn").value().asText()).isEqualTo("2026-12-03");
+        assertThat(outcome.patch().get("checkOut").value().asText()).isEqualTo("2026-12-05");
     }
     @ParameterizedTest @CsvSource(delimiter = '|', value = {
             "Đổi ngày về 30–32/12/2026|không hợp lệ",
@@ -147,7 +161,9 @@ class ContextualAvailabilityRecheckTest {
         long rev = selectedRoom("twice", SearchCriteriaState.Origin.USER_CONFIRMED);
         var first = agent.turnVietnameseWithContext("twice", rev, "Đổi sang 05/12/2026 đến 07/12/2026.", new AtomicBoolean());
         assertThat(first.answer().facts().stream().filter(f -> f.toolId() == ToolId.A05).findFirst().orElseThrow().values().path("available").booleanValue()).isTrue();
-        var second = agent.turnVietnameseWithContext("twice", first.stateRevision(), "Dời lịch thêm 2 ngày.", new AtomicBoolean());
+        // Phase 10 contract C1: the relative shift grammar (R127) is retired; the second date change is now written as the
+        // absolute pair it compiled to (was "Dời lịch thêm 2 ngày."), which keeps this test's subject: a twice-retained selection.
+        var second = agent.turnVietnameseWithContext("twice", first.stateRevision(), "Đổi sang 07/12/2026 đến 09/12/2026.", new AtomicBoolean());
         assertThat(second.answer().category()).isEqualTo("GROUNDED"); assertThat(a05(dispatched, "2026-12-07")).isEqualTo(1);
     }
     @Test void unconfirmedOccupancyIsNotPromotedAndDispatchesNothing() {

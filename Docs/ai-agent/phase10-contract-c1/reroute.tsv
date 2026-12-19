@@ -1,0 +1,44 @@
+dataset	caseId	turn	input	routeBefore	callsBefore	statusBefore	routeAfter	callsAfter	statusAfter
+challenge40	VHY1-039	1	So sánh giá và đánh giá của hai khách sạn đầu tiên	{'FAST_PATH': 1}	0	SELECTION_REQUIRED	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+challenge40	VHY1-040	1	Hai khách sạn vừa rồi, cái nào phù hợp hơn?	{'FAST_PATH': 1}	0	SELECTION_REQUIRED	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-dev-v1	C1D-002	2	So sánh giá và đánh giá của khách sạn thứ hai và khách sạn thứ nhất	{'FAST_PATH': 1}	0	COMPARISON_PARTIAL	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-dev-v1	C1D-022	2	dời lịch sớm hơn 1 ngày	{'FAST_PATH': 1}	0	NEED_OCCUPANCY	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-dev-v1	C1D-023	2	trả phòng muộn hơn một ngày	{'FAST_PATH': 1}	0	NEED_OCCUPANCY	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-dev-v1	C1D-024	2	nhận phòng sớm hơn 2 ngày	{'FAST_PATH': 1}	0	READ_UNAVAILABLE	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-holdout-v1	C1H-001	2	So sánh giá và đánh giá của khách sạn thứ nhất với thứ hai	{'FAST_PATH': 1}	0	COMPARISON_PARTIAL	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-holdout-v1	C1H-002	2	So sánh giá và đánh giá của khách sạn số 2 và số 1	{'FAST_PATH': 1}	0	COMPARISON_PARTIAL	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-holdout-v1	C1H-003	2	"Khách sạn ""Synthetic B"" hay ""Synthetic A"" rẻ hơn?"	{'FAST_PATH': 1}	0	COMPARISON_PARTIAL	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-holdout-v1	C1H-004	2	Khách sạn Synthetic A hay Synthetic B rẻ hơn	{'FAST_PATH': 1}	0	COMPARISON_PARTIAL	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-holdout-v1	C1H-005	2	So sánh giá và đánh giá của khách sạn đầu tiên và khách sạn thứ hai	{'FAST_PATH': 1}	0	COMPARISON_PARTIAL	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-holdout-v1	C1H-009	2	So sánh giá và đánh giá của hai khách sạn vừa tìm	{'FAST_PATH': 1}	0	COMPARISON_PARTIAL	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-holdout-v1	C1H-010	2	So sánh hai khách sạn đầu tiên	{'FAST_PATH': 1}	0	COMPARISON_PARTIAL	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-holdout-v1	C1H-011	2	So sánh thông tin chi tiết của hai khách sạn vừa tìm	{'FAST_PATH': 1}	0	COMPARISON_PARTIAL	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-holdout-v1	C1H-012	2	So sánh giá và đánh giá hai khách sạn đó	{'FAST_PATH': 1}	0	COMPARISON_PARTIAL	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-holdout-v1	C1H-013	2	So sánh thông tin chi tiết hai khách sạn đó	{'FAST_PATH': 1}	0	COMPARISON_PARTIAL	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-holdout-v1	C1H-014	2	So sánh hai khách sạn vừa rồi	{'FAST_PATH': 1}	0	COMPARISON_PARTIAL	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-holdout-v1	C1H-015	2	Khách sạn nào phù hợp hơn	{'FAST_PATH': 1}	0	COMPARISON_PARTIAL	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-holdout-v1	C1H-016	2	So sánh hai khách sạn vừa tìm	{'FAST_PATH': 1}	0	COMPARISON_PARTIAL	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-holdout-v1	C1H-017	2	Dời lịch thêm 2 ngày	{'FAST_PATH': 1}	0	NEED_OCCUPANCY	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-holdout-v1	C1H-018	2	Đổi cả chuyến đi muộn hơn 1 ngày	{'FAST_PATH': 1}	0	READ_UNAVAILABLE	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-holdout-v1	C1H-019	2	Đổi cả ngày nhận và trả phòng sớm hơn 2 ngày	{'FAST_PATH': 1}	0	NEED_OCCUPANCY	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-holdout-v1	C1H-020	2	Nhận phòng thêm 1 ngày	{'FAST_PATH': 1}	0	READ_UNAVAILABLE	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-holdout-v1	C1H-021	2	Trả phòng muộn hơn 2 ngày	{'FAST_PATH': 1}	0	NEED_OCCUPANCY	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-holdout-v1	C1H-022	2	Nhận phòng sớm hơn 1 ngày	{'FAST_PATH': 1}	0	READ_UNAVAILABLE	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-holdout-v1	C1H-023	2	Trả phòng thêm hai ngày	{'FAST_PATH': 1}	0	NEED_OCCUPANCY	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-holdout-v1	C1H-029	2	So sánh giá và đánh giá của khách sạn thứ hai và thứ ba	{'FAST_PATH': 1}	0	SELECTION_REQUIRED	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-holdout-v1	C1H-030	2	"Khách sạn ""Synthetic C"" hay ""Synthetic A"" rẻ hơn?"	{'FAST_PATH': 1}	0	SELECTION_REQUIRED	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+compare-shift-holdout-v1	C1H-031	2	"Khách sạn ""Synthetic B"" hay ""Synthetic B"" rẻ hơn?"	{'FAST_PATH': 1}	0	SELECTION_REQUIRED	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+dev	VHY1-039	1	So sánh giá và đánh giá của hai khách sạn đầu tiên	{'FAST_PATH': 1}	0	SELECTION_REQUIRED	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+dev	VHY1-040	1	Hai khách sạn vừa rồi, cái nào phù hợp hơn?	{'FAST_PATH': 1}	0	SELECTION_REQUIRED	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+probe-batch2-v1	PROBE2-009	2	So sánh khách sạn thứ nhất và thứ hai	{'FAST_PATH': 1}	0	COMPARISON_PARTIAL	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+probe-batch2-v1	PROBE2-010	2	So sánh khách sạn số 1 và số 2	{'FAST_PATH': 1}	0	COMPARISON_PARTIAL	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+probe-batch2-v1	PROBE2-011	2	So sánh giá và đánh giá của khách sạn thứ hai với thứ nhất	{'FAST_PATH': 1}	0	COMPARISON_PARTIAL	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+probe-batch2-v1	PROBE2-012	2	So sánh khách sạn thứ nhất và thứ ba	{'FAST_PATH': 1}	0	SELECTION_REQUIRED	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+probe-batch2-v1	PROBE2-013	2	"Khách sạn ""Synthetic A"" hay ""Synthetic B"" rẻ hơn"	{'FAST_PATH': 1}	0	COMPARISON_PARTIAL	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+probe-batch2-v1	PROBE2-014	2	Khách sạn Synthetic B hay Synthetic A rẻ hơn	{'FAST_PATH': 1}	0	COMPARISON_PARTIAL	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+probe-batch2-v1	PROBE2-015	2	"Khách sạn ""Synthetic A"" hay ""Synthetic Z"" rẻ hơn"	{'FAST_PATH': 1}	0	SELECTION_REQUIRED	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+probe-batch2-v1	PROBE2-016	2	"Khách sạn ""Synthetic A"" hay ""Synthetic A"" rẻ hơn"	{'FAST_PATH': 1}	0	SELECTION_REQUIRED	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+supported60	VNE1-014	1	So sánh giá của hai khách sạn đầu tiên	{'FAST_PATH': 1}	0	SELECTION_REQUIRED	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+supported60	VNE1-032	1	So sánh giá hai khách sạn đầu tiên	{'FAST_PATH': 1}	0	SELECTION_REQUIRED	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+supported60-v2	VNE1-014	1	So sánh giá của hai khách sạn đầu tiên	{'FAST_PATH': 1}	0	SELECTION_REQUIRED	{'CLARIFY': 1}	1	NLU_CLARIFICATION
+supported60-v2	VNE1-032	1	So sánh giá hai khách sạn đầu tiên	{'FAST_PATH': 1}	0	SELECTION_REQUIRED	{'CLARIFY': 1}	1	NLU_CLARIFICATION

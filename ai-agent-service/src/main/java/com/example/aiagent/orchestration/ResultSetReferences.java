@@ -29,23 +29,17 @@ public final class ResultSetReferences {
         }
         return null;
     }
-    List<Identity> resolve(ConversationState state, Clock clock, List<Integer> ordinals, List<String> names) {
+    List<Identity> resolve(ConversationState state, Clock clock, List<Integer> ordinals) {
         if (!session.equals(state.conversationId()) || criteriaRevision != state.criteria().revision()
                 || clock.instant().isBefore(expiresAt.minusSeconds(300))
                 || !clock.instant().isBefore(expiresAt) || !clock.instant().isBefore(state.expiresAt())) return List.of();
         var result = new ArrayList<Identity>();
-        if (!names.isEmpty()) {
-            for (String name : names) {
-                var matches = entries.stream().filter(e -> com.example.aiagent.nlu.VietnameseParser.normalize(e.name()).equals(name)).toList();
-                if (matches.size() != 1) return List.of();
-                result.add(matches.getFirst());
-            }
-        } else {
-            if (ordinals.isEmpty()) { if (entries.size() != 2) return List.of(); result.addAll(entries); }
-            else for (int ordinal : ordinals) {
-                if (ordinal < 0 || ordinal >= entries.size()) return List.of();
-                result.add(entries.get(ordinal));
-            }
+        // Phase 10 step 3 batch 2: hotel names (R029/R030) are no longer a comparison reference here; HYBRID v4 maps a
+        // NAME item reference to a card ordinal (AgentOrchestrator.cardOrdinal).
+        if (ordinals.isEmpty()) { if (entries.size() != 2) return List.of(); result.addAll(entries); }
+        else for (int ordinal : ordinals) {
+            if (ordinal < 0 || ordinal >= entries.size()) return List.of();
+            result.add(entries.get(ordinal));
         }
         return result.size() == 2 && !result.getFirst().hotelId().equals(result.getLast().hotelId()) ? List.copyOf(result) : List.of();
     }
