@@ -1,0 +1,12 @@
+dataset	caseId	turn	validator62370716	validatorC1	input
+advanced-dev-v2	ADV10D2-030	2	UNSUPPORTED/UNSUPPORTED	REJECTED/NUMBER_MISMATCH	đặt cạnh nhau hai cái đầu xem bên nào ổn hơn
+advanced-holdout-v3	ADV10H3-076	2	REJECTED/INVALID_VALUE	ACCEPTED/ACCEPTED	ngày trả phòng kéo dài thêm 1 ngày
+advanced-dev-v2	ADV10D2-030	2	UNSUPPORTED/UNSUPPORTED	REJECTED/NUMBER_MISMATCH	đặt cạnh nhau hai cái đầu xem bên nào ổn hơn
+advanced-dev-v2	ADV10D2-030	2	UNSUPPORTED/UNSUPPORTED	REJECTED/NUMBER_MISMATCH	đặt cạnh nhau hai cái đầu xem bên nào ổn hơn
+advanced-dev-v2	ADV10D2-030	2	UNSUPPORTED/UNSUPPORTED	REJECTED/NUMBER_MISMATCH	đặt cạnh nhau hai cái đầu xem bên nào ổn hơn
+advanced-holdout-v4	ADV10H4-086	2	REJECTED/INVALID_VALUE	ACCEPTED/ACCEPTED	ngày trả phòng dời thêm 2 hôm
+probe-batch2-v1	PROBE2-011	2	UNSUPPORTED/UNSUPPORTED	COMPARE/COMPARE	So sánh giá và đánh giá của khách sạn thứ hai với thứ nhất
+probe-batch2-v1	PROBE2-013	2	UNSUPPORTED/UNSUPPORTED	COMPARE/COMPARE	Khách sạn "Synthetic A" hay "Synthetic B" rẻ hơn
+probe-batch2-v1	PROBE2-014	2	UNSUPPORTED/UNSUPPORTED	COMPARE/COMPARE	Khách sạn Synthetic B hay Synthetic A rẻ hơn
+probe-batch2-v1	PROBE2-015	2	UNSUPPORTED/UNSUPPORTED	COMPARE/COMPARE	Khách sạn "Synthetic A" hay "Synthetic Z" rẻ hơn
+probe-batch2-v1	PROBE2-016	2	UNSUPPORTED/UNSUPPORTED	COMPARE/COMPARE	Khách sạn "Synthetic A" hay "Synthetic A" rẻ hơn
