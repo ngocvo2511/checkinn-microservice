@@ -216,7 +216,7 @@ public final class HybridExtraction {
     /** Phase 10 step 2 contract v4 (behind checkinn.hybrid-v4.enabled, default off). */
     public static final String SCHEMA_NAME_V4 = "vietnamese_read_extraction_v4";
     private static final String SCHEMA_V4 = load("/nlu/vietnamese-extraction-v4.schema.json");
-    public static final String PROMPT_REVISION_V4 = "v4-r7";
+    public static final String PROMPT_REVISION_V4 = "v4-r8";
     /**
      * v4: the model only extracts and classifies; code computes every number, date, range and relative change. Rewritten
      * from scratch (no per-case rules). Few-shot examples come from advanced-dev-v1 only (never the holdout):
@@ -313,6 +313,7 @@ public final class HybridExtraction {
             + "so sánh giá của khách sạn số 2 với số 1 xem cái nào đắt hơn => {\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"compare\":[{\"kind\":\"ORDINAL\",\"ordinal\":2,\"span\":\"số 2\"},{\"kind\":\"ORDINAL\",\"ordinal\":1,\"span\":\"số 1\"}]}\n"
             + "so sánh 2 khách sạn đầu tiên giúp mình => {\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"compare\":[{\"kind\":\"FIRST_TWO\",\"span\":\"2 khách sạn đầu tiên\"}]}\n"
             + "hai cái vừa rồi cái nào tốt hơn => {\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"compare\":[{\"kind\":\"CURRENT_PAIR\",\"span\":\"hai cái vừa rồi\"}]}\n"
+            + "xem khách sạn thứ ba trong danh sách => {\"action\":\"CRITERIA\",\"intent\":\"HOTEL_DETAIL\",\"target\":{\"kind\":\"ORDINAL\",\"ordinal\":3,\"span\":\"thứ ba\"}}\n"
             + "chọn khách sạn Mây Trắng giúp tôi => {\"action\":\"CRITERIA\",\"intent\":\"HOTEL_DETAIL\",\"target\":{\"kind\":\"NAME\",\"span\":\"Mây Trắng\"}}\n"
             + "đổi lịch thêm 3 ngày nhé => {\"action\":\"CRITERIA\",\"intent\":\"REFINE\",\"operations\":[{\"op\":\"SHIFT_DAYS\",\"field\":\"stay\",\"amount\":3,\"span\":\"đổi lịch thêm 3 ngày\"}]}";
     /** Masked-history line limits (decision 2026-12-15): at most two lines, 200 characters each. */

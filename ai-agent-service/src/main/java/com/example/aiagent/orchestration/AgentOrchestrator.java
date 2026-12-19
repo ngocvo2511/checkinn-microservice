@@ -581,8 +581,10 @@ public final class AgentOrchestrator implements AutoCloseable {
             if (response == null || response.aiMessage() == null || response.aiMessage().hasToolExecutionRequests() || response.aiMessage().text() == null)
                 throw new ProviderException(ProviderException.Category.MALFORMED_RESPONSE);
             String raw = response.aiMessage().text();
-            outcome = ExtractionValidator.validate(hybridV4 ? HybridExtraction.parseV4(raw) : hybridV3 ? HybridExtraction.parseV3(raw) : HybridExtraction.parse(raw),
-                    PiiRedactor.redact(message), criteria, clock);
+            String sentence = PiiRedactor.redact(message);
+            var draft = hybridV4 ? namedCardRead(HybridExtraction.parseV4(raw), previous, sentence)
+                    : hybridV3 ? HybridExtraction.parseV3(raw) : HybridExtraction.parse(raw);
+            outcome = ExtractionValidator.validate(draft, sentence, criteria, clock);
         } catch (ProviderException failure) { hybridOutcome("MODEL_FAILED"); return new HybridStep(fallback, null); }
         catch (IllegalArgumentException malformed) { hybridOutcome("MODEL_MALFORMED"); return new HybridStep(fallback, null); }
         hybridOutcome(outcome.kind().name());
@@ -651,7 +653,7 @@ public final class AgentOrchestrator implements AutoCloseable {
         if (note != null) hybridOutcome("PARTIAL_UNSUPPORTED");
         if (hybridV4 && outcome.intent() == HybridExtraction.Intent.SEARCH && !outcome.catalogPhrases()
                 && outcome.patch().size() == 1 && outcome.patch().containsKey("hotelName")
-                && ambiguousHotelSearch(previous, outcome.patch().get("hotelName").value().asText())) {
+                && currentNameMatches(previous, outcome.patch().get("hotelName").value().asText()) == 2) {
             hybridOutcome("AMBIGUOUS_HOTEL_NAME");
             return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION",
                     "Có nhiều khách sạn khớp tên này. Bạn muốn xem thẻ nào trong danh sách vừa rồi?", List.of())).noted(note);
@@ -732,15 +734,35 @@ public final class AgentOrchestrator implements AutoCloseable {
         return (" " + VietnameseParser.normalize(card.name()) + " ").contains(" " + normalizedName + " ");
     }
 
-    /** C2D-024: a name-only SEARCH can be ambiguous on the current page. Never reinterpret it as a READ. */
-    private boolean ambiguousHotelSearch(ConversationState previous, String value) {
+    /** C2-r3: validate the recovered NAME through the same path as an explicit target.
+     * Multiple matches reach the normal ambiguous NAME question. SEARCH keeps its own criteria path. */
+    private HybridExtraction.Draft namedCardRead(HybridExtraction.Draft draft, ConversationState previous, String sentence) {
+        var v4 = draft.v4();
+        var hotel = draft.slots().get("hotelName");
+        if (draft.action() != HybridExtraction.Action.CRITERIA || hotel == null || draft.slots().size() != 1
+                || !Set.of(HybridExtraction.Intent.HOTEL_DETAIL, HybridExtraction.Intent.ROOMS,
+                        HybridExtraction.Intent.REVIEWS, HybridExtraction.Intent.AVAILABILITY).contains(draft.intent())
+                || draft.stay() != null || draft.catalogPhrases() || !draft.unsupported().isEmpty()
+                || draft.v4Content() || v4.references() || !v4.corrections().isEmpty()
+                || hotel.inferred() || hotel.span() == null || !hotel.value().isTextual()) return draft;
+        String value = hotel.value().textValue().strip();
+        String span = VietnameseParser.normalize(hotel.span());
+        if (!VietnameseParser.normalize(sentence).contains(span) || !span.contains(VietnameseParser.normalize(value))
+                || currentNameMatches(previous, value) == 0) return draft;
+        var target = new HybridExtraction.ItemRef(HybridExtraction.RefKind.NAME, null, value);
+        return new HybridExtraction.Draft(draft.action(), draft.intent(), Map.of(), null, List.of(), List.of(), List.of(),
+                new HybridExtraction.V4(null, null, null, List.of(), List.of(), target, List.of(), null));
+    }
+
+    private long currentNameMatches(ConversationState previous, String value) {
         var results = previous.resultSet();
-        if (results == null) return false;
+        if (results == null) return 0;
         String name = unquoted(VietnameseParser.normalize(value));
-        return !name.isBlank() && results.entries().stream()
+        if (name.isBlank()) return 0;
+        return results.entries().stream()
                 .filter(card -> matchesCardName(card, name))
                 .filter(card -> results.resolveOne(previous, clock, card.ordinal()).isPresent())
-                .limit(2).count() == 2;
+                .limit(2).count();
     }
 
     static Integer cardOrdinal(HybridExtraction.ItemRef ref, ConversationState previous) {

@@ -246,6 +246,10 @@ class Phase10DatasetsTest {
         assertThat(HybridLiveEvaluation.Datasets.load("selection-dev-v2").cases()).hasSize(12);
         assertThat(intersection(dev, dev2)).isEmpty();
         dev.addAll(dev2);
+        var dev3 = sentences("selection-dev-v3");
+        assertThat(HybridLiveEvaluation.Datasets.load("selection-dev-v3").cases()).hasSize(12);
+        assertThat(intersection(dev, dev3)).isEmpty();
+        dev.addAll(dev3);
         var holdout = sentences("selection-holdout-v1");
         var holdout2 = sentences("selection-holdout-v2");
         assertThat(intersection(holdout, holdout2)).isEmpty();

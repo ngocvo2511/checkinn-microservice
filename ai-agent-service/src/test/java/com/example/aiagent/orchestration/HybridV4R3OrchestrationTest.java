@@ -198,6 +198,46 @@ class HybridV4R3OrchestrationTest {
         }
     }
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+            "HOTEL_DETAIL,Synthetic A,false,false,READ", "ROOMS,synthetic a,false,false,READ",
+            "REVIEWS,Synthetic A,false,false,READ", "AVAILABILITY,Synthetic A,false,false,READ",
+            "HOTEL_DETAIL,Synthetic,false,false,ASK", "HOTEL_DETAIL,Synthetic Q,false,false,ASK",
+            "HOTEL_DETAIL,Synthetic A,true,false,ASK", "HOTEL_DETAIL,Synthetic A,false,true,ASK"})
+    void nameSlotReadUsesOnlyCurrentCards(String intent, String name, boolean city, boolean expired, String expected) {
+        var agent = agent(u -> "{\"action\":\"CRITERIA\",\"intent\":\"" + intent + "\",\"slots\":{"
+                + "\"hotelName\":{\"value\":\"" + name + "\",\"span\":\"" + name + "\",\"inferred\":false}"
+                + (city ? ",\"cityName\":{\"value\":\"Huế\",\"span\":\"Huế\",\"inferred\":false}" : "") + "}}");
+        long rev = searched(agent, "slot-read");
+        var before = f.store.findById("slot-read").orElseThrow();
+        var original = f.body;
+        f.body = path -> {
+            String response = original.apply(path);
+            if (path.contains("/api/v1/hotel/")) return "[" + f.fixtures.path("ROOM").path("body") + "]";
+            if (path.contains("reviews/summaries")) return "[{\"hotelId\":\"" + A + "\",\"totalReviews\":3,\"averageRating\":8.5}]";
+            return response;
+        };
+        if (expired) f.clock.advance(java.time.Duration.ofSeconds(300));
+        var result = turn(agent, "slot-read", rev, "Cho xem khách sạn " + name + (city ? " ở Huế" : "") + " nhé");
+        var after = f.store.findById("slot-read").orElseThrow();
+        assertThat(result.budget().modelRequests()).isOne();
+        if (expected.equals("READ")) {
+            assertThat(result.answer().category()).isEqualTo("GROUNDED");
+            assertThat(after.selection().hotelId()).isEqualTo(A);
+            assertThat(after.criteria()).isEqualTo(before.criteria());
+            assertThat(result.budget().toolRounds()).isOne();
+            assertThat(paths).hasSize(intent.equals("HOTEL_DETAIL") ? 1 : 2);
+            assertThat(result.answer().facts()).extracting(x -> x.toolId().name()).containsExactly(
+                    switch (intent) { case "HOTEL_DETAIL" -> "A02"; case "REVIEWS" -> "A09"; default -> "A03"; });
+        } else {
+            assertThat(after.selection()).isNull();
+            // Both an ambiguous NAME and a question without a target require a choice.
+            assertThat(result.answer().category()).isEqualTo("SELECTION_REQUIRED");
+            assertThat(after.criteria()).isEqualTo(before.criteria());
+            assertThat(paths).isEmpty();
+        }
+    }
+
     @Test void heldCatalogProposalPreventsSelection() {
         var agent = agent(u -> question("HOTEL_DETAIL", FIRST));
         long rev = searched(agent, "held-card");
