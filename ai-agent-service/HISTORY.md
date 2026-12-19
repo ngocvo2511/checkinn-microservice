@@ -1,3 +1,8 @@
+## Phase 10 contract C2-r2 (prompt v4-r7)
+
+Clarify simultaneous choices, use SELECTED for existing selections, and restrict reference spans to the current turn.
+Selection holdout v1 remains failed at 33/40. The new v2 run failed S1 and S2 at 34/40 after an off-page name changed search criteria.
+
 ## Phase 10 contract C2 (prompt v4-r6)
 
 A single verified NAME or ORDINAL hotel READ can now bind the current hotel through fresh A02 evidence. ROOMS and
