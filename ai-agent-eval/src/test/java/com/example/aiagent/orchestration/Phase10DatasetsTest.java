@@ -247,6 +247,9 @@ class Phase10DatasetsTest {
         assertThat(intersection(dev, dev2)).isEmpty();
         dev.addAll(dev2);
         var holdout = sentences("selection-holdout-v1");
+        var holdout2 = sentences("selection-holdout-v2");
+        assertThat(intersection(holdout, holdout2)).isEmpty();
+        holdout.addAll(holdout2);
         assertThat(intersection(dev, earlier)).isEmpty();
         assertThat(intersection(holdout, earlier)).isEmpty();
         assertThat(intersection(holdout, dev)).isEmpty();
@@ -261,7 +264,11 @@ class Phase10DatasetsTest {
         var tuning = HybridLiveEvaluation.Datasets.load("selection-dev-v1");
         assertThat(tuning.frozen()).isFalse();
         assertThat(tuning.cases()).hasSize(30);
-        var gate = HybridLiveEvaluation.Datasets.load("selection-holdout-v1");
+        for (var name : List.of("selection-holdout-v1", "selection-holdout-v2")) checkSelectionGate(name);
+    }
+
+    private static void checkSelectionGate(String name) throws Exception {
+        var gate = HybridLiveEvaluation.Datasets.load(name);
         assertThat(gate.frozen()).isTrue();
         HybridLiveEvaluation.Datasets.verifyFrozen(gate);
         var groups = new TreeMap<String, Integer>();
