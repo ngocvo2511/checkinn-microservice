@@ -283,7 +283,8 @@ public final class HybridExtraction {
             + "it (hủy có mất phí không, ở đây đổi ngày có mất phí không): CANCELLATION_POLICY, also about the selected hotel; EXISTING_BOOKING needs đã đặt/đã book/đã trả. A question about one listed result: that intent + target {kind ORDINAL "
             + "+ ordinal (cái đầu tiên, thứ hai), NAME, SELECTED (này, đó, đã chọn, vừa xem, vừa chọn); span}. "
             + "Choosing one hotel (chọn, lấy, coi như đã chọn): CRITERIA + HOTEL_DETAIL or the requested question intent, "
-            + "target ORDINAL or NAME. Still available: AVAILABILITY. A room ordinal, several choices or choice mixed with filters: CLARIFY. "
+            + "target ORDINAL or NAME. A choice alone or bare hotel reference means HOTEL_DETAIL, a bare selected room ROOM_DETAIL. "
+            + "For a named card use target NAME, including when asking availability. Only a fresh search uses hotelName. Still available: AVAILABILITY. A room ordinal, several choices or choice mixed with filters: CLARIFY. "
             + "Refer to an existing choice with SELECTED even if absent. Comparing two results: compare [2 ORDINAL/NAME], or one group item: FIRST_TWO for the first two (hai khách sạn đầu tiên), "
             + "CURRENT_PAIR for the two just shown (hai khách sạn vừa tìm, đó, vừa rồi; khách sạn nào phù hợp hơn); span = the reference "
             + "words; intent SEARCH; the compared quality is not returned. A stay change of the selected room: stay + target SELECTED. Never guess a target; no result named: no target or compare. "
@@ -310,6 +311,7 @@ public final class HybridExtraction {
             + "so sánh giá của khách sạn số 2 với số 1 xem cái nào đắt hơn => {\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"compare\":[{\"kind\":\"ORDINAL\",\"ordinal\":2,\"span\":\"số 2\"},{\"kind\":\"ORDINAL\",\"ordinal\":1,\"span\":\"số 1\"}]}\n"
             + "so sánh 2 khách sạn đầu tiên giúp mình => {\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"compare\":[{\"kind\":\"FIRST_TWO\",\"span\":\"2 khách sạn đầu tiên\"}]}\n"
             + "hai cái vừa rồi cái nào tốt hơn => {\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"compare\":[{\"kind\":\"CURRENT_PAIR\",\"span\":\"hai cái vừa rồi\"}]}\n"
+            + "chọn khách sạn Mây Trắng giúp tôi => {\"action\":\"CRITERIA\",\"intent\":\"HOTEL_DETAIL\",\"target\":{\"kind\":\"NAME\",\"span\":\"Mây Trắng\"}}\n"
             + "đổi lịch thêm 3 ngày nhé => {\"action\":\"CRITERIA\",\"intent\":\"REFINE\",\"operations\":[{\"op\":\"SHIFT_DAYS\",\"field\":\"stay\",\"amount\":3,\"span\":\"đổi lịch thêm 3 ngày\"}]}";
     /** Masked-history line limits (decision 2026-12-15): at most two lines, 200 characters each. */
     public static final int RECENT_TURN_CHARS = 200;

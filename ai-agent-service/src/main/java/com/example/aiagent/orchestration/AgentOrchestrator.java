@@ -649,6 +649,13 @@ public final class AgentOrchestrator implements AutoCloseable {
         }
         String note = partialNote(outcome.unsupportedParts());
         if (note != null) hybridOutcome("PARTIAL_UNSUPPORTED");
+        if (hybridV4 && outcome.intent() == HybridExtraction.Intent.SEARCH && !outcome.catalogPhrases()
+                && outcome.patch().size() == 1 && outcome.patch().containsKey("hotelName")
+                && ambiguousHotelSearch(previous, outcome.patch().get("hotelName").value().asText())) {
+            hybridOutcome("AMBIGUOUS_HOTEL_NAME");
+            return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION",
+                    "Có nhiều khách sạn khớp tên này. Bạn muốn xem thẻ nào trong danh sách vừa rồi?", List.of())).noted(note);
+        }
         var patch = new HashMap<>(outcome.patch());
         CatalogStep mapped = null;
         if (outcome.catalogPhrases()) {
@@ -721,6 +728,21 @@ public final class AgentOrchestrator implements AutoCloseable {
         return false;
     }
 
+    private static boolean matchesCardName(ResultSetReferences.Identity card, String normalizedName) {
+        return (" " + VietnameseParser.normalize(card.name()) + " ").contains(" " + normalizedName + " ");
+    }
+
+    /** C2D-024: a name-only SEARCH can be ambiguous on the current page. Never reinterpret it as a READ. */
+    private boolean ambiguousHotelSearch(ConversationState previous, String value) {
+        var results = previous.resultSet();
+        if (results == null) return false;
+        String name = unquoted(VietnameseParser.normalize(value));
+        return !name.isBlank() && results.entries().stream()
+                .filter(card -> matchesCardName(card, name))
+                .filter(card -> results.resolveOne(previous, clock, card.ordinal()).isPresent())
+                .limit(2).count() == 2;
+    }
+
     static Integer cardOrdinal(HybridExtraction.ItemRef ref, ConversationState previous) {
         var results = previous.resultSet();
         if (results == null || ref.kind() == HybridExtraction.RefKind.SELECTED || ref.kind().group()) return null;
@@ -728,7 +750,7 @@ public final class AgentOrchestrator implements AutoCloseable {
         if (ref.kind() == HybridExtraction.RefKind.ORDINAL) return ref.ordinal() >= 1 && ref.ordinal() <= entries.size() ? ref.ordinal() - 1 : null;
         String name = unquoted(ACCOMMODATION_WORDS.matcher(unquoted(VietnameseParser.normalize(ref.span()))).replaceFirst(""));
         if (name.length() < 3) return null;
-        var matches = entries.stream().filter(e -> (" " + VietnameseParser.normalize(e.name()) + " ").contains(" " + name + " ")).toList();
+        var matches = entries.stream().filter(e -> matchesCardName(e, name)).toList();
         return matches.size() == 1 ? matches.getFirst().ordinal() : null;
     }
     /** Phase 7: a v3 question type becomes the selected-target intent the trusted routing already resolves (or asks). */

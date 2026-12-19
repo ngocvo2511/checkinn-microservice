@@ -170,6 +170,73 @@ class HybridV4R3OrchestrationTest {
         assertThat(f.store.findById("switch").orElseThrow().selection()).usingRecursiveComparison().isEqualTo(chosen);
     }
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+            "Synthetic,false,false,true", "Synthetic,true,false,false",
+            "Synthetic,false,true,false", "Synthetic A,false,false,false"})
+    void onlyAmbiguousNameAloneOnCurrentPageAsks(String name, boolean city, boolean expired, boolean ask) {
+        var agent = agent(u -> "{\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"slots\":{"
+                + "\"hotelName\":{\"value\":\"" + name + "\",\"span\":\"" + name + "\",\"inferred\":false}"
+                + (city ? ",\"cityName\":{\"value\":\"Huế\",\"span\":\"Huế\",\"inferred\":false}" : "") + "}}");
+        long rev = searched(agent, "name-search");
+        var before = f.store.findById("name-search").orElseThrow();
+        if (expired) f.clock.advance(java.time.Duration.ofSeconds(300));
+        var result = turn(agent, "name-search", rev, "Cho xem khách sạn " + name + (city ? " ở Huế" : "") + " nhé");
+        var after = f.store.findById("name-search").orElseThrow();
+        assertThat(result.budget().modelRequests()).isOne();
+        assertThat(after.selection()).isNull();
+        if (ask) {
+            assertThat(result.answer().category()).isEqualTo("NLU_CLARIFICATION");
+            assertThat(result.answer().message()).contains("Bạn muốn xem thẻ nào");
+            assertThat(after.criteria()).isEqualTo(before.criteria());
+            assertThat(after.resultSet()).isSameAs(before.resultSet());
+            assertThat(paths).isEmpty();
+        } else {
+            assertThat(after.criteria().confirmed("hotelName").asText()).isEqualTo(name);
+            if (city) assertThat(after.criteria().confirmed("cityName").asText()).isEqualTo("Huế");
+            assertThat(paths).allMatch(path -> path.contains("offers/page"));
+        }
+    }
+
+    @Test void heldCatalogProposalPreventsSelection() {
+        var agent = agent(u -> question("HOTEL_DETAIL", FIRST));
+        long rev = searched(agent, "held-card");
+        try (var lease = f.store.begin("held-card", rev)) {
+            var old = lease.state();
+            var next = old.criteria().update(patch("{\"amenityCodes\":[\"POOL\"]}", SearchCriteriaState.Origin.MODEL_PROPOSED), f.clock);
+            var page = ResultSetReferences.restore("held-card", next.revision(), old.resultSet().expiresAt(), old.resultSet().entries());
+            lease.commit(new ConversationState("held-card", rev + 1, old.totalMessages(), old.recentMessages(), next,
+                    old.evidence(), old.lastActivity(), old.expiresAt(), null, page, List.of(), null));
+        }
+        turn(agent, "held-card", rev + 1, "chọn khách sạn thứ nhất");
+        var after = f.store.findById("held-card").orElseThrow();
+        assertThat(after.selection()).isNull();
+        assertThat(after.criteria().slots().get("amenityCodes").origin()).isEqualTo(SearchCriteriaState.Origin.MODEL_PROPOSED);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"WRITE_ACTION", "EXISTING_BOOKING"})
+    void reportedActionCannotSelectOrProposeAWrite(String category) {
+        var agent = agent(u -> "{\"action\":\"CRITERIA\",\"intent\":\"HOTEL_DETAIL\",\"target\":" + FIRST
+                + ",\"unsupported\":[{\"category\":\"" + category + "\",\"span\":\"xử lý giúp\"}]}");
+        var result = turn(agent, category, searched(agent, category), "xử lý giúp khách sạn thứ nhất");
+        var state = f.store.findById(category).orElseThrow();
+        assertThat(result.answer().category()).isNotEqualTo("GROUNDED");
+        assertThat(state.selection()).isNull();
+        assertThat(PublicAgentView.pendingWrite(state, f.clock)).isNull();
+        assertThat(state.confirmationEvents()).isEmpty();
+        assertThat(paths).isEmpty();
+    }
+
+    @Test void questionOnlyCannotEraseCriteriaToAuthorizeSelection() {
+        var agent = agent(u -> "{\"action\":\"CRITERIA\",\"intent\":\"HOTEL_DETAIL\",\"target\":" + FIRST
+                + ",\"slots\":{\"cityName\":{\"value\":\"Huế\",\"span\":\"Huế\",\"inferred\":false}}}");
+        var result = turn(agent, "mixed", searched(agent, "mixed"), "lấy khách sạn thứ nhất ở Huế");
+        assertThat(result.answer().category()).isEqualTo("NLU_CLARIFICATION");
+        assertThat(f.store.findById("mixed").orElseThrow().selection()).isNull();
+        assertThat(paths).isEmpty();
+    }
+
     @Test void expiredCardDoesNotReadOrSelect() {
         var agent = agent(u -> question("HOTEL_DETAIL", FIRST));
         long rev = searched(agent, "expired-card");
@@ -231,6 +298,7 @@ class HybridV4R3OrchestrationTest {
         var result = turn(agent, "reset", revision, "bỏ hết tiêu chí cũ đi nha");
         assertThat(result.answer().message()).contains("Đã xóa tiêu chí tìm kiếm");
         assertThat(f.store.findById("reset").orElseThrow().criteria().slots()).isEmpty();
+        assertThat(f.store.findById("reset").orElseThrow().selection()).isNull();
     }
     @Test void aRelativePriceIsAddedToTheValueInState() {
         var agent = agent(u -> "{\"action\":\"CRITERIA\",\"intent\":\"REFINE\",\"operations\":[{\"op\":\"ADD\",\"field\":\"maxPrice\",\"amountVnd\":300000,\"span\":\"nâng giá tối đa lên thêm 300k\"}]}");

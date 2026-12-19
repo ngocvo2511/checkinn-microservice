@@ -34,7 +34,7 @@ class HybridV4R4FewShotTest {
     }
 
     @Test void revisionAndExampleSet() {
-        assertThat(HybridExtraction.PROMPT_REVISION_V4).isEqualTo("v4-r6"); // contract C1 keeps every v4-r4 example and adds four
+        assertThat(HybridExtraction.PROMPT_REVISION_V4).isEqualTo("v4-r6"); // C2 adds a NAME choice alongside the C1 examples
         assertThat(examples().keySet()).containsExactly(
                 "tầm 1tr2/đêm ở Đà Nẵng", "từ 500 đến 700 nghìn/đêm ở Vũng Tàu", "à nhầm, Hội An chứ không phải Huế",
                 "thêm 1 người lớn nữa nha", "bỏ điều kiện 4 sao đi", "Vũng Tàu thứ 7 này ở 2 đêm", "chỗ đó có hồ bơi không",
@@ -46,7 +46,7 @@ class HybridV4R4FewShotTest {
                 "Khách sạn Hôm Nay ở Huế có gì hay",
                 // v4-r5 (contract C1): compare-shift-dev-v1 examples
                 "so sánh giá của khách sạn số 2 với số 1 xem cái nào đắt hơn", "so sánh 2 khách sạn đầu tiên giúp mình",
-                "hai cái vừa rồi cái nào tốt hơn", "đổi lịch thêm 3 ngày nhé");
+                "hai cái vừa rồi cái nào tốt hơn", "chọn khách sạn Mây Trắng giúp tôi", "đổi lịch thêm 3 ngày nhé");
     }
     @Test void everyExampleIsAValidV4ObjectInSchemaOrder() throws Exception {
         var schema = JSON.readTree(HybridExtraction.schemaV4());
