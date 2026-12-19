@@ -140,7 +140,7 @@ final class HybridLiveEvaluation {
                 "holdout-v5", "adversarial-v5", "holdout-v6", "adversarial-v6", "read-coverage-v1", "supported60-v2",
                 "advanced-dev-v1", "advanced-holdout-v1", "advanced-dev-v1.1", "advanced-holdout-v1.1", "advanced-holdout-v2",
                 "advanced-dev-v2", "advanced-holdout-v3", "advanced-dev-v3", "advanced-holdout-v4", "advanced-holdout-v5",
-                "probe-batch2-v1", "compare-shift-dev-v1", "compare-shift-holdout-v1", "selection-dev-v1");
+                "probe-batch2-v1", "compare-shift-dev-v1", "compare-shift-holdout-v1", "selection-dev-v1", "selection-holdout-v1");
         static Dataset load(String name) throws Exception {
             return switch (name) {
                 case "challenge40" -> challenge40();
@@ -181,6 +181,7 @@ final class HybridLiveEvaluation {
                 case "compare-shift-dev-v1" -> file(name, PHASE10, name + ".json", false);
                 case "compare-shift-holdout-v1" -> file(name, PHASE10, name + ".json", true);
                 case "selection-dev-v1" -> file(name, PHASE10, name + ".json", false);
+                case "selection-holdout-v1" -> file(name, PHASE10, name + ".json", true);
                 case "dev" -> {
                     var a = challenge40(); var b = file("dev-multiturn", "dev-multiturn-v1.json", false);
                     var cases = new ArrayList<>(a.cases()); cases.addAll(b.cases());

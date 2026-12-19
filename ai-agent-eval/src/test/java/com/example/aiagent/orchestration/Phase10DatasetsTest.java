@@ -242,17 +242,37 @@ class Phase10DatasetsTest {
         for (String name : HybridLiveEvaluation.Datasets.NAMES)
             if (!name.startsWith("selection-")) earlier.addAll(sentences(name));
         var dev = sentences("selection-dev-v1");
+        var holdout = sentences("selection-holdout-v1");
         assertThat(intersection(dev, earlier)).isEmpty();
+        assertThat(intersection(holdout, earlier)).isEmpty();
+        assertThat(intersection(holdout, dev)).isEmpty();
         for (var line : com.example.aiagent.nlu.HybridExtraction.instructionV4().split("\\n")) {
             int arrow = line.indexOf(" => {");
             if (arrow > 0) {
                 String example = VietnameseParser.normalize(line.substring(0, arrow)).replaceAll("[.?!]+$", "").trim();
+                assertThat(holdout).doesNotContain(example);
                 assertThat(dev).doesNotContain(example);
             }
         }
         var tuning = HybridLiveEvaluation.Datasets.load("selection-dev-v1");
         assertThat(tuning.frozen()).isFalse();
         assertThat(tuning.cases()).hasSize(30);
+        var gate = HybridLiveEvaluation.Datasets.load("selection-holdout-v1");
+        assertThat(gate.frozen()).isTrue();
+        HybridLiveEvaluation.Datasets.verifyFrozen(gate);
+        var groups = new TreeMap<String, Integer>();
+        for (var c : gate.cases()) {
+            groups.merge(c.category(), 1, Integer::sum);
+            if (c.category().equals("choice")) assertThat(c.turns().size()).isGreaterThanOrEqualTo(3);
+            for (var turn : c.turns()) {
+                assertThat(turn.acceptable()).hasSize(1);
+                var expected = turn.acceptable().getFirst();
+                assertThat(expected.has("selection")).isTrue();
+                assertThat(expected.path("status").isArray()).isTrue();
+                assertThat(expected.path("kind").asText()).isIn("ASK", "APPLY", "NOT_APPLIED");
+            }
+        }
+        assertThat(groups).containsExactlyEntriesOf(new TreeMap<>(Map.of("choice", 10, "existing", 8, "missing", 6, "negative", 16)));
     }
 
     static Set<String> sentences(String name) throws Exception {
