@@ -216,7 +216,7 @@ public final class HybridExtraction {
     /** Phase 10 step 2 contract v4 (behind checkinn.hybrid-v4.enabled, default off). */
     public static final String SCHEMA_NAME_V4 = "vietnamese_read_extraction_v4";
     private static final String SCHEMA_V4 = load("/nlu/vietnamese-extraction-v4.schema.json");
-    public static final String PROMPT_REVISION_V4 = "v4-r6";
+    public static final String PROMPT_REVISION_V4 = "v4-r7";
     /**
      * v4: the model only extracts and classifies; code computes every number, date, range and relative change. Rewritten
      * from scratch (no per-case rules). Few-shot examples come from advanced-dev-v1 only (never the holdout):
@@ -285,7 +285,9 @@ public final class HybridExtraction {
             + "Choosing one hotel (chọn, lấy, coi như đã chọn): CRITERIA + HOTEL_DETAIL or the requested question intent, "
             + "target ORDINAL or NAME. A choice alone or bare hotel reference means HOTEL_DETAIL, a bare selected room ROOM_DETAIL. "
             + "For a named card use target NAME, including when asking availability. Only a fresh search uses hotelName. Still available: AVAILABILITY. A room ordinal, several choices or choice mixed with filters: CLARIFY. "
-            + "Refer to an existing choice with SELECTED even if absent. Comparing two results: compare [2 ORDINAL/NAME], or one group item: FIRST_TWO for the first two (hai khách sạn đầu tiên), "
+            + "Choosing or taking multiple cards together requires action CLARIFY, intent SEARCH, no compare or target. Only compare when asked to contrast results. "
+            + "A selected room or hotel (phòng đã chọn, khách sạn đã chọn) means target SELECTED even if absent, never EXISTING_BOOKING. "
+            + "Use spans from the current sentence only. Never carry a reference from a previous turn. Without a reference omit target, including in follow-up questions. Comparing two results: compare [2 ORDINAL/NAME], or one group item: FIRST_TWO for the first two (hai khách sạn đầu tiên), "
             + "CURRENT_PAIR for the two just shown (hai khách sạn vừa tìm, đó, vừa rồi; khách sạn nào phù hợp hơn); span = the reference "
             + "words; intent SEARCH; the compared quality is not returned. A stay change of the selected room: stay + target SELECTED. Never guess a target; no result named: no target or compare. "
             + "Otherwise SEARCH, BROWSE or REFINE; action CLARIFY when nothing is searchable.\n"

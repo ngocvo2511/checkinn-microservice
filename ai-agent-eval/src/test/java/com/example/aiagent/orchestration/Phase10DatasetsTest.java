@@ -242,6 +242,10 @@ class Phase10DatasetsTest {
         for (String name : HybridLiveEvaluation.Datasets.NAMES)
             if (!name.startsWith("selection-")) earlier.addAll(sentences(name));
         var dev = sentences("selection-dev-v1");
+        var dev2 = sentences("selection-dev-v2");
+        assertThat(HybridLiveEvaluation.Datasets.load("selection-dev-v2").cases()).hasSize(12);
+        assertThat(intersection(dev, dev2)).isEmpty();
+        dev.addAll(dev2);
         var holdout = sentences("selection-holdout-v1");
         assertThat(intersection(dev, earlier)).isEmpty();
         assertThat(intersection(holdout, earlier)).isEmpty();
