@@ -533,6 +533,7 @@ public final class AgentOrchestrator implements AutoCloseable {
         // understood them. Before v4-r3 the contract could not express them, so a model call there could only cost
         // budget; v4-r3 (item references) may read the ones the grammar asked about, and code maps them to cards.
         // Phase 10 step 3 batch 2: the resolver no longer reads reset sentences (R118), so it never returns a reset.
+        // Phase 10 contract C1: nor comparisons (R026-R030) or relative date shifts (R124/R127): they ask, and v4 reads them.
         String literal = VietnameseExtraction.literalUtterance(message);
         return resolved.clarification() != null && resolved.selectedIntent() == null && resolved.hotelOrdinal() == null
                 && resolved.comparison() == null
@@ -621,7 +622,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                 if (group.group()) {
                     hybridOutcome("COMPARE_" + group.name());
                     return new HybridStep(new VietnameseContextResolver.Resolution(Map.of(), false, false, null, null,
-                            new ComparisonRouting.Reference(group == HybridExtraction.RefKind.FIRST_TWO ? List.of(0, 1) : List.of(), List.of()), null),
+                            new ComparisonRouting.Reference(group == HybridExtraction.RefKind.FIRST_TWO ? List.of(0, 1) : List.of()), null),
                             null, false, List.of(), Map.of(), null, true, false);
                 }
                 for (var ref : outcome.refs().compare()) {
@@ -630,7 +631,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                     ordinals.add(ordinal);
                 }
                 return new HybridStep(new VietnameseContextResolver.Resolution(Map.of(), false, false, null, null,
-                        new ComparisonRouting.Reference(ordinals, List.of()), null), null, false, List.of(), Map.of(), null, true, false);
+                        new ComparisonRouting.Reference(ordinals), null), null, false, List.of(), Map.of(), null, true, false);
             }
             case QUESTION -> {
                 var target = outcome.refs() == null ? null : outcome.refs().target();
@@ -1008,8 +1009,8 @@ public final class AgentOrchestrator implements AutoCloseable {
                 }
             }
             if (comparing) {
-                comparison = nluClarification == null ? ComparisonRouting.parse(utterance).orElse(null) : null;
-                if (comparison == null && nluClarification == null) nluClarification = new GroundingGate.Answer("NLU_CLARIFICATION",
+                // Phase 10 contract C1: the comparison grammar is retired; this internal path asks (no model compare here).
+                if (nluClarification == null) nluClarification = new GroundingGate.Answer("NLU_CLARIFICATION",
                         "Bạn chọn đúng hai khách sạn từ kết quả vừa xem và nêu giá hoặc đánh giá cần so sánh; tiêu chí khác chưa được xác minh.", List.of());
             }
             var route = ReadIntentRouting.selectedIntent(utterance);
@@ -1095,7 +1096,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                 if (plan.clarification() != null) { answer = plan.clarification(); completed = true; break; }
                 if (plan.comparison() != null) {
                     var identities = previous.resultSet() == null ? List.<ResultSetReferences.Identity>of()
-                            : previous.resultSet().resolve(previous, clock, plan.comparison().ordinals(), plan.comparison().names());
+                            : previous.resultSet().resolve(previous, clock, plan.comparison().ordinals());
                     if (identities.isEmpty()) answer = new GroundingGate.Answer("SELECTION_REQUIRED",
                             "Không xác minh được hai lựa chọn còn hiệu lực; bạn tìm lại hoặc chọn lại hai khách sạn.", List.of());
                     else answer = freshComparison(identities, criteria, evidence, budget, executed, observations);

@@ -73,10 +73,12 @@ class OrchestrationTest {
     }
     /**
      * Phase 10 step 3 batch 2: HYBRID with contract v4 and a scripted model answering by the utterance it receives (null =
-     * provider failure). Drives the paths a retired reset/relative-price sentence now reaches through v4.
+     * provider failure). Drives the READ paths a retired comparison/reset/relative-price sentence now reaches through v4.
      */
-    AgentOrchestrator hybridV4(Function<String, String> byUtterance) {
-        var agent = new AgentOrchestrator(limits().withNlu(AgentProperties.Nlu.HYBRID), (request, control) -> {
+    AgentOrchestrator hybridV4(Function<String, String> byUtterance) { return hybridV4(byUtterance, limits()); }
+    /** {@link #hybridV4(Function)} with the given limits (NLU mode set to HYBRID). */
+    AgentOrchestrator hybridV4(Function<String, String> byUtterance, AgentProperties properties) {
+        var agent = new AgentOrchestrator(properties.withNlu(AgentProperties.Nlu.HYBRID), (request, control) -> {
             model.incrementAndGet(); requests.add(request);
             String utterance;
             try { utterance = JSON.readTree(((UserMessage) request.messages().getLast()).singleText()).path("utterance").asText(); }
@@ -86,6 +88,16 @@ class OrchestrationTest {
             return text(next);
         }, registry, store, clock, meters, null, AgentOrchestrator.DEFAULT_MAX_CONCURRENT_MODEL_CALLS, true, true);
         agents.add(agent); return agent;
+    }
+    /** A v4 compare draft with two item references, each {@link #ordinalRef} or {@link #nameRef}. */
+    static String compareDraft(String first, String second) {
+        return "{\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"compare\":[" + first + "," + second + "]}";
+    }
+    static String ordinalRef(int ordinal, String span) { return "{\"kind\":\"ORDINAL\",\"ordinal\":" + ordinal + ",\"span\":\"" + span + "\"}"; }
+    static String nameRef(String span) { return "{\"kind\":\"NAME\",\"span\":\"" + span + "\"}"; }
+    /** Contract C1: a v4 compare draft with one group reference (FIRST_TWO or CURRENT_PAIR). */
+    static String groupDraft(String kind, String span) {
+        return "{\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"compare\":[{\"kind\":\"" + kind + "\",\"span\":\"" + span + "\"}]}";
     }
     static ChatResponse text(String text) { return ChatResponse.builder().aiMessage(AiMessage.from(text)).build(); }
     static ToolExecutionRequest proposal(String name, String args) { return ToolExecutionRequest.builder().id(UUID.randomUUID().toString()).name(name).arguments(args).build(); }

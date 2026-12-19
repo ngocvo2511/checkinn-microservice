@@ -762,12 +762,12 @@ public final class ExtractionValidator {
         boolean them = false;
         while (words.find()) { if (!words.group().equals("them")) return false; them = true; }
         if (!them) return false;
-        var tokens = span.split(" ");
+        var tokens = words(span);
         boolean move = CHECK_IN_WORD.matcher(span).find() || CHECK_OUT_WORD.matcher(span).find(), days = false;
-        for (int i = 0; i < tokens.length; i++) {
-            if (tokens[i].equals("doi")) move = true;
-            if (tokens[i].equals("ngay") || tokens[i].equals("hom")) days = true;
-            if (tokens[i].equals("them") && i > 0 && tokens[i - 1].equals("o")) return true;
+        for (int i = 0; i < tokens.size(); i++) {
+            if (tokens.get(i).equals("doi")) move = true;
+            if (tokens.get(i).equals("ngay") || tokens.get(i).equals("hom")) days = true;
+            if (tokens.get(i).equals("them") && i > 0 && tokens.get(i - 1).equals("o")) return true;
         }
         return !move || !days; // decision 3: only a number of ngày/hôm (a digit alone is read by operationNumber)
     }
@@ -809,7 +809,7 @@ public final class ExtractionValidator {
      */
     static boolean groupMismatch(HybridExtraction.ItemRef ref) {
         if (!ref.kind().group()) return false;
-        var tokens = List.of(normalize(ref.span()).replaceAll("[^a-z0-9 ]", " ").trim().split("\\s+"));
+        var tokens = words(normalize(ref.span()));
         boolean two = false, first = false, current = false;
         for (int i = 0; i < tokens.size(); i++) {
             String token = tokens.get(i), next = i + 1 < tokens.size() ? tokens.get(i + 1) : "";
@@ -818,6 +818,16 @@ public final class ExtractionValidator {
             current |= token.equals("vua") && (next.equals("tim") || next.equals("roi")) || token.equals("do") || token.equals("nao");
         }
         return ref.kind() == HybridExtraction.RefKind.FIRST_TWO ? !(two && first) : !current;
+    }
+    /** v4-r5: the words of a normalized span (letters and digits; anything else separates), read without a regular expression. */
+    static List<String> words(String normalizedSpan) {
+        var out = new ArrayList<String>();
+        var word = new StringBuilder();
+        for (char c : (normalizedSpan + " ").toCharArray()) {
+            if (c >= 'a' && c <= 'z' || c >= '0' && c <= '9') { word.append(c); continue; }
+            if (!word.isEmpty()) { out.add(word.toString()); word.setLength(0); }
+        }
+        return out;
     }
     /** v4-r3: an ORDINAL reference whose span does not state exactly that ordinal (read by code). */
     private static boolean ordinalMismatch(HybridExtraction.ItemRef ref) {
