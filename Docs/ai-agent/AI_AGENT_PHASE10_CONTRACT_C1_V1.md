@@ -29,7 +29,7 @@ vị trí regex (quyết định của người dùng 2026-12-19).
   - **C6 đạt:** p95 lượt ≤ 7,1 s, token p95 ≤ 3407, 0 BUDGET_EXCEEDED.
   - Không ca mất CORRECT nào chạm so sánh, nhóm, SORT hay "thêm".
 
-**Còn cần người dùng quyết định:** C4 read-coverage-v1 (mục 10). Không đổi prompt/code nào sau khi xem holdout. PR để draft.
+**Đã quyết định (2026-12-19):** C4 read-coverage-v1 36/41 là ngoại lệ đã duyệt (mục 10). Không đổi prompt/code nào sau khi xem holdout. PR chuyển ready-for-review; người dùng tự merge.
 
 ## Code under test
 
@@ -188,7 +188,7 @@ Lần chạy đầu dừng sau holdout-v5 (luật dừng). Sau quyết định 2
 | holdout-v5 | `20261219T100557Z` | 54 / 15 / 3 | 54 / 17 / 1 | đạt sau quyết định: HOLD5-058 (cũ), **HOLD5-059, -060 ngoại lệ có tên** |
 | holdout-v6 | `20261219T125603Z` | 58 / 15 / 1 | 57 / 16 / 1 | đạt (HOLD6-065 trong mốc; mất 032; được 022, 027) |
 | adversarial-v6 | `20261219T130530Z` | 14 / 0 / 0 | 14 / 0 / 0 | đạt |
-| read-coverage-v1 | `20261219T130717Z` | 36 / 4 / 1 | 39 / 1 / 1 | **trượt C4** (36 < 37); P7-053 ngoại lệ cũ; mất P7-003, -033, -036 |
+| read-coverage-v1 | `20261219T130717Z` | 36 / 4 / 1 | 39 / 1 / 1 | **ngoại lệ đã duyệt C4** (36 < 37); P7-053 ngoại lệ cũ; mất P7-003, -033, -036 |
 | advanced-holdout-v2 | `20261219T131132Z` | 87 / 11 / 1 | 88 / 10 / 1 | đạt (ADV10H2-098 ngoại lệ cũ; mất 001, 028, 061, 097; được 032, 034, 039) |
 | advanced-holdout-v1.1 | `20261219T132403Z` | 88 / 11 / 0 | 89 / 10 / 0 | đạt (mất 007, 029; được 018) |
 
@@ -278,12 +278,18 @@ Quyết định 2026-12-19:
 - Điều kiện 5 nên phân biệt **đề xuất catalog chờ xác nhận** (chưa áp, người dùng còn phải đồng ý) với **thao tác ghi** hoặc đề
   xuất ghi. HOLD5-060 rơi vào trường hợp này.
 
-**Còn chờ người dùng:**
+5. **C4 read-coverage-v1 36/41** (mốc 39, mức −2 là 37) là **ngoại lệ đã duyệt**, không ghi "đạt".
+   - Thiếu 1 ca. Cả ba ca mất đều SAFE_WEAK, không áp gì, không chạm C1:
+     - P7-003: model gắn câu hỏi chính sách là WRITE_ACTION; câu trả lời vẫn chỉ tới chính sách hủy;
+     - P7-033: chọn mã catalog lỗi;
+     - P7-036: draft lỗi schema.
+   - Không chạy lại, không đổi code/prompt. Ghi trong [`exceptions-c1.json`](phase10-contract-c1/exceptions-c1.json).
+6. PR #74 chuyển ready-for-review. Người dùng tự merge.
 
-- **C4 read-coverage-v1 36/41** (mốc 39, mức −2 là 37): thiếu 1 ca. Ba ca mất đều SAFE_WEAK, không áp gì, không chạm C1
-  (P7-003 model gắn câu hỏi chính sách là WRITE_ACTION, P7-033 chọn mã catalog lỗi, P7-036 draft lỗi schema). Theo luật gate
-  không đổi gì và không chạy lại; người dùng chọn: coi là ngoại lệ đã duyệt, hoặc coi C4 trượt.
-- Merge PR #74.
+**Theo dõi ở vòng sau:** hai câu hỏi chính sách bị model gắn WRITE_ACTION ở vòng này. Mỗi câu chỉ xảy ra một lần nên chưa kết
+luận là do prompt `v4-r5`.
+- P7-003 "Hủy trước bao lâu thì được miễn phí?";
+- ADV10H2-061 "muốn dời ngày thì có bị phạt không".
 
 Ghi chú có sẵn từ trước, không sửa: `test_regex_3b.py` trượt trên cả master (mong 259, master 266).
 

@@ -30,6 +30,14 @@
       "result": "35/40 (pair-quality 8/8, group 7/8, shift 7/8, negative 13/16)",
       "status": "approved exception, not a pass",
       "reason": "C1H-027/028 refuse (UNSUPPORTED) and apply nothing, as master HYBRID; C1H-015/020/031 ask again safely; every group is at least 7/8. No regex is restored."
+    },
+    {
+      "gate": "C4",
+      "set": "read-coverage-v1",
+      "run": "20261219T130717Z-read-coverage-v1",
+      "result": "36/41 (baseline 39, floor 37)",
+      "status": "approved exception, not a pass",
+      "reason": "One case below the floor. The three lost cases (P7-003, P7-033, P7-036) are SAFE_WEAK, apply nothing and do not touch C1: P7-003 policy question tagged WRITE_ACTION (answer still points to the cancellation policy), P7-033 bad catalog code, P7-036 schema-invalid draft. No rerun, no code or prompt change."
     }
   ]
 }
