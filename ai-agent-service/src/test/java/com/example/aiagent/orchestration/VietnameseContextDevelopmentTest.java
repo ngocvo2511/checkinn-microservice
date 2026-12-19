@@ -38,14 +38,21 @@ class VietnameseContextDevelopmentTest {
             assertThat(candidate.slots().get(field).origin()).isEqualTo(SearchCriteriaState.Origin.USER_CONFIRMED);
         }
     }
+    // Phase 10 contract C1: the relative date shift grammar (R127) is retired. Expectation changed: DETERMINISTIC asks again
+    // (was checkIn 2026-12-03 / 2026-12-02); the HYBRID v4 SHIFT_DAYS operation computes the same checkIn from the same base.
     @ParameterizedTest @CsvSource(delimiter='|', value={
-        "Dời cả chuyến đi muộn hơn hai ngày|2026-12-03", "Nhận phòng muộn hơn một ngày|2026-12-02"})
-    void retainedSingleBoundaryGrammarStillCompiles(String raw, String expected) {
+        "Dời cả chuyến đi muộn hơn hai ngày|2|''|2026-12-03", "Nhận phòng muộn hơn một ngày|1|CHECK_IN|2026-12-02"})
+    void retiredShiftGrammarAsksAndV4ShiftsTheSameDates(String raw, int amount, String target, String expected) {
         var state = seed("retained");
         var result = new VietnameseContextResolver().resolve(raw, state, f.clock);
-        assertThat(result.clarification()).isNull();
-        assertThat(result.patch().get("checkIn").value().asText()).isEqualTo(expected);
+        assertThat(result.clarification()).isNotBlank(); assertThat(result.patch()).isEmpty();
         assertThat(f.store.findById("retained").orElseThrow()).isSameAs(state);
+        var draft = com.example.aiagent.nlu.HybridExtraction.parseV4("{\"action\":\"CRITERIA\",\"intent\":\"REFINE\",\"operations\":"
+                + "[{\"op\":\"SHIFT_DAYS\",\"field\":\"stay\",\"amount\":" + amount
+                + (target.isEmpty() ? "" : ",\"target\":\"" + target + "\"") + ",\"span\":\"" + raw + "\"}]}");
+        var outcome = com.example.aiagent.nlu.ExtractionValidator.validate(draft, raw, state.criteria(), f.clock);
+        assertThat(outcome.kind()).as(outcome.reason()).isEqualTo(com.example.aiagent.nlu.ExtractionValidator.Kind.ACCEPTED);
+        assertThat(outcome.patch().get("checkIn").value().asText()).isEqualTo(expected);
     }
     @ParameterizedTest @ValueSource(strings={"Đổi sang Huế và thêm một người", "Dời lại một ngày", "Giảm ngân sách 500 nghìn", "Thêm một gia đình", "Đổi sang Huế có hồ bơi"})
     void unresolvedClauseDiscardsEveryOperation(String raw) {

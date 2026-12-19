@@ -195,19 +195,28 @@ class LlmVietnameseOfflineTest {
         var browse = f.body;
         f.body = p -> p.contains("offers/page") ? browse.apply(p) : f.fixtures.path("DETAIL").path("body").toString().replace(H, p.endsWith(ApprovedDecisionsTest.H2) ? ApprovedDecisionsTest.H2 : H);
         String message = "So sánh hai khách sạn đầu tiên";
-        var result = turn(f.agent(List.of(r -> text(reference("COMPARISON", message)))), "compare", 1, message);
+        // Phase 10 contract C1: the comparison grammar (R026) is retired and this internal LLM path (no production caller)
+        // has no compare reference, so it now asks (asserted in comparisonCannotMintReferencesFromNothing). The fresh comparison
+        // with one extraction is driven through HYBRID v4 (compare FIRST_TWO) instead; expectations unchanged.
+        var v4 = f.hybridV4(u -> groupDraft("FIRST_TWO", "hai khách sạn đầu tiên"));
+        var result = v4.turnVietnameseWithContext("compare", 1, message, new AtomicBoolean());
         assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.ANSWER);
         assertThat(result.budget().modelRequests()).isEqualTo(1); assertThat(result.budget().httpAttempts()).isEqualTo(3);
         var good = f.body;
         f.body = p -> { if (p.endsWith(ApprovedDecisionsTest.H2)) { f.status = 503; return "{}"; } return good.apply(p); };
-        result = turn(f.agent(List.of(r -> text(reference("COMPARISON", message)))), "compare", 2, message);
+        result = v4.turnVietnameseWithContext("compare", 2, message, new AtomicBoolean());
         assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.PARTIAL);
         assertThat(result.answer().facts()).allMatch(v -> !v.values().toString().contains(ApprovedDecisionsTest.H2));
     }
     @ParameterizedTest @ValueSource(strings = {"So sánh hai khách sạn đầu tiên", "So sánh giá hai khách sạn đầu tiên", "So sánh đánh giá của hai khách sạn đầu tiên"})
     void comparisonCannotMintReferencesFromNothing(String message) {
+        // Phase 10 contract C1: expectation changed SELECTION_REQUIRED → NLU_CLARIFICATION on this internal LLM path (the
+        // comparison grammar R026 is retired, so no comparison is read at all); still no READ. Under HYBRID v4 the FIRST_TWO
+        // reading of the same sentence with no shown results stays SELECTION_REQUIRED with no READ.
         var result = turn(f.agent(List.of(r -> text(reference("COMPARISON", message)))), "no-ref", 0, message);
-        assertThat(result.answer().category()).isEqualTo("SELECTION_REQUIRED"); assertThat(f.http).hasValue(0);
+        assertThat(result.answer().category()).isEqualTo("NLU_CLARIFICATION"); assertThat(f.http).hasValue(0);
+        var v4 = f.hybridV4(u -> groupDraft("FIRST_TWO", "hai khách sạn đầu tiên")).turnVietnameseWithContext("no-ref-v4", 0, message, new AtomicBoolean());
+        assertThat(v4.answer().category()).isEqualTo("SELECTION_REQUIRED"); assertThat(f.http).hasValue(0);
     }
     @Test void forgedReferenceDoesNotBind() {
         var result = turn(f.agent(List.of(r -> text(reference("SELECTED", "Kiểm tra phòng đã chọn")))), "forged-reference", 0,
@@ -235,8 +244,10 @@ class LlmVietnameseOfflineTest {
     @Test void comparisonUsesSharedHttpCap() {
         browseFixture(); turn(search(extraction("SEARCH", "{\"cityName\":\"Đà Lạt\"}")), "http-cap", 0, "Tìm khách sạn Đà Lạt");
         String message = "So sánh hai khách sạn đầu tiên";
-        var provider = new FakeLlmProviderAdapter(List.of(r -> text(reference("COMPARISON", message))));
-        var result = turn(f.agent(provider, limits(3, 6, 1, 2, Duration.ofSeconds(10))), "http-cap", 1, message);
+        // Phase 10 contract C1: driven through HYBRID v4 (compare FIRST_TWO) instead of the internal LLM path, which no longer
+        // reads comparisons (R026 retired). Same shared one-attempt HTTP cap and expectation.
+        var result = f.hybridV4(u -> groupDraft("FIRST_TWO", "hai khách sạn đầu tiên"), limits(3, 6, 1, 2, Duration.ofSeconds(10)))
+                .turnVietnameseWithContext("http-cap", 1, message, new AtomicBoolean());
         assertThat(result.answer().category()).isEqualTo("HTTP_BUDGET"); assertThat(result.budget().httpAttempts()).isEqualTo(1);
         assertThat(result.answer().facts()).isEmpty();
     }

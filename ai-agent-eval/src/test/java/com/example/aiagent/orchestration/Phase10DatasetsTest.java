@@ -189,6 +189,54 @@ class Phase10DatasetsTest {
         assertThat(edges).isEqualTo(4);
     }
 
+    /**
+     * Phase 10 contract C1 (decisions 2026-12-19): compare-shift-dev-v1 (tuning, not a gate) and compare-shift-holdout-v1
+     * (frozen in FROZEN-SHA256-phase10-c1.txt before its first live call). Neither shares a typed sentence (setups included)
+     * with any older harness dataset; the holdout shares none with the dev set or with any few-shot example of the prompt,
+     * and the dev set shares with the prompt exactly its four examples (C1D-001, -009, -013, -019). The holdout has 8 pairs
+     * with a comparison quality, 8 group references, 8 date shifts and 16 negatives; every last turn is labelled from the
+     * DETERMINISTIC result of 62370716, and every setup turn comes before it.
+     */
+    @Test void contractC1DatasetsAreNewAndTheHoldoutIsFrozen() throws Exception {
+        var older = new HashSet<String>();
+        for (String name : HybridLiveEvaluation.Datasets.NAMES)
+            if (!name.startsWith("compare-shift-")) older.addAll(sentences(name));
+        var dev = sentences("compare-shift-dev-v1"); var holdout = sentences("compare-shift-holdout-v1");
+        var examples = new HashSet<String>();
+        String text = com.example.aiagent.nlu.HybridExtraction.instructionV4();
+        for (String line : text.substring(text.indexOf("Examples (utterance => output):\n")).split("\n")) {
+            int arrow = line.indexOf(" => {");
+            if (arrow > 0) examples.add(VietnameseParser.normalize(line.substring(0, arrow)).replaceAll("[.?!]+$", "").trim());
+        }
+        assertThat(intersection(dev, older)).as("dev vs older datasets").isEmpty();
+        assertThat(intersection(holdout, older)).as("holdout vs older datasets").isEmpty();
+        assertThat(intersection(holdout, dev)).as("holdout vs dev").isEmpty();
+        assertThat(intersection(holdout, examples)).as("holdout vs prompt examples").isEmpty();
+        var devRoot = JSON.readTree(HybridLiveEvaluation.PHASE10.resolve("compare-shift-dev-v1.json").toFile());
+        var exampleCases = new TreeSet<String>();
+        for (var c : devRoot.path("cases")) {
+            var turns = c.path("turns");
+            String last = VietnameseParser.normalize(turns.get(turns.size() - 1).path("user").asText()).replaceAll("[.?!]+$", "").trim();
+            if (examples.contains(last)) exampleCases.add(c.path("id").asText());
+        }
+        assertThat(exampleCases).containsExactly("C1D-001", "C1D-009", "C1D-013", "C1D-019");
+        assertThat(HybridLiveEvaluation.Datasets.load("compare-shift-dev-v1").frozen()).isFalse();
+        var frozen = HybridLiveEvaluation.Datasets.load("compare-shift-holdout-v1");
+        assertThat(frozen.frozen()).isTrue();
+        HybridLiveEvaluation.Datasets.verifyFrozen(frozen);
+        var groups = new TreeMap<String, Integer>();
+        frozen.cases().forEach(c -> groups.merge(c.category(), 1, Integer::sum));
+        assertThat(groups).containsExactlyEntriesOf(new TreeMap<>(Map.of("pair-quality", 8, "group", 8, "shift", 8, "negative", 16)));
+        var root = JSON.readTree(HybridLiveEvaluation.PHASE10.resolve("compare-shift-holdout-v1.json").toFile());
+        for (var c : root.path("cases")) {
+            var turns = c.path("turns");
+            for (int i = 0; i < turns.size() - 1; i++) assertThat(turns.get(i).path("setup").asBoolean()).as(c.path("id").asText()).isTrue();
+            assertThat(turns.get(turns.size() - 1).path("derivedFrom").asText()).as(c.path("id").asText()).startsWith("DET 62370716");
+            for (var outcome : turns.get(turns.size() - 1).path("acceptable"))
+                assertThat(outcome.path("kind").asText()).isIn("APPLY", "ASK", "UNSUPPORTED");
+        }
+    }
+
     static Set<String> sentences(String name) throws Exception {
         var out = new HashSet<String>();
         for (var c : HybridLiveEvaluation.Datasets.load(name).cases())

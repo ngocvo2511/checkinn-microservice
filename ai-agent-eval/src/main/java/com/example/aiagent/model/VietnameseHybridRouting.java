@@ -23,12 +23,12 @@ final class VietnameseHybridRouting {
         String literal = VietnameseExtraction.literalUtterance(raw);
         try {
             var canonical = VietnameseEvidenceCompiler.deterministic(raw, clock);
-            // Comparison candidate() is deliberately broad. Recognition must consume the whole clause.
-            if (ComparisonRouting.candidate(literal)) {
-                return ComparisonRouting.parse(literal).isPresent()
-                        ? new Decision(Route.DETERMINISTIC_CLARIFICATION, "TRUSTED_COMPARISON_CONTEXT_REQUIRED", canonical)
-                        : new Decision(Route.LINGUISTIC_GAP, "UNCONSUMED_COMPARISON", null);
-            }
+            // Comparison candidate() is deliberately broad. Phase 10 contract C1 retired the comparison grammar
+            // (ComparisonRouting.parse, R026-R030), so no comparison is recognized any more: every candidate is a deterministic
+            // clarification here, as DETERMINISTIC now asks for every comparison (was: a recognized one clarified, an
+            // unrecognized one went to the model as UNCONSUMED_COMPARISON). This local experiment gains no model call.
+            if (ComparisonRouting.candidate(literal))
+                return new Decision(Route.DETERMINISTIC_CLARIFICATION, "TRUSTED_COMPARISON_CONTEXT_REQUIRED", canonical);
             if (ReadIntentRouting.selectedReferenceCandidate(literal))
                 return new Decision(Route.DETERMINISTIC_CLARIFICATION, "TRUSTED_SELECTION_REQUIRED", canonical);
             ExtractionProposal parsed;

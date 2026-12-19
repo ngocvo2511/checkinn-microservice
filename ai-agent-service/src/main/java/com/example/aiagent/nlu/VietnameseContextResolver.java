@@ -22,7 +22,6 @@ public final class VietnameseContextResolver {
     }
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final Set<String> OCCUPANCY = Set.of("adults", "children", "rooms");
-    private static final String NUMBER = "([0-9]{1,9}|mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi)";
     private static Matcher match(String regex, String text) { return RegexCache.matcher(regex, text); }
     // Batch 10B.5C-R: bounded stay-date change grammar. A verb is required; only complete civil dates with a year.
     private static final String STAY_VERB = "(?:(?:doi lai|doi|chuyen|dat lai|sua|dieu chinh) (?:ngay|lich)(?: luu tru| o)?(?: (?:ve|sang|thanh|lai|la))?|doi sang|chuyen sang)";
@@ -79,12 +78,6 @@ public final class VietnameseContextResolver {
     private static void put(Map<String, SearchCriteriaState.Slot> patch, String field, Object value) {
         if (patch.putIfAbsent(field, slot(value)) != null) throw new IllegalArgumentException("Conflicting operations");
     }
-    private static JsonNode base(SearchCriteriaState criteria, String field) {
-        var value = criteria.confirmed(field);
-        if (value == null) throw new MissingBase();
-        return value;
-    }
-    private static final class MissingBase extends RuntimeException {}
     /** Retains the existing absolute-criteria error category and safe validator messages. */
     public static final class ValidationFailure extends RuntimeException {
         public ValidationFailure(RuntimeException cause) { super(cause); }
@@ -95,8 +88,9 @@ public final class VietnameseContextResolver {
         if (VietnameseSecurityPreflight.refused(raw)) return ask("Mình chỉ hỗ trợ READ; bạn thực hiện đặt, hủy hoặc thanh toán qua website.");
         String literal = VietnameseExtraction.literalUtterance(raw);
         String text = VietnameseParser.normalize(literal).replaceAll("[.?!]+$", "");
-        if (ComparisonRouting.candidate(literal)) return new Resolution(Map.of(), false, false, null, null,
-                ComparisonRouting.parse(literal).orElse(null), ComparisonRouting.parse(literal).isPresent() ? null : "Bạn nêu đúng hai khách sạn và thuộc tính thực tế cần so sánh.");
+        // Phase 10 contract C1: the comparison grammar (inventory R026-R030 and its literals) is retired; a comparison sentence
+        // asks again here (the question the grammar gave every comparison it could not read), and HYBRID v4 reads it as compare.
+        if (ComparisonRouting.candidate(literal)) return ask("Bạn nêu đúng hai khách sạn và thuộc tính thực tế cần so sánh.");
         var ordinal = match("(?:xem )?khach san (dau tien|thu nhat|thu hai|thu ba|thu [1-9][0-9]?)", text);
         if (ordinal.matches()) {
             int n = switch (ordinal.group(1)) { case "dau tien", "thu nhat" -> 0; case "thu hai" -> 1; case "thu ba" -> 2;
@@ -125,9 +119,9 @@ public final class VietnameseContextResolver {
         if (text.matches("dung roi|u, vay di|giu nguyen")) return ask("Bạn gửi rõ trọn nhóm người lớn, trẻ em và số phòng để xác nhận; câu trả lời này chưa xác nhận nhóm khách.");
         var patch = new HashMap<String, SearchCriteriaState.Slot>();
         var criteria = state.criteria();
-        boolean relativeOperation = false, explicitBrowse = false;
+        boolean explicitBrowse = false;
         boolean keepOnly = false, retainSelection = false;
-        try {
+        { // phase 10 contract C1: no relative operation is read here any more (R124/R127, like R128 before), so no base check
             String cleaned = VietnameseParser.normalize(literal).replaceAll("[.?!]+$", "");
             cleaned = cleaned.replace("giu nguyen ngay va so luong khach", "con lai giu nguyen");
             var loading = LOADING_SUFFIX.matcher(cleaned);
@@ -142,8 +136,6 @@ public final class VietnameseContextResolver {
             boolean stayClauses = Arrays.stream(clauses).anyMatch(c -> stayChange(c) != null);
             var whole = stayClauses ? null : VietnameseParser.reviewedDefaults().extract(literal, clock);
             if (whole != null && whole.clarification() == null) clauses = new String[]{literal};
-            // R124 remains with the single-boundary shift grammar (R127).
-            if (cleaned.matches("doi ca ngay nhan va tra phong som hon " + NUMBER + " ngay")) clauses = new String[]{cleaned};
             for (String clause : clauses) {
                 if (clause.isBlank()) continue;
                 if (clause.equals("con lai giu nguyen")) { keepOnly = true; continue; }
@@ -152,16 +144,9 @@ public final class VietnameseContextResolver {
                 if (stay instanceof LocalDate[] dates) {
                     put(patch, "checkIn", dates[0].toString()); put(patch, "checkOut", dates[1].toString()); continue;
                 }
-                var m = match("(doi ca chuyen di|doi ca ngay nhan va tra phong|doi lich|nhan phong|tra phong) (muon hon|som hon|them) " + NUMBER + " ngay", clause);
-                if (m.matches()) {
-                    relativeOperation = true;
-                    base(criteria, "checkIn"); base(criteria, "checkOut");
-                    int amount = VietnameseNumbers.integer(m.group(3)); if (amount <= 0) throw new IllegalArgumentException("Invalid relative amount");
-                    int delta = m.group(2).equals("som hon") ? -amount : amount;
-                    var fields = m.group(1).startsWith("doi") ? List.of("checkIn", "checkOut") : List.of(m.group(1).equals("nhan phong") ? "checkIn" : "checkOut");
-                    for (String field : fields) put(patch, field, LocalDate.parse(base(criteria, field).asText()).plusDays(delta).toString());
-                    continue;
-                }
+                // Phase 10 contract C1: the relative date shift (inventory R127, "dời lịch / nhận phòng / trả phòng muộn hơn /
+                // sớm hơn / thêm N ngày") and its whole-clause guard (R124) are no longer read here; they ask again, and
+                // HYBRID v4 reads them as a SHIFT_DAYS operation (ExtractionValidator: "thêm" is a later word since v4-r5).
                 // Phase 10 step 3 batch 2: a relative price change (inventory R128) is no longer read here; it asks again,
                 // and HYBRID v4 reads it as an ADD/SUBTRACT operation on maxPrice/minPrice (ExtractionValidator.priceOperation).
                 var parsed = VietnameseParser.reviewedDefaults().extract(clause, clock);
@@ -192,11 +177,9 @@ public final class VietnameseContextResolver {
             if (patch.containsKey("maxPrice") && !patch.containsKey("referencePriceExclusive")
                     && patch.get("maxPrice").value().isNull()) patch.put("referencePriceExclusive", slot(null));
             try { criteria.update(patch, clock); } // independent business validation before returning any operation
-            catch (RuntimeException invalid) { if (!relativeOperation) throw new ValidationFailure(invalid); throw invalid; }
+            catch (RuntimeException invalid) { throw new ValidationFailure(invalid); }
             return new Resolution(patch, false, explicitBrowse || ReadIntentRouting.automaticBrowseCandidate(raw), null, null, null,
                     patch.isEmpty() && !keepOnly ? "Bạn nêu rõ tiêu chí cần tìm hoặc thay đổi." : null, retainSelection);
-        } catch (MissingBase missing) {
-            return ask("Chưa có đủ tiêu chí gốc đã được ghi nhận. Bạn cung cấp ngày nhận/trả phòng hoặc tổng số khách/phòng hoặc mức giá cần thay đổi.");
         }
     }
 }
