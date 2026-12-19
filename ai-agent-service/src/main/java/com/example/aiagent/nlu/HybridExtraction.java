@@ -216,7 +216,7 @@ public final class HybridExtraction {
     /** Phase 10 step 2 contract v4 (behind checkinn.hybrid-v4.enabled, default off). */
     public static final String SCHEMA_NAME_V4 = "vietnamese_read_extraction_v4";
     private static final String SCHEMA_V4 = load("/nlu/vietnamese-extraction-v4.schema.json");
-    public static final String PROMPT_REVISION_V4 = "v4-r5";
+    public static final String PROMPT_REVISION_V4 = "v4-r6";
     /**
      * v4: the model only extracts and classifies; code computes every number, date, range and relative change. Rewritten
      * from scratch (no per-case rules). Few-shot examples come from advanced-dev-v1 only (never the holdout):
@@ -281,7 +281,10 @@ public final class HybridExtraction {
             + "nothing else (no slots, stay, price, stars, amenities or types, even when it names one) and intent HOTEL_DETAIL (information, address, stars, its facilities: 'có hồ bơi không' is a question, not a "
             + "filter), ROOMS, ROOM_DETAIL, REVIEWS or AVAILABILITY. Fees or terms of cancelling or changing a booking, without asking to do "
             + "it (hủy có mất phí không, ở đây đổi ngày có mất phí không): CANCELLATION_POLICY, also about the selected hotel; EXISTING_BOOKING needs đã đặt/đã book/đã trả. A question about one listed result: that intent + target {kind ORDINAL "
-            + "+ ordinal (cái đầu tiên, thứ hai), NAME, SELECTED (này, đó); span}. Comparing two results: compare [2 ORDINAL/NAME], or one group item: FIRST_TWO for the first two (hai khách sạn đầu tiên), "
+            + "+ ordinal (cái đầu tiên, thứ hai), NAME, SELECTED (này, đó, đã chọn, vừa xem, vừa chọn); span}. "
+            + "Choosing one hotel (chọn, lấy, coi như đã chọn): CRITERIA + HOTEL_DETAIL or the requested question intent, "
+            + "target ORDINAL or NAME. Still available: AVAILABILITY. A room ordinal, several choices or choice mixed with filters: CLARIFY. "
+            + "Refer to an existing choice with SELECTED even if absent. Comparing two results: compare [2 ORDINAL/NAME], or one group item: FIRST_TWO for the first two (hai khách sạn đầu tiên), "
             + "CURRENT_PAIR for the two just shown (hai khách sạn vừa tìm, đó, vừa rồi; khách sạn nào phù hợp hơn); span = the reference "
             + "words; intent SEARCH; the compared quality is not returned. A stay change of the selected room: stay + target SELECTED. Never guess a target; no result named: no target or compare. "
             + "Otherwise SEARCH, BROWSE or REFINE; action CLARIFY when nothing is searchable.\n"

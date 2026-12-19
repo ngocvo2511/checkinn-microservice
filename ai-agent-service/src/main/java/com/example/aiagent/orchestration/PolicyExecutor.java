@@ -90,6 +90,21 @@ public final class PolicyExecutor {
         var record = evidence.add(result, normalized);
         return new Outcome(result.error() == null ? "VERIFIED" : result.error().category().name(), record.map(EvidenceLedger.Record::id).orElse(null), result.status(), result.error() == null ? null : ResponseSemantics.classify(result.error()));
     }
+    /** One atomic admission for the requested READ and its hotel binding. The primary answer keeps its own scope. */
+    List<Outcome> executeCardRound(List<ToolExecutionRequest> proposals, Set<ToolId> offered, Scope scope,
+                                   SearchCriteriaState criteria, EvidenceLedger evidence, TurnBudget budget, Set<String> executed) {
+        if (proposals.size() != 1 || scope.hotelId() == null || scope.roomTypeId() != null
+                || scope.intent() != Intent.ROOMS && scope.intent() != Intent.REVIEWS || offered.contains(ToolId.A02))
+            throw new IllegalArgumentException("Expected a targeted hotel read");
+        budget.reserveProposals(2);
+        budget.reserveRound();
+        var primary = execute(proposals.getFirst(), offered, scope, criteria, evidence, budget, executed);
+        var args = JSON.createObjectNode().put("hotelId", scope.hotelId());
+        var detail = ToolExecutionRequest.builder().id(UUID.randomUUID().toString()).name(ToolId.A02.toolName()).arguments(args.toString()).build();
+        return List.of(primary, execute(detail, Set.of(ToolId.A02), new Scope(Intent.DETAIL, scope.hotelId(), null),
+                criteria, evidence, budget, executed));
+    }
+
     /** Bounded server-resolved pair, same turn budget and admission path as the planned READ proposals. */
     List<Outcome> refreshComparisonDetails(List<ResultSetReferences.Identity> identities, SearchCriteriaState criteria,
                                            EvidenceLedger evidence, TurnBudget budget, Set<String> executed) {

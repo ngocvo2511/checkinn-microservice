@@ -13,7 +13,7 @@ import static org.assertj.core.api.Assertions.*;
 
 /**
  * Phase 10 step 4 (prompt v4-r3) through the real orchestrator with a scripted offline model (plumbing only, nothing about
- * real model quality): item references map to the cards this session rendered (never a guessed identity, never a selection),
+ * real model quality): item references map to the cards this session rendered (never a guessed identity),
  * an existing-booking request applies nothing and offers MY_BOOKINGS, reset and relative changes are computed by code, and a
  * model failure keeps the regex answer.
  */
@@ -59,7 +59,7 @@ class HybridV4R3OrchestrationTest {
     static String question(String intent, String target) { return "{\"action\":\"CRITERIA\",\"intent\":\"" + intent + "\",\"target\":" + target + "}"; }
     boolean read(String hotelId) { return paths.stream().anyMatch(p -> p.contains(hotelId) && !p.contains("offers/page")); }
 
-    @Test void anOrdinalTargetReadsThatCardOnlyAndNeverSelectsIt() {
+    @Test void anOrdinalTargetReadsThatCardOnlyAndRejectsMismatchedEvidence() {
         var agent = agent(u -> question("HOTEL_DETAIL", "{\"kind\":\"ORDINAL\",\"ordinal\":2,\"span\":\"cái thứ hai\"}"));
         long revision = searched(agent, "ordinal");
         var result = turn(agent, "ordinal", revision, "cho mình xem thông tin cái thứ hai");
@@ -67,7 +67,7 @@ class HybridV4R3OrchestrationTest {
         assertThat(result.answer().category()).as(result.answer().message()).isNotIn("SELECTION_REQUIRED", "NLU_CLARIFICATION");
         assertThat(read(B)).as(paths.toString()).isTrue();
         assertThat(read(A)).as(paths.toString()).isFalse();
-        assertThat(f.store.findById("ordinal").orElseThrow().selection()).as("a model reference is never a selection").isNull();
+        assertThat(f.store.findById("ordinal").orElseThrow().selection()).as("mismatched DETAIL cannot select").isNull();
     }
     @Test void aNameTargetMatchingExactlyOneCardIsUsedAndAnAmbiguousNameAsks() {
         var agent = agent(u -> u.contains("Synthetic B")
@@ -94,6 +94,117 @@ class HybridV4R3OrchestrationTest {
         assertThat(room.answer().category()).isEqualTo("SELECTION_REQUIRED");
         assertThat(paths).as("no READ with a guessed target").isEmpty();
     }
+    private static final String FIRST = "{\"kind\":\"ORDINAL\",\"ordinal\":1,\"span\":\"thứ nhất\"}";
+
+    @Test void cardDetailBindsExactlyTheServerSelectionAndSelectedDoesNotRefreshIt() {
+        var agent = agent(u -> question("HOTEL_DETAIL", u.contains("này")
+                ? "{\"kind\":\"SELECTED\",\"span\":\"này\"}" : FIRST));
+        var result = turn(agent, "binding", searched(agent, "binding"), "chọn khách sạn thứ nhất");
+        assertThat(result.answer().category()).isEqualTo("GROUNDED");
+        assertThat(paths).hasSize(1);
+        var state = f.store.findById("binding").orElseThrow();
+        var expected = SelectedTarget.bind(state, result.answer().facts().getFirst().evidenceId(), SelectedTarget.Type.HOTEL, 0, f.clock);
+        assertThat(state.selection()).usingRecursiveComparison().isEqualTo(expected);
+        assertThat(state.selection().scope(state, PolicyExecutor.Intent.DETAIL, f.clock))
+                .contains(new PolicyExecutor.Scope(PolicyExecutor.Intent.DETAIL, A, null));
+        assertThat(PublicAgentView.snapshot(state, "ACTIVE", f.clock).selection())
+                .isEqualTo(new PublicAgentView.Selection("HOTEL", A, null));
+        f.clock.advance(java.time.Duration.ofSeconds(2));
+        var again = turn(agent, "binding", state.revision(), "cho biết thêm về khách sạn này");
+        assertThat(again.answer().category()).isEqualTo("GROUNDED");
+        assertThat(f.store.findById("binding").orElseThrow().selection()).usingRecursiveComparison().isEqualTo(expected);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"ROOMS,true,true", "ROOMS,true,false", "ROOMS,false,true",
+            "REVIEWS,true,true", "AVAILABILITY,true,true"})
+    void cardReadAndBindingShareOneRound(String intent, boolean primaryOk, boolean detailOk) {
+        var agent = agent(u -> question(intent, FIRST));
+        long rev = searched(agent, "card");
+        var original = f.body;
+        f.body = path -> {
+            String response = original.apply(path);
+            if (path.contains("/api/v1/hotel/")) return primaryOk ? "[" + f.fixtures.path("ROOM").path("body") + "]" : "{}";
+            if (path.contains("reviews/summaries")) return "[{\"hotelId\":\"" + A + "\",\"totalReviews\":3,\"averageRating\":8.5}]";
+            return detailOk ? response : "{}";
+        };
+        var result = turn(agent, "card", rev, switch (intent) {
+            case "REVIEWS" -> "đánh giá cho khách sạn thứ nhất";
+            case "AVAILABILITY" -> "khách sạn thứ nhất có còn chỗ không";
+            default -> "Coi như mình đã chọn khách sạn thứ nhất rồi, cho xem phòng luôn";
+        });
+        assertThat(result.budget().toolRounds()).isEqualTo(1);
+        assertThat(result.budget().toolProposals()).isEqualTo(2);
+        assertThat(paths).hasSize(2).noneMatch(p -> p.contains("availability/check"));
+        var state = f.store.findById("card").orElseThrow();
+        assertThat(result.answer().category().equals("GROUNDED")).isEqualTo(primaryOk);
+        if (primaryOk) {
+            assertThat(result.answer().facts()).extracting(x -> x.toolId().name()).containsExactly(intent.equals("REVIEWS") ? "A09" : "A03");
+            if (intent.equals("AVAILABILITY")) assertThat(result.answer().message()).contains("chưa kiểm tra phòng trống theo ngày");
+        }
+        if (primaryOk && detailOk) {
+            var evidence = state.evidence().stream().filter(r -> r.toolId().name().equals("A02")).findFirst().orElseThrow();
+            assertThat(state.selection()).usingRecursiveComparison().isEqualTo(
+                    SelectedTarget.bind(state, evidence.id(), SelectedTarget.Type.HOTEL, 0, f.clock));
+            assertThat(PublicAgentView.snapshot(state, "ACTIVE", f.clock).selection()).isEqualTo(new PublicAgentView.Selection("HOTEL", A, null));
+        } else assertThat(state.selection()).isNull();
+    }
+
+    @Test void nameSwitchesSelectionButUnknownNameAndSelectedAvailabilityDoNot() {
+        var agent = agent(u -> u.contains("nhất") ? question("HOTEL_DETAIL", FIRST)
+                : u.contains("này") ? question("AVAILABILITY", "{\"kind\":\"SELECTED\",\"span\":\"này\"}")
+                : question("HOTEL_DETAIL", "{\"kind\":\"NAME\",\"span\":\"" + u.substring(5) + "\"}"));
+        var first = turn(agent, "switch", searched(agent, "switch"), "lấy khách sạn thứ nhất");
+        assertThat(f.store.findById("switch").orElseThrow().selection().hotelId()).isEqualTo(A);
+        var original = f.body;
+        f.body = path -> original.apply(path).replace(A, B).replace("Synthetic A", "Synthetic B");
+        var second = turn(agent, "switch", first.stateRevision(), "chọn Synthetic B");
+        var chosen = f.store.findById("switch").orElseThrow().selection();
+        assertThat(chosen.hotelId()).isEqualTo(B);
+        paths.clear();
+        var missing = turn(agent, "switch", second.stateRevision(), "chọn Synthetic Z");
+        assertThat(missing.answer().category()).isEqualTo("SELECTION_REQUIRED");
+        var availability = turn(agent, "switch", missing.stateRevision(), "khách sạn này vẫn còn chỗ chứ");
+        assertThat(availability.answer().category()).isEqualTo("SELECTION_REQUIRED");
+        assertThat(paths).isEmpty();
+        assertThat(f.store.findById("switch").orElseThrow().selection()).usingRecursiveComparison().isEqualTo(chosen);
+    }
+
+    @Test void expiredCardDoesNotReadOrSelect() {
+        var agent = agent(u -> question("HOTEL_DETAIL", FIRST));
+        long rev = searched(agent, "expired-card");
+        f.clock.advance(java.time.Duration.ofSeconds(300));
+        assertThat(turn(agent, "expired-card", rev, "chọn khách sạn thứ nhất").answer().category()).isEqualTo("SELECTION_REQUIRED");
+        assertThat(paths).isEmpty();
+        assertThat(f.store.findById("expired-card").orElseThrow().selection()).isNull();
+    }
+
+    @Test void ignoredSecondReferenceOrRoomOrdinalCannotBecomeAHotel() {
+        var agent = agent(u -> question("HOTEL_DETAIL", FIRST));
+        for (var message : List.of("lấy thứ nhất và thứ hai", "giá phòng thứ nhất bao nhiêu",
+                "chọn thứ nhất hoặc Synthetic B", "chọn khách sạn thứ nhất ở Đà Lạt")) {
+            String id = UUID.randomUUID().toString();
+            var result = turn(agent, id, searched(agent, id), message);
+            assertThat(result.answer().category()).as(message).isIn("NLU_CLARIFICATION", "SELECTION_REQUIRED");
+            assertThat(paths).isEmpty();
+            assertThat(f.store.findById(id).orElseThrow().selection()).isNull();
+        }
+    }
+
+    @Test void threeCardsEnforceSessionAndRevision() {
+        var agent = agent(u -> null);
+        searched(agent, "three");
+        var state = f.store.findById("three").orElseThrow();
+        var entries = new ArrayList<>(state.resultSet().entries());
+        var third = new ResultSetReferences.Identity("33333333-3333-4333-8333-333333333333", "Synthetic C", 2);
+        entries.add(third);
+        long revision = state.criteria().revision();
+        var expires = state.resultSet().expiresAt();
+        assertThat(ResultSetReferences.restore("three", revision, expires, entries).resolveOne(state, f.clock, 2)).contains(third);
+        assertThat(ResultSetReferences.restore("other", revision, expires, entries).resolveOne(state, f.clock, 2)).isEmpty();
+        assertThat(ResultSetReferences.restore("three", revision + 1, expires, entries).resolveOne(state, f.clock, 2)).isEmpty();
+    }
+
     @Test void compareMapsBothReferencesToCards() {
         var agent = agent(u -> "{\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"compare\":[{\"kind\":\"ORDINAL\",\"ordinal\":1,\"span\":\"cái đầu tiên\"},{\"kind\":\"NAME\",\"span\":\"Synthetic B\"}]}");
         long revision = searched(agent, "compare");
