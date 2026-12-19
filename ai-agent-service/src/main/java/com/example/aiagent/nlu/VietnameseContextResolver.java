@@ -108,11 +108,8 @@ public final class VietnameseContextResolver {
         if (selected == null && text.matches("(?:xem )?phong (?:nay|vua xem|vua chon)")) selected = PolicyExecutor.Intent.ROOM_DETAIL;
         if (selected != null) return new Resolution(Map.of(), false, false, selected, null, null, null);
         if (ReadIntentRouting.selectedReferenceCandidate(literal)) return ask("Bạn chọn khách sạn hoặc phòng từ kết quả còn hiệu lực trước khi xem.");
-        if (text.matches("tim lai tu dau|bat dau tim khach san moi|xoa cac tieu chi tim kiem truoc")) {
-            var patch = new HashMap<String, SearchCriteriaState.Slot>();
-            state.criteria().slots().keySet().forEach(k -> patch.put(k, slot(null)));
-            return new Resolution(patch, true, false, null, null, null, "Đã xóa tiêu chí tìm kiếm. Bạn muốn tìm ở đâu?");
-        }
+        // Phase 10 step 3 batch 2: the reset sentences (inventory R118) are no longer read here; they ask again, and
+        // HYBRID v4 reads them as action RESET (AgentOrchestrator.reset clears the same slots with the same question).
         // A short numeric reply has authority only for one exact current question; never confirmation.
         var pending = state.pendingClarification();
         if (pending != null && pending.matches(state)) {
@@ -165,17 +162,8 @@ public final class VietnameseContextResolver {
                     for (String field : fields) put(patch, field, LocalDate.parse(base(criteria, field).asText()).plusDays(delta).toString());
                     continue;
                 }
-                m = match("(giam|tang) muc gia (toi da|toi thieu) ([0-9]{1,9}(?:[.,][0-9]{1,3})?) (nghin|trieu|vnd)", clause);
-                if (m.matches()) {
-                    relativeOperation = true;
-                    String field = m.group(2).equals("toi da") ? "maxPrice" : "minPrice";
-                    var amount = new BigDecimal(m.group(3).replace(',', '.')).multiply(BigDecimal.valueOf(m.group(4).equals("trieu") ? 1000000 : m.group(4).equals("nghin") ? 1000 : 1));
-                    if (amount.signum() <= 0) throw new IllegalArgumentException("Invalid relative amount");
-                    put(patch, field, base(criteria, field).decimalValue().add(m.group(1).equals("giam") ? amount.negate() : amount));
-                    if (field.equals("maxPrice") && criteria.confirmed("referencePriceExclusive") != null)
-                        put(patch, "referencePriceExclusive", true);
-                    continue;
-                }
+                // Phase 10 step 3 batch 2: a relative price change (inventory R128) is no longer read here; it asks again,
+                // and HYBRID v4 reads it as an ADD/SUBTRACT operation on maxPrice/minPrice (ExtractionValidator.priceOperation).
                 var parsed = VietnameseParser.reviewedDefaults().extract(clause, clock);
                 explicitBrowse |= parsed.intent() == ExtractionProposal.Intent.BROWSE;
                 if (parsed.clarification() != null) return ask(parsed.clarification()); // atomic: discard all previous clauses

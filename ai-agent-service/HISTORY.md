@@ -1,3 +1,17 @@
+## Phase 10 step 3, batch 2 (regex covered by prompt v4-r4)
+
+Removed two group C regex sites whose job contract v4 already does: the reset sentences (R118) and "giảm/tăng mức giá tối
+đa/tối thiểu X" (R128). Regex 268 → 266, group C 64 → 62. DETERMINISTIC now asks again for these sentences; HYBRID v4 reads
+them as RESET or an ADD/SUBTRACT price operation. Prompt, contract and guards are unchanged.
+
+The ordinal-pair and name-pair comparison grammar (R028–R030) was removed too, then restored as in ceed8350 after the live
+probe probe-batch2-v1 (16 cases): v4-r4 reads "rẻ hơn" and "so sánh giá và đánh giá" in those comparisons as an unsupported
+sort and refuses the whole sentence (name pair 0/4, nothing applied, 0 UNSAFE). The restore was made after seeing the probe
+and was checked offline only. Reset and relative price passed the probe 8/8 live. B3/B4 (advanced-holdout-v5 100/112 vs
+104/112, model run-to-run variance on turns not touched by the change) are an approved exception. Next prompt round: the
+comparison wording ("rẻ hơn", "giá và đánh giá") and "thêm" of R127. The PR stays a draft. See
+[the report](../Docs/ai-agent/AI_AGENT_PHASE10_REGEX_BATCH2_V1.md).
+
 ## Phase 10 step 4, PR B (rounds v4-r3 to v4-r7)
 
 The HYBRID v4 prompt is revision `v4-r4`, replacing v4-r2 under the same `CHECKINN_HYBRID_V4_ENABLED` flag.

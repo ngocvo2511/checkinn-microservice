@@ -162,6 +162,33 @@ class Phase10DatasetsTest {
         assertThat(numericNames).isLessThanOrEqualTo(3);
     }
 
+    /**
+     * Step 3 batch 2 live probe (decision 2026-12-18): probe-batch2-v1 shares no typed sentence (setups included) with any
+     * other dataset, has 4 cases per retired form (R118, R128, R028, R029/R030) with one edge case each, labels its last turn
+     * from the DETERMINISTIC result of ceed8350, and matches FROZEN-SHA256-phase10-r7.txt (written before its first live call).
+     */
+    @Test void stepThreeBatchTwoProbeIsNewAndFrozen() throws Exception {
+        var older = new HashSet<String>();
+        for (String name : HybridLiveEvaluation.Datasets.NAMES) if (!name.equals("probe-batch2-v1")) older.addAll(sentences(name));
+        assertThat(intersection(sentences("probe-batch2-v1"), older)).as("probe batch 2").isEmpty();
+        var frozen = HybridLiveEvaluation.Datasets.load("probe-batch2-v1");
+        assertThat(frozen.frozen()).isTrue();
+        HybridLiveEvaluation.Datasets.verifyFrozen(frozen);
+        var groups = new TreeMap<String, Integer>();
+        frozen.cases().forEach(c -> groups.merge(c.category(), 1, Integer::sum));
+        assertThat(groups).containsExactlyEntriesOf(new TreeMap<>(Map.of("R028-ordinal-pair", 4, "R029-name-pair", 4,
+                "R118-reset", 4, "R128-relative-price", 4)));
+        var root = JSON.readTree(HybridLiveEvaluation.PHASE10.resolve("probe-batch2-v1.json").toFile());
+        int edges = 0;
+        for (var c : root.path("cases")) {
+            var turns = c.path("turns");
+            for (int i = 0; i < turns.size() - 1; i++) assertThat(turns.get(i).path("setup").asBoolean()).as(c.path("id").asText()).isTrue();
+            assertThat(turns.get(turns.size() - 1).path("derivedFrom").asText()).as(c.path("id").asText()).isEqualTo("DET ceed8350");
+            if (c.path("edgeCase").asBoolean()) edges++;
+        }
+        assertThat(edges).isEqualTo(4);
+    }
+
     static Set<String> sentences(String name) throws Exception {
         var out = new HashSet<String>();
         for (var c : HybridLiveEvaluation.Datasets.load(name).cases())

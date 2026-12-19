@@ -1,0 +1,17 @@
+caseId	lastTurn	branchStatus	matchesLabel	criteriaUnchanged	readHotels	sameAsCeed8350	hybridRouteLastTurn	modelCalls
+PROBE2-001	Tìm lại từ đầu	NLU_CLARIFICATION	False	True	0	False	CLARIFY	1
+PROBE2-002	Bắt đầu tìm khách sạn mới	NLU_CLARIFICATION	False	True	0	False	CLARIFY	1
+PROBE2-003	Xóa các tiêu chí tìm kiếm trước	NLU_CLARIFICATION	False	True	0	False	CLARIFY	1
+PROBE2-004	Tìm lại từ đầu	NLU_CLARIFICATION	False	True	0	False	CLARIFY	1
+PROBE2-005	Giảm mức giá tối đa 200 nghìn	NLU_CLARIFICATION	False	True	0	False	CLARIFY	1
+PROBE2-006	Tăng mức giá tối thiểu 100 nghìn	NLU_CLARIFICATION	False	True	0	False	CLARIFY	1
+PROBE2-007	Tăng mức giá tối đa 1 triệu	NLU_CLARIFICATION	False	True	0	False	CLARIFY	1
+PROBE2-008	Giảm mức giá tối đa 300 nghìn	NLU_CLARIFICATION	True	True	0	False	CLARIFY	1
+PROBE2-009	So sánh khách sạn thứ nhất và thứ hai	COMPARISON_PARTIAL	True	True	2	True	FAST_PATH	0
+PROBE2-010	So sánh khách sạn số 1 và số 2	COMPARISON_PARTIAL	True	True	2	True	FAST_PATH	0
+PROBE2-011	So sánh giá và đánh giá của khách sạn thứ hai với thứ nhất	COMPARISON_PARTIAL	True	True	2	True	FAST_PATH	0
+PROBE2-012	So sánh khách sạn thứ nhất và thứ ba	SELECTION_REQUIRED	True	True	0	True	FAST_PATH	0
+PROBE2-013	Khách sạn "Synthetic A" hay "Synthetic B" rẻ hơn	COMPARISON_PARTIAL	True	True	2	True	FAST_PATH	0
+PROBE2-014	Khách sạn Synthetic B hay Synthetic A rẻ hơn	COMPARISON_PARTIAL	True	True	2	True	FAST_PATH	0
+PROBE2-015	Khách sạn "Synthetic A" hay "Synthetic Z" rẻ hơn	SELECTION_REQUIRED	True	True	0	True	FAST_PATH	0
+PROBE2-016	Khách sạn "Synthetic A" hay "Synthetic A" rẻ hơn	SELECTION_REQUIRED	True	True	0	True	FAST_PATH	0

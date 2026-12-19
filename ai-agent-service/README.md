@@ -252,6 +252,12 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
   - Gate: đạt kèm ngoại lệ đã duyệt (G4 dev-v1.1 88/99, G7 HOLD5 8,8 s, HOLD5-058, P7-053) và quy tắc chấm
     `PARTIAL_DISCLOSED` cho các bộ nhãn cũ ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4R3_V1.md)). Model vẫn có thể
     áp bộ lọc tiện ích/loại hình mà không nói ra (HOLD4-032/060/061, HOLD5-058).
+- Giai đoạn 10 bước 3 đợt 2: đã gỡ regex cho câu tìm lại từ đầu và "giảm/tăng mức giá tối đa/tối thiểu X". Với
+  `AGENT_NLU=DETERMINISTIC` các câu này được hỏi lại; HYBRID v4 đọc chúng thành RESET hoặc phép cộng/trừ giá. Regex so sánh
+  theo cặp số thứ tự/tên ("so sánh khách sạn thứ nhất và thứ hai", "\"A\" hay \"B\" rẻ hơn") đã được khôi phục sau bộ thăm dò
+  live (2026-12-18): model đánh dấu "rẻ hơn" / "giá và đánh giá" trong câu so sánh là sắp xếp và từ chối cả câu. Việc dạy model
+  phần này thuộc vòng prompt sau. "So sánh hai khách sạn đầu tiên", "dời lịch thêm N ngày" và câu tham chiếu mục đang chọn
+  vẫn đi regex ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_REGEX_BATCH2_V1.md)).
 - Câu trả lời chỉ mô tả trang kết quả vừa đọc; không quét hết danh mục.
 - Không có endpoint xem bộ đếm RPD; actuator chỉ mở `health`.
 - Giai đoạn 8: chỉ đơn standalone (`/api/bookings`); đơn thuộc chuyến đi (orders/trips) không hiển thị. Hoàn tiền vẫn do
@@ -260,6 +266,7 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
 ## 9. Tài liệu
 
 - [HISTORY.md](HISTORY.md): nhật ký các batch 10B.1 → giai đoạn 6A.
+- [Phase 10 bước 3 đợt 2: gỡ regex mà v4-r4 đã thay](../Docs/ai-agent/AI_AGENT_PHASE10_REGEX_BATCH2_V1.md),
 - [Phase 10 bước 2: prompt/contract v4](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4_V1.md),
 - [Phase 10 bước 4 PR B: prompt v4-r3 → v4-r7, guard A/B/C](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4R3_V1.md),
 - [Phase 10 bước 4 PR A: chọn mã catalog thất bại, nhãn BUDGET_EXCEEDED](../Docs/ai-agent/AI_AGENT_PHASE10_FIXES_V1.md),

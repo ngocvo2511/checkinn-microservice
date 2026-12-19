@@ -100,8 +100,15 @@ class VietnameseContextDevelopmentTest {
         var amount = new java.math.BigDecimal("9007199254740993.125");
         var criteria = initial.criteria().update(Map.of("maxPrice", new SearchCriteriaState.Slot(JSON.getNodeFactory().numberNode(amount), SearchCriteriaState.Origin.USER_PROVIDED)), f.clock);
         var snapshot = new ConversationState("decimal", 1, 0, List.of(), criteria, List.of(), initial.lastActivity(), initial.expiresAt());
+        // Phase 10 step 3 batch 2: the relative price grammar (R128) is retired. Expectation changed: DETERMINISTIC asks again
+        // (was maxPrice 9007199254740992.125); the HYBRID v4 operation computes the same exact BigDecimal from the same base.
         var result = new VietnameseContextResolver().resolve("Giảm mức giá tối đa 1 VND", snapshot, f.clock);
-        assertThat(result.patch().get("maxPrice").value().decimalValue()).isEqualByComparingTo("9007199254740992.125");
+        assertThat(result.clarification()).isNotBlank(); assertThat(result.patch()).isEmpty();
+        var draft = com.example.aiagent.nlu.HybridExtraction.parseV4("{\"action\":\"CRITERIA\",\"intent\":\"REFINE\",\"operations\":"
+                + "[{\"op\":\"SUBTRACT\",\"field\":\"maxPrice\",\"amountVnd\":1,\"span\":\"Giảm mức giá tối đa 1 VND\"}]}");
+        var outcome = com.example.aiagent.nlu.ExtractionValidator.validate(draft, "Giảm mức giá tối đa 1 VND", criteria, f.clock);
+        assertThat(outcome.kind()).as(outcome.reason()).isEqualTo(com.example.aiagent.nlu.ExtractionValidator.Kind.ACCEPTED);
+        assertThat(outcome.patch().get("maxPrice").value().decimalValue()).isEqualByComparingTo("9007199254740992.125");
     }
     @Test void selectedRoomUsesExistingBindingAndFreshReadWithoutInventingIdentity() {
         var a = f.agent();
