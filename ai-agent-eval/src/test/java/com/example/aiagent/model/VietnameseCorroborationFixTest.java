@@ -50,7 +50,7 @@ class VietnameseCorroborationFixTest {
     }
     @Test void selectedQuestionCannotBecomeUnsupportedAndOrdinaryClarificationStillWorks() {
         String text = "Phòng này giá bao nhiêu và còn phòng không?";
-        semantic("{\"intent\":\"SELECTED\",\"reference\":\"" + text + "\"}", text);
+        assertThatThrownBy(() -> semantic("{\"intent\":\"SELECTED\",\"reference\":\"" + text + "\"}", text)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> semantic("{\"intent\":\"UNSUPPORTED\"}", text)).isInstanceOf(IllegalArgumentException.class);
         semantic("{\"intent\":\"CLARIFY\",\"issues\":[\"GUESTS_AMBIGUOUS\"]}", "Tìm khách sạn cho 5 người");
         semantic("{\"intent\":\"CLARIFY\",\"issues\":[\"UNSUPPORTED_FILTER\"]}", "Tìm khách sạn có hồ bơi ở Huế");
@@ -60,8 +60,9 @@ class VietnameseCorroborationFixTest {
     }
     @ParameterizedTest @ValueSource(strings={"Xem khách sạn thứ hai","Giá phòng thứ nhất bao nhiêu","Phòng đã chọn còn chỗ không"})
     void referenceEvidenceDoesNotResolveTargets(String text) {
-        semantic("{\"intent\":\"SELECTED\",\"reference\":\""+text+"\"}",text);
-        assertThatThrownBy(()->semantic("{\"intent\":\"CLARIFY\"}",text)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> semantic("{\"intent\":\"SELECTED\",\"reference\":\""+text+"\"}",text)).isInstanceOf(IllegalArgumentException.class);
+        // C2 retired the deterministic SELECTED route, so the legacy contract must now ask.
+        semantic("{\"intent\":\"CLARIFY\"}", text);
     }
     @ParameterizedTest @ValueSource(strings={"Bỏ giới hạn giá đi","Xóa giới hạn giá","Không cần giới hạn giá nữa"})
     void observedRemovalDiagnosticKeepsFullOperationValidation(String text) {

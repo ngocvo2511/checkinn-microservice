@@ -100,7 +100,7 @@ class VietnameseEvidenceCompilerTest {
         facts.addObject().put("type","REFERENCE").put("text","này"); facts.addObject().put("type","ROOMS").put("text","phòng");
         assertThatThrownBy(()->VietnameseEvidenceCompiler.compile(raw,text,CLOCK)).isInstanceOf(IllegalArgumentException.class);
         facts.removeAll(); facts.addObject().put("type","REFERENCE").put("text","phòng này");
-        assertThat(VietnameseEvidenceCompiler.compile(raw,text,CLOCK).path("action").asText()).isEqualTo("SELECTED");
+        assertThatThrownBy(() -> VietnameseEvidenceCompiler.compile(raw,text,CLOCK)).isInstanceOf(IllegalArgumentException.class);
     }
     @ParameterizedTest @CsvSource(delimiter='|',value={
             "Tìm khách sạn Huế giá tham khảo dưới hai triệu|PRICE|giá tham khảo dưới hai triệu|FIND_HOTEL",
@@ -115,7 +115,7 @@ class VietnameseEvidenceCompilerTest {
             String surface=witness.type().equals(type)?evidence:utterance.contains("Huế")?"Huế":"Đà Lạt";
             facts.addObject().put("type",witness.type()).put("text",surface);
         }
-        assertThat(VietnameseEvidenceCompiler.verify(raw,utterance,CLOCK).exact()).isTrue();
+        assertThat(VietnameseEvidenceCompiler.verify(raw,utterance,CLOCK).exact()).isEqualTo(!request.equals("ASK_SELECTED"));
         facts.removeAll(); assertThat(VietnameseEvidenceCompiler.verify(raw,utterance,CLOCK).exact()).isFalse();
     }
     static Stream<Arguments> corpus() throws Exception {
@@ -124,6 +124,12 @@ class VietnameseEvidenceCompilerTest {
     }
     @ParameterizedTest @MethodSource("corpus") void deterministicComparatorPreservesFrozenBusinessOracle(String id,String text,com.fasterxml.jackson.databind.JsonNode expected) {
         var actual=VietnameseEvidenceCompiler.deterministic(text,CLOCK);
+        if (expected.path("action").asText().equals("SELECTED")) {
+            assertThat(actual.path("action").asText()).isEqualTo("CLARIFY");
+            assertThat(actual.path("fields").isEmpty()).isTrue();
+            assertThat(actual.path("reference").asText()).isEmpty();
+            return;
+        }
         assertThat(GeminiEvaluationDataset.semantic(actual)).as(id).isEqualTo(GeminiEvaluationDataset.semantic(expected));
     }
 }
