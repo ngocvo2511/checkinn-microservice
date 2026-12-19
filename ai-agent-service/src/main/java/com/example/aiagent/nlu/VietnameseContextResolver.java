@@ -91,17 +91,7 @@ public final class VietnameseContextResolver {
         // Phase 10 contract C1: the comparison grammar (inventory R026-R030 and its literals) is retired; a comparison sentence
         // asks again here (the question the grammar gave every comparison it could not read), and HYBRID v4 reads it as compare.
         if (ComparisonRouting.candidate(literal)) return ask("Bạn nêu đúng hai khách sạn và thuộc tính thực tế cần so sánh.");
-        var ordinal = match("(?:xem )?khach san (dau tien|thu nhat|thu hai|thu ba|thu [1-9][0-9]?)", text);
-        if (ordinal.matches()) {
-            int n = switch (ordinal.group(1)) { case "dau tien", "thu nhat" -> 0; case "thu hai" -> 1; case "thu ba" -> 2;
-                default -> Integer.parseInt(ordinal.group(1).substring(4)) - 1; };
-            return new Resolution(Map.of(), false, false, PolicyExecutor.Intent.DETAIL, n, null, null);
-        }
-        var selected = ReadIntentRouting.selectedIntent(literal);
-        if (selected == null && text.matches("(?:xem )?khach san (?:nay|vua chon)")) selected = PolicyExecutor.Intent.DETAIL;
-        if (selected == null && text.matches("(?:xem )?phong (?:nay|vua xem|vua chon)")) selected = PolicyExecutor.Intent.ROOM_DETAIL;
-        if (selected != null) return new Resolution(Map.of(), false, false, selected, null, null, null);
-        if (ReadIntentRouting.selectedReferenceCandidate(literal)) return ask("Bạn chọn khách sạn hoặc phòng từ kết quả còn hiệu lực trước khi xem.");
+        // C2: unresolved card and selection questions fall through to clarification and HYBRID v4.
         // Phase 10 step 3 batch 2: the reset sentences (inventory R118) are no longer read here; they ask again, and
         // HYBRID v4 reads them as action RESET (AgentOrchestrator.reset clears the same slots with the same question).
         // A short numeric reply has authority only for one exact current question; never confirmation.

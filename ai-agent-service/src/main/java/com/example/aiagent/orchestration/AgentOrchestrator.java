@@ -532,15 +532,11 @@ public final class AgentOrchestrator implements AutoCloseable {
             new VietnameseContextResolver.Resolution(Map.of(), false, false, null, null, null, null, false);
     /** The regex grammar did not fully understand a plain criteria sentence (no selection or comparison). */
     static boolean hybridCandidate(VietnameseContextResolver.Resolution resolved, String message, boolean v4) {
-        // Selected-target and comparison references stay with the trusted deterministic reference grammar when it
-        // understood them. Before v4-r3 the contract could not express them, so a model call there could only cost
-        // budget; v4-r3 (item references) may read the ones the grammar asked about, and code maps them to cards.
-        // Phase 10 step 3 batch 2: the resolver no longer reads reset sentences (R118), so it never returns a reset.
-        // Phase 10 contract C1: nor comparisons (R026-R030) or relative date shifts (R124/R127): they ask, and v4 reads them.
+        // C2: the reference grammar is retired. Preserve the pre-v4 comparison guard.
         String literal = VietnameseExtraction.literalUtterance(message);
         return resolved.clarification() != null && resolved.selectedIntent() == null && resolved.hotelOrdinal() == null
                 && resolved.comparison() == null
-                && (v4 || !ReadIntentRouting.selectedReferenceCandidate(literal) && !ComparisonRouting.candidate(literal));
+                && (v4 || !ComparisonRouting.candidate(literal));
     }
     private void hybridOutcome(String outcome) { meters.counter("agent.nlu.hybrid", "outcome", outcome).increment(); }
     /** UI turn labels and result-card lines are never history for the model. */
@@ -717,7 +713,7 @@ public final class AgentOrchestrator implements AutoCloseable {
         return span.substring(start, end);
     }
     private static boolean mentionsAnotherCard(String message, int ordinal, ResultSetReferences results) {
-        String sentence = " " + VietnameseParser.normalize(message).replace('!', ' ').replace('?', ' ').replace('.', ' ').replace(',', ' ') + " ";
+        String sentence = " " + ReadIntentRouting.selectedReferenceCandidate(message).replace(',', ' ') + " ";
         for (var card : results.entries()) {
             String name = VietnameseParser.normalize(card.name());
             if (card.ordinal() != ordinal && !name.isBlank() && sentence.contains(" " + name + " ")) return true;
@@ -1036,15 +1032,13 @@ public final class AgentOrchestrator implements AutoCloseable {
                 if (nluClarification == null) nluClarification = new GroundingGate.Answer("NLU_CLARIFICATION",
                         "Bạn chọn đúng hai khách sạn từ kết quả vừa xem và nêu giá hoặc đánh giá cần so sánh; tiêu chí khác chưa được xác minh.", List.of());
             }
-            var route = ReadIntentRouting.selectedIntent(utterance);
-            automaticBrowse = !comparing && route == null && ReadIntentRouting.automaticBrowseCandidate(utterance);
-            var proposal = route == null && !comparing ? PARSER.extract(utterance, clock)
+            automaticBrowse = !comparing && ReadIntentRouting.automaticBrowseCandidate(utterance);
+            var proposal = !comparing ? PARSER.extract(utterance, clock)
                     : new ExtractionProposal(ExtractionProposal.Intent.CLARIFY, Map.of(), null);
             if (extraction) {
                 var action = extracted.action();
                 if (action != VietnameseExtraction.Action.CLARIFY
                         && (comparing ? action != VietnameseExtraction.Action.COMPARISON
-                        : route != null ? action != VietnameseExtraction.Action.SELECTED
                         : action != VietnameseExtraction.Action.CRITERIA))
                     throw new IllegalArgumentException("Uncorroborated route");
                 proposal = VietnameseExtraction.corroborate(extracted, proposal, request.message());
@@ -1057,12 +1051,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                         ? "UNVERIFIED_CLAIM" : "NLU_CLARIFICATION", proposal.clarification(), List.of());
             var intent = proposal.intent() == ExtractionProposal.Intent.BROWSE
                     ? PolicyExecutor.Intent.BROWSE : PolicyExecutor.Intent.SEARCH;
-            var targetScope = route == null ? new PolicyExecutor.Scope(intent, null, null)
-                    : previous.selection() == null ? null : previous.selection().scope(previous, route, clock).orElse(null);
-            if (targetScope == null) {
-                targetScope = new PolicyExecutor.Scope(route, null, null);
-                nluClarification = new GroundingGate.Answer("SELECTION_REQUIRED", "Bạn cần chọn mục từ dữ liệu công khai còn hiệu lực qua ứng dụng trước khi xem thông tin này.", List.of());
-            }
+            var targetScope = new PolicyExecutor.Scope(intent, null, null);
             var next = new Request(request.conversationId(), request.expectedRevision(), "Yêu cầu READ tiếng Việt",
                     targetScope, proposal.patch(true), request.cancelled());
             return new TurnPlan(next, nluClarification, comparison, automaticBrowse, false, false, null, false);

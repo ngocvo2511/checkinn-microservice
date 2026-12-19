@@ -25,8 +25,8 @@ class RegexBatch2InventoryTest(unittest.TestCase):
             with output.open(encoding="utf-8") as stream:
                 rows = list(csv.DictReader(stream, delimiter="\t"))
         # Batch 2 left 266 (C=62); contract C1 then removes eight more (see test_regex_c1.py).
-        self.assertEqual(258, len(rows), "origin/master ceed8350 has 268; batch 2 removes two sites, contract C1 eight")
-        self.assertEqual(55, sum(row["group"] == "C" for row in rows), "origin/master C=64; batch 2 C=62; contract C1 C=55")
+        self.assertEqual(246, len(rows), "origin/master ceed8350 has 268; batch 2 removes two sites, contract C1 eight, C2 twelve")
+        self.assertEqual(44, sum(row["group"] == "C" for row in rows), "origin/master C=64; batch 2 C=62; contract C1 C=55, C2 C=44")
         regexes = {row["regex"] for row in rows}
         for retired in ("tim lai tu dau|bat dau tim khach san moi|xoa cac tieu chi tim kiem truoc",
                         "(giam|tang) muc gia (toi da|toi thieu)"):
