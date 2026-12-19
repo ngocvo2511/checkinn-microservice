@@ -64,6 +64,28 @@ class HybridV4ContractC1Test {
         assertThat(detailsRead(result)).containsExactly(H, H2);
         assertThat(f.store.findById("two").orElseThrow().selection()).isNull(); // a comparison never selects
     }
+    /**
+     * Offline replay of the batch 2 probe (PROBE2-015, -016): the SORT net lets a name pair through the validator, but a name that
+     * is not on the page, or one card named twice, is no pair of shown cards: asked again, nothing READ, nothing selected.
+     */
+    @Test void aNamePairThatIsNotTwoShownCardsAsksWithoutReading() {
+        String shown = "Synthetic " + H.charAt(0);
+        var pairs = List.of(List.of(shown, "Synthetic Zq"), List.of(shown, shown));
+        for (int i = 0; i < pairs.size(); i++) {
+            String id = "names" + i, first = pairs.get(i).get(0), second = pairs.get(i).get(1);
+            long revision = browsed(id, card(H, 3, "800000"), card(H2, 3, "1000000"));
+            String sentence = "Khách sạn \"" + first + "\" hay \"" + second + "\" rẻ hơn";
+            String draft = "{\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"compare\":[" + nameRef(first) + "," + nameRef(second)
+                    + "],\"unsupported\":[{\"span\":\"rẻ hơn\",\"category\":\"SORT\"}]}";
+            int http = f.http.get(), calls = f.model.get();
+            var result = f.hybridV4(s -> draft).turnVietnameseWithContext(id, revision, sentence, new AtomicBoolean());
+            assertThat(f.model.get()).as(sentence).isEqualTo(calls + 1);
+            assertThat(result.answer().category()).as(sentence).isIn("NLU_CLARIFICATION", "SELECTION_REQUIRED");
+            assertThat(f.http.get()).as(sentence).isEqualTo(http);
+            assertThat(detailsRead(result)).isEmpty();
+            assertThat(f.store.findById(id).orElseThrow().selection()).isNull();
+        }
+    }
     @Test void firstTwoOfFourCardsAreCardsOneAndTwo() {
         long revision = browsed("four", card(H, 3, "800000"), card(H2, 3, "1000000"), card(H3, 3, "1200000"), card(H4, 3, "1300000"));
         var result = compare("four", revision, "so sánh 2 khách sạn đầu tiên giúp mình");
