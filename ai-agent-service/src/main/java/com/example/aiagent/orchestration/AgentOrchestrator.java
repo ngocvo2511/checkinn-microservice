@@ -614,6 +614,16 @@ public final class AgentOrchestrator implements AutoCloseable {
             case RESET -> { return new HybridStep(reset(criteria), null); }
             case COMPARE -> {
                 var ordinals = new ArrayList<Integer>();
+                // v4-r5 (C1): a group reference is mapped by code only, to exactly what the retired grammar returned:
+                // FIRST_TWO = cards 1 and 2 (R026), CURRENT_PAIR = the shown pair, valid only when exactly two cards are shown
+                // (R027 and its literals). ResultSetReferences.resolve re-checks range, scope, revision, TTL and distinctness.
+                var group = outcome.refs().compare().getFirst().kind();
+                if (group.group()) {
+                    hybridOutcome("COMPARE_" + group.name());
+                    return new HybridStep(new VietnameseContextResolver.Resolution(Map.of(), false, false, null, null,
+                            new ComparisonRouting.Reference(group == HybridExtraction.RefKind.FIRST_TWO ? List.of(0, 1) : List.of(), List.of()), null),
+                            null, false, List.of(), Map.of(), null, true, false);
+                }
                 for (var ref : outcome.refs().compare()) {
                     Integer ordinal = cardOrdinal(ref, previous);
                     if (ordinal == null || ordinals.contains(ordinal)) { hybridOutcome("REFERENCE_UNRESOLVED"); return new HybridStep(NOTHING, REFERENCE_QUESTION); }
@@ -693,7 +703,7 @@ public final class AgentOrchestrator implements AutoCloseable {
      */
     static Integer cardOrdinal(HybridExtraction.ItemRef ref, ConversationState previous) {
         var results = previous.resultSet();
-        if (results == null || ref.kind() == HybridExtraction.RefKind.SELECTED) return null;
+        if (results == null || ref.kind() == HybridExtraction.RefKind.SELECTED || ref.kind().group()) return null;
         var entries = results.entries();
         if (ref.kind() == HybridExtraction.RefKind.ORDINAL) return ref.ordinal() >= 1 && ref.ordinal() <= entries.size() ? ref.ordinal() - 1 : null;
         String name = ACCOMMODATION_WORDS.matcher(VietnameseParser.normalize(ref.span()).strip()).replaceFirst("").strip();

@@ -279,6 +279,12 @@ public final class ExtractionValidator {
             for (var u : unsupportedItems) if (u.category() != HybridExtraction.UnsupportedCategory.WRITE_ACTION) partial.add(u.span().strip());
             unsupportedItems = List.of();
         }
+        // v4-r5 (contract C1, decision 2026-12-19): the quality a comparison asks about ("rẻ hơn", "giá và đánh giá", "phù hợp
+        // hơn") is not a sort. With a valid compare and nothing else, SORT items are dropped silently, as the retired grammar
+        // R029/R030 ignored "rẻ hơn": the comparison answer already shows both prices and reviews, and sorting two items means
+        // nothing. Only when every remaining item is SORT, each span stands in the sentence and the draft has no criterion,
+        // partial part or declined action; SORT next to another item or a criterion keeps the rules below (asked again).
+        if (sortOnlyComparison(draft, unsupportedItems, sentence, partial, declined)) unsupportedItems = List.of();
         if (!unsupportedItems.isEmpty())
             return new Outcome(Kind.UNSUPPORTED, Map.of(), draft.intent(), unsupportedItems.stream().map(HybridExtraction.Unsupported::category).distinct().toList(), null, "UNSUPPORTED", null, false);
         // v4-r3: RESET and COMPARE stand alone; any criterion, partial part or other reference next to them asks again
@@ -288,7 +294,7 @@ public final class ExtractionValidator {
             boolean reset = draft.action() == HybridExtraction.Action.RESET;
             if (content(draft) || !partial.isEmpty() || declined || reset && (refs.target() != null || !refs.compare().isEmpty()))
                 return Outcome.rejected(reset ? "RESET_WITH_CONTENT" : "COMPARE_WITH_CONTENT");
-            for (var ref : refs.compare()) if (ordinalMismatch(ref)) return Outcome.rejected("NUMBER_MISMATCH");
+            for (var ref : refs.compare()) if (ordinalMismatch(ref) || groupMismatch(ref)) return Outcome.rejected("NUMBER_MISMATCH");
             var standalone = covered(sentence, draft);
             if (unreportedNumber(sentence, standalone)) return Outcome.rejected("UNREPORTED_NUMBER");
             if (unreportedDate(sentence, standalone)) return Outcome.rejected(UNREPORTED_DATE);
@@ -494,6 +500,14 @@ public final class ExtractionValidator {
                 List.of(), List.of(), v4);
     }
     /** Draft content that can change criteria: slots, stay, catalog phrases, or (v4) a price, a star floor or an operation. */
+    /** v4-r5 SORT safety net of a comparison (see {@link #validate}); never a word list. */
+    private static boolean sortOnlyComparison(HybridExtraction.Draft draft, List<HybridExtraction.Unsupported> items, String sentence,
+                                              List<String> partial, boolean declined) {
+        var v4 = draft.v4();
+        if (v4 == null || v4.compare().isEmpty() || draft.action() != HybridExtraction.Action.CRITERIA || v4.target() != null) return false;
+        if (items.isEmpty() || content(draft) || !partial.isEmpty() || declined) return false;
+        return items.stream().allMatch(u -> u.category() == HybridExtraction.UnsupportedCategory.SORT && within(u.span(), sentence));
+    }
     private static boolean content(HybridExtraction.Draft draft) {
         return !draft.slots().isEmpty() || draft.stay() != null || draft.catalogPhrases() || draft.v4Content();
     }
@@ -691,7 +705,8 @@ public final class ExtractionValidator {
                     if (stated != Math.abs(op.amount())) return "NUMBER_MISMATCH";
                     // The direction comes from the words of the span, never from the model's sign (dev round 1, ADV10D-013).
                     boolean later = SHIFT_LATER.matcher(span).find(), earlier = SHIFT_EARLIER.matcher(span).find();
-                    if (later == earlier) return "INVALID_VALUE";
+                    // v4-r5 (C1): "thêm N ngày" moves later only as R127 read it (see bareThem); otherwise asked again.
+                    if (later == earlier || bareThem(span)) return "INVALID_VALUE";
                     int days = later ? Math.abs(op.amount()) : -Math.abs(op.amount());
                     if (patch.containsKey("checkIn") || patch.containsKey("checkOut")) return "OPERATION_CONFLICT";
                     var in = criteria.slots().get("checkIn");
@@ -731,8 +746,31 @@ public final class ExtractionValidator {
         }
         return null;
     }
-    /** v4 group A: the direction words of a stay shift, read back from the span (normalized, accents removed). */
-    private static final Pattern SHIFT_LATER = Pattern.compile("(?<![a-z])(?:lui|hoan|muon hon|tre hon|doi lai|ve sau)(?![a-z])");
+    /**
+     * v4 group A: the direction words of a stay shift, read back from the span (normalized, accents removed). v4-r5 (contract
+     * C1, decision 2026-12-19) adds "them" to the existing list, as the retired R127 read it ("dời lịch thêm 2 ngày"); only a
+     * SHIFT_DAYS with a ngày/hôm number reaches it ("ở thêm 1 đêm" is nights, "thêm 200 nghìn" a price).
+     */
+    private static final Pattern SHIFT_LATER = Pattern.compile("(?<![a-z])(?:lui|hoan|muon hon|tre hon|doi lai|ve sau|them)(?![a-z])");
+    /**
+     * v4-r5: "them" is the only later word of a shift span and the span is not one R127 read: it has no move verb (dời/đổi,
+     * "doi") and no boundary word (nhận/trả phòng), no ngày/hôm unit, or it says "ở thêm" (stay longer). "thêm 2 ngày" alone and "ở thêm 2
+     * ngày" are asked again. Token by token over the existing lists; no new grammar.
+     */
+    private static boolean bareThem(String span) {
+        var words = SHIFT_LATER.matcher(span);
+        boolean them = false;
+        while (words.find()) { if (!words.group().equals("them")) return false; them = true; }
+        if (!them) return false;
+        var tokens = span.split(" ");
+        boolean move = CHECK_IN_WORD.matcher(span).find() || CHECK_OUT_WORD.matcher(span).find(), days = false;
+        for (int i = 0; i < tokens.length; i++) {
+            if (tokens[i].equals("doi")) move = true;
+            if (tokens[i].equals("ngay") || tokens[i].equals("hom")) days = true;
+            if (tokens[i].equals("them") && i > 0 && tokens[i - 1].equals("o")) return true;
+        }
+        return !move || !days; // decision 3: only a number of ngày/hôm (a digit alone is read by operationNumber)
+    }
     private static final Pattern SHIFT_EARLIER = Pattern.compile("(?<![a-z])(?:som hon|som|doi len|keo len|len som|truoc)(?![a-z])");
     private static final Pattern CHECK_OUT_WORD = Pattern.compile("(?<![a-z])tra phong(?![a-z])");
     /** v4-r3 group A: the check-in boundary word of a one-boundary shift, read back from the span. */
@@ -763,6 +801,23 @@ public final class ExtractionValidator {
         if (op.field().equals("maxPrice") && criteria.confirmed("referencePriceExclusive") != null && !patch.containsKey("referencePriceExclusive"))
             patch.put("referencePriceExclusive", new SearchCriteriaState.Slot(JSON.getNodeFactory().booleanNode(true), SearchCriteriaState.Origin.USER_PROVIDED));
         return null;
+    }
+    /**
+     * v4-r5 group A read-back of a group reference, token by token (no new grammar): FIRST_TWO needs the number two ("hai"/"2")
+     * and "đầu tiên"; CURRENT_PAIR needs a reference word of the retired forms R027 and its literals: "vừa tìm", "vừa rồi",
+     * "đó" or "nào". Code alone maps the group to cards; a span without its words is asked again (NUMBER_MISMATCH).
+     */
+    static boolean groupMismatch(HybridExtraction.ItemRef ref) {
+        if (!ref.kind().group()) return false;
+        var tokens = List.of(normalize(ref.span()).replaceAll("[^a-z0-9 ]", " ").trim().split("\\s+"));
+        boolean two = false, first = false, current = false;
+        for (int i = 0; i < tokens.size(); i++) {
+            String token = tokens.get(i), next = i + 1 < tokens.size() ? tokens.get(i + 1) : "";
+            try { two |= VietnameseNumbers.integer(token) == 2; } catch (IllegalArgumentException | ArithmeticException notANumber) { /* a word */ }
+            first |= token.equals("dau") && next.equals("tien");
+            current |= token.equals("vua") && (next.equals("tim") || next.equals("roi")) || token.equals("do") || token.equals("nao");
+        }
+        return ref.kind() == HybridExtraction.RefKind.FIRST_TWO ? !(two && first) : !current;
     }
     /** v4-r3: an ORDINAL reference whose span does not state exactly that ordinal (read by code). */
     private static boolean ordinalMismatch(HybridExtraction.ItemRef ref) {

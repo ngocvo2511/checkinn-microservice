@@ -34,7 +34,7 @@ class HybridV4R4FewShotTest {
     }
 
     @Test void revisionAndExampleSet() {
-        assertThat(HybridExtraction.PROMPT_REVISION_V4).isEqualTo("v4-r4");
+        assertThat(HybridExtraction.PROMPT_REVISION_V4).isEqualTo("v4-r5"); // contract C1 keeps every v4-r4 example and adds four
         assertThat(examples().keySet()).containsExactly(
                 "tầm 1tr2/đêm ở Đà Nẵng", "từ 500 đến 700 nghìn/đêm ở Vũng Tàu", "à nhầm, Hội An chứ không phải Huế",
                 "thêm 1 người lớn nữa nha", "bỏ điều kiện 4 sao đi", "Vũng Tàu thứ 7 này ở 2 đêm", "chỗ đó có hồ bơi không",
@@ -43,7 +43,10 @@ class HybridV4R4FewShotTest {
                 "à không phải 2 người lớn mà là 3", "sửa lại: trả phòng 29/3/2027", "ngày trả phòng lùi thêm 2 ngày",
                 "à quên, nhà mình có thêm 1 bé nữa", "ở đây có phòng gym không", "phòng đã đặt ở Cần Thơ mình không đi nữa",
                 "hạ giá tối đa xuống 1,5 triệu/đêm", "không, 2 phòng thôi",
-                "Khách sạn Hôm Nay ở Huế có gì hay");
+                "Khách sạn Hôm Nay ở Huế có gì hay",
+                // v4-r5 (contract C1): compare-shift-dev-v1 examples
+                "so sánh giá của khách sạn số 2 với số 1 xem cái nào đắt hơn", "so sánh 2 khách sạn đầu tiên giúp mình",
+                "hai cái vừa rồi cái nào tốt hơn", "đổi lịch thêm 3 ngày nhé");
     }
     @Test void everyExampleIsAValidV4ObjectInSchemaOrder() throws Exception {
         var schema = JSON.readTree(HybridExtraction.schemaV4());
