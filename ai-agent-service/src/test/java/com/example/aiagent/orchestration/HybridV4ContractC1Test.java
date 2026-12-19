@@ -86,6 +86,16 @@ class HybridV4ContractC1Test {
             assertThat(f.store.findById(id).orElseThrow().selection()).isNull();
         }
     }
+    /** Dev run 2026-12-19 (C1D-003): the model may keep the user's quotes in a NAME span; the pair is still cards 1 and 2. */
+    @Test void quotedNamesInANamePairStillCompareTheTwoCards() {
+        long revision = browsed("quoted", card(H, 3, "800000"), card(H2, 3, "1000000"));
+        String sentence = "Khách sạn \"Synthetic 1\" hay \"Synthetic 2\" cái nào rẻ hơn";
+        String draft = "{\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"compare\":[" + nameRef("\\\"Synthetic 1\\\"") + "," + nameRef("\\\"Synthetic 2\\\"") + "]}";
+        var result = f.hybridV4(s -> draft).turnVietnameseWithContext("quoted", revision, sentence, new AtomicBoolean());
+        assertThat(result.answer().category()).as(result.answer().message()).isIn("GROUNDED", "COMPARISON_PARTIAL");
+        assertThat(detailsRead(result)).containsExactly(H, H2);
+        assertThat(f.store.findById("quoted").orElseThrow().selection()).isNull();
+    }
     @Test void firstTwoOfFourCardsAreCardsOneAndTwo() {
         long revision = browsed("four", card(H, 3, "800000"), card(H2, 3, "1000000"), card(H3, 3, "1200000"), card(H4, 3, "1300000"));
         var result = compare("four", revision, "so sánh 2 khách sạn đầu tiên giúp mình");

@@ -702,12 +702,22 @@ public final class AgentOrchestrator implements AutoCloseable {
      * v4-r3: the zero-based card an ORDINAL or NAME reference points at, from the cards rendered this session; null when out of
      * range, no result set, or a name matching not exactly one card. Scope, revision and TTL are re-checked by the READ path.
      */
+    /**
+     * C1 (dev run 2026-12-19, C1D-003): a NAME span may keep the user's quotes ("\"Synthetic A\""); with R029 retired, the
+     * quotes around the name are dropped here, character by character (no regular expression), before matching a card.
+     */
+    static String unquoted(String span) {
+        int start = 0, end = span.length();
+        while (start < end && (Character.isWhitespace(span.charAt(start)) || "\"“”'".indexOf(span.charAt(start)) >= 0)) start++;
+        while (end > start && (Character.isWhitespace(span.charAt(end - 1)) || "\"“”'".indexOf(span.charAt(end - 1)) >= 0)) end--;
+        return span.substring(start, end);
+    }
     static Integer cardOrdinal(HybridExtraction.ItemRef ref, ConversationState previous) {
         var results = previous.resultSet();
         if (results == null || ref.kind() == HybridExtraction.RefKind.SELECTED || ref.kind().group()) return null;
         var entries = results.entries();
         if (ref.kind() == HybridExtraction.RefKind.ORDINAL) return ref.ordinal() >= 1 && ref.ordinal() <= entries.size() ? ref.ordinal() - 1 : null;
-        String name = ACCOMMODATION_WORDS.matcher(VietnameseParser.normalize(ref.span()).strip()).replaceFirst("").strip();
+        String name = unquoted(ACCOMMODATION_WORDS.matcher(unquoted(VietnameseParser.normalize(ref.span()))).replaceFirst(""));
         if (name.length() < 3) return null;
         var matches = entries.stream().filter(e -> (" " + VietnameseParser.normalize(e.name()) + " ").contains(" " + name + " ")).toList();
         return matches.size() == 1 ? matches.getFirst().ordinal() : null;

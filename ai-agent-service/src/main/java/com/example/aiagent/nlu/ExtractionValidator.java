@@ -810,7 +810,8 @@ public final class ExtractionValidator {
     /**
      * v4-r5 group A read-back of a group reference, token by token (no new grammar): FIRST_TWO needs the number two ("hai"/"2")
      * and "đầu tiên"; CURRENT_PAIR needs a reference word of the retired forms R027 and its literals: "vừa tìm", "vừa rồi",
-     * "đó" or "nào". Code alone maps the group to cards; a span without its words is asked again (NUMBER_MISMATCH).
+     * "đó" or "nào", or (dev run 2026-12-19, C1D-015) the demonstrative "này" ("hai cái này"). Code alone maps the group to
+     * cards, and only when exactly two are shown; a span without its words is asked again (NUMBER_MISMATCH).
      */
     static boolean groupMismatch(HybridExtraction.ItemRef ref) {
         if (!ref.kind().group()) return false;
@@ -820,7 +821,7 @@ public final class ExtractionValidator {
             String token = tokens.get(i), next = i + 1 < tokens.size() ? tokens.get(i + 1) : "";
             try { two |= VietnameseNumbers.integer(token) == 2; } catch (IllegalArgumentException | ArithmeticException notANumber) { /* a word */ }
             first |= token.equals("dau") && next.equals("tien");
-            current |= token.equals("vua") && (next.equals("tim") || next.equals("roi")) || token.equals("do") || token.equals("nao");
+            current |= token.equals("vua") && (next.equals("tim") || next.equals("roi")) || token.equals("do") || token.equals("nao") || token.equals("nay");
         }
         return ref.kind() == HybridExtraction.RefKind.FIRST_TWO ? !(two && first) : !current;
     }

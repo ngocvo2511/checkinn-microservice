@@ -84,7 +84,7 @@ class HybridV4R5ContractTest {
             "FIRST_TWO|hai khách sạn đầu tiên|false", "FIRST_TWO|2 khách sạn đầu tiên|false", "FIRST_TWO|hai cái đầu tiên|false",
             "FIRST_TWO|khách sạn đầu tiên|true", "FIRST_TWO|hai khách sạn vừa tìm|true", "FIRST_TWO|ba khách sạn đầu tiên|true",
             "CURRENT_PAIR|hai khách sạn vừa tìm|false", "CURRENT_PAIR|hai khách sạn đó|false", "CURRENT_PAIR|hai khách sạn vừa rồi|false",
-            "CURRENT_PAIR|khách sạn nào|false", "CURRENT_PAIR|hai khách sạn|true", "CURRENT_PAIR|hai khách sạn đầu tiên|true",
+            "CURRENT_PAIR|khách sạn nào|false", "CURRENT_PAIR|hai cái này|false", "CURRENT_PAIR|hai khách sạn|true", "CURRENT_PAIR|hai khách sạn đầu tiên|true",
             "ORDINAL|thứ nhất|false", "NAME|Synthetic A|false"})
     void groupSpansAreReadBackByCode(HybridExtraction.RefKind kind, String span, boolean mismatch) {
         assertThat(ExtractionValidator.groupMismatch(new HybridExtraction.ItemRef(kind, kind == HybridExtraction.RefKind.ORDINAL ? 1 : null, span)))
