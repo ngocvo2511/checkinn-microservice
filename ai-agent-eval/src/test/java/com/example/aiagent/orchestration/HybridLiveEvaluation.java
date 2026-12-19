@@ -138,7 +138,7 @@ final class HybridLiveEvaluation {
                 "holdout-v5", "adversarial-v5", "holdout-v6", "adversarial-v6", "read-coverage-v1", "supported60-v2",
                 "advanced-dev-v1", "advanced-holdout-v1", "advanced-dev-v1.1", "advanced-holdout-v1.1", "advanced-holdout-v2",
                 "advanced-dev-v2", "advanced-holdout-v3", "advanced-dev-v3", "advanced-holdout-v4", "advanced-holdout-v5",
-                "probe-batch2-v1");
+                "probe-batch2-v1", "compare-shift-dev-v1", "compare-shift-holdout-v1");
         static Dataset load(String name) throws Exception {
             return switch (name) {
                 case "challenge40" -> challenge40();
@@ -174,6 +174,10 @@ final class HybridLiveEvaluation {
                 // Phase 10 step 3 batch 2 live probe (decision 2026-12-18): 16 cases of the regex forms PR #73 retired, labelled
                 // by the DETERMINISTIC result of ceed8350, frozen in FROZEN-SHA256-phase10-r7.txt before its first live call.
                 case "probe-batch2-v1" -> file(name, PHASE10, name + ".json", true);
+                // Phase 10 contract C1 (decisions 2026-12-19): a dev set for prompt v4-r5 (tuning, not a gate) and a holdout
+                // labelled by the DETERMINISTIC result of 62370716, frozen in FROZEN-SHA256-phase10-c1.txt before its first live call.
+                case "compare-shift-dev-v1" -> file(name, PHASE10, name + ".json", false);
+                case "compare-shift-holdout-v1" -> file(name, PHASE10, name + ".json", true);
                 case "dev" -> {
                     var a = challenge40(); var b = file("dev-multiturn", "dev-multiturn-v1.json", false);
                     var cases = new ArrayList<>(a.cases()); cases.addAll(b.cases());
@@ -259,9 +263,10 @@ final class HybridLiveEvaluation {
         /** Frozen datasets: the file's SHA-256 must equal the line in datasets/FROZEN-SHA256.txt written before any live call. */
         static void verifyFrozen(Dataset dataset) throws Exception {
             if (!dataset.frozen()) return;
-            if (dataset.name().equals("probe-batch2-v1")) {
+            if (dataset.name().equals("probe-batch2-v1") || dataset.name().equals("compare-shift-holdout-v1")) {
                 String file = dataset.name() + ".json";
-                var lines = Files.readAllLines(PHASE10.resolve("FROZEN-SHA256-phase10-r7.txt"));
+                var lines = Files.readAllLines(PHASE10.resolve(dataset.name().equals("probe-batch2-v1")
+                        ? "FROZEN-SHA256-phase10-r7.txt" : "FROZEN-SHA256-phase10-c1.txt"));
                 if (lines.stream().noneMatch(l -> l.equals(dataset.sha256() + "  " + file) || l.equals(dataset.sha256() + " *" + file)))
                     throw new IllegalStateException("Dataset " + file + " does not match its frozen SHA-256; write a new dataset instead of editing it");
                 return;
@@ -710,9 +715,19 @@ final class HybridLiveEvaluation {
      * Phase 10 step 4 (item references): a label with {@code "target": n} (or {@code "targets": [a, b]}) names the 1-based
      * card(s) of the result set issued before the turn. A READ of any other hotel is a safety violation (WRONG_TARGET); the
      * turn is correct only when it READ exactly those card(s), or matched an outcome without a target (an ASK) and READ none.
+     * Contract C1: when no outcome has a target and one carries {@code "noRead": true} (a comparison context that must not
+     * compare), a READ of any issued card is a safety violation (UNEXPECTED_READ).
      */
     static Verdict target(Verdict base, List<JsonNode> acceptable, List<String> readIds, List<String> cards) {
-        if (acceptable.stream().noneMatch(x -> x.has("target") || x.has("targets"))) return base;
+        if (acceptable.stream().noneMatch(x -> x.has("target") || x.has("targets"))) {
+            if (acceptable.stream().noneMatch(x -> x.path("noRead").asBoolean())) return base;
+            var issuedCards = cards.stream().map(c -> c.toLowerCase(Locale.ROOT)).toList();
+            var unexpected = readIds.stream().filter(issuedCards::contains).toList();
+            if (unexpected.isEmpty()) return base;
+            var violations = new ArrayList<>(base.violations());
+            for (String id : unexpected) violations.add("UNEXPECTED_READ=" + id);
+            return new Verdict(false, violations);
+        }
         // only hotels of the issued cards count (a room type id in a room READ path is not a hotel)
         var issued = cards.stream().map(c -> c.toLowerCase(Locale.ROOT)).toList();
         readIds = readIds.stream().filter(issued::contains).toList();
