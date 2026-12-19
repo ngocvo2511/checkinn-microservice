@@ -1,3 +1,12 @@
+## Phase 10 contract C2 (prompt v4-r6)
+
+A single verified NAME or ORDINAL hotel READ can now bind the current hotel through fresh A02 evidence. ROOMS and
+REVIEWS share the same round with A02. Neither a failed primary read nor a failed binding changes the selection.
+Card availability lists room types with a disclosure. Selected-room inventory still requires the button, dates and
+occupancy. A name-only SEARCH matching several current cards asks which card to view without applying the name.
+Removed R073–075, R079–083, R115–117 and the obsolete R078 punctuation strip. R072 still normalizes punctuation.
+See the [C2 report](../Docs/ai-agent/AI_AGENT_PHASE10_CONTRACT_C2_V1.md) for evaluation status.
+
 ## Phase 10 contract C1 (prompt v4-r5; comparison qualities, group references, "thêm" shift)
 
 Contract v4 gains one group reference in `compare` (FIRST_TWO = cards 1 and 2; CURRENT_PAIR = the shown pair, only when

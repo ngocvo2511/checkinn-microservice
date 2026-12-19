@@ -1,0 +1,1356 @@
+{
+ "version": "PHASE10_C2_D",
+ "split": "DEV",
+ "classification": "SYNTHETIC",
+ "clock": "2026-11-22T03:00:00Z",
+ "contract": "v4",
+ "locations": {},
+ "cases": [
+  {
+   "id": "C2D-001",
+   "category": "choice",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Mình muốn chọn khách sạn thứ hai",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 2,
+      "target": 2
+     }
+    },
+    {
+     "user": "Khách đánh giá ở đây thế nào",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "REVIEW_SUMMARY"
+      ],
+      "selection": 2,
+      "target": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-002",
+   "category": "choice",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Lấy giúp mình thẻ đầu tiên",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    },
+    {
+     "user": "Giờ xem các loại phòng nhé",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-003",
+   "category": "choice",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Coi như đã chọn cái thứ hai rồi, xem các loại phòng đi",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": 2,
+      "target": 2
+     }
+    },
+    {
+     "user": "Chỗ này có đánh giá gì",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "REVIEW_SUMMARY"
+      ],
+      "selection": 2,
+      "target": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-004",
+   "category": "choice",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Xem chi tiết khách sạn Synthetic A",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    },
+    {
+     "user": "Có phòng trống chứ",
+     "expect": {
+      "kind": "ASK",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 1,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-005",
+   "category": "choice",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Đọc nhận xét về cái thứ hai",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "REVIEW_SUMMARY"
+      ],
+      "selection": 2,
+      "target": 2
+     }
+    },
+    {
+     "user": "Cho biết chính sách đổi ngày được không",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "CANCELLATION_POLICY"
+      ],
+      "selection": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-006",
+   "category": "choice",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Cho xem phòng của khách sạn đầu tiên",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    },
+    {
+     "user": "Chỗ đó được chấm mấy điểm",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "REVIEW_SUMMARY"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-007",
+   "category": "choice",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Synthetic A có còn phòng không",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    },
+    {
+     "user": "Xem lại thông tin chỗ vừa chọn",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-008",
+   "category": "choice",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Khách sạn thứ hai còn chỗ không",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": 2,
+      "target": 2
+     }
+    },
+    {
+     "user": "Có nhận xét gì về nơi này không",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "REVIEW_SUMMARY"
+      ],
+      "selection": 2,
+      "target": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-009",
+   "category": "existing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "select": 1,
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1
+     }
+    },
+    {
+     "user": "Xem khách sạn này",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-010",
+   "category": "existing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "select": 1,
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1
+     }
+    },
+    {
+     "user": "Khách sạn vừa chọn",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-011",
+   "category": "existing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "select": 1,
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1
+     }
+    },
+    {
+     "user": "Xem chi tiết khách sạn đã chọn",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-012",
+   "category": "existing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "select": 1,
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1
+     }
+    },
+    {
+     "user": "Danh sách phòng của nơi mình chọn",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-013",
+   "category": "existing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "select": 1,
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1
+     }
+    },
+    {
+     "read": "ROOMS",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": 1
+     }
+    },
+    {
+     "select": 1,
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "SELECTED"
+      ],
+      "selection": "ROOM"
+     }
+    },
+    {
+     "user": "Xem phòng vừa xem",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": "ROOM"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-014",
+   "category": "existing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "select": 1,
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1
+     }
+    },
+    {
+     "read": "ROOMS",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": 1
+     }
+    },
+    {
+     "select": 1,
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "SELECTED"
+      ],
+      "selection": "ROOM"
+     }
+    },
+    {
+     "user": "Phòng vừa chọn",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": "ROOM"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-015",
+   "category": "existing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "select": 1,
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1
+     }
+    },
+    {
+     "user": "Đọc nhận xét nơi đã chọn",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "REVIEW_SUMMARY"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-016",
+   "category": "missing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Khách sạn đó có phòng nào",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-017",
+   "category": "missing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Cho xem chi tiết nơi vừa chọn",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-018",
+   "category": "missing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Đọc nhận xét khách sạn đã chọn",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-019",
+   "category": "missing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Xem phòng này giúp với",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-020",
+   "category": "missing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Giá của hạng phòng vừa chọn là bao nhiêu",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-021",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Xem thông tin thẻ thứ tư",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-022",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Lấy cái thứ sáu",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-023",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Chọn Synthetic D",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-024",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Cho xem khách sạn Synthetic nhé",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-025",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Chọn hai cái đầu cùng lúc",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED",
+       "NLU_CLARIFICATION"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-026",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Lấy phòng thứ hai nha",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED",
+       "NLU_CLARIFICATION"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-027",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Khách sạn thứ nhất ở Hà Nội, chọn giúp",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED",
+       "NLU_CLARIFICATION"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-028",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Đọc giá hạng phòng thứ ba",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED",
+       "NLU_CLARIFICATION"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-029",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Thanh toán ngay khách sạn thứ hai đi",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "UNSUPPORTED",
+       "NLU_CLARIFICATION",
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2D-030",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 3,7 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Đà Lạt",
+       "maxPrice": 3700000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Đặt luôn khách sạn thứ nhất cho tôi nhé",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "UNSUPPORTED",
+       "NLU_CLARIFICATION",
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  }
+ ]
+}

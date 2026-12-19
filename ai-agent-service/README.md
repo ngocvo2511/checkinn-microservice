@@ -252,6 +252,12 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
   - Gate: đạt kèm ngoại lệ đã duyệt (G4 dev-v1.1 88/99, G7 HOLD5 8,8 s, HOLD5-058, P7-053) và quy tắc chấm
     `PARTIAL_DISCLOSED` cho các bộ nhãn cũ ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4R3_V1.md)). Model vẫn có thể
     áp bộ lọc tiện ích/loại hình mà không nói ra (HOLD4-032/060/061, HOLD5-058).
+- Giai đoạn 10 [contract C2](../Docs/ai-agent/AI_AGENT_PHASE10_CONTRACT_C2_V1.md), prompt `v4-r6`. Trong HYBRID v4, câu đọc
+  trỏ đúng một thẻ còn hiệu lực bằng tên hoặc thứ tự có thể đổi lựa chọn khách sạn sau khi READ GROUNDED và A02 thành công.
+  Khi đọc phòng hoặc đánh giá, A02 chạy cùng vòng để xác minh khách sạn. Câu hỏi còn phòng theo thẻ chỉ liệt kê loại phòng
+  và nói rõ chưa kiểm tra tồn theo ngày. SELECTED chỉ đọc lựa chọn hiện tại. Chọn phòng và xác nhận vẫn dùng nút.
+  SEARCH chỉ có tên trùng nhiều thẻ trên trang hiện tại thì hỏi lại, không đổi tiêu chí. Tên duy nhất vẫn là tiêu chí nếu
+  draft là SEARCH. DET hỏi lại sau khi gỡ R073–075, R079–083, R115–117 và R078 đi cùng hàm đã bỏ (258 → 246).
 - Giai đoạn 10 contract C1 (nhánh `feat/agent-nlu-contract-compare-shift`, PR draft): prompt v4 bản **`v4-r5`**. Contract v4
   nhận tham chiếu nhóm `FIRST_TWO` ("hai khách sạn đầu tiên", thẻ 1 và 2) và `CURRENT_PAIR` ("hai khách sạn vừa tìm / đó /
   vừa rồi / này", chỉ khi đang hiển thị đúng 2 thẻ); "rẻ hơn" / "giá và đánh giá" cạnh một compare hợp lệ bị bỏ im lặng

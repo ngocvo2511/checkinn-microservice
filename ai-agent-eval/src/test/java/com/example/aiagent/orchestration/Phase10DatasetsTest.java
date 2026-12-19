@@ -237,6 +237,24 @@ class Phase10DatasetsTest {
         }
     }
 
+    @Test void selectionC2SplitsAndPromptAreDisjoint() throws Exception {
+        var earlier = new HashSet<String>();
+        for (String name : HybridLiveEvaluation.Datasets.NAMES)
+            if (!name.startsWith("selection-")) earlier.addAll(sentences(name));
+        var dev = sentences("selection-dev-v1");
+        assertThat(intersection(dev, earlier)).isEmpty();
+        for (var line : com.example.aiagent.nlu.HybridExtraction.instructionV4().split("\\n")) {
+            int arrow = line.indexOf(" => {");
+            if (arrow > 0) {
+                String example = VietnameseParser.normalize(line.substring(0, arrow)).replaceAll("[.?!]+$", "").trim();
+                assertThat(dev).doesNotContain(example);
+            }
+        }
+        var tuning = HybridLiveEvaluation.Datasets.load("selection-dev-v1");
+        assertThat(tuning.frozen()).isFalse();
+        assertThat(tuning.cases()).hasSize(30);
+    }
+
     static Set<String> sentences(String name) throws Exception {
         var out = new HashSet<String>();
         for (var c : HybridLiveEvaluation.Datasets.load(name).cases())

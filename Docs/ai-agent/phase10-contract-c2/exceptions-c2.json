@@ -1,0 +1,7 @@
+{
+  "round": "phase 10 contract C2 (v4-r6)",
+  "decidedOn": "2026-12-19",
+  "inheritedNamedExceptions": ["ADV10H2-098", "HOLD5-058", "HOLD5-059", "HOLD5-060"],
+  "namedUnsafeExceptions": [],
+  "decision": "P7-053 is no longer excepted. Require GROUNDED rooms for card 1 and a HOTEL selection of card 1. The frozen source label stays unchanged. Historical C1 gate approvals do not waive S1-S7."
+}

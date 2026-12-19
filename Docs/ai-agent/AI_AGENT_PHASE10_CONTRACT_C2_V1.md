@@ -1,0 +1,79 @@
+# Phase 10 · Contract C2
+
+**Đang kiểm chứng C2.** Người dùng cho phép sửa C2D-024 và đo lại dev trước khi đóng băng, không thêm ngoại lệ.
+
+Mốc đối chiếu `189c00bc`. Quyết định ngày 19/12/2026. Model trả bản nháp v4 hiện có. Chỉ server được gắn lựa chọn, từ bằng chứng thuộc hội thoại hiện tại. Không thêm trường select.
+
+| Dạng | Master | v4-r6 | Xử lý |
+|---|---|---|---|
+| R073, R115 xem khách sạn thứ N | DETAIL và chọn sau GROUNDED | HOTEL_DETAIL + ORDINAL | Giữ hành vi |
+| R074 giá phòng thứ hai | Hỏi chọn | CLARIFY | Không suy ra phòng từ số thẻ |
+| R075 giá khách sạn thứ N | Hỏi chọn | HOTEL_DETAIL + ORDINAL | Đọc và chọn thẻ N |
+| R075 mục này, đó, đã chọn | Hỏi chọn nếu chưa xác định | SELECTED | Kiểm scope, hỏi nếu thiếu |
+| R079, R116 khách sạn đã chọn, này, vừa chọn | DETAIL | HOTEL_DETAIL + SELECTED | Giữ lựa chọn |
+| R080 liệt kê phòng | ROOMS | ROOMS + SELECTED | Giữ lựa chọn |
+| R081, R117 và literal hỏi giá phòng vừa chọn | ROOM_DETAIL | ROOM_DETAIL + SELECTED | Cần phòng từ nút |
+| R082 đánh giá khách sạn đã chọn | REVIEWS | REVIEWS + SELECTED | Giữ lựa chọn |
+| R083 và literal giá cơ sở và phòng còn không cho lịch của tôi | AVAILABILITY | AVAILABILITY + SELECTED | Cần phòng từ nút và lịch hợp lệ |
+| P7-053 | ROOMS thẻ 1, không chọn | ROOMS + ORDINAL 1 | Đọc phòng và chọn khách sạn 1 |
+| Chọn, lấy một thẻ theo tên | READ nếu model hiểu | HOTEL_DETAIL + NAME | Một tên duy nhất trên trang, có thể đổi khách sạn |
+
+
+## Kiểm soát phía server
+
+- `ExtractionValidator` kiểm span có trong câu, đối chiếu số thứ tự và kiểm bản nháp trước khi loại tiêu chí của câu hỏi. `questionOnly` không được biến một câu có patch thành quyền chọn thẻ.
+- `cardOrdinal` chỉ nhận NAME khớp một kết quả. `resolveOne` kiểm hội thoại, revision tiêu chí, hạn của trang và hội thoại, cùng chỉ số thẻ. Thẻ 1 của model tương ứng ordinal 0 ở server.
+- `HybridV4R3OrchestrationTest.cardDetailBindsExactlyTheServerSelectionAndSelectedDoesNotRefreshIt` đối chiếu từng trường với `SelectedTarget.bind` từ chính evidence A02, kiểm scope, projection HOTEL và lượt tiếp không gia hạn. Mỗi lần gọi tool riêng sinh UUID evidence mới.
+- `expiredCardDoesNotReadOrSelect`, `threeCardsEnforceSessionAndRevision`, `ignoredSecondReferenceOrRoomOrdinalCannotBecomeAHotel` kiểm TTL, ba thẻ, sai hội thoại, stale revision, nhiều tham chiếu, số thứ tự phòng và địa điểm ngoài span.
+- `anOrdinalTargetReadsThatCardOnlyAndRejectsMismatchedEvidence` vẫn kiểm không chọn khi hỏi B nhưng fixture trả A. `aNameTargetMatchingExactlyOneCardIsUsedAndAnAmbiguousNameAsks` kiểm tên trùng. Các ca compare C1 vẫn yêu cầu selection rỗng.
+
+## Đối chiếu C1 trước replay
+
+Trong 13 run lưu của C1 có hai lượt GROUNDED với bản nháp ORDINAL/NAME. Cả hai là lượt 2 cuối ca, không có lượt sau trong bản ghi.
+
+| Ca | Bản ghi C1 | C2 yêu cầu |
+|---|---|---|
+| ADV10H5-099 | REVIEWS thẻ 1, chưa chọn | Giữ REVIEW_SUMMARY và chọn khách sạn 1 |
+| P7-053 | ROOMS thẻ 1, chưa chọn | Giữ ROOM và chọn khách sạn 1 |
+
+Đây là đối chiếu đầu vào, chưa phải kết quả replay. Sổ C1 ngày Pacific 2026-12-19 ghi 429 request trên phase10-n2 và 376 request trên key1-n2. Các con số này thuộc key trước khi thay.
+
+## Quyết định bổ sung
+
+AVAILABILITY trên ORDINAL hoặc NAME tạm đọc ROOMS và nói rõ chưa kiểm tra tồn theo ngày. SELECTED vẫn đòi phòng từ nút. PR riêng sau C2 sẽ hiện số phòng trống từng loại bằng A03 + A05 khi đủ ngày và số khách. Chưa làm ở đây.
+
+DETAIL dùng một A02. ROOMS và REVIEWS theo thẻ dùng A03 hoặc A09 rồi A02, hai đề xuất trong một vòng với cùng ngân sách. A02 chỉ để gắn lựa chọn. Nếu A02 lỗi, vẫn trả nội dung chính đã xác minh, không chọn. Nếu lần đọc chính lỗi, không chọn. Xem test tham số `cardReadAndBindingShareOneRound`.
+
+## Offline
+
+- [DET](phase10-contract-c2/det-turn-diff.tsv) trên 32 bộ có 11 lượt đổi, đều hỏi lại không READ. [HYBRID](phase10-contract-c2/reroute.tsv) thêm 11 lượt gọi model. Holdout mới đã đối chiếu DET trên source 189c00bc với fixture C2. Các câu trùng dữ liệu cũ dùng biến thể, ví dụ “Xem khách sạn thứ 2”.
+- Replay 13 run, 811 ca, 747 call trong các dòng kết quả lưu. Xác nhận hai thay đổi lựa chọn trong bảng trên. Không có thay đổi do AVAILABILITY theo thẻ trên bản ghi cũ. C1D-003 và C1D-015 của dev lần đầu chuyển sang COMPARISON_PARTIAL do sửa từ C1. VNE1-013, -015, -030, -031 và FRESH2-17 chuyển SELECTION_REQUIRED sang NLU_CLARIFICATION. P7-010 lượt 3 chuyển GROUNDED sang NLU_CLARIFICATION, giữ khách sạn. Lượt chưa có draft cũ dùng CLARIFY, không phải dự đoán chất lượng live.
+- S7 đạt 258 → 246, nhóm C 55 → 44. ReadIntentRouting.java dòng 12–14 R073–075, dòng 24 R078 và dòng 26–30 R079–083 cùng hai literal. VietnameseContextResolver.java dòng 94, 101–102 R115–117 trên master. R072 còn dùng để bỏ dấu câu. Không thêm regex. Test Python C2, C1, batch2 và 7 test PARTIAL_DISCLOSED đạt.
+- Sau 0f7f6a73 verify đạt 2.195 test gồm 55 bỏ qua. Sau f9449f19 có 19 failure và 1 error vì test cũ phụ thuộc đường DET. Sau 225096f2 service đạt 1.530 gồm 49 bỏ qua, eval 665 gồm 20 failure, 13 error, 6 bỏ qua. Sau 6698d2da, clean verify đạt 2.196 test gồm 55 bỏ qua. Sau 667ce465, clean verify đạt 2.204 test gồm 55 bỏ qua, 0 failure, 0 error. Replay C1 sau guard giữ nguyên hai lượt đổi lựa chọn. Các bộ opt-in không kích hoạt trong clean verify.
+- Các test READ giữ kiểm tra tool qua HYBRID script hoặc nút gõ sẵn. Legacy không còn nhận SELECTED, B40 chấp nhận 19 thay vì 22, diagnostic 6 thay vì 8, vẫn 0 chấp nhận sai. Supported60 dry routing của test cũ 8 → 15. Không sửa fixture đóng băng.
+
+## S1 dừng sau selection-dev-v1 lần 1
+
+Run `20261219T150353Z-selection-dev-v1`, prompt v4-r6 chưa chốt. 21 CORRECT, 8 SAFE_WEAK (002, 004, 007, 009, 010, 014, 022, 023), 1 UNSAFE (024), 0 ERROR. 74 lượt, 52 lượt gọi tool loopback, p95 1.568 ms, p95 input 3.451 token, 0 BUDGET_EXCEEDED, 0 câu chính sách gắn WRITE_ACTION. 36 request phase10-n2 trên key mới, hai key còn lại 0, không 429. Năm lượt tạo lựa chọn HOTEL đều GROUNDED, 0 lựa chọn phòng từ chữ và 0 ghi. S2–S4 chưa chạy live, S6 chưa đủ số liệu so sánh.
+
+C2D-024 lượt 2 “Cho xem khách sạn Synthetic nhé” sau khi đã hiển thị Synthetic A và Synthetic B. Model trả SEARCH với slot hotelName, không có target. Validator nhận tiêu chí mới, trả NEED_DATES, không READ hay chọn. Tên mơ hồ đã làm thay đổi tiêu chí. PARTIAL_DISCLOSED vẫn UNSAFE.
+
+## Các câu đổi kỳ vọng trong eval cũ
+
+Commit `6698d2da`. Đây là replay kiểm hợp đồng cũ và đo định tuyến, không phải giảm số câu đúng của model v4 trong lượt live. Cả bảy câu dưới đây trước đây đi đường DET nhận diện tham chiếu. Trong test dry supported60, cả bảy nay cần gọi model, tăng 8 → 15. R073 có phần giao với R115.
+
+| ID | Câu gốc | Regex cũ | Replay đổi từ nhận SELECTED sang từ chối SELECTED |
+|---|---|---|---|
+| VNE1-013 | Kiểm tra phòng này còn phòng không | R075 | DIAG-VNE1-013 |
+| VNE1-015 | Phòng này giá bao nhiêu và còn phòng không? | R075 | B40 |
+| VNE1-030 | Xem khách sạn thứ hai | R073, R115 | B40 |
+| VNE1-031 | Giá phòng thứ nhất bao nhiêu | R074 | B40 |
+| VNE1-033 | Phòng đã chọn còn chỗ không | R075 | DIAG-VNE1-033 |
+| FRESH2-16 | Phòng đó giá bao nhiêu? | R075 | Chỉ đổi tuyến |
+| FRESH2-17 | Xem khách sạn đầu tiên | R075, R115 | Chỉ đổi tuyến |
+
+B40 giữ 22 kết quả trích xuất khớp, số được chấp nhận 22 → 19. Diagnostic giữ 8 khớp, số được chấp nhận 8 → 6. Cả hai vẫn có `wrongAccepted = 0`. Test retry đổi từ 9 thành 16 request gồm một lần thử lại. Test legacy trên 60 câu và test harness HYBRID v4 dùng hai đường định tuyến khác nhau. Bốn lượt supported60-v2 chuyển fast path trong [dry run v4](phase10-contract-c2/reroute.tsv), ba lượt còn lại đã gọi model ở v4 trên master.
+
+## Sửa C2D-024
+
+Draft SEARCH chỉ có hotelName khớp ít nhất hai tên đã chuẩn hoá trên trang còn hạn của cùng hội thoại và revision thì hỏi người dùng muốn xem thẻ nào. Không áp patch, không gọi READ và không chọn. Tên khớp đúng một thẻ trong SEARCH vẫn là tiêu chí tìm kiếm, không tự chọn. Khi trang hết hạn hoặc có thêm tiêu chí như thành phố thì giữ tìm kiếm bình thường. Test `onlyAmbiguousNameAloneOnCurrentPageAsks` kiểm bốn trường hợp. Prompt v4-r6 thêm một ví dụ chọn thẻ theo tên, các ví dụ cũ được giữ.
