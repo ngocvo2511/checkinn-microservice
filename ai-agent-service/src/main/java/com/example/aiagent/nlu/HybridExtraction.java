@@ -287,7 +287,7 @@ public final class HybridExtraction {
             + "For a named card use target NAME, including when asking availability. Only a fresh search uses hotelName. Still available: AVAILABILITY. A room ordinal, several choices or choice mixed with filters: CLARIFY. "
             + "Choosing or taking multiple cards together requires action CLARIFY, intent SEARCH, no compare or target. Only compare when asked to contrast results. "
             + "A selected room or hotel (phòng đã chọn, khách sạn đã chọn) means target SELECTED even if absent, never EXISTING_BOOKING. "
-            + "Use spans from the current sentence only. Never carry a reference from a previous turn. Without a reference omit target, including in follow-up questions. Comparing two results: compare [2 ORDINAL/NAME], or one group item: FIRST_TWO for the first two (hai khách sạn đầu tiên), "
+            + "Use spans from the current sentence only. Never carry a reference from a previous turn. Without a reference omit target, including in follow-up questions. A bare request to list room types after a card choice is ROOMS without target. Before returning any target check its span occurs verbatim in this turn. Comparing two results: compare [2 ORDINAL/NAME], or one group item: FIRST_TWO for the first two (hai khách sạn đầu tiên), "
             + "CURRENT_PAIR for the two just shown (hai khách sạn vừa tìm, đó, vừa rồi; khách sạn nào phù hợp hơn); span = the reference "
             + "words; intent SEARCH; the compared quality is not returned. A stay change of the selected room: stay + target SELECTED. Never guess a target; no result named: no target or compare. "
             + "Otherwise SEARCH, BROWSE or REFINE; action CLARIFY when nothing is searchable.\n"
