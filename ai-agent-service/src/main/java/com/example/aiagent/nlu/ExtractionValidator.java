@@ -704,9 +704,14 @@ public final class ExtractionValidator {
                     if (stated < 0) stated = operationNumber(span, "hom"); // "sớm hơn một hôm" (v4-r3)
                     if (stated != Math.abs(op.amount())) return "NUMBER_MISMATCH";
                     // The direction comes from the words of the span, never from the model's sign (dev round 1, ADV10D-013).
-                    boolean later = SHIFT_LATER.matcher(span).find(), earlier = SHIFT_EARLIER.matcher(span).find();
-                    // v4-r5 (C1): "thêm N ngày" moves later only as R127 read it (see bareThem); otherwise asked again.
-                    if (later == earlier || bareThem(span)) return "INVALID_VALUE";
+                    var laterWords = SHIFT_LATER.matcher(span);
+                    boolean later = false, them = false, earlier = SHIFT_EARLIER.matcher(span).find();
+                    while (laterWords.find()) { if (laterWords.group().equals("them")) them = true; else later = true; }
+                    // v4-r5 (C1): "thêm" is a later word only when no other direction word stands in the span, and then only as
+                    // R127 read it (see bareThem); otherwise asked again. Next to another direction word it only intensifies it,
+                    // as before C1: "nhận phòng sớm thêm 2 hôm" moves earlier (ADV10H5-085), "lùi thêm 2 ngày" later.
+                    if (them && !later && !earlier) { if (bareThem(span)) return "INVALID_VALUE"; later = true; }
+                    if (later == earlier) return "INVALID_VALUE";
                     int days = later ? Math.abs(op.amount()) : -Math.abs(op.amount());
                     if (patch.containsKey("checkIn") || patch.containsKey("checkOut")) return "OPERATION_CONFLICT";
                     var in = criteria.slots().get("checkIn");

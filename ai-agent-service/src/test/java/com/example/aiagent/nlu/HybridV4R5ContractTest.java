@@ -200,11 +200,22 @@ class HybridV4R5ContractTest {
     }
     @Test void aShiftWithoutDatesOrWithBothDirectionsAsksAgain() {
         rejected(validate(shift(2, null, "Dời lịch thêm 2 ngày"), "Dời lịch thêm 2 ngày", criteria("{\"cityName\":\"Huế\"}")), ExtractionValidator.BASE_MISSING);
-        rejected(validate(shift(1, null, "sớm hơn thêm 1 ngày"), "sớm hơn thêm 1 ngày", criteria(BASE)), "INVALID_VALUE");
+        rejected(validate(shift(1, null, "muộn hơn hay sớm hơn 1 ngày"), "muộn hơn hay sớm hơn 1 ngày", criteria(BASE)), "INVALID_VALUE");
         rejected(validate(shift(2, null, "thêm 2 ngày"), "thêm 2 ngày", SearchCriteriaState.empty()), "INVALID_VALUE");
         // "thêm" alone, without a move verb or a boundary word (R127 needed one), says neither shift nor stay longer
         rejected(validate(shift(2, null, "thêm 2 ngày"), "thêm 2 ngày nữa", criteria(BASE)), "INVALID_VALUE");
         // another later word keeps its meaning (the v4-r4 example "lùi thêm")
         accepted(validate(shift(2, null, "lùi thêm 2 ngày"), "lùi thêm 2 ngày", criteria(BASE)));
+    }
+    /** Next to an earlier word "thêm" only intensifies it, as before C1 (offline replay: ADV10H5-085 of the batch 2 run). */
+    @Test void thêmNextToAnEarlierWordStaysEarlier() {
+        var stay = validate(shift(1, null, "sớm hơn thêm 1 ngày"), "sớm hơn thêm 1 ngày", criteria(BASE));
+        accepted(stay);
+        assertThat(value(stay, "checkIn")).isEqualTo("\"2027-03-19\"");
+        assertThat(value(stay, "checkOut")).isEqualTo("\"2027-03-21\"");
+        var in = validate(shift(2, "CHECK_IN", "nhận phòng sớm thêm 2 hôm"), "nhận phòng sớm thêm 2 hôm", criteria(BASE));
+        accepted(in);
+        assertThat(value(in, "checkIn")).isEqualTo("\"2027-03-18\"");
+        assertThat(value(in, "checkOut")).isEqualTo("\"2027-03-22\"");
     }
 }
