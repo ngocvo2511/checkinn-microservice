@@ -270,7 +270,7 @@ class LlmVietnameseOfflineTest {
         assertThat(detail.answer().category()).isEqualTo("GROUNDED");
         long revision = a.selectTarget("selected", 2, detail.answer().facts().getFirst().evidenceId(), SelectedTarget.Type.ROOM, 0);
         String message = "Phòng này giá bao nhiêu và còn phòng không?";
-        var result = turn(f.agent(List.of(r -> text(reference("SELECTED", message)))), "selected", revision, message);
+        var result = f.selectedQuestion("AVAILABILITY").turnVietnameseWithContext("selected", revision, message, new AtomicBoolean());
         assertThat(result.answer().category()).isEqualTo("NEED_OCCUPANCY");
         assertThat(result.budget().httpAttempts()).isZero();
     }
@@ -292,9 +292,9 @@ class LlmVietnameseOfflineTest {
         assertThat(source.answer().category()).isEqualTo("GROUNDED");
         rev = a.selectTarget("confirmed", source.stateRevision(), source.answer().facts().getFirst().evidenceId(), SelectedTarget.Type.ROOM, 0);
         String message = "Kiểm tra phòng đã chọn cho lịch của tôi";
-        var selected = f.agent(List.of(r -> text(reference("SELECTED", message))));
+        var selected = f.selectedQuestion("AVAILABILITY");
         f.body = p -> f.fixtures.path("AVAILABLE").path("body").toString();
-        var result = turn(selected, "confirmed", rev, message);
+        var result = selected.turnVietnameseWithContext("confirmed", rev, message, new AtomicBoolean());
         assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.ANSWER);
         assertThat(result.budget().httpAttempts()).isEqualTo(1); assertThat(result.budget().modelRequests()).isEqualTo(1);
         assertThat(result.answer().facts()).filteredOn(v -> v.toolId() == ToolId.A05).singleElement().satisfies(v -> {

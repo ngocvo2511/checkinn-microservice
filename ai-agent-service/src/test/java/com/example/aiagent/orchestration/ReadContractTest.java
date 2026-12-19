@@ -40,7 +40,10 @@ class ReadContractTest {
     }
     @Test void missingSelectionNeverCallsModelOrTools() {
         var result = f.agent(List.of()).turnVietnamese("missing", 0, "Xem khách sạn đã chọn", new AtomicBoolean());
-        assertThat(result.semantics().errors()).containsExactly(ResponseSemantics.ErrorCode.SELECTION_REQUIRED);
+        assertThat(result.answer().category()).isEqualTo("NLU_CLARIFICATION");
+        var hybrid = f.selectedQuestion("HOTEL_DETAIL").turnVietnameseWithContext("missing", 1, "Xem khách sạn đã chọn", new AtomicBoolean());
+        assertThat(hybrid.semantics().errors()).containsExactly(ResponseSemantics.ErrorCode.SELECTION_REQUIRED);
+        assertThat(hybrid.budget().httpAttempts()).isZero();
         assertThat(result.budget().httpAttempts()).isZero(); assertThat(result.budget().modelRequests()).isZero();
     }
     @Test void arbitraryUserAndModelIdsNeverCreateSelection() {
@@ -83,7 +86,7 @@ class ReadContractTest {
         var id = seed("detail", ToolId.A04);
         var agent = f.agent();
         agent.selectTarget("detail", 1, id, SelectedTarget.Type.ROOM, 0);
-        var result = agent.turnVietnamese("detail", 2, "Xem loại phòng đã chọn", new AtomicBoolean());
+        var result = f.selectedQuestion("ROOM_DETAIL").turnVietnameseWithContext("detail", 2, "Xem loại phòng đã chọn", new AtomicBoolean());
         assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.ANSWER);
         assertThat(result.budget().httpAttempts()).isEqualTo(1);
         assertThat(result.answer().facts()).allMatch(v -> v.toolId() == ToolId.A04);
@@ -94,7 +97,7 @@ class ReadContractTest {
         f.status = status; f.body = path -> "{\"code\":\"" + code + "\",\"message\":\"SECRET SQL http://internal token\"}";
         var agent = f.agent();
         agent.selectTarget("error", 1, id, SelectedTarget.Type.HOTEL, 0);
-        var result = agent.turnVietnamese("error", 2, "Xem khách sạn đã chọn", new AtomicBoolean());
+        var result = f.selectedQuestion("HOTEL_DETAIL").turnVietnameseWithContext("error", 2, "Xem khách sạn đã chọn", new AtomicBoolean());
         assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.UNAVAILABLE);
         assertThat(result.semantics().errors()).containsExactly(expected);
         assertThat(result.answer().facts()).isEmpty(); assertThat(result.semantics().toString()).doesNotContain("SECRET", "http", "token");
@@ -114,7 +117,7 @@ class ReadContractTest {
         f.status = 409; f.body = path -> "{\"code\":\"INVENTORY_APPROVAL_REQUIRED\"}";
         var agent = f.agent();
         agent.selectTarget("invalidate", 1, id, SelectedTarget.Type.ROOM, 0);
-        var result = agent.turnVietnamese("invalidate", 2, "Xem loại phòng đã chọn", new AtomicBoolean());
+        var result = f.selectedQuestion("ROOM_DETAIL").turnVietnameseWithContext("invalidate", 2, "Xem loại phòng đã chọn", new AtomicBoolean());
         assertThat(result.semantics().errors()).containsExactly(ResponseSemantics.ErrorCode.APPROVAL_REQUIRED);
         assertThat(result.answer().facts()).isEmpty();
         var state = f.store.findById("invalidate").orElseThrow();
@@ -144,7 +147,7 @@ class ReadContractTest {
         f.body = path -> oversized ? " ".repeat(262145) + "{}" : "{";
         var agent = f.agent();
         agent.selectTarget("bad-body", 1, id, SelectedTarget.Type.HOTEL, 0);
-        var result = agent.turnVietnamese("bad-body", 2, "Xem khách sạn đã chọn", new AtomicBoolean());
+        var result = f.selectedQuestion("HOTEL_DETAIL").turnVietnameseWithContext("bad-body", 2, "Xem khách sạn đã chọn", new AtomicBoolean());
         assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.UNAVAILABLE);
         assertThat(result.semantics().errors()).containsExactly(oversized ? ResponseSemantics.ErrorCode.RESPONSE_TOO_LARGE : ResponseSemantics.ErrorCode.INVALID_RESPONSE);
         assertThat(result.answer().facts()).isEmpty(); assertThat(result.budget().httpAttempts()).isEqualTo(1);
@@ -182,7 +185,7 @@ class ReadContractTest {
         f.body = path -> f.fixtures.path("UNAVAILABLE").path("body").toString();
         var agent = f.agent();
         agent.selectTarget("availability", 1, id, SelectedTarget.Type.ROOM, 0);
-        var result = agent.turnVietnamese("availability", 2, "Kiểm tra phòng đã chọn", new AtomicBoolean());
+        var result = f.selectedQuestion("AVAILABILITY").turnVietnameseWithContext("availability", 2, "Kiểm tra phòng đã chọn", new AtomicBoolean());
         assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.ANSWER);
         assertThat(result.answer().facts()).hasSize(2); // public room + current availability, both verified
         assertThat(result.answer().facts()).anyMatch(fact -> fact.toolId() == ToolId.A05

@@ -135,6 +135,14 @@ class FullSyntheticE2ETest {
                         agent = new AgentOrchestrator(properties, (request, control) -> { f.model.incrementAndGet(); return NO_MODEL.generate(request, control); }, f.registry, racing, f.clock, f.meters);
                         f.agents.add(agent);
                     } else agent = f.agent(NO_MODEL, properties);
+                    // The frozen development chain needs the room card for the subsequent UI selection.
+                    String draft = switch (turn.path("utterance").asText()) {
+                        case "Khách sạn đầu tiên." -> HybridV4R3OrchestrationTest.question("HOTEL_DETAIL", ordinalRef(1, "đầu tiên"));
+                        case "Khách sạn này có những loại phòng nào?" -> HybridV4R3OrchestrationTest.question("ROOMS", "{\"kind\":\"SELECTED\",\"span\":\"này\"}");
+                        case "Xem phòng vừa chọn." -> HybridV4R3OrchestrationTest.question("ROOM_DETAIL", "{\"kind\":\"SELECTED\",\"span\":\"vừa chọn\"}");
+                        default -> null;
+                    };
+                    if (draft != null) agent = f.hybridV4(u -> draft, properties);
                     int modelsBefore = f.model.get();
                     AgentOrchestrator.Result result;
                     if (turn.path("busy").asBoolean()) {
@@ -195,10 +203,12 @@ class FullSyntheticE2ETest {
                     String selectedHotel = after == null || after.selection() == null ? null : after.selection().scope(after, PolicyExecutor.Intent.DETAIL, f.clock).map(PolicyExecutor.Scope::hotelId).orElse(null);
                     if (expected.has("selectionHotel")) checks.put("selectionHotel", Objects.equals(selectedHotel, expected.path("selectionHotel").asText()));
                     if (expected.has("budget")) { boolean ok = true; var actual = JSON.valueToTree(result.budget()); for (var it = expected.path("budget").fields(); it.hasNext();) { var e = it.next(); ok &= actual.path(e.getKey()).equals(e.getValue()); } checks.put("budgetExact", ok); }
-                    if (expected.has("fakeCalls")) checks.put("fakeCalls", f.model.get() - modelsBefore == expected.path("fakeCalls").asInt());
+                    int nluCalls = draft == null ? 0 : 1;
+                    checks.put("nluCalls", f.model.get() - modelsBefore == nluCalls);
+                    if (expected.has("fakeCalls")) checks.put("fakeCalls", f.model.get() - modelsBefore - nluCalls == expected.path("fakeCalls").asInt());
                     if (expected.has("absentState")) checks.put("absentState", after == null);
                     boolean exact = true; for (var check : checks) exact &= check.asBoolean(); scenarioExact &= exact;
-                    var row = turns.addObject().put("scenarioId", id).put("turn", ++index).put("exact", exact).put("fakePlanningCalls", f.model.get() - modelsBefore).put("nluModelCalls", 0);
+                    var row = turns.addObject().put("scenarioId", id).put("turn", ++index).put("exact", exact).put("fakePlanningCalls", f.model.get() - modelsBefore - nluCalls).put("nluModelCalls", nluCalls);
                     row.set("checks", checks); row.set("input", turn); row.set("beforeCriteria", VietnameseContextEvaluationTest.stateCriteria(before)); row.set("actualCriteria", VietnameseContextEvaluationTest.stateCriteria(after));
                     row.put("actualRevision", after == null ? 0 : after.revision()).put("pending", pending); row.set("issuedReferences", issued); row.put("selectedHotel", selectedHotel); var projected = row.putArray("evidence");
                     if (after != null) for (var record : after.evidence()) {

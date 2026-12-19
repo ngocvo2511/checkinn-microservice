@@ -63,6 +63,17 @@ class PublicAgentApiAcceptanceTest {
             // Seed its pending tuple using explicit totals after relative grammar retirement.
             var current = scenario.deepCopy();
             for (var step : current.path("steps")) {
+                // Preserve the frozen UI selection chain and all tool assertions through the typed buttons.
+                if (step.path("op").asText().equals("MESSAGE") && step.path("expect").path("tools").size() == 1
+                        && current.path("id").asText().startsWith("PAPI-SEL-00")) {
+                    String type = switch (step.path("expect").path("tools").get(0).asText()) {
+                        case "A02" -> "HOTEL_DETAIL";
+                        case "A03" -> "ROOMS";
+                        case "A04" -> "ROOM_DETAIL";
+                        default -> null;
+                    };
+                    if (type != null) ((ObjectNode) step).put("op", "TYPED_READ").put("readType", type);
+                }
                 if (step.path("text").asText().equals("Thêm một người lớn")) ((ObjectNode) step).put("text", "3 người lớn");
                 if (step.path("text").asText().equals("Thêm một phòng")) ((ObjectNode) step).put("text", "2 phòng");
                 // Phase 10 step 3 batch 2: the reset grammar (R118) is retired; under DETERMINISTIC "Tìm lại từ đầu" asks again
