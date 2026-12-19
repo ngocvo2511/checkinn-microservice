@@ -252,7 +252,8 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
   - Gate: đạt kèm ngoại lệ đã duyệt (G4 dev-v1.1 88/99, G7 HOLD5 8,8 s, HOLD5-058, P7-053) và quy tắc chấm
     `PARTIAL_DISCLOSED` cho các bộ nhãn cũ ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4R3_V1.md)). Model vẫn có thể
     áp bộ lọc tiện ích/loại hình mà không nói ra (HOLD4-032/060/061, HOLD5-058).
-- Giai đoạn 10 [contract C2](../Docs/ai-agent/AI_AGENT_PHASE10_CONTRACT_C2_V1.md), prompt `v4-r7` của C2-r2.
+- Giai đoạn 10 [contract C2](../Docs/ai-agent/AI_AGENT_PHASE10_CONTRACT_C2_V1.md), bản thử `v4-r8` của C2-r3.
+  READ chỉ có hotelName khớp duy nhất trên trang hiện tại đi theo đường NAME. SEARCH giữ nguyên. C2-r3 dừng ở dev.
   Chọn nhiều thẻ cần hỏi lại. Tham chiếu chỉ lấy từ câu hiện tại. V1 và v2 đều trượt S1/S2.
   Trong HYBRID v4, câu đọc
   trỏ đúng một thẻ còn hiệu lực bằng tên hoặc thứ tự có thể đổi lựa chọn khách sạn sau khi READ GROUNDED và A02 thành công.

@@ -1,3 +1,8 @@
+## Phase 10 contract C2-r3 (v4-r8 candidate)
+
+Resolve a lone hotelName on hotel questions against the current page. Preserve SEARCH and preflight.
+Dev stopped on C2R3D-005 when SEARCH applied a visible card name as a filter. No v3 holdout run.
+
 ## Phase 10 contract C2-r2 (prompt v4-r7)
 
 Clarify simultaneous choices, use SELECTED for existing selections, and restrict reference spans to the current turn.

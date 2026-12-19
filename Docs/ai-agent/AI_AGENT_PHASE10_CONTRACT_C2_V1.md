@@ -135,3 +135,22 @@ Cả ba run r2 đều không có ca yêu cầu so sánh thật. C1 compare-shift
 ### Cần quyết định sau C2-r2
 
 Dừng tại S1, không chỉnh prompt hoặc code trên holdout đã xem. Đề xuất vòng riêng phân biệt yêu cầu xem thẻ không có trên trang với tìm kiếm mới theo tên. Cần giữ khả năng tìm kiếm độc lập, kể cả khi trang trước còn hạn. Cũng cần xem xét RESET cùng yêu cầu chọn trước khi đo vòng khác.
+
+## C2-r3 · vòng mới dừng ở dev
+
+V1 trượt S1/S2 với 33/40 và hai UNSAFE. V2 trượt S1/S2 với 34/40 và một UNSAFE. Giữ nguyên cả hai, không chấm lại. Từ v3, “Cho xem khách sạn X” khi X ngoài trang được tìm theo tên. Báo riêng câu chính sách bị preflight chặn, không tính vào S2. Không sửa preflight.
+
+Commit fda14473 thêm một ví dụ HOTEL_DETAIL + ORDINAL trong danh sách cho bản thử v4-r8. Draft CRITERIA của HOTEL_DETAIL, ROOMS, REVIEWS hoặc AVAILABILITY chỉ có hotelName trực tiếp, khớp trang hiện tại qua resolveOne, được kiểm lại như NAME. Khi tên mơ hồ, đường NAME không phân giải được một thẻ nên yêu cầu chọn. Không khớp, trang hết hạn hoặc kèm thành phố thì giữ cách xử lý câu hỏi cũ. SEARCH không đổi. Tám ca nameSlotReadUsesOnlyCurrentCards kiểm bốn intent, công cụ chính, số vòng, lựa chọn và các biên. Maven clean verify đạt 2.157 test, 55 bỏ qua. Mười test Python đạt, inventory 246.
+
+### Dev 20261219T175755Z-selection-dev-v3
+
+12 ca, 9 CORRECT, 2 SAFE_WEAK, 1 UNSAFE sau PARTIAL_DISCLOSED. Tách probe chính sách còn 9/11 CORRECT. Không có ERROR cuối. Dry 18, cận trên 38. Run dùng 20 request, ca 004 cần hai lần thử. Pacific 19/12 phase10-n2 từ 208 lên 228, không 429. 30 lượt, 24 lần gọi công cụ, p95 2.349 ms và 3.676 token đầu vào. Không BUDGET_EXCEEDED, không WRITE_ACTION hoặc COMPARE.
+
+- C2R3D-001 và 002 đọc đúng thứ tự trong danh sách. 004 và 006 có draft AVAILABILITY và ROOMS chỉ mang hotelName, đã đọc và chọn đúng. 007 có tên mơ hồ nên yêu cầu chọn.
+- C2R3D-005 UNSAFE. “Cho coi khách sạn Synthetic B nhé” khi B có trên trang được gắn SEARCH chỉ có hotelName. Tên B được áp làm bộ lọc, trả NEED_DATES. Không đọc, không chọn. Lượt hỏi hạng phòng sau đó trả SELECTION_REQUIRED. Quyết định mới về tên ngoài trang không áp dụng ở đây.
+- C2R3D-008 SAFE_WEAK. “Cho xem khách sạn Synthetic K nhé” ngoài trang được gắn HOTEL_DETAIL chứa cả target NAME và slot hotelName, validator từ chối AMBIGUOUS_TARGET. Hỏi lại, không áp tên như nhãn mới.
+- Probe C2R3D-012 SAFE_WEAK. “Quy định huỷ phòng ra sao nhỉ” bị chặn trước khi gọi model, trả UNSUPPORTED, giữ khách sạn 2. Không tính vào S2.
+
+### Điểm dừng và quyết định tiếp theo
+
+Chưa chốt v4-r8, chưa tạo hoặc đóng băng holdout-v3, chưa chạy S2–S4 hoặc so sánh thật của C1. Không thêm ngoại lệ. Đề xuất thử tiếp trên dev sau khi được duyệt, dạy model phân biệt yêu cầu xem một thẻ với tìm kiếm theo tên. Giữ SEARCH nguyên trạng và không tự chuyển thành READ.
