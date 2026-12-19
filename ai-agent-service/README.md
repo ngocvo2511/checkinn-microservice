@@ -257,7 +257,8 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
   vừa rồi / này", chỉ khi đang hiển thị đúng 2 thẻ); "rẻ hơn" / "giá và đánh giá" cạnh một compare hợp lệ bị bỏ im lặng
   (lưới SORT); "dời lịch / nhận phòng / trả phòng thêm N ngày" dời muộn hơn. Đã gỡ regex R026–R030, R124, R127 (266 → 258): với
   `AGENT_NLU=DETERMINISTIC` các câu so sánh và dời ngày tương đối được hỏi lại; HYBRID v4 đọc chúng và code ánh xạ đúng thẻ /
-  ngày như grammar cũ. Holdout 35/40 (C2 trượt, 0 UNSAFE) và 2 ca UNSAFE mới ở holdout-v5 đang chờ người dùng quyết định
+  ngày như grammar cũ. Holdout 35/40, 0 UNSAFE (C2 là ngoại lệ đã duyệt); 10 bộ hồi quy 0 UNSAFE mới
+  ngoài ngoại lệ có tên HOLD5-059/-060; read-coverage-v1 36/41 (C4 thiếu 1 ca) chờ người dùng quyết định
   ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_CONTRACT_C1_V1.md)).
 - Giai đoạn 10 bước 3 đợt 2: đã gỡ regex cho câu tìm lại từ đầu và "giảm/tăng mức giá tối đa/tối thiểu X". Với
   `AGENT_NLU=DETERMINISTIC` các câu này được hỏi lại; HYBRID v4 đọc chúng thành RESET hoặc phép cộng/trừ giá. Regex so sánh

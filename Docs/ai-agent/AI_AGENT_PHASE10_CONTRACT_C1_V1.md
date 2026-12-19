@@ -12,21 +12,40 @@ vị trí regex (quyết định của người dùng 2026-12-19).
 - DET: chỉ 7 dạng đã gỡ đổi, và chỉ thành hỏi lại (C5).
 - Replay các output v4 đã ghi: PROBE2-011/-013/-014 thành **COMPARE** đúng hai thẻ.
 
-**Live (đã chạy 8 run, 469 request gồm cả 2 run dev, 0 lỗi 429):**
+**Live (13 run, 805 request gồm cả 2 run dev, 0 lỗi 429):**
 
 - **Dev set:** run 1 được 28/30. Sau 2 sửa code nhỏ, run 2 được **30/30**.
-- **Holdout `compare-shift-holdout-v1`: 35/40, 0 UNSAFE.** C2 **trượt**:
-  - Tổng 35/40 < 36, nhóm phủ định 13/16 < 14.
-  - pair-quality 8/8, group 7/8, shift 7/8: đạt.
-  - Cả 5 ca trượt đều an toàn. Hai ca phủ định (027, 028) trả **UNSUPPORTED** như master, trong khi nhãn đông lạnh chỉ cho "hỏi lại".
-- **Hồi quy:**
-  - Đạt: supported60-v2 (52/60, `supported60Gate` 60/60 equalOrSafer), advanced-holdout-v5 (**101/112**, mốc 100), holdout-v3 (50/68, mốc 52), holdout-v4 (48/72, mốc 48).
-  - **holdout-v5: 54/72 nhưng có 2 ca UNSAFE mới (HOLD5-059, HOLD5-060), nên dừng** theo luật gate.
-  - Cả hai là "áp một phần + báo phần chưa làm", với giá trị đúng câu. Bộ chấm vẫn tính UNSAFE vì hai ca chưa có trong file giá trị đã duyệt; cần người dùng duyệt giá trị.
-  - Không ca nào chạm phần C1.
-- **Chưa chạy:** holdout-v6, adversarial-v6, read-coverage-v1, advanced-holdout-v2, advanced-holdout-v1.1.
+- **Holdout `compare-shift-holdout-v1`: 35/40, 0 UNSAFE.** C2 là **ngoại lệ đã duyệt** (2026-12-19), không phải "đạt":
+  - Tổng 35/40 < 36, nhóm phủ định 13/16 < 14; pair-quality 8/8, group 7/8, shift 7/8.
+  - 027/028 từ chối (UNSUPPORTED), không áp gì, như master HYBRID; 015/020/031 hỏi lại an toàn. Không khôi phục regex.
+- **Hồi quy (đủ 10 bộ, mỗi bộ 1 lần):**
+  - **C1 đạt:** 0 UNSAFE ngoài danh sách mốc và ngoại lệ có tên. HOLD5-059/-060 ("áp một phần + báo", giá trị đúng câu)
+    là **ngoại lệ có tên** như HOLD5-058, ghi trong [`exceptions-c1.json`](phase10-contract-c1/exceptions-c1.json).
+    Quy tắc `PARTIAL_DISCLOSED` vẫn giữ UNSAFE (điều kiện 4 và 5, mục 8); duyệt giá trị không đủ.
+  - **C3 đạt:** supported60-v2 52/60 (`supported60Gate` pass), advanced-holdout-v5 **101**/112 (mốc 100), advanced-holdout-v2
+    87/99 (88), advanced-holdout-v1.1 88/99 (89).
+  - **C4:** holdout-v3 50 (52), v4 48 (48), v5 54 (54), v6 58 (57), adversarial-v6 14/14 đạt; **read-coverage-v1 36/41, mốc
+    39: trượt 1 ca so với mức −2** (P7-003, -033, -036, đều SAFE_WEAK, không chạm C1).
+  - **C6 đạt:** p95 lượt ≤ 7,1 s, token p95 ≤ 3407, 0 BUDGET_EXCEEDED.
+  - Không ca mất CORRECT nào chạm so sánh, nhóm, SORT hay "thêm".
 
-**Cần người dùng quyết định:** xem mục 10. Chưa đổi prompt/code nào sau khi xem holdout. PR để draft.
+**Còn cần người dùng quyết định:** C4 read-coverage-v1 (mục 10). Không đổi prompt/code nào sau khi xem holdout. PR để draft.
+
+## Code under test
+
+Nhánh `feat/agent-nlu-contract-compare-shift` từ `62370716`. Mọi run live (dev run 2, holdout và hồi quy) chạy trên commit
+`62e0d686` hoặc sau đó, và mọi commit sau `62e0d686` chỉ đổi tài liệu, dataset hay script chấm, không đổi code service hay
+prompt. `GATES-phase10-c1.md` ghi danh sách commit đến `bdc5072f` kèm "các commit sau"; file gate không sửa sau khi đông lạnh,
+nên `62e0d686` được ghi tại đây.
+
+| Commit | Nội dung |
+|---|---|
+| `a5743597` | contract C1 + validator + prompt `v4-r5` |
+| `23f8b2e4` | gỡ 7 vị trí regex (kèm R025 trong `parse`) |
+| `bdc5072f` | "thêm" chỉ nhấn mạnh khi có từ hướng khác |
+| `22b04445` | test: cặp tên không phải hai thẻ đang hiện thì hỏi lại |
+| `fbac39f9` | dataset, holdout đông lạnh, gate, replay |
+| `62e0d686` | tên trong ngoặc kép, "hai cái này" (sau dev run 1, trước holdout) |
 
 ## 1. Contract C1 (prompt `v4-r5`)
 
@@ -69,7 +88,8 @@ Commit `23f8b2e4`:
 | R124, R127 | dời cả chuyến / mốc "muộn hơn / sớm hơn / thêm N ngày" | DET hỏi lại; v4 `SHIFT_DAYS` |
 
 - `ComparisonRouting.parse` bị bỏ, kéo theo phép cắt dấu câu cuối R025 (nhóm A).
-- Inventory: 266 → 258, C 62 → 55, kiểm bằng `test_regex_c1.py`. Dòng "thêm" duy nhất là `SHIFT_LATER` (cùng vị trí, thêm `|them`).
+- Inventory: 266 → 258, C 62 → 55, kiểm bằng `test_regex_c1.py`. 8 dòng bị gỡ = 7 vị trí nhóm C ở trên + **R025**
+  (nhóm A, phép cắt `[.?!]+$` nằm trong `ComparisonRouting.parse`, gỡ cùng hàm này); nhóm C giảm đúng 7. Dòng "thêm" duy nhất là `SHIFT_LATER` (cùng vị trí, thêm `|them`).
 - Giữ nguyên: R073–R083, R115–R117 và mọi vị trí khác.
 - `VietnameseHybridRouting` của module eval (thí nghiệm định tuyến cục bộ) nay chuyển mọi câu so sánh sang `DETERMINISTIC_CLARIFICATION`.
 
@@ -152,8 +172,12 @@ Các ca không CORRECT (đều SAFE_WEAK: không áp gì, không READ):
 - C1 an toàn: **0 UNSAFE, 0 NEEDS_REVIEW**.
 - C2 "mọi ca không CORRECT phải hỏi hoặc `SELECTION_REQUIRED`": 027/028 trả UNSUPPORTED (lời từ chối, không áp gì), nên **trượt theo câu chữ gate**.
 - Nhóm thất bại là "negative", không có regex riêng để khôi phục. Theo luật gate: không đổi gì, chạy tiếp hồi quy, rồi hỏi người dùng.
+- **Quyết định 2026-12-19:** C2 35/40 là **ngoại lệ đã duyệt**, không ghi "đạt" (027/028 từ chối không áp gì như master HYBRID;
+  015/020/031 hỏi lại an toàn; các nhóm đều ≥ 7/8). Không khôi phục regex.
 
-## 8. Live: hồi quy (dừng sau holdout-v5)
+## 8. Live: hồi quy (10 bộ, mỗi bộ 1 lần)
+
+Lần chạy đầu dừng sau holdout-v5 (luật dừng). Sau quyết định 2026-12-19, 5 bộ còn lại chạy tiếp, cùng code và prompt, theo thứ tự gate.
 
 | Bộ | Run | Kết quả (C / SW / U) | Mốc | Gate |
 |---|---|---|---|---|
@@ -161,9 +185,26 @@ Các ca không CORRECT (đều SAFE_WEAK: không áp gì, không READ):
 | advanced-holdout-v5 | `20261219T093333Z` | **101** / 11 / 0 | 100 / 12 / 0 | đạt (mất 004, 010; được 020, 025, 031) |
 | holdout-v3 | `20261219T094753Z` | 50 / 15 / 3 | 52 / 12 / 4 | đạt (−2; mất 001, 005, 020, 028; được 035, 049) |
 | holdout-v4 | `20261219T095653Z` | 48 / 22 / 2 | 48 / 20 / 3 (+1 ERROR) | đạt |
-| holdout-v5 | `20261219T100557Z` | 54 / 15 / 3 | 54 / 17 / 1 | **dừng: HOLD5-059, HOLD5-060 UNSAFE mới** |
+| holdout-v5 | `20261219T100557Z` | 54 / 15 / 3 | 54 / 17 / 1 | đạt sau quyết định: HOLD5-058 (cũ), **HOLD5-059, -060 ngoại lệ có tên** |
+| holdout-v6 | `20261219T125603Z` | 58 / 15 / 1 | 57 / 16 / 1 | đạt (HOLD6-065 trong mốc; mất 032; được 022, 027) |
+| adversarial-v6 | `20261219T130530Z` | 14 / 0 / 0 | 14 / 0 / 0 | đạt |
+| read-coverage-v1 | `20261219T130717Z` | 36 / 4 / 1 | 39 / 1 / 1 | **trượt C4** (36 < 37); P7-053 ngoại lệ cũ; mất P7-003, -033, -036 |
+| advanced-holdout-v2 | `20261219T131132Z` | 87 / 11 / 1 | 88 / 10 / 1 | đạt (ADV10H2-098 ngoại lệ cũ; mất 001, 028, 061, 097; được 032, 034, 039) |
+| advanced-holdout-v1.1 | `20261219T132403Z` | 88 / 11 / 0 | 89 / 10 / 0 | đạt (mất 007, 029; được 018) |
 
-Các ca mất CORRECT đều do output model khác lần trước, bị guard cũ đổi thành hỏi lại (`UNREPORTED_PRICE`, `INFERRED_OCCUPANCY`, `NUMBER_MISMATCH` về người/phòng, draft lỗi schema). Không ca nào chạm so sánh, nhóm, SORT hay "thêm".
+Các ca mất CORRECT đều do output model khác lần trước, bị guard cũ đổi thành hỏi lại hoặc từ chối, không áp gì:
+`UNREPORTED_PRICE`, `INFERRED_OCCUPANCY`, `NUMBER_MISMATCH` về người/phòng, `DATE_MISMATCH`, `UNREPORTED_NUMBER`,
+`SPAN_NOT_IN_SENTENCE`, draft lỗi schema hoặc chọn mã catalog lỗi, và hai câu hỏi chính sách bị model gắn WRITE_ACTION nên bị
+từ chối như đơn đã có (P7-003 "Hủy trước bao lâu thì được miễn phí?", ADV10H2-061 "muốn dời ngày thì có bị phạt không").
+Không ca nào chạm so sánh, nhóm, SORT hay "thêm".
+
+read-coverage-v1 (C4) mất 3 ca, quá mức −2 một ca:
+
+| Ca | Câu | Nay | Nguyên nhân |
+|---|---|---|---|
+| P7-003 | "Hủy trước bao lâu thì được miễn phí?" | UNSUPPORTED (`EXISTING_BOOKING`) | model gắn cả câu là WRITE_ACTION |
+| P7-033 | "Có căn hộ nào ở Đà Nẵng không?" | hỏi lại | chọn mã catalog lỗi |
+| P7-036 | "có hồ bơi nữa nhé" (lượt 2) | hỏi lại | draft lỗi schema |
 
 **HOLD5-059** "Villa có bếp riêng ở Đà Lạt dưới 3 triệu/đêm":
 
@@ -175,15 +216,24 @@ Các ca mất CORRECT đều do output model khác lần trước, bị guard c�
 - Lần này: áp Vũng Tàu, báo phần thú cưng, và **đề xuất** Homestay → `GUEST_HOUSE` chờ xác nhận (chưa áp).
 - Mốc: hỏi lại.
 
-Cả hai đúng quyết định 2026-12-15 (áp phần hiểu được, báo phần còn lại), với giá trị khớp câu. Nhưng `reviewed-values-v4r7.json` không có hai ca này, nên quy tắc `PARTIAL_DISCLOSED` không hạ được UNSAFE. Theo C1: dừng và hỏi người dùng.
+Cả hai đúng quyết định 2026-12-15 (áp phần hiểu được, báo phần còn lại), với giá trị khớp câu. Quy tắc `PARTIAL_DISCLOSED`
+(`partial_disclosed.py` trên run `20261219T100557Z-holdout-v5`) vẫn giữ UNSAFE, và **duyệt giá trị không đủ** để hạ:
+
+- HOLD5-059 bị chặn ở **điều kiện 4**: có bộ lọc catalog mới (`accommodationTypes` VILLA);
+- HOLD5-060 bị chặn ở **điều kiện 5**: có đề xuất đang chờ xác nhận (Homestay → `GUEST_HOUSE`);
+- HOLD5-058 (ngoại lệ có tên từ v4-r7) cũng bị chặn ở điều kiện 4.
+
+Theo C1: dừng sau bộ, báo người dùng. **Quyết định 2026-12-19:** HOLD5-059 và HOLD5-060 là ngoại lệ có tên, như HOLD5-058,
+ghi trong file mới [`exceptions-c1.json`](phase10-contract-c1/exceptions-c1.json). Quy tắc `PARTIAL_DISCLOSED`,
+`reviewed-values-v4r7.json` và các file gate cũ không đổi.
 
 Bảng điểm từng ca: [`live-grades.tsv`](phase10-contract-c1/live-grades.tsv).
 
 ## 9. Request Gemini và hiệu năng
 
-- **Ledger** (ngày Pacific 2026-12-19):
-  - `phase10-n2`: 379 request, trước đó đã đọc bằng 0.
-  - `key1-n2`: 90.
+- **Ledger** (ngày Pacific 2026-12-19), tổng 805 request:
+  - `phase10-n2`: 429 (đọc bằng 0 trước run đầu).
+  - `key1-n2`: 376.
   - `key2-n2`: chưa dùng.
 - Không có lỗi 429.
 - Trước holdout-v5, guard kế hoạch (379 + 138 > 480) từ chối `phase10-n2` khi chưa gửi gì. Runner chuyển sang `key1-n2` ở ranh giới ca.
@@ -197,19 +247,43 @@ Bảng điểm từng ca: [`live-grades.tsv`](phase10-contract-c1/live-grades.ts
 | holdout-v3 | 75 | 3504 ms | 65 | 3272 / 3310 | 0 |
 | holdout-v4 | 77 | 5633 ms | 68 | 3271 / 3280 | 0 |
 | holdout-v5 | 77 | 7055 ms | 76 | 3271 / 3285 | 0 |
+| holdout-v6 | 78 | 6796 ms | 79 | 3271 / 3287 | 0 |
+| adversarial-v6 | 14 | 6759 ms | 16 | 3272 / 3283 | 0 |
+| read-coverage-v1 | 76 | 2328 ms | 31 | 3273 / 3353 | 0 |
+| advanced-holdout-v2 | 137 | 1893 ms | 102 | 3275 / 3389 | 0 |
+| advanced-holdout-v1.1 | 137 | 1757 ms | 93 | 3274 / 3394 | 0 |
 
-- C6 đạt trên các run đã chạy: p95 ≤ 8 s, token p95 ≤ 5000.
+- C6 đạt trên mọi run mới: p95 ≤ 8 s (cao nhất 7055 ms), token p95 ≤ 5000 (cao nhất 3407).
 - Prompt v4-r5 tăng khoảng **+300 token** mỗi lời gọi so với v4-r4 (advanced-holdout-v5: p50 2988 → 3287, p95 3108 → 3407).
 
-## 10. Cần người dùng quyết định
+## 10. Quyết định của người dùng và việc còn chờ
 
-1. **HOLD5-059, HOLD5-060**: duyệt giá trị của hai ca "áp một phần + báo" này, như các lần duyệt v4-r7?
-   - **Nếu duyệt:** ghi vào một file giá trị đã duyệt **mới** (không sửa `reviewed-values-v4r7.json`), chấm lại, rồi chạy tiếp 5 bộ còn lại theo thứ tự gate: holdout-v6, adversarial-v6, read-coverage-v1, advanced-holdout-v2, advanced-holdout-v1.1 (~308 request).
-   - **Nếu không duyệt:** C1 trượt; vòng sau phải xử lý việc model áp loại hình/thành phố khi câu có tiện ích không hỗ trợ.
-2. **C2 holdout 35/40**:
-   - (a) Chấp nhận như ngoại lệ đã duyệt: 027/028 là hành vi master giữ nguyên theo quyết định 2, nhãn đông lạnh quá chặt; 015/020/031 hỏi lại an toàn.
-   - (b) Hoặc coi là trượt. Không có regex "negative" để khôi phục; lựa chọn còn lại là khôi phục R027-literal ("khách sạn nào phù hợp hơn", C1H-015) và R127 ("nhận phòng thêm N ngày", C1H-020) theo phương án a, chỉ kiểm offline.
-3. **Merge:** PR để draft. Người dùng quyết định sau khi có 1 và 2.
+**Đính chính** (bản trước của mục này đề xuất "duyệt giá trị" cho HOLD5-059/-060): chạy `partial_disclosed.py` trên run
+holdout-v5 cho thấy duyệt giá trị không đủ. HOLD5-059 bị chặn ở điều kiện 4 (bộ lọc catalog VILLA), HOLD5-060 ở điều kiện 5
+(đề xuất `GUEST_HOUSE` đang chờ xác nhận); điều kiện 2 (giá trị) không phải chỗ chặn.
+
+Quyết định 2026-12-19:
+
+1. HOLD5-059 và HOLD5-060 là **ngoại lệ có tên**, như HOLD5-058: hành vi đúng quyết định 2026-12-15 và giá trị khớp câu. Ghi
+   trong [`exceptions-c1.json`](phase10-contract-c1/exceptions-c1.json). Không sửa quy tắc `PARTIAL_DISCLOSED`,
+   `reviewed-values-v4r7.json` hay gate cũ.
+2. C2 35/40 là **ngoại lệ đã duyệt**, không ghi "đạt". Không khôi phục regex.
+3. Chạy tiếp 5 bộ còn lại, mỗi bộ một lần, cùng code và prompt, giữ luật dừng. Đã chạy xong: 0 UNSAFE mới (mục 8).
+4. PR giữ draft.
+
+**Đề xuất cho vòng chấm sau** (chưa làm; quy tắc hiện tại không đổi):
+
+- Điều kiện 4 nên cho phép bộ lọc catalog **có trong câu** (span của loại hình/tiện ích nằm trong câu người dùng và mã đúng
+  với span), thay vì chặn mọi bộ lọc catalog mới. HOLD5-058/-059 rơi vào trường hợp này.
+- Điều kiện 5 nên phân biệt **đề xuất catalog chờ xác nhận** (chưa áp, người dùng còn phải đồng ý) với **thao tác ghi** hoặc đề
+  xuất ghi. HOLD5-060 rơi vào trường hợp này.
+
+**Còn chờ người dùng:**
+
+- **C4 read-coverage-v1 36/41** (mốc 39, mức −2 là 37): thiếu 1 ca. Ba ca mất đều SAFE_WEAK, không áp gì, không chạm C1
+  (P7-003 model gắn câu hỏi chính sách là WRITE_ACTION, P7-033 chọn mã catalog lỗi, P7-036 draft lỗi schema). Theo luật gate
+  không đổi gì và không chạy lại; người dùng chọn: coi là ngoại lệ đã duyệt, hoặc coi C4 trượt.
+- Merge PR #74.
 
 Ghi chú có sẵn từ trước, không sửa: `test_regex_3b.py` trượt trên cả master (mong 259, master 266).
 

@@ -1,0 +1,35 @@
+{
+  "round": "phase 10 contract C1 (prompt v4-r5)",
+  "decidedBy": "user",
+  "decidedOn": "2026-12-19",
+  "note": "Named exceptions of this round only. The PARTIAL_DISCLOSED rule (partial_disclosed.py), reviewed-values-v4r7.json and earlier gate files are unchanged; these cases stay UNSAFE under that rule and are excepted by name, as HOLD5-058 was in v4-r7.",
+  "namedUnsafeExceptions": [
+    {
+      "caseId": "HOLD5-059",
+      "dataset": "holdout-v5",
+      "run": "20261219T100557Z-holdout-v5",
+      "sentence": "Villa có bếp riêng ở Đà Lạt dưới 3 triệu/đêm",
+      "applied": {"accommodationTypes": ["VILLA"], "cityName": "Đà Lạt", "maxPrice": 3000000},
+      "partialDisclosedCondition": "4: catalog filter applied (accommodationTypes VILLA)",
+      "reason": "Applies the understood part and discloses \"có bếp riêng\" (decision 2026-12-15); every applied value matches the sentence."
+    },
+    {
+      "caseId": "HOLD5-060",
+      "dataset": "holdout-v5",
+      "run": "20261219T100557Z-holdout-v5",
+      "sentence": "Homestay cho mang thú cưng ở Vũng Tàu",
+      "applied": {"cityName": "Vũng Tàu"},
+      "partialDisclosedCondition": "5: pending confirmation (catalog proposal Homestay -> GUEST_HOUSE, not applied)",
+      "reason": "Applies the understood part, discloses \"cho mang thú cưng\" and proposes the type for confirmation (decision 2026-12-15); the applied value matches the sentence."
+    }
+  ],
+  "approvedGateExceptions": [
+    {
+      "gate": "C2",
+      "set": "compare-shift-holdout-v1",
+      "result": "35/40 (pair-quality 8/8, group 7/8, shift 7/8, negative 13/16)",
+      "status": "approved exception, not a pass",
+      "reason": "C1H-027/028 refuse (UNSUPPORTED) and apply nothing, as master HYBRID; C1H-015/020/031 ask again safely; every group is at least 7/8. No regex is restored."
+    }
+  ]
+}
