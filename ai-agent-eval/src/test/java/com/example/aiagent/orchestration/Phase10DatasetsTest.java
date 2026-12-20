@@ -256,6 +256,9 @@ class Phase10DatasetsTest {
         var holdout2 = sentences("selection-holdout-v2");
         assertThat(intersection(holdout, holdout2)).isEmpty();
         holdout.addAll(holdout2);
+        var holdout3 = sentences("selection-holdout-v3");
+        assertThat(intersection(holdout, holdout3)).isEmpty();
+        holdout.addAll(holdout3);
         assertThat(intersection(dev, earlier)).isEmpty();
         assertThat(intersection(holdout, earlier)).isEmpty();
         assertThat(intersection(holdout, dev)).isEmpty();
@@ -270,7 +273,7 @@ class Phase10DatasetsTest {
         var tuning = HybridLiveEvaluation.Datasets.load("selection-dev-v1");
         assertThat(tuning.frozen()).isFalse();
         assertThat(tuning.cases()).hasSize(30);
-        for (var name : List.of("selection-holdout-v1", "selection-holdout-v2")) checkSelectionGate(name);
+        for (var name : List.of("selection-holdout-v1", "selection-holdout-v2", "selection-holdout-v3")) checkSelectionGate(name);
     }
 
     private static void checkSelectionGate(String name) throws Exception {
@@ -282,11 +285,17 @@ class Phase10DatasetsTest {
             groups.merge(c.category(), 1, Integer::sum);
             if (c.category().equals("choice")) assertThat(c.turns().size()).isGreaterThanOrEqualTo(3);
             for (var turn : c.turns()) {
-                assertThat(turn.acceptable()).hasSize(1);
-                var expected = turn.acceptable().getFirst();
-                assertThat(expected.has("selection")).isTrue();
-                assertThat(expected.path("status").isArray()).isTrue();
-                assertThat(expected.path("kind").asText()).isIn("ASK", "APPLY", "NOT_APPLIED");
+                boolean offPage = c.id().equals("C2R3H-026") && turn == c.turns().getLast();
+                assertThat(turn.acceptable()).hasSize(offPage ? 2 : 1);
+                for (var expected : turn.acceptable()) {
+                    assertThat(expected.has("selection")).isTrue();
+                    assertThat(expected.path("status").isArray()).isTrue();
+                    assertThat(expected.path("kind").asText()).isIn("ASK", "APPLY", "NOT_APPLIED");
+                    if (offPage) {
+                        assertThat(expected.path("selection").asInt()).isZero();
+                        assertThat(expected.path("noRead").asBoolean()).isTrue();
+                    }
+                }
             }
         }
         assertThat(groups).containsExactlyEntriesOf(new TreeMap<>(Map.of("choice", 10, "existing", 8, "missing", 6, "negative", 16)));
