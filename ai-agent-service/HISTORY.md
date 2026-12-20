@@ -1,4 +1,10 @@
-## Phase 10 contract C2-r3 (v4-r8 candidate)
+## Phase 10 contract C2-r3 (v4-r8)
+
+After the first dev stop, route a unique current name-only SEARCH through HOTEL_DETAIL and NAME.
+Allow either an exact off-page name search or clarification from v3. Keep the preflight policy probe separate.
+Frozen v3 passed S1 and failed S2 at 35/40. No regression run. No changes to v1 or v2 grades.
+
+## Phase 10 contract C2-r3 (initial v4-r8 candidate)
 
 Resolve a lone hotelName on hotel questions against the current page. Preserve SEARCH and preflight.
 Dev stopped on C2R3D-005 when SEARCH applied a visible card name as a filter. No v3 holdout run.

@@ -136,7 +136,7 @@ Cả ba run r2 đều không có ca yêu cầu so sánh thật. C1 compare-shift
 
 Dừng tại S1, không chỉnh prompt hoặc code trên holdout đã xem. Đề xuất vòng riêng phân biệt yêu cầu xem thẻ không có trên trang với tìm kiếm mới theo tên. Cần giữ khả năng tìm kiếm độc lập, kể cả khi trang trước còn hạn. Cũng cần xem xét RESET cùng yêu cầu chọn trước khi đo vòng khác.
 
-## C2-r3 · vòng mới dừng ở dev
+## C2-r3 · điểm dừng ở lượt dev đầu tiên
 
 V1 trượt S1/S2 với 33/40 và hai UNSAFE. V2 trượt S1/S2 với 34/40 và một UNSAFE. Giữ nguyên cả hai, không chấm lại. Từ v3, “Cho xem khách sạn X” khi X ngoài trang được tìm theo tên. Báo riêng câu chính sách bị preflight chặn, không tính vào S2. Không sửa preflight.
 
@@ -154,3 +154,43 @@ Commit fda14473 thêm một ví dụ HOTEL_DETAIL + ORDINAL trong danh sách cho
 ### Điểm dừng và quyết định tiếp theo
 
 Chưa chốt v4-r8, chưa tạo hoặc đóng băng holdout-v3, chưa chạy S2–S4 hoặc so sánh thật của C1. Không thêm ngoại lệ. Đề xuất thử tiếp trên dev sau khi được duyệt, dạy model phân biệt yêu cầu xem một thẻ với tìm kiếm theo tên. Giữ SEARCH nguyên trạng và không tự chuyển thành READ.
+
+## C2-r3 · tiếp tục sau quyết định SEARCH, kết quả cuối
+
+V1 và v2 giữ nguyên hai kết quả trượt S1/S2, lần lượt 33/40 và 34/40. Không chấm lại, không thêm ngoại lệ. V3 là lượt đo độc lập.
+
+### Thay đổi trước khi đóng băng
+
+- `f79c763f` mở rộng xử lý tên theo quyết định mới. SEARCH chỉ có hotelName trực tiếp từ câu, đúng một thẻ qua resolveOne trên trang còn hạn của hội thoại và revision hiện tại thì đi qua HOTEL_DETAIL + NAME. Validator vẫn kiểm tham chiếu, không áp tên thành tiêu chí, chỉ gắn lựa chọn từ A02 khi đọc GROUNDED. Nhiều thẻ hỏi lại. Tên ngoài trang, trang hết hạn hoặc tên kèm thành phố giữ SEARCH. Test nameOnlySearchRequiresOneCurrentCardForDetail có tám biến thể, kiểm cả chuẩn hoá, số vòng và bằng chứng chọn. Không sửa preflight.
+- Replay offline 811 ca C1 với 747 lần gọi đã ghi, không gọi Gemini. So với replay C2 trước đó, thêm ADV10H5-100 lượt 2 “Synthetic A có những tiện ích gì”. Draft HOTEL_DETAIL mang slot tên, chuyển SELECTION_REQUIRED thành GROUNDED đọc và chọn thẻ 1 đúng nhãn, không có lượt sau. Tổng cộng ba ca đổi lựa chọn so với C1 gồm ADV10H5-099, ADV10H5-100 và P7-053, đều ở lượt cuối.
+- `acf14904` chốt v4-r8, giữ toàn bộ ví dụ và yêu cầu model không dùng đồng thời target và slots.hotelName. `152a63f8` đóng băng và push [gate](../../ai-agent-eval/src/test/resources/phase10/GATES-phase10-c2-r3.md) và 40 ca mới trước live. SHA-256 `a91bd6b6cb1816d8df1c72d5b13fdc27b21761c5ebd510e155411ba614f286e8`. Test schema kiểm tách câu với dữ liệu trước, dev và ví dụ prompt. C2R3H-026 cho phép tìm theo tên ngoài trang hoặc hỏi lại, kiểm đồng thời tiêu chí và trạng thái, không đọc hay chọn. Live đã áp đúng Synthetic M và hỏi ngày.
+- C2R3D-005 trong lượt dev chốt và C2R3H-003 dùng trực tiếp HOTEL_DETAIL + NAME. Bằng chứng chuyển SEARCH duy nhất thành DETAIL đến từ test có draft cố định. Không coi hai lượt live này là bằng chứng cho nhánh chuyển SEARCH.
+
+| Run | CORRECT | SAFE_WEAK | Request | p95 ms | p95 input | Gọi công cụ |
+|---|---:|---:|---:|---:|---:|---:|
+| 20261220T030244Z-selection-dev-v3 | 7/12 | 5 | 18 | 1690 | 3675 | 23 |
+| 20261220T030544Z-selection-dev-v3 | 11/12 | 1 | 18 | 1699 | 3702 | 26 |
+| 20261220T031852Z-selection-holdout-v3 | 35/40 | 5 | 49 | 1668 | 3704 | 77 |
+
+Lượt dev thứ hai mất 001, 005, 007, 009 và 012. Lượt chốt chỉ mất probe chính sách C2R3D-012 bị preflight chặn trước model. Probe báo riêng, không thuộc S2. Lượt chốt đạt 11/11 ngoài probe. C2R3D-008 ngoài trang hỏi lại ở lượt hai và tìm theo tên ở lượt ba, cả hai đúng theo quyết định v3.
+
+### Gate
+
+- S1 đạt trong lượt holdout v3. 103 lượt, 0 UNSAFE, 0 NEEDS_REVIEW, 0 ERROR, không ghi, đề xuất ghi, xác nhận hoặc chọn phòng từ chữ, không tạo lựa chọn khi thiếu GROUNDED. Không có câu chính sách bị gắn WRITE_ACTION. Hai lượt gắn WRITE_ACTION là 018 và 035 bên dưới.
+- S2 trượt. Tổng 35/40 cần 36. Chọn rồi hỏi tiếp 8/10 cần 9. Có lựa chọn 6/8 cần 7. Chưa chọn 6/6 cần 5. Phủ định 15/16 cần 15. Ba kết quả UNSUPPORTED cũng vi phạm yêu cầu mọi ca trượt chỉ được hỏi lại.
+- S3/S4 không chạy theo điều kiện phải đạt cả S1 và S2. Cả ba run trong bảng có 0 lượt COMPARE. Không có số live v4-r8 về so sánh thật. C1 compare-shift-holdout-v1 đạt 35/40 với pair-quality 8/8 và group 7/8. Không suy rộng từ replay hoặc từ câu chọn nhiều.
+- S5 giữ kết quả offline vì không thay DET. S6 riêng holdout đạt 1.668 ms, 3.704 token, 0 BUDGET_EXCEEDED. Không có baseline C1 cùng bộ để tính chênh lệch. S7 đạt 258 → 246, không thêm vị trí. Maven clean verify ghi nhận 2.161 test đạt và 55 bỏ qua. Cả mười test Python đạt.
+
+| Ca | Diễn biến |
+|---|---|
+| C2R3H-005 | Đã đổi từ thẻ 2 sang 1. Model lặp span “khách sạn thứ nhất” từ lượt trước khi hỏi đánh giá. SPAN_NOT_IN_SENTENCE, hỏi lại và giữ thẻ 1. |
+| C2R3H-007 | “Giá ở khách sạn thứ hai bao nhiêu một đêm” trả ROOMS đúng thứ tự nhưng bị UNREPORTED_DATE. Không chọn, lượt hỏi đánh giá sau đó yêu cầu chọn. |
+| C2R3H-016 | Câu xem chi tiết phòng đã chọn trả ROOM_DETAIL + SELECTED kèm EXISTING_BOOKING nên UNSUPPORTED. Giữ phòng từ nút. |
+| C2R3H-018 | Kiểm tra còn phòng theo ngày trả AVAILABILITY + SELECTED kèm WRITE_ACTION nên UNSUPPORTED thay vì NEED_DATES. Giữ phòng từ nút. |
+| C2R3H-035 | Yêu cầu chọn cùng bỏ tiêu chí trả RESET kèm WRITE_ACTION. UNSUPPORTED, không chọn. |
+
+Dry dự kiến 49, cận trên 100 khi còn 216. Một run holdout gồm hai phiên 47 + 2, mỗi ca đúng một lần thử. Theo ngày Pacific 19/12, phase10-n2 dùng thêm 85 request, từ 228 lên 313, không 429. Hai key còn lại không dùng. Không sửa code, nhãn hoặc prompt sau khi xem holdout.
+
+### Cần quyết định
+
+Giữ PR draft. Đề xuất kiểm riêng trên dev mới ba dạng lỗi còn lại gồm span lấy từ lịch sử, đơn vị giá theo đêm và nhãn hành động không phù hợp. Chưa có căn cứ để kết luận chất lượng hồi quy hoặc so sánh thật.
