@@ -735,22 +735,25 @@ public final class AgentOrchestrator implements AutoCloseable {
     }
 
     /** C2-r3: validate the recovered NAME through the same path as an explicit target.
-     * Multiple matches reach the normal ambiguous NAME question. SEARCH keeps its own criteria path. */
+     * Only a unique live match converts a name-only SEARCH. Ambiguous searches retain the clarification path. */
     private HybridExtraction.Draft namedCardRead(HybridExtraction.Draft draft, ConversationState previous, String sentence) {
         var v4 = draft.v4();
         var hotel = draft.slots().get("hotelName");
         if (draft.action() != HybridExtraction.Action.CRITERIA || hotel == null || draft.slots().size() != 1
-                || !Set.of(HybridExtraction.Intent.HOTEL_DETAIL, HybridExtraction.Intent.ROOMS,
+                || !Set.of(HybridExtraction.Intent.SEARCH, HybridExtraction.Intent.HOTEL_DETAIL, HybridExtraction.Intent.ROOMS,
                         HybridExtraction.Intent.REVIEWS, HybridExtraction.Intent.AVAILABILITY).contains(draft.intent())
                 || draft.stay() != null || draft.catalogPhrases() || !draft.unsupported().isEmpty()
                 || draft.v4Content() || v4.references() || !v4.corrections().isEmpty()
                 || hotel.inferred() || hotel.span() == null || !hotel.value().isTextual()) return draft;
         String value = hotel.value().textValue().strip();
         String span = VietnameseParser.normalize(hotel.span());
-        if (!VietnameseParser.normalize(sentence).contains(span) || !span.contains(VietnameseParser.normalize(value))
-                || currentNameMatches(previous, value) == 0) return draft;
+        if (!VietnameseParser.normalize(sentence).contains(span) || !span.contains(VietnameseParser.normalize(value))) return draft;
+        long matches = currentNameMatches(previous, value);
+        boolean search = draft.intent() == HybridExtraction.Intent.SEARCH;
+        if (matches == 0 || search && matches != 1) return draft;
         var target = new HybridExtraction.ItemRef(HybridExtraction.RefKind.NAME, null, value);
-        return new HybridExtraction.Draft(draft.action(), draft.intent(), Map.of(), null, List.of(), List.of(), List.of(),
+        var intent = search ? HybridExtraction.Intent.HOTEL_DETAIL : draft.intent();
+        return new HybridExtraction.Draft(draft.action(), intent, Map.of(), null, List.of(), List.of(), List.of(),
                 new HybridExtraction.V4(null, null, null, List.of(), List.of(), target, List.of(), null));
     }
 

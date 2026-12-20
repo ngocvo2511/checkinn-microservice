@@ -172,9 +172,10 @@ class HybridV4R3OrchestrationTest {
 
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.CsvSource({
-            "Synthetic,false,false,true", "Synthetic,true,false,false",
-            "Synthetic,false,true,false", "Synthetic A,false,false,false"})
-    void onlyAmbiguousNameAloneOnCurrentPageAsks(String name, boolean city, boolean expired, boolean ask) {
+            "Synthetic,false,false,ASK", "Synthetic,true,false,SEARCH", "Synthetic,false,true,SEARCH",
+            "Synthetic A,false,false,DETAIL", "synthetic a,false,false,DETAIL", "Synthetic Q,false,false,SEARCH",
+            "Synthetic A,false,true,SEARCH", "Synthetic A,true,false,SEARCH"})
+    void nameOnlySearchRequiresOneCurrentCardForDetail(String name, boolean city, boolean expired, String expected) {
         var agent = agent(u -> "{\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"slots\":{"
                 + "\"hotelName\":{\"value\":\"" + name + "\",\"span\":\"" + name + "\",\"inferred\":false}"
                 + (city ? ",\"cityName\":{\"value\":\"Huế\",\"span\":\"Huế\",\"inferred\":false}" : "") + "}}");
@@ -184,8 +185,19 @@ class HybridV4R3OrchestrationTest {
         var result = turn(agent, "name-search", rev, "Cho xem khách sạn " + name + (city ? " ở Huế" : "") + " nhé");
         var after = f.store.findById("name-search").orElseThrow();
         assertThat(result.budget().modelRequests()).isOne();
+        if (expected.equals("DETAIL")) {
+            assertThat(result.answer().category()).isEqualTo("GROUNDED");
+            assertThat(after.criteria()).isEqualTo(before.criteria());
+            assertThat(result.budget().toolRounds()).isOne();
+            assertThat(paths).hasSize(1);
+            assertThat(result.answer().facts()).extracting(x -> x.toolId().name()).containsExactly("A02");
+            assertThat(after.selection()).usingRecursiveComparison().isEqualTo(SelectedTarget.bind(after,
+                    result.answer().facts().getFirst().evidenceId(), SelectedTarget.Type.HOTEL, 0, f.clock));
+            assertThat(after.selection().hotelId()).isEqualTo(A);
+            return;
+        }
         assertThat(after.selection()).isNull();
-        if (ask) {
+        if (expected.equals("ASK")) {
             assertThat(result.answer().category()).isEqualTo("NLU_CLARIFICATION");
             assertThat(result.answer().message()).contains("Bạn muốn xem thẻ nào");
             assertThat(after.criteria()).isEqualTo(before.criteria());

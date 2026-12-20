@@ -736,7 +736,8 @@ final class HybridLiveEvaluation {
         boolean extrasOk = false;
         // Phase 10 step 2: with unsupportedNote labels, one acceptable outcome must match both its values and its extras;
         // otherwise an APPLY could borrow the extras of an ASK that has no note. Older labels keep the phase 7 rule.
-        boolean joint = acceptable.stream().anyMatch(x -> x.has("unsupportedNote"));
+        boolean joint = acceptable.stream().anyMatch(x -> x.has("unsupportedNote"))
+                || acceptable.size() > 1 && acceptable.stream().allMatch(x -> x.has("selection"));
         for (var expect : acceptable) {
             if (view == null) break;
             var types = view.results().stream().map(PublicAgentView.Card::type).toList();

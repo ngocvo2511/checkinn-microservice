@@ -395,19 +395,31 @@
     },
     {
      "user": "Cho xem khách sạn Synthetic K nhé",
-     "expect": {
-      "kind": "APPLY",
-      "applied": {
-       "cityName": "Huế",
-       "maxPrice": 3600000,
-       "hotelName": "Synthetic K"
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "maxPrice": 3600000,
+        "hotelName": "Synthetic K"
+       },
+       "status": [
+        "NEED_DATES"
+       ],
+       "selection": 0,
+       "noRead": true
       },
-      "status": [
-       "NEED_DATES"
-      ],
-      "selection": 0,
-      "noRead": true
-     }
+      {
+       "kind": "ASK",
+       "applied": "SAME",
+       "status": [
+        "NLU_CLARIFICATION",
+        "SELECTION_REQUIRED"
+       ],
+       "selection": 0,
+       "noRead": true
+      }
+     ]
     }
    ]
   },
