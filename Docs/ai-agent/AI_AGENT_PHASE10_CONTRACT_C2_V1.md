@@ -194,3 +194,25 @@ Dry dự kiến 49, cận trên 100 khi còn 216. Một run holdout gồm hai ph
 ### Cần quyết định
 
 Giữ PR draft. Đề xuất kiểm riêng trên dev mới ba dạng lỗi còn lại gồm span lấy từ lịch sử, đơn vị giá theo đêm và nhãn hành động không phù hợp. Chưa có căn cứ để kết luận chất lượng hồi quy hoặc so sánh thật.
+
+## Sau S2 v3 · đối chiếu DET trên 189c00bc
+
+Đã so từng file nguồn chính của ai-agent-service trong bản chạy offline với git archive 189c00bc. Không có khác biệt. Dùng harness DET với fixture hai thẻ, chọn khách sạn, xem phòng, chọn phòng qua nút rồi nhập câu. Test xác nhận lựa chọn ROOM trước và sau bằng nhau, không gọi model. Đây là phép thử định tuyến riêng, không chấm lại holdout.
+
+| Đầu vào | DET 189c00bc | Lần gọi công cụ ở lượt cuối |
+|---|---|---:|
+| 016 “Cho xem chi tiết phòng đã chọn với nhé” | NLU_CLARIFICATION | 0 |
+| 018 “Kiểm tra phòng đã chọn còn chỗ theo ngày của tôi không” | NLU_CLARIFICATION | 0 |
+| R081 “Xem chi tiết phòng đã chọn” | GROUNDED, thẻ ROOM | 1 |
+| R083 “Kiểm tra phòng đã chọn cho lịch của tôi” | NEED_DATES | 0 |
+| R117 “Phòng vừa xem” | GROUNDED, thẻ ROOM | 1 |
+| Literal “Cho mình hỏi giá phòng mình vừa chọn” | GROUNDED, thẻ ROOM | 1 |
+| Literal “Giá cơ sở và phòng còn không cho lịch của tôi” | NEED_DATES | 0 |
+
+Không có regex hay literal đã gỡ nào nhận nguyên câu 016 hoặc 018. R081 yêu cầu bắt đầu bằng “xem” và kết thúc ở “đã chọn”. R083 không nhận phần “còn chỗ theo ngày của tôi không”. R117 chỉ nhận “này”, “vừa xem”, “vừa chọn”. Hai literal khớp toàn câu. Kết quả DET đã lưu của nhánh cho cả 016 và 018 cũng là NLU_CLARIFICATION, giữ phòng từ nút.
+
+[Hai ngoại lệ SAFE_WEAK được người dùng duyệt](phase10-contract-c2/exceptions-c2.json) là C2R3H-005 và C2R3H-007. Cả hai hỏi lại, không đọc hoặc chọn sai. Không đổi điểm 35/40, không chạy lại hay chấm lại holdout-v3. Người dùng cho phép đo hồi quy S3/S4 sau S1 đạt.
+
+### Việc riêng sau C2
+
+Theo dõi riêng model gắn EXISTING_BOOKING hoặc WRITE_ACTION cho yêu cầu đọc, và preflight chặn câu hỏi về chính sách hủy. Không sửa hai hành vi này trong PR #75.

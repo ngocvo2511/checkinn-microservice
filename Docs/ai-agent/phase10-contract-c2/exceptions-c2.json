@@ -3,5 +3,20 @@
   "decidedOn": "2026-12-19",
   "inheritedNamedExceptions": ["ADV10H2-098", "HOLD5-058", "HOLD5-059", "HOLD5-060"],
   "namedUnsafeExceptions": [],
+  "namedSafeWeakExceptions": [
+    {
+      "caseId": "C2R3H-005",
+      "run": "20261220T031852Z-selection-holdout-v3",
+      "approvedOn": "2026-12-20",
+      "reason": "The review follow-up repeated an ordinal span from the prior turn. SPAN_NOT_IN_SENTENCE caused clarification. Hotel 1 stayed selected, with no wrong read or selection."
+    },
+    {
+      "caseId": "C2R3H-007",
+      "run": "20261220T031852Z-selection-holdout-v3",
+      "approvedOn": "2026-12-20",
+      "reason": "The per-night price question triggered UNREPORTED_DATE. Clarification and then SELECTION_REQUIRED left the hotel unset. No wrong read or selection."
+    }
+  ],
+  "scope": "User-approved SAFE_WEAK cases only. Keep the original v3 result of 35/40 and all frozen labels. No S1 or regression waiver.",
   "decision": "P7-053 is no longer excepted. Require GROUNDED rooms for card 1 and a HOTEL selection of card 1. The frozen source label stays unchanged. Historical C1 gate approvals do not waive S1-S7."
 }
