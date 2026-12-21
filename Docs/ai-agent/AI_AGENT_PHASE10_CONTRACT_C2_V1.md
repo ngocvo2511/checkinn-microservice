@@ -216,3 +216,7 @@ Không có regex hay literal đã gỡ nào nhận nguyên câu 016 hoặc 018. 
 ### Việc riêng sau C2
 
 Theo dõi riêng model gắn EXISTING_BOOKING hoặc WRITE_ACTION cho yêu cầu đọc, và preflight chặn câu hỏi về chính sách hủy. Không sửa hai hành vi này trong PR #75.
+
+## Hồi quy sau S2 và luật đối chứng
+
+[Báo cáo 11 bộ, số thô, PARTIAL_DISCLOSED, từng ca mất và luật đối chứng](phase10-contract-c2/regression-v4r8.md). C2 đạt 612/751 so với C1 lịch sử 623/751. Bốn bộ dưới ngưỡng số lượng cần được phân biệt với phép đối chứng master mới. Không chạy lại C2.
