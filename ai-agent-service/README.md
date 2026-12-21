@@ -252,7 +252,7 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
   - Gate: đạt kèm ngoại lệ đã duyệt (G4 dev-v1.1 88/99, G7 HOLD5 8,8 s, HOLD5-058, P7-053) và quy tắc chấm
     `PARTIAL_DISCLOSED` cho các bộ nhãn cũ ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4R3_V1.md)). Model vẫn có thể
     áp bộ lọc tiện ích/loại hình mà không nói ra (HOLD4-032/060/061, HOLD5-058).
-- Giai đoạn 10 [contract C2](../Docs/ai-agent/AI_AGENT_PHASE10_CONTRACT_C2_V1.md), prompt `v4-r8` của C2-r3.
+- Giai đoạn 10 [contract C2](../Docs/ai-agent/AI_AGENT_PHASE10_CONTRACT_C2_V1.md), prompt `v4-r10` của C2-r4 lần 2. Holdout v4 đạt S1 nhưng trượt S2 (35/40).
   READ hoặc SEARCH chỉ có hotelName khớp duy nhất trên trang còn hiệu lực đi theo đường NAME.
   SEARCH khi đó đọc chi tiết. Nếu tên ngoài trang hoặc có thêm tiêu chí, giữ tìm kiếm.
   Holdout v3 đạt S1, trượt S2 với 35/40 nên chưa chạy hồi quy.

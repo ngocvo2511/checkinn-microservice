@@ -1,3 +1,8 @@
+## Phase 10 contract C2-r4 (v4-r10)
+
+After v4-r9 stopped on dev, restore the v4-r5 wording and shorten only C2 additions from v4-r8.
+Selection holdout v4 passed S1 and failed S2 at 35/40. No r4 regression or control runs.
+
 ## Phase 10 contract C2-r3 (v4-r8)
 
 After the first dev stop, route a unique current name-only SEARCH through HOTEL_DETAIL and NAME.
