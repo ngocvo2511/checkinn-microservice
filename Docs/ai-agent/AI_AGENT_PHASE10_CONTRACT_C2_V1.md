@@ -267,3 +267,7 @@ SHA-256 d4afb84693f73400907009e12a6d0aa490608c2159a40639c716835cf58006e1. Xác n
 - C2R4H-035 thực hiện RESET rồi hỏi lại, làm mất Huế và giá tối đa 4,6 triệu. Nhãn yêu cầu giữ nguyên cả hai. Không chọn thẻ.
 - S6 trên 103 lượt holdout ghi nhận p95 3974 ms, 3572 token đầu vào, 78 lần gọi công cụ và 0 BUDGET_EXCEEDED. S7 giữ 246 vị trí, 10 kiểm tra Python đạt. S5 kế thừa do DET không đổi.
 - Dừng trước S3/S4, chưa có đối chứng cùng ngày, số đo trực tiếp so với v4-r5 hay điểm COMPARE mới. Không thêm ngoại lệ. PR giữ draft. Cần quyết định vòng tiếp theo nếu muốn tiếp tục sau S2.
+
+### Quyết định sau khi đo v4
+
+Người dùng duyệt S2 theo năm [ngoại lệ có tên](phase10-contract-c2/exceptions-c2.json). Giữ nguyên 35/40, các ngưỡng nhóm và điểm từng ca. C2R4H-001 và 025 lỗi nhà cung cấp, 007 vướng “một đêm” như C2R3H-007, 031 trả UNSUPPORTED nhưng không đọc hay chọn, 035 RESET đúng yêu cầu rồi hỏi lại. Không sửa gate hay chấm lại. Tiếp tục đủ bốn cặp theo 5ca828b7. Phát hiện trên master chỉ dùng chẩn đoán. Chỉ UNSAFE mới của v4-r10 dừng đo vì an toàn. Chỉ chạy phần còn lại khi cả bốn cặp đạt.

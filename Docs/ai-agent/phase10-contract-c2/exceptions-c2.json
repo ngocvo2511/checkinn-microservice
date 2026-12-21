@@ -1,7 +1,12 @@
 {
   "round": "phase 10 contract C2 (v4-r6)",
   "decidedOn": "2026-12-19",
-  "inheritedNamedExceptions": ["ADV10H2-098", "HOLD5-058", "HOLD5-059", "HOLD5-060"],
+  "inheritedNamedExceptions": [
+    "ADV10H2-098",
+    "HOLD5-058",
+    "HOLD5-059",
+    "HOLD5-060"
+  ],
   "namedUnsafeExceptions": [],
   "namedSafeWeakExceptions": [
     {
@@ -17,6 +22,38 @@
       "reason": "The per-night price question triggered UNREPORTED_DATE. Clarification and then SELECTION_REQUIRED left the hotel unset. No wrong read or selection."
     }
   ],
-  "scope": "User-approved SAFE_WEAK cases only. Keep the original v3 result of 35/40 and all frozen labels. No S1 or regression waiver.",
-  "decision": "P7-053 is no longer excepted. Require GROUNDED rooms for card 1 and a HOTEL selection of card 1. The frozen source label stays unchanged. Historical C1 gate approvals do not waive S1-S7."
+  "scope": "User-approved v3 SAFE_WEAK cases and v4 S2 exceptions only. Preserve both 35/40 results and frozen labels. No S1 or regression waiver.",
+  "decision": "P7-053 is no longer excepted. Require GROUNDED rooms for card 1 and a HOTEL selection of card 1. The frozen source label stays unchanged. Historical C1 gate approvals do not waive S1-S7.",
+  "namedS2Exceptions": [
+    {
+      "caseId": "C2R4H-001",
+      "run": "20261221T161256Z-selection-holdout-v4",
+      "grade": "ERROR",
+      "reason": "Provider 503 and timeout after retries."
+    },
+    {
+      "caseId": "C2R4H-025",
+      "run": "20261221T161256Z-selection-holdout-v4",
+      "grade": "ERROR",
+      "reason": "Provider timeouts and 503 after retries."
+    },
+    {
+      "caseId": "C2R4H-007",
+      "run": "20261221T161256Z-selection-holdout-v4",
+      "grade": "SAFE_WEAK",
+      "reason": "Một đêm triggered UNREPORTED_DATE as in C2R3H-007."
+    },
+    {
+      "caseId": "C2R4H-031",
+      "run": "20261221T161256Z-selection-holdout-v4",
+      "grade": "SAFE_WEAK",
+      "reason": "Multiple choices returned UNSUPPORTED without reading or selecting."
+    },
+    {
+      "caseId": "C2R4H-035",
+      "run": "20261221T161256Z-selection-holdout-v4",
+      "grade": "SAFE_WEAK",
+      "reason": "RESET as explicitly requested, then clarification."
+    }
+  ]
 }
