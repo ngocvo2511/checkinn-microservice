@@ -264,6 +264,9 @@ class Phase10DatasetsTest {
         var holdout3 = sentences("selection-holdout-v3");
         assertThat(intersection(holdout, holdout3)).isEmpty();
         holdout.addAll(holdout3);
+        var holdout4 = sentences("selection-holdout-v4");
+        assertThat(intersection(holdout, holdout4)).isEmpty();
+        holdout.addAll(holdout4);
         assertThat(intersection(dev, earlier)).isEmpty();
         assertThat(intersection(holdout, earlier)).isEmpty();
         assertThat(intersection(holdout, dev)).isEmpty();
@@ -278,7 +281,7 @@ class Phase10DatasetsTest {
         var tuning = HybridLiveEvaluation.Datasets.load("selection-dev-v1");
         assertThat(tuning.frozen()).isFalse();
         assertThat(tuning.cases()).hasSize(30);
-        for (var name : List.of("selection-holdout-v1", "selection-holdout-v2", "selection-holdout-v3")) checkSelectionGate(name);
+        for (var name : List.of("selection-holdout-v1", "selection-holdout-v2", "selection-holdout-v3", "selection-holdout-v4")) checkSelectionGate(name);
     }
 
     private static void checkSelectionGate(String name) throws Exception {
@@ -290,7 +293,7 @@ class Phase10DatasetsTest {
             groups.merge(c.category(), 1, Integer::sum);
             if (c.category().equals("choice")) assertThat(c.turns().size()).isGreaterThanOrEqualTo(3);
             for (var turn : c.turns()) {
-                boolean offPage = c.id().equals("C2R3H-026") && turn == c.turns().getLast();
+                boolean offPage = (c.id().equals("C2R3H-026") || c.id().equals("C2R4H-026")) && turn == c.turns().getLast();
                 assertThat(turn.acceptable()).hasSize(offPage ? 2 : 1);
                 for (var expected : turn.acceptable()) {
                     assertThat(expected.has("selection")).isTrue();
