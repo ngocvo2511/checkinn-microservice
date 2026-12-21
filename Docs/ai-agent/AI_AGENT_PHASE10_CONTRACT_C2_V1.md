@@ -220,3 +220,7 @@ Theo dõi riêng model gắn EXISTING_BOOKING hoặc WRITE_ACTION cho yêu cầu
 ## Hồi quy sau S2 và luật đối chứng
 
 [Báo cáo 11 bộ, số thô, PARTIAL_DISCLOSED, từng ca mất và luật đối chứng](phase10-contract-c2/regression-v4r8.md). C2 đạt 612/751 so với C1 lịch sử 623/751. Bốn bộ dưới ngưỡng số lượng cần được phân biệt với phép đối chứng master mới. Không chạy lại C2.
+
+### Kết quả đối chứng ngày 21/12/2026
+
+[Đối chứng từng bộ](phase10-contract-c2/regression-v4r8.md) và [từng ca](phase10-contract-c2/paired-v4r8.tsv). Advanced-holdout-v5 trượt với C2 96/112 so với master 102/112. Holdout-v3 đạt 49/68 ở cả hai bản. Dừng sau khi master phát sinh UNSAFE mới tại HOLD4-060 so với C1. Chưa có cặp v4 hoặc v5 hoàn chỉnh.
