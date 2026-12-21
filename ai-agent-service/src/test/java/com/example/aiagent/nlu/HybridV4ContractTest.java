@@ -46,7 +46,7 @@ class HybridV4ContractTest {
 
     // ------------------------------------------------------------ parse
     @Test void v4IsItsOwnStrictContractAndOlderContractsAreUnchanged() throws Exception {
-        assertThat(HybridExtraction.PROMPT_REVISION_V4).isEqualTo("v4-r9"); // phase 10 contract C2
+        assertThat(HybridExtraction.PROMPT_REVISION_V4).isEqualTo("v4-r10"); // phase 10 contract C2
         assertThat(HybridExtraction.schemaV4()).contains("starsAtLeast").contains("operations").contains("UNTIL_END_OF_DAY");
         // v4-r3: maxPrice/minPrice exist only as relative-change operation fields, never as a model slot
         assertThat(JSON.readTree(HybridExtraction.schemaV4()).at("/properties/slots/properties").has("maxPrice")).isFalse();
