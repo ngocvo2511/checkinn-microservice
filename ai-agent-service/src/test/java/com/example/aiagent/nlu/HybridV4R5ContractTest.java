@@ -35,7 +35,7 @@ class HybridV4R5ContractTest {
 
     // ------------------------------------------------------------ revision and parse
     @Test void revisionAndSchemaCarryTheGroupKinds() throws Exception {
-        assertThat(HybridExtraction.PROMPT_REVISION_V4).isEqualTo("v4-r8");
+        assertThat(HybridExtraction.PROMPT_REVISION_V4).isEqualTo("v4-r9");
         var schema = JSON.readTree(HybridExtraction.schemaV4());
         assertThat(schema.at("/properties/compare/minItems").asInt()).isEqualTo(1);
         assertThat(schema.at("/properties/compare/maxItems").asInt()).isEqualTo(2);

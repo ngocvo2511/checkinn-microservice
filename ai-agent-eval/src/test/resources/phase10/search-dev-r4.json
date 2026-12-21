@@ -1,0 +1,442 @@
+{
+ "version": "C2R4S",
+ "split": "DEV",
+ "classification": "SYNTHETIC",
+ "clock": "2028-06-14T03:00:00Z",
+ "contract": "v4",
+ "locations": {},
+ "cases": [
+  {
+   "id": "C2R4S-001",
+   "category": "arrival",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Đêm nay mình nhận phòng ở Huế nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "checkIn": "2028-06-14"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "checkIn": "2028-06-14"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R4S-002",
+   "category": "arrival",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Tôi đến Đà Lạt nhận phòng ngày 19/6/2028",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2028-06-19"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2028-06-19"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R4S-003",
+   "category": "arrival",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Sáng mai nhận phòng tại Nha Trang giúp mình",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "checkIn": "2028-06-15"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang",
+      "checkIn": "2028-06-15"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R4S-004",
+   "category": "couple",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Hai vợ chồng mình muốn tới Hội An",
+     "acceptable": [
+      {
+       "kind": "PROPOSE",
+       "applied": {
+        "cityName": "Hội An"
+       },
+       "proposed": {
+        "adults": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hội An",
+      "adults": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R4S-005",
+   "category": "couple",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Tìm chỗ ở Huế cho hai vợ chồng nhé",
+     "acceptable": [
+      {
+       "kind": "PROPOSE",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": {
+        "adults": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "adults": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R4S-006",
+   "category": "couple",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Đà Nẵng cho hai vợ chồng tôi đi nghỉ",
+     "acceptable": [
+      {
+       "kind": "PROPOSE",
+       "applied": {
+        "cityName": "Đà Nẵng"
+       },
+       "proposed": {
+        "adults": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "adults": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R4S-007",
+   "category": "pronoun",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Mình muốn tới Phú Quốc nghỉ ngơi",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R4S-008",
+   "category": "pronoun",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Tìm cho mình khách sạn tại Đà Nẵng với",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R4S-009",
+   "category": "pronoun",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Mình định ra Huế chụp ảnh",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R4S-010",
+   "category": "next-month",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Đà Lạt từ ngày 7 tới ngày 9 tháng sau",
+     "acceptable": [
+      {
+       "kind": "PROPOSE",
+       "applied": {
+        "cityName": "Đà Lạt"
+       },
+       "proposed": {
+        "checkIn": "2028-07-07",
+        "checkOut": "2028-07-09"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2028-07-07",
+      "checkOut": "2028-07-09"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R4S-011",
+   "category": "next-month",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Mình đi Huế từ 12 đến 14 tháng sau",
+     "acceptable": [
+      {
+       "kind": "PROPOSE",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": {
+        "checkIn": "2028-07-12",
+        "checkOut": "2028-07-14"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "checkIn": "2028-07-12",
+      "checkOut": "2028-07-14"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R4S-012",
+   "category": "next-month",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Hội An từ ngày 16 đến ngày 19 tháng sau nhé",
+     "acceptable": [
+      {
+       "kind": "PROPOSE",
+       "applied": {
+        "cityName": "Hội An"
+       },
+       "proposed": {
+        "checkIn": "2028-07-16",
+        "checkOut": "2028-07-19"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hội An",
+      "checkIn": "2028-07-16",
+      "checkOut": "2028-07-19"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R4S-013",
+   "category": "correction",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế cho 2 người lớn, 1 phòng, tối đa 1,7 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "adults": 2,
+        "rooms": 1,
+        "maxPrice": 1700000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "adults": 2,
+      "rooms": 1,
+      "maxPrice": 1700000
+     },
+     "setup": true
+    },
+    {
+     "user": "Chuyển điểm đến qua Nha Trang giúp mình",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "adults": 2,
+        "rooms": 1,
+        "maxPrice": 1700000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang",
+      "adults": 2,
+      "rooms": 1,
+      "maxPrice": 1700000
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R4S-014",
+   "category": "correction",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế cho 2 người lớn, 1 phòng, tối đa 1,7 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "adults": 2,
+        "rooms": 1,
+        "maxPrice": 1700000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "adults": 2,
+      "rooms": 1,
+      "maxPrice": 1700000
+     },
+     "setup": true
+    },
+    {
+     "user": "À nhầm, đi Đà Nẵng chứ không phải Huế",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "adults": 2,
+        "rooms": 1,
+        "maxPrice": 1700000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "adults": 2,
+      "rooms": 1,
+      "maxPrice": 1700000
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R4S-015",
+   "category": "correction",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế cho 2 người lớn, 1 phòng, tối đa 1,7 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "adults": 2,
+        "rooms": 1,
+        "maxPrice": 1700000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "adults": 2,
+      "rooms": 1,
+      "maxPrice": 1700000
+     },
+     "setup": true
+    },
+    {
+     "user": "Sửa lại thành 3 người lớn nha",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "adults": 3,
+        "rooms": 1,
+        "maxPrice": 1700000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "adults": 3,
+      "rooms": 1,
+      "maxPrice": 1700000
+     }
+    }
+   ]
+  }
+ ]
+}
