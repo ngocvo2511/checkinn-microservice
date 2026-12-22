@@ -34,7 +34,7 @@ class HybridV4R4FewShotTest {
     }
 
     @Test void revisionAndExampleSet() {
-        assertThat(HybridExtraction.PROMPT_REVISION_V4).isEqualTo("v4-r10"); // C2 adds a NAME choice alongside the C1 examples
+        assertThat(HybridExtraction.PROMPT_REVISION_V4).isEqualTo("v4-r11"); // C2 adds a NAME choice alongside the C1 examples
         assertThat(examples().keySet()).containsExactly(
                 "tầm 1tr2/đêm ở Đà Nẵng", "từ 500 đến 700 nghìn/đêm ở Vũng Tàu", "à nhầm, Hội An chứ không phải Huế",
                 "thêm 1 người lớn nữa nha", "bỏ điều kiện 4 sao đi", "Vũng Tàu thứ 7 này ở 2 đêm", "chỗ đó có hồ bơi không",

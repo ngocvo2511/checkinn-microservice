@@ -240,7 +240,7 @@ class Phase10DatasetsTest {
     @Test void selectionC2SplitsAndPromptAreDisjoint() throws Exception {
         var earlier = new HashSet<String>();
         for (String name : HybridLiveEvaluation.Datasets.NAMES)
-            if (!name.startsWith("selection-") && !name.equals("search-dev-r4")) earlier.addAll(sentences(name));
+            if (!name.startsWith("selection-") && !name.startsWith("search-dev-")) earlier.addAll(sentences(name));
         var dev = sentences("selection-dev-v1");
         var dev2 = sentences("selection-dev-v2");
         assertThat(HybridLiveEvaluation.Datasets.load("selection-dev-v2").cases()).hasSize(12);
@@ -257,6 +257,12 @@ class Phase10DatasetsTest {
         assertThat(search.cases()).hasSize(15);
         assertThat(intersection(dev, sentences(search.name()))).isEmpty();
         dev.addAll(sentences(search.name()));
+        // C2 r5 (prompt v4-r11): variants of the advanced-holdout-v5 forms v4-r8/v4-r10 lost; new sentences, tuning only
+        var search5 = HybridLiveEvaluation.Datasets.load("search-dev-r5");
+        assertThat(search5.frozen()).isFalse();
+        assertThat(search5.cases()).hasSize(15);
+        assertThat(intersection(dev, sentences(search5.name()))).isEmpty();
+        dev.addAll(sentences(search5.name()));
         var holdout = sentences("selection-holdout-v1");
         var holdout2 = sentences("selection-holdout-v2");
         assertThat(intersection(holdout, holdout2)).isEmpty();

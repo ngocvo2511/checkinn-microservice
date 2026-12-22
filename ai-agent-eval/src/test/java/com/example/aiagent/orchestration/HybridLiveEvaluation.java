@@ -140,7 +140,7 @@ final class HybridLiveEvaluation {
                 "holdout-v5", "adversarial-v5", "holdout-v6", "adversarial-v6", "read-coverage-v1", "supported60-v2",
                 "advanced-dev-v1", "advanced-holdout-v1", "advanced-dev-v1.1", "advanced-holdout-v1.1", "advanced-holdout-v2",
                 "advanced-dev-v2", "advanced-holdout-v3", "advanced-dev-v3", "advanced-holdout-v4", "advanced-holdout-v5",
-                "probe-batch2-v1", "compare-shift-dev-v1", "compare-shift-holdout-v1", "selection-dev-v1", "selection-holdout-v1", "selection-dev-v2", "selection-holdout-v2", "selection-dev-v3", "selection-holdout-v3", "search-dev-r4", "selection-holdout-v4");
+                "probe-batch2-v1", "compare-shift-dev-v1", "compare-shift-holdout-v1", "selection-dev-v1", "selection-holdout-v1", "selection-dev-v2", "selection-holdout-v2", "selection-dev-v3", "selection-holdout-v3", "search-dev-r4", "selection-holdout-v4", "search-dev-r5");
         static Dataset load(String name) throws Exception {
             return switch (name) {
                 case "challenge40" -> challenge40();
@@ -180,7 +180,7 @@ final class HybridLiveEvaluation {
                 // labelled by the DETERMINISTIC result of 62370716, frozen in FROZEN-SHA256-phase10-c1.txt before its first live call.
                 case "compare-shift-dev-v1" -> file(name, PHASE10, name + ".json", false);
                 case "compare-shift-holdout-v1" -> file(name, PHASE10, name + ".json", true);
-                case "search-dev-r4", "selection-dev-v1", "selection-dev-v2", "selection-dev-v3" -> file(name, PHASE10, name + ".json", false);
+                case "search-dev-r4", "search-dev-r5", "selection-dev-v1", "selection-dev-v2", "selection-dev-v3" -> file(name, PHASE10, name + ".json", false);
                 case "selection-holdout-v1", "selection-holdout-v2", "selection-holdout-v3", "selection-holdout-v4" -> file(name, PHASE10, name + ".json", true);
                 case "dev" -> {
                     var a = challenge40(); var b = file("dev-multiturn", "dev-multiturn-v1.json", false);
@@ -980,7 +980,12 @@ final class HybridLiveEvaluation {
         GuardResult guard = null;
         if (options.mode() == Mode.LIVE) guard = guards(options);
         var plan = plan(dataset);
-        String promptSha = sha256((v4 ? HybridExtraction.instructionV4() : v3 ? systemPromptV3() : systemPrompt()).getBytes(StandardCharsets.UTF_8)),
+        // v4-r11: one revision with two instruction variants (no active result page / active page); the manifest SHA covers
+        // both, in that order, and each variant's own SHA is recorded next to it.
+        String promptNoPageSha = v4 ? sha256(HybridExtraction.instructionV4(false).getBytes(StandardCharsets.UTF_8)) : null,
+                promptPageSha = v4 ? sha256(HybridExtraction.instructionV4(true).getBytes(StandardCharsets.UTF_8)) : null;
+        String promptSha = v4 ? sha256((promptNoPageSha + "\n" + promptPageSha).getBytes(StandardCharsets.UTF_8))
+                : sha256((v3 ? systemPromptV3() : systemPrompt()).getBytes(StandardCharsets.UTF_8)),
                 schemaSha = sha256((v4 ? HybridExtraction.schemaV4() : v3 ? HybridExtraction.schemaV3() : HybridExtraction.schema()).getBytes(StandardCharsets.UTF_8));
         Path modelDir = options.out().resolve(options.model());
         String runId = options.resume() != null ? options.resume()
@@ -1016,7 +1021,9 @@ final class HybridLiveEvaluation {
         if (options.resume() == null) {
             var manifest = JSON.createObjectNode().put("version", VERSION).put("runId", runId).put("mode", options.mode().name())
                     .put("model", options.model()).put("dataset", dataset.name()).put("split", dataset.split()).put("datasetSha256", dataset.sha256())
-                    .put("promptSha256", promptSha).put("schemaSha256", schemaSha).put("repeats", options.repeats())
+                    .put("promptSha256", promptSha).put("promptRevision", v4 ? HybridExtraction.PROMPT_REVISION_V4 : null)
+                    .put("promptSha256NoPage", promptNoPageSha).put("promptSha256Page", promptPageSha)
+                    .put("schemaSha256", schemaSha).put("repeats", options.repeats())
                     .put("maxCaseRetries", MAX_RETRIES).put("caseIdFilter", caseIdFilter).put("plannedPerRepeatExpected", plan.perRepeatExpected()).put("plannedPerRepeatUpperBound", plan.perRepeatUpperBound())
                     .put("startedAt", context.wall().instant().toString()).put("quotaAccount", options.quotaAccount()).put("contract", options.contract())
                     .put("path", "PublicAgentApplication -> AgentOrchestrator(nlu=HYBRID) -> " + (options.mode() == Mode.LIVE ? "GeminiLlmProviderAdapter (runtime gates, journal)" : "dry-run model (CLARIFY draft)") + "; loopback READ server; fixed MutableClock")

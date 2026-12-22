@@ -574,7 +574,7 @@ public final class AgentOrchestrator implements AutoCloseable {
         try {
             budget.reserveModel();
             var today = RelativeDateResolver.today(clock);
-            var response = generate(hybridV4 ? HybridExtraction.requestV4(message, today, criteria.confirmedJson(), recentTurns(previous))
+            var response = generate(hybridV4 ? HybridExtraction.requestV4(message, today, criteria.confirmedJson(), recentTurns(previous), activePage(previous))
                     : hybridV3 ? HybridExtraction.requestV3(message, today, criteria.confirmedJson())
                     : HybridExtraction.request(message, today, criteria.confirmedJson()), budget);
             budget.check();
@@ -755,6 +755,15 @@ public final class AgentOrchestrator implements AutoCloseable {
         var intent = search ? HybridExtraction.Intent.HOTEL_DETAIL : draft.intent();
         return new HybridExtraction.Draft(draft.action(), intent, Map.of(), null, List.of(), List.of(), List.of(),
                 new HybridExtraction.V4(null, null, null, List.of(), List.of(), target, List.of(), null));
+    }
+
+    /**
+     * v4-r11: the conversation has a result page still valid for this session, criteria revision and time (the check every
+     * card reference passes). Only this flag reaches the prompt; the cards themselves are never sent to the model.
+     */
+    boolean activePage(ConversationState previous) {
+        var results = previous.resultSet();
+        return results != null && results.resolveOne(previous, clock, 0).isPresent();
     }
 
     private long currentNameMatches(ConversationState previous, String value) {
