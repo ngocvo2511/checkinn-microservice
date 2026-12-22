@@ -10,9 +10,10 @@ Raw downloads (`raw/`) and `places_clean.csv` are not committed.
 | 3 | `3_build.py` | `raw/wd.csv` (result of `wikidata.rq` on query.wikidata.org) and `raw/types.csv` (type labels) |
 | 4 | `4_photos.py` | network; resumable, sequential, honours `Retry-After` |
 | 5 | `5_descriptions.py` | network; resumable; Wikipedia introductions |
-| 6 | `6_seed.py` | outputs of the steps above |
+| 6 | `6_dining.py` | network, `Pillow`; resumable; Wikivoyage listings and restaurants' own websites |
+| 7 | `7_seed.py` | outputs of the steps above |
 
-`OPEN_DATA_RAW` and `OPEN_DATA_CSV` override the default input locations of steps 4 to 6.
+`OPEN_DATA_RAW` and `OPEN_DATA_CSV` override the default input locations of steps 4 to 7.
 
 ## Applying
 
@@ -27,7 +28,8 @@ Nearby results are cached in Redis for up to 24 hours under `nearby:v4:*`; clear
 
 ## What is included
 
-Sights need a photo or a description; those with neither are left out. Dining places are kept without either.
+Sights need a photo or a description; those with neither are left out. Dining places are kept without either, but rank one
+level higher when they have one.
 
 ## What the values mean
 
@@ -41,3 +43,12 @@ Places: © OpenStreetMap contributors, ODbL 1.0; Wikidata, CC0. The UI must keep
 redistributed copy of this dataset must stay under ODbL. Photos keep their own licence; author, licence and source are
 stored on each `place_photos` row and shown under the photo. Descriptions are shortened Wikipedia introductions,
 CC BY-SA 4.0, and must be shown with the link in `description_url`.
+
+Dining descriptions come from Wikivoyage (CC BY-SA 4.0) or are excerpts of up to 300 characters from the restaurant's own
+website. Website photos stay the property of the restaurant: only the address of its preview image is stored, always shown
+with a link to the site. Remove a restaurant's row from `place_photos` if it asks.
+
+`dining_review.json` holds the manual review of website content: OSM entries that are adverts rather than places to eat,
+sites whose description is unusable, and preview images that are logos, promotions, stock pictures
+or blocked from being embedded. Review new images
+after each crawl; the script cannot tell them apart.

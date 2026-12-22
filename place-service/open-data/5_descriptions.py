@@ -1,6 +1,6 @@
 """Collects Wikipedia introductions (resumable): by Wikidata id first, then by exact title when the article's coordinates agree.
 
-Run before 6_seed.py. Vietnamese is preferred, English is the fallback.
+Run before 7_seed.py. Vietnamese is preferred, English is the fallback.
 """
 import csv, json, os, re, time, urllib.error, urllib.parse, urllib.request
 from match import DINING, GENERIC, km, nz, pos
