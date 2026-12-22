@@ -2,6 +2,8 @@
 
 Two variants of one revision: v4-r5 word for word without an active result page, v4-r10 word for word with one.
 Dev stopped on C2R3D-009: on an expired page the v4-r5 variant applied the card name as a search filter. No holdout run.
+Iteration 2 (approved): the card variant once any page was shown. Dev passed; selection holdout v5 failed S1 and S2
+(35/40, two multi-card requests became comparisons and read both hotels). No control pairs. Last C2 prompt round.
 
 ## Phase 10 contract C2-r4 (v4-r10)
 

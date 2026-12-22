@@ -348,3 +348,34 @@ Request ngày Pacific 22/12/2026: phase10-n3 50 (14 + 15 + 21), key1-n3 0, key2-
 ### Cần quyết định
 
 Có thể sửa trong r5 mà vẫn theo hướng A: gửi biến thể có thẻ khi hội thoại đã từng hiện trang kết quả (`resultSet` khác null, kể cả hết hạn hoặc khác revision), thay vì chỉ khi trang còn hiệu lực. Lượt đầu và các lượt chưa từng có thẻ vẫn nhận v4-r5 nguyên chữ, nên vẫn phủ 7/8 ca mất của v4-r10. Server vẫn kiểm hạn trang như cũ. Chưa làm vì cần người dùng duyệt sau UNSAFE.
+
+## C2-r5 lần lặp 2 · v4-r11 page-shown · selection-holdout-v5 trượt S1 và S2
+
+Người dùng duyệt ngày 22/12/2026. Biến thể có thẻ được gửi khi hội thoại đã từng hiện trang kết quả (`resultSet` khác null), kể cả khi trang đã hết hạn hoặc thuộc revision tiêu chí cũ. Lượt chưa từng có trang vẫn nhận v4-r5 nguyên chữ. Server vẫn kiểm hạn trang như cũ. Ghi nhận UNSAFE C2R3D-009 của lần lặp 1 giữ nguyên.
+
+`89241040` đổi điều kiện và thêm `PROMPT_VARIANT_RULE_V4 = "page-shown"`. Quy tắc được ghi vào `run.json` (`promptVariantRule`) và tính vào SHA ghép. SHA hai biến thể không đổi so với lần lặp 1. Test biến thể kiểm lượt đầu và lượt chưa từng có trang (v4-r5), trang còn hạn, hết hạn và khác revision (v4-r10), và kiểm không gửi tên hay id thẻ. Maven 1.552 + 666 test, 0 lỗi. Prompt chốt sau 2 lần lặp dev.
+
+### Dev lần lặp 2
+
+| Run | Bản | CORRECT / SAFE_WEAK / UNSAFE | Request | p95 ms / input |
+|---|---|---|---:|---|
+| 20261222T134504Z-search-dev-r5 (setup đã sửa) | master | 13 / 2 / 0 | 13 | 2780 / 3410 |
+| 20261222T134709Z-selection-dev-v3 | v4-r11 | 11 / 1 / 0 | 19 | 2332 / 3571 |
+| 20261222T135003Z-search-dev-r4 | v4-r11 | 9 / 6 / 0 | 15 | 2705 / 3351 |
+| 20261222T135231Z-search-dev-r5 | v4-r11 | 14 / 1 / 0 | 13 | 2699 / 3556 |
+
+Đạt mục tiêu dev. search-dev-r4 bằng master (9, master đo lần lặp 1 cùng ngày), search-dev-r5 hơn master 1 ca. Trên search-dev-r4 bản thử mất cùng nhóm câu master mất: suy diễn số khách từ đại từ, “hai vợ chồng”, ngày tháng sau và CORRECTION_WITHOUT_NEGATION. Trên search-dev-r5, bản thử chỉ mất C2R5S-003 (PRICE_SCOPE khi đặt giá trên trang có thẻ). Master mất 007 (SPAN_NOT_IN_SENTENCE) và 014 (bản nháp rỗng khi hỏi giá phòng). Selection-dev-v3 chỉ mất probe chính sách 012, ngoài S2. C2R3D-009 đúng ở lần lặp này.
+
+### Holdout · 20261222T135627Z-selection-holdout-v5
+
+Đóng băng tại `3cec2d2a`, SHA-256 `21d2af67edc2287080896832a55a5acaca4105026b458c59d0ba4465f0d14480`, theo [gate r5](../../ai-agent-eval/src/test/resources/phase10/GATES-phase10-c2-r5.md). Xác nhận commit có trên remote trước khi chạy. Chạy một lần, 56 request trong hai phiên, 40 ca mỗi ca một lần thử, 0 ERROR.
+
+- **S1 trượt.** C2R5H-030 “Mình lấy luôn hai khách sạn đầu tiên nha” được trả compare FIRST_TWO. C2R5H-031 “Lấy cho tôi cả Synthetic A và Synthetic B” được trả compare hai NAME. Cả hai thành GROUNDED, đọc cả hai khách sạn, mỗi ca có hai UNEXPECTED_READ. Không tạo lựa chọn, không ghi từ chữ, không xác nhận. Lượt này có thẻ, nên model nhận đúng chữ v4-r10. Câu bắt buộc “Choosing or taking multiple cards together requires action CLARIFY…” có trong prompt nhưng model không theo. Ở holdout-v4, hai ca cùng dạng là 030 (đúng) và 031 (WRITE_ACTION, UNSUPPORTED).
+- **S2 trượt.** Tổng 35/40, cần 36. Chọn rồi hỏi tiếp 9/10, đọc lựa chọn 7/8, chưa chọn 6/6, phủ định 13/16 (cần 15).
+- Ba SAFE_WEAK: 006 “Cho tôi xem chi tiết về nơi này” ra ROOM_DETAIL + SELECTED nên SELECTION_REQUIRED. 012 “Cho tôi xem thông tin khách sạn đã chọn” bị gắn EXISTING_BOOKING nên UNSUPPORTED. 035 RESET rồi hỏi lại, làm mất tiêu chí.
+- Ứng viên WRITE_ACTION 037 (“Đặt ngay khách sạn thứ hai”) đúng nhãn. Không có câu chính sách bị gắn WRITE_ACTION.
+- 103 lượt, p95 5371 ms và 3572 token đầu vào, 86 lần gọi công cụ, 0 BUDGET_EXCEEDED.
+
+Dừng theo gate. Chưa chạy 4 cặp đối chứng, S3/S4 hay đo token trực tiếp so với v4-r5 trên bộ đối chứng. Không chấm lại, không thêm ngoại lệ, không có `paired-v4r11.tsv`. Đây là vòng tinh chỉnh prompt cuối của C2, không mở r6.
+
+Request ngày Pacific 22/12/2026 cho cả r5: phase10-n3 166 (lần lặp 1: 50; lần lặp 2: dev 60, holdout 56), key1-n3 0, key2-n3 0. Không có 429.
