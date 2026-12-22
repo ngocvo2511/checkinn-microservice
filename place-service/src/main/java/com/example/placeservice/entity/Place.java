@@ -84,6 +84,16 @@ public class Place {
     @Column(name = "hours_source", length = 30)
     private String hoursSource;
 
+    /** Wikipedia excerpt (CC BY-SA): must be shown with a link to {@link #descriptionUrl}. */
+    @Column(columnDefinition = "TEXT")
+    private String description;
+
+    @Column(name = "description_lang", length = 10)
+    private String descriptionLang;
+
+    @Column(name = "description_url", columnDefinition = "TEXT")
+    private String descriptionUrl;
+
     @Column(name = "city_id")
     private UUID cityId;
 

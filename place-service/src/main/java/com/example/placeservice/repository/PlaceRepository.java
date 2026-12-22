@@ -89,6 +89,9 @@ public interface PlaceRepository extends JpaRepository<Place, UUID> {
                 p.detail_url AS detailUrl,
                 p.province_name AS provinceName,
                 p.data_source AS dataSource,
+                p.description AS description,
+                p.description_lang AS descriptionLang,
+                p.description_url AS descriptionUrl,
                 p.priority AS priority,
                 (6371 * acos(
                     LEAST(1.0, GREATEST(-1.0,

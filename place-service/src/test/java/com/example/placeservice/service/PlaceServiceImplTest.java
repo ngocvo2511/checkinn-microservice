@@ -83,6 +83,8 @@ class PlaceServiceImplTest {
         when(mockProj.getLongitude()).thenReturn(108.2500);
         when(mockProj.getDistanceKm()).thenReturn(4.5);
         when(mockProj.getRating()).thenReturn(4.8);
+        when(mockProj.getDescription()).thenReturn("Bán đảo ở Đà Nẵng.");
+        when(mockProj.getDescriptionUrl()).thenReturn("https://vi.wikipedia.org/wiki/S%C6%A1n_Tr%C3%A0");
 
         when(placeRepository.findNearbyPlaces(eq(16.0544), eq(108.2022), eq(10.3),
                 anyDouble(), anyDouble(), anyDouble(), anyDouble(), eq("ALL"), eq(300)))
@@ -104,6 +106,8 @@ class PlaceServiceImplTest {
         assertThat(result).hasSize(1);
         assertThat(result.get(0).name()).isEqualTo("Bán đảo Sơn Trà");
         assertThat(result.get(0).distanceKm()).isEqualTo(6.2);
+        assertThat(result.get(0).description()).isEqualTo("Bán đảo ở Đà Nẵng.");
+        assertThat(result.get(0).descriptionUrl()).startsWith("https://vi.wikipedia.org/");
         assertThat(result.get(0).estimatedTravelTimeMinutes()).isEqualTo(14);
         assertThat(result.get(0).distanceEstimated()).isFalse();
 

@@ -9,9 +9,10 @@ Raw downloads (`raw/`) and `places_clean.csv` are not committed.
 | 2 | `2_provinces.py` | same |
 | 3 | `3_build.py` | `raw/wd.csv` (result of `wikidata.rq` on query.wikidata.org) and `raw/types.csv` (type labels) |
 | 4 | `4_photos.py` | network; resumable, sequential, honours `Retry-After` |
-| 5 | `5_seed.py` | outputs of the steps above |
+| 5 | `5_descriptions.py` | network; resumable; Wikipedia introductions |
+| 6 | `6_seed.py` | outputs of the steps above |
 
-`OPEN_DATA_RAW` and `OPEN_DATA_CSV` override the default input locations of steps 4 and 5.
+`OPEN_DATA_RAW` and `OPEN_DATA_CSV` override the default input locations of steps 4 to 6.
 
 ## Applying
 
@@ -34,4 +35,5 @@ Nearby results are cached in Redis for up to 24 hours under `nearby:v4:*`; clear
 
 Places: © OpenStreetMap contributors, ODbL 1.0; Wikidata, CC0. The UI must keep the OpenStreetMap notice, and a
 redistributed copy of this dataset must stay under ODbL. Photos keep their own licence; author, licence and source are
-stored on each `place_photos` row and shown under the photo.
+stored on each `place_photos` row and shown under the photo. Descriptions are shortened Wikipedia introductions,
+CC BY-SA 4.0, and must be shown with the link in `description_url`.
