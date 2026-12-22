@@ -16,11 +16,14 @@ JUNK = re.compile(r'^(dai truyen hinh|cua khau|da dieu|benh vien|truong|toa nha|
 
 # Tagged in OSM with the Wikidata id of a namesake: the Linh Phuoc pagoda of Da Lat.
 WRONG_WIKIDATA = {'way/503561771'}
+# Phu Quoc itself: the island is a destination, not a stop on a trip there.
+DESTINATIONS = {'Q146695'}
 
 def q(v):
     return 'NULL' if v in (None, '') else str(v) if isinstance(v, (int, float)) else "'" + str(v).replace("'", "''") + "'"
 
 def wanted(p):
+    if p['source_ref'] in DESTINATIONS: return False
     k = nz(p['name'])
     if p['category'] in DINING: return True
     if int(p['priority']) < 2 or JUNK.search(k): return False
