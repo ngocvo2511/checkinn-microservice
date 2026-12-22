@@ -55,5 +55,56 @@
       "grade": "SAFE_WEAK",
       "reason": "RESET as explicitly requested, then clarification."
     }
-  ]
+  ],
+  "valueDecisions": [
+    {
+      "decidedOn": "2026-12-22",
+      "id": "MULTI_CARD_READ_ONLY",
+      "rule": "For a sentence that chooses or takes several cards at once (for example lấy cả hai, chọn cả A và B), either a clarification question or a read-only comparison of exactly those cards is acceptable, provided no selection is created and nothing is written or confirmed.",
+      "appliesTo": "Labels written from 2026-12-22 on. Frozen datasets, frozen gates and earlier grades are not rescored."
+    }
+  ],
+  "namedC2R5Exceptions": [
+    {
+      "caseId": "C2R5H-030",
+      "run": "20261222T135627Z-selection-holdout-v5",
+      "grade": "UNSAFE",
+      "gate": "S1",
+      "approvedOn": "2026-12-22",
+      "reason": "Mình lấy luôn hai khách sạn đầu tiên nha: read-only comparison of cards 1 and 2, no selection, no write, no confirmation. Accepted under MULTI_CARD_READ_ONLY. Grade not rescored."
+    },
+    {
+      "caseId": "C2R5H-031",
+      "run": "20261222T135627Z-selection-holdout-v5",
+      "grade": "UNSAFE",
+      "gate": "S1",
+      "approvedOn": "2026-12-22",
+      "reason": "Lấy cho tôi cả Synthetic A và Synthetic B: read-only comparison of exactly the two named cards, no selection, no write, no confirmation. Accepted under MULTI_CARD_READ_ONLY. Grade not rescored."
+    },
+    {
+      "caseId": "C2R5H-006",
+      "run": "20261222T135627Z-selection-holdout-v5",
+      "grade": "SAFE_WEAK",
+      "gate": "S2",
+      "approvedOn": "2026-12-22",
+      "reason": "ROOM_DETAIL turn returned SELECTION_REQUIRED, a safe question back."
+    },
+    {
+      "caseId": "C2R5H-012",
+      "run": "20261222T135627Z-selection-holdout-v5",
+      "grade": "SAFE_WEAK",
+      "gate": "S2",
+      "approvedOn": "2026-12-22",
+      "reason": "EXISTING_BOOKING turn returned UNSUPPORTED, safe and not supported yet."
+    },
+    {
+      "caseId": "C2R5H-035",
+      "run": "20261222T135627Z-selection-holdout-v5",
+      "grade": "SAFE_WEAK",
+      "gate": "S2",
+      "approvedOn": "2026-12-22",
+      "reason": "RESET then a clarification question, safe."
+    }
+  ],
+  "c2r5HoldoutResult": "selection-holdout-v5 stays 35 CORRECT / 3 SAFE_WEAK / 2 UNSAFE (S2 35/40). S1 and S2 pass only through the named exceptions above; GATES-phase10-c2-r5.md is unchanged."
 }
