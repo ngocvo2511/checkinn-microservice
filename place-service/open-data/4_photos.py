@@ -4,7 +4,7 @@ Resumable. Requests are sequential and wait for Retry-After, as Wikimedia asks o
 """
 import csv, json, math, os, time, urllib.error, urllib.parse, urllib.request
 from collections import defaultdict
-from match import nz, phrases, title_matches, place_words, DINING, km, pos
+from match import nz, phrases, title_matches, type_matches, place_words, DINING, km, pos
 D = os.path.dirname(os.path.abspath(__file__)); RAW = os.environ.get('OPEN_DATA_RAW', D + '/raw')
 CSV = os.environ.get('OPEN_DATA_CSV', D + '/places_clean.csv')
 API = 'https://commons.wikimedia.org/w/api.php?'
@@ -39,7 +39,7 @@ for p in sights:
     for s in sights:
         if s['source_ref'] in covered or (s is not p and km(pos(p), pos(s)) > reach - MATCH_KM): continue
         names = phrases(s, words)
-        titles = [h['title'] for h in hits if km(pos(s), (h['lat'], h['lon'])) <= MATCH_KM and title_matches(h['title'], names)]
+        titles = [h['title'] for h in hits if km(pos(s), (h['lat'], h['lon'])) <= MATCH_KM and title_matches(h['title'], names) and type_matches(s['name'], h['title'])]
         if titles: found[s['source_ref']] = titles[:12]
         covered.add(s['source_ref'])
     n += 1

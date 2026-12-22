@@ -2,7 +2,7 @@
 import csv, html, json, os, re, uuid
 from collections import Counter, defaultdict
 from urllib.parse import unquote
-from match import DINING, km, nz, pos
+from match import DINING, km, nz, pos, type_matches
 D = os.path.dirname(os.path.abspath(__file__)); RAW = os.environ.get('OPEN_DATA_RAW', D + '/raw')
 CSV = os.environ.get('OPEN_DATA_CSV', D + '/places_clean.csv')
 OUT = D + '/../src/main/resources/db/seed/open_data_places.sql'
@@ -52,7 +52,7 @@ for p in unique:
     if p['image_url']:
         f = files.get(nz('File:' + unquote(p['image_url'].split('FilePath/')[1])))
         if f and (x := photo(f)): shots.append(x)
-    extra = [x for t in found.get(p['source_ref'], []) if (f := files.get(nz(t))) and (x := photo(f))] if p['category'] not in DINING else []
+    extra = [x for t in found.get(p['source_ref'], []) if type_matches(p['name'], t) and (f := files.get(nz(t))) and (x := photo(f))] if p['category'] not in DINING else []
     for x in sorted(extra, key=lambda x: not x['wide']):
         if len(shots) < 5 and all(x['url'] != s['url'] for s in shots): shots.append(x)
     cat = CATEGORY.get(p['category'], 'ATTRACTION'); dining = cat in DINING

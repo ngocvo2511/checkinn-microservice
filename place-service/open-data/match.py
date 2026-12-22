@@ -22,3 +22,8 @@ def phrases(p, too_broad):
 def title_matches(title, names):
     t = f' {nz(title)} '
     return any(f' {n} ' in t for n in names) and not re.search(r'\b(map|logo|plan|ban do|so do)\b', t)
+# These are usually named after their town, so the town name alone in a title proves nothing.
+TOWN_NAMED = {'cho': 'cho|market', 'nha tho': 'nha tho|church|cathedral', 'bien': 'bien|bai|beach', 'bai bien': 'bien|bai|beach', 'bai tam': 'bien|bai|beach'}
+def type_matches(name, title):
+    k = nz(name)
+    return all(re.search(rf'\b({words})\b', nz(title)) for prefix, words in TOWN_NAMED.items() if k.startswith(prefix + ' '))
