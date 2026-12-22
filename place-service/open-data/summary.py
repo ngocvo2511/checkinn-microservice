@@ -17,7 +17,7 @@ NAMED = re.compile(r'(đường|phố|đại lộ|quốc lộ|tỉnh lộ|ql|tl|
 
 def road(street):
     s = re.sub(r'\s+', ' ', street or '').strip()
-    if s.islower() or s.isupper(): s = s.title()
+    if s.islower() or s.isupper() and not re.search(r'\d', s): s = s.title()
     if re.fullmatch(r'\d{1,2}/\d{1,2}', s): return f'trên đường {s}' if s in ('30/4', '3/2', '2/9', '26/3', '19/5', '1/5') else None
     if not 3 <= len(s) <= 40 or re.search(r'[,;:]|[^\W\d_a-zA-ZÀ-ỹĐđ]', s): return None
     if re.match(r'\d', s) and not re.match(r'\d{1,2} th[áa]ng \d{1,2}$', s, re.I): return None
