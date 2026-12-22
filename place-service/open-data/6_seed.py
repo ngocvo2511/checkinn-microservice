@@ -50,7 +50,7 @@ for f in ('osm2_node.json', 'osm2_area.json'):
 files = json.load(open(RAW + '/files.json')); found = json.load(open(RAW + '/scan.json'))['found']
 about = json.load(open(RAW + '/descriptions.json'))
 
-lines, plines, stats = [], [], Counter(); photos_n = 0
+lines, plines, stats = [], [], Counter(); photos_n = bare = 0
 for p in unique:
     pid = uuid.uuid5(NS, p['source_ref']); shots = []
     if p['image_url'] and p['source_ref'] not in WRONG_WIKIDATA:
@@ -59,6 +59,8 @@ for p in unique:
     extra = [x for t in found.get(p['source_ref'], []) if type_matches(p['name'], t) and (f := files.get(nz(t))) and (x := photo(f))] if p['category'] not in DINING else []
     for x in sorted(extra, key=lambda x: not x['wide']):
         if len(shots) < 5 and all(x['url'] != s['url'] for s in shots): shots.append(x)
+    if p['category'] not in DINING and not shots and p['source_ref'] not in about:
+        bare += 1; continue
     cat = CATEGORY.get(p['category'], 'ATTRACTION'); dining = cat in DINING
     stats[('dining' if dining else 'sight', 'photo' if shots else 'none')] += 1; photos_n += len(shots)
     src = {'OSM': 'OSM', 'WIKIDATA': 'WIKIDATA', 'OSM+WIKIDATA': 'OSM_WIKIDATA'}[p['source']]
@@ -84,5 +86,5 @@ with open(OUT, 'w') as f:
     f.write("DELETE FROM place_photos USING places WHERE places.id = place_photos.place_id AND places.source_ref IS NOT NULL;\n")
     for c in chunks(plines): f.write('INSERT INTO place_photos (id,place_id,photo_url,display_order,author,license,license_url,source_url) VALUES\n' + ',\n'.join(c) + ';\n')
     f.write("UPDATE places SET hidden = TRUE WHERE data_source = 'TRIPADVISOR_SCRAPED';\nCOMMIT;\n")
-print('places', len(lines), dict(stats), 'photos', photos_n, 'descriptions', sum(p['source_ref'] in about for p in unique), 'bytes', os.path.getsize(OUT))
+print('places', len(lines), dict(stats), 'photos', photos_n, 'descriptions', sum(p['source_ref'] in about for p in unique), 'sights without photo and description left out', bare, 'bytes', os.path.getsize(OUT))
 print('dropped:', len(dropped), dropped)

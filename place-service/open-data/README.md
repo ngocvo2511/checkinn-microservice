@@ -25,6 +25,10 @@ Both can be re-run. The seed hides `TRIPADVISOR_SCRAPED` places instead of delet
 reference places by id. Undo with `UPDATE places SET hidden = (data_source <> 'TRIPADVISOR_SCRAPED');`.
 Nearby results are cached in Redis for up to 24 hours under `nearby:v4:*`; clear those keys after a re-seed.
 
+## What is included
+
+Sights need a photo or a description; those with neither are left out. Dining places are kept without either.
+
 ## What the values mean
 
 - `priority` (1-5) comes from Wikimedia page counts and OSM tag completeness. It is not a user rating.
