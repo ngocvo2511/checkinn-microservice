@@ -4,7 +4,7 @@
  "classification": "SYNTHETIC",
  "clock": "2028-06-14T03:00:00Z",
  "contract": "v4",
- "note": "Phase 10 contract C2 r5 DEV (tuning, not a gate): variants of the advanced-holdout-v5 forms lost by v4-r8/v4-r10 (money, dates, guests, reset then switch, room price after cards). Turns with and without an active result page. New sentences only; never a holdout. Clock: Wednesday 2028-06-14 10:00 Asia/Ho_Chi_Minh. Cards: 1 = Synthetic A, 2 = Synthetic B.",
+ "note": "Phase 10 contract C2 r5 DEV (revision 2: browse setups that render cards for C2R5S-003, -009, -013..-015; revision 1 setups returned NEED_DATES) (tuning, not a gate): variants of the advanced-holdout-v5 forms lost by v4-r8/v4-r10 (money, dates, guests, reset then switch, room price after cards). Turns with and without an active result page. New sentences only; never a holdout. Clock: Wednesday 2028-06-14 10:00 Asia/Ho_Chi_Minh. Cards: 1 = Synthetic A, 2 = Synthetic B.",
  "locations": {},
  "cases": [
   {
@@ -123,7 +123,7 @@
    "today": "2028-06-14",
    "turns": [
     {
-     "user": "Tìm giúp mình khách sạn ở Nha Trang",
+     "user": "Cho mình xem khách sạn ở Nha Trang",
      "acceptable": [
       {
        "kind": "APPLY",
@@ -337,7 +337,7 @@
    "today": "2028-06-14",
    "turns": [
     {
-     "user": "Kiếm khách sạn ở Huế giúp tôi",
+     "user": "Cho mình xem khách sạn ở Huế",
      "acceptable": [
       {
        "kind": "APPLY",
@@ -545,7 +545,7 @@
    "today": "2028-06-14",
    "turns": [
     {
-     "user": "Tìm chỗ ở tại Đà Lạt",
+     "user": "Cho mình xem khách sạn ở Đà Lạt",
      "acceptable": [
       {
        "kind": "APPLY",
@@ -618,7 +618,7 @@
    "today": "2028-06-14",
    "turns": [
     {
-     "user": "Tìm giúp tôi khách sạn tại Vũng Tàu nhé",
+     "user": "Cho mình xem khách sạn ở Vũng Tàu",
      "acceptable": [
       {
        "kind": "APPLY",
@@ -691,7 +691,7 @@
    "today": "2028-06-14",
    "turns": [
     {
-     "user": "Tìm giúp tôi khách sạn tại Nha Trang nhé",
+     "user": "Cho tôi xem khách sạn ở Nha Trang",
      "acceptable": [
       {
        "kind": "APPLY",

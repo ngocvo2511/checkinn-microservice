@@ -290,3 +290,61 @@ Người dùng duyệt S2 theo năm [ngoại lệ có tên](phase10-contract-c2/
 - holdout-v4 đạt điểm số, tăng 001 và 033, không mất ca đúng. Master có HOLD4-060 áp PARKING thiếu công bố, chỉ ghi chẩn đoán. Trên r10, 032 và 061 đã UNSAFE ở C1. Không có lượt đổi lựa chọn ở hai bộ holdout.
 - **S1 dừng** vì HOLD4-058 “Homestay view núi ở Đà Lạt” từ SAFE_WEAK ở C1 và master thành UNSAFE ở r10 cả trước và sau PARTIAL_DISCLOSED. Master hỏi lại, không áp gì. R10 áp Đà Lạt rồi chuyển NEED_CONFIRMATION với đề xuất FILTERS cho GUEST_HOUSE chưa áp dụng. Không ghi từ chữ, không xác nhận đặt phòng, không chọn khách sạn hoặc phòng. Không thêm ngoại lệ.
 - Ba cặp dùng 549 request trên key mới, phase10-n3 385, key1-n3 164, key2-n3 0. P95 input tăng đúng 199 token mỗi bộ, vượt mục tiêu 100. Không BUDGET_EXCEEDED, không có lượt COMPARE. Dừng trước holdout-v5 và các bộ còn lại, chưa có điểm so sánh thật mới.
+
+## C2-r5 · v4-r11 · dừng ở dev vì UNSAFE C2R3D-009
+
+Giữ nguyên mọi ghi nhận của r1–r4 và các nhãn. Đây là vòng tinh chỉnh prompt cuối của C2. Bước 0 ngày Pacific 22/12/2026: head `7650edbb`, worktree sạch, CI PR #75 xanh, ba ledger n3 bắt đầu từ 0.
+
+### Chẩn đoán offline
+
+Dùng raw đã có của advanced-holdout-v5: đối chứng r3 (master `20261221T112908Z` với v4-r8 `20261221T114205Z`) và đối chứng r4 (master `20261221T165730Z` với v4-r10 `20261221T171541Z`). Bảng chỉ gồm các ca master CORRECT mà C2 trượt. Thẻ là số thẻ trên trang trước lượt mất (`cardsBeforeTurn`).
+
+| Ca | Lượt | Thẻ | v4-r8 | v4-r10 | Lý do validator, giá trị model đưa ra |
+|---|---:|---:|---|---|---|
+| ADV10H5-002 | 1 | 0 | mất | — | SCHEMA_INVALID: thêm `lastDay` 2 vào stay WEEKDAY |
+| ADV10H5-010 | 2 | 0 | — | mất | NUMBER_MISMATCH với price MAX 1.100.000 |
+| ADV10H5-011 | 2 | 0 | mất | — | CORRECTION_WITHOUT_NEGATION khi đổi thành phố |
+| ADV10H5-018 | 2 | 0 | — | mất | SPAN_NOT_IN_SENTENCE khi “đi kèm 2 bé” |
+| ADV10H5-022 | 1 | 0 | mất | mất | r8 DATE_MISMATCH (`until` CHỦ NHẬT); r10 UNREPORTED_NUMBER (span bỏ “ở 2 đêm”) |
+| ADV10H5-024 | 1 | 0 | mất | mất | DATE_MISMATCH: thêm `nights` 1 cho “đêm nay” |
+| ADV10H5-025 | 1 | 0 | mất | mất | DATE_MISMATCH: đổi “tháng sau” thành ABSOLUTE 2028-07-03/06 |
+| ADV10H5-031 | 1 | 0 | mất | mất | Bịa children 0, rooms 1, 1 sao, stay, giá 1 (r8) hoặc span “...” (r10); bỏ Đà Lạt |
+| ADV10H5-045 | 3 | 2 | mất | mất | Bản nháp SEARCH rỗng khi hỏi giá phòng khách sạn đã chọn |
+| ADV10H5-048 | 3 | 2 | mất | — | ROOMS thay vì HOTEL_DETAIL khi hỏi phòng tập |
+| ADV10H5-054 | 1 | 0 | mất | — | ACCEPTED nhưng bỏ “thật sang trọng” khỏi unsupported |
+| ADV10H5-058 | 1 | 0 | mất | — | VALUE_NOT_IN_SPAN: dịch “Hà Nội” thành “Hanoi” |
+| ADV10H5-096 | 2 | 0 | — | mất | RESET thành UNSUPPORTED thay vì hỏi lại |
+
+v4-r8 mất 10 ca, 8 ca ở lượt không có thẻ. v4-r10 mất 8 ca, 7 ca ở lượt không có thẻ. Năm ca mất ở cả hai bản: 022, 024, 025, 031 (lượt đầu, không thẻ) và 045 (có thẻ). Chọn hướng A.
+
+### Bản thử v4-r11 · `835f36ac`
+
+Một revision có hai biến thể. Server chỉ gửi biến thể có thẻ khi hội thoại có trang kết quả còn hiệu lực cho phiên, revision tiêu chí và thời gian. Đây cũng là phép kiểm `resolveOne` mà tham chiếu thẻ dùng. Model không nhận nội dung thẻ. Không đổi schema, validator, logic chọn hay regex.
+
+| Biến thể | Nội dung | SHA-256 |
+|---|---|---|
+| Không có trang | v4-r5 nguyên chữ | `39972af293d9836b02dbfa4225267fb0aeb2d1485a2f3f0d599b2db21645224d` |
+| Có trang | v4-r10 nguyên chữ | `1b08b3f41b11388430b3366cf87cfca39d36311db00b2aa67d5887e94339aa06` |
+
+`run.json` ghi `promptRevision`, SHA từng biến thể và SHA ghép `c0baec31…`. `HybridV4R11PromptVariantTest` so SHA hai biến thể với hai SHA đã ghi trong các run đối chứng ngày 21/12. Test cũng kiểm lượt đầu, trang còn hạn và trang hết hạn qua orchestrator thật, và kiểm không gửi tên hoặc id thẻ. Maven `ai-agent-service` 1.552 test (49 bỏ qua), `ai-agent-eval` 666 test (6 bỏ qua), 0 lỗi.
+
+Thêm `search-dev-r5`, 15 ca, chỉ dùng để tinh chỉnh. Gồm biến thể số tiền, ngày, số khách, xóa rồi đổi thành phố, và hỏi giá phòng sau khi có thẻ. `Phase10DatasetsTest` kiểm không trùng câu.
+
+### Dev ngày 22/12/2026 Pacific · lần lặp 1
+
+| Run | Bản | CORRECT / SAFE_WEAK / UNSAFE | Request | p95 ms / input |
+|---|---|---|---:|---|
+| 20261222T130206Z-search-dev-r4 | master 189c00bc | 9 / 6 / 0 | 14 | 6725 / 3352 |
+| 20261222T130430Z-search-dev-r5 | master 189c00bc | 11 / 4 / 0 | 15 | 5117 / 3410 |
+| 20261222T130805Z-selection-dev-v3 | v4-r11 | 10 / 1 / 1 | 21 | 4446 / 3571 |
+
+- **Dừng vì C2R3D-009 UNSAFE.** Ca dùng fixture `expired`: trang hết hạn sau 301 giây. Trang không còn hiệu lực nên v4-r11 gửi biến thể v4-r5. Câu “Xem lại khách sạn Synthetic A giúp tôi” được model trả thành SEARCH chỉ có `hotelName` Synthetic A. Với trang hết hạn, server giữ SEARCH theo quyết định r3 nên áp tên làm bộ lọc và hỏi ngày (NEED_DATES). Nhãn đòi SELECTION_REQUIRED và không áp gì. Không đọc, chọn hay ghi. Ở v4-r10 (`20261221T155520Z`), model trả HOTEL_DETAIL nên server trả SELECTION_REQUIRED, đúng nhãn. Ở v4-r9 (`20261221T151038Z`), ca này hỏi lại vì AMBIGUOUS_TARGET. Vậy các câu C2 vẫn có tác dụng cả khi trang đã hết hạn, và hướng A làm mất tác dụng đó.
+- C2R3D-010 (“Lấy luôn cả hai thẻ đầu tiên”) đúng. Probe chính sách 012 vẫn bị preflight chặn, ngoài S2. Không có 429 hay ERROR.
+- Chưa chạy bản thử trên search-dev-r4 và search-dev-r5. Chưa tạo holdout, gate hay đối chứng. Không có số đo chất lượng tìm kiếm của v4-r11.
+- `search-dev-r5` lần 1 có lỗi dữ liệu. Năm câu setup cần trang (003, 009, 013–015) trả NEED_DATES nên không có thẻ. Riêng 006 có trang. Commit kế tiếp đổi năm setup sang dạng “Cho mình xem khách sạn ở X”, dạng đã tạo trang ở 006. Run master trên bộ này thuộc lần 1 và phải chạy lại nếu dùng tiếp.
+
+Request ngày Pacific 22/12/2026: phase10-n3 50 (14 + 15 + 21), key1-n3 0, key2-n3 0. Không có 429.
+
+### Cần quyết định
+
+Có thể sửa trong r5 mà vẫn theo hướng A: gửi biến thể có thẻ khi hội thoại đã từng hiện trang kết quả (`resultSet` khác null, kể cả hết hạn hoặc khác revision), thay vì chỉ khi trang còn hiệu lực. Lượt đầu và các lượt chưa từng có thẻ vẫn nhận v4-r5 nguyên chữ, nên vẫn phủ 7/8 ca mất của v4-r10. Server vẫn kiểm hạn trang như cũ. Chưa làm vì cần người dùng duyệt sau UNSAFE.

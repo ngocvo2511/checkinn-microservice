@@ -1,3 +1,8 @@
+## Phase 10 contract C2-r5 (v4-r11)
+
+Two variants of one revision: v4-r5 word for word without an active result page, v4-r10 word for word with one.
+Dev stopped on C2R3D-009: on an expired page the v4-r5 variant applied the card name as a search filter. No holdout run.
+
 ## Phase 10 contract C2-r4 (v4-r10)
 
 After v4-r9 stopped on dev, restore the v4-r5 wording and shorten only C2 additions from v4-r8.
