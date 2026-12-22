@@ -59,7 +59,7 @@ class PlaceServiceImplTest {
 
     @Test
     void getNearbyPlaces_WhenCacheHit_ReturnsCachedResultsWithoutQueryingDb() {
-        String cacheKey = String.format(Locale.US, "nearby:v3:coords:%.4f:%.4f:%s:%.1f:%d",
+        String cacheKey = String.format(Locale.US, "nearby:v4:coords:%.4f:%.4f:%s:%.1f:%d",
                 16.0544, 108.2022, PlaceCategory.ALL.name(), 10.0, 10);
         String cachedJson = "[{\"id\":\"" + UUID.randomUUID() + "\",\"name\":\"Cầu Rồng\",\"distanceKm\":1.2}]";
         when(valueOperations.get(cacheKey)).thenReturn(cachedJson);
@@ -179,6 +179,39 @@ class PlaceServiceImplTest {
         verify(roadDistanceService, times(2)).getRoadMetrics(any(Coordinate.class), anyList());
     }
 
+    @Test
+    void getNearbyPlaces_RanksProminentSightAboveCloserMinorSightAndDining() {
+        NearbyPlaceProjection landmark = ranked("ATTRACTION", 5, "cover.jpg", 16.07, 1.7);
+        NearbyPlaceProjection minorSight = ranked("ATTRACTION", 2, null, 16.06, 0.6);
+        NearbyPlaceProjection cafe = ranked("CAFE", 4, null, 16.055, 0.1);
+        stubCandidates(List.of(landmark, minorSight, cafe));
+        stubRoadDistanceAsStraightLineTimes(1.2);
+
+        List<NearbyPlaceResponse> result = placeService.getNearbyPlaces(16.0544, 108.2022, PlaceCategory.ALL, 10.0, 10);
+
+        assertThat(result).extracting(NearbyPlaceResponse::latitude).containsExactly(16.07, 16.06, 16.055);
+    }
+
+    @Test
+    void getNearbyPlaces_ForDiningPrefersCloserPlaceOverSlightlyMoreProminentOne() {
+        NearbyPlaceProjection near = ranked("RESTAURANT", 2, null, 16.055, 0.1);
+        NearbyPlaceProjection far = ranked("RESTAURANT", 4, null, 16.09, 4.0);
+        stubCandidates(List.of(near, far));
+        stubRoadDistanceAsStraightLineTimes(1.2);
+
+        List<NearbyPlaceResponse> result = placeService.getNearbyPlaces(16.0544, 108.2022, PlaceCategory.RESTAURANT, 10.0, 10);
+
+        assertThat(result).extracting(NearbyPlaceResponse::latitude).containsExactly(16.055, 16.09);
+    }
+
+    private NearbyPlaceProjection ranked(String category, int priority, String cover, double latitude, double straightKm) {
+        NearbyPlaceProjection proj = candidate(latitude, straightKm);
+        when(proj.getCategory()).thenReturn(category);
+        when(proj.getPriority()).thenReturn(priority);
+        when(proj.getCoverImageUrl()).thenReturn(cover);
+        return proj;
+    }
+
     private NearbyPlaceProjection candidate(double latitude, double straightKm) {
         NearbyPlaceProjection proj = mock(NearbyPlaceProjection.class);
         when(proj.getId()).thenReturn(UUID.randomUUID());
@@ -187,6 +220,7 @@ class PlaceServiceImplTest {
         when(proj.getLatitude()).thenReturn(latitude);
         when(proj.getLongitude()).thenReturn(108.2022);
         when(proj.getDistanceKm()).thenReturn(straightKm);
+        when(proj.getPriority()).thenReturn(null);
         return proj;
     }
 
@@ -274,7 +308,7 @@ class PlaceServiceImplTest {
                 .detailUrl("https://example.com/hoguom")
                 .build();
 
-        when(placeRepository.findByProvinceNameIgnoreCase("Hà Nội"))
+        when(placeRepository.findByProvinceNameIgnoreCaseAndHiddenFalse("Hà Nội"))
                 .thenReturn(List.of(place));
         when(placePhotoRepository.findByPlace_IdInOrderByDisplayOrderAsc(any())).thenReturn(Collections.emptyList());
         when(placeReviewRepository.findByPlace_IdInOrderByCreatedAtDesc(any())).thenReturn(Collections.emptyList());

@@ -58,8 +58,8 @@ public class PlaceServiceImpl implements PlaceService {
         int targetLimit = (limit != null && limit > 0) ? Math.min(limit, 50) : 10;
         PlaceCategory targetCategory = (category != null) ? category : PlaceCategory.ALL;
 
-        // Bump the version segment whenever the estimation model changes, so stale cached values are not served.
-        String cacheKey = String.format(Locale.US, "nearby:v3:coords:%.4f:%.4f:%s:%.1f:%d",
+        // Bump the version segment whenever the estimation model, ranking or response shape changes, so stale cached values are not served.
+        String cacheKey = String.format(Locale.US, "nearby:v4:coords:%.4f:%.4f:%s:%.1f:%d",
                 latitude, longitude, targetCategory.name(), targetRadiusKm, targetLimit);
         List<NearbyPlaceResponse> cachedResponses = getFromCache(cacheKey);
         if (cachedResponses != null) {
@@ -82,7 +82,7 @@ public class PlaceServiceImpl implements PlaceService {
                 MAX_CANDIDATES
         );
 
-        List<RankedCandidate> ranked = rankByRoadDistance(new Coordinate(latitude, longitude), candidates, targetRadiusKm, targetLimit);
+        List<RankedCandidate> ranked = rankByRoad(new Coordinate(latitude, longitude), candidates, targetRadiusKm, targetLimit);
         log.info("[NEARBY_PLACES] {} of {} candidates within {} km road distance of ({}, {})",
                 ranked.size(), candidates.size(), targetRadiusKm, latitude, longitude);
 
@@ -99,11 +99,7 @@ public class PlaceServiceImpl implements PlaceService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Place not found with id: " + id));
 
         List<PlacePhotoDto> photoDtos = placePhotoRepository.findByPlaceIdOrderByDisplayOrderAsc(place.getId()).stream()
-                .map(p -> PlacePhotoDto.builder()
-                        .id(p.getId())
-                        .photoUrl(p.getPhotoUrl())
-                        .displayOrder(p.getDisplayOrder())
-                        .build())
+                .map(PlacePhotoDto::from)
                 .collect(Collectors.toList());
 
         List<PlaceReviewDto> reviewDtos = placeReviewRepository.findByPlaceIdOrderByCreatedAtDesc(place.getId()).stream()
@@ -131,6 +127,7 @@ public class PlaceServiceImpl implements PlaceService {
                 .coverImageUrl(place.getCoverImageUrl())
                 .detailUrl(place.getDetailUrl())
                 .provinceName(place.getProvinceName())
+                        .dataSource(place.getDataSource())
                 .distanceKm(0.0)
                 .estimatedTravelTimeMinutes(1)
                 .photos(photoDtos)
@@ -146,7 +143,7 @@ public class PlaceServiceImpl implements PlaceService {
         }
 
         int targetLimit = (limit != null && limit > 0) ? Math.min(limit, 50) : 20;
-        List<Place> places = placeRepository.findByCityId(cityId);
+        List<Place> places = placeRepository.findByCityIdAndHiddenFalse(cityId);
 
         if (category != null && category != PlaceCategory.ALL) {
             places = places.stream()
@@ -172,6 +169,7 @@ public class PlaceServiceImpl implements PlaceService {
                         .coverImageUrl(place.getCoverImageUrl())
                         .detailUrl(place.getDetailUrl())
                         .provinceName(place.getProvinceName())
+                        .dataSource(place.getDataSource())
                         .distanceKm(0.0)
                         .estimatedTravelTimeMinutes(1)
                         .photos(Collections.emptyList())
@@ -188,7 +186,7 @@ public class PlaceServiceImpl implements PlaceService {
         }
 
         int targetLimit = (limit != null && limit > 0) ? Math.min(limit, 50) : 20;
-        List<Place> places = placeRepository.findByProvinceNameIgnoreCase(provinceName.trim());
+        List<Place> places = placeRepository.findByProvinceNameIgnoreCaseAndHiddenFalse(provinceName.trim());
 
         if (category != null && category != PlaceCategory.ALL) {
             places = places.stream()
@@ -206,11 +204,7 @@ public class PlaceServiceImpl implements PlaceService {
                 .stream()
                 .collect(Collectors.groupingBy(
                         photo -> photo.getPlace().getId(),
-                        Collectors.mapping(photo -> PlacePhotoDto.builder()
-                                .id(photo.getId())
-                                .photoUrl(photo.getPhotoUrl())
-                                .displayOrder(photo.getDisplayOrder())
-                                .build(), Collectors.toList())
+                        Collectors.mapping(PlacePhotoDto::from, Collectors.toList())
                 ));
 
         Map<UUID, List<PlaceReviewDto>> reviewsByPlaceId = placeReviewRepository.findByPlace_IdInOrderByCreatedAtDesc(placeIds)
@@ -242,6 +236,7 @@ public class PlaceServiceImpl implements PlaceService {
                         .coverImageUrl(place.getCoverImageUrl())
                         .detailUrl(place.getDetailUrl())
                         .provinceName(place.getProvinceName())
+                        .dataSource(place.getDataSource())
                         .distanceKm(0.0)
                         .estimatedTravelTimeMinutes(1)
                         .photos(photosByPlaceId.getOrDefault(place.getId(), Collections.emptyList()))
@@ -250,7 +245,7 @@ public class PlaceServiceImpl implements PlaceService {
                 .collect(Collectors.toList());
     }
 
-    private List<RankedCandidate> rankByRoadDistance(
+    private List<RankedCandidate> rankByRoad(
             Coordinate origin,
             List<NearbyPlaceProjection> candidates,
             double targetRadiusKm,
@@ -275,17 +270,17 @@ public class PlaceServiceImpl implements PlaceService {
             }
 
             if (end < candidates.size() && withinRadius.size() >= limit) {
-                withinRadius.sort(BY_ROAD_DISTANCE);
-                double kthRoadKm = withinRadius.get(limit - 1).metrics().getDistanceKm();
-                Double nextStraightKm = candidates.get(end).getDistanceKm();
+                withinRadius.sort(BY_RANK);
+                NearbyPlaceProjection next = candidates.get(end);
                 // Road distance is never shorter than the straight line (minus snapping slack), and candidates
-                // arrive in straight-line order, so no remaining candidate can displace the current top results.
-                if (nextStraightKm != null && nextStraightKm - SNAP_TOLERANCE_KM >= kthRoadKm) {
+                // arrive in straight-line rank order, so no remaining candidate can displace the current top results.
+                PlaceRanking bestRemaining = PlaceRanking.of(next, next.getDistanceKm() - SNAP_TOLERANCE_KM);
+                if (PlaceRanking.BEST_FIRST.compare(withinRadius.get(limit - 1).ranking(), bestRemaining) <= 0) {
                     break;
                 }
             }
         }
-        withinRadius.sort(BY_ROAD_DISTANCE);
+        withinRadius.sort(BY_RANK);
         return withinRadius.size() > limit ? withinRadius.subList(0, limit) : withinRadius;
     }
 
@@ -299,11 +294,7 @@ public class PlaceServiceImpl implements PlaceService {
                 .stream()
                 .collect(Collectors.groupingBy(
                         photo -> photo.getPlace().getId(),
-                        Collectors.mapping(photo -> PlacePhotoDto.builder()
-                                .id(photo.getId())
-                                .photoUrl(photo.getPhotoUrl())
-                                .displayOrder(photo.getDisplayOrder())
-                                .build(), Collectors.toList())
+                        Collectors.mapping(PlacePhotoDto::from, Collectors.toList())
                 ));
 
         Map<UUID, List<PlaceReviewDto>> reviewsByPlaceId = placeReviewRepository.findByPlace_IdInOrderByCreatedAtDesc(placeIds)
@@ -337,6 +328,7 @@ public class PlaceServiceImpl implements PlaceService {
                             .coverImageUrl(proj.getCoverImageUrl())
                             .detailUrl(proj.getDetailUrl())
                             .provinceName(proj.getProvinceName())
+                            .dataSource(proj.getDataSource())
                             .distanceKm(r.metrics().getDistanceKm())
                             .estimatedTravelTimeMinutes(r.metrics().getDurationMinutes())
                             .distanceEstimated(r.metrics().isFallback())
@@ -352,10 +344,13 @@ public class PlaceServiceImpl implements PlaceService {
     }
 
     private record RankedCandidate(NearbyPlaceProjection place, RoadMetrics metrics) {
+        PlaceRanking ranking() {
+            return PlaceRanking.of(place, metrics.getDistanceKm());
+        }
     }
 
-    private static final Comparator<RankedCandidate> BY_ROAD_DISTANCE =
-            Comparator.comparing((RankedCandidate r) -> r.metrics().getDistanceKm());
+    private static final Comparator<RankedCandidate> BY_RANK =
+            Comparator.comparing(RankedCandidate::ranking, PlaceRanking.BEST_FIRST);
 
     private List<NearbyPlaceResponse> getFromCache(String cacheKey) {
         try {

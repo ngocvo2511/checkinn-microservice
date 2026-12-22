@@ -1,0 +1,37 @@
+# Open place catalog
+
+Builds `src/main/resources/db/seed/open_data_places.sql` from OpenStreetMap, Wikidata and Wikimedia Commons.
+Raw downloads (`raw/`) and `places_clean.csv` are not committed.
+
+| Step | Script | Needs |
+|---|---|---|
+| 1 | `1_extract_osm.py node` and `1_extract_osm.py area` | `osmium`, `shapely`, `docker/osrm-data/vietnam-latest.osm.pbf` |
+| 2 | `2_provinces.py` | same |
+| 3 | `3_build.py` | `raw/wd.csv` (result of `wikidata.rq` on query.wikidata.org) and `raw/types.csv` (type labels) |
+| 4 | `4_photos.py` | network; resumable, sequential, honours `Retry-After` |
+| 5 | `5_seed.py` | outputs of the steps above |
+
+`OPEN_DATA_RAW` and `OPEN_DATA_CSV` override the default input locations of steps 4 and 5.
+
+## Applying
+
+place-service has no Flyway runner, so both files are applied by hand, in this order:
+
+1. `src/main/resources/db/migration/V3__open_data_catalog.sql`
+2. `src/main/resources/db/seed/open_data_places.sql`
+
+Both can be re-run. The seed hides `TRIPADVISOR_SCRAPED` places instead of deleting them, because posts and trips
+reference places by id. Undo with `UPDATE places SET hidden = (data_source <> 'TRIPADVISOR_SCRAPED');`.
+Nearby results are cached in Redis for up to 24 hours under `nearby:v4:*`; clear those keys after a re-seed.
+
+## What the values mean
+
+- `priority` (1-5) comes from Wikimedia page counts and OSM tag completeness. It is not a user rating.
+- `hours_source = CATEGORY_DEFAULT` means the hours are assumed from the category. Only `OSM` hours are real data.
+- `visit_minutes` is always a category default.
+
+## Licences
+
+Places: © OpenStreetMap contributors, ODbL 1.0; Wikidata, CC0. The UI must keep the OpenStreetMap notice, and a
+redistributed copy of this dataset must stay under ODbL. Photos keep their own licence; author, licence and source are
+stored on each `place_photos` row and shown under the photo.
