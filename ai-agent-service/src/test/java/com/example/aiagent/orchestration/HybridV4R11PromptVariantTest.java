@@ -16,9 +16,9 @@ import static com.example.aiagent.orchestration.OrchestrationTest.*;
 import static org.assertj.core.api.Assertions.*;
 
 /**
- * Phase 10 contract C2 r5 (prompt v4-r11), offline plumbing only: without an active result page the model receives the
- * v4-r5 instruction word for word; with one it receives v4-r10 word for word (the C2 card-choice rules and examples). Only the
- * page-validity flag decides the variant; the cards themselves never reach the model.
+ * Phase 10 contract C2 r5 (prompt v4-r11 iteration 2), offline plumbing only: a conversation that has never shown a result page
+ * sends the v4-r5 instruction word for word; once a page was shown (valid, expired or of an older revision) it sends v4-r10 word
+ * for word (the C2 card-choice rules and examples). The cards themselves never reach the model.
  */
 class HybridV4R11PromptVariantTest {
     /** SHA-256 of the v4-r5 instruction on 189c00bc (promptSha256 of the master control runs of 2026-12-21). */
@@ -74,22 +74,42 @@ class HybridV4R11PromptVariantTest {
         assertThat(sha(((SystemMessage) paged.messages().getFirst()).text())).isEqualTo(V4_R10_SHA);
     }
 
-    @Test void onlyAnActiveResultPageSendsTheCardChoiceVariant() throws Exception {
+    @Test void anyShownResultPageSendsTheCardChoiceVariantAndNoCardReachesTheModel() throws Exception {
+        assertThat(HybridExtraction.PROMPT_VARIANT_RULE_V4).isEqualTo("page-shown"); // v4-r11 iteration 2
         var agent = agent();
-        // first turn of a conversation: no page
+        // first turn of a conversation: no page ever shown
         agent.turnVietnameseWithContext("first", 0, "có chỗ nào view đẹp không bạn", new AtomicBoolean());
         assertThat(sha(lastInstruction("có chỗ nào view đẹp không bạn"))).isEqualTo(V4_R5_SHA);
+        // a later turn that still never showed a page
+        var none = f.store.findById("first").orElseThrow();
+        assertThat(none.resultSet()).isNull();
+        agent.turnVietnameseWithContext("first", none.revision(), "có chỗ nào gần biển không bạn", new AtomicBoolean());
+        assertThat(sha(lastInstruction("có chỗ nào gần biển không bạn"))).isEqualTo(V4_R5_SHA);
         // a valid page of this session and revision
         long revision = searched(agent, "paged");
         agent.turnVietnameseWithContext("paged", revision, "có chỗ nào view đẹp hơn không bạn", new AtomicBoolean());
         assertThat(sha(lastInstruction("có chỗ nào view đẹp hơn không bạn"))).isEqualTo(V4_R10_SHA);
-        // the same page once expired
+        // a page of an older criteria revision: the card variant, while card references stay refused
+        long staleRevision = searched(agent, "stale");
+        var state = f.store.findById("stale").orElseThrow();
+        var results = state.resultSet();
+        var stale = ResultSetReferences.restore("stale", state.criteria().revision() + 1, results.expiresAt(), results.entries());
+        var staleState = new ConversationState(state.conversationId(), state.revision(), state.totalMessages(), state.recentMessages(),
+                state.criteria(), state.evidence(), state.lastActivity(), state.expiresAt(), state.selection(), stale,
+                state.confirmationEvents(), state.lastConfirmationAt(), state.pendingClarification(), state.personal());
+        assertThat(stale.resolveOne(staleState, f.clock, 0)).isEmpty();
+        assertThat(AgentOrchestrator.pageShown(staleState)).isTrue();
+        assertThat(AgentOrchestrator.pageShown(none)).isFalse();
+        assertThat(staleRevision).isPositive();
+        // the same page once expired: still the card variant (the server still refuses the expired cards)
         long expiredRevision = searched(agent, "expired");
-        f.clock.advance(java.time.Duration.ofSeconds(300));
+        f.clock.advance(java.time.Duration.ofSeconds(301));
+        var expired = f.store.findById("expired").orElseThrow();
+        assertThat(expired.resultSet().resolveOne(expired, f.clock, 0)).isEmpty();
         agent.turnVietnameseWithContext("expired", expiredRevision, "có chỗ nào yên tĩnh không bạn", new AtomicBoolean());
-        assertThat(sha(lastInstruction("có chỗ nào yên tĩnh không bạn"))).isEqualTo(V4_R5_SHA);
+        assertThat(sha(lastInstruction("có chỗ nào yên tĩnh không bạn"))).isEqualTo(V4_R10_SHA);
         // nothing about the cards reaches the model
-        assertThat(userMessages).hasSize(3).allSatisfy(m -> assertThat(m).doesNotContain("Synthetic A", "Synthetic B", "11111111-", "22222222-"));
+        assertThat(userMessages).hasSize(4).allSatisfy(m -> assertThat(m).doesNotContain("Synthetic A", "Synthetic B", "11111111-", "22222222-"));
         assertThat(calls).allSatisfy(c -> assertThat(c.getValue()).doesNotContain("Synthetic A", "Synthetic B"));
     }
 }

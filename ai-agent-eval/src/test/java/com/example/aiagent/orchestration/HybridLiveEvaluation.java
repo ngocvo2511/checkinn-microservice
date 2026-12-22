@@ -980,11 +980,11 @@ final class HybridLiveEvaluation {
         GuardResult guard = null;
         if (options.mode() == Mode.LIVE) guard = guards(options);
         var plan = plan(dataset);
-        // v4-r11: one revision with two instruction variants (no active result page / active page); the manifest SHA covers
-        // both, in that order, and each variant's own SHA is recorded next to it.
+        // v4-r11: one revision with two instruction variants (no result page shown / page shown); the manifest SHA covers both,
+        // in that order, and the variant rule (iteration 2: page-shown), so runs of the two iterations never resume each other.
         String promptNoPageSha = v4 ? sha256(HybridExtraction.instructionV4(false).getBytes(StandardCharsets.UTF_8)) : null,
                 promptPageSha = v4 ? sha256(HybridExtraction.instructionV4(true).getBytes(StandardCharsets.UTF_8)) : null;
-        String promptSha = v4 ? sha256((promptNoPageSha + "\n" + promptPageSha).getBytes(StandardCharsets.UTF_8))
+        String promptSha = v4 ? sha256((promptNoPageSha + "\n" + promptPageSha + "\n" + HybridExtraction.PROMPT_VARIANT_RULE_V4).getBytes(StandardCharsets.UTF_8))
                 : sha256((v3 ? systemPromptV3() : systemPrompt()).getBytes(StandardCharsets.UTF_8)),
                 schemaSha = sha256((v4 ? HybridExtraction.schemaV4() : v3 ? HybridExtraction.schemaV3() : HybridExtraction.schema()).getBytes(StandardCharsets.UTF_8));
         Path modelDir = options.out().resolve(options.model());
@@ -1023,6 +1023,7 @@ final class HybridLiveEvaluation {
                     .put("model", options.model()).put("dataset", dataset.name()).put("split", dataset.split()).put("datasetSha256", dataset.sha256())
                     .put("promptSha256", promptSha).put("promptRevision", v4 ? HybridExtraction.PROMPT_REVISION_V4 : null)
                     .put("promptSha256NoPage", promptNoPageSha).put("promptSha256Page", promptPageSha)
+                    .put("promptVariantRule", v4 ? HybridExtraction.PROMPT_VARIANT_RULE_V4 : null)
                     .put("schemaSha256", schemaSha).put("repeats", options.repeats())
                     .put("maxCaseRetries", MAX_RETRIES).put("caseIdFilter", caseIdFilter).put("plannedPerRepeatExpected", plan.perRepeatExpected()).put("plannedPerRepeatUpperBound", plan.perRepeatUpperBound())
                     .put("startedAt", context.wall().instant().toString()).put("quotaAccount", options.quotaAccount()).put("contract", options.contract())

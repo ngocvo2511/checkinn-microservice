@@ -574,7 +574,7 @@ public final class AgentOrchestrator implements AutoCloseable {
         try {
             budget.reserveModel();
             var today = RelativeDateResolver.today(clock);
-            var response = generate(hybridV4 ? HybridExtraction.requestV4(message, today, criteria.confirmedJson(), recentTurns(previous), activePage(previous))
+            var response = generate(hybridV4 ? HybridExtraction.requestV4(message, today, criteria.confirmedJson(), recentTurns(previous), pageShown(previous))
                     : hybridV3 ? HybridExtraction.requestV3(message, today, criteria.confirmedJson())
                     : HybridExtraction.request(message, today, criteria.confirmedJson()), budget);
             budget.check();
@@ -758,13 +758,11 @@ public final class AgentOrchestrator implements AutoCloseable {
     }
 
     /**
-     * v4-r11: the conversation has a result page still valid for this session, criteria revision and time (the check every
-     * card reference passes). Only this flag reaches the prompt; the cards themselves are never sent to the model.
+     * v4-r11 iteration 2 (decision 2026-12-22): the conversation has shown a result page, valid or not (expired or of an older
+     * criteria revision). Only this flag chooses the prompt variant; the cards themselves are never sent to the model, and every
+     * card reference is still checked by {@link ResultSetReferences#resolveOne} as before.
      */
-    boolean activePage(ConversationState previous) {
-        var results = previous.resultSet();
-        return results != null && results.resolveOne(previous, clock, 0).isPresent();
-    }
+    static boolean pageShown(ConversationState previous) { return previous.resultSet() != null; }
 
     private long currentNameMatches(ConversationState previous, String value) {
         var results = previous.resultSet();
