@@ -28,8 +28,9 @@ Nearby results are cached in Redis for up to 24 hours under `nearby:v4:*`; clear
 
 ## What is included
 
-Sights need a photo or a description; those with neither are left out. Dining places are kept without either, but rank one
-level higher when they have one.
+Sights need a photo or a description; those with neither are left out. Dining places need a photo,
+a description, or at least a street, cuisine or real opening hours in OSM. In the last case `summary.py` writes a short
+Vietnamese description from those tags alone. Only a photo or a sourced description raises the rank.
 
 ## What the values mean
 
@@ -45,7 +46,7 @@ stored on each `place_photos` row and shown under the photo. Descriptions are sh
 CC BY-SA 4.0, and must be shown with the link in `description_url`.
 
 Dining descriptions come from Wikivoyage (CC BY-SA 4.0) or are excerpts of up to 300 characters from the restaurant's own
-website. Website photos stay the property of the restaurant: only the address of its preview image is stored, always shown
+website. The remaining ones link to openstreetmap.org and are generated from OSM tags (ODbL 1.0). Website photos stay the property of the restaurant: only the address of its preview image is stored, always shown
 with a link to the site. Remove a restaurant's row from `place_photos` if it asks.
 
 `dining_review.json` holds the manual review of website content: OSM entries that are adverts rather than places to eat,
