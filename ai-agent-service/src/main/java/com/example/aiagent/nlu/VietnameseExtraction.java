@@ -9,12 +9,6 @@ public final class VietnameseExtraction {
                 .replaceAll("(?iu)cho đoàn|cho doan", "").replaceAll("(?iu)vào ngày|vao ngay", "ngày");
         var dates = java.util.regex.Pattern.compile("(?iu)(?<![0-9/])([0-9]{1,2}) (?:đến|den) ([0-9]{1,2})/([0-9]{1,2})/([0-9]{4})").matcher(text);
         text = dates.replaceAll("$1/$3/$4 đến $2/$3/$4");
-        String clause = VietnameseParser.normalize(text).replaceAll("[.?!]+$", "");
-        if (clause.equals("phong nay gia bao nhieu va con phong khong")) return "Giá cơ sở và phòng còn không cho lịch của tôi";
-        if (clause.matches("so sanh (?:gia|danh gia)(?: cua)? hai khach san dau tien"))
-            return "So sánh giá và đánh giá của hai khách sạn đầu tiên";
-        if (clause.matches("(?:kiem tra )?phong nay con phong khong")) return "Kiểm tra phòng đã chọn cho lịch của tôi";
-        if (clause.equals("xem danh gia khach san nay")) return "Xem đánh giá khách sạn đã chọn";
         return text;
     }
 }
