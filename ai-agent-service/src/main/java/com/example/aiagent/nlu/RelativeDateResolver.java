@@ -22,7 +22,6 @@ public final class RelativeDateResolver {
         public Stay { Objects.requireNonNull(checkIn); }
         Stay withNights(int nights) { return new Stay(checkIn, checkIn.plusDays(nights), needsConfirmation); }
     }
-    private static final String COUNT = "([0-9]{1,3}|mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi(?: [a-z]+)?|[a-z]+ muoi(?: [a-z]+)?)";
     // Applied without confirmation, so the whole span must be the time phrase itself: "mai" inside a place name
     // ("Mai Châu", "Hoa Mai") or any other extra word is not "tomorrow" (review fix 05/12/2026).
     private static final String FROM = "(?:(?:bat dau )?(?:tu|vao) )?";
@@ -41,8 +40,8 @@ public final class RelativeDateResolver {
     private static final Pattern BARE_TOMORROW = Pattern.compile(FROM + "mai");
     private static final Pattern THIS_WEEKEND = Pattern.compile("(?<![a-z])cuoi tuan(?! (?:sau|toi))(?![a-z])");
     private static final Pattern NEXT_WEEKEND = Pattern.compile("(?<![a-z])cuoi tuan (?:sau|toi)(?![a-z])");
-    private static final Pattern IN_DAYS = Pattern.compile("(?<![a-z0-9])" + COUNT + " ngay (?:nua|toi)(?![a-z])");
-    private static final Pattern NIGHTS = Pattern.compile("(?<![a-z0-9])" + COUNT + " dem(?![a-z])");
+    private static final Pattern IN_DAYS = VietnameseNumbers.counted("ngay (?:nua|toi)");
+    private static final Pattern NIGHTS = VietnameseNumbers.counted("dem");
     private static final Pattern WRITTEN = Pattern.compile("ngay ([0-9]{1,2}) thang ([0-9]{1,2})(?! ?/)(?: nam ([0-9]{4}))?");
     private static final Pattern SHORT_RANGE = Pattern.compile("(?<![0-9/])([0-9]{1,2}) ?[-–] ?([0-9]{1,2})/([0-9]{1,2})(?:/([0-9]{4}))?(?![0-9/])");
     private static final Pattern DATE = Pattern.compile("(?<![0-9/])([0-9]{1,2})/([0-9]{1,2})(?:/([0-9]{4}))?(?![0-9/])");
@@ -57,10 +56,7 @@ public final class RelativeDateResolver {
             case TODAY, TOMORROW, DAY_AFTER_TOMORROW -> days == null && (dayWhole(phrase(span)) == relative || dayInside(phrase(span)) == relative);
             case THIS_WEEKEND -> days == null && THIS_WEEKEND.matcher(span).find();
             case NEXT_WEEKEND -> days == null && NEXT_WEEKEND.matcher(span).find();
-            case IN_DAYS -> {
-                var m = IN_DAYS.matcher(span);
-                yield days != null && m.find() && count(m.group(1)) == days && !m.find();
-            }
+            case IN_DAYS -> days != null && VietnameseNumbers.only(IN_DAYS, span).equals(OptionalInt.of(days));
         };
     }
 
@@ -137,12 +133,9 @@ public final class RelativeDateResolver {
     private static boolean weekendDay(LocalDate day) { return day.getDayOfWeek() == DayOfWeek.SATURDAY || day.getDayOfWeek() == DayOfWeek.SUNDAY; }
     private static Stay weekend(LocalDate saturday) { return new Stay(saturday, saturday.plusDays(1), true); }
 
-    /** Number of nights literally stated in the normalized span ("2 đêm", "hai đêm"); empty when absent or repeated. */
+    /** Number of nights literally stated in the normalized span ("2 đêm", "hai đêm"); empty when absent, repeated or unreadable. */
     public static OptionalInt nights(String span) {
-        var m = NIGHTS.matcher(span);
-        if (!m.find()) return OptionalInt.empty();
-        int value; try { value = count(m.group(1)); } catch (IllegalArgumentException invalid) { return OptionalInt.empty(); }
-        return m.find() ? OptionalInt.empty() : OptionalInt.of(value);
+        try { return VietnameseNumbers.only(NIGHTS, span); } catch (IllegalArgumentException unreadable) { return OptionalInt.empty(); }
     }
 
     /**
@@ -187,7 +180,6 @@ public final class RelativeDateResolver {
             return Optional.of(new Stay(checkIn, checkOut, inferred));
         } catch (DateTimeException | IllegalArgumentException | ArithmeticException invalid) { return Optional.empty(); }
     }
-    private static int count(String value) { return VietnameseNumbers.integer(value); }
 
     // ------------------------------------------------------------------ contract v4 (phase 10 step 2, decision 2026-12-15)
     // Group A (date format) patterns only: they read the weekday, the week and the day numbers back from the model's span;

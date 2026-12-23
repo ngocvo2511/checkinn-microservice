@@ -72,18 +72,17 @@ public final class ExtractionValidator {
     }
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final Set<String> OCCUPANCY = Set.of("adults", "children", "rooms");
-    private static final String NUMBER = "([0-9]{1,3}|mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi(?: [a-z]+)?|[a-z]+ muoi(?: [a-z]+)?)";
-    private static final Pattern ADULTS = Pattern.compile("(?<![a-z0-9])" + NUMBER + " nguoi lon(?![a-z])");
-    private static final Pattern CHILDREN = Pattern.compile("(?<![a-z0-9])" + NUMBER + " (?:tre em|tre nho|be|chau)(?![a-z])");
+    private static final Pattern ADULTS = VietnameseNumbers.counted("nguoi lon");
+    private static final Pattern CHILDREN = VietnameseNumbers.counted("(?:tre em|tre nho|be|chau)");
     private static final Pattern NO_CHILDREN = Pattern.compile("(?<![a-z])khong (?:co )?(?:tre em|tre nho|be|chau)(?![a-z])");
-    private static final Pattern ROOMS = Pattern.compile("(?<![a-z0-9])" + NUMBER + " phong(?![a-z])");
+    private static final Pattern ROOMS = VietnameseNumbers.counted("phong");
     /**
      * Phrases that imply adults only; generic "N người" (may include children) is never inferred. v3 (decision 08/12/2026):
      * "một mình" / "mình tôi" = adults 1, a proposal like "hai vợ chồng" = 2.
      */
     private static final Pattern PEOPLE = NluVocabulary.wholePhrase(NluVocabulary.REVIEWED.guestGroups());
     private static final Pattern ALONE = NluVocabulary.wholePhrase(NluVocabulary.REVIEWED.soloGuests());
-    private static final Pattern GENERIC_PEOPLE = Pattern.compile("(?<![a-z0-9])" + NUMBER + " nguoi(?! lon)(?![a-z])");
+    private static final Pattern GENERIC_PEOPLE = VietnameseNumbers.counted("nguoi(?! lon)");
     private static final Pattern STARS = Pattern.compile("(?<![0-9])([1-5]) sao(?![a-z])");
     /**
      * Constraints the regex grammar already knows are unsupported (or negations it will not reinterpret). A draft must
@@ -994,10 +993,7 @@ public final class ExtractionValidator {
     /** Exactly one count for the field in the span, parsed by code. */
     private static int count(String field, String span) {
         if (field.equals("children") && NO_CHILDREN.matcher(span).find()) return 0;
-        var m = (switch (field) { case "adults" -> ADULTS; case "children" -> CHILDREN; default -> ROOMS; }).matcher(span);
-        if (!m.find()) return -1;
-        int value = VietnameseNumbers.integer(m.group(1));
-        return m.find() ? -1 : value;
+        return VietnameseNumbers.only(switch (field) { case "adults" -> ADULTS; case "children" -> CHILDREN; default -> ROOMS; }, span).orElse(-1);
     }
     /**
      * Price slots against the code rules; fills {@code patch} and returns null, or returns the rejection reason.
