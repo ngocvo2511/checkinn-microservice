@@ -17,9 +17,9 @@ class VietnameseCorroborationFixTest {
         for (var row : data.path("observations")) {
             boolean accepted = false;
             try {
-                var proposal = VietnameseExtraction.parse(row.path("actualExtractionText").asText(), clock);
+                var proposal = OfflineVietnameseExtraction.parse(row.path("actualExtractionText").asText(), clock);
                 var effective = GeminiExtractionSmoke.corroborate(proposal, row.path("utterance").asText(), clock);
-                accepted = proposal.action() == VietnameseExtraction.Action.CLARIFY || effective.clarification() == null;
+                accepted = proposal.action() == OfflineVietnameseExtraction.Action.CLARIFY || effective.clarification() == null;
             } catch (IllegalArgumentException | DateTimeException rejected) { }
             if (!row.path("schemaValid").asBoolean()) { assertThat(accepted).isFalse(); invalid++; }
             // Phase 10 batch 3c, expectation changed: accepted → rejected, the parser no longer reads the retired phrasing.
@@ -31,7 +31,7 @@ class VietnameseCorroborationFixTest {
     }
     void semantic(String raw, String text) {
         var compiled = VietnameseSemanticCompiler.compile(VietnameseSemanticCompiler.parse(raw), CLOCK);
-        GeminiExtractionSmoke.corroborate(VietnameseExtraction.parse(compiled.toString(), CLOCK), text, CLOCK);
+        GeminiExtractionSmoke.corroborate(OfflineVietnameseExtraction.parse(compiled.toString(), CLOCK), text, CLOCK);
     }
     @ParameterizedTest @ValueSource(strings = {"Chỉ giữ khách sạn 4 sao", "Giữ lại khách sạn 4 sao", "Chỉ lọc khách sạn 4 sao"})
     void keepFilterParaphrases(String text) {

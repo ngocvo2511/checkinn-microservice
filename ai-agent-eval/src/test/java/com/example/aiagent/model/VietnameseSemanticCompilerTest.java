@@ -1,6 +1,6 @@
 package com.example.aiagent.model;
 
-import com.example.aiagent.nlu.VietnameseExtraction;
+import com.example.aiagent.nlu.OfflineVietnameseExtraction;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.nio.file.*;
 import java.util.*;
@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.*;
 class VietnameseSemanticCompilerTest {
     static final java.time.Clock CLOCK=GeminiExtractionUnblockTest.CLOCK;
     JsonNode compile(String raw) { return VietnameseSemanticCompiler.compile(VietnameseSemanticCompiler.parse(raw),CLOCK); }
-    void admit(String raw,String text) { GeminiExtractionSmoke.corroborate(VietnameseExtraction.parse(compile(raw).toString(),CLOCK),text,CLOCK); }
+    void admit(String raw,String text) { GeminiExtractionSmoke.corroborate(OfflineVietnameseExtraction.parse(compile(raw).toString(),CLOCK),text,CLOCK); }
     @Test void strictReferencePriceCompilesDerivedFlagWithoutModelMutationWrappers() {
         String raw="""
                 {"intent":"SEARCH","destination":"Nha Trang","price":{"kind":"REFERENCE","operator":"LT","amount":2000000,"unit":"VND"}}
@@ -89,9 +89,9 @@ class VietnameseSemanticCompilerTest {
     }
     @Test void finiteReferencesDoNotResolveTargetsOrGrantProvenance() {
         var out=compile("{\"intent\":\"SELECTED\",\"reference\":\"Kiểm tra phòng này còn phòng không\"}");
-        assertThatThrownBy(() -> GeminiExtractionSmoke.corroborate(VietnameseExtraction.parse(out.toString(),CLOCK),"Kiểm tra phòng này còn phòng không",CLOCK)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> GeminiExtractionSmoke.corroborate(VietnameseExtraction.parse(out.toString(),CLOCK),"Xem khách sạn ở Huế",CLOCK)).isInstanceOf(IllegalArgumentException.class);
-        var p=VietnameseExtraction.parse(compile("{\"intent\":\"SEARCH\",\"destination\":\"Huế\"}").toString(),CLOCK);
+        assertThatThrownBy(() -> GeminiExtractionSmoke.corroborate(OfflineVietnameseExtraction.parse(out.toString(),CLOCK),"Kiểm tra phòng này còn phòng không",CLOCK)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> GeminiExtractionSmoke.corroborate(OfflineVietnameseExtraction.parse(out.toString(),CLOCK),"Xem khách sạn ở Huế",CLOCK)).isInstanceOf(IllegalArgumentException.class);
+        var p=OfflineVietnameseExtraction.parse(compile("{\"intent\":\"SEARCH\",\"destination\":\"Huế\"}").toString(),CLOCK);
         assertThat(p.criteria().fields().get("cityName").provenance().name()).isEqualTo("MODEL_PROPOSED");
         assertThatThrownBy(() -> p.criteria().patch(true)).isInstanceOf(IllegalArgumentException.class);
     }

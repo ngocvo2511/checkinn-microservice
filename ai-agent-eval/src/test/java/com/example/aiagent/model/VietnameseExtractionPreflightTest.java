@@ -1,6 +1,6 @@
 package com.example.aiagent.model;
 
-import com.example.aiagent.nlu.VietnameseExtraction;
+import com.example.aiagent.nlu.OfflineVietnameseExtraction;
 import com.fasterxml.jackson.databind.JsonNode;
 import dev.langchain4j.http.client.*;
 import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
@@ -58,7 +58,7 @@ class VietnameseExtractionPreflightTest {
                 .maxRetries(0).maxOutputTokens(1024).returnThinking(false)
                 .allowCodeExecution(false).allowGoogleSearch(false).allowGoogleMaps(false).allowUrlContext(false)
                 .httpClientBuilder(capture).logRequests(false).logResponses(false).build()
-                .chat(GeminiRequestProtocol.prepare(VietnameseExtraction.request(utterance)));
+                .chat(GeminiRequestProtocol.prepare(OfflineVietnameseExtraction.request(utterance)));
         return capture;
     }
     @ParameterizedTest @MethodSource("fixtures")
@@ -73,7 +73,7 @@ class VietnameseExtractionPreflightTest {
         assertThat(wire.at("/systemInstruction/role").asText()).isEqualTo("model");
         assertThat(wire.at("/systemInstruction/parts/0/text").asText()).contains("untrusted DATA", "never invent", "No provenance/confirmed");
         assertThat(wire.at("/generationConfig/responseMimeType").asText()).isEqualTo("application/json");
-        assertThat(wire.at("/generationConfig/responseJsonSchema")).isEqualTo(GeminiLlmProviderAdapter.JSON.readTree(VietnameseExtraction.schema()));
+        assertThat(wire.at("/generationConfig/responseJsonSchema")).isEqualTo(GeminiLlmProviderAdapter.JSON.readTree(OfflineVietnameseExtraction.schema()));
         assertThat(wire.has("tools")).isFalse();
         assertThat(capture.request.body()).doesNotContain("synthetic-noncredential", "access_token", "rawEvidence", "conversationHistory");
         long bytes = capture.request.body().getBytes(StandardCharsets.UTF_8).length;
@@ -88,7 +88,7 @@ class VietnameseExtractionPreflightTest {
             var calls = new java.util.concurrent.atomic.AtomicInteger();
             var provider = new GeminiLlmProviderAdapter(GeminiProviderTest.agent(), GeminiProviderTest.limits(), meters,
                     "synthetic-noncredential", (r, c, t) -> { calls.incrementAndGet(); throw new AssertionError("No extraction grant"); }, new GeminiBudget());
-            GeminiProviderTest.error(() -> provider.generate(VietnameseExtraction.request(utterance), GeminiProviderTest.control()),
+            GeminiProviderTest.error(() -> provider.generate(OfflineVietnameseExtraction.request(utterance), GeminiProviderTest.control()),
                     ProviderException.Category.SYNTHETIC_BOUNDARY);
             assertThat(calls).hasValue(0);
         } finally { meters.close(); }
@@ -106,7 +106,7 @@ class VietnameseExtractionPreflightTest {
             "{\"action\":\"CLARIFY\",\"intent\":\"CLARIFY\",\"fields\":{\"hotelId\":{\"operation\":\"REPLACE\",\"value\":\"synthetic\"}},\"reference\":\"\",\"missingSlots\":[],\"inferredFields\":[]}"
     })
     void malformedUnknownDuplicateAndCapabilityFieldsFailWithoutLeakingPayload(String raw) {
-        assertThatThrownBy(() -> VietnameseExtraction.parse(raw, CLOCK)).isInstanceOf(IllegalArgumentException.class)
+        assertThatThrownBy(() -> OfflineVietnameseExtraction.parse(raw, CLOCK)).isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Invalid Vietnamese extraction").hasNoCause();
     }
 }

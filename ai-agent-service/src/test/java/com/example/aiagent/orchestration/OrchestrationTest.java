@@ -321,10 +321,12 @@ class OrchestrationTest {
         var cancelResult = agent.turn(cancelled); assertThat(cancelResult.answer().category()).isEqualTo("CANCELLED"); assertThat(cancelResult.budget().modelRequests()).isZero();
     }
     @Test void blockingProviderIsBoundedAndHasNoFallbackOrRetry() {
-        // The provider is still used for offline LLM extraction; it stays bounded there with no fallback, retry or READ.
-        var agent = agent((r, c) -> { try { Thread.sleep(5000); } catch (InterruptedException ex) { Thread.currentThread().interrupt(); } return text("{}"); }, limits(3, 6, 6, 2, Duration.ofMillis(100)));
-        long started = System.nanoTime(); var result = agent.turnVietnameseWithLlm("blockedprovider", 0, "Tìm khách sạn ở Đà Lạt", new AtomicBoolean());
-        assertThat(result.answer().category()).isIn("MODEL_TIMEOUT", "TURN_TIMEOUT"); assertThat(model).hasValue(1);
+        // The provider is used for HYBRID extraction only; it stays bounded there with no retry or READ (batch 3e: formerly the
+        // offline LLM path). When the model limit equals the turn deadline, either may be observed first.
+        var agent = agent((r, c) -> { try { Thread.sleep(5000); } catch (InterruptedException ex) { Thread.currentThread().interrupt(); } return text("{}"); },
+                limits(3, 6, 6, 2, Duration.ofMillis(100)).withNlu(AgentProperties.Nlu.HYBRID));
+        long started = System.nanoTime(); var result = agent.turnVietnameseWithContext("blockedprovider", 0, "Tìm giúp mình khách sạn ở Đà Lạt", new AtomicBoolean());
+        assertThat(result.answer().category()).isIn("NLU_CLARIFICATION", "TURN_TIMEOUT"); assertThat(model).hasValue(1);
         assertThat(Duration.ofNanos(System.nanoTime() - started)).isLessThan(Duration.ofSeconds(2)); assertThat(http).hasValue(0);
     }
     @Test void availabilityRequiresPublicRoomThenNegativeObservationIsVerified() {

@@ -48,9 +48,9 @@ final class GeminiExtractionProtocol {
         var value = FIXTURES.get(id); if (value == null) throw denied(); return value.deepCopy();
     }
     static String utterance(String id) { return fixture(id).path("utterance").asText(); }
-    static String instruction() { return ((SystemMessage) VietnameseExtraction.request("synthetic").messages().getFirst()).text(); }
+    static String instruction() { return ((SystemMessage) OfflineVietnameseExtraction.request("synthetic").messages().getFirst()).text(); }
     static String schema() {
-        try { return GeminiLlmProviderAdapter.JSON.readTree(VietnameseExtraction.schema()).toString(); }
+        try { return GeminiLlmProviderAdapter.JSON.readTree(OfflineVietnameseExtraction.schema()).toString(); }
         catch (Exception failure) { throw denied(); }
     }
     static ChatRequest request(String id) {

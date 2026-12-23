@@ -256,8 +256,9 @@ class GeminiFirstCallTest {
                     Map.of(), new java.util.concurrent.atomic.AtomicBoolean()));
             assertThat(result.answer().category()).startsWith("NEED_");
             assertThat(result.budget().httpAttempts()).isZero(); assertThat(result.budget().modelRequests()).isZero(); assertThat(calls).hasValue(0);
-            var extraction = orchestrator.turnVietnameseWithLlm("synthetic-local-session", 0, "arbitrary input", new java.util.concurrent.atomic.AtomicBoolean());
-            assertThat(extraction.answer().category()).isEqualTo("DISABLED"); assertThat(calls).hasValue(0);
+            // Batch 3e: the offline LLM path is gone; the typed path in its default mode cannot consume the permit either.
+            var typed = orchestrator.turnVietnameseWithContext("synthetic-local-session", result.stateRevision(), "arbitrary input", new java.util.concurrent.atomic.AtomicBoolean());
+            assertThat(typed.answer().category()).isEqualTo("NLU_CLARIFICATION"); assertThat(calls).hasValue(0);
         } finally { meters.close(); }
     }
 }

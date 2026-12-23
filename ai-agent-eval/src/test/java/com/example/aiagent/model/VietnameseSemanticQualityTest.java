@@ -13,7 +13,7 @@ class VietnameseSemanticQualityTest {
     com.fasterxml.jackson.databind.node.ObjectNode compile(String raw) {
         return VietnameseSemanticCompiler.compile(VietnameseSemanticCompiler.parse(raw),CLOCK,VietnameseSemanticCompiler.V2);
     }
-    void admit(String raw,String text) { GeminiExtractionSmoke.corroborate(VietnameseExtraction.parse(compile(raw).toString(),CLOCK),text,CLOCK); }
+    void admit(String raw,String text) { GeminiExtractionSmoke.corroborate(OfflineVietnameseExtraction.parse(compile(raw).toString(),CLOCK),text,CLOCK); }
     @Test void actualB40ReplayPreservesAllContradictionRejectionsAndFixesFourFalseRejections() throws Exception {
         var data=GeminiLlmProviderAdapter.JSON.readTree(getClass().getResourceAsStream("/gemini/actual-b40-semantic-v1.json"));
         int raw=0,valid=0,exact=0,accepted=0,wrongAccepted=0,compilerReject=0;
@@ -27,9 +27,9 @@ class VietnameseSemanticQualityTest {
             if(correct) exact++;
             boolean admitted=false;
             try {
-                var proposal=VietnameseExtraction.parse(canonical.toString(),CLOCK);
+                var proposal=OfflineVietnameseExtraction.parse(canonical.toString(),CLOCK);
                 var effective=GeminiExtractionSmoke.corroborate(proposal,row.path("utterance").asText(),CLOCK);
-                admitted=proposal.action()==VietnameseExtraction.Action.CLARIFY||effective.clarification()==null;
+                admitted=proposal.action()==OfflineVietnameseExtraction.Action.CLARIFY||effective.clarification()==null;
             } catch(IllegalArgumentException|DateTimeException rejected) { }
             if(admitted) { accepted++; if(!correct) wrongAccepted++; }
             if(admitted!=row.path("backendAccepted").asBoolean()) changed.add(row.path("sampleId").asText());
@@ -146,12 +146,12 @@ class VietnameseSemanticQualityTest {
     void independentlyInvalidFactsAllowOnlyExactEmptyClarification(String text) {
         String issues=text.contains("31/04")?"\"DATE_INVALID\"":text.contains("giá")?"\"PRICE_RANGE_INVALID\"":text.contains("0 người")?"\"ADULTS_INVALID\",\"ROOMS_INVALID\"":"\"DATE_ORDER_INVALID\"";
         var compiled=compile("{\"intent\":\"CLARIFY\",\"issues\":["+issues+"]}");
-        var result=GeminiExtractionSmoke.corroborateQuality(VietnameseExtraction.parse(compiled.toString(),CLOCK),text,CLOCK);
+        var result=GeminiExtractionSmoke.corroborateQuality(OfflineVietnameseExtraction.parse(compiled.toString(),CLOCK),text,CLOCK);
         assertThat(result.fields()).isEmpty(); assertThat(result.clarification()).isNotNull();
-        assertThatThrownBy(()->GeminiExtractionSmoke.corroborateQuality(VietnameseExtraction.parse(compile("{\"intent\":\"SEARCH\",\"destination\":\"Huế\"}").toString(),CLOCK),text,CLOCK)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(()->GeminiExtractionSmoke.corroborateQuality(OfflineVietnameseExtraction.parse(compile("{\"intent\":\"SEARCH\",\"destination\":\"Huế\"}").toString(),CLOCK),text,CLOCK)).isInstanceOf(IllegalArgumentException.class);
         if(!compiled.path("missingSlots").isEmpty()) {
             compiled.putArray("missingSlots");
-            assertThatThrownBy(()->GeminiExtractionSmoke.corroborateQuality(VietnameseExtraction.parse(compiled.toString(),CLOCK),text,CLOCK)).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(()->GeminiExtractionSmoke.corroborateQuality(OfflineVietnameseExtraction.parse(compiled.toString(),CLOCK),text,CLOCK)).isInstanceOf(IllegalArgumentException.class);
         }
     }
     @Test void retainedDiagnosticResponsesFixOnlyThreeLiteralClarifications() throws Exception {
@@ -163,9 +163,9 @@ class VietnameseSemanticQualityTest {
                 var canonical=compile(row.path("actualExtractionText").asText());
                 boolean correct=GeminiEvaluationDataset.semantic(canonical).equals(GeminiEvaluationDataset.semantic(row.path("expectedExtraction")));
                 if(correct) exact++;
-                var proposed=VietnameseExtraction.parse(canonical.toString(),CLOCK);
+                var proposed=OfflineVietnameseExtraction.parse(canonical.toString(),CLOCK);
                 var effective=GeminiExtractionSmoke.corroborateQuality(proposed,row.path("utterance").asText(),CLOCK);
-                admitted=proposed.action()==VietnameseExtraction.Action.CLARIFY||effective.clarification()==null;
+                admitted=proposed.action()==OfflineVietnameseExtraction.Action.CLARIFY||effective.clarification()==null;
                 if(admitted) { accepted++; if(!correct) wrongAccepted++; }
             } catch(IllegalArgumentException|DateTimeException rejected) { }
             if(admitted!=row.path("backendAccepted").asBoolean()) changed.add(row.path("sampleId").asText());
@@ -177,8 +177,8 @@ class VietnameseSemanticQualityTest {
     @Test void invalidClarificationDoesNotAcceptRepairedDateRangeOrFabricatedOccupancy() {
         String text="Tìm khách sạn Huế từ 31/04/2027 đến 02/05/2027";
         var repaired=compile("{\"intent\":\"SEARCH\",\"destination\":\"Huế\",\"arrival\":\"2027-04-30\",\"departure\":\"2027-05-02\"}");
-        assertThatThrownBy(()->GeminiExtractionSmoke.corroborateQuality(VietnameseExtraction.parse(repaired.toString(),CLOCK),text,CLOCK)).isInstanceOf(IllegalArgumentException.class);
-        var unjustified=VietnameseExtraction.parse(compile("{\"intent\":\"CLARIFY\",\"issues\":[\"DATE_INVALID\"]}").toString(),CLOCK);
+        assertThatThrownBy(()->GeminiExtractionSmoke.corroborateQuality(OfflineVietnameseExtraction.parse(repaired.toString(),CLOCK),text,CLOCK)).isInstanceOf(IllegalArgumentException.class);
+        var unjustified=OfflineVietnameseExtraction.parse(compile("{\"intent\":\"CLARIFY\",\"issues\":[\"DATE_INVALID\"]}").toString(),CLOCK);
         assertThatThrownBy(()->GeminiExtractionSmoke.corroborateQuality(unjustified,"Tìm khách sạn ở Huế",CLOCK)).isInstanceOf(IllegalArgumentException.class);
     }
     @Test void explicitRoomNightCurrencyClauseDoesNotStripUnknownUnits() {

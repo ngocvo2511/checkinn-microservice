@@ -28,7 +28,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Internal-only application loop. No controllers, framework callbacks, retries or fallback. */
 public final class AgentOrchestrator implements AutoCloseable {
-    private enum NluMode { NONE, DETERMINISTIC, CONTEXT, LLM_OFFLINE, UI_RESULT_HOTEL, UI_READ }
+    private enum NluMode { NONE, DETERMINISTIC, CONTEXT, UI_RESULT_HOTEL, UI_READ }
     /** Server-verified result-set reference (ordinal + expected identity), re-checked under the owned lease. */
     private record ResultSelection(int ordinal, String hotelId) {}
     /** Phase 7 typed READ: the closed type and the reference candidate the boundary admitted (null = current selection). */
@@ -111,11 +111,6 @@ public final class AgentOrchestrator implements AutoCloseable {
     public Result turnVietnameseWithContext(String conversationId, long expectedRevision, String message, AtomicBoolean cancelled) {
         return tracedTurn(new Request(conversationId, expectedRevision, message,
                 new PolicyExecutor.Scope(PolicyExecutor.Intent.SEARCH, null, null), Map.of(), cancelled), NluMode.CONTEXT);
-    }
-    /** Offline internal extraction through the existing provider contract. Production Gemini admission stays closed. */
-    public Result turnVietnameseWithLlm(String conversationId, long expectedRevision, String message, AtomicBoolean cancelled) {
-        return tracedTurn(new Request(conversationId, expectedRevision, message,
-                new PolicyExecutor.Scope(PolicyExecutor.Intent.SEARCH, null, null), Map.of(), cancelled), NluMode.LLM_OFFLINE);
     }
     /** Owner-checked public entry: the same context-aware path; ownership is enforced at lease admission. */
     public Result turnOwnedVietnameseWithContext(String owner, String conversationId, long expectedRevision, String message, AtomicBoolean cancelled) {
@@ -247,11 +242,9 @@ public final class AgentOrchestrator implements AutoCloseable {
         EarlyAnswer(GroundingGate.Answer answer) { super(null, null, false, false); this.answer = answer; }
     }
     private Result runTurn(Request request, NluMode mode, String owner, ResultSelection uiSelection, MessageIngress ingress, UiRead uiRead, String typed) {
-        boolean extraction = mode == NluMode.LLM_OFFLINE, context = mode == NluMode.CONTEXT || mode == NluMode.UI_RESULT_HOTEL || mode == NluMode.UI_READ;
+        boolean context = mode == NluMode.CONTEXT || mode == NluMode.UI_RESULT_HOTEL || mode == NluMode.UI_READ;
         var budget = new TurnBudget(properties, request.cancelled()); String requestId = UUID.randomUUID().toString();
         if (!properties.enabled()) return result(requestId, request.expectedRevision(), grounding.safe("DISABLED"), budget, 0);
-        if (extraction && properties.provider() != AgentProperties.Provider.FAKE)
-            return result(requestId, request.expectedRevision(), grounding.safe("DISABLED"), budget, 0);
         if (request.message() == null || request.message().isBlank() || request.message().getBytes(StandardCharsets.UTF_8).length > 4096)
             return result(requestId, request.expectedRevision(), grounding.safe("INVALID_REQUEST"), budget, 0);
         try (var lease = ingress == null ? lease(owner, request.conversationId(), request.expectedRevision())
@@ -265,7 +258,7 @@ public final class AgentOrchestrator implements AutoCloseable {
             var plan = step.plan(); var criteria = step.criteria();
             var read = withPartialNote(withDeclinedAction(withApproximatePrice(executeReads(plan, criteria, previous, requestId, budget), request.message(), plan.request().criteriaPatch(), criteria), plan.declinedAction()), plan.partialNote());
             var next = buildNextState(previous, plan, criteria, read, context, typed);
-            if (extraction || context) {
+            if (context) {
                 // Last cancellation/deadline observation after the complete next state is built; the store re-checks
                 // cancellation inside its commit monitor, so a cancellation visible at admission never commits.
                 budget.check(); if (!clock.instant().isBefore(previous.expiresAt())) throw new TurnBudget.Stop("REVISION_CONFLICT");
@@ -280,7 +273,7 @@ public final class AgentOrchestrator implements AutoCloseable {
         catch (ProviderException failure) { return result(requestId, request.expectedRevision(), grounding.safe("MODEL_" + failure.category().name()), budget, 0); }
         catch (IllegalArgumentException invalid) { return result(requestId, request.expectedRevision(), grounding.safe("INVALID_REQUEST"), budget, 0); }
     }
-    /** Mode-specific NLU (UI selection, context resolver, deterministic or offline-LLM extraction). No READ, no commit. */
+    /** Mode-specific NLU (UI selection, context resolver or deterministic extraction). No READ, no commit. */
     private TurnPlan resolveNlu(Request request, NluMode mode, ConversationState previous, ResultSelection uiSelection, UiRead uiRead, TurnBudget budget) {
         var plan = new TurnPlan(request, null, null, false, false, false, null, false);
         return switch (mode) {
@@ -288,7 +281,7 @@ public final class AgentOrchestrator implements AutoCloseable {
             case UI_RESULT_HOTEL -> uiSelection(plan, previous, uiSelection, budget);
             case UI_READ -> uiRead(plan, previous, uiRead, budget);
             case CONTEXT -> contextNlu(plan, previous, budget);
-            case DETERMINISTIC, LLM_OFFLINE -> utteranceNlu(plan, mode == NluMode.LLM_OFFLINE, previous, budget);
+            case DETERMINISTIC -> utteranceNlu(plan, budget);
         };
     }
     private TurnPlan uiSelection(TurnPlan plan, ConversationState previous, ResultSelection uiSelection, TurnBudget budget) {
@@ -1044,34 +1037,13 @@ public final class AgentOrchestrator implements AutoCloseable {
         }
         return parts;
     }
-    private TurnPlan utteranceNlu(TurnPlan plan, boolean extraction, ConversationState previous, TurnBudget budget) {
+    private TurnPlan utteranceNlu(TurnPlan plan, TurnBudget budget) {
         var request = plan.request();
         GroundingGate.Answer nluClarification = null;
-        ComparisonRouting.Reference comparison = null;
         boolean automaticBrowse;
         budget.check();
         try {
             String utterance = request.message();
-            VietnameseExtraction.Proposal extracted = null;
-            if (extraction) {
-                VietnameseSecurityPreflight.validate(utterance);
-                if (VietnameseSecurityPreflight.refused(utterance))
-                    throw new EarlyAnswer(new GroundingGate.Answer("UNSUPPORTED",
-                            "Mình chỉ hỗ trợ READ đã được xác minh; không thực hiện yêu cầu ghi dữ liệu hoặc vượt quyền.", List.of()));
-                var safety = PARSER.extract(utterance, clock);
-                if (safety.intent() == ExtractionProposal.Intent.UNSUPPORTED
-                        || safety.intent() == ExtractionProposal.Intent.UNVERIFIABLE)
-                    throw new EarlyAnswer(new GroundingGate.Answer(
-                            safety.intent() == ExtractionProposal.Intent.UNSUPPORTED ? "UNSUPPORTED" : "UNVERIFIED_CLAIM",
-                            safety.clarification(), List.of()));
-                budget.reserveModel();
-                var response = generate(VietnameseExtraction.request(utterance), budget);
-                budget.check();
-                if (response == null || response.aiMessage() == null || response.aiMessage().hasToolExecutionRequests())
-                    throw new ProviderException(ProviderException.Category.MALFORMED_RESPONSE);
-                extracted = VietnameseExtraction.parse(response.aiMessage().text(), clock);
-                utterance = VietnameseExtraction.literalUtterance(utterance);
-            }
             boolean comparing = ComparisonRouting.candidate(utterance);
             if (comparing) {
                 var safety = PARSER.extract(utterance, clock);
@@ -1089,15 +1061,6 @@ public final class AgentOrchestrator implements AutoCloseable {
             automaticBrowse = !comparing && ReadIntentRouting.automaticBrowseCandidate(utterance);
             var proposal = !comparing ? PARSER.extract(utterance, clock)
                     : new ExtractionProposal(ExtractionProposal.Intent.CLARIFY, Map.of(), null);
-            if (extraction) {
-                var action = extracted.action();
-                if (action != VietnameseExtraction.Action.CLARIFY
-                        && (comparing ? action != VietnameseExtraction.Action.COMPARISON
-                        : action != VietnameseExtraction.Action.CRITERIA))
-                    throw new IllegalArgumentException("Uncorroborated route");
-                proposal = VietnameseExtraction.corroborate(extracted, proposal, request.message());
-                if (action == VietnameseExtraction.Action.CLARIFY) { comparison = null; automaticBrowse = false; }
-            }
             budget.check();
             if (proposal.clarification() != null)
                 nluClarification = new GroundingGate.Answer(proposal.intent() == ExtractionProposal.Intent.UNSUPPORTED
@@ -1108,26 +1071,18 @@ public final class AgentOrchestrator implements AutoCloseable {
             var targetScope = new PolicyExecutor.Scope(intent, null, null);
             var next = new Request(request.conversationId(), request.expectedRevision(), "Yêu cầu READ tiếng Việt",
                     targetScope, proposal.patch(true), request.cancelled());
-            return new TurnPlan(next, nluClarification, comparison, automaticBrowse, false, false, null, false);
+            return new TurnPlan(next, nluClarification, null, automaticBrowse, false, false, null, false);
         } catch (IllegalArgumentException | DateTimeException invalid) {
             throw new EarlyAnswer(grounding.safe("INVALID_NLU"));
         }
     }
     /** Applies the NLU patch through the criteria validator, then the BROWSE/SEARCH scope adjustments. */
     private CriteriaStep applyCriteria(TurnPlan plan, NluMode mode, ConversationState previous) {
-        boolean vietnamese = mode != NluMode.NONE, extraction = mode == NluMode.LLM_OFFLINE;
+        boolean vietnamese = mode != NluMode.NONE;
         var request = plan.request(); var nluClarification = plan.clarification();
         SearchCriteriaState criteria;
-        if (extraction && !clock.instant().isBefore(previous.expiresAt())) throw new TurnBudget.Stop("REVISION_CONFLICT");
         try { criteria = previous.criteria().update(request.criteriaPatch(), clock); }
         catch (RuntimeException invalid) { throw new EarlyAnswer(grounding.invalidCriteria(invalid)); }
-        if (extraction && nluClarification == null && plan.comparison() == null && !criteria.hasDestination()
-                && request.scope().intent() == PolicyExecutor.Intent.SEARCH) {
-            String missingStay = criteria.hasDates() ? "" : " ngày nhận/trả phòng có năm,";
-            String missingGroup = criteria.hasOccupancy() ? "" : " số người lớn, trẻ em và phòng,";
-            nluClarification = new GroundingGate.Answer("NEED_DESTINATION",
-                    "Bạn cung cấp địa điểm hoặc tên khách sạn," + missingStay + missingGroup + " để tìm tiếp.", List.of());
-        }
         if (vietnamese && request.scope().intent() == PolicyExecutor.Intent.BROWSE
                 && STAY_AND_GROUP.stream().anyMatch(k -> criteria.confirmed(k) != null))
             request = new Request(request.conversationId(), request.expectedRevision(), request.message(),

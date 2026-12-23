@@ -25,7 +25,7 @@
             <classifier>classes</classifier>
         </dependency>
         <!-- Test harness/fixtures shared with the service suite (PublicApiHarness, OrchestrationTest, GeminiProviderTest,
-             VietnameseExtractionPreflightTest, tools/synthetic-fixtures.json). -->
+             tools/synthetic-fixtures.json). -->
         <dependency>
             <groupId>com.example</groupId>
             <artifactId>ai-agent-service</artifactId>
