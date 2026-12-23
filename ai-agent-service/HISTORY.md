@@ -1,3 +1,9 @@
+## Phase 10 vocabulary batch 3d (2026-12-23)
+
+Move five NLU word lists word for word from Java to nlu/vietnamese-vocabulary-v1.json, loaded once by NluVocabulary; a missing or
+invalid file stops the service start. 236 -> 230 sites (group C 33): vocabulary moved, not fewer rules. 0 differences from
+69a0535f on matchers, DET and HYBRID v4 dry runs and replayed model outputs. 0 Gemini requests.
+
 ## Phase 10 regex batch 3c (2026-12-23)
 
 Remove 10 parser phrasing regexes (R155-R160, R165, R167, R179, R181), 246 -> 236 sites; prompt v4-r11 unchanged.

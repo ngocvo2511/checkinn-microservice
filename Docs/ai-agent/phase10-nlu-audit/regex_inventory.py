@@ -162,6 +162,8 @@ WORD_LISTS = [
 for path, name, purpose in WORD_LISTS:
     if name is None: continue
     f = ROOT + '/' + path
+    # Batch 3d: the destination list lives in nlu/vietnamese-vocabulary-v1.json; the method alone is not a word list.
+    if name == 'reviewedDefaults' and 'List.of("' not in open(f, encoding='utf-8').read(): continue
     for no, line in enumerate(open(f, encoding='utf-8').read().split('\n'), 1):
         if re.search(r'\b' + name + r'\b\s*(=|\()', line) and ('Set.of' in line or 'List.of' in line or 'Map.of' in line or 'reviewedDefaults()' in line):
             rows.append({'file': path, 'line': no, 'class': os.path.basename(path)[:-5], 'member': name, 'kind': 'word list',
@@ -189,6 +191,7 @@ RULES = [
  ('DestinationLabels', 'reviewedDefaults', None, 'D', 'sentence', 'DET+FP', 'data', '3d', 'the 8 reviewed destination labels (word list)'),
  ('VietnameseParser', 'extract', r'=\s+', 'A', 'internal', 'DET+FP', 'keep', '-', 'whitespace in a quoted label'),
  ('DestinationLabels', 'pattern', None, 'D', 'sentence', 'DET+FP', 'data', '3d', 'boundary pattern per reviewed destination label'),
+ ('NluVocabulary', 'wholePhrase', None, 'D', 'sentence', 'DET+FP + VAL', 'data', '3d', 'shared boundary pattern over the phrases of the vocabulary file'),
  ('VietnameseParser', 'normalize', None, 'A', 'internal', 'ALL', 'keep', '-', 'accent / whitespace normalization'),
  ('VietnameseParser', 'DATE_WORDS', None, 'C', 'sentence', 'DET+FP', 'model', '3c', 'relative date words the grammar refuses to read (ask)'),
  ('VietnameseParser', 'extract', '^(?:minh|toi|tui) muon OR ^(?:kiem|tim) giup OR ^chi xem danh sach OR ^cho (?:toi|minh|tui) xem OR ^co cho nao OR (?:cho nghi|noi luu tru) OR hong ban OR ^chua biet ngay', 'C', 'internal', 'DET+FP', 'model', '3c', 'polite / discovery preambles rewritten to "tim khach san"'),

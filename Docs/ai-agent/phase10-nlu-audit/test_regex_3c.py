@@ -11,9 +11,10 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
-from test_regex_c1 import committed, inventory, key
+from test_regex_c1 import committed, key
 
 REMOVED = ("R155", "R156", "R157", "R158", "R159", "R160", "R165", "R167", "R179", "R181")
+MERGED_3C = "69a0535f"  # batch 3d moves word lists out of the code, so "after" is the 3c merge, not the working tree
 KEPT = ("R154", "R164", "R166", "R180", "R175", "R176", "R177", "R178")
 
 
@@ -22,7 +23,7 @@ class Regex3cInventoryTest(unittest.TestCase):
         with Path(__file__).with_name("regex-inventory-v1.tsv").open(encoding="utf-8") as stream:
             audit = {r["id"]: key(r) for r in csv.DictReader(stream, delimiter="\t")}
         before = Counter(map(key, committed("5e9b21af")))
-        after = Counter(map(key, inventory(Path.cwd())))
+        after = Counter(map(key, committed(MERGED_3C)))
         self.assertEqual(246, before.total())
         self.assertEqual(236, after.total())
         self.assertEqual(Counter(audit[i] for i in REMOVED), before - after)
@@ -37,10 +38,11 @@ class Regex3cInventoryTest(unittest.TestCase):
         """No phrase was moved from a regex to the word list the validator shares."""
         import subprocess
         path = "ai-agent-service/src/main/java/com/example/aiagent/nlu/VietnameseParser.java"
-        old = subprocess.run(["git", "show", "5e9b21af:" + path], check=True, capture_output=True).stdout.decode("utf-8")
+        show = lambda commit: subprocess.run(["git", "show", commit + ":" + path], check=True, capture_output=True).stdout.decode("utf-8")
+        old, new = show("5e9b21af"), show(MERGED_3C)
         line = lambda text: next(x.strip() for x in text.splitlines() if "Set<String> FILLERS" in x)
-        self.assertEqual(line(old), line(Path(path).read_text(encoding="utf-8")))
-        self.assertNotIn("keepFilter", Path(path).read_text(encoding="utf-8"))
+        self.assertEqual(line(old), line(new))
+        self.assertNotIn("keepFilter", new)
 
 
 if __name__ == "__main__":
