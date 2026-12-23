@@ -17,12 +17,13 @@ Raw downloads (`raw/`) and `places_clean.csv` are not committed.
 
 ## Applying
 
-place-service has no Flyway runner, so both files are applied by hand, in this order:
+place-service has no Flyway runner, so the files are applied by hand, in this order:
 
 1. `src/main/resources/db/migration/V3__open_data_catalog.sql`
-2. `src/main/resources/db/seed/open_data_places.sql`
+2. `src/main/resources/db/migration/V4__place_theme.sql`
+3. `src/main/resources/db/seed/open_data_places.sql`
 
-Both can be re-run. The seed hides `TRIPADVISOR_SCRAPED` places instead of deleting them, because posts and trips
+All can be re-run. The seed hides `TRIPADVISOR_SCRAPED` places instead of deleting them, because posts and trips
 reference places by id. Undo with `UPDATE places SET hidden = (data_source <> 'TRIPADVISOR_SCRAPED');`.
 Nearby results are cached in Redis for up to 24 hours under `nearby:v4:*`; clear those keys after a re-seed.
 
@@ -36,6 +37,9 @@ Vietnamese description from those tags alone. Only a photo or a sourced descript
 
 - `priority` (1-5) comes from Wikimedia page counts and OSM tag completeness. It is not a user rating.
 - `hours_source = CATEGORY_DEFAULT` means the hours are assumed from the category. Only `OSM` hours are real data.
+- `hours_source = REVIEWED` means someone checked the hours against the source recorded in `hours_review.json`
+  (`{"<source_ref>": {"hours": "Tu-Su 08:00-17:00", "source": "https://…", "checked": "2026-12-23"}}`); step 7 applies it.
+- `theme` is the fine-grained type of a sight (`BEACH`, `MUSEUM`, `RELIGIOUS`, …). `category` stays coarse for the existing filters.
 - `visit_minutes` is always a category default.
 
 ## Licences

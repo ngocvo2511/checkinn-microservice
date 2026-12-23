@@ -83,6 +83,32 @@ public class RoadDistanceService {
         return results;
     }
 
+    /** Every ordered pair, from one uncached OSRM call; pairs without a route are estimated and flagged. */
+    public RoadMetrics[][] getMatrix(List<Coordinate> points) {
+        int n = points.size();
+        Optional<OsrmTableResponse> table = osrmClient.computeMatrix(points)
+                .filter(t -> isSquare(t.getDistances(), n) && isSquare(t.getDurations(), n));
+        RoadMetrics[][] matrix = new RoadMetrics[n][n];
+        for (int from = 0; from < n; from++) {
+            for (int to = 0; to < n; to++) {
+                Double meters = table.isEmpty() ? null : table.get().getDistances().get(from).get(to);
+                Double seconds = table.isEmpty() ? null : table.get().getDurations().get(from).get(to);
+                if (from == to) {
+                    matrix[from][to] = new RoadMetrics(0.0, 0, false);
+                } else if (meters != null && seconds != null && meters >= 0 && seconds >= 0) {
+                    matrix[from][to] = toRoutedMetrics(new OsrmLeg(meters, seconds));
+                } else {
+                    matrix[from][to] = calculateCircuityFallback(points.get(from), points.get(to));
+                }
+            }
+        }
+        return matrix;
+    }
+
+    private static boolean isSquare(List<List<Double>> rows, int size) {
+        return rows != null && rows.size() == size && rows.stream().allMatch(row -> row != null && row.size() == size);
+    }
+
     public RoadMetrics calculateCircuityFallback(Coordinate origin, Coordinate destination) {
         double straightKm = haversineKm(
                 origin.latitude(), origin.longitude(),

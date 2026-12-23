@@ -1,11 +1,13 @@
 package com.example.placeservice.repository;
 
 import com.example.placeservice.entity.Place;
+import com.example.placeservice.enums.PlaceCategory;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,6 +22,9 @@ public interface PlaceRepository extends JpaRepository<Place, UUID> {
     List<Place> findByCityIdAndHiddenFalse(UUID cityId);
 
     List<Place> findByProvinceNameIgnoreCaseAndHiddenFalse(String provinceName);
+
+    List<Place> findByHiddenFalseAndCategoryInAndLatitudeBetweenAndLongitudeBetween(
+            Collection<PlaceCategory> categories, double minLat, double maxLat, double minLng, double maxLng);
 
     /** First page of a keyword search. {@code pattern} must already have LIKE wildcards escaped with '!'. */
     @Query(value = """

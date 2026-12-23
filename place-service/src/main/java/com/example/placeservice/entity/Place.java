@@ -1,6 +1,7 @@
 package com.example.placeservice.entity;
 
 import com.example.placeservice.enums.PlaceCategory;
+import com.example.placeservice.enums.PlaceTheme;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -83,6 +84,11 @@ public class Place {
 
     @Column(name = "hours_source", length = 30)
     private String hoursSource;
+
+    /** Finer than {@link #category} for sights; null for dining places and places outside the open catalog. */
+    @Column(length = 30)
+    @Enumerated(EnumType.STRING)
+    private PlaceTheme theme;
 
     /** Wikipedia excerpt (CC BY-SA): must be shown with a link to {@link #descriptionUrl}. */
     @Column(columnDefinition = "TEXT")

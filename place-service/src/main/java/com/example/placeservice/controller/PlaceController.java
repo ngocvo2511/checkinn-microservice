@@ -3,7 +3,11 @@ package com.example.placeservice.controller;
 import com.example.placeservice.dto.response.NearbyPlaceResponse;
 import com.example.placeservice.dto.response.PlaceSearchPage;
 import com.example.placeservice.dto.response.PlaceSummary;
+import com.example.placeservice.dto.response.PlanningCandidate;
+import com.example.placeservice.dto.response.TravelMatrix;
 import com.example.placeservice.enums.PlaceCategory;
+import com.example.placeservice.enums.PlaceTheme;
+import com.example.placeservice.service.PlanningDataService;
 import com.example.placeservice.service.PlaceCatalogService;
 import com.example.placeservice.service.PlaceService;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Slf4j
@@ -22,6 +27,7 @@ public class PlaceController {
 
     private final PlaceService placeService;
     private final PlaceCatalogService placeCatalogService;
+    private final PlanningDataService planningDataService;
 
     /**
      * Endpoint to retrieve tourist attractions and dining spots surrounding geographic coordinates.
@@ -59,6 +65,32 @@ public class PlaceController {
     @GetMapping("/batch")
     public ResponseEntity<List<PlaceSummary>> getPlacesBatch(@RequestParam(required = false) List<UUID> ids) {
         return ResponseEntity.ok(placeCatalogService.batch(ids));
+    }
+
+    /**
+     * Places with the visit data an itinerary planner needs, around a point or for given ids.
+     */
+    @GetMapping("/planning-candidates")
+    public ResponseEntity<List<PlanningCandidate>> getPlanningCandidates(
+            @RequestParam(required = false) Double latitude,
+            @RequestParam(required = false) Double longitude,
+            @RequestParam(required = false, defaultValue = "20") double radiusKm,
+            @RequestParam(required = false) PlanningDataService.Kind kind,
+            @RequestParam(required = false) Set<PlaceTheme> themes,
+            @RequestParam(required = false, defaultValue = "40") int limit,
+            @RequestParam(required = false) List<UUID> ids
+    ) {
+        return ResponseEntity.ok(ids != null
+                ? planningDataService.byIds(ids)
+                : planningDataService.around(latitude, longitude, radiusKm, kind, themes, limit));
+    }
+
+    /**
+     * Travel times between every ordered pair of points.
+     */
+    @PostMapping("/travel-matrix")
+    public ResponseEntity<TravelMatrix> getTravelMatrix(@RequestBody TravelMatrix.Request request) {
+        return ResponseEntity.ok(planningDataService.matrix(request.points()));
     }
 
     /**

@@ -129,8 +129,18 @@ public class OsrmRoutingClient {
         }
 
         String coordsJoined = String.join(";", coordStrings);
-        String url = String.format("%s/table/v1/driving/%s?sources=0&annotations=distance,duration", baseUrl, coordsJoined);
+        return fetchTable(String.format("%s/table/v1/driving/%s?sources=0&annotations=distance,duration", baseUrl, coordsJoined),
+                destinations.size());
+    }
 
+    /** Full table between all points; row is the origin, column the destination. */
+    public Optional<OsrmTableResponse> computeMatrix(List<Coordinate> points) {
+        if (!enabled) return Optional.empty();
+        String coords = points.stream().map(Coordinate::toOsrmString).collect(java.util.stream.Collectors.joining(";"));
+        return fetchTable(String.format("%s/table/v1/driving/%s?annotations=distance,duration", baseUrl, coords), points.size());
+    }
+
+    private Optional<OsrmTableResponse> fetchTable(String url, int size) {
         try {
             long startMs = System.currentTimeMillis();
             ResponseEntity<OsrmTableResponse> response = restTemplate.getForEntity(url, OsrmTableResponse.class);
@@ -139,7 +149,7 @@ public class OsrmRoutingClient {
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
                 OsrmTableResponse body = response.getBody();
                 if ("Ok".equalsIgnoreCase(body.getCode())) {
-                    log.debug("[OSRM] Matrix calculated for {} destinations in {} ms", destinations.size(), elapsedMs);
+                    log.debug("[OSRM] Matrix calculated for {} points in {} ms", size, elapsedMs);
                     return Optional.of(body);
                 } else {
                     log.warn("[OSRM] Non-OK code returned from OSRM: {}", body.getCode());
