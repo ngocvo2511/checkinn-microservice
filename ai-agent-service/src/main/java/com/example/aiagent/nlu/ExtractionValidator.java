@@ -861,13 +861,13 @@ public final class ExtractionValidator {
      * digits or words, "thứ tư" = 4); -1 when none or several. No new grammar: numbers go through {@link VietnameseNumbers}.
      */
     static int ordinalIn(String normalizedSpan) {
-        var tokens = normalizedSpan.replaceAll("[^a-z0-9 ]", " ").trim().split("\\s+");
+        var tokens = words(normalizedSpan);
         int found = -1;
-        for (int i = 0; i < tokens.length; i++) {
+        for (int i = 0; i + 1 < tokens.size(); i++) {
             int value = -1;
-            if (tokens[i].equals("dau") && i + 1 < tokens.length && tokens[i + 1].equals("tien")) value = 1;
-            else if ((tokens[i].equals("thu") || tokens[i].equals("so")) && i + 1 < tokens.length) {
-                String next = tokens[i + 1];
+            String token = tokens.get(i), next = tokens.get(i + 1);
+            if (token.equals("dau") && next.equals("tien")) value = 1;
+            else if (token.equals("thu") || token.equals("so")) {
                 if (next.equals("nhat")) value = 1;
                 else if (next.equals("tu")) value = 4;
                 else try { value = VietnameseNumbers.integer(next); } catch (IllegalArgumentException | ArithmeticException notANumber) { value = -1; }
@@ -918,10 +918,7 @@ public final class ExtractionValidator {
      */
     private static HybridExtraction.Draft withoutGenericTypes(HybridExtraction.Draft draft) {
         if (draft.accommodationTypes().isEmpty()) return draft;
-        var kept = draft.accommodationTypes().stream().filter(p -> {
-            for (String token : normalize(p).split("[\\s.,/]+")) if (!token.isEmpty() && !VietnameseParser.FILLERS.contains(token)) return true;
-            return false;
-        }).toList();
+        var kept = draft.accommodationTypes().stream().filter(p -> !onlyFillers(normalize(p))).toList();
         return kept.size() == draft.accommodationTypes().size() ? draft
                 : new HybridExtraction.Draft(draft.action(), draft.intent(), draft.slots(), draft.stay(), draft.unsupported(), kept, draft.amenities());
     }
@@ -1074,23 +1071,25 @@ public final class ExtractionValidator {
     }
     /** v4-r5 guard A: the hotel name has no letter once a leading accommodation noun is removed. */
     static boolean numericHotelName(String value) {
+        return bareHotelName(value).codePoints().noneMatch(Character::isLetter);
+    }
+    /** The normalized hotel name without a leading accommodation noun ("khách sạn tên X" → "x"). */
+    private static String bareHotelName(String value) {
         String name = normalize(value);
         var leading = LEADING_ACCOMMODATION.matcher(name);
-        if (leading.find()) name = name.substring(leading.end());
-        return name.codePoints().noneMatch(Character::isLetter);
+        return leading.find() ? name.substring(leading.end()) : name;
     }
     /** v4-r6 guard C: the hotel name, without a leading accommodation noun, equals the reported cityName or a reviewed label. */
     static boolean hotelNameIsDestination(String value, String reportedCity) {
-        String name = normalize(value).strip();
-        var leading = LEADING_ACCOMMODATION.matcher(name);
-        if (leading.find()) name = name.substring(leading.end()).strip();
+        String name = bareHotelName(value).strip(); // a U+2028 after the noun survives normalize; hotelNamePosition keeps it
         if (name.isEmpty()) return false;
         if (reportedCity != null && name.equals(normalize(reportedCity).strip())) return true;
         return DestinationLabels.reviewedDefaults().matches(name).containsKey(name);
     }
     /** v4-r5 guard B: a reviewed destination in the sentence that no reported span of the draft contains. */
     static boolean unreportedDestination(String sentence, HybridExtraction.Draft draft) {
-        var found = DestinationLabels.reviewedDefaults().matches(sentence);
+        var labels = DestinationLabels.reviewedDefaults();
+        var found = labels.matches(sentence);
         if (found.isEmpty()) return false;
         var spans = new ArrayList<String>();
         for (var key : List.of("cityName", "hotelName")) { var slot = draft.slots().get(key); if (slot != null && slot.span() != null) spans.add(normalize(slot.span())); }
@@ -1102,17 +1101,11 @@ public final class ExtractionValidator {
             if (v4.target() != null && v4.target().span() != null) spans.add(normalize(v4.target().span()));
             for (var ref : v4.compare()) if (ref.span() != null) spans.add(normalize(ref.span()));
         }
-        for (String alias : found.keySet()) {
-            var label = java.util.regex.Pattern.compile("(?<![a-z])" + java.util.regex.Pattern.quote(alias) + "(?![a-z])");
-            if (spans.stream().noneMatch(span -> label.matcher(span).find())) return true;
-        }
-        return false;
+        return found.keySet().stream().anyMatch(alias -> spans.stream().noneMatch(span -> labels.mentions(alias, span)));
     }
     /** hotelName is only a name right after an accommodation noun (optionally "tên"), no place preposition between. */
     static boolean hotelNamePosition(String value, String sentence) {
-        String name = normalize(value);
-        var leading = LEADING_ACCOMMODATION.matcher(name);
-        if (leading.find()) name = name.substring(leading.end());
+        String name = bareHotelName(value);
         if (name.isBlank()) return false;
         return Pattern.compile("(?<![a-z])(?:" + ACCOMMODATION + ")(?: ten)? " + Pattern.quote(name) + "(?![a-z])").matcher(sentence).find();
     }
@@ -1129,14 +1122,17 @@ public final class ExtractionValidator {
      * the amenity would be dropped silently.
      */
     static boolean noFilterContent(String span) {
-        for (String token : NO_FILTER_CONTENT.matcher(span).replaceAll(" ").split("[\\s.,/]+"))
-            if (!token.isEmpty() && !VietnameseParser.FILLERS.contains(token)) return false;
+        return onlyFillers(NO_FILTER_CONTENT.matcher(span).replaceAll(" "));
+    }
+    /** Every word is one the grammar drops. Not {@link #words}: there any other character separates, so "a+b" would be two fillers. */
+    private static boolean onlyFillers(String text) { return allIn(VietnameseParser.FILLERS, text.split("[\\s.,/]+")); }
+    private static boolean allIn(Set<String> known, String[] tokens) {
+        for (String token : tokens) if (!token.isEmpty() && !known.contains(token)) return false;
         return true;
     }
     private static boolean maskedPiiOnly(String span) {
         if (!span.contains(PiiRedactor.PHONE_MASK) && !span.contains(PiiRedactor.EMAIL_MASK)) return false;
-        for (String token : normalize(span).split("[\\s.,]+")) if (!token.isEmpty() && !PII_WORDS.contains(token)) return false;
-        return true;
+        return allIn(PII_WORDS, normalize(span).split("[\\s.,]+")); // no "/" here, unlike onlyFillers: "sđt/[SĐT]" stays reported
     }
     private static RelativeDateResolver.Stay stay(HybridExtraction.StayDraft draft, LocalDate today) {
         String span = normalize(draft.span());

@@ -45,8 +45,10 @@ public final class DestinationLabels {
     }
     Map<String, String> matches(String text) {
         var result = new HashMap<String, String>();
-        labels.forEach((alias, label) -> { if (patterns.get(alias).matcher(text).find()) result.put(alias, label); });
+        labels.forEach((alias, label) -> { if (mentions(alias, text)) result.put(alias, label); });
         return result;
     }
+    /** The text names this label (an alias of {@link #matches}) as a whole phrase. */
+    boolean mentions(String alias, String text) { return patterns.get(alias).matcher(text).find(); }
     String remove(String text) { for (String alias : labels.keySet()) text = patterns.get(alias).matcher(text).replaceAll(" "); return text; }
 }
