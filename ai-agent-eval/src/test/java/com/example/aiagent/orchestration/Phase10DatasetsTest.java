@@ -190,6 +190,44 @@ class Phase10DatasetsTest {
     }
 
     /**
+     * Regex batch 3c live probe: probe-regex-3c-v1 shares no typed sentence (setups included) with any other dataset, repeats
+     * none itself, has 6 cases per retired group with at least one later turn and one sentence with another criterion, labels its
+     * last turn from the DETERMINISTIC result of 5e9b21af, and matches FROZEN-SHA256-phase10-regex-3c.txt. Every last turn has
+     * the retired form of its group and is asked by the remaining grammar.
+     */
+    @Test void regexBatch3cProbeIsNewAndFrozen() throws Exception {
+        var older = new HashSet<String>();
+        for (String name : HybridLiveEvaluation.Datasets.NAMES) if (!name.equals("probe-regex-3c-v1")) older.addAll(sentences(name));
+        assertThat(intersection(sentences("probe-regex-3c-v1"), older)).as("probe regex 3c").isEmpty();
+        var frozen = HybridLiveEvaluation.Datasets.load("probe-regex-3c-v1");
+        assertThat(frozen.frozen()).isTrue();
+        HybridLiveEvaluation.Datasets.verifyFrozen(frozen);
+        var forms = Map.of("G1-preamble", "^(?:(?:kiem|tim) giup (?:minh|toi|tui)|chi xem danh sach) .*",
+                "G2-lodging-word", ".*(?:noi luu tru|co cho nao (?:ngu|nghi)).*",
+                "G3-polite-ending", ".* (?:hong ban|khong ban|nha|nhe ban)[.!?]?$",
+                "G4-reference-price", "^chua biet ngay, gia tham khao cua .+ the nao[?]?$",
+                "G5-change-destination", "^(?:doi|chuyen) diem den sang .*",
+                "G7-star-filter", "^(?:chi )?(?:giu|loc)(?: lai)? (?:khach san )?[0-9]+ sao.*");
+        var root = JSON.readTree(HybridLiveEvaluation.PHASE10.resolve("probe-regex-3c-v1.json").toFile());
+        var groups = new TreeMap<String, Integer>(); var later = new TreeSet<String>(); var typed = new HashSet<String>();
+        for (var c : root.path("cases")) {
+            String id = c.path("id").asText(), category = c.path("category").asText(); var turns = c.path("turns");
+            groups.merge(category, 1, Integer::sum);
+            if (turns.size() > 1) later.add(category);
+            for (int i = 0; i < turns.size(); i++) {
+                assertThat(typed.add(turns.get(i).path("user").asText())).as(id + " repeats a sentence").isTrue();
+                if (i < turns.size() - 1) assertThat(turns.get(i).path("setup").asBoolean()).as(id).isTrue();
+            }
+            var last = turns.get(turns.size() - 1);
+            assertThat(last.path("derivedFrom").asText()).as(id).isEqualTo("DET 5e9b21af");
+            String text = com.example.aiagent.nlu.VietnameseParser.normalize(last.path("user").asText());
+            assertThat(text).as(id).matches(forms.get(category));
+        }
+        assertThat(groups).hasSize(6).allSatisfy((group, cases) -> assertThat(cases).as(group).isEqualTo(6));
+        assertThat(later).isEqualTo(new TreeSet<>(forms.keySet()));
+    }
+
+    /**
      * Phase 10 contract C1 (decisions 2026-12-19): compare-shift-dev-v1 (tuning, not a gate) and compare-shift-holdout-v1
      * (frozen in FROZEN-SHA256-phase10-c1.txt before its first live call). Neither shares a typed sentence (setups included)
      * with any older harness dataset; the holdout shares none with the dev set or with any few-shot example of the prompt,

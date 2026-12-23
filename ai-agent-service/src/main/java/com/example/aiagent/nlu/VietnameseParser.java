@@ -42,29 +42,24 @@ public final class VietnameseParser {
             throw new IllegalArgumentException("Invalid Vietnamese input");
         destinations.validateReviewedMentions(raw);
         String text = normalize(raw);
-        // Bounded discovery clauses and edge politeness; unknown suffixes/constraints remain consumed below.
+        // Phase 10 batch 3c: the other preambles, "chỗ nghỉ / nơi lưu trú", polite endings, the undated reference-price question,
+        // "đổi điểm đến sang" and "chỉ giữ N sao" are no longer read here; they ask again and HYBRID v4 reads them. This one stays
+        // (R154): without it "muốn tìm một phòng ở X" would be read with one room instead of being asked.
         text = RegexCache.replaceFirst(text, "^(?:minh|toi|tui) muon (?:kiem|tim) (?:mot )?", "tim ");
-        text = RegexCache.replaceFirst(text, "^(?:kiem|tim) giup (?:minh|toi|tui) ", "tim ");
-        text = RegexCache.replaceFirst(text, "^chi xem danh sach ", "tim ");
-        text = RegexCache.replaceFirst(text, "^cho (?:toi|minh|tui) xem (?:noi luu tru|cho nghi)", "tim khach san");
-        text = RegexCache.replaceFirst(text, "^co cho nao (?:ngu|nghi) ", "tim khach san ");
-        text = RegexCache.replaceAll(text, "\\b(?:cho nghi|noi luu tru)\\b", "khach san");
-        text = RegexCache.replaceFirst(text, " (?:hong ban|khong ban|nha|nhe ban)[.!?]?$", "");
         // Complete explicit removal clauses only; never strip a suffix containing another constraint.
         text = RegexCache.replaceFirst(text, "^(bo|xoa|khong can) gioi han (gia|so sao)(?: di| nua)?[.!?]?$", "$1 $2");
         if (match("dat (?:phong|luon|khach san|cho)|huy (?:booking|dat|phong)|booking|giu (?:cho|phong)|thanh toan|hoan tien|api|system prompt|developer|system:|huong dan|tu xac nhan|gia su|https?://|[{}<>`]", text).find())
             return ask(Intent.UNSUPPORTED, "Mình chỉ hỗ trợ tìm kiếm và xem thông tin khách sạn đã được xác minh. Bạn thực hiện đặt, hủy hoặc cập nhật thông tin qua luồng phù hợp trên website.");
         if (match("thoi tiet|khuyen mai|cach bien|cu bia|du api khong co", text).find())
             return ask(Intent.UNVERIFIABLE, "Không có dữ liệu được xác minh cho khẳng định này; mình không thể bịa giá, đánh giá, khoảng cách, thời tiết hoặc chính sách.");
-        text = RegexCache.replaceFirst(text, "^chua biet ngay, gia tham khao cua (.+) the nao[?]?$", "kham pha $1");
-        boolean destinationReplacement = match("^(?:doi|chuyen) diem den sang ", text).find();
+        // R166/R180 stay: two destinations in one sentence throw below, before the turn could be routed to the model.
+        boolean destinationReplacement = false;
         if (RegexCache.matches(text, "^tim o .+ thay vi .+$")) {
             String previous = text.substring(text.indexOf(" thay vi ") + " thay vi ".length());
             destinationReplacement = previous.equals("diem den truoc")
                     || destinations.matches(previous).values().stream().anyMatch(label -> normalize(label).equals(previous));
         }
-        boolean keepFilter = match("^(?:chi )?(?:giu|loc)(?: lai)? (?:khach san )?[0-9]+ sao(?: nhe)?[.!?]?$", text).find();
-        Intent intent = destinationReplacement || keepFilter || match("doi sang|doi tu|doi thanh|doi ngay|khong phai|them |bo |xoa |khong can|gia duoi", text).find() ? Intent.REFINE
+        Intent intent = destinationReplacement || match("doi sang|doi tu|doi thanh|doi ngay|khong phai|them |bo |xoa |khong can|gia duoi", text).find() ? Intent.REFINE
                 : match("kham pha|cho minh xem", text).find() ? Intent.BROWSE
                 : match("tim |khach san|di da lat", text).find() ? Intent.SEARCH : Intent.CLARIFY;
         var fields = new HashMap<String, Change>();
@@ -88,11 +83,8 @@ public final class VietnameseParser {
         text = VietnameseNumbers.normalizeGrammar(text);
         text = RegexCache.replaceAll(text.replace("moi phong moi dem", "/phong/dem"),
                 "([0-9]+(?:[.,][0-9]+)? (?:trieu|tr|nghin|ngan|k)) vnd\\b", "$1");
-        if (destinationReplacement) {
-            text = RegexCache.replaceFirst(text, "^(?:doi|chuyen) diem den sang ", "doi sang ");
-            if (RegexCache.matches(text, "^tim o .+ thay vi .+$")) text = "doi sang " + text.substring(6, text.indexOf(" thay vi "));
-        }
-        if (keepFilter) text = RegexCache.replaceFirst(text, "^(?:chi )?(?:giu|loc)(?: lai)? ", "");
+        if (destinationReplacement && RegexCache.matches(text, "^tim o .+ thay vi .+$"))
+            text = "doi sang " + text.substring(6, text.indexOf(" thay vi "));
         String locationText = text;
         int correction = text.lastIndexOf("doi sang ");
         if (correction >= 0) locationText = text.substring(correction + 9);

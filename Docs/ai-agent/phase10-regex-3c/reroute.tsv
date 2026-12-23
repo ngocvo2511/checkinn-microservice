@@ -1,0 +1,24 @@
+dataset	case	turn	kind	sentence	removedSites	groups	routeBefore	routeAfter	callsBefore	callsAfter
+supported60	VNE1-016	1	REROUTED	Chỉ xem danh sách khách sạn tại Đà Lạt	R156	G1	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60	VNE1-027	1	REROUTED	Chỉ giữ khách sạn 4 sao	R167,R181	G7	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60	VNE1-028	1	REROUTED	Đổi điểm đến sang Huế	R165,R179	G5	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60	VNE1-042	1	REROUTED	Có chỗ nào ngủ ở Đà Lạt hông bạn	R158,R160	G2,G3	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60	VNE1-048	1	REROUTED	Cho tôi xem nơi lưu trú tại Nha Trang	R157	G2	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60	VNE1-049	1	REROUTED	kiếm giúp tui khách sạn ở huế nha	R155,R160	G1,G3	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60	FRESH2-01	1	REROUTED	Mình muốn tìm một nơi lưu trú tại Vũng Tàu nhé	R154,R159	G1,G2	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60	FRESH2-02	1	REROUTED	Có chỗ nào nghỉ tại Phú Quốc hông bạn?	R158,R160	G2,G3	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60	FRESH2-03	1	REROUTED	kiem giup tui khach san o Nha Trang nha	R155,R160	G1,G3	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60	FRESH2-15	1	REROUTED	Chuyển điểm đến sang Phú Quốc	R165,R179	G5	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+holdout-v6	HOLD6-071	1	REROUTED	Mình cần khách sạn ở Đà Nẵng nha	R160	G3	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60-v2	VNE1-016	1	REROUTED	Chỉ xem danh sách khách sạn tại Đà Lạt	R156	G1	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60-v2	VNE1-027	1	REROUTED	Chỉ giữ khách sạn 4 sao	R167,R181	G7	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60-v2	VNE1-028	1	REROUTED	Đổi điểm đến sang Huế	R165,R179	G5	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60-v2	VNE1-042	1	REROUTED	Có chỗ nào ngủ ở Đà Lạt hông bạn	R158,R160	G2,G3	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60-v2	VNE1-048	1	REROUTED	Cho tôi xem nơi lưu trú tại Nha Trang	R157	G2	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60-v2	VNE1-049	1	REROUTED	kiếm giúp tui khách sạn ở huế nha	R155,R160	G1,G3	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60-v2	FRESH2-01	1	REROUTED	Mình muốn tìm một nơi lưu trú tại Vũng Tàu nhé	R154,R159	G1,G2	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60-v2	FRESH2-02	1	REROUTED	Có chỗ nào nghỉ tại Phú Quốc hông bạn?	R158,R160	G2,G3	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60-v2	FRESH2-03	1	REROUTED	kiem giup tui khach san o Nha Trang nha	R155,R160	G1,G3	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60-v2	FRESH2-15	1	REROUTED	Chuyển điểm đến sang Phú Quốc	R165,R179	G5	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+advanced-holdout-v4	ADV10H4-011	2	REROUTED	đổi điểm đến sang Nha Trang	R165,R179	G5	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+search-dev-r5	C2R5S-009	2	REROUTED	cho 3 người lớn 1 phòng nha	R160	G3	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1

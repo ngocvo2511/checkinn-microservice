@@ -1,0 +1,37 @@
+dataset	case	turn	kind	sentence	removedSites	groups	statusBefore	statusAfter	newlyApplied	toolCallsAfter	reachesModel	correctBefore	correctAfter
+probe-regex-3c-v1	PROBE3C-001	1	FORM	Kiếm giúp mình khách sạn 3 sao ở Vũng Tàu	R155	G1	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-002	1	FORM	Tìm giúp tôi khách sạn ở Phú Quốc giá tối đa 2 triệu/đêm	R155	G1	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-003	1	FORM	Tìm giúp tui phòng ở Đà Lạt	R155	G1	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-004	1	FORM	Chỉ xem danh sách khách sạn ở Đà Nẵng	R156	G1	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-005	2	FORM	Kiếm giúp tôi khách sạn ở Huế dưới 900 nghìn/đêm	R155	G1	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-006	2	FORM	Chỉ xem danh sách khách sạn 5 sao ở Nha Trang	R156	G1	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-007	1	FORM	Cho mình xem nơi lưu trú ở Đà Lạt	R157	G2	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-008	1	FORM	Cho tui xem nơi lưu trú 4 sao ở Phú Quốc	R157	G2	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-009	1	FORM	Có chỗ nào nghỉ ở Vũng Tàu	R158	G2	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-010	1	FORM	Có chỗ nào ngủ ở Hà Nội dưới 800 nghìn/đêm	R158	G2	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-011	1	FORM	Tìm nơi lưu trú ở Hồ Chí Minh	R159	G2	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-012	2	FORM	Tìm nơi lưu trú ở Đà Nẵng cho 3 người lớn	R159	G2	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-013	1	FORM	Tìm khách sạn ở Nha Trang nha	R160	G3	GROUNDED	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-014	1	FORM	Tìm khách sạn 3 sao ở Hà Nội nhé bạn	R160	G3	GROUNDED	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-015	1	FORM	Có khách sạn ở Phú Quốc không bạn?	R160	G3	GROUNDED	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-016	2	FORM	Giá tối đa 1,7 triệu/đêm nha	R160	G3	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-017	2	FORM	Cho 4 người lớn nhé bạn	R160	G3	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-018	2	FORM	Đổi sang Nha Trang nha	R160	G3	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-019	1	FORM	Chưa biết ngày, giá tham khảo của Đà Lạt thế nào	R164	G4	GROUNDED	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-020	1	FORM	Chưa biết ngày, giá tham khảo của khách sạn 4 sao ở Đà Nẵng thế nào?	R164	G4	INSUFFICIENT_EVIDENCE	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-021	1	FORM	Chưa biết ngày, giá tham khảo của khách sạn ở Hồ Chí Minh thế nào	R164	G4	GROUNDED	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-022	1	FORM	Chưa biết ngày, giá tham khảo của khách sạn 3 sao Nha Trang thế nào	R164	G4	GROUNDED	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-023	2	FORM	Chưa biết ngày, giá tham khảo của Vũng Tàu thế nào?	R164	G4	GROUNDED	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-024	2	FORM	Chưa biết ngày, giá tham khảo của khách sạn 5 sao ở Phú Quốc thế nào	R164	G4	INSUFFICIENT_EVIDENCE	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-025	2	FORM	Đổi điểm đến sang Phú Quốc	R165,R179	G5	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-026	2	FORM	Chuyển điểm đến sang Vũng Tàu	R165,R179	G5	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-027	2	FORM	Chuyển điểm đến sang Nha Trang	R165,R179	G5	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-028	2	FORM	Đổi điểm đến sang Hà Nội giá tối đa 2 triệu/đêm	R165,R179	G5	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-029	2	FORM	Đổi điểm đến sang Đà Lạt, 4 sao	R165,R179	G5	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-030	2	FORM	Đổi điểm đến sang Hồ Chí Minh	R165,R179	G5	NEED_OCCUPANCY	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-031	2	FORM	Chỉ giữ khách sạn 5 sao	R167,R181	G7	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-032	2	FORM	Chỉ lọc 3 sao	R167,R181	G7	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-033	2	FORM	Lọc lại khách sạn 3 sao	R167,R181	G7	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-034	2	FORM	Giữ lại 4 sao	R167,R181	G7	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-035	2	FORM	Lọc khách sạn 5 sao nhé	R167,R181	G7	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3c-v1	PROBE3C-036	2	FORM	Lọc khách sạn 4 sao, giá tối đa 1,4 triệu/đêm	R167,R181	G7	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False

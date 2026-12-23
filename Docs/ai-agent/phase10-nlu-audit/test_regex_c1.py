@@ -22,6 +22,7 @@ from collections import Counter
 from pathlib import Path
 
 BASE = "62370716"
+MERGED_C2 = "5e9b21af"  # batch 3c changes the tree after C2, so "after" is read from the C2 merge, not the working tree
 INVENTORY = Path("Docs/ai-agent/phase10-nlu-audit/regex_inventory.py").resolve()
 
 
@@ -33,18 +34,23 @@ def inventory(root):
             return list(csv.DictReader(stream, delimiter="\t"))
 
 
+def committed(commit):
+    """Inventory of the service sources of a commit (git archive; the commit must be in the local clone)."""
+    archive = subprocess.run(["git", "archive", commit, "ai-agent-service/src/main/java"], check=True, capture_output=True).stdout
+    with tempfile.TemporaryDirectory() as directory:
+        with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+            tar.extractall(directory, filter="data")
+        return inventory(Path(directory))
+
+
 def key(row):
     return row["file"], row["member"], row["kind"], row["group"], row["regex"]
 
 
 class RegexC1InventoryTest(unittest.TestCase):
     def test_counts_removed_sites_and_no_new_site(self):
-        after = inventory(Path.cwd())
-        archive = subprocess.run(["git", "archive", BASE, "ai-agent-service/src/main/java"], check=True, capture_output=True).stdout
-        with tempfile.TemporaryDirectory() as directory:
-            with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
-                tar.extractall(directory, filter="data")
-            before = inventory(Path(directory))
+        after = committed(MERGED_C2)
+        before = committed(BASE)
         self.assertEqual(266, len(before), "origin/master 62370716")
         self.assertEqual(62, sum(r["group"] == "C" for r in before))
         self.assertEqual(246, len(after), "C1 removes eight sites, C2 twelve")
