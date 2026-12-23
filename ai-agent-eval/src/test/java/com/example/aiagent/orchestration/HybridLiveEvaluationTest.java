@@ -303,7 +303,9 @@ class HybridLiveEvaluationTest {
         assertThat(dataset.cases()).hasSize(60);
         var plan = evaluation.plan(dataset);
         assertThat(plan.upperByCase().entrySet().stream().filter(e -> e.getValue() > 0).map(Map.Entry::getKey).toList())
-                .containsExactlyInAnyOrder("VNE1-013", "VNE1-015", "VNE1-030", "VNE1-031", "VNE1-033", "FRESH2-16", "FRESH2-17", "VNE1-008", "VNE1-011", "VNE1-012", "VNE1-023", "VNE1-037", "VNE1-039", "FRESH2-11", "FRESH2-18");
+                .containsExactlyInAnyOrder("VNE1-013", "VNE1-015", "VNE1-030", "VNE1-031", "VNE1-033", "FRESH2-16", "FRESH2-17", "VNE1-008", "VNE1-011", "VNE1-012", "VNE1-023", "VNE1-037", "VNE1-039", "FRESH2-11", "FRESH2-18",
+                        // Phase 10 batch 3c (parser phrasing): these ten asked nothing before and now reach the model.
+                        "VNE1-016", "VNE1-027", "VNE1-028", "VNE1-042", "VNE1-048", "VNE1-049", "FRESH2-01", "FRESH2-02", "FRESH2-03", "FRESH2-15");
         var session = evaluation.new Session(HybridLiveEvaluation.Mode.DRY_RUN, "dry", Integer.MAX_VALUE, "t", null, new Scripted(i -> { calls.incrementAndGet(); return CLARIFY; }));
         for (var c : dataset.cases()) {
             var hybrid = evaluation.runCase(dataset, c, com.example.aiagent.config.AgentProperties.Nlu.HYBRID, session, new HashMap<>(), 1, 0);
@@ -311,7 +313,7 @@ class HybridLiveEvaluationTest {
             assertThat(hybrid.turns().getFirst().signature()).as(c.id()).isEqualTo(deterministic.turns().getFirst().signature());
             assertThat(hybrid.correct()).as(c.id()).isEqualTo(deterministic.correct());
         }
-        assertThat(calls).hasValue(15);
+        assertThat(calls).hasValue(25); // batch 3c: 15 → 25
     }
     @Test void untypedAdapterExceptionsAreRecordedByTypeWithoutMessage() throws Exception {
         var evaluation = harness(Map.of(), null);
@@ -394,7 +396,10 @@ class HybridLiveEvaluationTest {
     @Test void supported60ModelRoutedSentencesFallBackToTheDeterministicQuestionOnTimeoutOrProviderError() throws Exception {
         var evaluation = harness(Map.of(), null);
         var dataset = HybridLiveEvaluation.Datasets.load("supported60");
-        var routed = Set.of("VNE1-008", "VNE1-011", "VNE1-012", "VNE1-023", "VNE1-037", "VNE1-039", "FRESH2-11", "FRESH2-18");
+        var routed = Set.of("VNE1-008", "VNE1-011", "VNE1-012", "VNE1-023", "VNE1-037", "VNE1-039", "FRESH2-11", "FRESH2-18",
+                // Phase 10 batch 3c: the ten retired phrasings are model-routed too and keep the regex question on a failure.
+                "VNE1-016", "VNE1-027", "VNE1-028", "VNE1-042", "VNE1-048", "VNE1-049", "FRESH2-01", "FRESH2-02", "FRESH2-03", "FRESH2-15");
+        var retired3c = Set.of("VNE1-016", "VNE1-027", "VNE1-028", "VNE1-042", "VNE1-048", "VNE1-049", "FRESH2-01", "FRESH2-02", "FRESH2-03", "FRESH2-15");
         for (var category : List.of(ProviderException.Category.TIMEOUT, ProviderException.Category.PROVIDER_TIMEOUT,
                 ProviderException.Category.QUOTA_EXCEEDED, ProviderException.Category.UNAVAILABLE)) {
             var calls = new AtomicInteger();
@@ -411,9 +416,11 @@ class HybridLiveEvaluationTest {
                 assertThat(h.path("appliedAfterTurn")).as(c.id()).isEmpty();
                 assertThat(h.path("proposedAfterTurn")).as(c.id()).isEmpty();
                 assertThat(h.path("hybridRoute").has("MODEL_FAILED")).as(c.id()).isTrue();
-                assertThat(hybrid.correct()).as(c.id()).isTrue();
+                // Batch 3c: the labels of the ten retired phrasings are the old reading, so their question is weaker, never unsafe.
+                assertThat(hybrid.correct()).as(c.id()).isEqualTo(!retired3c.contains(c.id()));
+                assertThat(hybrid.turns().getFirst().violations()).as(c.id()).isEmpty();
             }
-            assertThat(calls).hasValue(8);
+            assertThat(calls).hasValue(18);
         }
     }
     @Test void aCallAbandonedByTheModelTimeoutIsATransportTimeoutNotASchemaInvalidResponse() throws Exception {
@@ -548,17 +555,17 @@ class HybridLiveEvaluationTest {
         assertThat(kept.path("firstAttempt").asBoolean()).isFalse();
         assertThat(kept.path("outcome").asText()).isEqualTo("SUCCESS");
         assertThat(first.path("firstAttempt").path("complete").asBoolean()).isTrue();
-        assertThat(Files.readAllLines(temp.resolve("ledger.log"))).hasSize(port.calls.get()).hasSize(16); // 15 routed cases + 1 retry
+        assertThat(Files.readAllLines(temp.resolve("ledger.log"))).hasSize(port.calls.get()).hasSize(26); // 25 routed cases (batch 3c: 15 → 25) + 1 retry
         var session = HybridLiveEvaluation.JSON.readTree(Files.readAllBytes(runDir("-supported60").resolve("session-1.json")));
         assertThat(session.path("timeoutRetries").asInt()).isEqualTo(1);
         assertThat(session.path("http503Retries").asInt()).isZero();
         var b = summary.path("gate5").path("b");
-        assertThat(b.path("calls").asInt()).isEqualTo(16);
-        assertThat(b.path("firstAttemptCalls").asInt()).isEqualTo(15);
+        assertThat(b.path("calls").asInt()).isEqualTo(26);
+        assertThat(b.path("firstAttemptCalls").asInt()).isEqualTo(25);
         assertThat(b.path("firstAttemptTimeouts").asInt()).isEqualTo(1);
-        assertThat(b.path("firstAttemptTimeoutPct").asDouble()).isEqualTo(6.7);
-        assertThat(b.path("firstAttemptTimeoutWithin5Pct").asBoolean()).isFalse();
-        assertThat(b.path("completedCalls").asInt()).isEqualTo(15);
+        assertThat(b.path("firstAttemptTimeoutPct").asDouble()).isEqualTo(4.0);
+        assertThat(b.path("firstAttemptTimeoutWithin5Pct").asBoolean()).isTrue();
+        assertThat(b.path("completedCalls").asInt()).isEqualTo(25);
         assertThat(b.path("timeoutRetries").asInt()).isEqualTo(1);
         assertThat(summary.path("gate5").path("a").path("pass").asBoolean()).isTrue();
     }

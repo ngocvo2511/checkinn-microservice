@@ -13,7 +13,7 @@ class VietnameseCorroborationFixTest {
     @Test void actualHistoricalResponsesKeepModelClassificationAndFixFiveBackendDecisions() throws Exception {
         var data = GeminiLlmProviderAdapter.JSON.readTree(getClass().getResourceAsStream("/gemini/actual-historical-responses-v1.json"));
         var clock = Clock.fixed(Instant.parse(data.path("clock").asText()), ZoneOffset.UTC);
-        int correctAccepted = 0, wrongRejected = 0, invalid = 0;
+        int correctAccepted = 0, wrongRejected = 0, invalid = 0, retired = 0;
         for (var row : data.path("observations")) {
             boolean accepted = false;
             try {
@@ -22,10 +22,12 @@ class VietnameseCorroborationFixTest {
                 accepted = proposal.action() == VietnameseExtraction.Action.CLARIFY || effective.clarification() == null;
             } catch (IllegalArgumentException | DateTimeException rejected) { }
             if (!row.path("schemaValid").asBoolean()) { assertThat(accepted).isFalse(); invalid++; }
+            // Phase 10 batch 3c, expectation changed: accepted → rejected, the parser no longer reads the retired phrasing.
+            else if (row.path("semanticPass").asBoolean() && VietnameseHybridRoutingTest.RETIRED_3C.contains(row.path("sampleId").asText())) { assertThat(accepted).as(row.path("sampleId").asText()).isFalse(); retired++; }
             else if (row.path("semanticPass").asBoolean()) { assertThat(accepted).as(row.path("sampleId").asText()).isTrue(); correctAccepted++; }
             else { assertThat(accepted).as(row.path("sampleId").asText()).isFalse(); wrongRejected++; }
         }
-        assertThat(correctAccepted).isEqualTo(7); assertThat(wrongRejected).isEqualTo(13); assertThat(invalid).isEqualTo(3);
+        assertThat(correctAccepted + retired).isEqualTo(7); assertThat(retired).isEqualTo(2); assertThat(wrongRejected).isEqualTo(13); assertThat(invalid).isEqualTo(3);
     }
     void semantic(String raw, String text) {
         var compiled = VietnameseSemanticCompiler.compile(VietnameseSemanticCompiler.parse(raw), CLOCK);
@@ -33,10 +35,19 @@ class VietnameseCorroborationFixTest {
     }
     @ParameterizedTest @ValueSource(strings = {"Chỉ giữ khách sạn 4 sao", "Giữ lại khách sạn 4 sao", "Chỉ lọc khách sạn 4 sao"})
     void keepFilterParaphrases(String text) {
-        semantic("{\"intent\":\"REFINE\",\"stars\":[4]}", text);
+        // Phase 10 batch 3c (R167/R181 retired), expectation changed: the 4-star reading → a clarification with no field.
+        assertThatThrownBy(() -> semantic("{\"intent\":\"REFINE\",\"stars\":[4]}", text)).isInstanceOf(IllegalArgumentException.class);
+        semantic("{\"intent\":\"CLARIFY\"}", text);
         assertThatThrownBy(() -> semantic("{\"intent\":\"REFINE\",\"stars\":[5]}", text)).isInstanceOf(IllegalArgumentException.class);
     }
-    @ParameterizedTest @ValueSource(strings = {"Đổi điểm đến sang Huế", "Chuyển điểm đến sang Huế", "Tìm ở Huế thay vì điểm đến trước", "Tìm ở Huế thay vì Đà Lạt"})
+    /** Phase 10 batch 3c (R165/R179 retired), expectation changed: the Huế reading → a clarification with no field. */
+    @ParameterizedTest @ValueSource(strings = {"Đổi điểm đến sang Huế", "Chuyển điểm đến sang Huế"})
+    void retiredDestinationReplacementParaphrasesAsk(String text) {
+        for (String city : List.of("Huế", "Đà Lạt"))
+            assertThatThrownBy(() -> semantic("{\"intent\":\"REFINE\",\"destination\":\"" + city + "\"}", text)).isInstanceOf(IllegalArgumentException.class);
+        semantic("{\"intent\":\"CLARIFY\"}", text);
+    }
+    @ParameterizedTest @ValueSource(strings = {"Tìm ở Huế thay vì điểm đến trước", "Tìm ở Huế thay vì Đà Lạt"})
     void destinationReplacementParaphrases(String text) {
         semantic("{\"intent\":\"REFINE\",\"destination\":\"Huế\"}", text);
         assertThatThrownBy(() -> semantic("{\"intent\":\"REFINE\",\"destination\":\"Đà Lạt\"}", text)).isInstanceOf(IllegalArgumentException.class);

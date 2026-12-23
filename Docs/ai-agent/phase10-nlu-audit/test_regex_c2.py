@@ -8,7 +8,7 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
-from test_regex_c1 import inventory, key
+from test_regex_c1 import committed, inventory, key
 
 
 class RegexC2InventoryTest(unittest.TestCase):
@@ -21,7 +21,8 @@ class RegexC2InventoryTest(unittest.TestCase):
             with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
                 tar.extractall(directory, filter="data")
             before = Counter(map(key, inventory(Path(directory))))
-        after = Counter(map(key, inventory(Path.cwd())))
+        # The C2 merge, not the working tree: batch 3c removes more sites (test_regex_3c.py).
+        after = Counter(map(key, committed("5e9b21af")))
         self.assertEqual(258, before.total())
         self.assertEqual(246, after.total())
         self.assertEqual(Counter(audit[i] for i in ids), before - after)

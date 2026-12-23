@@ -96,6 +96,15 @@ class PublicAgentApiAcceptanceTest {
                     ((ObjectNode) step.path("expect")).put("status", "NLU_CLARIFICATION").put("readDispatches", 0).putArray("tools");
                 }
             }
+            // Phase 10 batch 3c: "Chỉ giữ khách sạn 4 sao" (R167/R181) is retired; under DETERMINISTIC it asks again. Expectation
+            // changed: INSUFFICIENT_EVIDENCE → NLU_CLARIFICATION, no READ. The step after it types the filter in a form the
+            // grammar still reads and keeps the frozen expectation (no card after the narrower search).
+            var steps = (ArrayNode) current.path("steps");
+            for (int i = 0; i < steps.size(); i++) if (steps.get(i).path("text").asText().equals("Chỉ giữ khách sạn 4 sao")) {
+                var typed = (ObjectNode) steps.get(i).deepCopy(); typed.put("text", "Khách sạn 4 sao");
+                ((ObjectNode) steps.get(i).path("expect")).put("status", "NLU_CLARIFICATION").put("readDispatches", 0);
+                steps.insert(++i, typed);
+            }
             rows.add(runner.run(current));
         }
         return out;

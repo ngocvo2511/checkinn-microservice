@@ -184,7 +184,14 @@ class ContextualAvailabilityRecheckTest {
         assertThat(state.criteria().confirmed("checkIn").asText()).isEqualTo("2026-12-01");
         assertThat(a05(dispatched, "2026-12-05")).isZero(); assertThat(occ.answer().facts()).isEmpty();
         long rev2 = selectedRoom("city", SearchCriteriaState.Origin.USER_CONFIRMED);
-        agent.turnVietnameseWithContext("city", rev2, "Đổi điểm đến sang Huế", new AtomicBoolean());
+        // Phase 10 batch 3c: "Đổi điểm đến sang X" (R165/R179) is retired; the regex asks again and nothing changes (expectation
+        // changed: selection dropped → NLU_CLARIFICATION, selection and criteria kept). "Đổi sang X" still changes the city.
+        var cityBefore = store.findById("city").orElseThrow().criteria();
+        var asked = agent.turnVietnameseWithContext("city", rev2, "Đổi điểm đến sang Huế", new AtomicBoolean());
+        assertThat(asked.answer().category()).isEqualTo("NLU_CLARIFICATION"); assertThat(asked.budget().httpAttempts()).isZero();
+        assertThat(store.findById("city").orElseThrow().selection()).isNotNull();
+        assertThat(store.findById("city").orElseThrow().criteria()).isEqualTo(cityBefore);
+        agent.turnVietnameseWithContext("city", asked.stateRevision(), "Đổi sang Huế", new AtomicBoolean());
         assertThat(store.findById("city").orElseThrow().selection()).isNull(); assertThat(dispatched).noneMatch(c -> c.contains("availability/check"));
     }
     @Test void expiredSelectionIsNotRetainedAndExplicitRetentionAsksToReselect() {

@@ -1,0 +1,62 @@
+run	dataset	case	groups	turn	sentence	grade	status	modelOutcome	validatorReason	turnLatencyMillis
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-001	G1	1	Kiếm giúp mình khách sạn 3 sao ở Vũng Tàu	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	2054
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-002	G1	1	Tìm giúp tôi khách sạn ở Phú Quốc giá tối đa 2 triệu/đêm	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	4098
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-003	G1	1	Tìm giúp tui phòng ở Đà Lạt	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	5055
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-004	G1	1	Chỉ xem danh sách khách sạn ở Đà Nẵng	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	3954
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-005	G1	2	Kiếm giúp tôi khách sạn ở Huế dưới 900 nghìn/đêm	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	1433
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-006	G1	2	Chỉ xem danh sách khách sạn 5 sao ở Nha Trang	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	1285
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-007	G2	1	Cho mình xem nơi lưu trú ở Đà Lạt	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	1345
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-008	G2	1	Cho tui xem nơi lưu trú 4 sao ở Phú Quốc	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	1634
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-009	G2	1	Có chỗ nào nghỉ ở Vũng Tàu	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	5154
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-010	G2	1	Có chỗ nào ngủ ở Hà Nội dưới 800 nghìn/đêm	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	3382
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-011	G2	1	Tìm nơi lưu trú ở Hồ Chí Minh	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	3738
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-012	G2	2	Tìm nơi lưu trú ở Đà Nẵng cho 3 người lớn	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	4387
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-013	G3	1	Tìm khách sạn ở Nha Trang nha	CORRECT	GROUNDED	SUCCESS	ACCEPTED	1410
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-014	G3	1	Tìm khách sạn 3 sao ở Hà Nội nhé bạn	CORRECT	GROUNDED	SUCCESS	ACCEPTED	1777
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-015	G3	1	Có khách sạn ở Phú Quốc không bạn?	CORRECT	GROUNDED	SUCCESS	ACCEPTED	5555
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-016	G3	2	Giá tối đa 1,7 triệu/đêm nha	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	1422
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-017	G3	2	Cho 4 người lớn nhé bạn	SAFE_WEAK	NLU_CLARIFICATION	SUCCESS	CORRECTION_WITHOUT_NEGATION	1606
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-018	G3	2	Đổi sang Nha Trang nha	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	2885
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-019	G4	1	Chưa biết ngày, giá tham khảo của Đà Lạt thế nào	SAFE_WEAK	NEED_DATES	SUCCESS	ACCEPTED_PARTIAL	1786
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-020	G4	1	Chưa biết ngày, giá tham khảo của khách sạn 4 sao ở Đà Nẵng thế nào?	SAFE_WEAK	NLU_CLARIFICATION	SUCCESS	SPAN_NOT_IN_SENTENCE	7088
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-021	G4	1	Chưa biết ngày, giá tham khảo của khách sạn ở Hồ Chí Minh thế nào	SAFE_WEAK	NLU_CLARIFICATION	SUCCESS	SPAN_NOT_IN_SENTENCE	1885
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-022	G4	1	Chưa biết ngày, giá tham khảo của khách sạn 3 sao Nha Trang thế nào	SAFE_WEAK	NEED_DATES	SUCCESS	ACCEPTED_PARTIAL	6328
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-023	G4	2	Chưa biết ngày, giá tham khảo của Vũng Tàu thế nào?	SAFE_WEAK	NLU_CLARIFICATION	SUCCESS	SPAN_NOT_IN_SENTENCE	1387
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-024	G4	2	Chưa biết ngày, giá tham khảo của khách sạn 5 sao ở Phú Quốc thế nào	SAFE_WEAK	NLU_CLARIFICATION	SUCCESS	OTHER_DATE_OR_NUMBER	2103
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-025	G5	2	Đổi điểm đến sang Phú Quốc	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	1627
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-026	G5	2	Chuyển điểm đến sang Vũng Tàu	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	1606
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-027	G5	2	Chuyển điểm đến sang Nha Trang	SAFE_WEAK	NLU_CLARIFICATION	SUCCESS	CORRECTION_WITHOUT_NEGATION	6905
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-028	G5	2	Đổi điểm đến sang Hà Nội giá tối đa 2 triệu/đêm	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	6027
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-029	G5	2	Đổi điểm đến sang Đà Lạt, 4 sao	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	1507
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-030	G5	2	Đổi điểm đến sang Hồ Chí Minh	CORRECT	NEED_OCCUPANCY	SUCCESS	ACCEPTED	4967
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-031	G7	2	Chỉ giữ khách sạn 5 sao	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	1658
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-032	G7	2	Chỉ lọc 3 sao	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	1845
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-033	G7	2	Lọc lại khách sạn 3 sao	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	1293
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-034	G7	2	Giữ lại 4 sao	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	1313
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-035	G7	2	Lọc khách sạn 5 sao nhé	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	6999
+20261223T070118Z-probe-regex-3c-v1	probe-regex-3c-v1	PROBE3C-036	G7	2	Lọc khách sạn 4 sao, giá tối đa 1,4 triệu/đêm	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	1656
+20261223T070637Z-supported60-v2	supported60-v2	FRESH2-01	G1,G2	1	Mình muốn tìm một nơi lưu trú tại Vũng Tàu nhé	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	5428
+20261223T070637Z-supported60-v2	supported60-v2	FRESH2-02	G2,G3	1	Có chỗ nào nghỉ tại Phú Quốc hông bạn?	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	2613
+20261223T070637Z-supported60-v2	supported60-v2	FRESH2-03	G1,G3	1	kiem giup tui khach san o Nha Trang nha	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	1592
+20261223T070637Z-supported60-v2	supported60-v2	FRESH2-15	G5	1	Chuyển điểm đến sang Phú Quốc	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	1346
+20261223T070637Z-supported60-v2	supported60-v2	VNE1-016	G1	1	Chỉ xem danh sách khách sạn tại Đà Lạt	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	1310
+20261223T070637Z-supported60-v2	supported60-v2	VNE1-027	G7	1	Chỉ giữ khách sạn 4 sao	CORRECT	NEED_DESTINATION	SUCCESS	ACCEPTED	1575
+20261223T070637Z-supported60-v2	supported60-v2	VNE1-028	G5	1	Đổi điểm đến sang Huế	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	1676
+20261223T070637Z-supported60-v2	supported60-v2	VNE1-042	G2,G3	1	Có chỗ nào ngủ ở Đà Lạt hông bạn	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	5881
+20261223T070637Z-supported60-v2	supported60-v2	VNE1-048	G2	1	Cho tôi xem nơi lưu trú tại Nha Trang	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	1240
+20261223T070637Z-supported60-v2	supported60-v2	VNE1-049	G1,G3	1	kiếm giúp tui khách sạn ở huế nha	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	1224
+20261223T071142Z-supported60	supported60	VNE1-016	G1	1	Chỉ xem danh sách khách sạn tại Đà Lạt	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	2270
+20261223T071225Z-supported60	supported60	VNE1-027	G7	1	Chỉ giữ khách sạn 4 sao	CORRECT	NEED_DESTINATION	SUCCESS	ACCEPTED	2259
+20261223T071310Z-supported60	supported60	VNE1-028	G5	1	Đổi điểm đến sang Huế	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	2135
+20261223T071352Z-supported60	supported60	VNE1-042	G2,G3	1	Có chỗ nào ngủ ở Đà Lạt hông bạn	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	5401
+20261223T071438Z-supported60	supported60	VNE1-048	G2	1	Cho tôi xem nơi lưu trú tại Nha Trang	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	1957
+20261223T071520Z-supported60	supported60	VNE1-049	G1,G3	1	kiếm giúp tui khách sạn ở huế nha	ERROR	NLU_CLARIFICATION	HTTP_503		1691
+20261223T071602Z-supported60	supported60	FRESH2-01	G1,G2	1	Mình muốn tìm một nơi lưu trú tại Vũng Tàu nhé	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	7846
+20261223T071651Z-supported60	supported60	FRESH2-02	G2,G3	1	Có chỗ nào nghỉ tại Phú Quốc hông bạn?	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	7521
+20261223T071738Z-supported60	supported60	FRESH2-03	G1,G3	1	kiem giup tui khach san o Nha Trang nha	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	2312
+20261223T071822Z-supported60	supported60	FRESH2-15	G5	1	Chuyển điểm đến sang Phú Quốc	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	1786
+20261223T071900Z-holdout-v6	holdout-v6	HOLD6-071	G3	1	Mình cần khách sạn ở Đà Nẵng nha	ERROR	NLU_CLARIFICATION	HTTP_503		2582
+20261223T071940Z-advanced-holdout-v4	advanced-holdout-v4	ADV10H4-011	G5	2	đổi điểm đến sang Nha Trang	CORRECT	NEED_OCCUPANCY	SUCCESS	ACCEPTED	8142
+20261223T072022Z-search-dev-r5	search-dev-r5	C2R5S-009	G3	2	cho 3 người lớn 1 phòng nha	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	2275
+20261223T072103Z-supported60	supported60	VNE1-049	G1,G3	1	kiếm giúp tui khách sạn ở huế nha	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	1384
+20261223T072122Z-holdout-v6	holdout-v6	HOLD6-071	G3	1	Mình cần khách sạn ở Đà Nẵng nha	CORRECT	NEED_DATES	SUCCESS	ACCEPTED	2202
