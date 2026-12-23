@@ -42,9 +42,9 @@ public final class VietnameseParser {
             throw new IllegalArgumentException("Invalid Vietnamese input");
         destinations.validateReviewedMentions(raw);
         String text = normalize(raw);
-        // Phase 10 batch 3c: the other preambles, "chỗ nghỉ / nơi lưu trú", polite endings, the undated reference-price question,
-        // "đổi điểm đến sang" and "chỉ giữ N sao" are no longer read here; they ask again and HYBRID v4 reads them. This one stays
-        // (R154): without it "muốn tìm một phòng ở X" would be read with one room instead of being asked.
+        // Phase 10 batch 3c: the other preambles, "chỗ nghỉ / nơi lưu trú", polite endings, "đổi điểm đến sang" and "chỉ giữ N sao"
+        // are no longer read here; they ask again and HYBRID v4 reads them. This one stays (R154): without it "muốn tìm một phòng
+        // ở X" would be read with one room instead of being asked.
         text = RegexCache.replaceFirst(text, "^(?:minh|toi|tui) muon (?:kiem|tim) (?:mot )?", "tim ");
         // Complete explicit removal clauses only; never strip a suffix containing another constraint.
         text = RegexCache.replaceFirst(text, "^(bo|xoa|khong can) gioi han (gia|so sao)(?: di| nua)?[.!?]?$", "$1 $2");
@@ -52,6 +52,8 @@ public final class VietnameseParser {
             return ask(Intent.UNSUPPORTED, "Mình chỉ hỗ trợ tìm kiếm và xem thông tin khách sạn đã được xác minh. Bạn thực hiện đặt, hủy hoặc cập nhật thông tin qua luồng phù hợp trên website.");
         if (match("thoi tiet|khuyen mai|cach bien|cu bia|du api khong co", text).find())
             return ask(Intent.UNVERIFIABLE, "Không có dữ liệu được xác minh cho khẳng định này; mình không thể bịa giá, đánh giá, khoảng cách, thời tiết hoặc chính sách.");
+        // R164 stays: in the live probe the model marked "giá tham khảo" as unsupported in all 6 cases.
+        text = RegexCache.replaceFirst(text, "^chua biet ngay, gia tham khao cua (.+) the nao[?]?$", "kham pha $1");
         // R166/R180 stay: two destinations in one sentence throw below, before the turn could be routed to the model.
         boolean destinationReplacement = false;
         if (RegexCache.matches(text, "^tim o .+ thay vi .+$")) {

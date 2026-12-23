@@ -1,3 +1,10 @@
+## Phase 10 regex batch 3c (2026-12-23)
+
+Remove 10 parser phrasing regexes (R155-R160, R165, R167, R179, R181), 246 -> 236 sites; prompt v4-r11 unchanged.
+R166/R180 stay because two city names throw before routing, R154 because "một phòng" would become rooms = 1.
+R164 was removed, failed the live probe 0/6 and was restored byte for byte (offline check only). The other groups scored
+6/6, 6/6, 5/6, 5/6, 6/6 with 0 UNSAFE; 0 of 13 rerouted cases lost; supported60-v2 52/60 against 50 for master DET. 84 requests.
+
 ## Phase 10 contract C2-r5 (v4-r11)
 
 Two variants of one revision: v4-r5 word for word without an active result page, v4-r10 word for word with one.

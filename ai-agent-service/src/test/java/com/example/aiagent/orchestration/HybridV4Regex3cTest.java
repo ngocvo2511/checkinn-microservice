@@ -14,10 +14,10 @@ import static org.assertj.core.api.Assertions.*;
 /**
  * Phase 10 step 3 batch 3c through the real orchestrator with a scripted offline model (plumbing only, nothing about real model
  * quality). For each phrasing the parser no longer rewrites (preambles R155/R156, "nơi lưu trú / chỗ nào nghỉ" R157-R159, polite
- * endings R160, the undated reference-price question R164, "đổi điểm đến sang" R165/R179, "chỉ giữ N sao" R167/R181): the regex
+ * endings R160, "đổi điểm đến sang" R165/R179, "chỉ giữ N sao" R167/R181): the regex
  * asks again; DETERMINISTIC answers that question and changes nothing; HYBRID v4 calls the model exactly once and code applies the
  * reading; a model failure keeps the regex question. Also pinned: the plain sentences stay on the fast path with no request, the
- * negation net R175-R177 still asks, and the two forms kept on purpose (R154, R166/R180) are read as before.
+ * negation net R175-R177 still asks, and the three forms kept on purpose (R154, R164, R166/R180) are read as before.
  */
 class HybridV4Regex3cTest {
     static final String BASE = "{\"cityName\":\"Vũng Tàu\",\"checkIn\":\"2026-12-01\",\"checkOut\":\"2026-12-03\",\"rooms\":1,\"adults\":2,\"children\":0}";
@@ -55,7 +55,6 @@ class HybridV4Regex3cTest {
                 new Form("G3", "Tìm khách sạn ở Nha Trang nha", slots("SEARCH", city("Nha Trang", "Nha Trang")), "Nha Trang", null),
                 new Form("G3", "Khám phá Đà Lạt nhé bạn", slots("BROWSE", city("Đà Lạt", "Đà Lạt")), "Đà Lạt", null),
                 new Form("G3", "Có khách sạn 5 sao ở Huế không bạn?", slots("SEARCH", city("Huế", "Huế") + "," + stars(5)), "Huế", 5),
-                new Form("G4", "Chưa biết ngày, giá tham khảo của Huế thế nào?", slots("BROWSE", city("Huế", "Huế")), "Huế", null),
                 new Form("G5", "Đổi điểm đến sang Huế", slots("REFINE", city("Huế", "Huế")), "Huế", null),
                 new Form("G5", "Chuyển điểm đến sang Đà Nẵng", slots("REFINE", city("Đà Nẵng", "Đà Nẵng")), "Đà Nẵng", null),
                 new Form("G7", "Chỉ giữ 4 sao", slots("REFINE", stars(4)), "Vũng Tàu", 4),
@@ -125,10 +124,11 @@ class HybridV4Regex3cTest {
             assertThat(result.budget().httpAttempts()).isZero();
         }
     }
-    /** The plain sentences, and the two forms batch 3c keeps (R154 and R166/R180), stay on the fast path: no model request. */
+    /** The plain sentences, and the three forms batch 3c keeps (R154, R164 and R166/R180), stay on the fast path: no model request. */
     @ParameterizedTest @CsvSource(delimiter = '|', value = {
             "Tìm khách sạn ở Huế|Huế", "Khám phá Đà Lạt|Đà Lạt", "đổi sang Huế|Huế",
             "Mình muốn tìm một phòng ở Huế|Huế", "Tôi muốn kiếm khách sạn ở Đà Lạt|Đà Lạt",
+            "Chưa biết ngày, giá tham khảo của Huế thế nào?|Huế",
             "Tìm ở Huế thay vì Đà Nẵng|Huế", "Tìm ở Huế thay vì điểm đến trước|Huế"})
     void plainAndKeptSentencesStayOnTheFastPath(String sentence, String city) {
         long revision = searched("fast");

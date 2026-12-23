@@ -252,6 +252,11 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
   - Gate: đạt kèm ngoại lệ đã duyệt (G4 dev-v1.1 88/99, G7 HOLD5 8,8 s, HOLD5-058, P7-053) và quy tắc chấm
     `PARTIAL_DISCLOSED` cho các bộ nhãn cũ ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4R3_V1.md)). Model vẫn có thể
     áp bộ lọc tiện ích/loại hình mà không nói ra (HOLD4-032/060/061, HOLD5-058).
+- Giai đoạn 10 [đợt 3c](../Docs/ai-agent/AI_AGENT_PHASE10_REGEX_3C_V1.md): gỡ 10 regex cách nói trong `VietnameseParser` (246 → 236),
+  prompt không đổi. Đuôi "nha / nhé bạn / hông bạn / không bạn", "tìm giúp mình", "chỉ xem danh sách", "nơi lưu trú", "có chỗ nào
+  ngủ/nghỉ", "đổi điểm đến sang X" và "chỉ giữ / lọc N sao" không còn đi đường nhanh: HYBRID v4 gọi model (đo được p50 2,1 s,
+  p95 7,0 s), còn `AGENT_NLU=DETERMINISTIC` hoặc khi model lỗi thì hỏi lại. Giữ R154, R164 (bộ thăm dò live 0/6) và R166/R180.
+  Hạn chế: câu ghép có hai địa danh như "tìm ở Huế thay vì Đà Nẵng nha" trả `INVALID_NLU`, không tới model.
 - Giai đoạn 10 [contract C2](../Docs/ai-agent/AI_AGENT_PHASE10_CONTRACT_C2_V1.md), prompt `v4-r11` của C2-r5: hội thoại chưa từng hiện trang kết quả thì gửi v4-r5 nguyên chữ; khi đã từng hiện trang, kể cả trang đã hết hạn, thì gửi v4-r10. Lần lặp 1 dừng ở UNSAFE C2R3D-009 (trang hết hạn). Lần lặp 2 gửi biến thể có thẻ khi đã từng hiện trang, đạt dev nhưng holdout v5 trượt S1 và S2 (35/40, hai yêu cầu lấy nhiều thẻ thành so sánh). Sau quyết định chấp nhận so sánh chỉ đọc nhiều thẻ, 4 cặp đối chứng có 3 cặp đạt, holdout-v3 trượt (47 so với 51) và được duyệt ngoại lệ có tên; 7 bộ S3/S4 còn lại đều đạt ngưỡng C1 − 2, không có UNSAFE mới. Trước đó, v4-r10 của C2-r4 lần 2 đạt S1 nhưng trượt S2 (35/40) trên holdout v4.
   READ hoặc SEARCH chỉ có hotelName khớp duy nhất trên trang còn hiệu lực đi theo đường NAME.
   SEARCH khi đó đọc chi tiết. Nếu tên ngoài trang hoặc có thêm tiêu chí, giữ tìm kiếm.
