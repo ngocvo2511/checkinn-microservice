@@ -27,9 +27,18 @@ public final class RelativeDateResolver {
     // ("Mai Châu", "Hoa Mai") or any other extra word is not "tomorrow" (review fix 05/12/2026).
     private static final String FROM = "(?:(?:bat dau )?(?:tu|vao) )?";
     private static final String PART = "(?:sang|trua|chieu|toi|dem)";
-    private static final Pattern TODAY = Pattern.compile(FROM + "(?:hom nay|(?:" + PART + ") nay)");
-    private static final Pattern TOMORROW = Pattern.compile(FROM + "(?:" + PART + " )?(?:ngay )?mai(?: " + PART + ")?");
-    private static final Pattern DAY_AFTER = Pattern.compile(FROM + "(?:" + PART + " )?(?:ngay kia|ngay mot)(?: " + PART + ")?");
+    /** @param words the day without "từ"/"vào"; {@code phrase} finds it with them, no letter right before or after */
+    private record Day(Relative relative, String words, Pattern phrase) {
+        Day(Relative relative, String words) { this(relative, words, Pattern.compile("(?<![a-z])(?:" + FROM + words + ")(?![a-z])")); }
+    }
+    private static final List<Day> DAYS = List.of(
+            new Day(Relative.TODAY, "(?:hom nay|(?:" + PART + ") nay)"),
+            new Day(Relative.TOMORROW, "(?:" + PART + " )?(?:ngay )?mai(?: " + PART + ")?"),
+            new Day(Relative.DAY_AFTER_TOMORROW, "(?:" + PART + " )?(?:ngay kia|ngay mot)(?: " + PART + ")?"));
+    /** A day phrase that names a day on its own: with "ngày"/"hôm" or ending in "nay". "tối mai" does not: it could be "tới Mai Châu". */
+    private static final Pattern NAMES_A_DAY = Pattern.compile(".*\\b(?:ngay|hom) .*|.* nay");
+    /** The one day phrase {@link #mentionsDate} leaves out; wider than {@link #NAMES_A_DAY}, so "tối mai" counts there. */
+    private static final Pattern BARE_TOMORROW = Pattern.compile(FROM + "mai");
     private static final Pattern THIS_WEEKEND = Pattern.compile("(?<![a-z])cuoi tuan(?! (?:sau|toi))(?![a-z])");
     private static final Pattern NEXT_WEEKEND = Pattern.compile("(?<![a-z])cuoi tuan (?:sau|toi)(?![a-z])");
     private static final Pattern IN_DAYS = Pattern.compile("(?<![a-z0-9])" + COUNT + " ngay (?:nua|toi)(?![a-z])");
@@ -45,9 +54,7 @@ public final class RelativeDateResolver {
     /** True only when the normalized span literally says the named expression (and the same day count). */
     public static boolean expresses(Relative relative, Integer days, String span) {
         return switch (relative) {
-            case TODAY -> days == null && (TODAY.matcher(phrase(span)).matches() || dayInside(span) == Relative.TODAY);
-            case TOMORROW -> days == null && (TOMORROW.matcher(phrase(span)).matches() || dayInside(span) == Relative.TOMORROW);
-            case DAY_AFTER_TOMORROW -> days == null && (DAY_AFTER.matcher(phrase(span)).matches() || dayInside(span) == Relative.DAY_AFTER_TOMORROW);
+            case TODAY, TOMORROW, DAY_AFTER_TOMORROW -> days == null && (dayWhole(phrase(span)) == relative || dayInside(phrase(span)) == relative);
             case THIS_WEEKEND -> days == null && THIS_WEEKEND.matcher(span).find();
             case NEXT_WEEKEND -> days == null && NEXT_WEEKEND.matcher(span).find();
             case IN_DAYS -> {
@@ -59,21 +66,24 @@ public final class RelativeDateResolver {
 
     private static String phrase(String span) { return span.replaceAll("[\\s.,!?;:]+", " ").strip(); }
 
+    /** The day the whole text says, "mai" and "tối mai" included; null when it says anything else. */
+    private static Relative dayWhole(String text) {
+        for (var day : DAYS) if (day.phrase().matcher(text).matches()) return day.relative();
+        return null;
+    }
     /**
      * v3: a span longer than the day phrase (a model may copy the whole sentence) still names a day when it contains
      * exactly one of the same expressions with "ngày"/"hôm" or ending in "nay" ("ngày mai", "ngày kia", "hôm nay", "tối nay").
      * A bare or part-of-day "mai" counts only as the whole span, so "Mai Châu" / "tới Mai Châu" is never tomorrow.
      */
-    private static Relative dayInside(String span) {
-        String text = phrase(span);
+    private static Relative dayInside(String text) {
         Relative found = null;
-        for (var entry : List.of(Map.entry(TODAY, Relative.TODAY), Map.entry(TOMORROW, Relative.TOMORROW), Map.entry(DAY_AFTER, Relative.DAY_AFTER_TOMORROW))) {
-            var m = Pattern.compile("(?<![a-z])(?:" + entry.getKey().pattern() + ")(?![a-z])").matcher(text);
+        for (var day : DAYS) {
+            var m = day.phrase().matcher(text);
             while (m.find()) {
-                // "ngày mai", "ngày kia", "hôm nay", "tối nay": yes. "tối mai" could be "tới Mai Châu": only as the whole span.
-                if (!RegexCache.matches(m.group(), ".*\\b(?:ngay|hom) .*|.* nay")) continue;
-                if (found != null && found != entry.getValue()) return null;
-                found = entry.getValue();
+                if (!NAMES_A_DAY.matcher(m.group()).matches()) continue;
+                if (found != null && found != day.relative()) return null;
+                found = day.relative();
             }
         }
         return found;
@@ -87,10 +97,10 @@ public final class RelativeDateResolver {
      */
     public static boolean mentionsDate(String span) {
         String text = phrase(span);
-        if (RegexCache.matches(text, ".*[0-9].*")) return true;
-        for (var day : List.of(TODAY, TOMORROW, DAY_AFTER)) {
-            var m = Pattern.compile("(?<![a-z])(?:" + day.pattern() + ")(?![a-z])").matcher(text);
-            while (m.find()) if (!RegexCache.matches(m.group(), "(?:(?:bat dau )?(?:tu|vao) )?mai")) return true;
+        if (RegexCache.matches(text, ".*[0-9].*")) return true; // "." stops at U+2028/U+0085: a digit in such a text does not count here
+        for (var day : DAYS) {
+            var m = day.phrase().matcher(text);
+            while (m.find()) if (!BARE_TOMORROW.matcher(m.group()).matches()) return true;
         }
         return THIS_WEEKEND.matcher(text).find() || NEXT_WEEKEND.matcher(text).find() || IN_DAYS.matcher(text).find()
                 || NIGHTS.matcher(text).find() || VietnameseParser.DATE_WORDS.matcher(text).find();
@@ -103,9 +113,9 @@ public final class RelativeDateResolver {
      * {@code dayInside}: with "ngày"/"hôm" or ending in "nay"), so "Khách sạn Mai Hương" is not one. Callers ask again.
      */
     public static boolean dayRightAfter(String normalized, String nouns) {
-        for (var day : List.of(TODAY, TOMORROW, DAY_AFTER)) {
-            var m = Pattern.compile("(?<![a-z])(?:" + nouns + ")(?: ten)? [\"“]?(" + day.pattern().substring(FROM.length()) + ")(?![a-z])").matcher(normalized);
-            while (m.find()) if (RegexCache.matches(m.group(1), ".*\\b(?:ngay|hom) .*|.* nay")) return true;
+        for (var day : DAYS) {
+            var m = RegexCache.matcher("(?<![a-z])(?:" + nouns + ")(?: ten)? [\"“]?(" + day.words() + ")(?![a-z])", normalized);
+            while (m.find()) if (NAMES_A_DAY.matcher(m.group(1)).matches()) return true;
         }
         return false;
     }
