@@ -133,7 +133,7 @@ class AgentRouteContractTest {
     }
 
     @Test void onlyTheConversationResourceIsRoutedAndApiV1StaysWithHotelService() {
-        for (String path : List.of("/api/agent/actuator/health", "/api/agent", "/api/agent/internal/evaluation", "/api/agentx/conversations",
+        for (String path : List.of("/api/agent/actuator/health", "/api/agent", "/api/agent/internal/evaluation", "/api/agent/itineraries", "/api/agent/itineraries/other", "/api/agentx/conversations",
                 "/ai-agent-service/actuator/health", "/ai-agent-service/api/agent/conversations"))
             client().get().uri(path).exchange().expectStatus().isNotFound();
         // /api/v1/** keeps its hotel-service route (no Eureka instance here → Gateway 503), never the Agent.
@@ -171,8 +171,15 @@ class AgentRouteContractTest {
             assertThat(agent).hasSize(1);
             assertThat(String.valueOf(agent.getFirst().get("filters"))).doesNotContain("Retry", "RewritePath", "StripPrefix", "SetRequestHeader", "AddRequestHeader");
             assertThat(String.valueOf(gateway.get("default-filters"))).doesNotContain("Retry");
-            assertThat(routes.stream().filter(r -> !"ai-agent-service".equals(r.get("id"))).map(r -> String.valueOf(r.get("predicates"))))
-                    .noneMatch(p -> p.contains("/api/agent"));
+            assertThat(routes.stream().filter(r -> !"ai-agent-service".equals(r.get("id"))).map(r -> String.valueOf(r.get("predicates")))
+                    .filter(p -> p.contains("/api/agent")))
+                    .containsExactly("[Path=/api/agent/itineraries/plan]", "[Path=/api/agent/itineraries/evaluate]");
+            for (var limited : Map.of("ai-agent-itinerary-plan", 3, "ai-agent-itinerary-evaluate", 1).entrySet()) {
+                var filters = String.valueOf(routes.stream().filter(r -> limited.getKey().equals(r.get("id"))).findFirst().orElseThrow().get("filters"));
+                assertThat(filters).contains("RemoveRequestHeader=X-User-Id", "RemoveRequestHeader=X-User-Role", "RequestRateLimiter",
+                        "redis-rate-limiter.replenishRate=1", "redis-rate-limiter.burstCapacity=60",
+                        "redis-rate-limiter.requestedTokens=" + limited.getValue(), "#{@socialUserKeyResolver}").doesNotContain("Retry", "RewritePath");
+            }
             var locator = (Map<String, Object>) ((Map<String, Object>) gateway.get("discovery")).get("locator");
             var include = new SpelExpressionParser().parseExpression((String) locator.get("include-expression"));
             java.util.function.Predicate<String> included = id -> Boolean.TRUE.equals(include.getValue(new DefaultServiceInstance("i", id, "localhost", 80, false), Boolean.class));

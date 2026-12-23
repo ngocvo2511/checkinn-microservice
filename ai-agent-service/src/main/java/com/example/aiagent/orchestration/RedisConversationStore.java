@@ -484,7 +484,7 @@ public final class RedisConversationStore implements ConversationStore {
         var messages = state.recentMessages().stream().map(m -> new ConversationState.Message(m.user(), PiiRedactor.redact(m.text()))).toList();
         var redacted = new ConversationState(state.conversationId(), state.revision(), state.totalMessages(), messages, state.criteria(),
                 state.evidence(), state.lastActivity(), state.expiresAt(), state.selection(), state.resultSet(), state.confirmationEvents(),
-                state.lastConfirmationAt(), state.pendingClarification(), state.personal());
+                state.lastConfirmationAt(), state.pendingClarification(), state.personal(), state.itinerary());
         String value;
         try { value = ConversationStateCodec.encode(ownerHash, redacted); }
         catch (IllegalArgumentException unsupported) { throw new TurnBudget.Stop("STATE_NOT_STORABLE"); }

@@ -16,6 +16,7 @@ public final class RetryClassification {
     public static final Map<String, Boolean> ERROR_CODES = Map.ofEntries(
             Map.entry("SESSION_BUSY", true), Map.entry("CAPACITY_EXHAUSTED", true),
             Map.entry("UNAVAILABLE", true), Map.entry("DEPENDENCY_UNAVAILABLE", true),
+            Map.entry("PLANNER_BUSY", true), Map.entry("PLACES_UNAVAILABLE", true),
             // Disabled is its own user-visible case and is not cured by retrying.
             Map.entry("AGENT_DISABLED", false),
             // The client already has a specific flow for these (reload, reselect, re-confirm, new conversation, sign-in).
@@ -27,7 +28,7 @@ public final class RetryClassification {
             // The same request would be rejected again.
             Map.entry("INVALID_REQUEST", false), Map.entry("MALFORMED_JSON", false), Map.entry("UNKNOWN_FIELD", false),
             Map.entry("VALIDATION_ERROR", false), Map.entry("PAYLOAD_TOO_LARGE", false), Map.entry("UNSUPPORTED_MEDIA_TYPE", false),
-            Map.entry("METHOD_NOT_ALLOWED", false),
+            Map.entry("METHOD_NOT_ALLOWED", false), Map.entry("NO_CANDIDATES", false),
             // Unknown server fault: not advertised as transient.
             Map.entry("INTERNAL_ERROR", false));
 
@@ -43,9 +44,9 @@ public final class RetryClassification {
     private static Map<String, Boolean> turnCategories() {
         var m = new HashMap<String, Boolean>();
         // (b) data could not be read; (a) the turn or the model timed out / was unavailable.
-        m.put("READ_UNAVAILABLE", true); m.put("TURN_TIMEOUT", true);
+        m.put("READ_UNAVAILABLE", true); m.put("TURN_TIMEOUT", true); m.put(ItineraryFlow.UNAVAILABLE, true);
         // Answers, clarifications and refusals: retrying the same sentence gives the same result.
-        for (String c : List.of("GROUNDED", "COMPARISON_PARTIAL", "NEED_DESTINATION", "NEED_DATES", "NEED_OCCUPANCY", "NEED_CONFIRMATION",
+        for (String c : List.of(ItineraryFlow.DONE, ItineraryFlow.QUESTION, "GROUNDED", "COMPARISON_PARTIAL", "NEED_DESTINATION", "NEED_DATES", "NEED_OCCUPANCY", "NEED_CONFIRMATION",
                 "NLU_CLARIFICATION", "INVALID_CRITERIA", "INVALID_NLU", "SELECTION_REQUIRED", "UNSUPPORTED", "INSUFFICIENT_EVIDENCE",
                 "GROUNDING_REJECTED", "UNVERIFIED_CLAIM", "INTERNAL_FAILURE", "INVALID_REQUEST", "DISABLED",
                 // Turn budgets (POLICY_STOP): the same request would hit the same bound.

@@ -23,7 +23,7 @@ spring:
           lower-case-service-id: true
           # travel-social-service is reachable only through the explicit /api/social/** routes below, which
           # carry the rate limiters. An auto-created /travel-social-service/** route would bypass them.
-          # ai-agent-service is reachable only through the explicit /api/agent/conversations route below (it does not
+          # ai-agent-service is reachable only through the explicit /api/agent/** routes below (it does not
           # register with Eureka today; the exclusion keeps a future registration from exposing /ai-agent-service/**).
           # order-service is reachable only through the explicit order route, which strips identity headers.
           include-expression: "!serviceId.equalsIgnoreCase('travel-social-service') && !serviceId.equalsIgnoreCase('ai-agent-service') && !serviceId.equalsIgnoreCase('order-service')"
@@ -118,6 +118,32 @@ spring:
             # Client identity headers carry no authority anywhere in the Agent; strip them so none is ever forwarded.
             - RemoveRequestHeader=X-User-Id
             - RemoveRequestHeader=X-User-Role
+        # Itinerary search is CPU-bound: 20 requests/min per signed-in user.
+        - id: ai-agent-itinerary-plan
+          uri: ${AGENT_SERVICE_URI:http://127.0.0.1:8092}
+          predicates:
+            - Path=/api/agent/itineraries/plan
+          metadata:
+            response-timeout: ${AGENT_GATEWAY_RESPONSE_TIMEOUT_MS:45000}
+            connect-timeout: ${AGENT_GATEWAY_CONNECT_TIMEOUT_MS:3000}
+          filters:
+            - RemoveRequestHeader=X-User-Id
+            - RemoveRequestHeader=X-User-Role
+            - name: RequestRateLimiter
+              args: {redis-rate-limiter.replenishRate: 1, redis-rate-limiter.burstCapacity: 60, redis-rate-limiter.requestedTokens: 3, key-resolver: "#{@socialUserKeyResolver}"}
+        # Re-timing runs on every edit of a draft: 60 requests/min per signed-in user.
+        - id: ai-agent-itinerary-evaluate
+          uri: ${AGENT_SERVICE_URI:http://127.0.0.1:8092}
+          predicates:
+            - Path=/api/agent/itineraries/evaluate
+          metadata:
+            response-timeout: ${AGENT_GATEWAY_RESPONSE_TIMEOUT_MS:45000}
+            connect-timeout: ${AGENT_GATEWAY_CONNECT_TIMEOUT_MS:3000}
+          filters:
+            - RemoveRequestHeader=X-User-Id
+            - RemoveRequestHeader=X-User-Role
+            - name: RequestRateLimiter
+              args: {redis-rate-limiter.replenishRate: 1, redis-rate-limiter.burstCapacity: 60, redis-rate-limiter.requestedTokens: 1, key-resolver: "#{@socialUserKeyResolver}"}
         - id: hotel-service-v1
           uri: lb://hotel-service
           predicates:

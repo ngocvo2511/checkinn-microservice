@@ -15,9 +15,10 @@ class RetryClassificationTest {
 
     @Test void errorCodeTableHasTheAgreedValues() {
         var retryable = RetryClassification.ERROR_CODES.entrySet().stream().filter(Map.Entry::getValue).map(Map.Entry::getKey).collect(Collectors.toSet());
-        assertThat(retryable).containsExactlyInAnyOrder("SESSION_BUSY", "CAPACITY_EXHAUSTED", "UNAVAILABLE", "DEPENDENCY_UNAVAILABLE");
+        assertThat(retryable).containsExactlyInAnyOrder("SESSION_BUSY", "CAPACITY_EXHAUSTED", "UNAVAILABLE", "DEPENDENCY_UNAVAILABLE",
+                "PLANNER_BUSY", "PLACES_UNAVAILABLE");
         for (String code : List.of("AGENT_DISABLED", "UNAUTHORIZED", "FORBIDDEN", "NOT_FOUND", "CONVERSATION_LIMIT", "STALE_REVISION",
-                "SELECTION_NOT_ADMITTED", "CONFIRMATION_NOT_ADMITTED", "REQUEST_SUPERSEDED", "VALIDATION_ERROR", "INTERNAL_ERROR"))
+                "SELECTION_NOT_ADMITTED", "CONFIRMATION_NOT_ADMITTED", "REQUEST_SUPERSEDED", "VALIDATION_ERROR", "INTERNAL_ERROR", "NO_CANDIDATES"))
             assertThat(RetryClassification.errorCode(code)).as(code).isFalse();
     }
 
@@ -40,7 +41,7 @@ class RetryClassificationTest {
         var transientErrors = RetryClassification.TRANSIENT_ERRORS.entrySet().stream().filter(Map.Entry::getValue).map(Map.Entry::getKey).toList();
         assertThat(transientErrors).containsExactlyInAnyOrder(TOOL_TIMEOUT, DEPENDENCY_TIMEOUT, DEPENDENCY_UNAVAILABLE, UNAVAILABLE);
         var retryableCategories = RetryClassification.TURN_CATEGORIES.entrySet().stream().filter(Map.Entry::getValue).map(Map.Entry::getKey).toList();
-        assertThat(retryableCategories).containsExactlyInAnyOrder("READ_UNAVAILABLE", "TURN_TIMEOUT", "MODEL_TIMEOUT", "MODEL_PROVIDER_TIMEOUT", "MODEL_UNAVAILABLE");
+        assertThat(retryableCategories).containsExactlyInAnyOrder("READ_UNAVAILABLE", "TURN_TIMEOUT", "MODEL_TIMEOUT", "MODEL_PROVIDER_TIMEOUT", "MODEL_UNAVAILABLE", ItineraryFlow.UNAVAILABLE);
     }
 
     /**

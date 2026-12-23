@@ -33,6 +33,7 @@ public record ResponseSemantics(Status status, List<ErrorCode> errors) {
             boolean empty = answer.facts().stream().allMatch(f -> f.values().path("outcome").asText().equals("EMPTY"));
             return new ResponseSemantics(empty ? Status.EMPTY : Status.ANSWER, List.of());
         }
+        if (category.equals(ItineraryFlow.DONE)) return new ResponseSemantics(Status.ANSWER, List.of());
         if (category.equals("UNSUPPORTED")) return new ResponseSemantics(Status.REFUSED, List.of());
         if (category.equals("SELECTION_REQUIRED")) return new ResponseSemantics(Status.CLARIFICATION, List.of(ErrorCode.SELECTION_REQUIRED));
         if (category.equals("SESSION_BUSY") || category.equals("REVISION_CONFLICT")) return new ResponseSemantics(Status.UNAVAILABLE, List.of(ErrorCode.STATE_CONFLICT));

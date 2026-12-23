@@ -1,0 +1,5 @@
+package com.example.aiagent.itinerary;
+
+public enum Theme {
+    MUSEUM, HISTORICAL, RELIGIOUS, BEACH, NATURE, VIEWPOINT, PARK, LANDMARK, MARKET, ENTERTAINMENT, ATTRACTION
+}

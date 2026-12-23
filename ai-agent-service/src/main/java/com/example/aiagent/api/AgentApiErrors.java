@@ -36,6 +36,9 @@ class AgentApiErrors {
             Map.entry("PAYLOAD_TOO_LARGE", "Request body is too large"), Map.entry("UNSUPPORTED_MEDIA_TYPE", "Content-Type must be application/json"),
             Map.entry("METHOD_NOT_ALLOWED", "Method not allowed"), Map.entry("UNAVAILABLE", "Service temporarily unavailable"), Map.entry("DEPENDENCY_UNAVAILABLE", "Service temporarily unavailable"),
             Map.entry("INTERNAL_ERROR", "Internal server error"),
+            Map.entry("NO_CANDIDATES", "No sight was found in the requested area"),
+            Map.entry("PLANNER_BUSY", "The itinerary planner is busy; try again shortly"),
+            Map.entry("PLACES_UNAVAILABLE", "Place data is temporarily unavailable; try again shortly"),
             Map.entry("WRITE_DISABLED", "Booking changes through the agent are disabled"),
             Map.entry("UNAUTHENTICATED", "Your session is no longer valid; sign in again"));
 
@@ -81,6 +84,15 @@ class AgentApiErrors {
         log.info("agent_api outcome=REJECTED reason={}", rejected.reason());
         return respond(request, response, status(rejected.reason()), rejected.reason().name());
     }
+    /** Itinerary planner: the envelope gains {@code fields} (request field name to fixed message) for validation errors. */
+    @ExceptionHandler(com.example.aiagent.itinerary.PlanningRejected.class)
+    ResponseEntity<Map<String, Object>> planningRejected(com.example.aiagent.itinerary.PlanningRejected rejected, HttpServletRequest request, HttpServletResponse response) {
+        int status = rejected.code().status();
+        var body = body(request, response, status, rejected.code().name());
+        if (!rejected.fields().isEmpty()) body.put("fields", rejected.fields());
+        return ResponseEntity.status(status).header("Cache-Control", "no-store").contentType(MediaType.APPLICATION_JSON).body(body);
+    }
+
     /** Conversation store (Redis) outage: fail closed like the session store, never 2xx, never 404. */
     @ExceptionHandler(com.example.aiagent.orchestration.ConversationStoreUnavailable.class)
     ResponseEntity<Map<String, Object>> storeUnavailable(com.example.aiagent.orchestration.ConversationStoreUnavailable unavailable,

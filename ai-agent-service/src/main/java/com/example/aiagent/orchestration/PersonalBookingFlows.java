@@ -205,7 +205,7 @@ final class PersonalBookingFlows {
             // stays stored, but its next use previews again first, so an already cancelled booking is never re-sent.
             var shown = new ConversationState(state.conversationId(), state.revision(), state.totalMessages(), state.recentMessages(),
                     state.criteria(), state.evidence(), state.lastActivity(), state.expiresAt(), state.selection(), state.resultSet(),
-                    state.confirmationEvents(), state.lastConfirmationAt(), state.pendingClarification(), personal.withPending(null));
+                    state.confirmationEvents(), state.lastConfirmationAt(), state.pendingClarification(), personal.withPending(null), state.itinerary());
             return PublicAgentView.personal(shown, "WRITE_RESULT", message, List.of(), null, result, List.of(), List.of(), false, clock);
         }
         var view = reissued != null ? PublicAgentView.pendingWrite(committed, clock) : null;
@@ -239,7 +239,7 @@ final class PersonalBookingFlows {
         while (history.size() > ConversationCommitRules.MAX_RECENT_MESSAGES) history.removeFirst();
         var next = new ConversationState(state.conversationId(), state.revision() + 1, state.totalMessages() + 2, history, state.criteria(),
                 state.evidence(), clock.instant(), state.expiresAt(), state.selection(), state.resultSet(), state.confirmationEvents(),
-                state.lastConfirmationAt(), null, personal);
+                state.lastConfirmationAt(), null, personal, state.itinerary());
         if (turn.ingress() != null) turn.lease().commit(next, turn.ingress().cancellation()::get); else turn.lease().commit(next);
         return store.findOwned(state.conversationId(), turn.owner()).filter(s -> s.revision() == next.revision()).orElse(next);
     }
