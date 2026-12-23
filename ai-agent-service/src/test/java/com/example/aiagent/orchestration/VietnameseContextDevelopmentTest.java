@@ -123,12 +123,12 @@ class VietnameseContextDevelopmentTest {
         var state = f.store.findById("room-context").orElseThrow();
         var record = state.evidence().stream().filter(e -> e.toolId() == com.example.aiagent.tools.ToolId.A04).findFirst().orElseThrow();
         long revision = a.selectTarget("room-context", initial.stateRevision(), record.id(), SelectedTarget.Type.ROOM, 0);
-        var next = f.agent().turnVietnameseWithContext("room-context", revision, "Phòng vừa xem", new AtomicBoolean());
+        var next = f.selectedQuestion("ROOM_DETAIL").turnVietnameseWithContext("room-context", revision, "Phòng vừa xem", new AtomicBoolean());
         assertThat(next.answer().category()).isEqualTo("GROUNDED"); assertThat(next.budget().httpAttempts()).isEqualTo(1);
         assertThat(next.answer().facts()).allMatch(fact -> fact.values().path("roomTypeId").asText().equals(R));
         var bound = f.store.findById("room-context").orElseThrow();
         assertThat(bound.selection()).isNotNull(); assertThat(bound.resultSet()).isNull();
-        var ordinal = f.agent().turnVietnameseWithContext("room-context", bound.revision(), "Khách sạn thứ hai", new AtomicBoolean());
+        var ordinal = f.hybridV4(u -> HybridV4R3OrchestrationTest.question("HOTEL_DETAIL", ordinalRef(2, "thứ hai"))).turnVietnameseWithContext("room-context", bound.revision(), "Khách sạn thứ hai", new AtomicBoolean());
         assertThat(ordinal.answer().category()).isEqualTo("SELECTION_REQUIRED");
         assertThat(ordinal.budget().httpAttempts()).isZero(); // never substitute an unrelated selected entity
     }

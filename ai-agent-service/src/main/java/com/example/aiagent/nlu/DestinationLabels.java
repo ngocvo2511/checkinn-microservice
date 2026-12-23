@@ -17,12 +17,11 @@ public final class DestinationLabels {
         }
         labels = Map.copyOf(result);
         var compiled = new HashMap<String, Pattern>();
-        for (String alias : labels.keySet()) compiled.put(alias, pattern(alias));
+        for (String alias : labels.keySet()) compiled.put(alias, NluVocabulary.wholePhrase(List.of(alias)));
         patterns = Map.copyOf(compiled);
     }
-    public static DestinationLabels reviewedDefaults() {
-        return new DestinationLabels(List.of("Đà Lạt", "Nha Trang", "Đà Nẵng", "Hà Nội", "Hồ Chí Minh", "Phú Quốc", "Huế", "Vũng Tàu"));
-    }
+    /** The labels of the vocabulary file; one shared immutable instance, so the patterns are not compiled per sentence. */
+    public static DestinationLabels reviewedDefaults() { return VietnameseParser.reviewedDefaults().destinations(); }
     /** Exact finite reviewed equivalence; never substring/fuzzy matching or catalog resolution. */
     public String canonicalLabel(String label) {
         if(label == null) return null;
@@ -46,9 +45,10 @@ public final class DestinationLabels {
     }
     Map<String, String> matches(String text) {
         var result = new HashMap<String, String>();
-        labels.forEach((alias, label) -> { if (patterns.get(alias).matcher(text).find()) result.put(alias, label); });
+        labels.forEach((alias, label) -> { if (mentions(alias, text)) result.put(alias, label); });
         return result;
     }
+    /** The text names this label (an alias of {@link #matches}) as a whole phrase. */
+    boolean mentions(String alias, String text) { return patterns.get(alias).matcher(text).find(); }
     String remove(String text) { for (String alias : labels.keySet()) text = patterns.get(alias).matcher(text).replaceAll(" "); return text; }
-    private static Pattern pattern(String alias) { return Pattern.compile("(?<![a-z])" + Pattern.quote(alias) + "(?![a-z])"); }
 }

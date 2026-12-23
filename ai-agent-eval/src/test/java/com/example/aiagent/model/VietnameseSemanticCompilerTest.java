@@ -89,7 +89,7 @@ class VietnameseSemanticCompilerTest {
     }
     @Test void finiteReferencesDoNotResolveTargetsOrGrantProvenance() {
         var out=compile("{\"intent\":\"SELECTED\",\"reference\":\"Kiểm tra phòng này còn phòng không\"}");
-        GeminiExtractionSmoke.corroborate(VietnameseExtraction.parse(out.toString(),CLOCK),"Kiểm tra phòng này còn phòng không",CLOCK);
+        assertThatThrownBy(() -> GeminiExtractionSmoke.corroborate(VietnameseExtraction.parse(out.toString(),CLOCK),"Kiểm tra phòng này còn phòng không",CLOCK)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> GeminiExtractionSmoke.corroborate(VietnameseExtraction.parse(out.toString(),CLOCK),"Xem khách sạn ở Huế",CLOCK)).isInstanceOf(IllegalArgumentException.class);
         var p=VietnameseExtraction.parse(compile("{\"intent\":\"SEARCH\",\"destination\":\"Huế\"}").toString(),CLOCK);
         assertThat(p.criteria().fields().get("cityName").provenance().name()).isEqualTo("MODEL_PROPOSED");

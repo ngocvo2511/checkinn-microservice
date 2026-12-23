@@ -184,7 +184,14 @@ class ContextualAvailabilityRecheckTest {
         assertThat(state.criteria().confirmed("checkIn").asText()).isEqualTo("2026-12-01");
         assertThat(a05(dispatched, "2026-12-05")).isZero(); assertThat(occ.answer().facts()).isEmpty();
         long rev2 = selectedRoom("city", SearchCriteriaState.Origin.USER_CONFIRMED);
-        agent.turnVietnameseWithContext("city", rev2, "Đổi điểm đến sang Huế", new AtomicBoolean());
+        // Phase 10 batch 3c: "Đổi điểm đến sang X" (R165/R179) is retired; the regex asks again and nothing changes (expectation
+        // changed: selection dropped → NLU_CLARIFICATION, selection and criteria kept). "Đổi sang X" still changes the city.
+        var cityBefore = store.findById("city").orElseThrow().criteria();
+        var asked = agent.turnVietnameseWithContext("city", rev2, "Đổi điểm đến sang Huế", new AtomicBoolean());
+        assertThat(asked.answer().category()).isEqualTo("NLU_CLARIFICATION"); assertThat(asked.budget().httpAttempts()).isZero();
+        assertThat(store.findById("city").orElseThrow().selection()).isNotNull();
+        assertThat(store.findById("city").orElseThrow().criteria()).isEqualTo(cityBefore);
+        agent.turnVietnameseWithContext("city", asked.stateRevision(), "Đổi sang Huế", new AtomicBoolean());
         assertThat(store.findById("city").orElseThrow().selection()).isNull(); assertThat(dispatched).noneMatch(c -> c.contains("availability/check"));
     }
     @Test void expiredSelectionIsNotRetainedAndExplicitRetentionAsksToReselect() {
@@ -198,6 +205,10 @@ class ContextualAvailabilityRecheckTest {
     @Test void freshAvailabilityFailureIsSafeAndNeverFallsBackToOldAvailability() {
         unavailableForNewDates = false;
         long rev = selectedRoom("fail", SearchCriteriaState.Origin.USER_CONFIRMED);
+        agent.close();
+        agent = new AgentOrchestrator(limits().withNlu(com.example.aiagent.config.AgentProperties.Nlu.HYBRID),
+                (request, control) -> text(HybridV4R3OrchestrationTest.question("AVAILABILITY", "{\"kind\":\"SELECTED\",\"span\":\"đã chọn\"}")),
+                registry, store, clock, new SimpleMeterRegistry(), null, AgentOrchestrator.DEFAULT_MAX_CONCURRENT_MODEL_CALLS, true, true);
         var old = agent.turnVietnameseWithContext("fail", rev, "Kiểm tra phòng đã chọn cho lịch của tôi", new AtomicBoolean());
         assertThat(old.answer().facts().stream().anyMatch(f -> f.toolId() == ToolId.A05 && f.values().path("available").booleanValue())).isTrue();
         availabilityStatus = 503;

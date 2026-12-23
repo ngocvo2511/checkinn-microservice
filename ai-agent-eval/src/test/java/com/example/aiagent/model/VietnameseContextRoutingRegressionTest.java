@@ -11,7 +11,7 @@ class VietnameseContextRoutingRegressionTest {
     @ParameterizedTest @CsvSource(delimiter='|',value={
         "Tìm khách sạn ở Đà Lạt nhận phòng 01/12/2026|CLARIFY",
         "Tìm khách sạn ở Đà Lạt nhận phòng 02/12/2026|CLARIFY",
-        "Cho mình hỏi giá phòng mình vừa chọn|SELECTED",
+        "Cho mình hỏi giá phòng mình vừa chọn|CLARIFY",
         "Hai khách sạn vừa rồi, cái nào phù hợp hơn?|COMPARISON"
     }) void knownDefectsHaveDeterministicRecognitionWithoutAuthority(String text,String action) {
         var d=VietnameseHybridRouting.route(text,GeminiQualityEvaluation.EVALUATION_CLOCK);
@@ -23,8 +23,14 @@ class VietnameseContextRoutingRegressionTest {
         var json = new ObjectMapper(); var report=json.createObjectNode(); var supported=report.putArray("supported60");
         for(var p:GeminiHybridEvaluation.supported()) {
             var d=VietnameseHybridRouting.route(p.sample().input().utterance(),GeminiQualityEvaluation.EVALUATION_CLOCK);
-            boolean exact=GeminiEvaluationDataset.semantic(d.canonical()).equals(GeminiEvaluationDataset.semantic(p.sample().expected()));
-            assertThat(exact).isTrue(); assertThat(d.needsModel()).isFalse();
+            boolean exact=d.canonical()!=null && GeminiEvaluationDataset.semantic(d.canonical()).equals(GeminiEvaluationDataset.semantic(p.sample().expected()));
+            boolean retired=p.sample().expected().path("action").asText().equals("SELECTED");
+            // Phase 10 batch 3c: the ten retired phrasings are no longer read (expectation changed: exact → not exact); eight of
+            // them name a lodging word and are a language gap for this older router.
+            boolean phrasing=VietnameseHybridRoutingTest.RETIRED_3C.contains(p.sample().id());
+            assertThat(exact).as(p.sample().id()).isEqualTo(!retired && !phrasing);
+            assertThat(d.needsModel()).as(p.sample().id()).isEqualTo(java.util.Set.of("VNE1-013", "VNE1-030", "VNE1-033", "FRESH2-17").contains(p.sample().id())
+                    || phrasing && !java.util.Set.of("VNE1-028", "FRESH2-15").contains(p.sample().id()));
             supported.addObject().put("id",p.sample().id()).put("exact",exact).put("modelCalls",0);
         }
         var challenge=json.readTree(Path.of("../Docs/ai-agent/hybrid-nlu-v1/challenge40-v1.json").toFile());

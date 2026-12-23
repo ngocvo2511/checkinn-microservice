@@ -9,24 +9,19 @@ Updated by phase 10 contract C1 (test_regex_c1.py): C1 removes R026-R030, R124 a
 ComparisonRouting.parse), so the counts below are the C1 counts (266 -> 258, C 62 -> 55) and the "restored as in
 ceed8350" / "kept on purpose" assertions are replaced by their C1 counterparts. The batch 2 removals are still checked.
 """
-import csv
-import subprocess
-import sys
-import tempfile
 import unittest
 from pathlib import Path
+
+from test_regex_c1 import committed
 
 
 class RegexBatch2InventoryTest(unittest.TestCase):
     def test_counts_and_retired_grammar(self):
-        with tempfile.TemporaryDirectory() as directory:
-            output = Path(directory) / "inventory.tsv"
-            subprocess.run([sys.executable, "Docs/ai-agent/phase10-nlu-audit/regex_inventory.py", str(output)], check=True)
-            with output.open(encoding="utf-8") as stream:
-                rows = list(csv.DictReader(stream, delimiter="\t"))
+        # Batch 3c removes more sites: the counts are read from the C2 merge 5e9b21af (test_regex_3c.py has the later ones).
+        rows = committed("5e9b21af")
         # Batch 2 left 266 (C=62); contract C1 then removes eight more (see test_regex_c1.py).
-        self.assertEqual(258, len(rows), "origin/master ceed8350 has 268; batch 2 removes two sites, contract C1 eight")
-        self.assertEqual(55, sum(row["group"] == "C" for row in rows), "origin/master C=64; batch 2 C=62; contract C1 C=55")
+        self.assertEqual(246, len(rows), "origin/master ceed8350 has 268; batch 2 removes two sites, contract C1 eight, C2 twelve")
+        self.assertEqual(44, sum(row["group"] == "C" for row in rows), "origin/master C=64; batch 2 C=62; contract C1 C=55, C2 C=44")
         regexes = {row["regex"] for row in rows}
         for retired in ("tim lai tu dau|bat dau tim khach san moi|xoa cac tieu chi tim kiem truoc",
                         "(giam|tang) muc gia (toi da|toi thieu)"):

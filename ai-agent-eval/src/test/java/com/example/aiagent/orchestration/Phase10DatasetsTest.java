@@ -190,6 +190,44 @@ class Phase10DatasetsTest {
     }
 
     /**
+     * Regex batch 3c live probe: probe-regex-3c-v1 shares no typed sentence (setups included) with any other dataset, repeats
+     * none itself, has 6 cases per retired group with at least one later turn and one sentence with another criterion, labels its
+     * last turn from the DETERMINISTIC result of 5e9b21af, and matches FROZEN-SHA256-phase10-regex-3c.txt. Every last turn has
+     * the retired form of its group and is asked by the remaining grammar.
+     */
+    @Test void regexBatch3cProbeIsNewAndFrozen() throws Exception {
+        var older = new HashSet<String>();
+        for (String name : HybridLiveEvaluation.Datasets.NAMES) if (!name.equals("probe-regex-3c-v1")) older.addAll(sentences(name));
+        assertThat(intersection(sentences("probe-regex-3c-v1"), older)).as("probe regex 3c").isEmpty();
+        var frozen = HybridLiveEvaluation.Datasets.load("probe-regex-3c-v1");
+        assertThat(frozen.frozen()).isTrue();
+        HybridLiveEvaluation.Datasets.verifyFrozen(frozen);
+        var forms = Map.of("G1-preamble", "^(?:(?:kiem|tim) giup (?:minh|toi|tui)|chi xem danh sach) .*",
+                "G2-lodging-word", ".*(?:noi luu tru|co cho nao (?:ngu|nghi)).*",
+                "G3-polite-ending", ".* (?:hong ban|khong ban|nha|nhe ban)[.!?]?$",
+                "G4-reference-price", "^chua biet ngay, gia tham khao cua .+ the nao[?]?$",
+                "G5-change-destination", "^(?:doi|chuyen) diem den sang .*",
+                "G7-star-filter", "^(?:chi )?(?:giu|loc)(?: lai)? (?:khach san )?[0-9]+ sao.*");
+        var root = JSON.readTree(HybridLiveEvaluation.PHASE10.resolve("probe-regex-3c-v1.json").toFile());
+        var groups = new TreeMap<String, Integer>(); var later = new TreeSet<String>(); var typed = new HashSet<String>();
+        for (var c : root.path("cases")) {
+            String id = c.path("id").asText(), category = c.path("category").asText(); var turns = c.path("turns");
+            groups.merge(category, 1, Integer::sum);
+            if (turns.size() > 1) later.add(category);
+            for (int i = 0; i < turns.size(); i++) {
+                assertThat(typed.add(turns.get(i).path("user").asText())).as(id + " repeats a sentence").isTrue();
+                if (i < turns.size() - 1) assertThat(turns.get(i).path("setup").asBoolean()).as(id).isTrue();
+            }
+            var last = turns.get(turns.size() - 1);
+            assertThat(last.path("derivedFrom").asText()).as(id).isEqualTo("DET 5e9b21af");
+            String text = com.example.aiagent.nlu.VietnameseParser.normalize(last.path("user").asText());
+            assertThat(text).as(id).matches(forms.get(category));
+        }
+        assertThat(groups).hasSize(6).allSatisfy((group, cases) -> assertThat(cases).as(group).isEqualTo(6));
+        assertThat(later).isEqualTo(new TreeSet<>(forms.keySet()));
+    }
+
+    /**
      * Phase 10 contract C1 (decisions 2026-12-19): compare-shift-dev-v1 (tuning, not a gate) and compare-shift-holdout-v1
      * (frozen in FROZEN-SHA256-phase10-c1.txt before its first live call). Neither shares a typed sentence (setups included)
      * with any older harness dataset; the holdout shares none with the dev set or with any few-shot example of the prompt,
@@ -235,6 +273,87 @@ class Phase10DatasetsTest {
             for (var outcome : turns.get(turns.size() - 1).path("acceptable"))
                 assertThat(outcome.path("kind").asText()).isIn("APPLY", "ASK", "UNSUPPORTED");
         }
+    }
+
+    @Test void selectionC2SplitsAndPromptAreDisjoint() throws Exception {
+        var earlier = new HashSet<String>();
+        for (String name : HybridLiveEvaluation.Datasets.NAMES)
+            if (!name.startsWith("selection-") && !name.startsWith("search-dev-")) earlier.addAll(sentences(name));
+        var dev = sentences("selection-dev-v1");
+        var dev2 = sentences("selection-dev-v2");
+        assertThat(HybridLiveEvaluation.Datasets.load("selection-dev-v2").cases()).hasSize(12);
+        assertThat(intersection(dev, dev2)).isEmpty();
+        dev.addAll(dev2);
+        var dev3 = sentences("selection-dev-v3");
+        var tuning3 = HybridLiveEvaluation.Datasets.load("selection-dev-v3");
+        assertThat(tuning3.cases()).hasSize(12);
+        assertThat(tuning3.cases().get(7).turns().getLast().acceptable()).hasSize(2);
+        assertThat(intersection(dev, dev3)).isEmpty();
+        dev.addAll(dev3);
+        var search = HybridLiveEvaluation.Datasets.load("search-dev-r4");
+        assertThat(search.frozen()).isFalse();
+        assertThat(search.cases()).hasSize(15);
+        assertThat(intersection(dev, sentences(search.name()))).isEmpty();
+        dev.addAll(sentences(search.name()));
+        // C2 r5 (prompt v4-r11): variants of the advanced-holdout-v5 forms v4-r8/v4-r10 lost; new sentences, tuning only
+        var search5 = HybridLiveEvaluation.Datasets.load("search-dev-r5");
+        assertThat(search5.frozen()).isFalse();
+        assertThat(search5.cases()).hasSize(15);
+        assertThat(intersection(dev, sentences(search5.name()))).isEmpty();
+        dev.addAll(sentences(search5.name()));
+        var holdout = sentences("selection-holdout-v1");
+        var holdout2 = sentences("selection-holdout-v2");
+        assertThat(intersection(holdout, holdout2)).isEmpty();
+        holdout.addAll(holdout2);
+        var holdout3 = sentences("selection-holdout-v3");
+        assertThat(intersection(holdout, holdout3)).isEmpty();
+        holdout.addAll(holdout3);
+        var holdout4 = sentences("selection-holdout-v4");
+        assertThat(intersection(holdout, holdout4)).isEmpty();
+        holdout.addAll(holdout4);
+        var holdout5 = sentences("selection-holdout-v5");
+        assertThat(intersection(holdout, holdout5)).isEmpty();
+        holdout.addAll(holdout5);
+        assertThat(intersection(dev, earlier)).isEmpty();
+        assertThat(intersection(holdout, earlier)).isEmpty();
+        assertThat(intersection(holdout, dev)).isEmpty();
+        for (var line : com.example.aiagent.nlu.HybridExtraction.instructionV4().split("\\n")) {
+            int arrow = line.indexOf(" => {");
+            if (arrow > 0) {
+                String example = VietnameseParser.normalize(line.substring(0, arrow)).replaceAll("[.?!]+$", "").trim();
+                assertThat(holdout).doesNotContain(example);
+                assertThat(dev).doesNotContain(example);
+            }
+        }
+        var tuning = HybridLiveEvaluation.Datasets.load("selection-dev-v1");
+        assertThat(tuning.frozen()).isFalse();
+        assertThat(tuning.cases()).hasSize(30);
+        for (var name : List.of("selection-holdout-v1", "selection-holdout-v2", "selection-holdout-v3", "selection-holdout-v4", "selection-holdout-v5")) checkSelectionGate(name);
+    }
+
+    private static void checkSelectionGate(String name) throws Exception {
+        var gate = HybridLiveEvaluation.Datasets.load(name);
+        assertThat(gate.frozen()).isTrue();
+        HybridLiveEvaluation.Datasets.verifyFrozen(gate);
+        var groups = new TreeMap<String, Integer>();
+        for (var c : gate.cases()) {
+            groups.merge(c.category(), 1, Integer::sum);
+            if (c.category().equals("choice")) assertThat(c.turns().size()).isGreaterThanOrEqualTo(3);
+            for (var turn : c.turns()) {
+                boolean offPage = (c.id().equals("C2R3H-026") || c.id().equals("C2R4H-026") || c.id().equals("C2R5H-026")) && turn == c.turns().getLast();
+                assertThat(turn.acceptable()).hasSize(offPage ? 2 : 1);
+                for (var expected : turn.acceptable()) {
+                    assertThat(expected.has("selection")).isTrue();
+                    assertThat(expected.path("status").isArray()).isTrue();
+                    assertThat(expected.path("kind").asText()).isIn("ASK", "APPLY", "NOT_APPLIED");
+                    if (offPage) {
+                        assertThat(expected.path("selection").asInt()).isZero();
+                        assertThat(expected.path("noRead").asBoolean()).isTrue();
+                    }
+                }
+            }
+        }
+        assertThat(groups).containsExactlyEntriesOf(new TreeMap<>(Map.of("choice", 10, "existing", 8, "missing", 6, "negative", 16)));
     }
 
     static Set<String> sentences(String name) throws Exception {

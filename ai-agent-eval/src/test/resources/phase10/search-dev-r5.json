@@ -1,0 +1,750 @@
+{
+ "version": "C2R5S",
+ "split": "DEV",
+ "classification": "SYNTHETIC",
+ "clock": "2028-06-14T03:00:00Z",
+ "contract": "v4",
+ "note": "Phase 10 contract C2 r5 DEV (revision 2: browse setups that render cards for C2R5S-003, -009, -013..-015; revision 1 setups returned NEED_DATES) (tuning, not a gate): variants of the advanced-holdout-v5 forms lost by v4-r8/v4-r10 (money, dates, guests, reset then switch, room price after cards). Turns with and without an active result page. New sentences only; never a holdout. Clock: Wednesday 2028-06-14 10:00 Asia/Ho_Chi_Minh. Cards: 1 = Synthetic A, 2 = Synthetic B.",
+ "locations": {},
+ "cases": [
+  {
+   "id": "C2R5S-001",
+   "category": "money",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế nhận phòng 11/7/2028 trả phòng 14/7/2028 cho 2 người lớn 1 phòng giá tối đa 1,6 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "checkIn": "2028-07-11",
+        "checkOut": "2028-07-14",
+        "adults": 2,
+        "rooms": 1,
+        "maxPrice": 1600000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "checkIn": "2028-07-11",
+      "checkOut": "2028-07-14",
+      "adults": 2,
+      "rooms": 1,
+      "maxPrice": 1600000
+     },
+     "setup": true
+    },
+    {
+     "user": "chỉnh giá tối đa lại thành 1,3 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "checkIn": "2028-07-11",
+        "checkOut": "2028-07-14",
+        "adults": 2,
+        "rooms": 1,
+        "maxPrice": 1300000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "checkIn": "2028-07-11",
+      "checkOut": "2028-07-14",
+      "adults": 2,
+      "rooms": 1,
+      "maxPrice": 1300000
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R5S-002",
+   "category": "money",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt nhận phòng 20/7/2028 trả phòng 22/7/2028 cho 3 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2028-07-20",
+        "checkOut": "2028-07-22",
+        "adults": 3,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2028-07-20",
+      "checkOut": "2028-07-22",
+      "adults": 3,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "cho giá không quá 900 nghìn/đêm nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2028-07-20",
+        "checkOut": "2028-07-22",
+        "adults": 3,
+        "rooms": 1,
+        "maxPrice": 900000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2028-07-20",
+      "checkOut": "2028-07-22",
+      "adults": 3,
+      "rooms": 1,
+      "maxPrice": 900000
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R5S-003",
+   "category": "money-page",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Cho mình xem khách sạn ở Nha Trang",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     },
+     "setup": true
+    },
+    {
+     "user": "giới hạn giá tối đa 1,2 triệu/đêm thôi",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "maxPrice": 1200000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang",
+      "maxPrice": 1200000
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R5S-004",
+   "category": "date",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Huế thứ 5 tuần sau ở 3 đêm",
+     "acceptable": [
+      {
+       "kind": "PROPOSE",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": {
+        "checkIn": "2028-06-22",
+        "checkOut": "2028-06-25"
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "checkIn": "2028-06-22",
+      "checkOut": "2028-06-25"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R5S-005",
+   "category": "date",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Tối nay mình nhận phòng ở Vũng Tàu",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "checkIn": "2028-06-14"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "checkIn": "2028-06-14"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R5S-006",
+   "category": "date-page",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Cho mình xem khách sạn ở Đà Nẵng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng"
+     },
+     "setup": true
+    },
+    {
+     "user": "nhận phòng 18/7/2028 trả phòng 21/7/2028 nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2028-07-18",
+        "checkOut": "2028-07-21"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2028-07-18",
+      "checkOut": "2028-07-21"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R5S-007",
+   "category": "guests",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Nha Trang nhận phòng 3/7/2028 trả phòng 6/7/2028 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "checkIn": "2028-07-03",
+        "checkOut": "2028-07-06",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang",
+      "checkIn": "2028-07-03",
+      "checkOut": "2028-07-06",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "à quên, có 1 bé đi theo nữa",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "checkIn": "2028-07-03",
+        "checkOut": "2028-07-06",
+        "adults": 2,
+        "rooms": 1,
+        "children": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang",
+      "checkIn": "2028-07-03",
+      "checkOut": "2028-07-06",
+      "adults": 2,
+      "rooms": 1,
+      "children": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R5S-008",
+   "category": "guests",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "chỉ mình tôi ra Hà Nội thôi",
+     "acceptable": [
+      {
+       "kind": "PROPOSE",
+       "applied": {
+        "cityName": "Hà Nội"
+       },
+       "proposed": {
+        "adults": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hà Nội",
+      "adults": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R5S-009",
+   "category": "guests-page",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Cho mình xem khách sạn ở Huế",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế"
+     },
+     "setup": true
+    },
+    {
+     "user": "cho 3 người lớn 1 phòng nha",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "adults": 3,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "adults": 3,
+      "rooms": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R5S-010",
+   "category": "reset",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Nẵng nhận phòng 6/8/2028 trả phòng 9/8/2028 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2028-08-06",
+        "checkOut": "2028-08-09",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2028-08-06",
+      "checkOut": "2028-08-09",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "xoá sạch hết rồi tìm ở Huế",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2028-08-06",
+        "checkOut": "2028-08-09",
+        "adults": 2,
+        "rooms": 1
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2028-08-06",
+      "checkOut": "2028-08-09",
+      "adults": 2,
+      "rooms": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R5S-011",
+   "category": "reset",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Hà Nội nhận phòng 15/7/2028 trả phòng 17/7/2028 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hà Nội",
+        "checkIn": "2028-07-15",
+        "checkOut": "2028-07-17",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hà Nội",
+      "checkIn": "2028-07-15",
+      "checkOut": "2028-07-17",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "bỏ hết các điều kiện rồi đổi sang Nha Trang",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Hà Nội",
+        "checkIn": "2028-07-15",
+        "checkOut": "2028-07-17",
+        "adults": 2,
+        "rooms": 1
+       },
+       "proposed": "ANY"
+      },
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hà Nội",
+      "checkIn": "2028-07-15",
+      "checkOut": "2028-07-17",
+      "adults": 2,
+      "rooms": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R5S-012",
+   "category": "switch",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Phú Quốc nhận phòng 24/7/2028 trả phòng 27/7/2028 cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "checkIn": "2028-07-24",
+        "checkOut": "2028-07-27",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "checkIn": "2028-07-24",
+      "checkOut": "2028-07-27",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "đổi nơi đến qua Đà Lạt nha",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2028-07-24",
+        "checkOut": "2028-07-27",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2028-07-24",
+      "checkOut": "2028-07-27",
+      "adults": 2,
+      "rooms": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R5S-013",
+   "category": "room-price",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Cho mình xem khách sạn ở Đà Lạt",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt"
+     },
+     "setup": true
+    },
+    {
+     "select": 1,
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt"
+       },
+       "status": [
+        "SELECTED",
+        "GROUNDED"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt"
+     },
+     "setup": true
+    },
+    {
+     "user": "giá phòng ở chỗ này tầm bao nhiêu",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt"
+       },
+       "status": [
+        "GROUNDED"
+       ],
+       "cards": [
+        "ROOM"
+       ]
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt"
+       },
+       "status": [
+        "GROUNDED"
+       ],
+       "cards": [
+        "HOTEL"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R5S-014",
+   "category": "room-price",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Cho mình xem khách sạn ở Vũng Tàu",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu"
+     },
+     "setup": true
+    },
+    {
+     "select": 1,
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu"
+       },
+       "status": [
+        "SELECTED",
+        "GROUNDED"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu"
+     },
+     "setup": true
+    },
+    {
+     "user": "phòng ở đây giá thế nào vậy",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu"
+       },
+       "status": [
+        "GROUNDED"
+       ],
+       "cards": [
+        "ROOM"
+       ]
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu"
+       },
+       "status": [
+        "GROUNDED"
+       ],
+       "cards": [
+        "HOTEL"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R5S-015",
+   "category": "selected-question",
+   "today": "2028-06-14",
+   "turns": [
+    {
+     "user": "Cho tôi xem khách sạn ở Nha Trang",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     },
+     "setup": true
+    },
+    {
+     "select": 1,
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "status": [
+        "SELECTED",
+        "GROUNDED"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     },
+     "setup": true
+    },
+    {
+     "user": "khách sạn này có chỗ đậu xe không",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       },
+       "status": [
+        "GROUNDED"
+       ],
+       "cards": [
+        "HOTEL"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     }
+    }
+   ]
+  }
+ ]
+}

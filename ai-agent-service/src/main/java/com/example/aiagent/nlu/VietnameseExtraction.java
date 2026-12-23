@@ -89,15 +89,14 @@ public final class VietnameseExtraction {
         if (!proposed.inferredFields().isEmpty()) throw new IllegalArgumentException("Inferred criteria not admitted");
         String canonical = literalUtterance(utterance);
         boolean comparison = ComparisonRouting.candidate(canonical);
-        boolean selected = ReadIntentRouting.selectedReferenceCandidate(canonical);
-        if (comparison || selected) {
-            if (proposed.action() != (comparison ? Action.COMPARISON : Action.SELECTED)
+        if (comparison) {
+            if (proposed.action() != Action.COMPARISON
                     || !proposed.missingSlots().isEmpty()) throw new IllegalArgumentException("Uncorroborated reference action");
         } else if (proposed.action() == Action.SELECTED || proposed.action() == Action.COMPARISON)
             throw new IllegalArgumentException("Uncorroborated reference action");
         var requiredMissing = missingSlots(literal, canonical);
         boolean partialDates = literal.fields().containsKey("checkIn") != literal.fields().containsKey("checkOut");
-        if (!comparison && !selected) {
+        if (!comparison) {
             boolean clarification = literal.clarification() != null || partialDates;
             if (proposed.action() != (clarification ? Action.CLARIFY : Action.CRITERIA)
                     || !new HashSet<>(proposed.missingSlots()).equals(requiredMissing))
@@ -119,7 +118,7 @@ public final class VietnameseExtraction {
         if (literal.clarification() != null) {
             String text = VietnameseParser.normalize(utterance);
             String explanation = literal.clarification();
-            if (text.matches(".*(?:gan bien|ho boi|bai do xe|tien ich|sap xep|re nhat|gan nhat|gia thap nhat).*"))
+            if (NluVocabulary.REVIEWED.mentionsUnsupported(text))
                 explanation = "Không thể áp dụng bộ lọc này vì chưa có ánh xạ được xác minh; chưa thực hiện tìm kiếm. Bạn muốn bỏ bộ lọc hay làm rõ tiêu chí?";
             else if (text.contains("gia"))
                 explanation = "Khoảng giá hoặc đơn vị giá chưa rõ hoặc chưa hợp lệ. Bạn xác nhận giá tối thiểu và tối đa bằng VND cho một phòng mỗi đêm; mình không tự đổi thứ tự hay đoán đơn vị.";

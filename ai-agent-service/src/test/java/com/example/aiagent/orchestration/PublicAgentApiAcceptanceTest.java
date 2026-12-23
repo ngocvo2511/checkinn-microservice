@@ -63,6 +63,17 @@ class PublicAgentApiAcceptanceTest {
             // Seed its pending tuple using explicit totals after relative grammar retirement.
             var current = scenario.deepCopy();
             for (var step : current.path("steps")) {
+                // Preserve the frozen UI selection chain and all tool assertions through the typed buttons.
+                if (step.path("op").asText().equals("MESSAGE") && step.path("expect").path("tools").size() == 1
+                        && current.path("id").asText().startsWith("PAPI-SEL-00")) {
+                    String type = switch (step.path("expect").path("tools").get(0).asText()) {
+                        case "A02" -> "HOTEL_DETAIL";
+                        case "A03" -> "ROOMS";
+                        case "A04" -> "ROOM_DETAIL";
+                        default -> null;
+                    };
+                    if (type != null) ((ObjectNode) step).put("op", "TYPED_READ").put("readType", type);
+                }
                 if (step.path("text").asText().equals("Thêm một người lớn")) ((ObjectNode) step).put("text", "3 người lớn");
                 if (step.path("text").asText().equals("Thêm một phòng")) ((ObjectNode) step).put("text", "2 phòng");
                 // Phase 10 step 3 batch 2: the reset grammar (R118) is retired; under DETERMINISTIC "Tìm lại từ đầu" asks again
@@ -84,6 +95,15 @@ class PublicAgentApiAcceptanceTest {
                 if (step.path("text").asText().equals("So sánh hai khách sạn đầu tiên.")) {
                     ((ObjectNode) step.path("expect")).put("status", "NLU_CLARIFICATION").put("readDispatches", 0).putArray("tools");
                 }
+            }
+            // Phase 10 batch 3c: "Chỉ giữ khách sạn 4 sao" (R167/R181) is retired; under DETERMINISTIC it asks again. Expectation
+            // changed: INSUFFICIENT_EVIDENCE → NLU_CLARIFICATION, no READ. The step after it types the filter in a form the
+            // grammar still reads and keeps the frozen expectation (no card after the narrower search).
+            var steps = (ArrayNode) current.path("steps");
+            for (int i = 0; i < steps.size(); i++) if (steps.get(i).path("text").asText().equals("Chỉ giữ khách sạn 4 sao")) {
+                var typed = (ObjectNode) steps.get(i).deepCopy(); typed.put("text", "Khách sạn 4 sao");
+                ((ObjectNode) steps.get(i).path("expect")).put("status", "NLU_CLARIFICATION").put("readDispatches", 0);
+                steps.insert(++i, typed);
             }
             rows.add(runner.run(current));
         }

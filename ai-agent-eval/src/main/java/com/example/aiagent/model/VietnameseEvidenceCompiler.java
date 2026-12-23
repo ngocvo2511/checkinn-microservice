@@ -73,7 +73,7 @@ final class VietnameseEvidenceCompiler {
     static List<Evidence> witnesses(String raw) {
         String text = VietnameseParser.normalize(raw); var result = new ArrayList<Evidence>();
         String literal = VietnameseExtraction.literalUtterance(raw);
-        if (ComparisonRouting.candidate(literal) || ReadIntentRouting.selectedReferenceCandidate(literal)) {
+        if (ComparisonRouting.candidate(literal)) {
             add(result, "REFERENCE", "(?:hai )?(?:phong|khach san) (?:(?:da|vua) chon|nay|do|dau tien|thu (?:nhat|hai|ba))", text);
             return result.isEmpty() ? List.of(new Evidence("REFERENCE", text)) : List.copyOf(result);
         }
@@ -116,7 +116,6 @@ final class VietnameseEvidenceCompiler {
     static String requestMeaning(String raw, Clock clock) {
         String literal = VietnameseExtraction.literalUtterance(raw);
         if (ComparisonRouting.candidate(literal)) return "COMPARE";
-        if (ReadIntentRouting.selectedReferenceCandidate(literal)) return "ASK_SELECTED";
         String text=VietnameseParser.normalize(literal);
         try {
             return switch (new VietnameseParser().extract(literal, clock).intent()) {
@@ -158,7 +157,7 @@ final class VietnameseEvidenceCompiler {
     /** Separated comparator. Called for Contract C only after evidence is complete, never as recovery. */
     static ObjectNode deterministic(String raw, Clock clock) {
         String literal = VietnameseExtraction.literalUtterance(raw);
-        String action = ComparisonRouting.candidate(literal) ? "COMPARISON" : ReadIntentRouting.selectedReferenceCandidate(literal) ? "SELECTED" : "CRITERIA";
+        String action = ComparisonRouting.candidate(literal) ? "COMPARISON" : "CRITERIA";
         var out = JSON.createObjectNode().put("action", action).put("intent", "CLARIFY").put("reference", action.equals("CRITERIA") ? "" : raw);
         var fields = out.putObject("fields"); var missing = new TreeSet<String>(); out.putArray("inferredFields");
         if (action.equals("CRITERIA")) {

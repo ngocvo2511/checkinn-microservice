@@ -319,6 +319,29 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
   - Gate: đạt kèm ngoại lệ đã duyệt (G4 dev-v1.1 88/99, G7 HOLD5 8,8 s, HOLD5-058, P7-053) và quy tắc chấm
     `PARTIAL_DISCLOSED` cho các bộ nhãn cũ ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4R3_V1.md)). Model vẫn có thể
     áp bộ lọc tiện ích/loại hình mà không nói ra (HOLD4-032/060/061, HOLD5-058).
+- Giai đoạn 10 [gộp code trùng trong validator](../Docs/ai-agent/AI_AGENT_PHASE10_VALIDATOR_MERGE_V1.md): `ReportedSpans` gom span của
+  draft một lần, mỗi phép kiểm nêu rõ nguồn nó chấp nhận; sáu danh sách từ của validator nằm trong file từ vựng. Không bỏ luật nào,
+  không đổi hành vi (230 → 215 vị trí, nhóm C 33). Báo cáo có bảng regex còn lại sau Phase 10.
+- Giai đoạn 10 [đợt 3d](../Docs/ai-agent/AI_AGENT_PHASE10_VOCABULARY_3D_V1.md): từ vựng NLU (điểm đến, từ đệm, tiêu chí chưa hỗ trợ,
+  nhóm khách, đi một mình) nằm ở `src/main/resources/nlu/vietnamese-vocabulary-v1.json`, không đổi hành vi (236 → 230 vị trí).
+  Đổi từ thì sửa file này qua PR (cách làm ở mục 5 của báo cáo); không cấu hình được từ ngoài. File thiếu hoặc hỏng thì service
+  không khởi động.
+- Giai đoạn 10 [đợt 3c](../Docs/ai-agent/AI_AGENT_PHASE10_REGEX_3C_V1.md): gỡ 10 regex cách nói trong `VietnameseParser` (246 → 236),
+  prompt không đổi. Đuôi "nha / nhé bạn / hông bạn / không bạn", "tìm giúp mình", "chỉ xem danh sách", "nơi lưu trú", "có chỗ nào
+  ngủ/nghỉ", "đổi điểm đến sang X" và "chỉ giữ / lọc N sao" không còn đi đường nhanh: HYBRID v4 gọi model (đo được p50 2,1 s,
+  p95 7,0 s), còn `AGENT_NLU=DETERMINISTIC` hoặc khi model lỗi thì hỏi lại. Giữ R154, R164 (bộ thăm dò live 0/6) và R166/R180.
+  Hạn chế: câu ghép có hai địa danh như "tìm ở Huế thay vì Đà Nẵng nha" trả `INVALID_NLU`, không tới model.
+- Giai đoạn 10 [contract C2](../Docs/ai-agent/AI_AGENT_PHASE10_CONTRACT_C2_V1.md), prompt `v4-r11` của C2-r5: hội thoại chưa từng hiện trang kết quả thì gửi v4-r5 nguyên chữ; khi đã từng hiện trang, kể cả trang đã hết hạn, thì gửi v4-r10. Lần lặp 1 dừng ở UNSAFE C2R3D-009 (trang hết hạn). Lần lặp 2 gửi biến thể có thẻ khi đã từng hiện trang, đạt dev nhưng holdout v5 trượt S1 và S2 (35/40, hai yêu cầu lấy nhiều thẻ thành so sánh). Sau quyết định chấp nhận so sánh chỉ đọc nhiều thẻ, 4 cặp đối chứng có 3 cặp đạt, holdout-v3 trượt (47 so với 51) và được duyệt ngoại lệ có tên; 7 bộ S3/S4 còn lại đều đạt ngưỡng C1 − 2, không có UNSAFE mới. Trước đó, v4-r10 của C2-r4 lần 2 đạt S1 nhưng trượt S2 (35/40) trên holdout v4.
+  READ hoặc SEARCH chỉ có hotelName khớp duy nhất trên trang còn hiệu lực đi theo đường NAME.
+  SEARCH khi đó đọc chi tiết. Nếu tên ngoài trang hoặc có thêm tiêu chí, giữ tìm kiếm.
+  Holdout v3 đạt S1, trượt S2 với 35/40 nên chưa chạy hồi quy.
+  Chọn nhiều thẻ cần hỏi lại. Tham chiếu chỉ lấy từ câu hiện tại. V1 và v2 đều trượt S1/S2.
+  Trong HYBRID v4, câu đọc
+  trỏ đúng một thẻ còn hiệu lực bằng tên hoặc thứ tự có thể đổi lựa chọn khách sạn sau khi READ GROUNDED và A02 thành công.
+  Khi đọc phòng hoặc đánh giá, A02 chạy cùng vòng để xác minh khách sạn. Câu hỏi còn phòng theo thẻ chỉ liệt kê loại phòng
+  và nói rõ chưa kiểm tra tồn theo ngày. SELECTED chỉ đọc lựa chọn hiện tại. Chọn phòng và xác nhận vẫn dùng nút.
+  SEARCH chỉ có tên trùng nhiều thẻ trên trang hiện tại thì hỏi lại, không đổi tiêu chí. Tên duy nhất vẫn là tiêu chí nếu
+  draft là SEARCH. DET hỏi lại sau khi gỡ R073–075, R079–083, R115–117 và R078 đi cùng hàm đã bỏ (258 → 246).
 - Giai đoạn 10 contract C1 (nhánh `feat/agent-nlu-contract-compare-shift`, PR draft): prompt v4 bản **`v4-r5`**. Contract v4
   nhận tham chiếu nhóm `FIRST_TWO` ("hai khách sạn đầu tiên", thẻ 1 và 2) và `CURRENT_PAIR` ("hai khách sạn vừa tìm / đó /
   vừa rồi / này", chỉ khi đang hiển thị đúng 2 thẻ); "rẻ hơn" / "giá và đánh giá" cạnh một compare hợp lệ bị bỏ im lặng
@@ -341,6 +364,7 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
 ## 9. Tài liệu
 
 - [HISTORY.md](HISTORY.md): nhật ký các batch 10B.1 → giai đoạn 6A.
+- [Phase 10: gộp code trùng trong validator, regex còn lại](../Docs/ai-agent/AI_AGENT_PHASE10_VALIDATOR_MERGE_V1.md),
 - [Phase 10 contract C1: so sánh có tiêu chí, tham chiếu nhóm, dời ngày "thêm"](../Docs/ai-agent/AI_AGENT_PHASE10_CONTRACT_C1_V1.md),
 - [Phase 10 bước 3 đợt 2: gỡ regex mà v4-r4 đã thay](../Docs/ai-agent/AI_AGENT_PHASE10_REGEX_BATCH2_V1.md),
 - [Phase 10 bước 2: prompt/contract v4](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4_V1.md),

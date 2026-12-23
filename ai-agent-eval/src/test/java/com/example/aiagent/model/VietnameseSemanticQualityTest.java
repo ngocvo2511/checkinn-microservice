@@ -35,10 +35,21 @@ class VietnameseSemanticQualityTest {
             if(admitted!=row.path("backendAccepted").asBoolean()) changed.add(row.path("sampleId").asText());
         }
         assertThat(raw).isEqualTo(40); assertThat(valid).isEqualTo(26); assertThat(exact).isEqualTo(22);
-        assertThat(accepted).isEqualTo(22); assertThat(wrongAccepted).isZero(); assertThat(compilerReject).isEqualTo(14);
-        assertThat(changed).containsExactly("VNE1-016","VNE1-041","VNE1-042","VNE1-048");
+        assertThat(accepted).isEqualTo(14); // batch 3c: 19 → 14
+        assertThat(wrongAccepted).isZero(); assertThat(compilerReject).isEqualTo(14);
+        assertThat(changed).containsExactlyInAnyOrder("VNE1-015","VNE1-030","VNE1-031","VNE1-041",
+                // batch 3c: 016, 042 and 048 are rejected again as in the recording; 027 and 028 are no longer read
+                "VNE1-027","VNE1-028");
     }
-    @ParameterizedTest @ValueSource(strings={"Chỉ xem danh sách khách sạn tại Huế","Mình muốn kiếm một chỗ nghỉ tại Huế","Có chỗ nào ngủ ở Huế hông bạn","Cho tôi xem nơi lưu trú tại Huế","kiếm giúp tui khách sạn ở huế nha","Tìm giúp mình khách sạn tại Huế nhé bạn"})
+    /** Phase 10 batch 3c (R155-R160 retired), expectation changed: the Huế reading → a clarification with no field. */
+    @ParameterizedTest @ValueSource(strings={"Chỉ xem danh sách khách sạn tại Huế","Có chỗ nào ngủ ở Huế hông bạn","Cho tôi xem nơi lưu trú tại Huế","kiếm giúp tui khách sạn ở huế nha","Tìm giúp mình khách sạn tại Huế nhé bạn"})
+    void retiredNaturalDiscoveryAsks(String text) {
+        for (String city : List.of("Huế","Hà Nội"))
+            assertThatThrownBy(()->admit("{\"intent\":\"SEARCH\",\"destination\":\""+city+"\"}",text)).isInstanceOf(IllegalArgumentException.class);
+        var asked=VietnameseEvidenceCompiler.deterministic(text,CLOCK);
+        assertThat(asked.path("action").asText()).isEqualTo("CLARIFY"); assertThat(asked.path("fields").isEmpty()).isTrue();
+    }
+    @ParameterizedTest @ValueSource(strings={"Mình muốn kiếm một chỗ nghỉ tại Huế"})
     void naturalDiscoveryRetainsIndependentDestination(String text) {
         admit("{\"intent\":\"SEARCH\",\"destination\":\"Huế\"}",text);
         assertThatThrownBy(()->admit("{\"intent\":\"SEARCH\",\"destination\":\"Hà Nội\"}",text)).isInstanceOf(IllegalArgumentException.class);
@@ -50,7 +61,7 @@ class VietnameseSemanticQualityTest {
     @ParameterizedTest @ValueSource(strings={"Phòng đó giá bao nhiêu?","Khách sạn này còn phòng không","Xem khách sạn đầu tiên","Phòng vừa chọn còn không","Hỏi giá của phòng đã chọn","Kiểm tra phòng này còn phòng không"})
     void selectedRecognitionNeverResolvesTargets(String text) {
         var raw=GeminiLlmProviderAdapter.JSON.createObjectNode().put("intent","SELECTED").put("reference",text);
-        admit(raw.toString(),text);
+        assertThatThrownBy(() -> admit(raw.toString(),text)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(()->admit("{\"intent\":\"UNVERIFIABLE\"}",text)).isInstanceOf(IllegalArgumentException.class);
         assertThat(compile(raw.toString()).path("fields").isEmpty()).isTrue();
     }
@@ -159,8 +170,9 @@ class VietnameseSemanticQualityTest {
             } catch(IllegalArgumentException|DateTimeException rejected) { }
             if(admitted!=row.path("backendAccepted").asBoolean()) changed.add(row.path("sampleId").asText());
         }
-        assertThat(exact).as("exact").isEqualTo(8); assertThat(accepted).as("accepted").isEqualTo(8); assertThat(wrongAccepted).isZero();
-        assertThat(changed).containsExactly("DIAG-VNE1-009","DIAG-VNE1-010","DIAG-VNE1-040");
+        assertThat(exact).as("exact").isEqualTo(8); assertThat(accepted).as("accepted").isEqualTo(5); // batch 3c: 6 → 5
+        assertThat(wrongAccepted).isZero();
+        assertThat(changed).containsExactlyInAnyOrder("DIAG-VNE1-013","DIAG-VNE1-033","DIAG-VNE1-009","DIAG-VNE1-010","DIAG-VNE1-040","DIAG-VNE1-049"); // 049: batch 3c
     }
     @Test void invalidClarificationDoesNotAcceptRepairedDateRangeOrFabricatedOccupancy() {
         String text="Tìm khách sạn Huế từ 31/04/2027 đến 02/05/2027";

@@ -179,6 +179,7 @@ final class PublicApiScenarioRunner {
         switch (op) {
             case "CREATE" -> { contentType = step.has("body") ? MediaType.APPLICATION_JSON_VALUE : null; body = step.has("body") ? step.path("body").asText() : null; }
             case "READ" -> { method = "GET"; path = BASE + "/" + id; contentType = null; }
+            case "TYPED_READ" -> { path = BASE + "/" + id + "/reads"; payload.put("readType", step.path("readType").asText()).put("expectedRevision", revision(step)); }
             case "MESSAGE" -> { path = BASE + "/" + id + "/messages"; payload.put("message", step.path("text").asText()).put("expectedRevision", revision(step)); }
             case "SELECT" -> { path = BASE + "/" + id + "/selections"; payload.put("expectedRevision", revision(step)).put("reference", reference(step.path("ref").asText())); }
             case "CONFIRM" -> {
@@ -195,7 +196,7 @@ final class PublicApiScenarioRunner {
             case "CHUNKED" -> { return chunked(step, BASE + "/" + id + "/messages"); }
             default -> throw new IllegalArgumentException(op);
         }
-        if (Set.of("MESSAGE", "SELECT", "CONFIRM").contains(op)) {
+        if (Set.of("MESSAGE", "SELECT", "CONFIRM", "TYPED_READ").contains(op)) {
             for (var it = step.path("extra").fields(); it.hasNext();) { var e = it.next(); payload.set(e.getKey(), e.getValue()); }
             body = payload.toString();
         }

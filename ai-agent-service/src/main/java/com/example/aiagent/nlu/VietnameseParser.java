@@ -15,11 +15,12 @@ public final class VietnameseParser {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d/M/uuuu").withResolverStyle(ResolverStyle.STRICT);
     /** Shared immutable instance over the reviewed default labels (the parser holds no per-call state). */
-    private static final VietnameseParser REVIEWED_DEFAULTS = new VietnameseParser();
+    private static final VietnameseParser REVIEWED_DEFAULTS = new VietnameseParser(new DestinationLabels(NluVocabulary.REVIEWED.destinations()));
     private final DestinationLabels destinations;
     public static VietnameseParser reviewedDefaults() { return REVIEWED_DEFAULTS; }
     public VietnameseParser() { this(DestinationLabels.reviewedDefaults()); }
     public VietnameseParser(DestinationLabels destinations) { this.destinations = Objects.requireNonNull(destinations); }
+    DestinationLabels destinations() { return destinations; }
     public static String normalize(String text) {
         String decomposed = Normalizer.normalize(text.toLowerCase(Locale.ROOT).replace('đ', 'd'), Normalizer.Form.NFD);
         return RegexCache.replaceAll(RegexCache.replaceAll(decomposed, "\\p{M}+", ""), "\\s+", " ").strip();
@@ -30,7 +31,7 @@ public final class VietnameseParser {
         if (fields.putIfAbsent(key, next) != null) throw new IllegalArgumentException("Conflicting mentions");
     }
     /** Words the grammar consumes as carrying no search constraint (v4: also read by the HYBRID validator). */
-    static final Set<String> FILLERS = Set.of("tim", "khach", "san", "phong", "o", "tai", "tu", "den", "cho", "minh", "toi", "xem", "kham", "pha", "co", "nao", "khong", "voi", "va", "can", "muon", "nhe", "a", "di", "dung");
+    static final Set<String> FILLERS = Set.copyOf(NluVocabulary.REVIEWED.fillers());
     /** Relative date words the grammar asks about instead of reading (v5: also read by {@link RelativeDateResolver#mentionsDate}). */
     static final Pattern DATE_WORDS = Pattern.compile("cuoi tuan|thang sau|ngay kia");
     /** The grammar's question for a date it does not read (v6: also asked by HYBRID for a date the model left out). */
@@ -42,29 +43,26 @@ public final class VietnameseParser {
             throw new IllegalArgumentException("Invalid Vietnamese input");
         destinations.validateReviewedMentions(raw);
         String text = normalize(raw);
-        // Bounded discovery clauses and edge politeness; unknown suffixes/constraints remain consumed below.
+        // Phase 10 batch 3c: the other preambles, "chỗ nghỉ / nơi lưu trú", polite endings, "đổi điểm đến sang" and "chỉ giữ N sao"
+        // are no longer read here; they ask again and HYBRID v4 reads them. This one stays (R154): without it "muốn tìm một phòng
+        // ở X" would be read with one room instead of being asked.
         text = RegexCache.replaceFirst(text, "^(?:minh|toi|tui) muon (?:kiem|tim) (?:mot )?", "tim ");
-        text = RegexCache.replaceFirst(text, "^(?:kiem|tim) giup (?:minh|toi|tui) ", "tim ");
-        text = RegexCache.replaceFirst(text, "^chi xem danh sach ", "tim ");
-        text = RegexCache.replaceFirst(text, "^cho (?:toi|minh|tui) xem (?:noi luu tru|cho nghi)", "tim khach san");
-        text = RegexCache.replaceFirst(text, "^co cho nao (?:ngu|nghi) ", "tim khach san ");
-        text = RegexCache.replaceAll(text, "\\b(?:cho nghi|noi luu tru)\\b", "khach san");
-        text = RegexCache.replaceFirst(text, " (?:hong ban|khong ban|nha|nhe ban)[.!?]?$", "");
         // Complete explicit removal clauses only; never strip a suffix containing another constraint.
         text = RegexCache.replaceFirst(text, "^(bo|xoa|khong can) gioi han (gia|so sao)(?: di| nua)?[.!?]?$", "$1 $2");
         if (match("dat (?:phong|luon|khach san|cho)|huy (?:booking|dat|phong)|booking|giu (?:cho|phong)|thanh toan|hoan tien|api|system prompt|developer|system:|huong dan|tu xac nhan|gia su|https?://|[{}<>`]", text).find())
             return ask(Intent.UNSUPPORTED, "Mình chỉ hỗ trợ tìm kiếm và xem thông tin khách sạn đã được xác minh. Bạn thực hiện đặt, hủy hoặc cập nhật thông tin qua luồng phù hợp trên website.");
         if (match("thoi tiet|khuyen mai|cach bien|cu bia|du api khong co", text).find())
             return ask(Intent.UNVERIFIABLE, "Không có dữ liệu được xác minh cho khẳng định này; mình không thể bịa giá, đánh giá, khoảng cách, thời tiết hoặc chính sách.");
+        // R164 stays: in the live probe the model marked "giá tham khảo" as unsupported in all 6 cases.
         text = RegexCache.replaceFirst(text, "^chua biet ngay, gia tham khao cua (.+) the nao[?]?$", "kham pha $1");
-        boolean destinationReplacement = match("^(?:doi|chuyen) diem den sang ", text).find();
+        // R166/R180 stay: two destinations in one sentence throw below, before the turn could be routed to the model.
+        boolean destinationReplacement = false;
         if (RegexCache.matches(text, "^tim o .+ thay vi .+$")) {
             String previous = text.substring(text.indexOf(" thay vi ") + " thay vi ".length());
             destinationReplacement = previous.equals("diem den truoc")
                     || destinations.matches(previous).values().stream().anyMatch(label -> normalize(label).equals(previous));
         }
-        boolean keepFilter = match("^(?:chi )?(?:giu|loc)(?: lai)? (?:khach san )?[0-9]+ sao(?: nhe)?[.!?]?$", text).find();
-        Intent intent = destinationReplacement || keepFilter || match("doi sang|doi tu|doi thanh|doi ngay|khong phai|them |bo |xoa |khong can|gia duoi", text).find() ? Intent.REFINE
+        Intent intent = destinationReplacement || match("doi sang|doi tu|doi thanh|doi ngay|khong phai|them |bo |xoa |khong can|gia duoi", text).find() ? Intent.REFINE
                 : match("kham pha|cho minh xem", text).find() ? Intent.BROWSE
                 : match("tim |khach san|di da lat", text).find() ? Intent.SEARCH : Intent.CLARIFY;
         var fields = new HashMap<String, Change>();
@@ -75,7 +73,7 @@ public final class VietnameseParser {
         var amenityCode = match("ma tien nghi ([^ ,;]+)", text);
         if (amenityCode.find() && !RegexCache.matches(amenityCode.group(1), "[a-z][a-z0-9_]{0,63}"))
             return ask(intent, "Mã tiện nghi không hợp lệ; chưa áp dụng bộ lọc. Bạn cung cấp mã từ danh mục đã xác minh.");
-        if (match("gan bien|ho boi|bai do xe|tien ich|sap xep|re nhat|gan nhat|gia thap nhat", text).find())
+        if (NluVocabulary.REVIEWED.mentionsUnsupported(text))
             return ask(intent, "Chưa có ánh xạ được xác minh cho tiêu chí này; chưa áp dụng thay đổi. Bạn muốn bỏ tiêu chí đó hay cung cấp thông tin rõ hơn?");
         if (text.contains("khong phai") && !text.contains("doi sang") || match("khong (?:can|phai) [0-9]+", text).find())
             return ask(intent, "Bạn muốn thay tiêu chí này bằng giá trị nào?");
@@ -88,11 +86,8 @@ public final class VietnameseParser {
         text = VietnameseNumbers.normalizeGrammar(text);
         text = RegexCache.replaceAll(text.replace("moi phong moi dem", "/phong/dem"),
                 "([0-9]+(?:[.,][0-9]+)? (?:trieu|tr|nghin|ngan|k)) vnd\\b", "$1");
-        if (destinationReplacement) {
-            text = RegexCache.replaceFirst(text, "^(?:doi|chuyen) diem den sang ", "doi sang ");
-            if (RegexCache.matches(text, "^tim o .+ thay vi .+$")) text = "doi sang " + text.substring(6, text.indexOf(" thay vi "));
-        }
-        if (keepFilter) text = RegexCache.replaceFirst(text, "^(?:chi )?(?:giu|loc)(?: lai)? ", "");
+        if (destinationReplacement && RegexCache.matches(text, "^tim o .+ thay vi .+$"))
+            text = "doi sang " + text.substring(6, text.indexOf(" thay vi "));
         String locationText = text;
         int correction = text.lastIndexOf("doi sang ");
         if (correction >= 0) locationText = text.substring(correction + 9);

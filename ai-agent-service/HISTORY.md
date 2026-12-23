@@ -1,3 +1,63 @@
+## Phase 10 validator merge (2026-12-23)
+
+Merge duplicated validator code (reported spans, number + unit, day phrases, span words and names) and move six validator word lists
+to the vocabulary file. 230 -> 215 sites (group C 33): 14 merged, 1 to data, 0 rules dropped. 0 differences from 68ca5f56 on the
+recorded runs and on 600,000 generated drafts; 14 of 14 planted faults caught. The audit idea of three general invariants was not
+followed, because several rules do not follow from them. 0 Gemini requests.
+
+## Phase 10 vocabulary batch 3d (2026-12-23)
+
+Move five NLU word lists word for word from Java to nlu/vietnamese-vocabulary-v1.json, loaded once by NluVocabulary; a missing or
+invalid file stops the service start. 236 -> 230 sites (group C 33): vocabulary moved, not fewer rules. 0 differences from
+69a0535f on matchers, DET and HYBRID v4 dry runs and replayed model outputs. 0 Gemini requests.
+
+## Phase 10 regex batch 3c (2026-12-23)
+
+Remove 10 parser phrasing regexes (R155-R160, R165, R167, R179, R181), 246 -> 236 sites; prompt v4-r11 unchanged.
+R166/R180 stay because two city names throw before routing, R154 because "một phòng" would become rooms = 1.
+R164 was removed, failed the live probe 0/6 and was restored byte for byte (offline check only). The other groups scored
+6/6, 6/6, 5/6, 5/6, 6/6 with 0 UNSAFE; 0 of 13 rerouted cases lost; supported60-v2 52/60 against 50 for master DET. 84 requests.
+
+## Phase 10 contract C2-r5 (v4-r11)
+
+Two variants of one revision: v4-r5 word for word without an active result page, v4-r10 word for word with one.
+Dev stopped on C2R3D-009: on an expired page the v4-r5 variant applied the card name as a search filter. No holdout run.
+Iteration 2 (approved): the card variant once any page was shown. Dev passed; selection holdout v5 failed S1 and S2
+(35/40, two multi-card requests became comparisons and read both hotels). The user then accepted read-only multi-card
+comparison and named exceptions for holdout v5. Four same-day control pairs: three passed, holdout-v3 failed (47 vs 51),
+all losses clarifications on identical v4-r5 input; the user approved a named exception for it. The seven remaining
+S3/S4 sets all met C1 - 2 with no new UNSAFE. Last C2 prompt round; PR awaits review.
+
+## Phase 10 contract C2-r4 (v4-r10)
+
+After v4-r9 stopped on dev, restore the v4-r5 wording and shorten only C2 additions from v4-r8.
+Selection holdout v4 passed S1 and failed S2 at 35/40. No r4 regression or control runs.
+
+## Phase 10 contract C2-r3 (v4-r8)
+
+After the first dev stop, route a unique current name-only SEARCH through HOTEL_DETAIL and NAME.
+Allow either an exact off-page name search or clarification from v3. Keep the preflight policy probe separate.
+Frozen v3 passed S1 and failed S2 at 35/40. No regression run. No changes to v1 or v2 grades.
+
+## Phase 10 contract C2-r3 (initial v4-r8 candidate)
+
+Resolve a lone hotelName on hotel questions against the current page. Preserve SEARCH and preflight.
+Dev stopped on C2R3D-005 when SEARCH applied a visible card name as a filter. No v3 holdout run.
+
+## Phase 10 contract C2-r2 (prompt v4-r7)
+
+Clarify simultaneous choices, use SELECTED for existing selections, and restrict reference spans to the current turn.
+Selection holdout v1 remains failed at 33/40. The new v2 run failed S1 and S2 at 34/40 after an off-page name changed search criteria.
+
+## Phase 10 contract C2 (prompt v4-r6)
+
+A single verified NAME or ORDINAL hotel READ can now bind the current hotel through fresh A02 evidence. ROOMS and
+REVIEWS share the same round with A02. Neither a failed primary read nor a failed binding changes the selection.
+Card availability lists room types with a disclosure. Selected-room inventory still requires the button, dates and
+occupancy. A name-only SEARCH matching several current cards asks which card to view without applying the name.
+Removed R073–075, R079–083, R115–117 and the obsolete R078 punctuation strip. R072 still normalizes punctuation.
+See the [C2 report](../Docs/ai-agent/AI_AGENT_PHASE10_CONTRACT_C2_V1.md) for evaluation status.
+
 ## Phase 10 contract C1 (prompt v4-r5; comparison qualities, group references, "thêm" shift)
 
 Contract v4 gains one group reference in `compare` (FIRST_TWO = cards 1 and 2; CURRENT_PAIR = the shown pair, only when
