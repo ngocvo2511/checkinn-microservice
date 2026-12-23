@@ -508,7 +508,7 @@ class HybridLiveEvaluationTest {
         assertThat(base.correct()).isTrue();
         for (var message : List.of("Danh sách khách sạn.", "Mình chưa lọc được theo \"sát biển\"; mình chỉ dùng các tiêu chí còn lại.")) {
             var view = new PublicAgentView.Conversation("c", 1, "GROUNDED", null, message, null, List.of(), null, null, null,
-                    List.of(), List.of(), List.of(), List.of(), null, List.of(), false, List.of(), List.of(), null, null, null);
+                    List.of(), List.of(), List.of(), List.of(), null, List.of(), false, List.of(), List.of(), null, null, null, null);
             var verdict = HybridLiveEvaluation.phase7(base, acceptable, "08-unsupported-mixed", view, applied, json.createObjectNode(), null, false);
             assertThat(verdict.correct()).as(message).isEqualTo(message.contains(AgentOrchestrator.PARTIAL_UNSUPPORTED_MARKER));
         }
