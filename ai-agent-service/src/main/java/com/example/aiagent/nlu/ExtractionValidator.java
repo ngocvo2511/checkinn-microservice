@@ -899,7 +899,7 @@ public final class ExtractionValidator {
         if (draft.accommodationTypes().isEmpty()) return draft;
         var kept = draft.accommodationTypes().stream().filter(p -> !onlyFillers(normalize(p))).toList();
         return kept.size() == draft.accommodationTypes().size() ? draft
-                : new HybridExtraction.Draft(draft.action(), draft.intent(), draft.slots(), draft.stay(), draft.unsupported(), kept, draft.amenities());
+                : new HybridExtraction.Draft(draft.action(), draft.intent(), draft.slots(), draft.stay(), draft.unsupported(), kept, draft.amenities(), draft.v4());
     }
     private static List<String> catalogPhrases(HybridExtraction.Draft draft) {
         var all = new ArrayList<>(draft.accommodationTypes()); all.addAll(draft.amenities()); return all;
