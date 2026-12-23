@@ -5,7 +5,8 @@ Dev stopped on C2R3D-009: on an expired page the v4-r5 variant applied the card 
 Iteration 2 (approved): the card variant once any page was shown. Dev passed; selection holdout v5 failed S1 and S2
 (35/40, two multi-card requests became comparisons and read both hotels). The user then accepted read-only multi-card
 comparison and named exceptions for holdout v5. Four same-day control pairs: three passed, holdout-v3 failed (47 vs 51),
-all losses clarifications on identical v4-r5 input. No S3/S4. Last C2 prompt round.
+all losses clarifications on identical v4-r5 input; the user approved a named exception for it. The seven remaining
+S3/S4 sets all met C1 - 2 with no new UNSAFE. Last C2 prompt round; PR awaits review.
 
 ## Phase 10 contract C2-r4 (v4-r10)
 
