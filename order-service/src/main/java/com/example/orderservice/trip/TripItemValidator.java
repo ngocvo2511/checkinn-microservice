@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -73,6 +74,15 @@ public class TripItemValidator {
         if (type == TripItemType.NOTE && (note == null || note.isBlank())) {
             throw TripErrors.validation(Map.of("note", "must not be blank"));
         }
+    }
+
+    public void validatePlannedTimes(TripItemType type, LocalTime start, LocalTime end) {
+        if (start == null && end == null) return;
+        if (type != TripItemType.PLACE) throw TripErrors.validation(Map.of("plannedStart", "is only allowed on places"));
+        if (start == null || end == null) {
+            throw TripErrors.validation(Map.of(start == null ? "plannedStart" : "plannedEnd", "is required together with the other planned time"));
+        }
+        if (!end.isAfter(start)) throw TripErrors.validation(Map.of("plannedEnd", "must be after plannedStart"));
     }
 
     public Parsed parseSelection(TripItemType type, JsonNode selection, LocalDate tripStart, LocalDate tripEnd) {

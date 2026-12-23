@@ -147,7 +147,7 @@ class TripConcurrencyDbTest {
             List<Object> outcomes = race(
                     () -> tripService.update(user, trip.id(), new TripRequest("Trip", "Hue", LocalDate.parse("2027-01-10"),
                             LocalDate.parse("2027-01-12"), trip.version())),
-                    () -> itemService.add(user, trip.id(), lastDay, new TripItemInput("NOTE", null, "late", null, null)));
+                    () -> itemService.add(user, trip.id(), lastDay, new TripItemInput("NOTE", null, "late", null, null, null, null)));
             assertOnlyContractFailures(outcomes);
             int dayCount = days.findByTripIdOrderByDayIndexAsc(trip.id()).size();
             int itemCount = items.findByTripIdOrderBySortOrderAsc(trip.id()).size();
@@ -169,7 +169,7 @@ class TripConcurrencyDbTest {
                     () -> tripService.update(user, trip.id(), new TripRequest("Trip", "Hue", LocalDate.parse("2027-01-10"),
                             LocalDate.parse("2027-01-12"), trip.version())),
                     () -> itemService.add(user, trip.id(), firstDay,
-                            new TripItemInput("HOTEL_STAY", null, null, null, TripFixtures.MAPPER.readTree(stay))));
+                            new TripItemInput("HOTEL_STAY", null, null, null, TripFixtures.MAPPER.readTree(stay), null, null)));
             assertOnlyContractFailures(outcomes);
             LocalDate end = trips.findById(trip.id()).orElseThrow().getEndDate();
             for (TripItem item : items.findByTripIdOrderBySortOrderAsc(trip.id())) {
@@ -184,8 +184,8 @@ class TripConcurrencyDbTest {
         TripDetail trip = newTrip("2027-01-10", "2027-01-11");
         UUID day = trip.days().get(0).id();
         List<Object> outcomes = race(
-                () -> itemService.add(user, trip.id(), day, new TripItemInput("NOTE", null, "a", null, null)),
-                () -> itemService.add(user, trip.id(), day, new TripItemInput("NOTE", null, "b", null, null)));
+                () -> itemService.add(user, trip.id(), day, new TripItemInput("NOTE", null, "a", null, null, null, null)),
+                () -> itemService.add(user, trip.id(), day, new TripItemInput("NOTE", null, "b", null, null, null, null)));
         assertOnlyContractFailures(outcomes);
         assertThat(outcomes).noneMatch(outcome -> outcome instanceof Exception);
         assertThat(items.findByTripDayIdOrderBySortOrderAsc(day)).extracting(TripItem::getSortOrder).containsExactly(0, 1);

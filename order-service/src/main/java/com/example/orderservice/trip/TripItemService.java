@@ -85,6 +85,7 @@ public class TripItemService {
         TripItemType type = validator.parseType(input.type());
         validator.validateText(input.title(), input.note());
         validator.validateNote(type, input.note());
+        validator.validatePlannedTimes(type, input.plannedStart(), input.plannedEnd());
         Boolean required = validator.resolveRequired(type, input.required(), null);
         Parsed parsed = validator.parseSelection(type, input.selection(), range.start(), range.end());
         Resolved resolved = resolve(type, parsed);
@@ -106,6 +107,8 @@ public class TripItemService {
             item.setRequired(required);
             item.setSelection(parsed.selection());
             item.setDisplay(resolved.display());
+            item.setPlannedStart(input.plannedStart());
+            item.setPlannedEnd(input.plannedEnd());
             items.saveAndFlush(item);
             return views.item(item);
         });
@@ -125,6 +128,7 @@ public class TripItemService {
         });
         TripItemType type = existing.type();
         validator.validateText(update.title(), update.note());
+        validator.validatePlannedTimes(type, update.plannedStart(), update.plannedEnd());
         Boolean requiredGiven = update.required();
         validator.resolveRequired(type, requiredGiven, null);
 
@@ -162,6 +166,11 @@ public class TripItemService {
                 int appended = nextSortOrder(targetDay.getId());
                 item.setTripDayId(targetDay.getId());
                 item.setSortOrder(appended);
+                item.clearPlannedTimes();
+            }
+            if (update.plannedStart() != null) {
+                item.setPlannedStart(update.plannedStart());
+                item.setPlannedEnd(update.plannedEnd());
             }
             items.saveAndFlush(item);
             if (!item.getTripDayId().equals(previousDayId)) renumber(previousDayId);
@@ -191,6 +200,8 @@ public class TripItemService {
             if (requested == null || requested.size() != existingIds.size() || !existingIds.equals(new HashSet<>(requested))) {
                 throw TripErrors.validation(Map.of("itemIds", "must list exactly the items of the day, once each"));
             }
+            // The old times describe the old route through the day.
+            if (!requested.equals(dayItems.stream().map(TripItem::getId).toList())) dayItems.forEach(TripItem::clearPlannedTimes);
             Map<UUID, TripItem> byId = new HashMap<>();
             dayItems.forEach(item -> byId.put(item.getId(), item));
             for (int index = 0; index < requested.size(); index++) {

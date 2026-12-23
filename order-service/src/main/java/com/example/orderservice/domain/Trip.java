@@ -29,4 +29,11 @@ public class Trip extends AuditedEntity {
 
     @Column(name = "end_date", nullable = false)
     private LocalDate endDate;
+
+    /** Set only on trips saved from an itinerary: the client's request id and a hash of what it asked for. */
+    @Column(name = "source_request_id", updatable = false)
+    private UUID sourceRequestId;
+
+    @Column(name = "source_request_hash", updatable = false, length = 64)
+    private String sourceRequestHash;
 }

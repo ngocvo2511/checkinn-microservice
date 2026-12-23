@@ -82,11 +82,11 @@ class TripItemServiceTest {
     }
 
     TripItemView add(String type, Boolean required, String selection) {
-        return service.add(user, trip.getId(), day.getId(), new TripItemInput(type, null, null, required, json(selection)));
+        return service.add(user, trip.getId(), day.getId(), new TripItemInput(type, null, null, required, json(selection), null, null));
     }
 
     TripItemView addNote(String note) {
-        return service.add(user, trip.getId(), day.getId(), new TripItemInput("NOTE", null, note, null, null));
+        return service.add(user, trip.getId(), day.getId(), new TripItemInput("NOTE", null, note, null, null, null, null));
     }
 
     String hotel(UUID room, String in, String out) {
@@ -148,7 +148,7 @@ class TripItemServiceTest {
         ApiException placeError = fails(() -> add("PLACE", true, "{\"placeId\":\"%s\"}".formatted(place)));
         assertThat(placeError.getCode()).isEqualTo("VALIDATION_FAILED");
         assertThat(placeError.getFields()).containsKey("required");
-        assertThat(fails(() -> service.add(user, trip.getId(), day.getId(), new TripItemInput("NOTE", null, "x", false, null))).getCode())
+        assertThat(fails(() -> service.add(user, trip.getId(), day.getId(), new TripItemInput("NOTE", null, "x", false, null, null, null))).getCode())
                 .isEqualTo("VALIDATION_FAILED");
     }
 
@@ -244,20 +244,20 @@ class TripItemServiceTest {
     @Test
     void otherUsersTripIsNotFound() {
         CurrentUser stranger = new CurrentUser(UUID.randomUUID(), "USER");
-        ApiException error = fails(() -> service.add(stranger, trip.getId(), day.getId(), new TripItemInput("NOTE", null, "x", null, null)));
+        ApiException error = fails(() -> service.add(stranger, trip.getId(), day.getId(), new TripItemInput("NOTE", null, "x", null, null, null, null)));
         assertThat(error.getStatus().value()).isEqualTo(404);
     }
 
     @Test
     void adminCannotMutate() {
         CurrentUser admin = new CurrentUser(UUID.randomUUID(), "ADMIN");
-        assertThat(fails(() -> service.add(admin, trip.getId(), day.getId(), new TripItemInput("NOTE", null, "x", null, null)))
+        assertThat(fails(() -> service.add(admin, trip.getId(), day.getId(), new TripItemInput("NOTE", null, "x", null, null, null, null)))
                 .getStatus().value()).isEqualTo(404);
     }
 
     @Test
     void unknownDayIsNotFound() {
-        ApiException error = fails(() -> service.add(user, trip.getId(), UUID.randomUUID(), new TripItemInput("NOTE", null, "x", null, null)));
+        ApiException error = fails(() -> service.add(user, trip.getId(), UUID.randomUUID(), new TripItemInput("NOTE", null, "x", null, null, null, null)));
         assertThat(error.getStatus().value()).isEqualTo(404);
     }
 
@@ -265,7 +265,7 @@ class TripItemServiceTest {
     void updateWithStaleVersionConflicts() {
         TripItemView note = addNote("x");
         ApiException error = fails(() -> service.update(user, trip.getId(), note.id(),
-                new TripItemUpdate(7L, null, null, null, "y", null, null)));
+                new TripItemUpdate(7L, null, null, null, "y", null, null, null, null)));
         assertThat(error.getStatus().value()).isEqualTo(409);
         assertThat(error.getCode()).isEqualTo("STALE_VERSION");
     }
@@ -274,7 +274,7 @@ class TripItemServiceTest {
     void updateCannotChangeType() {
         TripItemView note = addNote("x");
         assertThat(fails(() -> service.update(user, trip.getId(), note.id(),
-                new TripItemUpdate(0L, "PLACE", null, null, "y", null, null))).getCode()).isEqualTo("ITEM_TYPE_IMMUTABLE");
+                new TripItemUpdate(0L, "PLACE", null, null, "y", null, null, null, null))).getCode()).isEqualTo("ITEM_TYPE_IMMUTABLE");
     }
 
     @Test
@@ -283,12 +283,12 @@ class TripItemServiceTest {
         catalog.buses.put(bus, Instant.parse("2027-01-10T01:00:00Z"));
         TripItemView added = add("BUS_DEPARTURE", false, bus(bus, "A01"));
         TripItemView updated = service.update(user, trip.getId(), added.id(),
-                new TripItemUpdate(0L, null, null, "Morning bus", null, null, json(bus(bus, "B01", "B02"))));
+                new TripItemUpdate(0L, null, null, "Morning bus", null, null, json(bus(bus, "B01", "B02")), null, null));
         assertThat(updated.required()).isFalse();
         assertThat(updated.selection().path("seatCodes")).hasSize(2);
         catalog.buses.remove(bus);
         assertThat(fails(() -> service.update(user, trip.getId(), added.id(),
-                new TripItemUpdate(0L, null, null, null, null, null, json(bus(bus, "B01"))))).getCode()).isEqualTo("LISTING_NOT_FOUND");
+                new TripItemUpdate(0L, null, null, null, null, null, json(bus(bus, "B01")), null, null))).getCode()).isEqualTo("LISTING_NOT_FOUND");
     }
 
     @Test
@@ -309,9 +309,9 @@ class TripItemServiceTest {
         UUID tour = UUID.randomUUID();
         catalog.tours.put(tour, LocalDate.parse("2027-01-11"));
         TripItemView added = service.add(user, trip.getId(), day.getId(),
-                new TripItemInput("TOUR_DEPARTURE", "Sunset", "Meet at 5", null, json(tour(tour, 2))));
+                new TripItemInput("TOUR_DEPARTURE", "Sunset", "Meet at 5", null, json(tour(tour, 2)), null, null));
         TripItemView updated = service.update(user, trip.getId(), added.id(),
-                new TripItemUpdate(0L, null, null, null, null, true, null));
+                new TripItemUpdate(0L, null, null, null, null, true, null, null, null));
         assertThat(updated.required()).isTrue();
         assertThat(updated.title()).isEqualTo("Sunset");
         assertThat(updated.note()).isEqualTo("Meet at 5");
@@ -320,12 +320,12 @@ class TripItemServiceTest {
 
     @Test
     void emptyStringClearsTitleButNoteOnANoteItemCannotBeCleared() {
-        TripItemView note = service.add(user, trip.getId(), day.getId(), new TripItemInput("NOTE", "Pack", "Hat", null, null));
-        TripItemView cleared = service.update(user, trip.getId(), note.id(), new TripItemUpdate(0L, null, null, "", null, null, null));
+        TripItemView note = service.add(user, trip.getId(), day.getId(), new TripItemInput("NOTE", "Pack", "Hat", null, null, null, null));
+        TripItemView cleared = service.update(user, trip.getId(), note.id(), new TripItemUpdate(0L, null, null, "", null, null, null, null, null));
         assertThat(cleared.title()).isNull();
         assertThat(cleared.note()).isEqualTo("Hat");
         assertThat(fails(() -> service.update(user, trip.getId(), note.id(),
-                new TripItemUpdate(cleared.version(), null, null, null, "", null, null))).getFields()).containsKey("note");
+                new TripItemUpdate(cleared.version(), null, null, null, "", null, null, null, null))).getFields()).containsKey("note");
     }
 
     @Test

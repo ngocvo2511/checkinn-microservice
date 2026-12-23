@@ -56,6 +56,7 @@ class TripControllerTest {
     @Autowired MockMvc mvc;
     @MockBean TripService trips;
     @MockBean TripItemService items;
+    @MockBean TripFromItineraryService fromItinerary;
     @MockBean TokenRevocationService revocations;
 
     static String bearer(String subject, String role) throws Exception {
@@ -170,5 +171,21 @@ class TripControllerTest {
         mvc.perform(post("/api/trips/" + TRIP + "/days/" + DAY + "/items").header("Authorization", user())
                         .contentType(MediaType.APPLICATION_JSON).content(PLACE_INPUT))
                 .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.error").value("DEPENDENCY_UNAVAILABLE"));
+    }
+
+    @Test
+    void savingAnItineraryIs201AndItsRepeatIs200() throws Exception {
+        String body = """
+                {"requestId":"%s","title":"Trip","destination":"Đà Lạt","startDate":"2027-01-10","endDate":"2027-01-10",
+                 "days":[{"date":"2027-01-10","items":[{"placeId":"%s","plannedStart":"09:00","plannedEnd":"10:30"}]}]}"""
+                .formatted(UUID.randomUUID(), UUID.randomUUID());
+        when(fromItinerary.save(eq(new CurrentUser(USER, "USER")), any()))
+                .thenReturn(new TripFromItineraryService.Saved(detail(), true), new TripFromItineraryService.Saved(detail(), false));
+
+        for (int expected : new int[]{201, 200}) {
+            mvc.perform(post("/api/trips/from-itinerary").header("Authorization", user()).contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().is(expected)).andExpect(jsonPath("$.id").value(TRIP.toString()));
+        }
+        mvc.perform(post("/api/trips/from-itinerary").contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isUnauthorized());
     }
 }

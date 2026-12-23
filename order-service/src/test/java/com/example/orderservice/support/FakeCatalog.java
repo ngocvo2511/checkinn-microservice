@@ -38,6 +38,13 @@ public final class FakeCatalog implements ListingCatalog {
     }
 
     @Override
+    public Map<UUID, PlaceListing> places(java.util.Collection<UUID> placeIds) {
+        Map<UUID, PlaceListing> found = new HashMap<>();
+        placeIds.forEach(id -> found.put(id, place(id)));
+        return found;
+    }
+
+    @Override
     public HotelRoomListing hotelRoom(UUID hotelId, UUID roomTypeId) {
         check(roomTypeId);
         return new HotelRoomListing(JSON.createObjectNode().put("hotelName", "Khách sạn B").put("roomTypeName", "Suite"));
