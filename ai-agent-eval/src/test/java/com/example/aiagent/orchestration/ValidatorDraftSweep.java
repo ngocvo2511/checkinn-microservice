@@ -14,7 +14,8 @@ import java.util.stream.*;
 /**
  * Differential test tool for a refactoring of {@link ExtractionValidator}: generated drafts (contracts v2, v3 and v4) against
  * generated sentences and criteria states, one line with the whole {@link ExtractionValidator.Outcome} per call. Run it once on
- * the classes before the change and once on the classes after it (two JVMs, same arguments) and compare the two files: every row
+ * the classes before the change and once on the classes after it (two JVMs, same arguments) and compare the two files. Each line
+ * also holds what the regex grammar reads in the sentence, because it shares words and patterns with the validator. Every row
  * depends only on the seed and its number. Not a JUnit test, no provider, no key. Recorded model outputs are optional input from
  * local folders and are never written to Git; neither is the output file.
  *
@@ -117,7 +118,8 @@ public final class ValidatorDraftSweep {
                     slot("khách sạn 2025", "hotelName", "2025", "khách sạn 2025"), slot("Hotel 123", "hotelName", "Hotel 123", "Hotel 123"), slot("khách sạn Vũng Tàu", "hotelName", "khách sạn Vũng Tàu", "khách sạn Vũng Tàu"),
                     slot("resort Gió Biển", "hotelName", "resort Gió Biển", "resort Gió Biển"), slot("khách sạn ở Đảo Mây", "hotelName", "Đảo Mây", "Đảo Mây"), inferred("khách sạn Hoa Mai", "hotelName", "Hoa Mai", "Hoa Mai"),
                     slot("khách sạn api", "hotelName", "api", "khách sạn api"), slot("khách sạn [SĐT]", "hotelName", "[SĐT]", "khách sạn [SĐT]"), slot("khách sạn đặt phòng", "hotelName", "đặt phòng", "khách sạn đặt phòng"),
-                    slot("khách sạn Hai / Ba", "hotelName", "Hai / Ba", "khách sạn Hai / Ba")),
+                    slot("khách sạn Hai / Ba", "hotelName", "Hai / Ba", "khách sạn Hai / Ba"),
+                    slot("khách sạn \u2028Huế", "hotelName", "khách sạn \u2028Huế", "khách sạn \u2028Huế"), slot("khách sạn \u2028Hoa Sen", "hotelName", "khách sạn \u2028Hoa Sen", "khách sạn \u2028Hoa Sen")),
             List.of(slot("2 người lớn", "adults", 2, "2 người lớn"), slot("hai người lớn", "adults", 2, "hai người lớn"), slot("mười hai người lớn", "adults", 12, "mười hai người lớn"), slot("hai mươi mốt người lớn", "adults", 21, "hai mươi mốt người lớn"),
                     inferred("hai vợ chồng", "adults", 2, "hai vợ chồng"), slot("một mình", "adults", 1, "một mình"), inferred("mình tôi", "adults", 2, "mình tôi"), slot("hai vợ chồng", "adults", 2, "hai"),
                     slot("4 người", "adults", 4, "4 người"), words("nhóm bốn người"), slot("2 người", "adults", 2, "2")),
@@ -159,7 +161,7 @@ public final class ValidatorDraftSweep {
     /** Draws per phrase group; reset and compare stand alone in a real sentence, so they are drawn less often. */
     private static final int[] WEIGHTS = {5, 3, 4, 2, 3, 5, 3, 6, 5, 2, 2, 4, 2, 2, 2, 1};
     private static final List<String> NOISE = List.of("tối mai", "ngày mai", "hôm nay", "cuối tuần sau", "ngày kia", "mai", "từ ngày mai", "24/12", "2 đêm", "tháng sau", "7", "năm 2027", "hai", "ở Huế", "Đà Nẵng", "vung tau", "hà nội",
-            "hồ bơi", "gần chợ", "yên tĩnh", "không phải", "sắp xếp", "view", "bãi đỗ xe", "4 người", "ba người", "Khách sạn Ngày Mai", "homestay \"Hôm Nay\"", "resort tên tối nay", "[SĐT]", "[EMAIL]", "/", "\u2028", "\u0085", "nhé", "phòng này", "thứ hai", "số 3", "/đêm", "một đêm", "tầm 500k", "tối đa 1 triệu");
+            "hồ bơi", "hồ bơix", "xsắp xếp", "yên tĩnhx", "gần chợ", "yên tĩnh", "không phải", "sắp xếp", "view", "bãi đỗ xe", "4 người", "ba người", "Khách sạn Ngày Mai", "homestay \"Hôm Nay\"", "resort tên tối nay", "[SĐT]", "[EMAIL]", "/", "\u2028", "\u0085", "nhé", "phòng này", "thứ hai", "số 3", "/đêm", "một đêm", "tầm 500k", "tối đa 1 triệu");
     private static final List<String> GLUE = List.of(" ", " ", " ", " ", ", ", ", ", " và ", "/", ". ", "\u2028", "\u0085", " \u2028 ");
     private static final List<String> OPENING = List.of("", "", "tìm ", "tìm phòng ", "cho mình xem ", "tìm khách sạn ", "đổi sang ", "mình muốn đi ");
 
@@ -288,6 +290,14 @@ public final class ValidatorDraftSweep {
         return new Call(w.draft(version), sentence, r.nextInt(5), clock, version);
     }
     private static String slot(SearchCriteriaState.Slot slot) { return slot.origin() + ":" + slot.value(); }
+    /** The regex grammar on the same sentence: it shares the day phrases, the accommodation nouns, the numbers and the word lists. */
+    private static String grammar(Call call) {
+        try {
+            var p = VietnameseParser.reviewedDefaults().extract(call.sentence(), call.clock());
+            var fields = new TreeMap<String, String>(); p.fields().forEach((k, v) -> fields.put(k, v.operation() + ":" + v.value()));
+            return p.intent() + "|" + fields + "|" + p.clarification();
+        } catch (RuntimeException thrown) { return thrown.getClass().getSimpleName() + ":" + thrown.getMessage(); }
+    }
     private static String[] run(Call call) {
         try {
             var o = ExtractionValidator.validate(call.draft(), call.sentence(), state(call.state(), call.clock()), call.clock());
@@ -328,7 +338,7 @@ public final class ValidatorDraftSweep {
             return;
         }
         var rows = new String[calls]; var reasons = new String[calls]; var versions = new int[calls];
-        IntStream.range(0, calls).parallel().forEach(i -> { var c = call(seed, i); var r = run(c); versions[i] = c.version(); reasons[i] = r[0]; rows[i] = (i + "\t" + r[0] + "|" + r[1]).replaceAll("\\R", " "); });
+        IntStream.range(0, calls).parallel().forEach(i -> { var c = call(seed, i); var r = run(c); versions[i] = c.version(); reasons[i] = r[0]; rows[i] = (i + "\t" + r[0] + "|" + r[1] + "|" + grammar(c)).replaceAll("\\R", " "); });
         var out = Path.of(args[0]); Files.createDirectories(out.toAbsolutePath().getParent()); Files.write(out, Arrays.asList(rows), StandardCharsets.UTF_8);
         System.out.printf("validator %s%nseed %d, %d calls, %d recorded outputs, %d dataset sentences%n", ExtractionValidator.class.getProtectionDomain().getCodeSource().getLocation(), seed, calls, RECORDED.size(), SENTENCES.size());
         var counts = new TreeMap<String, int[]>();

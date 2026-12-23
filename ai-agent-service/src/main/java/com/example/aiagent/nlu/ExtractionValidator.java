@@ -189,7 +189,7 @@ public final class ExtractionValidator {
         // v5 (decision 08/12/2026, HOLD4-012): an OTHER item is ignored only as a pure trip purpose. One that holds a date/time
         // phrase or a number ("cuối tuần sau", "mùng 2 Tết", "5 năm") is asked again, unless a validated slot or the stay
         // already reads that same text. Likewise a number the draft leaves outside every span is never dropped (see below).
-        var read = ReportedSpans.of(draft).texts(ReportedSpans.READ).toList(); // of the draft questionOnly left, not of `reported`
+        var read = spans.texts(ReportedSpans.READ).toList(); // a question has no unsupported item left here (questionOnly)
         for (var u : draft.unsupported()) {
             if (u.category() != HybridExtraction.UnsupportedCategory.OTHER || maskedPiiOnly(u.span())) continue;
             String span = normalize(u.span());
