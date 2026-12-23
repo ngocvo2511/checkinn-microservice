@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "destinations": ["Đà Lạt", "Nha Trang", "Đà Nẵng", "Hà Nội", "Hồ Chí Minh", "Phú Quốc", "Huế", "Vũng Tàu"],
+  "fillers": ["tim", "khach", "san", "phong", "o", "tai", "tu", "den", "cho", "minh", "toi", "xem", "kham", "pha", "co", "nao", "khong", "voi", "va", "can", "muon", "nhe", "a", "di", "dung"],
+  "unsupportedCriteria": ["gan bien", "ho boi", "bai do xe", "tien ich", "sap xep", "re nhat", "gan nhat", "gia thap nhat"],
+  "guestGroups": ["vo chong", "cap doi", "ban be", "dong nghiep", "mot minh", "minh toi"],
+  "soloGuests": ["mot minh", "minh toi"]
+}

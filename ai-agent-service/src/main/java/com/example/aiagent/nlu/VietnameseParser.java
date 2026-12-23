@@ -15,11 +15,12 @@ public final class VietnameseParser {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d/M/uuuu").withResolverStyle(ResolverStyle.STRICT);
     /** Shared immutable instance over the reviewed default labels (the parser holds no per-call state). */
-    private static final VietnameseParser REVIEWED_DEFAULTS = new VietnameseParser();
+    private static final VietnameseParser REVIEWED_DEFAULTS = new VietnameseParser(new DestinationLabels(NluVocabulary.REVIEWED.destinations()));
     private final DestinationLabels destinations;
     public static VietnameseParser reviewedDefaults() { return REVIEWED_DEFAULTS; }
     public VietnameseParser() { this(DestinationLabels.reviewedDefaults()); }
     public VietnameseParser(DestinationLabels destinations) { this.destinations = Objects.requireNonNull(destinations); }
+    DestinationLabels destinations() { return destinations; }
     public static String normalize(String text) {
         String decomposed = Normalizer.normalize(text.toLowerCase(Locale.ROOT).replace('đ', 'd'), Normalizer.Form.NFD);
         return RegexCache.replaceAll(RegexCache.replaceAll(decomposed, "\\p{M}+", ""), "\\s+", " ").strip();
@@ -30,7 +31,7 @@ public final class VietnameseParser {
         if (fields.putIfAbsent(key, next) != null) throw new IllegalArgumentException("Conflicting mentions");
     }
     /** Words the grammar consumes as carrying no search constraint (v4: also read by the HYBRID validator). */
-    static final Set<String> FILLERS = Set.of("tim", "khach", "san", "phong", "o", "tai", "tu", "den", "cho", "minh", "toi", "xem", "kham", "pha", "co", "nao", "khong", "voi", "va", "can", "muon", "nhe", "a", "di", "dung");
+    static final Set<String> FILLERS = Set.copyOf(NluVocabulary.REVIEWED.fillers());
     /** Relative date words the grammar asks about instead of reading (v5: also read by {@link RelativeDateResolver#mentionsDate}). */
     static final Pattern DATE_WORDS = Pattern.compile("cuoi tuan|thang sau|ngay kia");
     /** The grammar's question for a date it does not read (v6: also asked by HYBRID for a date the model left out). */
@@ -72,7 +73,7 @@ public final class VietnameseParser {
         var amenityCode = match("ma tien nghi ([^ ,;]+)", text);
         if (amenityCode.find() && !RegexCache.matches(amenityCode.group(1), "[a-z][a-z0-9_]{0,63}"))
             return ask(intent, "Mã tiện nghi không hợp lệ; chưa áp dụng bộ lọc. Bạn cung cấp mã từ danh mục đã xác minh.");
-        if (match("gan bien|ho boi|bai do xe|tien ich|sap xep|re nhat|gan nhat|gia thap nhat", text).find())
+        if (NluVocabulary.REVIEWED.mentionsUnsupported(text))
             return ask(intent, "Chưa có ánh xạ được xác minh cho tiêu chí này; chưa áp dụng thay đổi. Bạn muốn bỏ tiêu chí đó hay cung cấp thông tin rõ hơn?");
         if (text.contains("khong phai") && !text.contains("doi sang") || match("khong (?:can|phai) [0-9]+", text).find())
             return ask(intent, "Bạn muốn thay tiêu chí này bằng giá trị nào?");

@@ -81,8 +81,8 @@ public final class ExtractionValidator {
      * Phrases that imply adults only; generic "N người" (may include children) is never inferred. v3 (decision 08/12/2026):
      * "một mình" / "mình tôi" = adults 1, a proposal like "hai vợ chồng" = 2.
      */
-    private static final Pattern PEOPLE = Pattern.compile("(?<![a-z])(?:vo chong|cap doi|ban be|dong nghiep|mot minh|minh toi)(?![a-z])");
-    private static final Pattern ALONE = Pattern.compile("(?<![a-z])(?:mot minh|minh toi)(?![a-z])");
+    private static final Pattern PEOPLE = NluVocabulary.wholePhrase(NluVocabulary.REVIEWED.guestGroups());
+    private static final Pattern ALONE = NluVocabulary.wholePhrase(NluVocabulary.REVIEWED.soloGuests());
     private static final Pattern GENERIC_PEOPLE = Pattern.compile("(?<![a-z0-9])" + NUMBER + " nguoi(?! lon)(?![a-z])");
     private static final Pattern STARS = Pattern.compile("(?<![0-9])([1-5]) sao(?![a-z])");
     /**

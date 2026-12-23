@@ -252,6 +252,10 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
   - Gate: đạt kèm ngoại lệ đã duyệt (G4 dev-v1.1 88/99, G7 HOLD5 8,8 s, HOLD5-058, P7-053) và quy tắc chấm
     `PARTIAL_DISCLOSED` cho các bộ nhãn cũ ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4R3_V1.md)). Model vẫn có thể
     áp bộ lọc tiện ích/loại hình mà không nói ra (HOLD4-032/060/061, HOLD5-058).
+- Giai đoạn 10 [đợt 3d](../Docs/ai-agent/AI_AGENT_PHASE10_VOCABULARY_3D_V1.md): từ vựng NLU (điểm đến, từ đệm, tiêu chí chưa hỗ trợ,
+  nhóm khách, đi một mình) nằm ở `src/main/resources/nlu/vietnamese-vocabulary-v1.json`, không đổi hành vi (236 → 230 vị trí).
+  Đổi từ thì sửa file này qua PR (cách làm ở mục 5 của báo cáo); không cấu hình được từ ngoài. File thiếu hoặc hỏng thì service
+  không khởi động.
 - Giai đoạn 10 [đợt 3c](../Docs/ai-agent/AI_AGENT_PHASE10_REGEX_3C_V1.md): gỡ 10 regex cách nói trong `VietnameseParser` (246 → 236),
   prompt không đổi. Đuôi "nha / nhé bạn / hông bạn / không bạn", "tìm giúp mình", "chỉ xem danh sách", "nơi lưu trú", "có chỗ nào
   ngủ/nghỉ", "đổi điểm đến sang X" và "chỉ giữ / lọc N sao" không còn đi đường nhanh: HYBRID v4 gọi model (đo được p50 2,1 s,

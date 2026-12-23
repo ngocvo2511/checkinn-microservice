@@ -118,7 +118,7 @@ public final class VietnameseExtraction {
         if (literal.clarification() != null) {
             String text = VietnameseParser.normalize(utterance);
             String explanation = literal.clarification();
-            if (text.matches(".*(?:gan bien|ho boi|bai do xe|tien ich|sap xep|re nhat|gan nhat|gia thap nhat).*"))
+            if (NluVocabulary.REVIEWED.mentionsUnsupported(text))
                 explanation = "Không thể áp dụng bộ lọc này vì chưa có ánh xạ được xác minh; chưa thực hiện tìm kiếm. Bạn muốn bỏ bộ lọc hay làm rõ tiêu chí?";
             else if (text.contains("gia"))
                 explanation = "Khoảng giá hoặc đơn vị giá chưa rõ hoặc chưa hợp lệ. Bạn xác nhận giá tối thiểu và tối đa bằng VND cho một phòng mỗi đêm; mình không tự đổi thứ tự hay đoán đơn vị.";
