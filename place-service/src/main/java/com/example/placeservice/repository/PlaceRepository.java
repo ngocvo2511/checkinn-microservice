@@ -17,14 +17,15 @@ public interface PlaceRepository extends JpaRepository<Place, UUID> {
 
     Optional<Place> findByFsqId(String fsqId);
 
-    List<Place> findByCityId(UUID cityId);
+    List<Place> findByCityIdAndHiddenFalse(UUID cityId);
 
-    List<Place> findByProvinceNameIgnoreCase(String provinceName);
+    List<Place> findByProvinceNameIgnoreCaseAndHiddenFalse(String provinceName);
 
     /** First page of a keyword search. {@code pattern} must already have LIKE wildcards escaped with '!'. */
     @Query(value = """
         SELECT p.* FROM places p
-        WHERE p.name ILIKE :pattern ESCAPE '!'
+        WHERE p.hidden = FALSE
+          AND p.name ILIKE :pattern ESCAPE '!'
         ORDER BY p.name ASC, p.id ASC
         LIMIT :limit
         """, nativeQuery = true)
@@ -33,7 +34,8 @@ public interface PlaceRepository extends JpaRepository<Place, UUID> {
     /** Keyset continuation of {@link #searchByName}: rows strictly after {@code (afterName, afterId)}. */
     @Query(value = """
         SELECT p.* FROM places p
-        WHERE p.name ILIKE :pattern ESCAPE '!'
+        WHERE p.hidden = FALSE
+          AND p.name ILIKE :pattern ESCAPE '!'
           AND (p.name, p.id) > (:afterName, :afterId)
         ORDER BY p.name ASC, p.id ASC
         LIMIT :limit
@@ -67,39 +69,50 @@ public interface PlaceRepository extends JpaRepository<Place, UUID> {
             @Param("radiusMeters") Double radiusMeters
     );
 
+    /**
+     * Candidates in descending straight-line rank. The ordering must stay the same as
+     * {@code PlaceRanking}, which relies on it to stop routing early.
+     */
     @Query(value = """
-        SELECT 
-            p.id AS id,
-            p.google_place_id AS googlePlaceId,
-            p.name AS name,
-            p.category AS category,
-            p.address AS address,
-            p.latitude AS latitude,
-            p.longitude AS longitude,
-            p.rating AS rating,
-            p.user_ratings_total AS userRatingsTotal,
-            p.cover_image_url AS coverImageUrl,
-            p.detail_url AS detailUrl,
-            p.province_name AS provinceName,
-            (6371 * acos(
-                LEAST(1.0, GREATEST(-1.0,
-                    cos(radians(:centerLat)) * cos(radians(p.latitude)) * 
-                    cos(radians(p.longitude) - radians(:centerLng)) + 
-                    sin(radians(:centerLat)) * sin(radians(p.latitude))
-                ))
-            )) AS distanceKm
-        FROM places p
-        WHERE (:category IS NULL OR :category = 'ALL' OR p.category = :category)
-          AND p.latitude BETWEEN :minLat AND :maxLat
-          AND p.longitude BETWEEN :minLng AND :maxLng
-          AND (6371 * acos(
-                LEAST(1.0, GREATEST(-1.0,
-                    cos(radians(:centerLat)) * cos(radians(p.latitude)) * 
-                    cos(radians(p.longitude) - radians(:centerLng)) + 
-                    sin(radians(:centerLat)) * sin(radians(p.latitude))
-                ))
-            )) <= :radiusKm
-        ORDER BY distanceKm ASC
+        SELECT c.* FROM (
+            SELECT
+                p.id AS id,
+                p.google_place_id AS googlePlaceId,
+                p.name AS name,
+                p.category AS category,
+                p.address AS address,
+                p.latitude AS latitude,
+                p.longitude AS longitude,
+                p.rating AS rating,
+                p.user_ratings_total AS userRatingsTotal,
+                p.cover_image_url AS coverImageUrl,
+                p.detail_url AS detailUrl,
+                p.province_name AS provinceName,
+                p.data_source AS dataSource,
+                p.description AS description,
+                p.description_lang AS descriptionLang,
+                p.description_url AS descriptionUrl,
+                p.priority AS priority,
+                (6371 * acos(
+                    LEAST(1.0, GREATEST(-1.0,
+                        cos(radians(:centerLat)) * cos(radians(p.latitude)) *
+                        cos(radians(p.longitude) - radians(:centerLng)) +
+                        sin(radians(:centerLat)) * sin(radians(p.latitude))
+                    ))
+                )) AS distanceKm
+            FROM places p
+            WHERE p.hidden = FALSE
+              AND (:category IS NULL OR :category = 'ALL' OR p.category = :category)
+              AND p.latitude BETWEEN :minLat AND :maxLat
+              AND p.longitude BETWEEN :minLng AND :maxLng
+        ) c
+        WHERE c.distanceKm <= :radiusKm
+        ORDER BY
+            CASE WHEN c.category IN ('RESTAURANT', 'CAFE') THEN 1 ELSE 0 END,
+            COALESCE(c.priority, 2)
+                + CASE WHEN c.coverImageUrl IS NOT NULL THEN 1 ELSE 0 END
+                - c.distanceKm / CASE WHEN c.category IN ('RESTAURANT', 'CAFE') THEN 1.0 ELSE 5.0 END DESC,
+            c.distanceKm ASC
         LIMIT :limit
         """, nativeQuery = true)
     List<NearbyPlaceProjection> findNearbyPlaces(
