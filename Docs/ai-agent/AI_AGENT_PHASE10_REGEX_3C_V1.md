@@ -88,7 +88,7 @@ trước request live đầu tiên. Live chạy trên bản gỡ 11 vị trí, t
 | T3 ca đổi đường | **Đạt** | Mất 0/13 (cho phép 2) |
 | T4 `supported60-v2` | **Đạt** | 52/60 CORRECT, DET của master 50/60; không dòng nào kém an toàn hơn, không ca CORRECT nào bị mất |
 | T5 offline | **Đạt** | Mục 2 |
-| T6 vận hành | **Đạt** | 0 BUDGET_EXCEEDED; độ trễ ở mục 7; `supported60-v2` tăng từ 15 lên 25 ca gọi model |
+| T6 vận hành | **Đạt** | 0 BUDGET_EXCEEDED; độ trễ ở mục 7; `supported60-v2` tăng từ 17 lên 27 ca gọi model (so với run C2-r5) |
 | T7 inventory | **Lệch dự kiến có lý do** | Gate ghi 235/33. Bản live đúng 235/33; bản cuối 236/34 vì khôi phục R164. 0 vị trí mới |
 
 **Nhãn G4.** Nhãn G4 gồm cả trạng thái (DET của master trả danh sách, không hỏi ngày). Nếu chỉ xét tiêu chí thì G4 cũng chỉ được 2/6,
