@@ -87,20 +87,22 @@ public final class ExtractionValidator {
     /**
      * Constraints the regex grammar already knows are unsupported (or negations it will not reinterpret). A draft must
      * list each occurrence under {@code unsupported}; a model that silently drops one is rejected, never half-applied.
+     * v3: OTHER is ignored, so a hotel attribute must stay reported. {@code reportedWords} (and the position words, shared with
+     * DISTANCE_RELATION since v5) match as whole phrases, {@code reportedFragments} anywhere. Not the same list as
+     * {@code unsupportedCriteria} of the grammar.
      */
-    private static final String POSITION = "gan|view|nhin ra"; // v5: shared with DISTANCE_RELATION (one list, not two)
-    private static final Pattern KNOWN_UNSUPPORTED = Pattern.compile("(?<![a-z])(?:" + POSITION + "|be boi|yen tinh)(?![a-z])"
-            + "|ho boi|bai do xe|tien ich|sap xep|re nhat|gia thap nhat|khong phai"); // v3: OTHER is ignored, so a hotel attribute must stay reported
+    private static final Pattern KNOWN_UNSUPPORTED = Pattern.compile(NluVocabulary.wholePhrase(NluVocabulary.join(NluVocabulary.REVIEWED.positionWords(),
+            NluVocabulary.REVIEWED.reportedWords())).pattern() + "|" + String.join("|", NluVocabulary.REVIEWED.reportedFragments()));
     /**
      * v5 (live-eval v4 §5, HOLD4-018/020): a DISTANCE item must hold a distance or relative-position word (closed set) or a
      * measured distance ("2 km", "500m", "5 phút"). Without one ("khu", "Đồi Thông Gió") it is a place name, not a constraint
      * the search lacks. A false match only keeps the item (UNSUPPORTED, the safe side); "ngay" also reads "ngày".
      */
-    private static final Pattern DISTANCE_RELATION = Pattern.compile("(?<![a-z])(?:" + POSITION
-            + "|cach|sat|ngay|canh|ke|doi dien|di bo|buoc|phut|trung tam|ven|ben|quanh|tren|duoi|mat tien|huong)(?![a-z])|[0-9] ?(?:km|m|met)(?![a-z])");
+    private static final Pattern DISTANCE_RELATION = Pattern.compile(NluVocabulary.wholePhrase(NluVocabulary.join(NluVocabulary.REVIEWED.positionWords(),
+            NluVocabulary.REVIEWED.distanceWords())).pattern() + "|[0-9] ?(?:km|m|met)(?![a-z])");
     private static final Pattern PER_NIGHT = Pattern.compile("moi dem|/ ?dem|(?:1|mot) dem|moi phong moi dem|/phong/dem|mot phong mot dem");
     /** Accommodation nouns a hotel name must directly follow (an optional "tên" allowed), with no place preposition between. */
-    static final String ACCOMMODATION = "khach san|ks|resort|homestay|villa|nha nghi|nha khach|hotel|motel|hostel|khu nghi duong|can ho";
+    static final String ACCOMMODATION = String.join("|", NluVocabulary.REVIEWED.accommodationNouns());
     private static final Pattern LEADING_ACCOMMODATION = Pattern.compile("^(?:" + ACCOMMODATION + ")(?: ten)? ");
     /**
      * v4: words with no filter content of their own — an accommodation noun, a per-night scope phrase, "còn phòng"; the
@@ -108,8 +110,7 @@ public final class ExtractionValidator {
      */
     private static final Pattern NO_FILTER_CONTENT = Pattern.compile("(?<![a-z])(?:" + ACCOMMODATION + "|con phong)(?![a-z])|" + PER_NIGHT.pattern());
     /** Words that may surround a masked phone/e-mail in a span the model reported as unsupported (PII is not a search constraint). */
-    private static final Set<String> PII_WORDS = Set.of("sdt", "so", "dien", "thoai", "email", "mail", "e", "lien", "he", "goi", "minh",
-            "toi", "tui", "em", "la", "cua", "qua", "theo", "nhe", "nha", "ban");
+    private static final Set<String> PII_WORDS = Set.copyOf(NluVocabulary.REVIEWED.contactWords());
 
     /** v5: rejection reason for a zero/negative price; the orchestrator asks the budget again when the sentence states an amount. */
     public static final String NON_POSITIVE_PRICE = "NON_POSITIVE_PRICE";

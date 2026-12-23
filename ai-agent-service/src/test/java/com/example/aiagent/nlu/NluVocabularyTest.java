@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.*;
 
-/** Batch 3d: the lists moved from code (69a0535f) to the vocabulary file word for word; a bad file stops the service start. */
+/** Batch 3d and the validator merge: the lists moved from code (69a0535f, 68ca5f56) to the vocabulary file word for word; a bad file stops the service start. */
 class NluVocabularyTest {
     @Test void listsEqualTheOnesThatWereInTheCode() {
         var v = NluVocabulary.REVIEWED;
@@ -20,8 +20,15 @@ class NluVocabularyTest {
         assertThat(v.unsupportedCriteria()).containsExactly("gan bien", "ho boi", "bai do xe", "tien ich", "sap xep", "re nhat", "gan nhat", "gia thap nhat");
         assertThat(v.guestGroups()).containsExactly("vo chong", "cap doi", "ban be", "dong nghiep", "mot minh", "minh toi");
         assertThat(v.soloGuests()).containsExactly("mot minh", "minh toi");
+        assertThat(v.positionWords()).containsExactly("gan", "view", "nhin ra");
+        assertThat(v.reportedWords()).containsExactly("be boi", "yen tinh");
+        assertThat(v.reportedFragments()).containsExactly("ho boi", "bai do xe", "tien ich", "sap xep", "re nhat", "gia thap nhat", "khong phai");
+        assertThat(v.distanceWords()).containsExactly("cach", "sat", "ngay", "canh", "ke", "doi dien", "di bo", "buoc", "phut", "trung tam", "ven", "ben", "quanh", "tren", "duoi", "mat tien", "huong");
+        assertThat(v.contactWords()).containsExactly("sdt", "so", "dien", "thoai", "email", "mail", "e", "lien", "he", "goi", "minh", "toi", "tui", "em", "la", "cua", "qua", "theo", "nhe", "nha", "ban");
+        assertThat(v.accommodationNouns()).containsExactly("khach san", "ks", "resort", "homestay", "villa", "nha nghi", "nha khach", "hotel", "motel", "hostel", "khu nghi duong", "can ho");
         assertThat(VietnameseParser.FILLERS).containsExactlyInAnyOrderElementsOf(v.fillers());
-        for (var words : List.of(v.fillers(), v.unsupportedCriteria(), v.guestGroups(), v.soloGuests()))
+        for (var words : List.of(v.fillers(), v.unsupportedCriteria(), v.guestGroups(), v.soloGuests(), v.positionWords(), v.reportedWords(),
+                v.reportedFragments(), v.distanceWords(), v.contactWords(), v.accommodationNouns()))
             assertThat(words).allSatisfy(word -> assertThat(VietnameseParser.normalize(word)).isEqualTo(word));
         assertThatThrownBy(() -> v.fillers().add("x")).isInstanceOf(UnsupportedOperationException.class);
     }
@@ -30,8 +37,18 @@ class NluVocabularyTest {
         for (String label : NluVocabulary.REVIEWED.destinations()) assertThat(DestinationLabels.reviewedDefaults().canonicalLabel(label)).isEqualTo(label);
     }
 
+    /** Every list is checked the same way: without it, or with it empty, the file does not load. */
+    @ParameterizedTest @ValueSource(strings = {"destinations", "fillers", "unsupportedCriteria", "guestGroups", "soloGuests", "positionWords", "reportedWords",
+            "reportedFragments", "distanceWords", "contactWords", "accommodationNouns"}) void everyListIsRequired(String name) {
+        String missing = VALID.replaceFirst(",\"" + name + "\":\\[[^]]*]", ""), empty = VALID.replaceFirst("(\"" + name + "\":)\\[[^]]*]", "$1[]");
+        for (String text : List.of(missing, empty)) {
+            assertThat(text).isNotEqualTo(VALID);
+            assertThatThrownBy(() -> NluVocabulary.load(json(text))).isInstanceOf(IllegalStateException.class).rootCause().hasMessage("Empty vocabulary list " + name);
+        }
+    }
     static final String VALID = "{\"version\":1,\"destinations\":[\"Huế\"],\"fillers\":[\"tim\"],\"unsupportedCriteria\":[\"ho boi\"],"
-            + "\"guestGroups\":[\"vo chong\"],\"soloGuests\":[\"mot minh\"]}";
+            + "\"guestGroups\":[\"vo chong\"],\"soloGuests\":[\"mot minh\"]"
+            + ",\"positionWords\":[\"gan\"],\"reportedWords\":[\"be boi\"],\"reportedFragments\":[\"sap xep\"],\"distanceWords\":[\"cach\"],\"contactWords\":[\"sdt\"],\"accommodationNouns\":[\"villa\"]}";
     static InputStream json(String text) { return new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)); }
     @Test void validFileLoads() { assertThat(NluVocabulary.load(json(VALID)).unsupportedCriteria()).containsExactly("ho boi"); }
     @Test void missingFileFails() {
