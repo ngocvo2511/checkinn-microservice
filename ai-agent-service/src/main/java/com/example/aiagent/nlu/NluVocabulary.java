@@ -6,7 +6,7 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 import java.io.*;
 import java.util.*;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
+import java.util.stream.*;
 
 /**
  * Reviewed NLU word lists, read once from the classpath ({@value #RESOURCE}). There is no external override: a word changes
@@ -14,7 +14,8 @@ import java.util.stream.Collectors;
  * empty list would silently change what a sentence means. This class must not depend on the parser, which initializes from it.
  */
 record NluVocabulary(int version, List<String> destinations, List<String> fillers, List<String> unsupportedCriteria,
-                     List<String> guestGroups, List<String> soloGuests) {
+                     List<String> guestGroups, List<String> soloGuests, List<String> positionWords, List<String> reportedWords,
+                     List<String> reportedFragments, List<String> distanceWords, List<String> contactWords, List<String> accommodationNouns) {
     static final String RESOURCE = "/nlu/vietnamese-vocabulary-v1.json";
     static final NluVocabulary REVIEWED = load(NluVocabulary.class.getResourceAsStream(RESOURCE));
 
@@ -25,6 +26,12 @@ record NluVocabulary(int version, List<String> destinations, List<String> filler
         unsupportedCriteria = checked("unsupportedCriteria", unsupportedCriteria, true);
         guestGroups = checked("guestGroups", guestGroups, true);
         soloGuests = checked("soloGuests", soloGuests, true);
+        positionWords = checked("positionWords", positionWords, true);
+        reportedWords = checked("reportedWords", reportedWords, true);
+        reportedFragments = checked("reportedFragments", reportedFragments, true);
+        distanceWords = checked("distanceWords", distanceWords, true);
+        contactWords = checked("contactWords", contactWords, true);
+        accommodationNouns = checked("accommodationNouns", accommodationNouns, true);
     }
     static NluVocabulary load(InputStream resource) {
         if (resource == null) throw new IllegalStateException("Missing NLU vocabulary " + RESOURCE);
@@ -36,6 +43,8 @@ record NluVocabulary(int version, List<String> destinations, List<String> filler
     }
     /** Substring match without word boundaries: "xho boix" matches too. {@code text} is normalized. */
     boolean mentionsUnsupported(String text) { return unsupportedCriteria.stream().anyMatch(text::contains); }
+    /** Both lists as one, in order. */
+    static List<String> join(List<String> first, List<String> second) { return Stream.concat(first.stream(), second.stream()).toList(); }
     /** One pattern for whole phrases (no letter right before or after). The first listed phrase wins at a position, so order matters. */
     static Pattern wholePhrase(List<String> phrases) {
         return Pattern.compile("(?<![a-z])(?:" + phrases.stream().map(Pattern::quote).collect(Collectors.joining("|")) + ")(?![a-z])");

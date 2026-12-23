@@ -72,36 +72,37 @@ public final class ExtractionValidator {
     }
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final Set<String> OCCUPANCY = Set.of("adults", "children", "rooms");
-    private static final String NUMBER = "([0-9]{1,3}|mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi(?: [a-z]+)?|[a-z]+ muoi(?: [a-z]+)?)";
-    private static final Pattern ADULTS = Pattern.compile("(?<![a-z0-9])" + NUMBER + " nguoi lon(?![a-z])");
-    private static final Pattern CHILDREN = Pattern.compile("(?<![a-z0-9])" + NUMBER + " (?:tre em|tre nho|be|chau)(?![a-z])");
+    private static final Pattern ADULTS = VietnameseNumbers.counted("nguoi lon");
+    private static final Pattern CHILDREN = VietnameseNumbers.counted("(?:tre em|tre nho|be|chau)");
     private static final Pattern NO_CHILDREN = Pattern.compile("(?<![a-z])khong (?:co )?(?:tre em|tre nho|be|chau)(?![a-z])");
-    private static final Pattern ROOMS = Pattern.compile("(?<![a-z0-9])" + NUMBER + " phong(?![a-z])");
+    private static final Pattern ROOMS = VietnameseNumbers.counted("phong");
     /**
      * Phrases that imply adults only; generic "N người" (may include children) is never inferred. v3 (decision 08/12/2026):
      * "một mình" / "mình tôi" = adults 1, a proposal like "hai vợ chồng" = 2.
      */
     private static final Pattern PEOPLE = NluVocabulary.wholePhrase(NluVocabulary.REVIEWED.guestGroups());
     private static final Pattern ALONE = NluVocabulary.wholePhrase(NluVocabulary.REVIEWED.soloGuests());
-    private static final Pattern GENERIC_PEOPLE = Pattern.compile("(?<![a-z0-9])" + NUMBER + " nguoi(?! lon)(?![a-z])");
+    private static final Pattern GENERIC_PEOPLE = VietnameseNumbers.counted("nguoi(?! lon)");
     private static final Pattern STARS = Pattern.compile("(?<![0-9])([1-5]) sao(?![a-z])");
     /**
      * Constraints the regex grammar already knows are unsupported (or negations it will not reinterpret). A draft must
      * list each occurrence under {@code unsupported}; a model that silently drops one is rejected, never half-applied.
+     * v3: OTHER is ignored, so a hotel attribute must stay reported. {@code reportedWords} (and the position words, shared with
+     * DISTANCE_RELATION since v5) match as whole phrases, {@code reportedFragments} anywhere. Not the same list as
+     * {@code unsupportedCriteria} of the grammar.
      */
-    private static final String POSITION = "gan|view|nhin ra"; // v5: shared with DISTANCE_RELATION (one list, not two)
-    private static final Pattern KNOWN_UNSUPPORTED = Pattern.compile("(?<![a-z])(?:" + POSITION + "|be boi|yen tinh)(?![a-z])"
-            + "|ho boi|bai do xe|tien ich|sap xep|re nhat|gia thap nhat|khong phai"); // v3: OTHER is ignored, so a hotel attribute must stay reported
+    private static final Pattern KNOWN_UNSUPPORTED = Pattern.compile(NluVocabulary.wholePhrase(NluVocabulary.join(NluVocabulary.REVIEWED.positionWords(),
+            NluVocabulary.REVIEWED.reportedWords())).pattern() + "|" + String.join("|", NluVocabulary.REVIEWED.reportedFragments()));
     /**
      * v5 (live-eval v4 §5, HOLD4-018/020): a DISTANCE item must hold a distance or relative-position word (closed set) or a
      * measured distance ("2 km", "500m", "5 phút"). Without one ("khu", "Đồi Thông Gió") it is a place name, not a constraint
      * the search lacks. A false match only keeps the item (UNSUPPORTED, the safe side); "ngay" also reads "ngày".
      */
-    private static final Pattern DISTANCE_RELATION = Pattern.compile("(?<![a-z])(?:" + POSITION
-            + "|cach|sat|ngay|canh|ke|doi dien|di bo|buoc|phut|trung tam|ven|ben|quanh|tren|duoi|mat tien|huong)(?![a-z])|[0-9] ?(?:km|m|met)(?![a-z])");
+    private static final Pattern DISTANCE_RELATION = Pattern.compile(NluVocabulary.wholePhrase(NluVocabulary.join(NluVocabulary.REVIEWED.positionWords(),
+            NluVocabulary.REVIEWED.distanceWords())).pattern() + "|[0-9] ?(?:km|m|met)(?![a-z])");
     private static final Pattern PER_NIGHT = Pattern.compile("moi dem|/ ?dem|(?:1|mot) dem|moi phong moi dem|/phong/dem|mot phong mot dem");
     /** Accommodation nouns a hotel name must directly follow (an optional "tên" allowed), with no place preposition between. */
-    static final String ACCOMMODATION = "khach san|ks|resort|homestay|villa|nha nghi|nha khach|hotel|motel|hostel|khu nghi duong|can ho";
+    static final String ACCOMMODATION = String.join("|", NluVocabulary.REVIEWED.accommodationNouns());
     private static final Pattern LEADING_ACCOMMODATION = Pattern.compile("^(?:" + ACCOMMODATION + ")(?: ten)? ");
     /**
      * v4: words with no filter content of their own — an accommodation noun, a per-night scope phrase, "còn phòng"; the
@@ -109,8 +110,7 @@ public final class ExtractionValidator {
      */
     private static final Pattern NO_FILTER_CONTENT = Pattern.compile("(?<![a-z])(?:" + ACCOMMODATION + "|con phong)(?![a-z])|" + PER_NIGHT.pattern());
     /** Words that may surround a masked phone/e-mail in a span the model reported as unsupported (PII is not a search constraint). */
-    private static final Set<String> PII_WORDS = Set.of("sdt", "so", "dien", "thoai", "email", "mail", "e", "lien", "he", "goi", "minh",
-            "toi", "tui", "em", "la", "cua", "qua", "theo", "nhe", "nha", "ban");
+    private static final Set<String> PII_WORDS = Set.copyOf(NluVocabulary.REVIEWED.contactWords());
 
     /** v5: rejection reason for a zero/negative price; the orchestrator asks the budget again when the sentence states an amount. */
     public static final String NON_POSITIVE_PRICE = "NON_POSITIVE_PRICE";
@@ -147,7 +147,8 @@ public final class ExtractionValidator {
         String sentence = normalize(maskedUtterance);
         draft = withoutGenericTypes(draft);
         // Spans first: anything not literally in the sentence makes the whole draft untrustworthy.
-        for (var item : draft.unsupported()) if (!within(item.span(), sentence)) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
+        var spans = ReportedSpans.of(draft);
+        if (!allWithin(spans, EnumSet.of(ReportedSpans.Source.UNSUPPORTED), sentence)) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
         // v4-r3 (HOLD4-064): a sentence about a booking the user already made (cancel/change/view it) applies nothing at all: its
         // city, dates or hotel describe that booking, not a new search. Answered like a preflight refusal (booking buttons only).
         if (draft.v4() != null && draft.unsupported().stream().anyMatch(u -> u.category() == HybridExtraction.UnsupportedCategory.EXISTING_BOOKING))
@@ -158,16 +159,12 @@ public final class ExtractionValidator {
         // reported. A hotel attribute or place the model mislabels as OTHER is still caught by KNOWN_UNSUPPORTED below.
         var unsupportedItems = draft.unsupported().stream()
                 .filter(u -> !maskedPiiOnly(u.span()) && u.category() != HybridExtraction.UnsupportedCategory.OTHER).toList();
-        for (var slot : draft.slots().values()) if (!within(slot.span(), sentence)) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
-        // Phase 7 (v3): catalog phrases are spans like any slot; they never carry a code.
-        for (String phrase : catalogPhrases(draft)) if (!within(phrase, sentence) || noFilterContent(normalize(phrase)) && !isAccommodationType(draft, phrase))
+        // Slots, stay, catalog phrases (v3, they never carry a code) and every v4 span; recentTurns never provide a span.
+        if (!allWithin(spans, ReportedSpans.READ, sentence)) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
+        for (String phrase : catalogPhrases(draft)) if (noFilterContent(normalize(phrase)) && !isAccommodationType(draft, phrase))
             return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
-        if (draft.stay() != null && (!within(draft.stay().span(), sentence)
-                || draft.stay().nightsSpan() != null && !within(draft.stay().nightsSpan(), sentence))) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
-        // Phase 10 step 2 (contract v4): every v4 span is checked like any other; recentTurns never provide a span.
         boolean v4 = draft.v4() != null;
         if (v4) {
-            for (String span : v4Spans(draft)) if (!within(span, sentence)) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
             for (String correction : draft.v4().corrections()) if (!CORRECTION_WORD.matcher(normalize(correction)).find()) return Outcome.rejected("CORRECTION_WITHOUT_NEGATION");
             if (!draft.v4().corrections().isEmpty() && draft.slots().isEmpty() && draft.stay() == null && !draft.v4Content() && !draft.catalogPhrases())
                 return Outcome.rejected("CORRECTION_WITHOUT_VALUE");
@@ -192,11 +189,7 @@ public final class ExtractionValidator {
         // v5 (decision 08/12/2026, HOLD4-012): an OTHER item is ignored only as a pure trip purpose. One that holds a date/time
         // phrase or a number ("cuối tuần sau", "mùng 2 Tết", "5 năm") is asked again, unless a validated slot or the stay
         // already reads that same text. Likewise a number the draft leaves outside every span is never dropped (see below).
-        var read = new ArrayList<String>();
-        for (var slot : draft.slots().values()) read.add(normalize(slot.span()));
-        for (String phrase : catalogPhrases(draft)) read.add(normalize(phrase));
-        if (draft.stay() != null) { read.add(normalize(draft.stay().span())); if (draft.stay().nightsSpan() != null) read.add(normalize(draft.stay().nightsSpan())); }
-        if (v4) for (String span : v4Spans(draft)) read.add(normalize(span));
+        var read = spans.texts(ReportedSpans.READ).toList(); // a question has no unsupported item left here (questionOnly)
         for (var u : draft.unsupported()) {
             if (u.category() != HybridExtraction.UnsupportedCategory.OTHER || maskedPiiOnly(u.span())) continue;
             String span = normalize(u.span());
@@ -300,7 +293,7 @@ public final class ExtractionValidator {
             if (content(draft) || !partial.isEmpty() || declined || reset && (refs.target() != null || !refs.compare().isEmpty()))
                 return Outcome.rejected(reset ? "RESET_WITH_CONTENT" : "COMPARE_WITH_CONTENT");
             for (var ref : refs.compare()) if (ordinalMismatch(ref) || groupMismatch(ref)) return Outcome.rejected("NUMBER_MISMATCH");
-            var standalone = covered(sentence, draft);
+            var standalone = covered(sentence, ReportedSpans.of(draft));
             if (unreportedNumber(sentence, standalone)) return Outcome.rejected("UNREPORTED_NUMBER");
             if (unreportedDate(sentence, standalone)) return Outcome.rejected(UNREPORTED_DATE);
             return new Outcome(reset ? Kind.RESET : Kind.COMPARE, Map.of(), draft.intent(), List.of(), null, reset ? "RESET" : "COMPARE", null, false,
@@ -311,7 +304,7 @@ public final class ExtractionValidator {
         // Phase 7 (v3): a question type with nothing else in the draft. A question that also states a search criterion is
         // read as criteria below (the question type is ignored). Uncovered numbers/dates are still never dropped.
         if (draft.intent().question() && draft.slots().isEmpty() && draft.stay() == null && !draft.catalogPhrases() && !draft.v4Content() && partial.isEmpty()) {
-            var questionCovered = covered(sentence, reported);
+            var questionCovered = covered(sentence, spans);
             if (unreportedNumber(sentence, questionCovered)) return Outcome.rejected("UNREPORTED_NUMBER");
             if (unreportedDate(sentence, questionCovered)) return Outcome.rejected(UNREPORTED_DATE);
             return new Outcome(Kind.QUESTION, Map.of(), draft.intent(), List.of(), null, "QUESTION", null, false,
@@ -473,7 +466,7 @@ public final class ExtractionValidator {
         if (!v4Question && unreportedDestination(sentence, reported)) return Outcome.rejected("UNREPORTED_DESTINATION");
         // v5: last, so the more specific reasons above keep their codes; an otherwise valid draft never drops a number.
         // v6 (decision 08/12/2026, HOLD5-027): nor a date/time phrase, checked on the same uncovered text.
-        var covered = covered(sentence, reported);
+        var covered = covered(sentence, spans);
         if (unreportedNumber(sentence, covered)) return Outcome.rejected("UNREPORTED_NUMBER");
         if (unreportedDate(sentence, covered)) return Outcome.rejected(UNREPORTED_DATE);
         try { criteria.update(patch, clock); }
@@ -515,21 +508,6 @@ public final class ExtractionValidator {
     }
     private static boolean content(HybridExtraction.Draft draft) {
         return !draft.slots().isEmpty() || draft.stay() != null || draft.catalogPhrases() || draft.v4Content();
-    }
-    /** Every span of the v4 additions: price, star floor, operations, corrections and the check-out weekday of a stay. */
-    private static List<String> v4Spans(HybridExtraction.Draft draft) {
-        var out = new ArrayList<String>();
-        var v4 = draft.v4();
-        if (v4 == null) return out;
-        if (v4.price() != null) out.add(v4.price().span());
-        if (v4.starsAtLeastSpan() != null) out.add(v4.starsAtLeastSpan());
-        for (var op : v4.operations()) out.add(op.span());
-        out.addAll(v4.corrections());
-        if (v4.target() != null) out.add(v4.target().span());
-        for (var ref : v4.compare()) out.add(ref.span());
-        if (v4.resetSpan() != null) out.add(v4.resetSpan());
-        if (draft.stay() != null && draft.stay().v4() != null && draft.stay().v4().until() != null) out.add(draft.stay().v4().until().span());
-        return out;
     }
     /** v4: the count in a span that is only a number, when a correction span names that field with the old count. */
     private static int correctedCount(String field, String span, List<String> corrections) {
@@ -862,13 +840,13 @@ public final class ExtractionValidator {
      * digits or words, "thứ tư" = 4); -1 when none or several. No new grammar: numbers go through {@link VietnameseNumbers}.
      */
     static int ordinalIn(String normalizedSpan) {
-        var tokens = normalizedSpan.replaceAll("[^a-z0-9 ]", " ").trim().split("\\s+");
+        var tokens = words(normalizedSpan);
         int found = -1;
-        for (int i = 0; i < tokens.length; i++) {
+        for (int i = 0; i + 1 < tokens.size(); i++) {
             int value = -1;
-            if (tokens[i].equals("dau") && i + 1 < tokens.length && tokens[i + 1].equals("tien")) value = 1;
-            else if ((tokens[i].equals("thu") || tokens[i].equals("so")) && i + 1 < tokens.length) {
-                String next = tokens[i + 1];
+            String token = tokens.get(i), next = tokens.get(i + 1);
+            if (token.equals("dau") && next.equals("tien")) value = 1;
+            else if (token.equals("thu") || token.equals("so")) {
                 if (next.equals("nhat")) value = 1;
                 else if (next.equals("tu")) value = 4;
                 else try { value = VietnameseNumbers.integer(next); } catch (IllegalArgumentException | ArithmeticException notANumber) { value = -1; }
@@ -919,10 +897,7 @@ public final class ExtractionValidator {
      */
     private static HybridExtraction.Draft withoutGenericTypes(HybridExtraction.Draft draft) {
         if (draft.accommodationTypes().isEmpty()) return draft;
-        var kept = draft.accommodationTypes().stream().filter(p -> {
-            for (String token : normalize(p).split("[\\s.,/]+")) if (!token.isEmpty() && !VietnameseParser.FILLERS.contains(token)) return true;
-            return false;
-        }).toList();
+        var kept = draft.accommodationTypes().stream().filter(p -> !onlyFillers(normalize(p))).toList();
         return kept.size() == draft.accommodationTypes().size() ? draft
                 : new HybridExtraction.Draft(draft.action(), draft.intent(), draft.slots(), draft.stay(), draft.unsupported(), kept, draft.amenities());
     }
@@ -932,28 +907,17 @@ public final class ExtractionValidator {
     /** An accommodation-type phrase may be a bare accommodation noun ("resort"); that alone is its whole content. */
     private static boolean isAccommodationType(HybridExtraction.Draft draft, String phrase) { return draft.accommodationTypes().contains(phrase); }
 
-    /** v5: positions of the (normalized) sentence inside a reported span (slot, stay, nights, unsupported or OTHER item). */
-    private static boolean[] covered(String sentence, HybridExtraction.Draft draft) {
-        var spans = new ArrayList<String>();
-        for (var slot : draft.slots().values()) spans.add(normalize(slot.span()));
-        if (draft.stay() != null) { spans.add(normalize(draft.stay().span())); if (draft.stay().nightsSpan() != null) spans.add(normalize(draft.stay().nightsSpan())); }
-        for (var u : draft.unsupported()) spans.add(normalize(u.span()));
-        for (String phrase : catalogPhrases(draft)) spans.add(normalize(phrase));
-        if (draft.v4() != null) for (String span : v4Spans(draft)) spans.add(normalize(span));
+    /** v5: positions of the (normalized) sentence inside a reported span of any source, an OTHER item included. */
+    private static boolean[] covered(String sentence, ReportedSpans spans) {
         var covered = new boolean[sentence.length()];
-        for (String span : spans) {
-            if (span.isEmpty()) continue;
-            for (int at = sentence.indexOf(span); at >= 0; at = sentence.indexOf(span, at + 1)) Arrays.fill(covered, at, at + span.length(), true);
-        }
-        // v6: the per-night scope right after a price span ("2 triệu một đêm") belongs to that price, not to the stay.
-        var priceSpans = new ArrayList<String>();
-        for (String field : List.of("minPrice", "maxPrice")) { var price = draft.slots().get(field); if (price != null) priceSpans.add(price.span()); }
-        if (draft.v4() != null && draft.v4().price() != null) priceSpans.add(draft.v4().price().span());
-        for (String priceSpan : priceSpans) {
-            String span = normalize(priceSpan);
-            if (span.isEmpty()) continue;
-            for (int at = sentence.indexOf(span); at >= 0; at = sentence.indexOf(span, at + 1)) {
-                int from = at + span.length();
+        for (var span : spans.spans()) {
+            int length = span.text().length();
+            if (length == 0) continue;
+            for (int at = sentence.indexOf(span.text()); at >= 0; at = sentence.indexOf(span.text(), at + 1)) {
+                Arrays.fill(covered, at, at + length, true);
+                if (span.source() != ReportedSpans.Source.PRICE) continue;
+                // v6: the per-night scope right after a price span ("2 triệu một đêm") belongs to that price, not to the stay.
+                int from = at + length;
                 while (from < sentence.length() && (sentence.charAt(from) == ' ' || sentence.charAt(from) == ',')) from++;
                 var scope = PER_NIGHT.matcher(sentence).region(from, sentence.length());
                 if (scope.lookingAt()) Arrays.fill(covered, at, scope.end(), true);
@@ -980,6 +944,9 @@ public final class ExtractionValidator {
         }
         return false;
     }
+    private static boolean allWithin(ReportedSpans spans, Set<ReportedSpans.Source> sources, String sentence) {
+        return spans.texts(sources).allMatch(text -> !text.isEmpty() && sentence.contains(text));
+    }
     private static boolean within(String span, String sentence) {
         String normalized = normalize(span);
         return !normalized.isEmpty() && sentence.contains(normalized);
@@ -994,10 +961,7 @@ public final class ExtractionValidator {
     /** Exactly one count for the field in the span, parsed by code. */
     private static int count(String field, String span) {
         if (field.equals("children") && NO_CHILDREN.matcher(span).find()) return 0;
-        var m = (switch (field) { case "adults" -> ADULTS; case "children" -> CHILDREN; default -> ROOMS; }).matcher(span);
-        if (!m.find()) return -1;
-        int value = VietnameseNumbers.integer(m.group(1));
-        return m.find() ? -1 : value;
+        return VietnameseNumbers.only(switch (field) { case "adults" -> ADULTS; case "children" -> CHILDREN; default -> ROOMS; }, span).orElse(-1);
     }
     /**
      * Price slots against the code rules; fills {@code patch} and returns null, or returns the rejection reason.
@@ -1078,45 +1042,32 @@ public final class ExtractionValidator {
     }
     /** v4-r5 guard A: the hotel name has no letter once a leading accommodation noun is removed. */
     static boolean numericHotelName(String value) {
+        return bareHotelName(value).codePoints().noneMatch(Character::isLetter);
+    }
+    /** The normalized hotel name without a leading accommodation noun ("khách sạn tên X" → "x"). */
+    private static String bareHotelName(String value) {
         String name = normalize(value);
         var leading = LEADING_ACCOMMODATION.matcher(name);
-        if (leading.find()) name = name.substring(leading.end());
-        return name.codePoints().noneMatch(Character::isLetter);
+        return leading.find() ? name.substring(leading.end()) : name;
     }
     /** v4-r6 guard C: the hotel name, without a leading accommodation noun, equals the reported cityName or a reviewed label. */
     static boolean hotelNameIsDestination(String value, String reportedCity) {
-        String name = normalize(value).strip();
-        var leading = LEADING_ACCOMMODATION.matcher(name);
-        if (leading.find()) name = name.substring(leading.end()).strip();
+        String name = bareHotelName(value).strip(); // a U+2028 after the noun survives normalize; hotelNamePosition keeps it
         if (name.isEmpty()) return false;
         if (reportedCity != null && name.equals(normalize(reportedCity).strip())) return true;
         return DestinationLabels.reviewedDefaults().matches(name).containsKey(name);
     }
     /** v4-r5 guard B: a reviewed destination in the sentence that no reported span of the draft contains. */
     static boolean unreportedDestination(String sentence, HybridExtraction.Draft draft) {
-        var found = DestinationLabels.reviewedDefaults().matches(sentence);
+        var labels = DestinationLabels.reviewedDefaults();
+        var found = labels.matches(sentence);
         if (found.isEmpty()) return false;
-        var spans = new ArrayList<String>();
-        for (var key : List.of("cityName", "hotelName")) { var slot = draft.slots().get(key); if (slot != null && slot.span() != null) spans.add(normalize(slot.span())); }
-        for (var u : draft.unsupported()) if (u.span() != null) spans.add(normalize(u.span()));
-        var v4 = draft.v4();
-        if (v4 != null) {
-            for (var c : v4.corrections()) if (c != null) spans.add(normalize(c));
-            for (var o : v4.operations()) if (o.span() != null) spans.add(normalize(o.span()));
-            if (v4.target() != null && v4.target().span() != null) spans.add(normalize(v4.target().span()));
-            for (var ref : v4.compare()) if (ref.span() != null) spans.add(normalize(ref.span()));
-        }
-        for (String alias : found.keySet()) {
-            var label = java.util.regex.Pattern.compile("(?<![a-z])" + java.util.regex.Pattern.quote(alias) + "(?![a-z])");
-            if (spans.stream().noneMatch(span -> label.matcher(span).find())) return true;
-        }
-        return false;
+        var spans = ReportedSpans.of(draft).texts(ReportedSpans.DESTINATION).toList();
+        return found.keySet().stream().anyMatch(alias -> spans.stream().noneMatch(span -> labels.mentions(alias, span)));
     }
     /** hotelName is only a name right after an accommodation noun (optionally "tên"), no place preposition between. */
     static boolean hotelNamePosition(String value, String sentence) {
-        String name = normalize(value);
-        var leading = LEADING_ACCOMMODATION.matcher(name);
-        if (leading.find()) name = name.substring(leading.end());
+        String name = bareHotelName(value);
         if (name.isBlank()) return false;
         return Pattern.compile("(?<![a-z])(?:" + ACCOMMODATION + ")(?: ten)? " + Pattern.quote(name) + "(?![a-z])").matcher(sentence).find();
     }
@@ -1133,14 +1084,17 @@ public final class ExtractionValidator {
      * the amenity would be dropped silently.
      */
     static boolean noFilterContent(String span) {
-        for (String token : NO_FILTER_CONTENT.matcher(span).replaceAll(" ").split("[\\s.,/]+"))
-            if (!token.isEmpty() && !VietnameseParser.FILLERS.contains(token)) return false;
+        return onlyFillers(NO_FILTER_CONTENT.matcher(span).replaceAll(" "));
+    }
+    /** Every word is one the grammar drops. Not {@link #words}: there any other character separates, so "a+b" would be two fillers. */
+    private static boolean onlyFillers(String text) { return allIn(VietnameseParser.FILLERS, text.split("[\\s.,/]+")); }
+    private static boolean allIn(Set<String> known, String[] tokens) {
+        for (String token : tokens) if (!token.isEmpty() && !known.contains(token)) return false;
         return true;
     }
     private static boolean maskedPiiOnly(String span) {
         if (!span.contains(PiiRedactor.PHONE_MASK) && !span.contains(PiiRedactor.EMAIL_MASK)) return false;
-        for (String token : normalize(span).split("[\\s.,]+")) if (!token.isEmpty() && !PII_WORDS.contains(token)) return false;
-        return true;
+        return allIn(PII_WORDS, normalize(span).split("[\\s.,]+")); // no "/" here, unlike onlyFillers: "sđt/[SĐT]" stays reported
     }
     private static RelativeDateResolver.Stay stay(HybridExtraction.StayDraft draft, LocalDate today) {
         String span = normalize(draft.span());

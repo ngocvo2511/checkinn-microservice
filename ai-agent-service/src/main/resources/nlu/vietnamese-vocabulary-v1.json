@@ -4,5 +4,11 @@
   "fillers": ["tim", "khach", "san", "phong", "o", "tai", "tu", "den", "cho", "minh", "toi", "xem", "kham", "pha", "co", "nao", "khong", "voi", "va", "can", "muon", "nhe", "a", "di", "dung"],
   "unsupportedCriteria": ["gan bien", "ho boi", "bai do xe", "tien ich", "sap xep", "re nhat", "gan nhat", "gia thap nhat"],
   "guestGroups": ["vo chong", "cap doi", "ban be", "dong nghiep", "mot minh", "minh toi"],
-  "soloGuests": ["mot minh", "minh toi"]
+  "soloGuests": ["mot minh", "minh toi"],
+  "positionWords": ["gan", "view", "nhin ra"],
+  "reportedWords": ["be boi", "yen tinh"],
+  "reportedFragments": ["ho boi", "bai do xe", "tien ich", "sap xep", "re nhat", "gia thap nhat", "khong phai"],
+  "distanceWords": ["cach", "sat", "ngay", "canh", "ke", "doi dien", "di bo", "buoc", "phut", "trung tam", "ven", "ben", "quanh", "tren", "duoi", "mat tien", "huong"],
+  "contactWords": ["sdt", "so", "dien", "thoai", "email", "mail", "e", "lien", "he", "goi", "minh", "toi", "tui", "em", "la", "cua", "qua", "theo", "nhe", "nha", "ban"],
+  "accommodationNouns": ["khach san", "ks", "resort", "homestay", "villa", "nha nghi", "nha khach", "hotel", "motel", "hostel", "khu nghi duong", "can ho"]
 }

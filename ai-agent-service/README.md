@@ -252,6 +252,9 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
   - Gate: đạt kèm ngoại lệ đã duyệt (G4 dev-v1.1 88/99, G7 HOLD5 8,8 s, HOLD5-058, P7-053) và quy tắc chấm
     `PARTIAL_DISCLOSED` cho các bộ nhãn cũ ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4R3_V1.md)). Model vẫn có thể
     áp bộ lọc tiện ích/loại hình mà không nói ra (HOLD4-032/060/061, HOLD5-058).
+- Giai đoạn 10 [gộp code trùng trong validator](../Docs/ai-agent/AI_AGENT_PHASE10_VALIDATOR_MERGE_V1.md): `ReportedSpans` gom span của
+  draft một lần, mỗi phép kiểm nêu rõ nguồn nó chấp nhận; sáu danh sách từ của validator nằm trong file từ vựng. Không bỏ luật nào,
+  không đổi hành vi (230 → 215 vị trí, nhóm C 33). Báo cáo có bảng regex còn lại sau Phase 10.
 - Giai đoạn 10 [đợt 3d](../Docs/ai-agent/AI_AGENT_PHASE10_VOCABULARY_3D_V1.md): từ vựng NLU (điểm đến, từ đệm, tiêu chí chưa hỗ trợ,
   nhóm khách, đi một mình) nằm ở `src/main/resources/nlu/vietnamese-vocabulary-v1.json`, không đổi hành vi (236 → 230 vị trí).
   Đổi từ thì sửa file này qua PR (cách làm ở mục 5 của báo cáo); không cấu hình được từ ngoài. File thiếu hoặc hỏng thì service
@@ -294,6 +297,7 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
 ## 9. Tài liệu
 
 - [HISTORY.md](HISTORY.md): nhật ký các batch 10B.1 → giai đoạn 6A.
+- [Phase 10: gộp code trùng trong validator, regex còn lại](../Docs/ai-agent/AI_AGENT_PHASE10_VALIDATOR_MERGE_V1.md),
 - [Phase 10 contract C1: so sánh có tiêu chí, tham chiếu nhóm, dời ngày "thêm"](../Docs/ai-agent/AI_AGENT_PHASE10_CONTRACT_C1_V1.md),
 - [Phase 10 bước 3 đợt 2: gỡ regex mà v4-r4 đã thay](../Docs/ai-agent/AI_AGENT_PHASE10_REGEX_BATCH2_V1.md),
 - [Phase 10 bước 2: prompt/contract v4](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4_V1.md),

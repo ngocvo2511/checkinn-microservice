@@ -11,7 +11,18 @@ final class VietnameseNumbers {
     /** Accentless number words (also used by {@link PriceExpressions} to read an amount written in words). */
     static final String WORD = "(?:khong|mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi|tram|nghin|ngan|le|linh|lam|tu)";
     private static final String NUMBER = "(?:[0-9]{1,4}|" + WORD + "(?: " + WORD + "){0,14})";
+    /** The number read back from a model span: digits, or number words up to 99 (an unknown word after "mươi" is refused by {@link #integer}). */
+    private static final String COUNT = "([0-9]{1,3}|mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi(?: [a-z]+)?|[a-z]+ muoi(?: [a-z]+)?)";
     private VietnameseNumbers() {}
+    /** "number + unit" in a normalized text, the number in group 1; {@code unit} is an application-owned expression. */
+    static Pattern counted(String unit) { return Pattern.compile("(?<![a-z0-9])" + COUNT + " " + unit + "(?![a-z])"); }
+    /** The number of the only "number + unit" of the text; empty when absent or repeated. An unreadable number throws. */
+    static OptionalInt only(Pattern counted, String text) {
+        var m = counted.matcher(text);
+        if (!m.find()) return OptionalInt.empty();
+        int value = integer(m.group(1));
+        return m.find() ? OptionalInt.empty() : OptionalInt.of(value);
+    }
     static int integer(String value) {
         if (value.matches("[0-9]{1,4}")) return Integer.parseInt(value);
         var parts = value.split(" (?:nghin|ngan) ", -1);

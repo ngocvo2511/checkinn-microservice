@@ -243,13 +243,16 @@ RULES = [
  ('PriceExpressions', 'MAX_WORD|MIN_WORD|RANGE_LINK|BELOW_WORD|SUFFIX|negatedBelow|PREFIXES', None, 'A', 'span', 'VAL + DET+FP', 'keep', '-', 'price direction words (business decisions 07-08/12)'),
  ('RelativeDateResolver', 'WRITTEN|SHORT_RANGE|DATE$|phrase', None, 'A', 'span', 'VAL', 'keep', '-', 'written dates in a model span'),
  ('RelativeDateResolver', 'TODAY|TOMORROW|DAY_AFTER|THIS_WEEKEND|NEXT_WEEKEND|IN_DAYS|NIGHTS$', None, 'A', 'span', 'VAL', 'keep', '-', 'relative day words checked against the model span'),
- ('RelativeDateResolver', 'dayInside|mentionsDate|dayRightAfter', None, 'E', 'span', 'VAL + DET+FP', 'invariant', 'final', 'v3-v6 date patches (span longer than the phrase, OTHER with a date, "Khách sạn Ngày Mai")'),
+ # Validator merge: one constructor compiles the today / tomorrow / day-after phrases, one method every "number + unit".
+ ('RelativeDateResolver', 'Day', None, 'A', 'span', 'VAL + DET+FP', 'keep', '-', 'today / tomorrow / the day after, checked against the model span'),
+ ('VietnameseNumbers', 'counted', None, 'A', 'span', 'VAL', 'keep', '-', '"number + unit" read back from a span (adults, children, rooms, people, nights, days)'),
+ ('RelativeDateResolver', 'dayInside|mentionsDate|dayRightAfter|NAMES_A_DAY|BARE_TOMORROW', None, 'E', 'span', 'VAL + DET+FP', 'invariant', 'final', 'v3-v6 date patches (span longer than the phrase, OTHER with a date, "Khách sạn Ngày Mai")'),
  ('RelativeDateResolver', 'NIGHTS_REPLY', None, 'C', 'sentence', 'HYBRID', 'model', '3b', 'bare "ở 2 đêm" reply completes a held check-in'),
  ('ExtractionValidator', 'ADULTS|CHILDREN|NO_CHILDREN|ROOMS|STARS|DIGITS|GENERIC_PEOPLE', None, 'E', 'span', 'VAL', 'invariant', 'final', 'model number re-read in the span / unreported number'),
  ('ExtractionValidator', 'PEOPLE|ALONE', None, 'D', 'span', 'VAL', 'data', '3d', 'group words (vợ chồng, một mình) → adults proposal'),
  ('ExtractionValidator', 'KNOWN_UNSUPPORTED|DISTANCE_RELATION', None, 'E', 'span', 'VAL', 'invariant', 'final', 'v4-v5 patches: constraint words the model must report'),
  ('ExtractionValidator', 'PER_NIGHT', None, 'A', 'sentence', 'VAL', 'keep', '-', '"/đêm" scope of a price (business decision: no scope → ask)'),
- ('ExtractionValidator', 'LEADING_ACCOMMODATION|NO_FILTER_CONTENT|hotelNamePosition|noFilterContent|withoutGenericTypes|maskedPiiOnly|PII_WORDS', None, 'E', 'span', 'VAL', 'invariant', 'final', 'per-case span checks (hotel name position, empty filter phrase, PII-only span)'),
+ ('ExtractionValidator', 'LEADING_ACCOMMODATION|NO_FILTER_CONTENT|hotelNamePosition|noFilterContent|withoutGenericTypes|onlyFillers|maskedPiiOnly|PII_WORDS', None, 'E', 'span', 'VAL', 'invariant', 'final', 'per-case span checks (hotel name position, empty filter phrase, PII-only span)'),
  ('ExtractionValidator', 'normalize', None, 'A', 'span', 'VAL', 'keep', '-', 'span normalization'),
  ('HybridExtraction', '.*', None, 'A', 'span', 'VAL', 'keep', '-', 'YYYY-MM-DD shape of a model date'),
  # Outside nlu: identifiers, keys, configuration and provider text. All B (input/output checks) or A (formats).

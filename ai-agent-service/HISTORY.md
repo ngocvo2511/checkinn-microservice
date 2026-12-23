@@ -1,3 +1,10 @@
+## Phase 10 validator merge (2026-12-23)
+
+Merge duplicated validator code (reported spans, number + unit, day phrases, span words and names) and move six validator word lists
+to the vocabulary file. 230 -> 215 sites (group C 33): 14 merged, 1 to data, 0 rules dropped. 0 differences from 68ca5f56 on the
+recorded runs and on 600,000 generated drafts; 14 of 14 planted faults caught. The audit idea of three general invariants was not
+followed, because several rules do not follow from them. 0 Gemini requests.
+
 ## Phase 10 vocabulary batch 3d (2026-12-23)
 
 Move five NLU word lists word for word from Java to nlu/vietnamese-vocabulary-v1.json, loaded once by NluVocabulary; a missing or
