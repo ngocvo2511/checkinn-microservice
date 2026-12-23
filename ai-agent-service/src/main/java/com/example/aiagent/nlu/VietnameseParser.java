@@ -75,7 +75,7 @@ public final class VietnameseParser {
             return ask(intent, "Chưa có ánh xạ được xác minh cho tiêu chí này; chưa áp dụng thay đổi. Bạn muốn bỏ tiêu chí đó hay cung cấp thông tin rõ hơn?");
         if (text.contains("khong phai") && !text.contains("doi sang") || match("khong (?:can|phai) [0-9]+", text).find())
             return ask(intent, "Bạn muốn thay tiêu chí này bằng giá trị nào?");
-        if (match("khong (?:can|muon)", text).find() && !match("khong can (?:bo loc )?(?:dia diem|ten khach san|gia|so sao)", text).find())
+        if (match("khong (?:can|muon)", text).find())
             return ask(intent, "Bạn muốn xóa hoặc thay đổi tiêu chí nào?");
         // v3 (08/12/2026): an approximate price ("tầm/khoảng/cỡ... X") is no longer read by the regex grammar. It yields: in
         // HYBRID the model reads it and code computes the range (PriceExpressions, validator); DETERMINISTIC asks.
@@ -102,12 +102,8 @@ public final class VietnameseParser {
         }
         var hotel = match("(?iu)(?:khách sạn tên|khach san ten|khách sạn|khach san)\\s+[\"“]([^\"”]{1,200})[\"”]", raw);
         while (hotel.find()) put(fields, "hotelName", hotel.group(1));
-        for (var entry : Map.of("dia diem", "cityName", "ten khach san", "hotelName", "gia", "maxPrice", "so sao", "starRatings").entrySet()) {
-            if (match("(?:bo|xoa|khong can) (?:bo loc )?" + entry.getKey(), text).find()) {
-                fields.put(entry.getValue(), new Change(Operation.CLEAR, null, Provenance.EXPLICIT_USER));
-                if (entry.getKey().equals("gia")) fields.put("minPrice", new Change(Operation.CLEAR, null, Provenance.EXPLICIT_USER));
-            }
-        }
+        // Phase 10 batch 3e (R186, R161, R177): removing a criterion by name is no longer read here. Its words are not consumed
+        // below either, so "bỏ giá, khách sạn 4 sao" asks again as a whole; HYBRID v4 reads it as a REMOVE operation.
         var dates = new ArrayList<LocalDate>();
         var date = match("(?<![0-9])([0-9]{1,2}/[0-9]{1,2}/[0-9]{4})(?![0-9])", text);
         while (date.find()) dates.add(LocalDate.parse(date.group(1), DATE));
@@ -172,7 +168,7 @@ public final class VietnameseParser {
         remainder = RegexCache.replaceAll(remainder, "(?:ngay )?[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}|ngay mai", " ");
         remainder = RegexCache.replaceAll(remainder, "[0-9]+ (?:nguoi lon|tre em|phong)|khong (?:co )?tre em|[0-9]+ sao", " ");
         remainder = RegexCache.replaceAll(remainder, "(?:gia )?(?:toi da|khong qua|tu|den|(?<!khong )duoi) [0-9]+(?:[.,][0-9]+)? (?:trieu|tr|nghin|ngan|k|vnd|dong)\\b", " ");
-        remainder = RegexCache.replaceAll(remainder, "(?:1|moi) dem|/phong/dem|/dem|(?:bo|xoa|khong can) (?:bo loc )?(?:dia diem|ten khach san|gia|so sao)|khong phai|doi sang|doi thanh|doi ngay|doi tu|giu lich va so khach|theo lich da xac nhan|theo cityid da xac nhan|gia co so|gia tham khao|(?:ngay )?(?:nhan|tra) phong|\\bsang\\b", " ");
+        remainder = RegexCache.replaceAll(remainder, "(?:1|moi) dem|/phong/dem|/dem|khong phai|doi sang|doi thanh|doi ngay|doi tu|giu lich va so khach|theo lich da xac nhan|theo cityid da xac nhan|gia co so|gia tham khao|(?:ngay )?(?:nhan|tra) phong|\\bsang\\b", " ");
         for (String token : RegexCache.split(remainder, "[\\s.,!?;:]+")) if (!token.isEmpty() && !FILLERS.contains(token))
             return ask(intent, "Câu này chưa được áp dụng vì còn phần chưa hiểu. Bạn vui lòng tách riêng từng thay đổi và ghi rõ giá trị cần sửa.");
         if (fields.isEmpty() && !text.contains("theo lich da xac nhan")) return ask(intent, "Bạn vui lòng nêu địa điểm hoặc tiêu chí lưu trú cụ thể.");
