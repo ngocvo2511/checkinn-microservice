@@ -188,10 +188,16 @@ class OrchestrationTest {
         agent.turnVietnamese("vi-edit", 1, "3 người lớn", new AtomicBoolean());
         var state = store.findById("vi-edit").orElseThrow().criteria();
         assertThat(state.occupancy("adults")).isEqualTo(3); assertThat(state.occupancy("rooms")).isNull();
-        agent.turnVietnamese("vi-edit", 2, "bỏ bộ lọc giá", new AtomicBoolean());
+        // Batch 3e: removing a criterion by name asks in DETERMINISTIC and is read by HYBRID v4.
+        var asked = agent.turnVietnamese("vi-edit", 2, "bỏ bộ lọc giá", new AtomicBoolean());
+        assertThat(asked.answer().category()).isEqualTo("NLU_CLARIFICATION");
+        assertThat(store.findById("vi-edit").orElseThrow().criteria()).isEqualTo(state);
+        assertThat(model).hasValue(0); assertThat(http).hasValue(0);
+        hybridV4(u -> "{\"action\":\"CRITERIA\",\"intent\":\"REFINE\",\"operations\":[{\"op\":\"REMOVE\",\"field\":\"price\",\"span\":\"bỏ bộ lọc giá\"}]}")
+                .turnVietnameseWithContext("vi-edit", asked.stateRevision(), "bỏ bộ lọc giá", new AtomicBoolean());
         state = store.findById("vi-edit").orElseThrow().criteria();
         assertThat(state.confirmed("maxPrice")).isNull(); assertThat(state.occupancy("adults")).isEqualTo(3);
-        assertThat(model).hasValue(0); assertThat(http).hasValue(0);
+        assertThat(model).hasValue(1); assertThat(http).hasValue(0);
     }
     @Test void searchRunsThroughPolicyHttpEvidenceAndGroundedFinal() {
         var agent = agent();

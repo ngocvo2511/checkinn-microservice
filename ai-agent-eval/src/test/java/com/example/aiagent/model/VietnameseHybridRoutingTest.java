@@ -14,6 +14,8 @@ class VietnameseHybridRoutingTest {
     /** Phase 10 batch 3c: supported60 sentences read only by a retired parser phrasing; the grammar now asks and applies nothing. */
     static final java.util.Set<String> RETIRED_3C = java.util.Set.of("VNE1-016", "VNE1-027", "VNE1-028", "VNE1-042", "VNE1-048",
             "VNE1-049", "FRESH2-01", "FRESH2-02", "FRESH2-03", "FRESH2-15");
+    /** Phase 10 batch 3e: "bỏ/xóa/không cần giới hạn giá|số sao" is no longer read either. */
+    static final java.util.Set<String> RETIRED_3E = java.util.Set.of("VNE1-029", "VNE1-051", "FRESH2-14");
     @ParameterizedTest @MethodSource("supported")
     void supportedCorpusUsesNoModelAndRetainsCanonicalOutcome(String id,String text,com.fasterxml.jackson.databind.JsonNode expected) {
         var decision=VietnameseHybridRouting.route(text,CLOCK);
@@ -30,6 +32,15 @@ class VietnameseHybridRoutingTest {
             assertThat(decision.route()).as(id).isEqualTo(java.util.Set.of("VNE1-028", "FRESH2-15").contains(id)
                     ? VietnameseHybridRouting.Route.DETERMINISTIC_UNSUPPORTED : VietnameseHybridRouting.Route.LINGUISTIC_GAP);
             assertThat(decision.canonical()).as(id).isNull();
+            return;
+        }
+        if (RETIRED_3E.contains(id)) {
+            // Expectation changed: exact DETERMINISTIC reading → a clarification with no field. No lodging word, so this older local
+            // router asks by itself; the service sends all three to HYBRID v4.
+            assertThat(decision.route()).as(id).isEqualTo(VietnameseHybridRouting.Route.DETERMINISTIC_CLARIFICATION);
+            assertThat(decision.canonical().path("action").asText()).as(id).isEqualTo("CLARIFY");
+            assertThat(decision.canonical().path("fields").isEmpty()).as(id).isTrue();
+            assertThat(decision.needsModel()).as(id).isFalse();
             return;
         }
         assertThat(decision.needsModel()).as(id).isFalse();

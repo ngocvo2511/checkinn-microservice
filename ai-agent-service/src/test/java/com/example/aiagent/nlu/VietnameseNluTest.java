@@ -11,6 +11,8 @@ import static org.assertj.core.api.Assertions.*;
 
 class VietnameseNluTest {
     static final Clock CLOCK = Clock.fixed(Instant.parse("2026-11-23T18:00:00Z"), ZoneOffset.UTC);
+    /** Batch 3e: "bỏ bộ lọc giá" (VI16) is no longer read by the grammar. The file is hashed in earlier manifests, so it is not edited. */
+    static final java.util.Set<String> ASKED_SINCE_3E = java.util.Set.of("VI16");
     final VietnameseParser parser = new VietnameseParser();
     @TestFactory java.util.List<DynamicTest> evaluationCases() throws Exception {
         var json = new com.fasterxml.jackson.databind.ObjectMapper();
@@ -19,6 +21,10 @@ class VietnameseNluTest {
         for (var item : cases) tests.add(DynamicTest.dynamicTest(item.path("id").asText(), () -> {
             var actual = parser.extract(item.path("input").asText(), CLOCK);
             assertThat(actual.intent().name()).isEqualTo(item.path("intent").asText());
+            if (ASKED_SINCE_3E.contains(item.path("id").asText())) {
+                assertThat(actual.clarification()).isNotBlank(); assertThat(actual.fields()).isEmpty();
+                return;
+            }
             assertThat(actual.clarification() != null).isEqualTo(item.path("clarification").asBoolean());
             var patch = json.createObjectNode(); actual.patch(true).forEach((key, slot) -> patch.set(key, slot.value()));
             assertThat(patch.size()).isEqualTo(item.path("criteria").size());
@@ -56,7 +62,11 @@ class VietnameseNluTest {
         assertThat(proposal.clarification()).isNotBlank(); assertThat(proposal.fields()).isEmpty();
     }
     @Test void clearAndReplaceHaveDifferentRepresentations() {
-        var proposal = parser.extract("bỏ bộ lọc giá", CLOCK);
+        // Batch 3e: the grammar no longer reads a removal by name; it asks and proposes nothing. CLEAR itself is unchanged.
+        var asked = parser.extract("bỏ bộ lọc giá", CLOCK);
+        assertThat(asked.clarification()).isNotBlank(); assertThat(asked.fields()).isEmpty();
+        var proposal = new ExtractionProposal(ExtractionProposal.Intent.REFINE, java.util.Map.of("maxPrice",
+                new ExtractionProposal.Change(ExtractionProposal.Operation.CLEAR, null, ExtractionProposal.Provenance.EXPLICIT_USER)), null);
         assertThat(proposal.fields().get("maxPrice").operation()).isEqualTo(ExtractionProposal.Operation.CLEAR);
         assertThat(proposal.fields()).doesNotContainKey("adults");
         var original = criteria("Đà Lạt giá tối đa 1 triệu một đêm");

@@ -50,8 +50,13 @@ class VietnameseSemanticCompilerTest {
         admit("""
                 {"intent":"SEARCH","destination":"Đà Lạt","arrival":"2026-12-01","departure":"2026-12-03","adults":2,"children":0,"rooms":1}
                 ""","Tìm khách sạn ở Đà Lạt từ 01/12/2026 đến 03/12/2026, 2 người lớn, 0 trẻ em, 1 phòng");
-        admit("{\"intent\":\"REFINE\",\"remove\":[\"STARS\"]}","Bỏ bộ lọc số sao");
-        admit("{\"intent\":\"REFINE\",\"remove\":[\"PRICE\"]}","Bỏ bộ lọc giá");
+        // Phase 10 batch 3e (R186 retired), expectation changed: compiled as before, no longer corroborated by the parser.
+        for (var removal : java.util.Map.of("STARS","Bỏ bộ lọc số sao","PRICE","Bỏ bộ lọc giá").entrySet()) {
+            String raw="{\"intent\":\"REFINE\",\"remove\":[\""+removal.getKey()+"\"]}";
+            assertThat(compile(raw).path("fields").isEmpty()).isFalse();
+            assertThatThrownBy(()->admit(raw,removal.getValue())).isInstanceOf(IllegalArgumentException.class);
+            admit("{\"intent\":\"CLARIFY\"}",removal.getValue());
+        }
         assertThat(compile("{\"intent\":\"SEARCH\",\"destination\":\"Huế\"}").path("fields").size()).isEqualTo(1);
         assertThat(compile("{\"intent\":\"SEARCH\",\"destination\":\"Huế\"}").path("missingSlots").isEmpty()).isTrue();
     }

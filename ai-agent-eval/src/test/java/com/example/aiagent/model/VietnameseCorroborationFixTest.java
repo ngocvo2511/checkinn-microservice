@@ -77,11 +77,15 @@ class VietnameseCorroborationFixTest {
     }
     @ParameterizedTest @ValueSource(strings={"Bỏ giới hạn giá đi","Xóa giới hạn giá","Không cần giới hạn giá nữa"})
     void observedRemovalDiagnosticKeepsFullOperationValidation(String text) {
-        semantic("{\"intent\":\"REFINE\",\"remove\":[\"PRICE\"]}",text);
+        // Phase 10 batch 3e (R161/R186 retired), expectation changed: the price removal → a clarification with no field.
+        assertThatThrownBy(()->semantic("{\"intent\":\"REFINE\",\"remove\":[\"PRICE\"]}",text)).isInstanceOf(IllegalArgumentException.class);
+        semantic("{\"intent\":\"CLARIFY\"}",text);
         assertThatThrownBy(()->semantic("{\"intent\":\"REFINE\",\"remove\":[\"STARS\"]}",text)).isInstanceOf(IllegalArgumentException.class);
     }
     @Test void starRemovalAndUnknownRemovalSuffixRemainDistinct() {
-        semantic("{\"intent\":\"REFINE\",\"remove\":[\"STARS\"]}","Không cần giới hạn số sao nữa");
+        // Phase 10 batch 3e, expectation changed: the star removal → a clarification with no field.
+        assertThatThrownBy(()->semantic("{\"intent\":\"REFINE\",\"remove\":[\"STARS\"]}","Không cần giới hạn số sao nữa")).isInstanceOf(IllegalArgumentException.class);
+        semantic("{\"intent\":\"CLARIFY\"}","Không cần giới hạn số sao nữa");
         assertThatThrownBy(()->semantic("{\"intent\":\"REFINE\",\"remove\":[\"PRICE\"]}","Bỏ giới hạn giá thêm điều kiện lạ")).isInstanceOf(IllegalArgumentException.class);
     }
 }

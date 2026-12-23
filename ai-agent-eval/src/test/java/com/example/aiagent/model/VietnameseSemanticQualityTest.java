@@ -35,11 +35,13 @@ class VietnameseSemanticQualityTest {
             if(admitted!=row.path("backendAccepted").asBoolean()) changed.add(row.path("sampleId").asText());
         }
         assertThat(raw).isEqualTo(40); assertThat(valid).isEqualTo(26); assertThat(exact).isEqualTo(22);
-        assertThat(accepted).isEqualTo(14); // batch 3c: 19 → 14
+        assertThat(accepted).isEqualTo(12); // batch 3c: 19 → 14; batch 3e: 14 → 12 (029, 051)
         assertThat(wrongAccepted).isZero(); assertThat(compilerReject).isEqualTo(14);
         assertThat(changed).containsExactlyInAnyOrder("VNE1-015","VNE1-030","VNE1-031","VNE1-041",
                 // batch 3c: 016, 042 and 048 are rejected again as in the recording; 027 and 028 are no longer read
-                "VNE1-027","VNE1-028");
+                "VNE1-027","VNE1-028",
+                // batch 3e: the "giới hạn giá / số sao" removals are no longer read
+                "VNE1-029","VNE1-051");
     }
     /** Phase 10 batch 3c (R155-R160 retired), expectation changed: the Huế reading → a clarification with no field. */
     @ParameterizedTest @ValueSource(strings={"Chỉ xem danh sách khách sạn tại Huế","Có chỗ nào ngủ ở Huế hông bạn","Cho tôi xem nơi lưu trú tại Huế","kiếm giúp tui khách sạn ở huế nha","Tìm giúp mình khách sạn tại Huế nhé bạn"})
