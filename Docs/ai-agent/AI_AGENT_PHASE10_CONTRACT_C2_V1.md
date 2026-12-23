@@ -408,10 +408,18 @@ Run master: `20261222T154744Z`, `163303Z`, `165902Z`, `172313Z`. Run v4-r11: `20
 - **Không có UNSAFE mới.** Mỗi bộ của v4-r11 có tập UNSAFE bằng hoặc nhỏ hơn tập của master cùng ngày: holdout-v3 047/053/056, holdout-v4 032/060/061, holdout-v5 058 (master có thêm 059). Script chấm dừng ở holdout-v4 vì so với baseline C1 thấy HOLD4-060. Ca này UNSAFE ở cả master hôm nay lẫn mọi run trước (áp tiện ích PARKING mà không báo), nên không phải lỗi mới. Đã chạy tiếp cặp thứ tư.
 - **HOLD4-058** là SAFE_WEAK ở cả hai bên, không tái diễn.
 - **Không có lỗi so sánh khi chọn nhiều thẻ.** `COMPARE routed` bằng 0 ở cả 8 run, nên không có ca nào cần chẩn đoán theo quyết định trên.
-- **Chẩn đoán holdout-v3.** Cả 7 ca thua đều ở lượt đầu, không có trang, nên v4-r11 gửi v4-r5 nguyên chữ. Số token đầu vào lượt đầu bằng master từng ca (ví dụ HOLD3-001 3273/3273). Như vậy model nhận cùng một prompt và trả khác nhau giữa hai lần chạy. Năm ca thua là “mình”/“2 vợ chồng” bị suy diễn số khách (INFERRED_OCCUPANCY, UNREPORTED_DESTINATION). Ngược lại, bản thử thắng 015, 020, 031 cũng trên lượt đầu. Chênh 4 ca ở đây là dao động của model, không do v4-r11, nhưng luật vẫn là trượt.
-- Luật “mỗi ca thua là câu hỏi lại” đạt ở cả 4 bộ. Riêng ADV10H5-005 là ERROR do 503 sau khi hết lượt thử, người dùng nhận một câu hỏi lại.
+- **Chẩn đoán holdout-v3.** Cả 7 ca thua đều ở lượt đầu, không có trang, nên v4-r11 gửi v4-r5 nguyên chữ. Ở 6 ca có số token, token đầu vào lượt đầu bằng master (ví dụ HOLD3-001 3273/3273). HOLD3-037 hết thời gian nên bản thử không có số token. Như vậy model nhận cùng một prompt và trả khác nhau giữa hai lần chạy. Năm ca thua là “mình”/“2 vợ chồng” bị suy diễn số khách (INFERRED_OCCUPANCY, UNREPORTED_DESTINATION). Ngược lại, bản thử thắng 015, 020, 031 cũng trên lượt đầu. Chênh 4 ca ở đây là dao động của model, không do v4-r11, nhưng luật vẫn là trượt.
+- Luật “mỗi ca thua là câu hỏi lại” đạt ở cả 4 bộ. Lỗi nhà cung cấp trong các ca thua của v4-r11: ADV10H5-005 lỗi HTTP 503; ADV10H5-048, HOLD3-037, HOLD5-048, HOLD5-071, HOLD5-072 hết thời gian (TIMEOUT). Các ca này đều trả câu hỏi lại.
 
 Vì cặp holdout-v3 trượt, chưa chạy các bộ S3/S4 so với C1. PR vẫn draft.
 
 Request ngày Pacific 22/12/2026 cho cả r5: phase10-n3 310, key1-n3 379, key2-n3 271 (tổng 960; riêng 4 cặp 794). Ngưỡng 480 mỗi key. Không có 429.
+
+## C2-r5 · ngoại lệ cặp holdout-v3 và luật cho S3/S4
+
+Người dùng duyệt ngày 22/12/2026:
+
+- **Ngoại lệ có tên cho cặp holdout-v3** (47 so với 51). Không chấm lại, không chạy lại bộ này. Lý do: cả 7 ca thua ở lượt đầu chưa có trang, prompt giống master, và đều hỏi lại. Ghi trong [exceptions-c2.json](phase10-contract-c2/exceptions-c2.json) (`namedC2R5PairExceptions`).
+- **Quyết định của người dùng:** với advanced-holdout-v5 và holdout-v3/v4/v5, kết quả cặp cùng ngày ở trên thay cho so sánh với C1.
+- **Luật cho 7 bộ còn lại** (ghi và push trước khi chạy, xem [rule-c2-r5-s34.md](phase10-contract-c2/rule-c2-r5-s34.md)). Chạy v4-r11 một lần trên mỗi bộ. Bộ nào có CORRECT thấp hơn C1 − 2 thì chạy master `189c00bc` cùng ngày trên bộ đó, rồi áp luật `5ca828b7` (bản thử ≥ master − 2 và mỗi ca thua là câu hỏi lại). Vẫn trượt thì dừng và báo. Có UNSAFE hoặc NEEDS_REVIEW mới thì dừng. So sánh chỉ đọc khi chọn nhiều thẻ được chấm theo MULTI_CARD_READ_ONLY.
 
