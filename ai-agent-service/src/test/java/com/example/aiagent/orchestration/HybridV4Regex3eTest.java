@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.*;
 
 /**
  * Phase 10 batch 3e through the real orchestrator with a scripted offline model (plumbing only, nothing about real model quality).
- * For each phrasing the grammar no longer reads ("chỗ nghỉ" R132, "cho đoàn" R133, "vào ngày" R134, "bỏ giới hạn giá / số sao"
+ * For each phrasing the grammar no longer reads ("cho đoàn" R133, "vào ngày" R134, "bỏ giới hạn giá / số sao"
  * R161, "bỏ (bộ lọc) giá / số sao / tên khách sạn" R186 with R177 and its part of R206): DETERMINISTIC asks and changes nothing;
  * HYBRID v4 calls the model exactly once and code applies the reading; a model failure keeps the regex question. Also pinned: a
  * removal joined to another criterion is never applied in half, and the plain sentences stay on the fast path with no request.
@@ -58,8 +58,6 @@ class HybridV4Regex3eTest {
     }
     static List<Form> retired() {
         return List.of(
-                new Form("G2", "Tìm chỗ nghỉ 4 sao", draft("SEARCH", slotsOf(stars(4))), changes("starRatings", "[4]")),
-                new Form("G2", "tim cho nghi cho 3 nguoi lon", draft("SEARCH", slotsOf(count("adults", 3, "3 nguoi lon"))), changes("adults", "3")),
                 new Form("G3", "Cho đoàn 4 người lớn 2 phòng", draft("REFINE", slotsOf(count("adults", 4, "4 người lớn"), count("rooms", 2, "2 phòng"))),
                         changes("adults", "4", "rooms", "2")),
                 new Form("G4", "Đổi ngày nhận phòng sang vào ngày 02/12/2026", draft("REFINE", stay("ngày 02/12/2026", "2026-12-02", null)), null),
@@ -142,11 +140,12 @@ class HybridV4Regex3eTest {
         assertThat(criteria("city")).isEqualTo(before);
         assertThat(result.budget().httpAttempts()).isZero();
     }
-    /** The sentences batch 3e keeps on the grammar (R076/R077, R168-R170, R195, R135) make no model request. */
+    /** The sentences batch 3e keeps on the grammar (R076/R077, R168-R170, R195, R135) and "chỗ nghỉ" (R132, restored after the live probe) make no model request. */
     @ParameterizedTest @CsvSource(delimiter = '|', value = {
             "Tìm khách sạn ở Huế|cityName|\"Huế\"", "Khám phá Đà Lạt|cityName|\"Đà Lạt\"", "đổi sang Huế|cityName|\"Huế\"",
             "2 người lớn, không có trẻ em, 1 phòng|children|0", "Tìm khách sạn ở Huế ngày 24/12/2026|cityName|\"Huế\"",
-            "15 đến 17/12/2026|checkIn|\"2026-12-15\""})
+            "15 đến 17/12/2026|checkIn|\"2026-12-15\"", "Tìm chỗ nghỉ 4 sao ở Vũng Tàu|starRatings|[4]",
+            "tim cho nghi o Hue|cityName|\"Huế\"", "Mình muốn tìm chỗ nghỉ tại Nha Trang|cityName|\"Nha Trang\""})
     void plainSentencesStayOnTheFastPath(String sentence, String field, String value) {
         String id = "fast";
         var calls = f.model.get();
