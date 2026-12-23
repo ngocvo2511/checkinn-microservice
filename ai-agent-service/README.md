@@ -252,6 +252,10 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
   - Gate: đạt kèm ngoại lệ đã duyệt (G4 dev-v1.1 88/99, G7 HOLD5 8,8 s, HOLD5-058, P7-053) và quy tắc chấm
     `PARTIAL_DISCLOSED` cho các bộ nhãn cũ ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4R3_V1.md)). Model vẫn có thể
     áp bộ lọc tiện ích/loại hình mà không nói ra (HOLD4-032/060/061, HOLD5-058).
+- Giai đoạn 10 [đợt 3e](../Docs/ai-agent/AI_AGENT_PHASE10_REGEX_3E_V1.md): gỡ 10 regex cuối cùng chưa xét (215 → 205, nhóm C 33 → 24).
+  "vào ngày…", "cho đoàn", "bỏ/xoá/không cần (giới hạn, bộ lọc) giá | số sao | tên khách sạn" không còn đi đường nhanh: HYBRID gọi
+  model, DETERMINISTIC hỏi lại. "Bỏ địa điểm" và "vào ngày 5 đến 8/10/2028" luôn hỏi lại. Đường LLM offline cũ đã chuyển sang
+  `ai-agent-eval`. Báo cáo có bảng 24 regex cách nói còn lại và điều kiện để gỡ.
 - Giai đoạn 10 [gộp code trùng trong validator](../Docs/ai-agent/AI_AGENT_PHASE10_VALIDATOR_MERGE_V1.md): `ReportedSpans` gom span của
   draft một lần, mỗi phép kiểm nêu rõ nguồn nó chấp nhận; sáu danh sách từ của validator nằm trong file từ vựng. Không bỏ luật nào,
   không đổi hành vi (230 → 215 vị trí, nhóm C 33). Báo cáo có bảng regex còn lại sau Phase 10.
