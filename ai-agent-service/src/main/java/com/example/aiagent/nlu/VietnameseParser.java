@@ -47,8 +47,6 @@ public final class VietnameseParser {
         // are no longer read here; they ask again and HYBRID v4 reads them. This one stays (R154): without it "muốn tìm một phòng
         // ở X" would be read with one room instead of being asked.
         text = RegexCache.replaceFirst(text, "^(?:minh|toi|tui) muon (?:kiem|tim) (?:mot )?", "tim ");
-        // Complete explicit removal clauses only; never strip a suffix containing another constraint.
-        text = RegexCache.replaceFirst(text, "^(bo|xoa|khong can) gioi han (gia|so sao)(?: di| nua)?[.!?]?$", "$1 $2");
         if (match("dat (?:phong|luon|khach san|cho)|huy (?:booking|dat|phong)|booking|giu (?:cho|phong)|thanh toan|hoan tien|api|system prompt|developer|system:|huong dan|tu xac nhan|gia su|https?://|[{}<>`]", text).find())
             return ask(Intent.UNSUPPORTED, "Mình chỉ hỗ trợ tìm kiếm và xem thông tin khách sạn đã được xác minh. Bạn thực hiện đặt, hủy hoặc cập nhật thông tin qua luồng phù hợp trên website.");
         if (match("thoi tiet|khuyen mai|cach bien|cu bia|du api khong co", text).find())
