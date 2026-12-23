@@ -64,6 +64,36 @@ public class Place {
     @Column(name = "province_name", length = 100)
     private String provinceName;
 
+    @Column(name = "source_ref", length = 64, unique = true)
+    private String sourceRef;
+
+    /** Excluded from discovery but still resolvable by id, because posts and trips may reference it. */
+    @Builder.Default
+    @Column(nullable = false, columnDefinition = "boolean not null default false")
+    private boolean hidden = false;
+
+    /** 1-5 prominence used for ranking; not a user rating. */
+    private Integer priority;
+
+    @Column(name = "visit_minutes")
+    private Integer visitMinutes;
+
+    @Column(name = "opening_hours", columnDefinition = "TEXT")
+    private String openingHours;
+
+    @Column(name = "hours_source", length = 30)
+    private String hoursSource;
+
+    /** Wikipedia excerpt (CC BY-SA): must be shown with a link to {@link #descriptionUrl}. */
+    @Column(columnDefinition = "TEXT")
+    private String description;
+
+    @Column(name = "description_lang", length = 10)
+    private String descriptionLang;
+
+    @Column(name = "description_url", columnDefinition = "TEXT")
+    private String descriptionUrl;
+
     @Column(name = "city_id")
     private UUID cityId;
 

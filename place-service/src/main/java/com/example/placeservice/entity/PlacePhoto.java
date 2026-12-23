@@ -30,6 +30,18 @@ public class PlacePhoto {
     @Column(name = "display_order", nullable = false)
     private Integer displayOrder;
 
+    @Column(columnDefinition = "TEXT")
+    private String author;
+
+    @Column(length = 100)
+    private String license;
+
+    @Column(name = "license_url", columnDefinition = "TEXT")
+    private String licenseUrl;
+
+    @Column(name = "source_url", columnDefinition = "TEXT")
+    private String sourceUrl;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

@@ -1,0 +1,4 @@
+SELECT ?i ?c ?s (SAMPLE(?vi) AS ?nvi) (SAMPLE(?en) AS ?nen) (SAMPLE(?im) AS ?img) (GROUP_CONCAT(DISTINCT ?t;separator=",") AS ?types) WHERE {
+ ?i wdt:P17 wd:Q881; wdt:P625 ?c; wikibase:sitelinks ?s. FILTER(?s>=1)
+ OPTIONAL{?i wdt:P31 ?t} OPTIONAL{?i rdfs:label ?vi FILTER(LANG(?vi)="vi")} OPTIONAL{?i rdfs:label ?en FILTER(LANG(?en)="en")} OPTIONAL{?i wdt:P18 ?im}
+} GROUP BY ?i ?c ?s

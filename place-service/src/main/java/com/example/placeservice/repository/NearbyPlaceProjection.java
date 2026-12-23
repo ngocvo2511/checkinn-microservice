@@ -15,5 +15,10 @@ public interface NearbyPlaceProjection {
     String getCoverImageUrl();
     String getDetailUrl();
     String getProvinceName();
+    String getDataSource();
+    String getDescription();
+    String getDescriptionLang();
+    String getDescriptionUrl();
+    Integer getPriority();
     Double getDistanceKm();
 }

@@ -20,6 +20,10 @@ public record NearbyPlaceResponse(
         String coverImageUrl,
         String detailUrl,
         String provinceName,
+        String dataSource,
+        String description,
+        String descriptionLang,
+        String descriptionUrl,
         Double distanceKm,
         Integer estimatedTravelTimeMinutes,
         /** True when distance/time come from the straight-line circuity estimate instead of OSRM routing. */
