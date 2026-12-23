@@ -181,6 +181,11 @@ public final class ExtractionValidator {
         if (draft.intent().question()) {
             if (draft.unsupported().stream().anyMatch(u -> u.category() == HybridExtraction.UnsupportedCategory.WRITE_ACTION))
                 return new Outcome(Kind.UNSUPPORTED, Map.of(), draft.intent(), List.of(HybridExtraction.UnsupportedCategory.EXISTING_BOOKING), null, EXISTING_BOOKING, null, false);
+            // Check the original draft before questionOnly strips filters. A card READ can now change selection.
+            if (v4 && draft.v4().target() != null && draft.v4().target().kind() != HybridExtraction.RefKind.SELECTED
+                    && (content(draft) || draft.action() != HybridExtraction.Action.CRITERIA || !draft.v4().compare().isEmpty()
+                    || draft.v4().resetSpan() != null || unreportedDestination(sentence, draft)
+                    || !singleHotelReference(sentence, draft.v4().target()))) return Outcome.rejected("AMBIGUOUS_TARGET");
             draft = questionOnly(draft);
             unsupportedItems = List.of();
         }
@@ -834,6 +839,19 @@ public final class ExtractionValidator {
             if (!word.isEmpty()) { out.add(word.toString()); word.setLength(0); }
         }
         return out;
+    }
+    /** Recheck the whole utterance too, since a model can quote just one of several ordinals or omit the room noun. */
+    private static boolean singleHotelReference(String sentence, HybridExtraction.ItemRef ref) {
+        var tokens = words(sentence);
+        int count = 0;
+        for (int i = 0; i + 1 < tokens.size(); i++) {
+            String word = tokens.get(i);
+            if (!word.equals("thu") && !word.equals("so") && !word.equals("dau")) continue;
+            if (ordinalIn(word + " " + tokens.get(i + 1)) < 1) continue;
+            if (i > 0 && tokens.get(i - 1).equals("phong")) return false;
+            count++;
+        }
+        return count == (ref.kind() == HybridExtraction.RefKind.ORDINAL ? 1 : 0);
     }
     /** v4-r3: an ORDINAL reference whose span does not state exactly that ordinal (read by code). */
     private static boolean ordinalMismatch(HybridExtraction.ItemRef ref) {

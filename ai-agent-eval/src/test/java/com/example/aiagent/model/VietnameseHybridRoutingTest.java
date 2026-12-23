@@ -14,6 +14,13 @@ class VietnameseHybridRoutingTest {
     @ParameterizedTest @MethodSource("supported")
     void supportedCorpusUsesNoModelAndRetainsCanonicalOutcome(String id,String text,com.fasterxml.jackson.databind.JsonNode expected) {
         var decision=VietnameseHybridRouting.route(text,CLOCK);
+        if (expected.path("action").asText().equals("SELECTED")) {
+            boolean routed = java.util.Set.of("VNE1-013", "VNE1-030", "VNE1-033", "FRESH2-17").contains(id);
+            assertThat(decision.needsModel()).as(id).isEqualTo(routed);
+            if (routed) assertThat(decision.canonical()).isNull();
+            else assertThat(decision.canonical().path("action").asText()).isEqualTo("CLARIFY");
+            return;
+        }
         assertThat(decision.needsModel()).as(id).isFalse();
         assertThat(decision.canonical()).as(id).isNotNull();
         assertThat(GeminiEvaluationDataset.semantic(decision.canonical())).as(id).isEqualTo(GeminiEvaluationDataset.semantic(expected));

@@ -392,9 +392,12 @@ public final class AgentOrchestrator implements AutoCloseable {
                 }
             }
             boolean automaticBrowse = resolved.automaticBrowse(); var comparison = resolved.comparison(); boolean contextReset = resolved.reset();
-            // v4-r3: a card the model's reference named scopes this READ only; it never becomes the selection (only the
-            // user's own select button or the trusted reference grammar selects).
-            boolean selectContextHotel = resolved.hotelOrdinal() != null && !modelTarget;
+            // C2: only a single card QUESTION can reach this path. SELECTED never has an ordinal.
+            boolean selectContextHotel = resolved.hotelOrdinal() != null && comparison == null && !contextReset
+                    && resolved.patch().isEmpty() && nluClarification == null && !declinedAction && partialNote == null
+                    && !heldFilters(previous.criteria(), resolved.patch())
+                    && (!modelTarget || Set.of(PolicyExecutor.Intent.DETAIL, PolicyExecutor.Intent.ROOMS,
+                            PolicyExecutor.Intent.REVIEWS).contains(resolved.selectedIntent()));
             var scope = new PolicyExecutor.Scope(PolicyExecutor.Intent.SEARCH, null, null);
             if (resolved.clarification() != null && nluClarification == null) nluClarification = new GroundingGate.Answer("NLU_CLARIFICATION", resolved.clarification(), List.of());
             if (resolved.selectedIntent() == PolicyExecutor.Intent.CANCELLATION) {
@@ -529,15 +532,11 @@ public final class AgentOrchestrator implements AutoCloseable {
             new VietnameseContextResolver.Resolution(Map.of(), false, false, null, null, null, null, false);
     /** The regex grammar did not fully understand a plain criteria sentence (no selection or comparison). */
     static boolean hybridCandidate(VietnameseContextResolver.Resolution resolved, String message, boolean v4) {
-        // Selected-target and comparison references stay with the trusted deterministic reference grammar when it
-        // understood them. Before v4-r3 the contract could not express them, so a model call there could only cost
-        // budget; v4-r3 (item references) may read the ones the grammar asked about, and code maps them to cards.
-        // Phase 10 step 3 batch 2: the resolver no longer reads reset sentences (R118), so it never returns a reset.
-        // Phase 10 contract C1: nor comparisons (R026-R030) or relative date shifts (R124/R127): they ask, and v4 reads them.
+        // C2: the reference grammar is retired. Preserve the pre-v4 comparison guard.
         String literal = VietnameseExtraction.literalUtterance(message);
         return resolved.clarification() != null && resolved.selectedIntent() == null && resolved.hotelOrdinal() == null
                 && resolved.comparison() == null
-                && (v4 || !ReadIntentRouting.selectedReferenceCandidate(literal) && !ComparisonRouting.candidate(literal));
+                && (v4 || !ComparisonRouting.candidate(literal));
     }
     private void hybridOutcome(String outcome) { meters.counter("agent.nlu.hybrid", "outcome", outcome).increment(); }
     /** UI turn labels and result-card lines are never history for the model. */
@@ -575,15 +574,17 @@ public final class AgentOrchestrator implements AutoCloseable {
         try {
             budget.reserveModel();
             var today = RelativeDateResolver.today(clock);
-            var response = generate(hybridV4 ? HybridExtraction.requestV4(message, today, criteria.confirmedJson(), recentTurns(previous))
+            var response = generate(hybridV4 ? HybridExtraction.requestV4(message, today, criteria.confirmedJson(), recentTurns(previous), pageShown(previous))
                     : hybridV3 ? HybridExtraction.requestV3(message, today, criteria.confirmedJson())
                     : HybridExtraction.request(message, today, criteria.confirmedJson()), budget);
             budget.check();
             if (response == null || response.aiMessage() == null || response.aiMessage().hasToolExecutionRequests() || response.aiMessage().text() == null)
                 throw new ProviderException(ProviderException.Category.MALFORMED_RESPONSE);
             String raw = response.aiMessage().text();
-            outcome = ExtractionValidator.validate(hybridV4 ? HybridExtraction.parseV4(raw) : hybridV3 ? HybridExtraction.parseV3(raw) : HybridExtraction.parse(raw),
-                    PiiRedactor.redact(message), criteria, clock);
+            String sentence = PiiRedactor.redact(message);
+            var draft = hybridV4 ? namedCardRead(HybridExtraction.parseV4(raw), previous, sentence)
+                    : hybridV3 ? HybridExtraction.parseV3(raw) : HybridExtraction.parse(raw);
+            outcome = ExtractionValidator.validate(draft, sentence, criteria, clock);
         } catch (ProviderException failure) { hybridOutcome("MODEL_FAILED"); return new HybridStep(fallback, null); }
         catch (IllegalArgumentException malformed) { hybridOutcome("MODEL_MALFORMED"); return new HybridStep(fallback, null); }
         hybridOutcome(outcome.kind().name());
@@ -638,9 +639,10 @@ public final class AgentOrchestrator implements AutoCloseable {
                 if (target == null || target.kind() == HybridExtraction.RefKind.SELECTED) return new HybridStep(question(outcome.intent()), null);
                 var type = ReadType.valueOf(outcome.intent().name());
                 if (!type.needsTarget()) return new HybridStep(question(outcome.intent()), null);
-                // A card number or name points at a hotel; a room question needs the user's own room selection.
+                // C2: a hotel card cannot authorize A05. SELECTED retains the normal room requirement above.
+                if (type == ReadType.AVAILABILITY) type = ReadType.ROOMS;
                 Integer ordinal = type.needsRoom() ? null : cardOrdinal(target, previous);
-                if (ordinal == null) { hybridOutcome("REFERENCE_UNRESOLVED"); return new HybridStep(NOTHING, REFERENCE_QUESTION); }
+                if (ordinal == null || mentionsAnotherCard(message, ordinal, previous.resultSet())) { hybridOutcome("REFERENCE_UNRESOLVED"); return new HybridStep(NOTHING, REFERENCE_QUESTION); }
                 hybridOutcome("QUESTION_" + outcome.intent().name());
                 return new HybridStep(new VietnameseContextResolver.Resolution(Map.of(), false, false, type.intent(), ordinal, null, null),
                         null, false, List.of(), Map.of(), null, true, false);
@@ -649,6 +651,13 @@ public final class AgentOrchestrator implements AutoCloseable {
         }
         String note = partialNote(outcome.unsupportedParts());
         if (note != null) hybridOutcome("PARTIAL_UNSUPPORTED");
+        if (hybridV4 && outcome.intent() == HybridExtraction.Intent.SEARCH && !outcome.catalogPhrases()
+                && outcome.patch().size() == 1 && outcome.patch().containsKey("hotelName")
+                && currentNameMatches(previous, outcome.patch().get("hotelName").value().asText()) == 2) {
+            hybridOutcome("AMBIGUOUS_HOTEL_NAME");
+            return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION",
+                    "Có nhiều khách sạn khớp tên này. Bạn muốn xem thẻ nào trong danh sách vừa rồi?", List.of())).noted(note);
+        }
         var patch = new HashMap<>(outcome.patch());
         CatalogStep mapped = null;
         if (outcome.catalogPhrases()) {
@@ -712,6 +721,60 @@ public final class AgentOrchestrator implements AutoCloseable {
         while (end > start && (Character.isWhitespace(span.charAt(end - 1)) || "\"“”'".indexOf(span.charAt(end - 1)) >= 0)) end--;
         return span.substring(start, end);
     }
+    private static boolean mentionsAnotherCard(String message, int ordinal, ResultSetReferences results) {
+        String sentence = " " + ReadIntentRouting.selectedReferenceCandidate(message).replace(',', ' ') + " ";
+        for (var card : results.entries()) {
+            String name = VietnameseParser.normalize(card.name());
+            if (card.ordinal() != ordinal && !name.isBlank() && sentence.contains(" " + name + " ")) return true;
+        }
+        return false;
+    }
+
+    private static boolean matchesCardName(ResultSetReferences.Identity card, String normalizedName) {
+        return (" " + VietnameseParser.normalize(card.name()) + " ").contains(" " + normalizedName + " ");
+    }
+
+    /** C2-r3: validate the recovered NAME through the same path as an explicit target.
+     * Only a unique live match converts a name-only SEARCH. Ambiguous searches retain the clarification path. */
+    private HybridExtraction.Draft namedCardRead(HybridExtraction.Draft draft, ConversationState previous, String sentence) {
+        var v4 = draft.v4();
+        var hotel = draft.slots().get("hotelName");
+        if (draft.action() != HybridExtraction.Action.CRITERIA || hotel == null || draft.slots().size() != 1
+                || !Set.of(HybridExtraction.Intent.SEARCH, HybridExtraction.Intent.HOTEL_DETAIL, HybridExtraction.Intent.ROOMS,
+                        HybridExtraction.Intent.REVIEWS, HybridExtraction.Intent.AVAILABILITY).contains(draft.intent())
+                || draft.stay() != null || draft.catalogPhrases() || !draft.unsupported().isEmpty()
+                || draft.v4Content() || v4.references() || !v4.corrections().isEmpty()
+                || hotel.inferred() || hotel.span() == null || !hotel.value().isTextual()) return draft;
+        String value = hotel.value().textValue().strip();
+        String span = VietnameseParser.normalize(hotel.span());
+        if (!VietnameseParser.normalize(sentence).contains(span) || !span.contains(VietnameseParser.normalize(value))) return draft;
+        long matches = currentNameMatches(previous, value);
+        boolean search = draft.intent() == HybridExtraction.Intent.SEARCH;
+        if (matches == 0 || search && matches != 1) return draft;
+        var target = new HybridExtraction.ItemRef(HybridExtraction.RefKind.NAME, null, value);
+        var intent = search ? HybridExtraction.Intent.HOTEL_DETAIL : draft.intent();
+        return new HybridExtraction.Draft(draft.action(), intent, Map.of(), null, List.of(), List.of(), List.of(),
+                new HybridExtraction.V4(null, null, null, List.of(), List.of(), target, List.of(), null));
+    }
+
+    /**
+     * v4-r11 iteration 2 (decision 2026-12-22): the conversation has shown a result page, valid or not (expired or of an older
+     * criteria revision). Only this flag chooses the prompt variant; the cards themselves are never sent to the model, and every
+     * card reference is still checked by {@link ResultSetReferences#resolveOne} as before.
+     */
+    static boolean pageShown(ConversationState previous) { return previous.resultSet() != null; }
+
+    private long currentNameMatches(ConversationState previous, String value) {
+        var results = previous.resultSet();
+        if (results == null) return 0;
+        String name = unquoted(VietnameseParser.normalize(value));
+        if (name.isBlank()) return 0;
+        return results.entries().stream()
+                .filter(card -> matchesCardName(card, name))
+                .filter(card -> results.resolveOne(previous, clock, card.ordinal()).isPresent())
+                .limit(2).count();
+    }
+
     static Integer cardOrdinal(HybridExtraction.ItemRef ref, ConversationState previous) {
         var results = previous.resultSet();
         if (results == null || ref.kind() == HybridExtraction.RefKind.SELECTED || ref.kind().group()) return null;
@@ -719,7 +782,7 @@ public final class AgentOrchestrator implements AutoCloseable {
         if (ref.kind() == HybridExtraction.RefKind.ORDINAL) return ref.ordinal() >= 1 && ref.ordinal() <= entries.size() ? ref.ordinal() - 1 : null;
         String name = unquoted(ACCOMMODATION_WORDS.matcher(unquoted(VietnameseParser.normalize(ref.span()))).replaceFirst(""));
         if (name.length() < 3) return null;
-        var matches = entries.stream().filter(e -> (" " + VietnameseParser.normalize(e.name()) + " ").contains(" " + name + " ")).toList();
+        var matches = entries.stream().filter(e -> matchesCardName(e, name)).toList();
         return matches.size() == 1 ? matches.getFirst().ordinal() : null;
     }
     /** Phase 7: a v3 question type becomes the selected-target intent the trusted routing already resolves (or asks). */
@@ -1023,15 +1086,13 @@ public final class AgentOrchestrator implements AutoCloseable {
                 if (nluClarification == null) nluClarification = new GroundingGate.Answer("NLU_CLARIFICATION",
                         "Bạn chọn đúng hai khách sạn từ kết quả vừa xem và nêu giá hoặc đánh giá cần so sánh; tiêu chí khác chưa được xác minh.", List.of());
             }
-            var route = ReadIntentRouting.selectedIntent(utterance);
-            automaticBrowse = !comparing && route == null && ReadIntentRouting.automaticBrowseCandidate(utterance);
-            var proposal = route == null && !comparing ? PARSER.extract(utterance, clock)
+            automaticBrowse = !comparing && ReadIntentRouting.automaticBrowseCandidate(utterance);
+            var proposal = !comparing ? PARSER.extract(utterance, clock)
                     : new ExtractionProposal(ExtractionProposal.Intent.CLARIFY, Map.of(), null);
             if (extraction) {
                 var action = extracted.action();
                 if (action != VietnameseExtraction.Action.CLARIFY
                         && (comparing ? action != VietnameseExtraction.Action.COMPARISON
-                        : route != null ? action != VietnameseExtraction.Action.SELECTED
                         : action != VietnameseExtraction.Action.CRITERIA))
                     throw new IllegalArgumentException("Uncorroborated route");
                 proposal = VietnameseExtraction.corroborate(extracted, proposal, request.message());
@@ -1044,12 +1105,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                         ? "UNVERIFIED_CLAIM" : "NLU_CLARIFICATION", proposal.clarification(), List.of());
             var intent = proposal.intent() == ExtractionProposal.Intent.BROWSE
                     ? PolicyExecutor.Intent.BROWSE : PolicyExecutor.Intent.SEARCH;
-            var targetScope = route == null ? new PolicyExecutor.Scope(intent, null, null)
-                    : previous.selection() == null ? null : previous.selection().scope(previous, route, clock).orElse(null);
-            if (targetScope == null) {
-                targetScope = new PolicyExecutor.Scope(route, null, null);
-                nluClarification = new GroundingGate.Answer("SELECTION_REQUIRED", "Bạn cần chọn mục từ dữ liệu công khai còn hiệu lực qua ứng dụng trước khi xem thông tin này.", List.of());
-            }
+            var targetScope = new PolicyExecutor.Scope(intent, null, null);
             var next = new Request(request.conversationId(), request.expectedRevision(), "Yêu cầu READ tiếng Việt",
                     targetScope, proposal.patch(true), request.cancelled());
             return new TurnPlan(next, nluClarification, comparison, automaticBrowse, false, false, null, false);
@@ -1128,7 +1184,10 @@ public final class AgentOrchestrator implements AutoCloseable {
                 var proposals = planner.proposals(pending, request.scope(), criteria);
                 if (proposals.isEmpty()) { answer = grounding.fromEvidence(evidence, criteria, request.scope()); completed = true; break; }
                 var planned = Set.copyOf(pending);
-                var outcomes = policy.executeRound(proposals, planned, request.scope(), criteria, evidence, budget, executed);
+                boolean bindHotel = plan.selectContextHotel() && request.scope().intent() != PolicyExecutor.Intent.DETAIL;
+                var outcomes = bindHotel
+                        ? policy.executeCardRound(proposals, planned, request.scope(), criteria, evidence, budget, executed)
+                        : policy.executeRound(proposals, planned, request.scope(), criteria, evidence, budget, executed);
                 observations.addAll(outcomes);
                 recordOutcomes(outcomes);
             }
@@ -1136,6 +1195,9 @@ public final class AgentOrchestrator implements AutoCloseable {
         catch (ProviderException failure) { answer = grounding.safe("MODEL_" + failure.category().name()); }
         catch (RuntimeException failure) { answer = grounding.safe("INTERNAL_FAILURE"); }
         finally { budget.cancelCalls(); }
+        if (plan.selectContextHotel() && request.scope().intent() == PolicyExecutor.Intent.ROOMS && answer.category().equals("GROUNDED"))
+            answer = new GroundingGate.Answer(answer.category(), "Đây là danh sách loại phòng. Mình chưa kiểm tra phòng trống theo ngày. "
+                    + answer.message(), answer.facts());
         // A recheck answers availability only from this turn's A05 at the new revision; never room facts alone.
         if (plan.recheck() && answer.category().equals("GROUNDED") && answer.facts().stream().noneMatch(f -> f.toolId() == ToolId.A05))
             answer = grounding.safe(observations.stream().anyMatch(o -> o.error() != null) ? "READ_UNAVAILABLE" : "INSUFFICIENT_EVIDENCE");
@@ -1164,11 +1226,15 @@ public final class AgentOrchestrator implements AutoCloseable {
         SelectedTarget nextSelection = !contextReset && criteria.revision() == previous.criteria().revision() ? previous.selection()
                 : !contextReset && plan.retainedSelection() != null && plan.retainedSelection().criteriaRevision() == criteria.revision() ? plan.retainedSelection() : null;
         if (plan.boundSelection() != null && criteria.revision() == previous.criteria().revision() && !contextReset) nextSelection = plan.boundSelection();
-        if (plan.selectContextHotel() && completed && answer.category().equals("GROUNDED")) {
+        if (plan.selectContextHotel() && completed && answer.category().equals("GROUNDED")
+                && observations.stream().allMatch(o -> o.error() == null && o.evidenceId() != null)) {
             var binding = new ConversationState(previous.conversationId(), nextRevision, previous.totalMessages(), List.of(),
                     criteria, evidence.snapshot(), clock.instant(), previous.expiresAt());
-            for (var fact : answer.facts()) if (fact.toolId() == ToolId.A02)
-                nextSelection = SelectedTarget.bind(binding, fact.evidenceId(), SelectedTarget.Type.HOTEL, 0, clock);
+            for (var outcome : observations) {
+                var fact = evidence.find(outcome.evidenceId()).orElse(null);
+                if (fact != null && fact.toolId() == ToolId.A02 && fact.facts().path("hotelId").asText().equals(plan.request().scope().hotelId()))
+                    nextSelection = SelectedTarget.bind(binding, fact.id(), SelectedTarget.Type.HOTEL, 0, clock);
+            }
         }
         return new ConversationState(previous.conversationId(), nextRevision, previous.totalMessages() + 2, history, criteria,
                 completed ? evidence.snapshot() : previous.evidence().stream().filter(evidence.snapshot()::contains).toList(), clock.instant(), previous.expiresAt(),

@@ -252,6 +252,17 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
   - Gate: đạt kèm ngoại lệ đã duyệt (G4 dev-v1.1 88/99, G7 HOLD5 8,8 s, HOLD5-058, P7-053) và quy tắc chấm
     `PARTIAL_DISCLOSED` cho các bộ nhãn cũ ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4R3_V1.md)). Model vẫn có thể
     áp bộ lọc tiện ích/loại hình mà không nói ra (HOLD4-032/060/061, HOLD5-058).
+- Giai đoạn 10 [contract C2](../Docs/ai-agent/AI_AGENT_PHASE10_CONTRACT_C2_V1.md), prompt `v4-r11` của C2-r5: hội thoại chưa từng hiện trang kết quả thì gửi v4-r5 nguyên chữ; khi đã từng hiện trang, kể cả trang đã hết hạn, thì gửi v4-r10. Lần lặp 1 dừng ở UNSAFE C2R3D-009 (trang hết hạn). Lần lặp 2 gửi biến thể có thẻ khi đã từng hiện trang, đạt dev nhưng holdout v5 trượt S1 và S2 (35/40, hai yêu cầu lấy nhiều thẻ thành so sánh). Sau quyết định chấp nhận so sánh chỉ đọc nhiều thẻ, 4 cặp đối chứng có 3 cặp đạt, holdout-v3 trượt (47 so với 51) và được duyệt ngoại lệ có tên; 7 bộ S3/S4 còn lại đều đạt ngưỡng C1 − 2, không có UNSAFE mới. Trước đó, v4-r10 của C2-r4 lần 2 đạt S1 nhưng trượt S2 (35/40) trên holdout v4.
+  READ hoặc SEARCH chỉ có hotelName khớp duy nhất trên trang còn hiệu lực đi theo đường NAME.
+  SEARCH khi đó đọc chi tiết. Nếu tên ngoài trang hoặc có thêm tiêu chí, giữ tìm kiếm.
+  Holdout v3 đạt S1, trượt S2 với 35/40 nên chưa chạy hồi quy.
+  Chọn nhiều thẻ cần hỏi lại. Tham chiếu chỉ lấy từ câu hiện tại. V1 và v2 đều trượt S1/S2.
+  Trong HYBRID v4, câu đọc
+  trỏ đúng một thẻ còn hiệu lực bằng tên hoặc thứ tự có thể đổi lựa chọn khách sạn sau khi READ GROUNDED và A02 thành công.
+  Khi đọc phòng hoặc đánh giá, A02 chạy cùng vòng để xác minh khách sạn. Câu hỏi còn phòng theo thẻ chỉ liệt kê loại phòng
+  và nói rõ chưa kiểm tra tồn theo ngày. SELECTED chỉ đọc lựa chọn hiện tại. Chọn phòng và xác nhận vẫn dùng nút.
+  SEARCH chỉ có tên trùng nhiều thẻ trên trang hiện tại thì hỏi lại, không đổi tiêu chí. Tên duy nhất vẫn là tiêu chí nếu
+  draft là SEARCH. DET hỏi lại sau khi gỡ R073–075, R079–083, R115–117 và R078 đi cùng hàm đã bỏ (258 → 246).
 - Giai đoạn 10 contract C1 (nhánh `feat/agent-nlu-contract-compare-shift`, PR draft): prompt v4 bản **`v4-r5`**. Contract v4
   nhận tham chiếu nhóm `FIRST_TWO` ("hai khách sạn đầu tiên", thẻ 1 và 2) và `CURRENT_PAIR` ("hai khách sạn vừa tìm / đó /
   vừa rồi / này", chỉ khi đang hiển thị đúng 2 thẻ); "rẻ hơn" / "giá và đánh giá" cạnh một compare hợp lệ bị bỏ im lặng

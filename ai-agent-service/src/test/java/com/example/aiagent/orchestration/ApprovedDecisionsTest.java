@@ -298,7 +298,7 @@ class ApprovedDecisionsTest {
         var detail = a.turn(f.request("ui-availability", 2, PolicyExecutor.Intent.ROOM_DETAIL, Map.of()));
         assertThat(detail.semantics().status()).isEqualTo(ResponseSemantics.Status.ANSWER);
         a.selectTarget("ui-availability", 3, detail.answer().facts().getFirst().evidenceId(), SelectedTarget.Type.ROOM, 0);
-        var result = turn(a, "ui-availability", 4, input);
+        var result = f.selectedQuestion("AVAILABILITY").turnVietnameseWithContext("ui-availability", 4, input, new AtomicBoolean());
         assertThat(result.semantics().status()).isEqualTo(ResponseSemantics.Status.ANSWER);
         assertThat(result.answer().facts()).anyMatch(v -> v.toolId() == ToolId.A05 && !v.values().path("reservationHold").asBoolean());
         assertThat(result.budget().httpAttempts()).isEqualTo(1);
@@ -312,9 +312,9 @@ class ApprovedDecisionsTest {
         var detail = a.turn(f.request("selected-unconfirmed", 1, PolicyExecutor.Intent.ROOM_DETAIL,
                 partial ? patch("{\"adults\":2}", SearchCriteriaState.Origin.USER_CONFIRMED) : Map.of()));
         a.selectTarget("selected-unconfirmed", 2, detail.answer().facts().getFirst().evidenceId(), SelectedTarget.Type.ROOM, 0);
-        var result = turn(a, "selected-unconfirmed", 3, "Kiểm tra phòng đã chọn");
+        var result = f.selectedQuestion("AVAILABILITY").turnVietnameseWithContext("selected-unconfirmed", 3, "Kiểm tra phòng đã chọn", new AtomicBoolean());
         assertThat(result.answer().category()).isEqualTo("NEED_OCCUPANCY");
-        assertThat(result.budget().httpAttempts()).isZero(); assertThat(result.budget().modelRequests()).isZero();
+        assertThat(result.budget().httpAttempts()).isZero(); assertThat(result.budget().modelRequests()).isOne();
         if (partial) assertThat(result.answer().message()).startsWith("Cần xác nhận số trẻ em và số phòng.");
     }
     @Test void missingPublicHotelInvalidatesRememberedPair() {

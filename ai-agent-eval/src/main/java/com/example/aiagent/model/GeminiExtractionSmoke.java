@@ -69,12 +69,11 @@ final class GeminiExtractionSmoke {
     static ExtractionProposal corroborate(VietnameseExtraction.Proposal proposal, String utterance, Clock clock) {
         String literal = VietnameseExtraction.literalUtterance(utterance);
         boolean comparing = ComparisonRouting.candidate(literal);
-        boolean selected = ReadIntentRouting.selectedReferenceCandidate(literal);
         var action = proposal.action();
         if (action != VietnameseExtraction.Action.CLARIFY && (comparing ? action != VietnameseExtraction.Action.COMPARISON
-                : selected ? action != VietnameseExtraction.Action.SELECTED : action != VietnameseExtraction.Action.CRITERIA))
+                : action != VietnameseExtraction.Action.CRITERIA))
             throw new IllegalArgumentException();
-        var explicit = comparing || selected ? new ExtractionProposal(ExtractionProposal.Intent.CLARIFY, Map.of(), null)
+        var explicit = comparing ? new ExtractionProposal(ExtractionProposal.Intent.CLARIFY, Map.of(), null)
                 : new VietnameseParser().extract(literal, clock);
         return VietnameseExtraction.corroborate(proposal, explicit, utterance);
     }
@@ -175,7 +174,7 @@ final class GeminiExtractionSmoke {
     /** Candidate-only invalid-input evidence. Never repairs dates, reverses bounds or applies a state patch. */
     static ExtractionProposal corroborateQuality(VietnameseExtraction.Proposal proposed,String utterance,Clock clock) {
         String literal=VietnameseExtraction.literalUtterance(utterance);
-        if(ComparisonRouting.candidate(literal)||ReadIntentRouting.selectedReferenceCandidate(literal)) return corroborate(proposed,utterance,clock);
+        if(ComparisonRouting.candidate(literal)) return corroborate(proposed,utterance,clock);
         ExtractionProposal explicit;
         try { explicit=new VietnameseParser().extract(literal,clock); }
         catch(java.time.format.DateTimeParseException invalidCalendar) {

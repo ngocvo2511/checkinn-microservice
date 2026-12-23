@@ -1,0 +1,12 @@
+dataset	case	turn	input	old	new	oldReads	newReads
+challenge40	VHY1-038	1	Cho mình hỏi giá phòng mình vừa chọn	SELECTION_REQUIRED	NLU_CLARIFICATION	[]	[]
+dev	VHY1-038	1	Cho mình hỏi giá phòng mình vừa chọn	SELECTION_REQUIRED	NLU_CLARIFICATION	[]	[]
+read-coverage-v1	P7-010	3	Khách sạn này có những loại phòng nào?	GROUNDED	NLU_CLARIFICATION	['ROOM']	[]
+supported60	VNE1-013	1	Kiểm tra phòng này còn phòng không	SELECTION_REQUIRED	NLU_CLARIFICATION	[]	[]
+supported60	VNE1-015	1	Phòng này giá bao nhiêu và còn phòng không?	SELECTION_REQUIRED	NLU_CLARIFICATION	[]	[]
+supported60	VNE1-030	1	Xem khách sạn thứ hai	SELECTION_REQUIRED	NLU_CLARIFICATION	[]	[]
+supported60	FRESH2-17	1	Xem khách sạn đầu tiên	SELECTION_REQUIRED	NLU_CLARIFICATION	[]	[]
+supported60-v2	VNE1-013	1	Kiểm tra phòng này còn phòng không	SELECTION_REQUIRED	NLU_CLARIFICATION	[]	[]
+supported60-v2	VNE1-015	1	Phòng này giá bao nhiêu và còn phòng không?	SELECTION_REQUIRED	NLU_CLARIFICATION	[]	[]
+supported60-v2	VNE1-030	1	Xem khách sạn thứ hai	SELECTION_REQUIRED	NLU_CLARIFICATION	[]	[]
+supported60-v2	FRESH2-17	1	Xem khách sạn đầu tiên	SELECTION_REQUIRED	NLU_CLARIFICATION	[]	[]

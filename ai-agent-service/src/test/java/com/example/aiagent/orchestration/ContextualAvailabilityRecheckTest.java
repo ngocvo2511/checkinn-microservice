@@ -198,6 +198,10 @@ class ContextualAvailabilityRecheckTest {
     @Test void freshAvailabilityFailureIsSafeAndNeverFallsBackToOldAvailability() {
         unavailableForNewDates = false;
         long rev = selectedRoom("fail", SearchCriteriaState.Origin.USER_CONFIRMED);
+        agent.close();
+        agent = new AgentOrchestrator(limits().withNlu(com.example.aiagent.config.AgentProperties.Nlu.HYBRID),
+                (request, control) -> text(HybridV4R3OrchestrationTest.question("AVAILABILITY", "{\"kind\":\"SELECTED\",\"span\":\"đã chọn\"}")),
+                registry, store, clock, new SimpleMeterRegistry(), null, AgentOrchestrator.DEFAULT_MAX_CONCURRENT_MODEL_CALLS, true, true);
         var old = agent.turnVietnameseWithContext("fail", rev, "Kiểm tra phòng đã chọn cho lịch của tôi", new AtomicBoolean());
         assertThat(old.answer().facts().stream().anyMatch(f -> f.toolId() == ToolId.A05 && f.values().path("available").booleanValue())).isTrue();
         availabilityStatus = 503;

@@ -47,12 +47,19 @@ class RegexC1InventoryTest(unittest.TestCase):
             before = inventory(Path(directory))
         self.assertEqual(266, len(before), "origin/master 62370716")
         self.assertEqual(62, sum(r["group"] == "C" for r in before))
-        self.assertEqual(258, len(after), "C1 removes seven group C sites and the dead group A site R025")
-        self.assertEqual(55, sum(r["group"] == "C" for r in after))
+        self.assertEqual(246, len(after), "C1 removes eight sites, C2 twelve")
+        self.assertEqual(44, sum(r["group"] == "C" for r in after))
 
         removed = Counter(map(key, before)) - Counter(map(key, after))
         added = Counter(map(key, after)) - Counter(map(key, before))
+        # C2 removes eleven additional group C sites checked individually in test_regex_c2.py.
         removed_c = [k for k in removed if k[3] == "C"]
+        self.assertEqual(18, len(removed_c))
+        with Path(__file__).with_name("regex-inventory-v1.tsv").open(encoding="utf-8") as stream:
+            c2 = {key(row) for row in csv.DictReader(stream, delimiter="\t")
+                  if row["id"] in {"R073", "R074", "R075", "R079", "R080", "R081", "R082", "R083", "R115", "R116", "R117"}}
+        self.assertTrue(c2.issubset(removed_c))
+        removed_c = [k for k in removed_c if k not in c2]
         self.assertEqual(7, len(removed_c), removed_c)
         self.assertEqual({"nlu/ComparisonRouting.java": 5, "nlu/VietnameseContextResolver.java": 2},
                          dict(Counter(k[0] for k in removed_c)))

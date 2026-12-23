@@ -89,6 +89,11 @@ class OrchestrationTest {
         }, registry, store, clock, meters, null, AgentOrchestrator.DEFAULT_MAX_CONCURRENT_MODEL_CALLS, true, true);
         agents.add(agent); return agent;
     }
+    AgentOrchestrator selectedQuestion(String intent) {
+        return hybridV4(u -> HybridV4R3OrchestrationTest.question(intent,
+                "{\"kind\":\"SELECTED\",\"span\":\"" + u + "\"}"));
+    }
+
     /** A v4 compare draft with two item references, each {@link #ordinalRef} or {@link #nameRef}. */
     static String compareDraft(String first, String second) {
         return "{\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"compare\":[" + first + "," + second + "]}";

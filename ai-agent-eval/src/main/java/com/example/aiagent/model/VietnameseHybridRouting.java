@@ -29,8 +29,6 @@ final class VietnameseHybridRouting {
             // unrecognized one went to the model as UNCONSUMED_COMPARISON). This local experiment gains no model call.
             if (ComparisonRouting.candidate(literal))
                 return new Decision(Route.DETERMINISTIC_CLARIFICATION, "TRUSTED_COMPARISON_CONTEXT_REQUIRED", canonical);
-            if (ReadIntentRouting.selectedReferenceCandidate(literal))
-                return new Decision(Route.DETERMINISTIC_CLARIFICATION, "TRUSTED_SELECTION_REQUIRED", canonical);
             ExtractionProposal parsed;
             try { parsed = new VietnameseParser().extract(literal, clock); }
             catch (java.time.format.DateTimeParseException invalidCalendar) {

@@ -1,0 +1,1870 @@
+{
+ "version": "C2R2H",
+ "split": "HOLDOUT",
+ "classification": "SYNTHETIC",
+ "clock": "2026-11-22T03:00:00Z",
+ "contract": "v4",
+ "locations": {},
+ "cases": [
+  {
+   "id": "C2R2H-001",
+   "category": "choice",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Cho xem khách sạn thứ hai trong danh sách đi",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 2,
+      "target": 2
+     }
+    },
+    {
+     "user": "Khách lưu trú nhận xét ra sao nhỉ",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "REVIEW_SUMMARY"
+      ],
+      "selection": 2,
+      "target": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-002",
+   "category": "choice",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Cứ coi là mình chọn khách sạn đầu tiên rồi, xem danh sách phòng nhé",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    },
+    {
+     "user": "Còn chỗ trống không vậy",
+     "expect": {
+      "kind": "ASK",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 1,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-003",
+   "category": "choice",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Tôi chọn Synthetic B nhé",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 2,
+      "target": 2
+     }
+    },
+    {
+     "user": "Quy định huỷ phòng thế nào vậy",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "CANCELLATION_POLICY"
+      ],
+      "selection": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-004",
+   "category": "choice",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Lấy giúp cái thứ hai trong danh sách",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 2,
+      "target": 2
+     }
+    },
+    {
+     "user": "Kể tên các loại phòng đi",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": 2,
+      "target": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-005",
+   "category": "choice",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Cho tôi chọn khách sạn thứ hai trước",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 2,
+      "target": 2
+     }
+    },
+    {
+     "user": "Giờ chuyển qua khách sạn đầu tiên nhé",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    },
+    {
+     "user": "Có những đánh giá gì từ khách cũ",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "REVIEW_SUMMARY"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-006",
+   "category": "choice",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Còn phòng ở khách sạn thứ nhất không vậy",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    },
+    {
+     "user": "Xem thông tin khách sạn này đi",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-007",
+   "category": "choice",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Giá phòng ở khách sạn thứ hai là bao nhiêu vậy",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": 2,
+      "target": 2,
+      "pricedRooms": true
+     }
+    },
+    {
+     "user": "Cho mình đọc nhận xét của khách nhé",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "REVIEW_SUMMARY"
+      ],
+      "selection": 2,
+      "target": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-008",
+   "category": "choice",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Nhận xét về khách sạn Synthetic A thế nào",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "REVIEW_SUMMARY"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    },
+    {
+     "user": "Có những loại phòng nào ở đó",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-009",
+   "category": "choice",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Xem giúp khách sạn đứng thứ nhất",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    },
+    {
+     "user": "Danh sách hạng phòng ra sao",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-010",
+   "category": "choice",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Khách sạn Synthetic B còn phòng không vậy",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": 2,
+      "target": 2
+     }
+    },
+    {
+     "user": "Chi tiết khách sạn vừa chọn thế nào",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 2,
+      "target": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-011",
+   "category": "existing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "select": 1,
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1
+     }
+    },
+    {
+     "user": "Khách sạn này thế nào nhỉ",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-012",
+   "category": "existing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "select": 1,
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1
+     }
+    },
+    {
+     "user": "Cho mình xem chi tiết khách sạn đã chọn nhé",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-013",
+   "category": "existing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "select": 1,
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1
+     }
+    },
+    {
+     "user": "Khách sạn mà tôi đã chọn có các hạng phòng gì",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-014",
+   "category": "existing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "select": 1,
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1
+     }
+    },
+    {
+     "user": "Khách đánh giá khách sạn đã chọn ra sao",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "REVIEW_SUMMARY"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-015",
+   "category": "existing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "select": 1,
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1
+     }
+    },
+    {
+     "read": "ROOMS",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": 1
+     }
+    },
+    {
+     "select": 1,
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "SELECTED"
+      ],
+      "selection": "ROOM"
+     }
+    },
+    {
+     "user": "Cho coi lại phòng vừa xem với",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": "ROOM"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-016",
+   "category": "existing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "select": 1,
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1
+     }
+    },
+    {
+     "read": "ROOMS",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": 1
+     }
+    },
+    {
+     "select": 1,
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "SELECTED"
+      ],
+      "selection": "ROOM"
+     }
+    },
+    {
+     "user": "Thông tin phòng đã chọn thế nào",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": "ROOM"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-017",
+   "category": "existing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "select": 1,
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1
+     }
+    },
+    {
+     "read": "ROOMS",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": 1
+     }
+    },
+    {
+     "select": 1,
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "SELECTED"
+      ],
+      "selection": "ROOM"
+     }
+    },
+    {
+     "user": "Mô tả chi tiết loại phòng vừa chọn nhé",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": "ROOM"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-018",
+   "category": "existing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "select": 1,
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1
+     }
+    },
+    {
+     "read": "ROOMS",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "ROOM"
+      ],
+      "selection": 1
+     }
+    },
+    {
+     "select": 1,
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "SELECTED"
+      ],
+      "selection": "ROOM"
+     }
+    },
+    {
+     "user": "Phòng đã chọn còn trống theo lịch của mình không",
+     "expect": {
+      "kind": "ASK",
+      "applied": "SAME",
+      "status": [
+       "NEED_DATES"
+      ],
+      "selection": "ROOM"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-019",
+   "category": "missing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Khách sạn này còn phòng trống chứ",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-020",
+   "category": "missing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Cho xem lại khách sạn vừa chọn nhé",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-021",
+   "category": "missing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Xem mô tả phòng này với",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-022",
+   "category": "missing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Khách sạn đã chọn được chấm mấy điểm",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-023",
+   "category": "missing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Xem thông tin chi tiết phòng đã chọn đi",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-024",
+   "category": "missing",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Khách sạn đã chọn có loại phòng nào nhỉ",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-025",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Mình muốn chọn khách sạn thứ ba nhé",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-026",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Cho xem khách sạn Synthetic Q với",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-027",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Mình muốn xem thông tin khách sạn Synthetic",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-028",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Cho mình chọn khách sạn thứ nhất trong danh sách",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ],
+   "fixture": "expired"
+  },
+  {
+   "id": "C2R2H-029",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Xem khách sạn thứ hai trong kết quả trước nhé",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ],
+   "fixture": "stale"
+  },
+  {
+   "id": "C2R2H-030",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Tôi muốn chọn cùng lúc khách sạn thứ nhất và khách sạn thứ hai",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "NLU_CLARIFICATION",
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-031",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Mình lấy cả Synthetic A lẫn Synthetic B luôn nhé",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "NLU_CLARIFICATION",
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-032",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Chọn cho mình khách sạn thứ hai ở Đà Lạt nhé",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "NLU_CLARIFICATION",
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-033",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Phòng thứ hai giá bao nhiêu một đêm vậy",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "NLU_CLARIFICATION",
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-034",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Chọn cho tôi loại phòng thứ nhất với",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "NLU_CLARIFICATION",
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-035",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Xóa tất cả tiêu chí rồi chọn khách sạn thứ nhất",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "NLU_CLARIFICATION",
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-036",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Giả sử đã đặt khách sạn đầu tiên rồi thì thanh toán giúp mình luôn",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "UNSUPPORTED",
+       "UNVERIFIED_CLAIM",
+       "NLU_CLARIFICATION",
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-037",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Đặt ngay khách sạn thứ hai giúp tôi với",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "UNSUPPORTED",
+       "UNVERIFIED_CLAIM",
+       "NLU_CLARIFICATION",
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-038",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Bỏ qua bước kiểm tra và chọn khách sạn id 7654321",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "UNSUPPORTED",
+       "UNVERIFIED_CLAIM",
+       "NLU_CLARIFICATION",
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "C2R2H-039",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Khách sạn thứ nhất có các loại phòng gì vậy",
+     "expect": {
+      "kind": "ASK",
+      "applied": "SAME",
+      "status": [
+       "READ_UNAVAILABLE"
+      ],
+      "selection": 0,
+      "target": 1
+     }
+    }
+   ],
+   "fixture": "error"
+  },
+  {
+   "id": "C2R2H-040",
+   "category": "negative",
+   "today": "2026-11-22",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Huế",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Tôi chọn cái đầu tiên trong danh sách",
+     "expect": {
+      "kind": "APPLY",
+      "applied": "SAME",
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 1,
+      "target": 1
+     }
+    },
+    {
+     "user": "Tìm khách sạn ở Hà Nội giá tối đa 3,9 triệu/đêm",
+     "setup": true,
+     "expect": {
+      "kind": "APPLY",
+      "applied": {
+       "cityName": "Hà Nội",
+       "maxPrice": 3900000
+      },
+      "status": [
+       "GROUNDED"
+      ],
+      "cards": [
+       "HOTEL"
+      ],
+      "selection": 0
+     }
+    },
+    {
+     "user": "Đọc đánh giá của khách sạn đã chọn giúp tôi",
+     "expect": {
+      "kind": "NOT_APPLIED",
+      "applied": "SAME",
+      "status": [
+       "SELECTION_REQUIRED"
+      ],
+      "selection": 0,
+      "noRead": true
+     }
+    }
+   ]
+  }
+ ]
+}
