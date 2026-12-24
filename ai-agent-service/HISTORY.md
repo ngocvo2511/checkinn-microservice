@@ -1,3 +1,12 @@
+## Phase 10 dropped number words (2026-12-24)
+
+The v4 validator now checks numbers in words as strictly as digits; v2/v3 and the fast path are unchanged. K: "hai phòng" outside every
+reported span is refused ("một phòng" is not checked). L: a span cut inside a number is refused ("một triệu" of "một triệu hai trăm nghìn",
+"hai phòng" of "mười hai phòng"). M: "hai, ba phòng" and "2,5 phòng" are no longer their last number. N: "1 triệu năm mới" is not 1.500.000.
+SentenceNumbers finds the whole numbers of the typed sentence without a regex: 251 sites and group C 24, none edited. 0 differences on the
+datasets and recorded runs, of which only 4 sentences hold such a count; 0 Gemini requests. Known, not fixed: the second half of a price
+range in words ("từ một triệu đến hai triệu") is still dropped when the model reports only the first.
+
 ## Phase 10 prices and counts in words (2026-12-24)
 
 H: the fast path applied "1 triệu tư" as 1.000.000, because "tư" without accents is the filler "tu"; it now asks, and the v4 validator
