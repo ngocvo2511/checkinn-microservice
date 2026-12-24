@@ -326,7 +326,8 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
   hỏi lại. Đường nhanh đọc cả số đếm ngay sau dấu câu ("…/đêm,2 phòng"). Báo cáo liệt kê sáu lỗi có sẵn chưa sửa, ví dụ "1 triệu tư/đêm"
   ở đường nhanh thành 1.000.000.
 - Giai đoạn 10 [số viết bằng chữ bị bỏ sót](../Docs/ai-agent/AI_AGENT_PHASE10_DROPPED_NUMBERS_V1.md): validator v4 kiểm số bằng chữ chặt như
-  chữ số. Model bỏ sót "hai phòng", cắt "một triệu hai trăm nghìn" thành "một triệu", hoặc chọn một số trong "hai, ba phòng" thì hỏi lại.
+  chữ số. Model bỏ sót "hai phòng" hoặc một đầu của "từ một triệu đến hai triệu", cắt "một triệu hai trăm nghìn" thành "một triệu",
+  hoặc chọn một số trong "hai, ba phòng" thì hỏi lại.
   "Một phòng" không bị kiểm. Trước đó, [PR #84](../Docs/ai-agent/AI_AGENT_PHASE10_SPOKEN_PRICE_V1.md) đã sửa "1 triệu tư/đêm" ở đường nhanh.
 - Giai đoạn 10 [đợt 3e](../Docs/ai-agent/AI_AGENT_PHASE10_REGEX_3E_V1.md): gỡ 10 regex cuối cùng chưa xét (215 → 205, nhóm C 33 → 24).
   "vào ngày…", "cho đoàn", "bỏ/xoá/không cần (giới hạn, bộ lọc) giá | số sao | tên khách sạn" không còn đi đường nhanh: HYBRID gọi
