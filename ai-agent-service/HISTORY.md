@@ -1,3 +1,17 @@
+## Phase 10 price and day range fix (2026-12-24)
+
+Four values were applied wrong without asking. A: the zero after a decimal separator was lost ("1,05 triệu", "1 triệu 50 nghìn" were
+1.500.000). B: "1.500 nghìn" was 1.500; with nghìn/ngàn/k exactly three digits after the separator are a thousands group. C: the
+validator dropped the first day of "5 đến 8/12/2026", so PROBE3E-014 was refused and a draft with only the 8th was applied. D (found by
+the price round trip, approved as an extension): the fast path read "900.000 đồng" as 900. 205 sites and group C 24 unchanged, two format
+sites edited in place. 0 other differences from 160d3ccc; 0 Gemini requests.
+
+Approved extension, same PR. E: the v4 validator reads "1 triệu 5" as 1.500.000 where the sentence ends the price there, and refuses a
+price span with a number it did not read ("1 triệu 50"). F: the fast path dropped a count right after punctuation ("/đêm,2 phòng"); one
+expression now reads and consumes counts. G: the validator reads "5 tới 8/12" as a range and no longer accepts only the last day of
+"24 đến hết 26/12". Still 205 sites, group C 24. From b237b584 only E-G differ; in the recorded runs only HOLD3-036 ("quanh 1 triệu 2")
+changed, now applied. Six faults are listed in the report, not fixed; "1 triệu tư/đêm" is 1.000.000 on the fast path.
+
 ## Phase 10 regex batch 3e (2026-12-24)
 
 Review the last 16 group C sites: 215 -> 205 sites, group C 33 -> 24, no new site; prompt v4-r11 unchanged. Removed: R130/R131 (the

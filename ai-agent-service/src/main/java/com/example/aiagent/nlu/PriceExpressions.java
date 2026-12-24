@@ -128,6 +128,70 @@ public final class PriceExpressions {
         var all = amounts(normalizedSpan);
         return all == null || all.size() != 1 ? null : all.getFirst();
     }
+    /**
+     * The VND amount of digits with at most one separator before trieu/tr or nghin/ngan/k (regex fast path and validator). With
+     * nghin/ngan/k, one to three digits not starting with 0 and then exactly three digits are a thousands group: "1.500 nghin" is
+     * 1.500.000. Any other separator is a decimal one ("1,5 nghin", "0,500 nghin"), always so for trieu: "1.500 trieu" is 1.500.000.
+     */
+    static BigDecimal scaled(String digits, String unit) {
+        if (unit.equals("trieu") || unit.equals("tr")) return new BigDecimal(digits.replace(',', '.')).multiply(BigDecimal.valueOf(1_000_000));
+        int separator = Math.max(digits.indexOf('.'), digits.indexOf(','));
+        boolean thousands = separator >= 1 && separator <= 3 && digits.charAt(0) != '0' && digits.length() - separator - 1 == 3;
+        String number = thousands ? digits.substring(0, separator) + digits.substring(separator + 1) : digits.replace(',', '.');
+        return new BigDecimal(number).multiply(BigDecimal.valueOf(1_000));
+    }
+    /** The normalized text starts with an amount and its unit ("2 trieu 5", "hai trieu"), not with a day ("8/12/2026"). */
+    static boolean startsWithAmount(String normalized) {
+        try { return MONEY.matcher(VietnameseNumbers.normalizeGrammar(normalized)).lookingAt(); }
+        catch (IllegalArgumentException | ArithmeticException invalid) { return false; }
+    }
+    /** What may follow the last word of a price; no counted noun is here ("nguoi", "sao", "dem" alone), so "1 trieu 2 nguoi lon" never ends after 2. */
+    private static final List<String> AFTER_PRICE = List.of("moi", "mot dem", "mot phong", "1 dem", "1 phong", "tro len", "tro xuong", "o", "tai", "khong", "nua", "thoi");
+    /**
+     * True when a number standing right before {@code rest} (raw or normalized) can only close a price: the end of the text,
+     * punctuation, the per-night scope, or "den/toi/-" and another amount. Anything else, a counted noun or a date, is false.
+     */
+    static boolean endsPrice(String rest) {
+        String text = VietnameseParser.normalize(rest);
+        if (text.isEmpty()) return true;
+        char first = text.charAt(0);
+        String next = text.substring(1).strip();
+        if (first == '/') return next.startsWith("dem") || next.startsWith("phong") || next.startsWith("moi");
+        if (first == '-' || first == '–') return startsWithAmount(next);
+        if (!Character.isLetterOrDigit(first)) return ",.;:!?)]\"”’'…(".indexOf(first) >= 0 && (text.length() == 1 || !Character.isDigit(text.charAt(1)));
+        if (text.startsWith("den ") || text.startsWith("toi ")) return startsWithAmount(text.substring(4));
+        if (text.startsWith("cho ")) return Character.isDigit(text.charAt(4)) || text.startsWith("mot ", 4) || text.startsWith("moi ", 4); // "cho" is also "chỗ"
+        return oneNight(text) || AFTER_PRICE.stream().anyMatch(word -> text.startsWith(word) && (text.length() == word.length() || !Character.isLetterOrDigit(text.charAt(word.length()))));
+    }
+    /** "mot/dem", "mot /dem": the "mot" is one night, not a digit of the price. */
+    private static boolean oneNight(String text) { return text.startsWith("mot") && text.substring(3).stripLeading().startsWith("/"); }
+    /**
+     * A number left right after an amount of the normalized sentence, up to the end of the price: "1 trieu 50/dem", "mot trieu
+     * nam/dem". It belongs to the price but is not read, so the amount before it is only a part. "tu 1 trieu 5 den 8/12/2026" counts
+     * too: the 5 may be the price or the first day.
+     */
+    static boolean unreadTail(String normalizedSentence) {
+        String text;
+        try { text = VietnameseNumbers.normalizeGrammar(normalizedSentence); } catch (IllegalArgumentException | ArithmeticException invalid) { return true; }
+        var amount = MONEY.matcher(text);
+        while (amount.find()) {
+            boolean floor = (" " + text.substring(0, amount.start())).endsWith(" tu ");
+            for (int at = amount.end(), words = 0; at < text.length() && text.charAt(at) == ' '; words++) {
+                int end = at + 1;
+                while (end < text.length() && Character.isLetterOrDigit(text.charAt(end))) end++;
+                String rest = text.substring(end);
+                if (!VietnameseNumbers.numberToken(text.substring(at + 1, end)) || oneNight(text.substring(at + 1))) break;
+                if (endsPrice(rest) || floor && words == 0 && (rest.startsWith(" den ") || rest.startsWith(" toi "))) return true;
+                at = end;
+            }
+        }
+        return false;
+    }
+    /** Marks the digits an amount of the normalized text uses. */
+    static void markAmounts(String normalized, boolean[] read) {
+        var amount = MONEY.matcher(normalized);
+        while (amount.find()) Arrays.fill(read, amount.start(), amount.end(), true);
+    }
     /** Every amount in a normalized span in order; null when one of them is malformed. */
     public static List<BigDecimal> amounts(String normalizedSpan) {
         String grammar;
@@ -144,8 +208,7 @@ public final class PriceExpressions {
                 amount = new BigDecimal(digits.replaceAll("[.,]", ""));
             } else {
                 if (!digits.matches("[0-9]{1,9}(?:[.,][0-9]{1,3})?")) return null;
-                amount = new BigDecimal(digits.replace(',', '.')).multiply(switch (unit) {
-                    case "trieu", "tr" -> BigDecimal.valueOf(1_000_000); default -> BigDecimal.valueOf(1_000); });
+                amount = scaled(digits, unit);
             }
             result.add(amount);
         }

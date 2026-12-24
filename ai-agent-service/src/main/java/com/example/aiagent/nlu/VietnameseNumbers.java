@@ -23,6 +23,11 @@ final class VietnameseNumbers {
         int value = integer(m.group(1));
         return m.find() ? OptionalInt.empty() : OptionalInt.of(value);
     }
+    /** One word of a number: digits, a number word but "khong" (mostly the question word), or the "tu" of "mot trieu tu". */
+    static boolean numberToken(String word) {
+        return !word.isEmpty() && (word.chars().allMatch(c -> c >= '0' && c <= '9') || !word.equals("khong") && DIGITS.containsKey(word)
+                || List.of("tu", "lam", "muoi", "tram", "le", "linh").contains(word));
+    }
     static int integer(String value) {
         if (value.matches("[0-9]{1,4}")) return Integer.parseInt(value);
         var parts = value.split(" (?:nghin|ngan) ", -1);
@@ -76,7 +81,9 @@ final class VietnameseNumbers {
                 BigDecimal.valueOf(integer(m.group(1))).add(BigDecimal.valueOf(integer(m.group(2)), 3)).toPlainString() + " trieu");
         text = replace(text, "(?<![a-z0-9])(" + NUMBER + ") trieu ruoi(?![a-z])", m ->
                 BigDecimal.valueOf(integer(m.group(1))).add(new BigDecimal("0.5")).toPlainString() + " trieu");
-        return replace(text, "(?<![a-z0-9])(" + NUMBER + ") (?=nguoi lon\\b|tre em\\b|phong\\b|trieu\\b|nghin\\b|ngan\\b|sao\\b)",
+        // Digits right after a decimal separator are not a number of their own: "1,05 trieu" must not become "1,5 trieu". The two
+        // replacements above have no such guard on purpose: "1,2 trieu ruoi" must stay malformed, not lose its "ruoi".
+        return replace(text, "(?<![a-z0-9])(?<![0-9][.,](?=[0-9]))(" + NUMBER + ") (?=nguoi lon\\b|tre em\\b|phong\\b|trieu\\b|nghin\\b|ngan\\b|sao\\b)",
                 m -> integer(m.group(1)) + " ");
     }
 }

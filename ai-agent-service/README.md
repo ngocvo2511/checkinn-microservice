@@ -319,9 +319,15 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
   - Gate: đạt kèm ngoại lệ đã duyệt (G4 dev-v1.1 88/99, G7 HOLD5 8,8 s, HOLD5-058, P7-053) và quy tắc chấm
     `PARTIAL_DISCLOSED` cho các bộ nhãn cũ ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4R3_V1.md)). Model vẫn có thể
     áp bộ lọc tiện ích/loại hình mà không nói ra (HOLD4-032/060/061, HOLD5-058).
+- Giai đoạn 10 [sửa đọc giá và khoảng ngày](../Docs/ai-agent/AI_AGENT_PHASE10_PRICE_DATE_FIX_V1.md): "1,05 triệu" và "1 triệu 50 nghìn"
+  là 1.050.000; với nghìn/ngàn/k, đúng 3 chữ số sau dấu là hàng nghìn ("1.500 nghìn" = 1.500.000, triệu không đổi); đồng/vnđ không có
+  phần lẻ ("900.000 đồng" = 900.000, "900.5 đồng" hỏi lại); validator hiểu "5 đến 8/12/2026" và "5 tới 8/12/2026" như "5-8/12/2026"
+  và từ chối draft chỉ báo ngày cuối. Validator đọc "1 triệu 5" là 1.500.000 khi giá kết thúc ở đó trong câu gốc, còn "1 triệu 50" thì
+  hỏi lại. Đường nhanh đọc cả số đếm ngay sau dấu câu ("…/đêm,2 phòng"). Báo cáo liệt kê sáu lỗi có sẵn chưa sửa, ví dụ "1 triệu tư/đêm"
+  ở đường nhanh thành 1.000.000.
 - Giai đoạn 10 [đợt 3e](../Docs/ai-agent/AI_AGENT_PHASE10_REGEX_3E_V1.md): gỡ 10 regex cuối cùng chưa xét (215 → 205, nhóm C 33 → 24).
   "vào ngày…", "cho đoàn", "bỏ/xoá/không cần (giới hạn, bộ lọc) giá | số sao | tên khách sạn" không còn đi đường nhanh: HYBRID gọi
-  model, DETERMINISTIC hỏi lại. "Bỏ địa điểm" và "vào ngày 5 đến 8/10/2028" luôn hỏi lại. Đường LLM offline cũ đã chuyển sang
+  model, DETERMINISTIC hỏi lại. "Bỏ địa điểm" luôn hỏi lại. Đường LLM offline cũ đã chuyển sang
   `ai-agent-eval`. Báo cáo có bảng 24 regex cách nói còn lại và điều kiện để gỡ.
 - Giai đoạn 10 [gộp code trùng trong validator](../Docs/ai-agent/AI_AGENT_PHASE10_VALIDATOR_MERGE_V1.md): `ReportedSpans` gom span của
   draft một lần, mỗi phép kiểm nêu rõ nguồn nó chấp nhận; sáu danh sách từ của validator nằm trong file từ vựng. Không bỏ luật nào,

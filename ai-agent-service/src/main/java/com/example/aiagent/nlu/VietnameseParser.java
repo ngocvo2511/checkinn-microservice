@@ -36,6 +36,11 @@ public final class VietnameseParser {
     static final Pattern DATE_WORDS = Pattern.compile("cuoi tuan|thang sau|ngay kia");
     /** The grammar's question for a date it does not read (v6: also asked by HYBRID for a date the model left out). */
     public static final String DATE_QUESTION = "Câu này chưa được áp dụng. Bạn gửi lại các thay đổi kèm ngày nhận và trả phòng cụ thể, gồm cả năm.";
+    /**
+     * "number + people / rooms": one rule for reading a count and for removing what was read, so a count the first does not read
+     * stays in the remainder and is asked. The number may follow punctuation ("/đêm,2 phòng") but not a digit and its separator.
+     */
+    private static final String COUNTED = "(?<![0-9/-])(?<![0-9][.,])([0-9]+) (nguoi lon|tre em|phong)\\b";
     private static ExtractionProposal ask(Intent intent, String question) { return new ExtractionProposal(intent, Map.of(), question); }
     public ExtractionProposal extract(String raw, Clock clock) {
         if (raw == null || raw.isBlank() || raw.getBytes(StandardCharsets.UTF_8).length > 4096
@@ -124,10 +129,8 @@ public final class VietnameseParser {
             if (dates.size() == 2) put(fields, "checkOut", dates.getLast().toString());
         }
         String numbers = RegexCache.replaceAll(RegexCache.replaceAll(RegexCache.replaceAll(text, "\\bmot\\b", "1"), "\\bhai\\b", "2"), "\\bba\\b", "3");
-        for (var entry : Map.of("nguoi lon", "adults", "tre em", "children", "phong", "rooms").entrySet()) {
-            var count = match("(?<![0-9.,/-])([0-9]+) " + entry.getKey() + "\\b", numbers);
-            while (count.find()) put(fields, entry.getValue(), Integer.parseInt(count.group(1)));
-        }
+        var count = match(COUNTED, numbers);
+        while (count.find()) put(fields, switch (count.group(2)) { case "nguoi lon" -> "adults"; case "tre em" -> "children"; default -> "rooms"; }, Integer.parseInt(count.group(1)));
         if (match("khong (?:co )?tre em", text).find()) put(fields, "children", 0);
         if (match("[0-9]+ nguoi(?! lon)", numbers).find()) return ask(intent, "Có bao nhiêu người lớn và trẻ em, và bạn cần mấy phòng?");
         if (match("(?<!k|tr|trieu|nghin|ngan)-[0-9]|[0-9]+[.,][0-9]+ (?:nguoi|tre em|phong)", numbers).find()) throw new IllegalArgumentException("Invalid quantity"); // v3: "700k-1 triệu" (after a money unit) is a price range, not a negative quantity
@@ -147,8 +150,10 @@ public final class VietnameseParser {
             if (!referenceBelow && !text.contains("mot dem") && !text.contains("1 dem") && !text.contains("/dem") && !text.contains("moi dem"))
                 return ask(intent, "Ngân sách này tính cho một phòng mỗi đêm hay tổng chuyến đi?");
             if (budget.group(2).length() > 18) throw new IllegalArgumentException("Invalid budget size");
-            var amount = new BigDecimal(budget.group(2).replace(',', '.'));
-            amount = amount.multiply(switch (budget.group(3)) { case "trieu", "tr" -> BigDecimal.valueOf(1000000); case "nghin", "ngan", "k" -> BigDecimal.valueOf(1000); default -> BigDecimal.ONE; });
+            // An amount in đồng is whole: the validator's reader takes "900.000 dong" as 900.000 and refuses "900.5 dong", asked here.
+            var amount = switch (budget.group(3)) {
+                case "vnd", "dong" -> PriceExpressions.money(budget.group(2) + " " + budget.group(3)); default -> PriceExpressions.scaled(budget.group(2), budget.group(3)); };
+            if (amount == null) return ask(intent, "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm, ví dụ \"tối đa 900k/đêm\".");
             // v5: a price bound is strictly positive ("tối đa 0 đồng/đêm", "dưới 0 triệu/đêm" were applied as maxPrice 0).
             if (amount.signum() <= 0) return ask(intent, PriceExpressions.POSITIVE_BUDGET_QUESTION);
             put(fields, budget.group(1).equals("tu") ? "minPrice" : "maxPrice", amount);
@@ -166,7 +171,7 @@ public final class VietnameseParser {
         String remainder = RegexCache.replaceAll(numbers, "(?:khach san ten|khach san) [\"“][^\"”]{1,200}[\"”]", " ");
         remainder = RegexCache.replaceAll(destinations.remove(remainder), "(?:o|tai|doi sang) [\"“][^\"”]{1,120}[\"”]", " ");
         remainder = RegexCache.replaceAll(remainder, "(?:ngay )?[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}|ngay mai", " ");
-        remainder = RegexCache.replaceAll(remainder, "[0-9]+ (?:nguoi lon|tre em|phong)|khong (?:co )?tre em|[0-9]+ sao", " ");
+        remainder = RegexCache.replaceAll(remainder, COUNTED + "|khong (?:co )?tre em|[0-9]+ sao", " ");
         remainder = RegexCache.replaceAll(remainder, "(?:gia )?(?:toi da|khong qua|tu|den|(?<!khong )duoi) [0-9]+(?:[.,][0-9]+)? (?:trieu|tr|nghin|ngan|k|vnd|dong)\\b", " ");
         remainder = RegexCache.replaceAll(remainder, "(?:1|moi) dem|/phong/dem|/dem|khong phai|doi sang|doi thanh|doi ngay|doi tu|giu lich va so khach|theo lich da xac nhan|theo cityid da xac nhan|gia co so|gia tham khao|(?:ngay )?(?:nhan|tra) phong|\\bsang\\b", " ");
         for (String token : RegexCache.split(remainder, "[\\s.,!?;:]+")) if (!token.isEmpty() && !FILLERS.contains(token))
