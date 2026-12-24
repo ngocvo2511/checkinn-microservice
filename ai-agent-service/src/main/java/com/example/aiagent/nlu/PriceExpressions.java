@@ -128,6 +128,18 @@ public final class PriceExpressions {
         var all = amounts(normalizedSpan);
         return all == null || all.size() != 1 ? null : all.getFirst();
     }
+    /**
+     * The VND amount of digits with at most one separator before trieu/tr or nghin/ngan/k (regex fast path and validator). With
+     * nghin/ngan/k, one to three digits not starting with 0 and then exactly three digits are a thousands group: "1.500 nghin" is
+     * 1.500.000. Any other separator is a decimal one ("1,5 nghin", "0,500 nghin"), always so for trieu: "1.500 trieu" is 1.500.000.
+     */
+    static BigDecimal scaled(String digits, String unit) {
+        if (unit.equals("trieu") || unit.equals("tr")) return new BigDecimal(digits.replace(',', '.')).multiply(BigDecimal.valueOf(1_000_000));
+        int separator = Math.max(digits.indexOf('.'), digits.indexOf(','));
+        boolean thousands = separator >= 1 && separator <= 3 && digits.charAt(0) != '0' && digits.length() - separator - 1 == 3;
+        String number = thousands ? digits.substring(0, separator) + digits.substring(separator + 1) : digits.replace(',', '.');
+        return new BigDecimal(number).multiply(BigDecimal.valueOf(1_000));
+    }
     /** Every amount in a normalized span in order; null when one of them is malformed. */
     public static List<BigDecimal> amounts(String normalizedSpan) {
         String grammar;
@@ -144,8 +156,7 @@ public final class PriceExpressions {
                 amount = new BigDecimal(digits.replaceAll("[.,]", ""));
             } else {
                 if (!digits.matches("[0-9]{1,9}(?:[.,][0-9]{1,3})?")) return null;
-                amount = new BigDecimal(digits.replace(',', '.')).multiply(switch (unit) {
-                    case "trieu", "tr" -> BigDecimal.valueOf(1_000_000); default -> BigDecimal.valueOf(1_000); });
+                amount = scaled(digits, unit);
             }
             result.add(amount);
         }
