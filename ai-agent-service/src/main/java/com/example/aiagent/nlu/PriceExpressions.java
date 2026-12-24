@@ -278,6 +278,21 @@ public final class PriceExpressions {
         if (text.startsWith("cho ")) return Character.isDigit(text.charAt(4)) || text.startsWith("mot ", 4) || text.startsWith("moi ", 4); // "cho" is also "chỗ"
         return oneNight(text) || AFTER_PRICE.stream().anyMatch(word -> text.startsWith(word) && (text.length() == word.length() || !Character.isLetterOrDigit(text.charAt(word.length()))));
     }
+    /**
+     * {@link #endsPrice}, and the "moi" after the price is "mỗi" ("1 triệu 5 mỗi đêm"), not "mới" ("1 triệu, năm mới này"). Without
+     * accents it must be "moi dem", "moi phong" or "moi ngay". Used where a digit after the millions is read; the checks that only ask
+     * (the fast path, {@link #unreadTail}) keep the wider rule, so such a sentence is never read as the millions alone.
+     */
+    static boolean endsTenth(String rest) {
+        if (!endsPrice(rest)) return false;
+        String text = Normalizer.normalize(rest, Normalizer.Form.NFC).toLowerCase(Locale.ROOT).stripLeading();
+        if (text.startsWith("/")) text = text.substring(1);
+        var words = new StringTokenizer(text, " \t\n,.;:!?/");
+        String word = words.hasMoreTokens() ? words.nextToken() : "";
+        if (VietnameseParser.normalize(word).equals("cho") && words.hasMoreTokens()) word = words.nextToken();
+        if (word.equals("mỗi") || !VietnameseParser.normalize(word).equals("moi")) return true;
+        return !word.equals("mới") && words.hasMoreTokens() && List.of("dem", "phong", "ngay").contains(VietnameseParser.normalize(words.nextToken()));
+    }
     /** Words that start no counted noun: a number word before one of them is left over from the price ("mot trieu nam nha/dem"). */
     private static final Set<String> NO_NOUN = Set.of("nha", "nhe", "nhi", "a", "ha", "ruoi", "do", "co", "gan", "va", "voi", "hoac", "view");
     private static boolean stopsNumber(String rest) {

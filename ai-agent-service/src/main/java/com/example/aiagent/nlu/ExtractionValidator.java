@@ -592,13 +592,13 @@ public final class ExtractionValidator {
     private record PriceText(String raw, String normalized, String gluedOnly, String numbers, boolean accented) {
         static PriceText of(String utterance) {
             boolean accented = PriceExpressions.accented(utterance);
-            String raw = shortMillions(utterance, accented, PriceExpressions::endsPrice);
+            String raw = shortMillions(utterance, accented, PriceExpressions::endsTenth);
             return new PriceText(raw, normalize(raw), normalize(shortMillions(utterance)), normalize(PriceExpressions.withoutApproximateWord(raw)), accented);
         }
         /** The normalized span, with "1 triệu 5" as 1,5 triệu when the sentence has it so. */
         String span(String span) {
             // First as if the span stopped right after the digit; then, for "từ 1 triệu tư đến hai triệu năm mươi nghìn", by its own words.
-            for (java.util.function.Predicate<String> ends : List.<java.util.function.Predicate<String>>of(rest -> true, PriceExpressions::endsPrice)) {
+            for (java.util.function.Predicate<String> ends : List.<java.util.function.Predicate<String>>of(rest -> true, PriceExpressions::endsTenth)) {
                 String spoken = normalize(shortMillions(span, accented, ends));
                 if (normalized.contains(spoken)) return spoken;
             }
