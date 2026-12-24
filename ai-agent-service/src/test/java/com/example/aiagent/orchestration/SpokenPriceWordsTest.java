@@ -110,7 +110,7 @@ class SpokenPriceWordsTest {
         assertThat(values(h.criteria("near"))).isEqualTo(Map.of("minPrice", "1600000", "maxPrice", "2400000"));
     }
     @ParameterizedTest @CsvSource(delimiter = '|', value = {"hai triệu|2000000", "chín triệu|9000000", "mười triệu|10000000", "tám trăm nghìn|800000", "chín trăm nghìn|900000", "hai triệu rưỡi|2500000",
-            "một triệu hai trăm nghìn|1200000", "hai triệu hai trăm năm mươi nghìn|2250000", "hai mươi tư triệu|24000000"})
+            "một triệu hai trăm nghìn|1200000", "hai triệu hai trăm năm mươi nghìn|2250000", "hai triệu tư|2400000", "hai mươi tư triệu|24000000"})
     void anApproximatePriceInWordsIsReadByTheValidator(String text, long amount) {
         var range = PriceExpressions.range(BigDecimal.valueOf(amount));
         for (String span : List.of("tầm " + text, "tầm " + text + "/đêm")) {
@@ -121,7 +121,7 @@ class SpokenPriceWordsTest {
     }
     /** Trap 7: a count the model leaves out is asked, as in digits. */
     @ParameterizedTest @ValueSource(strings = {"tối đa 800 nghìn hai phòng mỗi đêm", "tối đa hai trăm nghìn hai mươi phòng mỗi đêm", "tối đa 2 triệu/đêm từ hai phòng", "tối đa 2 triệu/đêm dịp lễ ba người lớn", "tối đa 2 triệu/đêm, tầm hai phòng",
-            "từ hai triệu/đêm, hai phòng", "ba người lớn, tối đa 2 triệu 200 ngàn/đêm", "tối đa 2tr200k/đêm hai phòng", "hai phòng, tầm hai triệu hai trăm nghìn/đêm"})
+            "từ hai triệu/đêm, hai phòng", "hai phòng, tối đa 2 triệu tư/đêm", "ba người lớn, tối đa 2 triệu 200 ngàn/đêm", "tối đa 2tr200k/đêm hai phòng", "hai phòng, tầm hai triệu hai trăm nghìn/đêm"})
     void aCountInWordsLeftOutIsRefused(String text) {
         if (text.contains("tầm hai triệu")) {
             String near = "tầm hai triệu hai trăm nghìn/đêm";
@@ -172,5 +172,118 @@ class SpokenPriceWordsTest {
         }
         assertThat(wrong).as(same + " same, " + asked + " asked, " + threw + " threw").isEmpty();
         assertThat(same).as(asked + " asked, " + threw + " threw").isGreaterThan(4_500);
+    }
+
+    // ------------------------------------------------------------------ H
+    @ParameterizedTest @ValueSource(strings = {"tối đa 1 triệu tư/đêm", "tối đa một triệu tư/đêm", "từ 1 triệu tư/đêm", "từ 1 triệu tư đến 2 triệu tư/đêm", "tối đa 800 nghìn tư/đêm", "tối đa 1 triệu tư nha, mỗi đêm",
+            "tối đa 1 triệu tư hai phòng mỗi đêm", "tối đa 1 triệu tư 2 phòng mỗi đêm", "mỗi đêm từ 1 triệu tư đến 8/12/2026", "tối đa 1 triệu hai một phòng một đêm", "tối đa một triệu hai/đêm"})
+    void theFastPathAsksASpokenTail(String text) {
+        for (String sentence : List.of("Tìm " + HUE + text, ascii("Tìm " + HUE + text))) {
+            assertThat(fast(sentence)).as(sentence).isEqualTo("ASK");
+            var id = "h" + sentence.hashCode();
+            assertThat(h.deterministic(id, sentence).answer().category()).isEqualTo("NLU_CLARIFICATION");
+            assertThat(h.criteria(id)).isEmpty();
+        }
+    }
+    @ParameterizedTest @CsvSource(delimiter = '|', value = {"tối đa 1 triệu/đêm từ 5/12/2026|{checkIn=2026-12-05, maxPrice=1000000}", "tối đa 2 triệu/đêm từ ngày mai|{checkIn=2026-11-21, maxPrice=2000000}",
+            "mỗi đêm tối đa 1 triệu từ 5/12/2026|{checkIn=2026-12-05, maxPrice=1000000}", "mỗi đêm tối đa 1 triệu từ ngày 5/12/2026|{checkIn=2026-12-05, maxPrice=1000000}",
+            "mỗi đêm tối đa 1 triệu từ 2 phòng|{maxPrice=1000000, rooms=2}"})
+    void fromAfterAPriceIsNotFour(String text, String expected) {
+        assertThat(fast("Tìm " + HUE + text)).isEqualTo(expected);
+        if (!text.contains("từ 2")) assertThat(fast(ascii("Tìm " + HUE + text))).isEqualTo(expected);
+    }
+    @Test void theTableOfFaultHEndsInTheCriteriaThroughTheModel() {
+        for (var e : Map.of("tối đa 1 triệu tư/đêm", 1_400_000L, "tối đa một triệu tư/đêm", 1_400_000L, "tối đa một triệu năm/đêm", 1_500_000L, "tối đa một triệu 5/đêm", 1_500_000L, "tối đa một triệu hai/đêm", 1_200_000L).entrySet()) {
+            String id = "m" + e.getKey().hashCode();
+            h.model(id, HUE + e.getKey(), draft(price("MAX", e.getKey(), e.getValue())));
+            assertThat(values(h.criteria(id))).as(e.getKey()).isEqualTo(Map.of("maxPrice", "" + e.getValue()));
+            h.model(id + "x", HUE + e.getKey(), draft(price("MAX", e.getKey(), 1_000_000)));
+            assertThat(h.criteria(id + "x")).as(e.getKey()).isEmpty();
+        }
+    }
+    /** X up to 30 (all of 1–30 were run once, see the report), Y 2–9, digits and words, with and without accents, every kind of price and every way a price ends. */
+    @Test void everySpokenTailIsReadByTheValidatorAndAskedByTheFastPath() {
+        record Kind(String kind, String word, String link) {}
+        var kinds = List.of(new Kind("MAX", "tối đa ", null), new Kind("MAX", "dưới ", null), new Kind("MIN", "từ ", null), new Kind("MIN", "tối thiểu ", null), new Kind("APPROXIMATE", "tầm ", null), new Kind("RANGE", "từ ", " đến "));
+        var ends = List.of("/đêm", " mỗi đêm", " một đêm", " một phòng một đêm", "/đêm, 2 phòng");
+        var bad = IntStream.of(1, 2, 4, 5, 10, 15, 21, 24, 30).parallel().boxed().flatMap(x -> {
+            var out = new ArrayList<String>();
+            for (int y = 2; y <= 9; y++) for (boolean xWords : new boolean[]{false, true}) for (String tail : y == 4 ? List.of("bốn", "tư") : List.of(UNITS.get(y))) for (var kind : kinds) for (String end : ends) for (boolean plain : new boolean[]{false, true}) {
+                long v = x * 1_000_000L + y * 100_000L, head = x * 1_000_000L;
+                String text = kind.word() + (xWords ? words(x) : x) + " triệu " + tail + (kind.link() == null ? "" : kind.link() + (xWords ? words(x + 1) : x + 1) + " triệu " + tail);
+                boolean rooms = end.endsWith("2 phòng"); String span = text + (rooms ? "/đêm" : end), sentence = HUE + text + end;
+                if (plain) { if (kind.kind().equals("APPROXIMATE") && xWords) continue; /* "tam hai trieu" may be 8–2 or 82: not told apart without accents */ span = ascii(span); sentence = ascii(sentence); }
+                String slots = rooms ? slot("rooms", "2", plain ? "2 phong" : "2 phòng") : "";
+                var applied = new TreeMap<String, String>(); if (rooms) applied.put("rooms", "2");
+                var near = PriceExpressions.range(BigDecimal.valueOf(v));
+                switch (kind.kind()) { case "MAX" -> applied.put("maxPrice", "" + v); case "MIN" -> applied.put("minPrice", "" + v);
+                    case "RANGE" -> { applied.put("minPrice", "" + v); applied.put("maxPrice", "" + (v + 1_000_000)); } default -> { applied.put("minPrice", near.min().toPlainString()); applied.put("maxPrice", near.max().toPlainString()); } }
+                for (boolean right : new boolean[]{true, false}) {
+                    long a = right ? v : head; String json = draftWith(slots, kind.link() == null ? price(kind.kind(), span, a) : price(kind.kind(), span, a, a + 1_000_000));
+                    if (plain) json = json.replace("\"span\":\"Huế\"", "\"span\":\"hue\"");
+                    String got;
+                    try { var o = validate(json, sentence); got = o.kind() == ExtractionValidator.Kind.ACCEPTED ? values(o.patch()).toString() : "ASK"; } catch (IllegalArgumentException e) { got = "THROW"; }
+                    if (!got.equals(right ? applied.toString() : "ASK")) out.add((right ? "right " : "head ") + sentence + " [" + span + "] -> " + got);
+                }
+                String read = fast((plain ? "tim " : "Tìm ") + sentence);
+                if (!read.equals("ASK")) out.add("fast " + sentence + " -> " + read);
+            }
+            return out.stream();
+        }).toList();
+        assertThat(bad.stream().limit(40).toList()).as(bad.size() + " wrong").isEmpty();
+    }
+    /** Traps 2–4 and 6: the word belongs to what follows, also when the model cuts its span after it. */
+    @ParameterizedTest @CsvSource(delimiter = '|', value = {"hai phòng|rooms|2|2", "bốn sao|starRatings|[4]|[4]", "hai người lớn|adults|2|2", "hai trẻ em|children|2|2"})
+    void aWordOfACountIsNotPartOfTheAmount(String count, String field, String value, String applied) {
+        for (String sentence : List.of(HUE + "mỗi đêm tối đa 1 triệu " + count, HUE + "tối đa 1 triệu " + count + " mỗi đêm", HUE + "mỗi đêm tối đa một triệu " + count))
+            for (String cut : List.of("", " " + count.split(" ")[0])) {
+                String span = (sentence.contains("một triệu") ? "tối đa một triệu" : "tối đa 1 triệu") + cut;
+                accepted(sentence, draftWith(slot(field, value, count), price("MAX", span, 1_000_000)), Map.of("maxPrice", "1000000", field, applied));
+                refused(sentence, draftWith(slot(field, value, count), price("MAX", span, count.startsWith("bốn") ? 1_400_000 : 1_200_000)));
+            }
+    }
+    @ParameterizedTest @ValueSource(strings = {"mỗi đêm tối đa 1 triệu ba đêm", "mỗi đêm tối đa 1 triệu năm 2026", "mỗi đêm tối đa 1 triệu năm đêm", "mỗi đêm tối đa 1 triệu từ 5/12/2026", "mỗi đêm từ 1 triệu tư đến 8/12/2026",
+            "mỗi đêm tối đa 1 triệu tư nhân", "mỗi đêm tối đa 1 triệu từ", "tối đa 1 triệu một/đêm", "tối đa 1 triệu một đêm", "tối đa 1 triệu một phòng mỗi đêm", "tối đa 1 triệu, đường 4, mỗi đêm", "tối đa 1 triệu/đêm, phòng tư nhân", "tối đa 1 triệu/đêm, riêng tư", "tối đa 1 triệu/đêm thứ tư"})
+    void aWordThatIsNotATenthIsNeverApplied(String text) {
+        // without accents "1 trieu tu" at the end of the sentence is "1 triệu tư" (rule 3)
+        for (String sentence : text.endsWith("từ") ? List.of(HUE + text) : List.of(HUE + text, ascii(HUE + text))) for (String cut : List.of("1 triệu", "1 triệu ba", "1 triệu năm", "1 triệu từ", "1 triệu tư", "1 triệu một"))
+            for (String way : List.of("MAX|tối đa ", "MIN|từ ")) for (long guess : new long[]{1_300_000, 1_400_000, 1_500_000, 1_100_000}) {
+                String span = way.substring(4) + cut;
+                refused(sentence, draft(price(way.substring(0, 3), sentence.contains("ế") ? span : ascii(span), guess)).replace("\"span\":\"Huế\"", sentence.contains("ế") ? "\"span\":\"Huế\"" : "\"span\":\"hue\""));
+            }
+        assertThat(fast("Tìm " + HUE + text)).doesNotContain("Price=11").doesNotContain("Price=13").doesNotContain("Price=14").doesNotContain("Price=15");
+    }
+    @ParameterizedTest @ValueSource(strings = {"1 triệu một đêm", "1 triệu một phòng một đêm", "1 triệu một/đêm", "một triệu một đêm"})
+    void oneIsTheUnitOfThePrice(String text) {
+        accepted(HUE + "tối đa " + text, draft(price("MAX", "tối đa " + text, 1_000_000)), Map.of("maxPrice", "1000000"));
+        assertThat(fast("Tìm " + HUE + "tối đa " + text)).doesNotContain("Price=11");
+    }
+    /** A tenth next to a full amount: only the first "triệu" is followed by a tenth. */
+    @ParameterizedTest @CsvSource(delimiter = '|', value = {"từ chín triệu tám đến mười triệu năm mươi ngàn|9800000|10050000", "từ tám triệu hai trăm năm mươi nghìn đến 28 triệu tư|8250000|28400000"})
+    void aTenthAndThousandsInOneRange(String text, long min, long max) {
+        for (String span : List.of(text, text + "/đêm")) accepted(HUE + text + "/đêm", draft(price("RANGE", span, min, max)), Map.of("minPrice", "" + min, "maxPrice", "" + max));
+        refused(HUE + text + "/đêm", draft(price("RANGE", text, min / 1_000_000 * 1_000_000, max / 1_000_000 * 1_000_000)));
+    }
+    /** Rules 3–5: not guessed, and the millions alone are refused. */
+    @ParameterizedTest @ValueSource(strings = {"một triệu một", "một triệu mốt", "một triệu lăm", "một triệu hai trăm", "một triệu năm mươi", "1 triệu hai trăm", "1 triệu tu", "một triệu năm nha", "một triệu tư nha", "1 triệu tư nhé", "một triệu hai rưỡi", "800 nghìn tư", "800 nghìn hai"})
+    void anotherTailIsRefused(String text) {
+        for (String word : List.of("tối đa", "từ", "tầm")) for (String span : List.of(text, text.substring(0, text.indexOf(' ', text.indexOf(' ') + 1)))) for (long guess : new long[]{1_000_000, 1_100_000, 1_200_000, 1_400_000, 1_500_000, 1_050_000, 800_000, 840_000}) {
+            if (text.equals("một triệu một") && guess == 1_000_000) continue; // "một /đêm" is one night, as in digits
+            refused(HUE + word + " " + text + "/đêm", draft(price(word.equals("tối đa") ? "MAX" : word.equals("từ") ? "MIN" : "APPROXIMATE", word + " " + span, guess)));
+        }
+    }
+    /** Trap 10. */
+    @Test void aRelativePriceChangeReadsTheSpokenTail() {
+        var base = SearchCriteriaState.empty().update(OrchestrationTest.patch("{\"cityName\":\"Huế\",\"maxPrice\":3000000}", SearchCriteriaState.Origin.USER_CONFIRMED), CLOCK);
+        record Case(String sentence, String op, String span, long amount, String result) {}
+        for (var c : List.of(new Case("tăng giá tối đa thêm 1 triệu tư", "ADD", "thêm 1 triệu tư", 1_400_000, "4400000"), new Case("tăng giá tối đa thêm 1 triệu tư", "ADD", "thêm 1 triệu tư", 1_000_000, null),
+                new Case("tăng giá tối đa thêm 1 triệu tư", "ADD", "thêm 1 triệu", 1_000_000, null), new Case("giảm giá tối đa một triệu tư", "SUBTRACT", "giảm giá tối đa một triệu tư", 1_400_000, "1600000"),
+                new Case("giảm giá tối đa một triệu tư", "SUBTRACT", "giảm giá tối đa một triệu", 1_000_000, null), new Case("tăng giá tối đa thêm 1 triệu hai phòng", "ADD", "thêm 1 triệu hai", 1_200_000, null),
+                new Case("tăng giá tối đa thêm 1 triệu 200 ngàn", "ADD", "thêm 1 triệu 200 ngàn", 1_200_000, "4200000"), new Case("tăng giá tối đa thêm 1 triệu 200k", "ADD", "thêm 1 triệu 200k", 1_200_000, "4200000"))) {
+            var outcome = ExtractionValidator.validate(HybridExtraction.parseV4("{\"action\":\"CRITERIA\",\"intent\":\"REFINE\",\"operations\":[{\"op\":\"" + c.op() + "\",\"field\":\"maxPrice\",\"amountVnd\":"
+                    + c.amount() + ",\"span\":\"" + c.span() + "\"}]}"), c.sentence(), base, CLOCK);
+            assertThat(outcome.kind()).as(c + " " + outcome.reason()).isEqualTo(c.result() == null ? ExtractionValidator.Kind.REJECTED : ExtractionValidator.Kind.ACCEPTED);
+            if (c.result() != null) assertThat(values(outcome.patch())).as(c.toString()).isEqualTo(Map.of("maxPrice", c.result()));
+        }
     }
 }

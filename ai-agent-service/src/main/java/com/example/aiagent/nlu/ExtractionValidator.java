@@ -468,7 +468,7 @@ public final class ExtractionValidator {
         // v5: last, so the more specific reasons above keep their codes; an otherwise valid draft never drops a number.
         // v6 (decision 08/12/2026, HOLD5-027): nor a date/time phrase, checked on the same uncovered text.
         var covered = covered(sentence, spans);
-        if (unreportedNumber(sentence, covered) || v4 && unreportedCount(sentence, covered, PriceExpressions.millionsWithNganOrK(sentence)
+        if (unreportedNumber(sentence, covered) || v4 && unreportedCount(sentence, covered, spokenTenths(maskedUtterance) || PriceExpressions.millionsWithNganOrK(sentence)
                 || PriceExpressions.approximateInWords(maskedUtterance))) return Outcome.rejected("UNREPORTED_NUMBER");
         if (unreportedDate(sentence, covered)) return Outcome.rejected(UNREPORTED_DATE);
         try { criteria.update(patch, clock); }
@@ -543,30 +543,66 @@ public final class ExtractionValidator {
     /**
      * v4 group A: the spoken short form "1tr2" / "2tr5" / "1tr25" (X triệu + one or two decimal digits), read only inside the v4
      * price check. The shared price grammar (and so DETERMINISTIC) is unchanged; a three-digit tail ("1tr250") stays unread.
-     * "1 triệu 5" (one digit 1-9 after a space, group 3) is 1,5 triệu too, but only where the sentence ends the price after it.
+     * "1 triệu 5" (one digit 1-9 after a space, group 3) is 1,5 triệu too, but only where the sentence ends the price after it; so
+     * is one digit word but "một" ("1 triệu tư", "một triệu hai"), also after millions in words (no group 1).
      */
-    private static final Pattern SHORT_MILLION = Pattern.compile("(?iu)(?<![0-9.,])([0-9]{1,3}) ?(?:tr|triệu|trieu)(?:([0-9]{1,2})|\\s+([1-9]))(?![\\p{L}\\p{N}])(?!\\s*(?:nghìn|nghin|ngàn|ngan|k)(?![\\p{L}\\p{N}]))");
-    static String shortMillions(String text) { return shortMillions(text, rest -> false); }
-    /** @param spoken given the text after "1 triệu 5": does the price end there? */
-    private static String shortMillions(String text, java.util.function.Predicate<String> spoken) {
+    private static final Map<String, Integer> TENTHS = new TreeMap<>(Map.ofEntries(Map.entry("hai", 2), Map.entry("ba", 3), Map.entry("bốn", 4), Map.entry("bon", 4),
+            Map.entry("tư", 4), Map.entry("tu", 4), Map.entry("năm", 5), Map.entry("nam", 5), Map.entry("sáu", 6), Map.entry("sau", 6), Map.entry("bảy", 7), Map.entry("bẩy", 7),
+            Map.entry("bay", 7), Map.entry("tám", 8), Map.entry("tam", 8), Map.entry("chín", 9), Map.entry("chin", 9)));
+    private static final Pattern SHORT_MILLION = Pattern.compile("(?iu)(?:(?<![0-9.,])([0-9]{1,3}) ?(?:tr|triệu|trieu)|(?<=\\p{L}\\s)(?:triệu|trieu))(?:([0-9]{1,2})|\\s+([1-9]|"
+            + String.join("|", TENTHS.keySet()) + "))(?![\\p{L}\\p{N}])(?!\\s*(?:nghìn|nghin|ngàn|ngan|k)(?![\\p{L}\\p{N}]))");
+    static String shortMillions(String text) { return shortMillions(text, false, rest -> false); }
+    /** The sentence has a price with a digit word after the millions, which the fast path does not read ("1 triệu hai một phòng"). */
+    static boolean spokenTenths(String utterance) {
+        String text = java.text.Normalizer.normalize(utterance, java.text.Normalizer.Form.NFC);
+        return SHORT_MILLION.matcher(text).results().anyMatch(m -> m.group(3) != null && !Character.isDigit(m.group(3).charAt(0)) && PriceExpressions.endsPrice(text.substring(m.end())));
+    }
+    /**
+     * @param accented the sentence is typed with accents: a digit word counts only with its own ("tư" is four, a bare "tu" is not)
+     * @param spoken given the text after "1 triệu 5": does the price end there?
+     */
+    private static String shortMillions(String text, boolean accented, java.util.function.Predicate<String> spoken) {
         if (text == null) return null;
         String nfc = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFC);
-        return SHORT_MILLION.matcher(nfc).replaceAll(m -> m.group(2) != null ? m.group(1) + "," + m.group(2) + " triệu"
-                : spoken.test(nfc.substring(m.end())) ? m.group(1) + "," + m.group(3) + " triệu" : Matcher.quoteReplacement(m.group()));
+        var out = new StringBuilder(); int copied = 0;
+        for (var m = SHORT_MILLION.matcher(nfc); m.find(); ) {
+            String millions = m.group(1), tenths = m.group(2); int from = m.start();
+            if (tenths == null && spoken.test(nfc.substring(m.end()))) tenths = tenth(m.group(3), accented);
+            if (tenths == null) continue;
+            if (millions == null) { // in words, which may start before the match: "hai mươi | triệu tư"
+                from = PriceExpressions.numberBefore(nfc, m.start());
+                var number = from < copied || m.group(2) != null ? OptionalInt.empty() : VietnameseNumbers.read(VietnameseParser.normalize(nfc.substring(from, m.start())));
+                if (number.isEmpty()) continue;
+                millions = "" + number.getAsInt();
+            }
+            out.append(nfc, copied, from).append(millions).append(',').append(tenths).append(" triệu");
+            copied = m.end();
+        }
+        return out.append(nfc.substring(copied)).toString();
+    }
+    private static String tenth(String word, boolean accented) {
+        if (Character.isDigit(word.charAt(0))) return word;
+        String lower = word.toLowerCase(Locale.ROOT);
+        return accented && !lower.equals("hai") && !lower.equals("ba") && lower.equals(VietnameseParser.normalize(lower)) ? null : "" + TENTHS.get(lower);
     }
     /**
      * The sentence as the v4 price checks read it. A model may cut its span after "1 triệu 2" of "1 triệu 2 người lớn", so the
      * sentence alone decides whether the 2 belongs to the amount, and a span is read as the sentence is.
      */
-    private record PriceText(String raw, String normalized, String gluedOnly, String numbers) {
+    private record PriceText(String raw, String normalized, String gluedOnly, String numbers, boolean accented) {
         static PriceText of(String utterance) {
-            String raw = shortMillions(utterance, PriceExpressions::endsPrice);
-            return new PriceText(raw, normalize(raw), normalize(shortMillions(utterance)), normalize(PriceExpressions.withoutApproximateWord(raw)));
+            boolean accented = PriceExpressions.accented(utterance);
+            String raw = shortMillions(utterance, accented, PriceExpressions::endsPrice);
+            return new PriceText(raw, normalize(raw), normalize(shortMillions(utterance)), normalize(PriceExpressions.withoutApproximateWord(raw)), accented);
         }
         /** The normalized span, with "1 triệu 5" as 1,5 triệu when the sentence has it so. */
         String span(String span) {
-            String spoken = normalize(shortMillions(span, rest -> true));
-            return normalized.contains(spoken) ? spoken : normalize(shortMillions(span));
+            // First as if the span stopped right after the digit; then, for "từ 1 triệu tư đến hai triệu năm mươi nghìn", by its own words.
+            for (java.util.function.Predicate<String> ends : List.<java.util.function.Predicate<String>>of(rest -> true, PriceExpressions::endsPrice)) {
+                String spoken = normalize(shortMillions(span, accented, ends));
+                if (normalized.contains(spoken)) return spoken;
+            }
+            return normalize(shortMillions(span));
         }
         /**
          * A number of the price that no amount reads: a tail of an amount ("1 triệu 50/đêm"), "1 triệu 5" cut to "1 triệu", or any
@@ -576,7 +612,7 @@ public final class ExtractionValidator {
             String text = normalized, grammar = numbers;
             int from = text.indexOf(priceSpan);
             if (from < 0) { if (gluedOnly.contains(priceSpan)) return true; text = grammar = priceSpan; from = 0; }
-            if (PriceExpressions.unreadTail(grammar)) return true;
+            if (PriceExpressions.unreadTail(grammar) || accented && PriceExpressions.digitWordAfterAmount(raw)) return true;
             var read = new boolean[text.length()];
             PriceExpressions.markAmounts(text, read);
             var range = SHARED_UNIT_RANGE.matcher(text);
@@ -990,7 +1026,7 @@ public final class ExtractionValidator {
     }
     /**
      * A count in words outside every reported span, in a sentence whose number words or price were not read before ("800 nghìn hai
-     * phòng"). In any other sentence such a count is still not checked (known, Docs AI_AGENT_PHASE10_SPOKEN_PRICE_V1).
+     * phòng", "1 triệu tư, hai phòng"). In any other sentence such a count is still not checked (known, Docs AI_AGENT_PHASE10_SPOKEN_PRICE_V1).
      */
     private static boolean unreportedCount(String sentence, boolean[] covered, boolean spokenPrice) {
         for (int[] count : VietnameseNumbers.countsOnceRefused(sentence, spokenPrice)) for (int i = count[0]; i < count[1]; i++) if (!covered[i]) return true;
