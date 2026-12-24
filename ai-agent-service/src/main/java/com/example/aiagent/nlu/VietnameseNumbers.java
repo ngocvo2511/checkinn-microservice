@@ -23,6 +23,11 @@ final class VietnameseNumbers {
         int value = integer(m.group(1));
         return m.find() ? OptionalInt.empty() : OptionalInt.of(value);
     }
+    /** One word of a number: digits, a number word but "khong" (mostly the question word), or the "tu" of "mot trieu tu". */
+    static boolean numberToken(String word) {
+        return !word.isEmpty() && (word.chars().allMatch(c -> c >= '0' && c <= '9') || !word.equals("khong") && DIGITS.containsKey(word)
+                || List.of("tu", "lam", "muoi", "tram", "le", "linh").contains(word));
+    }
     static int integer(String value) {
         if (value.matches("[0-9]{1,4}")) return Integer.parseInt(value);
         var parts = value.split(" (?:nghin|ngan) ", -1);

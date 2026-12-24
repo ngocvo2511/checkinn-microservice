@@ -424,7 +424,7 @@ public final class ExtractionValidator {
                 if (at < 0) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
                 priceText = priceText.substring(0, at) + " " + priceText.substring(at + op.span().length());
             }
-            String priceRejection = v4 ? pricesV4(draft.v4().price(), priceText, normalize(priceText), patch) : prices(draft, maskedUtterance, sentence, patch);
+            String priceRejection = v4 ? pricesV4(draft.v4().price(), priceText, otherThan(ReportedSpans.Source.PRICE, spans), patch) : prices(draft, maskedUtterance, sentence, patch);
             if (priceRejection != null) return Outcome.rejected(priceRejection);
             // Stay: dates are computed by code from the span; a model date must agree.
             // v6 (ADV6-011): a day phrase right after an accommodation noun may be the hotel's name; never read as the stay.
@@ -456,7 +456,7 @@ public final class ExtractionValidator {
                 if (stay.checkOut() != null) patch.put("checkOut", new SearchCriteriaState.Slot(JSON.getNodeFactory().textNode(stay.checkOut().toString()), origin));
                 else if (criteria.confirmed("checkOut") != null && criteria.slots().containsKey("checkOut")) patch.put("checkOut", criteria.slots().get("checkOut"));
             }
-            if (v4) { String rejection = operations(draft.v4().operations(), criteria, patch); if (rejection != null) return Outcome.rejected(rejection); }
+            if (v4) { String rejection = operations(draft.v4().operations(), PriceText.of(maskedUtterance), otherThan(ReportedSpans.Source.OPERATION, spans), criteria, patch); if (rejection != null) return Outcome.rejected(rejection); }
             if (patch.containsKey("cityName") && criteria.confirmed("hotelName") != null && !patch.containsKey("hotelName")
                     && !Objects.equals(criteria.confirmed("cityName"), patch.get("cityName").value())) return Outcome.rejected("HOTEL_CITY_CONFLICT");
         } catch (IllegalArgumentException | DateTimeException | ArithmeticException invalid) { return Outcome.rejected("INVALID_VALUE"); }
@@ -541,12 +541,67 @@ public final class ExtractionValidator {
     /**
      * v4 group A: the spoken short form "1tr2" / "2tr5" / "1tr25" (X triệu + one or two decimal digits), read only inside the v4
      * price check. The shared price grammar (and so DETERMINISTIC) is unchanged; a three-digit tail ("1tr250") stays unread.
+     * "1 triệu 5" (one digit 1-9 after a space, group 3) is 1,5 triệu too, but only where the sentence ends the price after it.
      */
-    private static final Pattern SHORT_MILLION = Pattern.compile("(?iu)(?<![0-9.,])([0-9]{1,3}) ?(?:tr|triệu|trieu)([0-9]{1,2})(?![\\p{L}\\p{N}])");
-    static String shortMillions(String text) { return text == null ? null : SHORT_MILLION.matcher(text).replaceAll("$1,$2 triệu"); }
-    private static String pricesV4(HybridExtraction.PriceDraft price, String maskedUtterance, String sentence, Map<String, SearchCriteriaState.Slot> patch) {
-        maskedUtterance = shortMillions(maskedUtterance); sentence = normalize(maskedUtterance);
-        if (price != null) price = new HybridExtraction.PriceDraft(price.kind(), shortMillions(price.span()), price.amounts());
+    private static final Pattern SHORT_MILLION = Pattern.compile("(?iu)(?<![0-9.,])([0-9]{1,3}) ?(?:tr|triệu|trieu)(?:([0-9]{1,2})|\\s+([1-9]))(?![\\p{L}\\p{N}])");
+    static String shortMillions(String text) { return shortMillions(text, rest -> false); }
+    /** @param spoken given the text after "1 triệu 5": does the price end there? */
+    private static String shortMillions(String text, java.util.function.Predicate<String> spoken) {
+        if (text == null) return null;
+        String nfc = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFC);
+        return SHORT_MILLION.matcher(nfc).replaceAll(m -> m.group(2) != null ? m.group(1) + "," + m.group(2) + " triệu"
+                : spoken.test(nfc.substring(m.end())) ? m.group(1) + "," + m.group(3) + " triệu" : Matcher.quoteReplacement(m.group()));
+    }
+    /**
+     * The sentence as the v4 price checks read it. A model may cut its span after "1 triệu 2" of "1 triệu 2 người lớn", so the
+     * sentence alone decides whether the 2 belongs to the amount, and a span is read as the sentence is.
+     */
+    private record PriceText(String raw, String normalized, String gluedOnly) {
+        static PriceText of(String utterance) {
+            String raw = shortMillions(utterance, PriceExpressions::endsPrice);
+            return new PriceText(raw, normalize(raw), normalize(shortMillions(utterance)));
+        }
+        /** The normalized span, with "1 triệu 5" as 1,5 triệu when the sentence has it so. */
+        String span(String span) {
+            String spoken = normalize(shortMillions(span, rest -> true));
+            return normalized.contains(spoken) ? spoken : normalize(shortMillions(span));
+        }
+        /**
+         * A number of the price that no amount reads: a tail of an amount ("1 triệu 50/đêm"), "1 triệu 5" cut to "1 triệu", or any
+         * number inside the price span but the price unit ("1 phòng", "1 đêm") and what the draft reports as something else.
+         */
+        boolean unreadNumber(String priceSpan, List<String> otherSpans) {
+            String text = normalized;
+            int from = text.indexOf(priceSpan);
+            if (from < 0) { if (gluedOnly.contains(priceSpan)) return true; text = priceSpan; from = 0; }
+            if (PriceExpressions.unreadTail(text)) return true;
+            var read = new boolean[text.length()];
+            PriceExpressions.markAmounts(text, read);
+            var range = SHARED_UNIT_RANGE.matcher(text);
+            while (range.find()) Arrays.fill(read, range.start(), range.end(), true);
+            for (String other : otherSpans) {
+                String reported = span(other);
+                if (!reported.isEmpty()) for (int at = text.indexOf(reported); at >= 0; at = text.indexOf(reported, at + 1)) Arrays.fill(read, at, at + reported.length(), true);
+            }
+            var number = DIGITS.matcher(text);
+            while (number.find()) {
+                if (number.end() <= from || number.start() >= from + priceSpan.length() || read[number.start()]) continue;
+                if (!number.group().equals("1") || !text.startsWith(" phong", number.end()) && !text.startsWith(" dem", number.end())) return true;
+            }
+            return false;
+        }
+    }
+    /** The reported spans that are not a price, for {@link PriceText#unreadNumber}. */
+    private static List<String> otherThan(ReportedSpans.Source source, ReportedSpans spans) {
+        return spans.texts(EnumSet.complementOf(EnumSet.of(source))).toList();
+    }
+    private static String pricesV4(HybridExtraction.PriceDraft price, String utterance, List<String> otherSpans, Map<String, SearchCriteriaState.Slot> patch) {
+        var text = PriceText.of(utterance);
+        String rejection = pricesV4(price, text, patch);
+        return rejection != null || price == null ? rejection : text.unreadNumber(text.span(price.span()), otherSpans) ? "NUMBER_MISMATCH" : null;
+    }
+    private static String pricesV4(HybridExtraction.PriceDraft price, PriceText text, Map<String, SearchCriteriaState.Slot> patch) {
+        String maskedUtterance = text.raw(), sentence = text.normalized();
         var approximates = PriceExpressions.approximate(maskedUtterance);
         if (price == null) {
             var stated = PriceExpressions.amounts(sentence);
@@ -554,7 +609,7 @@ public final class ExtractionValidator {
         }
         if (PriceExpressions.hedgedDirection(maskedUtterance)) return "PRICE_CONFLICT";
         if (!PER_NIGHT.matcher(sentence).find()) return "PRICE_SCOPE";
-        String span = normalize(price.span());
+        String span = text.span(price.span());
         var amounts = price.amounts();
         switch (price.kind()) {
             case APPROXIMATE -> {
@@ -648,14 +703,14 @@ public final class ExtractionValidator {
      * v4 relative changes, computed from the current criteria: the number N is read back from the span; a missing base value
      * asks again; results go through the same criteria validation as any patch (StayLimits, occupancy bounds, prices).
      */
-    private static String operations(List<HybridExtraction.Operation> operations, SearchCriteriaState criteria, Map<String, SearchCriteriaState.Slot> patch) {
+    private static String operations(List<HybridExtraction.Operation> operations, PriceText text, List<String> otherSpans, SearchCriteriaState criteria, Map<String, SearchCriteriaState.Slot> patch) {
         var touched = new HashSet<String>();
         for (var op : operations) {
             String span = VietnameseNumbers.normalizeGrammar(normalize(op.span()));
             if (!touched.add(op.field())) return "OPERATION_CONFLICT";
             switch (op.op()) {
                 case ADD, SUBTRACT -> {
-                    if (op.amountVnd() != null) { String rejection = priceOperation(op, criteria, patch); if (rejection != null) return rejection; continue; }
+                    if (op.amountVnd() != null) { String rejection = priceOperation(op, text, otherSpans, criteria, patch); if (rejection != null) return rejection; continue; }
                     int n = op.field().equals("nights") ? operationNumber(span, "dem") : spanNumber(span);
                     if (n != op.amount()) return "NUMBER_MISMATCH";
                     int sign = op.op() == HybridExtraction.Op.ADD ? 1 : -1;
@@ -774,10 +829,10 @@ public final class ExtractionValidator {
      * value: no base asks again, the result must stay positive and min ≤ max (criteria validation), and a maxPrice change keeps
      * the R128 referencePriceExclusive marker.
      */
-    private static String priceOperation(HybridExtraction.Operation op, SearchCriteriaState criteria, Map<String, SearchCriteriaState.Slot> patch) {
-        String span = normalize(shortMillions(op.span()));
+    private static String priceOperation(HybridExtraction.Operation op, PriceText text, List<String> otherSpans, SearchCriteriaState criteria, Map<String, SearchCriteriaState.Slot> patch) {
+        String span = text.span(op.span());
         var amount = PriceExpressions.money(span);
-        if (amount == null || amount.compareTo(op.amountVnd()) != 0) return "NUMBER_MISMATCH";
+        if (amount == null || amount.compareTo(op.amountVnd()) != 0 || text.unreadNumber(span, otherSpans)) return "NUMBER_MISMATCH";
         boolean up = PRICE_UP.matcher(span).find(), down = PRICE_DOWN.matcher(span).find();
         if (up == down || (op.op() == HybridExtraction.Op.ADD) != up || PRICE_TO.matcher(span).find()) return "PRICE_DIRECTION";
         if (patch.containsKey(op.field())) return "OPERATION_CONFLICT";
