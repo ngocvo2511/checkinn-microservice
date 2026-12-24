@@ -161,8 +161,10 @@ public final class PriceExpressions {
         if (!Character.isLetterOrDigit(first)) return ",.;:!?)]\"”’'…(".indexOf(first) >= 0 && (text.length() == 1 || !Character.isDigit(text.charAt(1)));
         if (text.startsWith("den ") || text.startsWith("toi ")) return startsWithAmount(text.substring(4));
         if (text.startsWith("cho ")) return Character.isDigit(text.charAt(4)) || text.startsWith("mot ", 4) || text.startsWith("moi ", 4); // "cho" is also "chỗ"
-        return AFTER_PRICE.stream().anyMatch(word -> text.startsWith(word) && (text.length() == word.length() || !Character.isLetterOrDigit(text.charAt(word.length()))));
+        return oneNight(text) || AFTER_PRICE.stream().anyMatch(word -> text.startsWith(word) && (text.length() == word.length() || !Character.isLetterOrDigit(text.charAt(word.length()))));
     }
+    /** "mot/dem", "mot /dem": the "mot" is one night, not a digit of the price. */
+    private static boolean oneNight(String text) { return text.startsWith("mot") && text.substring(3).stripLeading().startsWith("/"); }
     /**
      * A number left right after an amount of the normalized sentence, up to the end of the price: "1 trieu 50/dem", "mot trieu
      * nam/dem". It belongs to the price but is not read, so the amount before it is only a part. "tu 1 trieu 5 den 8/12/2026" counts
@@ -177,8 +179,8 @@ public final class PriceExpressions {
             for (int at = amount.end(), words = 0; at < text.length() && text.charAt(at) == ' '; words++) {
                 int end = at + 1;
                 while (end < text.length() && Character.isLetterOrDigit(text.charAt(end))) end++;
-                String word = text.substring(at + 1, end), rest = text.substring(end);
-                if (!VietnameseNumbers.numberToken(word) || word.equals("mot") && rest.stripLeading().startsWith("/")) break; // "2 trieu mot/dem": one night
+                String rest = text.substring(end);
+                if (!VietnameseNumbers.numberToken(text.substring(at + 1, end)) || oneNight(text.substring(at + 1))) break;
                 if (endsPrice(rest) || floor && words == 0 && (rest.startsWith(" den ") || rest.startsWith(" toi "))) return true;
                 at = end;
             }
