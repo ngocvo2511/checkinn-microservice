@@ -43,7 +43,7 @@ public final class RelativeDateResolver {
     private static final Pattern IN_DAYS = VietnameseNumbers.counted("ngay (?:nua|toi)");
     private static final Pattern NIGHTS = VietnameseNumbers.counted("dem");
     private static final Pattern WRITTEN = Pattern.compile("ngay ([0-9]{1,2}) thang ([0-9]{1,2})(?! ?/)(?: nam ([0-9]{4}))?");
-    private static final Pattern SHORT_RANGE = Pattern.compile("(?<![0-9/])([0-9]{1,2}) ?[-–] ?([0-9]{1,2})/([0-9]{1,2})(?:/([0-9]{4}))?(?![0-9/])");
+    private static final Pattern SHORT_RANGE = Pattern.compile("(?<![0-9/])([0-9]{1,2})(?: ?[-–] ?| den (?:ngay )?)([0-9]{1,2})/([0-9]{1,2})(?:/([0-9]{4}))?(?![0-9/])");
     private static final Pattern DATE = Pattern.compile("(?<![0-9/])([0-9]{1,2})/([0-9]{1,2})(?:/([0-9]{4}))?(?![0-9/])");
     private RelativeDateResolver() {}
 
@@ -139,7 +139,7 @@ public final class RelativeDateResolver {
     }
 
     /**
-     * Code parse of an absolute span: one date or a range in d/M[/yyyy], d-d/M[/yyyy] or "ngày d tháng M [năm y]". A
+     * Code parse of an absolute span: one date or a range in d/M[/yyyy], d-d/M[/yyyy], "d đến [ngày] d/M[/yyyy]" or "ngày d tháng M [năm y]". A
      * year-less date takes its next occurrence on/after today (needs confirmation); a year-less check-out follows the
      * check-in year (rolled forward when earlier). Invalid calendar dates, three or more dates → empty.
      */
