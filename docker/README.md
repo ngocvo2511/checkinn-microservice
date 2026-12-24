@@ -73,6 +73,10 @@ and the discovery-locator exclusion are unchanged). Its READ calls go back throu
   `stack.ps1` refuses them in `docker/.env` and `docker/.env.test`. Without them the agent starts
   **DETERMINISTIC** with one WARN (`AGENT_NLU=HYBRID nhưng không dùng được Gemini`). See
   `ai-agent-service/README.md` → "Chạy trong Docker" for enabling HYBRID.
+- On Linux or macOS, `bash docker/with-gemini.sh` asks for the key without showing it, asks for the five attestations, and opens a
+  shell that has them until `exit` (with a command after it, it runs only that command). Start the agent from that shell. The key
+  is read when the container is created, so a running agent has to be recreated. `docker inspect` shows a container's
+  environment, including the key.
 - Do not run `docker compose ... config` without `--quiet` while the key is set: it prints resolved values.
 - Smoke (running stack; prints case results only, never tokens or bodies):
 
@@ -2759,3 +2763,34 @@ Smoke result (13/12/2026, integration, auth-service image built from `91c3fcf`, 
 user-otp-boundary-smoke.py 18/18; auth-session-smoke.py 51/51; reset-session-smoke.py 119/119;
 user-rpc-security-smoke.py 46/46; session-refresh-smoke.py 31/31. canonical-smoke.py 140/0 on the same auth-service
 build (run of 13/12/2026 01:47).
+
+## Itinerary planning data (add-itinerary-planning-agent, 23/12/2026)
+
+place-service serves `GET /places/planning-candidates` (visit data with opening windows) and `POST /places/travel-matrix`
+(travel times between up to 80 points, one OSRM call). Both are public reads.
+
+**Migration and deploy order** (place-service has no Flyway runner; every file can be re-run):
+
+1. On `checkinn_place`: `V3__open_data_catalog.sql` if not applied yet, then `V4__place_theme.sql`, then
+   `db/seed/open_data_places.sql`.
+2. Delete the Redis keys `nearby:v4:*`.
+3. Deploy place-service.
+
+Check: `SELECT theme, count(*) FROM places WHERE NOT hidden GROUP BY theme;` lists 11 themes, plus NULL for dining places.
+Rollback: deploy the previous image; the column is nullable and unused by it.
+
+**hotel-service: city coordinates.** The planner needs the centre of the destination, and the catalog had none. Canonical `V4__city_coordinates.sql`
+fills 40 cities by name, only where both coordinates are null. Hosted canonical databases get it from Flyway when hotel-service starts; the
+Test overlay with `python -X utf8 docker/migrate-test-canonical.py`; a legacy database by applying `db/migration/V9__city_coordinates.sql`.
+
+**Chat.** `CHECKINN_AGENT_ITINERARY_ENABLED` defaults to `true` in Compose and `false` in the code. Set it to `false` and restart
+ai-agent-service to switch the chat function off; the plan page keeps working.
+
+**Smoke** (Test overlay): `python -X utf8 docker/itinerary-smoke.py`. Leave `GEMINI_API_KEY` unset: the agent then starts as DETERMINISTIC.
+For the OSRM case start `osrm-backend` with the `routing` profile first; without it the script skips the check that travel times are real.
+eureka-server, api-gateway, user, hotel, booking, place, transport, tour, order and ai-agent-service are enough.
+
+Status 23/12/2026, after following the migration and seed steps above on the Test overlay: `itinerary-smoke.py` 43/43,
+`order-saga-smoke.py` 6/6 scenarios (95 checks, throwaway VNPay secret), `agent-smoke.py --phase9` pass with a synthetic account; the
+second-account case was skipped. `agent-smoke.py --phase7` with dates passes too: the agent used to refuse the catalog's name-based
+(version 5) UUIDs and answered every hotel search with `INVALID_RESPONSE`; it now accepts all standard UUID versions.

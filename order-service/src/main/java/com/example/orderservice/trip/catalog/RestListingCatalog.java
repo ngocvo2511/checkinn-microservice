@@ -17,7 +17,11 @@ import org.springframework.web.client.RestClientResponseException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Plain REST reads through Eureka of the providers' anonymous endpoints. No user token is forwarded: publication
@@ -43,7 +47,20 @@ public class RestListingCatalog implements ListingCatalog {
 
     @Override
     public PlaceListing place(UUID placeId) {
-        JsonNode place = get(properties.placeUri() + "/places/" + placeId);
+        return placeListing(get(properties.placeUri() + "/places/" + placeId));
+    }
+
+    @Override
+    public Map<UUID, PlaceListing> places(Collection<UUID> placeIds) {
+        String ids = placeIds.stream().map(UUID::toString).collect(Collectors.joining(","));
+        JsonNode found = get(properties.placeUri() + "/places/batch?ids=" + ids);
+        Map<UUID, PlaceListing> listings = new HashMap<>();
+        for (JsonNode place : found) listings.put(UUID.fromString(text(place, "id")), placeListing(place));
+        if (!listings.keySet().containsAll(placeIds)) throw listingNotFound();
+        return listings;
+    }
+
+    private PlaceListing placeListing(JsonNode place) {
         ObjectNode display = mapper.createObjectNode();
         display.put("name", text(place, "name"));
         display.put("address", text(place, "address"));

@@ -124,6 +124,10 @@ public class TripService {
             }
         }
 
+        if (!start.equals(trip.getStartDate())) {
+            tripItems.forEach(TripItem::clearPlannedTimes);
+            items.saveAll(tripItems);
+        }
         days.deleteAll(removed);
         days.flush();
         List<TripDay> kept = existing.stream().filter(day -> !removedIds.contains(day.getId())).toList();

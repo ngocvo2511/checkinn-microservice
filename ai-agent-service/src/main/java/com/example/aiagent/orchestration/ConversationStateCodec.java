@@ -1,10 +1,15 @@
 package com.example.aiagent.orchestration;
 
+import com.example.aiagent.itinerary.ItineraryView;
+import com.example.aiagent.itinerary.PlanRequest;
+import com.example.aiagent.itinerary.PlanningRejected;
 import com.example.aiagent.tools.ToolId;
 import com.example.aiagent.tools.ToolResult;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.node.*;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.Instant;
@@ -22,7 +27,7 @@ import java.util.*;
  */
 final class ConversationStateCodec {
     static final int VERSION = 1;
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = JsonMapper.builder().addModule(new JavaTimeModule()).build();
     private ConversationStateCodec() {}
 
     /** Decoding failure. {@code code} is a fixed category for logs. */
@@ -87,6 +92,7 @@ final class ConversationStateCodec {
         else n.putObject("pendingClarification").put("conversationId", p.conversationId()).put("revision", p.revision())
                 .put("criteriaRevision", p.criteriaRevision()).put("slot", p.slot() == null ? null : p.slot().name());
         if (s.personal() != null) n.set("personal", personal(s.personal())); // absent before Phase 8: stored bytes unchanged
+        if (s.itinerary() != null) n.set("itinerary", itinerary(s.itinerary()));
         return n;
     }
     /** Phase 8: opaque booking references, the pending cancellation and its receipts. Never a credential. */
@@ -109,6 +115,25 @@ final class ConversationStateCodec {
             var o = receipts.addObject().put("confirmationId", r.confirmationId()).put("type", r.type()).put("outcome", r.outcome())
                     .put("refundAmount", r.refundAmount() == null ? null : r.refundAmount().toPlainString()).put("currency", r.currency());
             instant(o, "at", r.at());
+        }
+        return n;
+    }
+    private static ObjectNode itinerary(ItineraryState s) {
+        var n = JSON.createObjectNode().put("revision", s.revision());
+        if (s.draft() != null) {
+            var draft = n.putObject("draft").put("destination", s.draft().destination());
+            draft.set("request", s.draft().request().toJson());
+            draft.set("plan", JSON.valueToTree(s.draft().plan()));
+        }
+        if (s.pending() != null) {
+            var pending = n.putObject("pending").put("adjusts", s.pending().adjusts());
+            var wish = s.pending().wish();
+            var w = pending.putObject("wish").put("destination", wish.destination()).put("start", wish.start() == null ? null : wish.start().toString())
+                    .put("end", wish.end() == null ? null : wish.end().toString()).put("days", wish.days()).put("pace", wish.pace() == null ? null : wish.pace().name())
+                    .put("meals", wish.meals());
+            w.set("interests", JSON.valueToTree(wish.interests().stream().sorted().toList()));
+            w.set("include", JSON.valueToTree(wish.include())); w.set("exclude", JSON.valueToTree(wish.exclude())); w.set("chosen", JSON.valueToTree(wish.chosen()));
+            pending.set("choices", JSON.valueToTree(s.pending().choices()));
         }
         return n;
     }
@@ -187,7 +212,7 @@ final class ConversationStateCodec {
         return new ConversationState(text(n, "id", false), integer(n, "revision"), integer(n, "totalMessages"), messages,
                 criteria(object(n, "criteria")), evidence, instant(n, "lastActivity", true), instant(n, "expiresAt", false),
                 selection.isNull() ? null : selection(selection), results.isNull() ? null : resultSet(results),
-                receipts, instant(n, "lastConfirmationAt", true), pending, personal(n.get("personal")));
+                receipts, instant(n, "lastConfirmationAt", true), pending, personal(n.get("personal")), itinerary(n.get("itinerary")));
     }
     /** Absent (state written before Phase 8) or null: no personal state. */
     private static PersonalState personal(JsonNode n) {
@@ -205,6 +230,28 @@ final class ConversationStateCodec {
         for (var r : array(n, "receipts")) receipts.add(new PersonalState.WriteReceipt(text(r, "confirmationId", false), text(r, "type", false),
                 text(r, "outcome", false), amount(r, "refundAmount"), text(r, "currency", true), instant(r, "at", false)));
         return new PersonalState(bookings, pending, receipts);
+    }
+    /** Absent in states without an itinerary, among them every state written before the function existed. */
+    private static ItineraryState itinerary(JsonNode n) {
+        if (n == null || n.isNull()) return null;
+        try {
+            ItineraryState.Draft draft = null;
+            if (n.has("draft")) {
+                var d = object(n, "draft");
+                draft = new ItineraryState.Draft(text(d, "destination", true), PlanRequest.fromJson(object(d, "request")), JSON.treeToValue(object(d, "plan"), ItineraryView.class));
+            }
+            ItineraryState.Pending pending = null;
+            if (n.has("pending")) {
+                var p = object(n, "pending");
+                pending = new ItineraryState.Pending(p.path("adjusts").asBoolean(), JSON.treeToValue(wish(object(p, "wish")), ItineraryState.Wish.class),
+                        List.of(JSON.treeToValue(array(p, "choices"), ItineraryState.Choice[].class)));
+            }
+            return new ItineraryState(integer(n, "revision"), draft, pending);
+        } catch (com.fasterxml.jackson.core.JsonProcessingException | PlanningRejected invalid) { throw new Corrupt("ITINERARY"); }
+    }
+    private static JsonNode wish(JsonNode n) {
+        for (String list : List.of("interests", "include", "exclude", "chosen")) array(n, list);
+        return n;
     }
     private static BigDecimal amount(JsonNode n, String field) {
         String value = text(n, field, true);

@@ -88,6 +88,72 @@ Lỗi trả envelope có `code` (`AgentApiErrors`) và boolean `retryable` (`Ret
 - `retryable` chỉ là gợi ý cho nút "Thử lại" do người dùng bấm: backend không tự thử lại, không đổi status code.
   Lỗi do Gateway tự sinh (502/504) không có envelope của agent.
 
+## Lịch trình
+
+Bộ lập lịch trình nằm trong gói `itinerary` của service này, dùng chung cho trang `/trips/plan` (qua HTTP) và chat (gọi trong
+tiến trình). Gói không phụ thuộc chat, NLU hay model; `PlannerIsolationTest` giữ điều đó.
+
+**Mô hình.** Mỗi ngày là một tuyến xuất phát và kết thúc ở khách sạn hoặc trung tâm điểm đến. Kế hoạch luôn thỏa: tham quan trọn
+trong một khung giờ mở cửa, về trước giờ kết thúc ngày, mỗi nơi tối đa một lần, chờ tối đa 60 phút, 3/4/6 điểm mỗi ngày theo
+nhịp thong thả/vừa phải/dày đặc. Thuật toán di truyền (GA) khởi tạo có nghiệm Greedy: quần thể 100, 200 thế hệ, đột biến 0,2,
+dừng sau 50 thế hệ không cải thiện hoặc 2 giây. Ràng buộc được giữ ngay khi xếp từng điểm (`DayRoute`); `ScheduleValidator` kiểm lại độc lập trong test và thí nghiệm, không chạy khi phục vụ. Trọng số, cách chọn tham số
+và kết quả so sánh: [`Docs/itinerary`](../Docs/itinerary).
+
+**API** (qua Gateway, cần Bearer JWT; chạy cả khi `AGENT_ENABLED=false`):
+
+| Method | Đường dẫn | Việc |
+| --- | --- | --- |
+| `POST` | `/api/agent/itineraries/plan` | điểm xuất phát, ngày, nhịp, sở thích, nơi bắt buộc/loại/khóa → lịch trình |
+| `POST` | `/api/agent/itineraries/evaluate` | thứ tự do người dùng sửa → giờ và vi phạm; không đổi thứ tự |
+
+**Giới hạn.** Tối đa 5 ngày, 40 điểm tham quan ứng viên, 25 quán ăn, 40 điểm dừng. Một luồng lập lịch và hàng đợi 4; đầy thì trả
+503 `PLANNER_BUSY`. Dữ liệu địa điểm và thời gian di chuyển lấy ẩn danh qua Gateway (`/places/planning-candidates`,
+`/places/travel-matrix`), không gửi token người dùng. Giờ mở cửa suy theo loại địa điểm mang nhãn `ASSUMED`, thời gian di chuyển khi
+OSRM không trả lời mang nhãn `travelEstimated`.
+
+**Đo trong container** (23/12/2026, 1 CPU, 640 MB, `-Xmx256m`, C1, dữ liệu mở của 5 thành phố, OSRM thật, 5 ngày):
+
+| | số lượt | p50 | p95 | lớn nhất |
+| --- | --- | --- | --- | --- |
+| `/plan` chạy một mình | 50 | 0,56 s | 0,87 s | 0,99 s |
+| `/plan` khi chat cùng chạy | 15 | 0,80 s | 1,03 s | 1,03 s |
+| lượt chat khi `/plan` cùng chạy | 19 | 0,68 s | 1,32 s | 1,32 s |
+
+Heap cao nhất 57 MB trước GC và 41 MB sau GC, container dùng 223 MB, không lỗi thiếu bộ nhớ. 4 trong 19 lượt chat là câu tìm khách
+sạn; phép đo không có hotel-service nên chúng trả `READ_UNAVAILABLE`.
+
+### Trong chat
+
+Bật `CHECKINN_AGENT_ITINERARY_ENABLED=true`. Luồng (`orchestration/ItineraryFlow`):
+
+1. Preflight an toàn chạy trước. Câu bị từ chối đi theo đường cũ; vì vậy "bỏ qua …" vẫn bị từ chối, người dùng nói "bỏ …".
+2. `ItineraryRouting` nhận câu xin lịch trình ("lịch trình", "kế hoạch du lịch", "lên plan"…) bằng luật cố định. Khi đã có bản
+   nháp, chỉ câu chỉnh đọc hiểu trọn vẹn mới vào luồng này: số ngày, nhịp, sở thích, bữa ăn, "bỏ/thêm" một nơi, lưu. Sau một lượt
+   khách sạn, "thêm 2 ngày" lại thuộc về khách sạn. Mọi câu khác đi đường cũ.
+3. `ItineraryReader` đọc bằng luật. Ở `HYBRID`, chỉ khi còn chữ chưa hiểu mới gọi model **một** lần theo hợp đồng
+   `vietnamese_itinerary_extraction_v1`. Model chỉ chỉ ra đoạn chữ trong câu; code bỏ đoạn không có thật và tự tính ngày, số. Điểm
+   đến, ngày và số ngày luật đã đọc được thì giữ. Model lỗi thì dùng kết quả của luật.
+4. Phần thiếu lấy từ điểm đến, ngày lưu trú và khách sạn đã chọn trong hội thoại, và câu trả lời nói rõ. Vẫn thiếu thì hỏi
+   (`NEED_ITINERARY_DETAILS`), không đoán. Tên khớp nhiều nơi thì liệt kê để chọn.
+5. Câu trả lời là mẫu trong code, chỉ lấy tên và giờ từ kết quả của bộ lập lịch. Trợ lý không tự lưu; nút "Mở để chỉnh và lưu"
+   chuyển bản nháp sang `/trips/plan`.
+
+Bản nháp nằm trong state hội thoại (cùng chủ, hạn 30 phút, `DELETE`), trả về ở trường `itinerary`. Lỗi tạm thời trả
+`ITINERARY_UNAVAILABLE` với `retryable=true` và giữ bản nháp cũ. Metric: `agent.itinerary.turns`, `agent.nlu.itinerary`.
+
+Tên các điểm trong bản nháp được nhận nguyên vẹn trước mọi luật khác (`KnownPlaces`), vì tên có thể chứa bất kỳ chữ nào: "bỏ Quảng
+trường …" trông như "bỏ qua", "Vườn quốc gia" có chữ "giá". Phần còn lại của câu vẫn qua preflight như cũ.
+
+Giới hạn: khi thêm một nơi chưa có trong bản nháp, luật đọc trọn 662/714 tên trong danh mục; tên còn lại được hỏi lại hoặc đi theo
+luồng khách sạn. Một điểm đến mỗi lịch trình; điểm đến cần có tọa độ trong danh mục khách sạn (migration `V4__city_coordinates` của
+hotel-service điền 40 thành phố); tìm tên địa điểm ngoài nhóm ứng viên phân biệt dấu. Đo khả năng hiểu câu:
+[`ITINERARY_ASSISTANT_EVALUATION.md`](../Docs/ai-agent/ITINERARY_ASSISTANT_EVALUATION.md).
+
+```bash
+mvn -o -pl ai-agent-service test -Dtest='Itinerary*Test,AgentApiItineraryTest,Plan*Test'
+mvn -o -pl ai-agent-eval -am test -Dtest=ItineraryRequestScoreTest -DitineraryScore=dev -Dsurefire.failIfNoSpecifiedTests=false
+```
+
 ## 3. Cấu hình
 
 Mặc định đọc từ [`application.yml`](src/main/resources/application.yml) và `AgentProperties`/`GeminiProperties`/
@@ -108,6 +174,7 @@ Mặc định đọc từ [`application.yml`](src/main/resources/application.yml
 | `AGENT_SERVER_ADDRESS` | `127.0.0.1` | cổng cố định `8092` |
 | `AGENT_PROVIDER` / `GEMINI_MODEL_ID` | `FAKE` / `fake-v1` | HYBRID thật cần `GEMINI` / `gemini-3.5-flash-lite` |
 | `CHECKINN_AGENT_WRITE_ENABLED` | `false` | giai đoạn 8: thẻ hủy, `CANCEL_BOOKING` và link "Đặt phòng này"; Docker dev và `run-hybrid-dev.ps1` bật `true` |
+| `CHECKINN_AGENT_ITINERARY_ENABLED` | `false` | lập lịch trình trong chat (mục "Lịch trình"); Docker dev bật `true`. Hai API `/api/agent/itineraries` không phụ thuộc cờ này |
 | `checkinn.agent-personal.max-concurrent-calls` | `10` | số lời gọi booking-service cá nhân đồng thời |
 
 **Timeout** (không có biến `AGENT_*`; đổi qua `CHECKINN_AGENT_*` nếu thật cần): model `10s`, mỗi lượt READ `10s`, cả
@@ -165,7 +232,7 @@ Xem [`docker/README.md`](../docker/README.md). Tóm tắt:
 - Mặc định trong Docker: `AGENT_NLU=HYBRID`, `AGENT_CONVERSATION_STORE=REDIS`, `AGENT_GEMINI_RPD_LIMIT=500`, bộ đếm RPD
   trong volume `ai-agent-rpd` (`/app/.local`). Đổi bằng biến shell cùng tên.
 - Key và 5 xác nhận **chỉ lấy từ shell** khi `-Action Up`; không ghi vào `.env*` (script từ chối). Thiếu thì agent
-  chạy DETERMINISTIC với một WARN.
+  chạy DETERMINISTIC với một WARN. Trên Linux/macOS, `bash docker/with-gemini.sh` hỏi key (không hiện ra) rồi mở một shell có sẵn chúng.
 - Smoke: `python docker/agent-smoke.py` (câu đọc trọn bằng regex, không tốn request Gemini) và
   `python docker/agent-hybrid-smoke.py` (HYBRID; có gọi Gemini, xem đầu script trước khi chạy).
 

@@ -1,0 +1,47 @@
+{
+  "way/302872188": {
+    "hours": "Mo-Su 07:00-17:00",
+    "source": "https://chammuseum.vn/",
+    "checked": "2026-12-23"
+  },
+  "way/759913076": {
+    "hours": "Mo-Su 08:00-17:00",
+    "source": "https://baotangdanang.vn/",
+    "checked": "2026-12-23"
+  },
+  "relation/8552348": {
+    "hours": "Mo-Su 07:00-17:00",
+    "source": "https://nguhanhson.org/news/thong-tin-can-biet/gia-ve-tham-quan/",
+    "checked": "2026-12-23"
+  },
+  "node/1758586662": {
+    "hours": "Mo-Su 07:00-17:00",
+    "source": "https://nguhanhson.org/news/thong-tin-can-biet/gia-ve-tham-quan/",
+    "checked": "2026-12-23"
+  },
+  "Q1202019": {
+    "hours": "Mo-Su 08:00-17:00",
+    "source": "https://vanmieu.gov.vn/",
+    "checked": "2026-12-23"
+  },
+  "relation/21425205": {
+    "hours": "Mo-Su 08:00-17:00",
+    "source": "https://hoangthanhthanglong.vn/",
+    "checked": "2026-12-23"
+  },
+  "way/37629143": {
+    "hours": "Tu-Th,Sa,Su 08:00-12:00,14:00-16:30",
+    "source": "https://baotanghochiminh.vn/",
+    "checked": "2026-12-23"
+  },
+  "way/37933256": {
+    "hours": "Tu-Su 08:00-12:00,13:30-17:00",
+    "source": "https://baotanglichsu.vn/vi/Articles/3107/gio-mo-cua",
+    "checked": "2026-12-23"
+  },
+  "way/776437155": {
+    "hours": "Mo-Su 08:00-17:00",
+    "source": "https://thanhcoloa.vn/vi/du-khach",
+    "checked": "2026-12-23"
+  }
+}

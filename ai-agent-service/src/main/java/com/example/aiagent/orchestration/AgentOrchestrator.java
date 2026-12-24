@@ -70,6 +70,8 @@ public final class AgentOrchestrator implements AutoCloseable {
     private final boolean hybridV3;
     /** Phase 10 step 2: HYBRID uses extraction contract v4 (computed relative changes, partial apply, masked history); default off. */
     private final boolean hybridV4;
+    /** Null while the itinerary function is switched off: no message is then routed to it. */
+    private final ItineraryFlow itinerary;
     public AgentOrchestrator(AgentProperties properties, LlmProviderAdapter provider, ToolRegistry registry,
                              ConversationStore store, Clock clock, MeterRegistry meters) {
         this(properties, provider, registry, store, clock, meters, null);
@@ -91,6 +93,12 @@ public final class AgentOrchestrator implements AutoCloseable {
     public AgentOrchestrator(AgentProperties properties, LlmProviderAdapter provider, ToolRegistry registry,
                              ConversationStore store, Clock clock, MeterRegistry meters, io.micrometer.tracing.Tracer tracer,
                              int maxConcurrentModelCalls, boolean hybridV3, boolean hybridV4) {
+        this(properties, provider, registry, store, clock, meters, tracer, maxConcurrentModelCalls, hybridV3, hybridV4, null);
+    }
+    AgentOrchestrator(AgentProperties properties, LlmProviderAdapter provider, ToolRegistry registry,
+                      ConversationStore store, Clock clock, MeterRegistry meters, io.micrometer.tracing.Tracer tracer,
+                      int maxConcurrentModelCalls, boolean hybridV3, boolean hybridV4, ItineraryFlow itinerary) {
+        this.itinerary = itinerary;
         if (!properties.isWithinApprovedLimits()) throw new IllegalArgumentException("Invalid limits");
         this.hybridV3 = hybridV3 || hybridV4; this.hybridV4 = hybridV4;
         if (maxConcurrentModelCalls < 1 || maxConcurrentModelCalls > MAX_CONCURRENT_MODEL_CALLS_LIMIT)
@@ -164,7 +172,7 @@ public final class AgentOrchestrator implements AutoCloseable {
             var selected = SelectedTarget.bind(state, evidenceId, type, ordinal, clock);
             lease.commit(new ConversationState(state.conversationId(), state.revision() + 1, state.totalMessages(),
                     state.recentMessages(), state.criteria(), state.evidence(), state.lastActivity(), state.expiresAt(), selected,
-                    state.resultSet(), state.confirmationEvents(), state.lastConfirmationAt(), null, state.personal()));
+                    state.resultSet(), state.confirmationEvents(), state.lastConfirmationAt(), null, state.personal(), state.itinerary()));
             return state.revision() + 1;
         }
     }
@@ -183,7 +191,7 @@ public final class AgentOrchestrator implements AutoCloseable {
             boolean unchanged = criteria.revision() == state.criteria().revision();
             lease.commit(new ConversationState(state.conversationId(), state.revision() + 1, state.totalMessages(), state.recentMessages(),
                     criteria, state.evidence(), state.lastActivity(), state.expiresAt(), unchanged ? state.selection() : null,
-                    unchanged ? state.resultSet() : null, receipts, event.occurredAt(), null, state.personal()));
+                    unchanged ? state.resultSet() : null, receipts, event.occurredAt(), null, state.personal(), state.itinerary()));
             return state.revision() + 1;
         }
     }
@@ -250,6 +258,8 @@ public final class AgentOrchestrator implements AutoCloseable {
         try (var lease = ingress == null ? lease(owner, request.conversationId(), request.expectedRevision())
                 : store.beginOwnedMessage(request.conversationId(), owner, request.expectedRevision(), ingress)) {
             var previous = lease.state();
+            if (itinerary != null && mode == NluMode.CONTEXT && itinerary.handles(request.message(), previous))
+                return itineraryTurn(request, previous, lease, budget, requestId, typed);
             CriteriaStep step;
             try {
                 var plan = resolveNlu(request, mode, previous, uiSelection, uiRead, budget);
@@ -272,6 +282,19 @@ public final class AgentOrchestrator implements AutoCloseable {
         }
         catch (ProviderException failure) { return result(requestId, request.expectedRevision(), grounding.safe("MODEL_" + failure.category().name()), budget, 0); }
         catch (IllegalArgumentException invalid) { return result(requestId, request.expectedRevision(), grounding.safe("INVALID_REQUEST"), budget, 0); }
+    }
+    /** An itinerary turn replaces the hotel NLU and READs of this message; criteria, evidence and selection stay as they are. */
+    private Result itineraryTurn(Request request, ConversationState previous, ConversationStore.Lease lease, TurnBudget budget, String requestId, String typed) {
+        var outcome = itinerary.handle(request.message(), previous, budget, call -> { budget.reserveModel(); return generate(call, budget); });
+        var history = new ArrayList<>(previous.recentMessages());
+        history.add(new ConversationState.Message(true, typed != null ? typed : "Yêu cầu lịch trình"));
+        history.add(new ConversationState.Message(false, outcome.message())); trim(history);
+        var next = new ConversationState(previous.conversationId(), previous.revision() + 1, previous.totalMessages() + 2, history, previous.criteria(),
+                previous.evidence(), clock.instant(), previous.expiresAt(), previous.selection(), previous.resultSet(), previous.confirmationEvents(),
+                previous.lastConfirmationAt(), null, previous.personal(), outcome.state());
+        budget.check(); if (!clock.instant().isBefore(previous.expiresAt())) throw new TurnBudget.Stop("REVISION_CONFLICT");
+        lease.commit(next, request.cancelled()::get);
+        return result(requestId, next.revision(), new GroundingGate.Answer(outcome.category(), outcome.message(), List.of()), budget, 0);
     }
     /** Mode-specific NLU (UI selection, context resolver or deterministic extraction). No READ, no commit. */
     private TurnPlan resolveNlu(Request request, NluMode mode, ConversationState previous, ResultSelection uiSelection, UiRead uiRead, TurnBudget budget) {
@@ -1202,7 +1225,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                         : criteria.revision() == previous.criteria().revision() ? previous.resultSet() : null,
                 previous.confirmationEvents(), previous.lastConfirmationAt(), context
                         ? PendingClarification.next(previous.conversationId(), nextRevision, criteria,
-                            contextReset ? "NEED_DESTINATION" : answer.category()) : null, previous.personal());
+                            contextReset ? "NEED_DESTINATION" : answer.category()) : null, previous.personal(), previous.itinerary());
     }
     private void trim(List<ConversationState.Message> messages) { while (messages.size() > 8) messages.removeFirst(); }
     private GroundingGate.Answer freshComparison(List<ResultSetReferences.Identity> identities, SearchCriteriaState criteria,
@@ -1264,5 +1287,5 @@ public final class AgentOrchestrator implements AutoCloseable {
         if (tracer != null && tracer.currentSpan() != null) id = tracer.currentSpan().context().traceId();
         return new Result(id, revision, answer, counts, evidenceCount, ResponseSemantics.from(answer, outcomes), suggestedReads);
     }
-    @Override public void close() { models.shutdownNow(); }
+    @Override public void close() { models.shutdownNow(); if (itinerary != null) itinerary.close(); }
 }

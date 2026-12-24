@@ -96,7 +96,7 @@ class HybridV4R11PromptVariantTest {
         var stale = ResultSetReferences.restore("stale", state.criteria().revision() + 1, results.expiresAt(), results.entries());
         var staleState = new ConversationState(state.conversationId(), state.revision(), state.totalMessages(), state.recentMessages(),
                 state.criteria(), state.evidence(), state.lastActivity(), state.expiresAt(), state.selection(), stale,
-                state.confirmationEvents(), state.lastConfirmationAt(), state.pendingClarification(), state.personal());
+                state.confirmationEvents(), state.lastConfirmationAt(), state.pendingClarification(), state.personal(), state.itinerary());
         assertThat(stale.resolveOne(staleState, f.clock, 0)).isEmpty();
         assertThat(AgentOrchestrator.pageShown(staleState)).isTrue();
         assertThat(AgentOrchestrator.pageShown(none)).isFalse();

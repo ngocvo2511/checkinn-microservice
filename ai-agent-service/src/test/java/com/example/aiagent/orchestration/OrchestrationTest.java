@@ -594,6 +594,10 @@ class OrchestrationTest {
         var result = agent.turn(request("badcriteria", 0, PolicyExecutor.Intent.SEARCH, patch(input, SearchCriteriaState.Origin.USER_CONFIRMED)));
         assertThat(result.answer().category()).isEqualTo("INVALID_CRITERIA"); assertThat(store.findById("badcriteria")).isEmpty(); assertThat(model).hasValue(0);
     }
+    @Test void nameBasedLocationIdsAreValidCriteria() {
+        var patch = patch("{\"cityId\":\"63b11863-d98e-5013-83dc-e7e1e27c2fc3\"}", SearchCriteriaState.Origin.USER_CONFIRMED);
+        assertThat(SearchCriteriaState.empty().update(patch, clock).slots()).containsKey("cityId");
+    }
     static AgentProperties geminiLimits(int requests) {
         return new AgentProperties(true, AgentProperties.Provider.GEMINI, "gemini-offline-fixture", "GEMINI_API_KEY",
                 Duration.ofSeconds(2), Duration.ofSeconds(2), Duration.ofSeconds(10), 6, 6, requests, 2, 0, false);

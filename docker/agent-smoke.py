@@ -33,6 +33,7 @@ Every conversation a run creates is closed with DELETE at the end (also after a 
 10-per-account limit; the cleanup line reports counts only.
 """
 import argparse
+import datetime
 import json
 import os
 import subprocess
@@ -42,7 +43,9 @@ import urllib.error
 import urllib.request
 
 # Complete for the regex: destination, both dates and the whole occupancy group (adults, children, rooms).
-SENTENCE = 'Tìm khách sạn ở Đà Lạt từ 20/12/2026 đến 22/12/2026, 2 người lớn, 0 trẻ em, 1 phòng'
+CHECK_IN = datetime.date.today() + datetime.timedelta(days=14)
+SENTENCE = (f'Tìm khách sạn ở Đà Lạt từ {CHECK_IN:%d/%m/%Y} đến {CHECK_IN + datetime.timedelta(days=2):%d/%m/%Y}, '
+            '2 người lớn, 0 trẻ em, 1 phòng')
 BASE = '/api/agent/conversations'
 
 

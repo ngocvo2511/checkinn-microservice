@@ -16,6 +16,8 @@ public interface TripRepository extends JpaRepository<Trip, UUID> {
 
     Page<Trip> findByOwnerUserIdOrderByStartDateDescIdAsc(UUID ownerUserId, Pageable pageable);
 
+    Optional<Trip> findByOwnerUserIdAndSourceRequestId(UUID ownerUserId, UUID sourceRequestId);
+
     Optional<Trip> findByIdAndOwnerUserId(UUID id, UUID ownerUserId);
 
     /** Every trip mutation takes this first (then days, then items), so range edits and item writes serialise. */

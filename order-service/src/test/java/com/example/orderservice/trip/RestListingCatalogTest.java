@@ -10,9 +10,12 @@ import org.springframework.mock.http.client.MockClientHttpResponse;
 import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class RestListingCatalogTest {
 
@@ -61,5 +64,25 @@ class RestListingCatalogTest {
             return response;
         };
         assertThat(catalogAnswering(ok).place(UUID.randomUUID()).display().path("name").asText()).isEqualTo("Marble");
+    }
+
+    @Test
+    void placesAreReadInOneBatchAndAMissingOneIsNotFound() {
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        List<String> calls = new ArrayList<>();
+        RestListingCatalog catalog = catalogAnswering((request, body, execution) -> {
+            calls.add(request.getURI().toString());
+            MockClientHttpResponse response = new MockClientHttpResponse(
+                    ("[{\"id\":\"" + first + "\",\"name\":\"Marble\",\"address\":null,\"coverImageUrl\":null}]").getBytes(), HttpStatus.OK);
+            response.getHeaders().add("Content-Type", "application/json");
+            return response;
+        });
+
+        assertThat(catalog.places(List.of(first)).get(first).display().path("name").asText()).isEqualTo("Marble");
+        assertThatThrownBy(() -> catalog.places(List.of(first, second))).isInstanceOfSatisfying(ApiException.class,
+                error -> assertThat(error.getCode()).isEqualTo("LISTING_NOT_FOUND"));
+        assertThat(calls).containsExactly("http://place-service/places/batch?ids=" + first,
+                "http://place-service/places/batch?ids=" + first + "," + second);
     }
 }

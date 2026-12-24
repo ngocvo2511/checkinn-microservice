@@ -12,6 +12,7 @@ import java.util.UUID;
 class FakeListingCatalog implements ListingCatalog {
 
     boolean down;
+    int batchCalls;
     final Map<UUID, Instant> buses = new HashMap<>();
     final Map<UUID, LocalDate> tours = new HashMap<>();
     final Map<UUID, Boolean> places = new HashMap<>();
@@ -30,6 +31,14 @@ class FakeListingCatalog implements ListingCatalog {
         check();
         if (!places.containsKey(placeId)) throw TripErrors.listingNotFound();
         return new PlaceListing(display("name", "Marble Mountains"));
+    }
+
+    @Override
+    public Map<UUID, PlaceListing> places(java.util.Collection<UUID> placeIds) {
+        batchCalls++;
+        Map<UUID, PlaceListing> found = new HashMap<>();
+        placeIds.forEach(id -> found.put(id, place(id)));
+        return found;
     }
 
     @Override

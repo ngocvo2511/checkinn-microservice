@@ -1,0 +1,47 @@
+-- Centre points of the catalog cities (WGS84). The itinerary planner needs one to search around a destination.
+-- Coordinates an administrator has already entered are kept.
+UPDATE cities AS c
+SET latitude = v.latitude, longitude = v.longitude
+FROM (VALUES
+    ('Hà Nội', 21.0285, 105.8542),
+    ('TP. Hồ Chí Minh', 10.7769, 106.7009),
+    ('Hải Phòng', 20.8561, 106.6822),
+    ('Huế', 16.4637, 107.5909),
+    ('Đà Nẵng', 16.0544, 108.2022),
+    ('Cần Thơ', 10.0339, 105.7850),
+    ('Hạ Long', 20.9544, 107.0342),
+    ('Cát Bà', 20.7253, 107.0480),
+    ('Sa Pa', 22.3364, 103.8438),
+    ('Hà Giang', 22.8233, 104.9836),
+    ('Đồng Văn', 23.2780, 105.3620),
+    ('Mộc Châu', 20.8290, 104.6830),
+    ('Mai Châu', 20.6620, 105.0800),
+    ('Ninh Bình', 20.2506, 105.9745),
+    ('Tam Đảo', 21.4560, 105.6440),
+    ('Sầm Sơn', 19.7340, 105.9020),
+    ('Cửa Lò', 18.8160, 105.7170),
+    ('Phong Nha', 17.6090, 106.3080),
+    ('Đồng Hới', 17.4689, 106.6223),
+    ('Hội An', 15.8801, 108.3380),
+    ('Quy Nhơn', 13.7667, 109.2289),
+    ('Nha Trang', 12.2388, 109.1967),
+    ('Cam Ranh', 11.9214, 109.1591),
+    ('Đà Lạt', 11.9404, 108.4583),
+    ('Phan Thiết', 10.9289, 108.1021),
+    ('Mũi Né', 10.9450, 108.2830),
+    ('Phan Rang', 11.5643, 108.9886),
+    ('Phú Quốc', 10.2172, 103.9593),
+    ('Vũng Tàu', 10.3460, 107.0843),
+    ('Côn Đảo', 8.6830, 106.6080),
+    ('Châu Đốc', 10.7076, 105.1180),
+    ('Long Xuyên', 10.3864, 105.4352),
+    ('Hà Tiên', 10.3831, 104.4875),
+    ('Rạch Giá', 10.0125, 105.0808),
+    ('Buôn Ma Thuột', 12.6797, 108.0447),
+    ('Pleiku', 13.9833, 108.0000),
+    ('Kon Tum', 14.3500, 108.0000),
+    ('Bến Tre', 10.2415, 106.3759),
+    ('Mỹ Tho', 10.3600, 106.3600),
+    ('Cà Mau', 9.1769, 105.1500)
+) AS v(name, latitude, longitude)
+WHERE c.name = v.name AND c.latitude IS NULL AND c.longitude IS NULL;

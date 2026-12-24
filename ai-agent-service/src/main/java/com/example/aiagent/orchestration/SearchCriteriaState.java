@@ -67,7 +67,7 @@ public record SearchCriteriaState(Map<String, Slot> slots, long revision) {
             } else if (!value.isTextual() || value.textValue().isBlank() || value.textValue().length() > 200) {
                 throw new IllegalArgumentException("Invalid criteria");
             }
-            if (Set.of("cityId", "provinceId").contains(key) && !value.textValue().matches("(?i)[0-9a-f]{8}-[0-9a-f]{4}-[34][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"))
+            if (Set.of("cityId", "provinceId").contains(key) && !value.textValue().matches("(?i)[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"))
                 throw new IllegalArgumentException("Invalid location ID");
             if (key.equals("cityName") && value.textValue().length() > 120) throw new IllegalArgumentException("Invalid destination");
             if (Set.of("checkIn", "checkOut").contains(key) && !value.textValue().matches("[0-9]{4}-[0-9]{2}-[0-9]{2}"))

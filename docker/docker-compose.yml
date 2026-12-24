@@ -472,6 +472,8 @@ services:
       # Phase 8 agent WRITE (confirmed cancellation of the caller's own standalone booking, /booking link): on for Docker
       # dev; the code default (application.yml) stays false.
       CHECKINN_AGENT_WRITE_ENABLED: ${CHECKINN_AGENT_WRITE_ENABLED:-true}
+      # Itineraries in the chat: on for Docker dev; the code default (application.yml) stays false.
+      CHECKINN_AGENT_ITINERARY_ENABLED: ${CHECKINN_AGENT_ITINERARY_ENABLED:-true}
       AGENT_GEMINI_LIVE_ENABLED: "true"
       AGENT_GEMINI_SYNTHETIC_ONLY: "true"
       AGENT_GEMINI_REVIEWED_MODEL_ID: gemini-3.5-flash-lite

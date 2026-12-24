@@ -68,7 +68,7 @@ public class TripViews {
     private TripItemView itemView(TripItem item, UUID activeOrderId) {
         return new TripItemView(item.getId(), item.getTripDayId(), item.getItemType(), item.getSortOrder(), item.getTitle(),
                 item.getNote(), item.getRequired(), item.getSelection(), item.getDisplay(), activeOrderId, item.getVersion(),
-                item.getCreatedAt(), item.getUpdatedAt());
+                item.getCreatedAt(), item.getUpdatedAt(), item.getPlannedStart(), item.getPlannedEnd());
     }
 
     private Map<UUID, UUID> activeOrders(Collection<TripItem> items) {

@@ -11,6 +11,7 @@ import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import java.time.LocalTime;
 import java.util.UUID;
 
 @Getter
@@ -52,4 +53,16 @@ public class TripItem extends AuditedEntity {
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "display", nullable = false, columnDefinition = "jsonb")
     private JsonNode display;
+
+    /** Local time at the destination; only on PLACE, both or neither. */
+    @Column(name = "planned_start")
+    private LocalTime plannedStart;
+
+    @Column(name = "planned_end")
+    private LocalTime plannedEnd;
+
+    public void clearPlannedTimes() {
+        plannedStart = null;
+        plannedEnd = null;
+    }
 }

@@ -104,4 +104,24 @@ class OsrmRoutingClientTest {
 
         assertThat(client.computeTable(origin, destinations)).isEmpty();
     }
+
+    @Test
+    void computeMatrix_RequestsAllPairsInOneCall() {
+        OsrmTableResponse body = OsrmTableResponse.builder().code("Ok")
+                .distances(List.of(List.of(0.0, 1.0), List.of(1.0, 0.0))).durations(List.of(List.of(0.0, 1.0), List.of(1.0, 0.0))).build();
+        when(restTemplate.getForEntity(anyString(), eq(OsrmTableResponse.class))).thenReturn(new ResponseEntity<>(body, HttpStatus.OK));
+
+        assertThat(client.computeMatrix(List.of(new Coordinate(1.0, 2.0), new Coordinate(3.0, 4.0)))).contains(body);
+
+        verify(restTemplate).getForEntity("http://localhost:5000/table/v1/driving/2.000000,1.000000;4.000000,3.000000?annotations=distance,duration",
+                OsrmTableResponse.class);
+    }
+
+    @Test
+    void computeMatrix_WhenTimeout_ReturnsEmpty() {
+        when(restTemplate.getForEntity(anyString(), eq(OsrmTableResponse.class)))
+                .thenThrow(new org.springframework.web.client.ResourceAccessException("Read timed out"));
+
+        assertThat(client.computeMatrix(List.of(new Coordinate(1.0, 2.0), new Coordinate(3.0, 4.0)))).isEmpty();
+    }
 }

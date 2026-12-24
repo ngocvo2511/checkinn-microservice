@@ -5,12 +5,14 @@ import com.example.orderservice.trip.dto.PageView;
 import com.example.orderservice.trip.dto.TripDtos.ReorderRequest;
 import com.example.orderservice.trip.dto.TripDtos.TripDayView;
 import com.example.orderservice.trip.dto.TripDtos.TripDetail;
+import com.example.orderservice.trip.dto.TripDtos.TripFromItinerary;
 import com.example.orderservice.trip.dto.TripDtos.TripItemInput;
 import com.example.orderservice.trip.dto.TripDtos.TripItemUpdate;
 import com.example.orderservice.trip.dto.TripDtos.TripItemView;
 import com.example.orderservice.trip.dto.TripDtos.TripRequest;
 import com.example.orderservice.trip.dto.TripDtos.TripSummary;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,16 +32,24 @@ public class TripController {
 
     private final TripService trips;
     private final TripItemService tripItems;
+    private final TripFromItineraryService fromItinerary;
 
-    public TripController(TripService trips, TripItemService tripItems) {
+    public TripController(TripService trips, TripItemService tripItems, TripFromItineraryService fromItinerary) {
         this.trips = trips;
         this.tripItems = tripItems;
+        this.fromItinerary = fromItinerary;
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public TripDetail create(@RequestBody TripRequest request) {
         return trips.create(CurrentUser.require(), request);
+    }
+
+    @PostMapping("/from-itinerary")
+    public ResponseEntity<TripDetail> createFromItinerary(@RequestBody TripFromItinerary request) {
+        TripFromItineraryService.Saved saved = fromItinerary.save(CurrentUser.require(), request);
+        return ResponseEntity.status(saved.created() ? HttpStatus.CREATED : HttpStatus.OK).body(saved.trip());
     }
 
     @GetMapping

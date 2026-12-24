@@ -20,7 +20,7 @@ class PersonalStateTest {
 
     static ConversationState state(String id, long revision, PersonalState personal) {
         return new ConversationState(id, revision, 2, List.of(new ConversationState.Message(true, "Yêu cầu: Đơn của tôi")),
-                SearchCriteriaState.empty(), List.of(), NOW, NOW.plus(Duration.ofMinutes(30)), null, null, List.of(), null, null, personal);
+                SearchCriteriaState.empty(), List.of(), NOW, NOW.plus(Duration.ofMinutes(30)), null, null, List.of(), null, null, personal, null);
     }
     static PersonalState personal(long revision) {
         var pending = new PersonalState.PendingWrite("cf_" + "a".repeat(22), "CANCEL_BOOKING", BOOKING, "CANCELLABLE_FULL_REFUND_REQUEST|1600000|-",

@@ -31,6 +31,10 @@ checkinn:
   # CHECKINN_HYBRID_V4_ENABLED=true (user decision 2026-12-16); Docker dev also enables v4 for HYBRID.
   hybrid-v4:
     enabled: ${CHECKINN_HYBRID_V4_ENABLED:false}
+  # Itineraries in the chat; the /api/agent/itineraries endpoints work regardless.
+  itinerary:
+    chat:
+      enabled: ${CHECKINN_AGENT_ITINERARY_ENABLED:false}
   read-tools:
     gateway-origin: ${AGENT_GATEWAY_ORIGIN:http://127.0.0.1:8080}
     connect-timeout: ${AGENT_GATEWAY_CONNECT_TIMEOUT:PT3S}

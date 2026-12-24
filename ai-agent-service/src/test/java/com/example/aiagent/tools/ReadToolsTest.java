@@ -236,6 +236,13 @@ class ReadToolsTest {
         }
         assertThat(received).hasValue(1);
     }
+    @Test void nameBasedUuidsOfSeededCatalogsAreAccepted() throws Exception {
+        responseBody = happy(ToolId.A01).replaceAll("([0-9a-f]{8}-[0-9a-f]{4})-[34]", "$1-5");
+        var args = args(ToolId.A01).put("cityId", "63b11863-d98e-5013-83dc-e7e1e27c2fc3"); args.remove("cityName");
+        var result = registry.execute(ToolId.A01, args, context());
+        assertThat(result.status()).isEqualTo(ToolResult.Status.OK);
+        assertThat(result.data().at("/items/0/hotelId").textValue()).matches(".{14}5.*");
+    }
     @Test void browseDefaultsAreNotConfirmedOccupancyAndQueriesAreEncoded() throws Exception {
         ObjectNode page = (ObjectNode) ToolArguments.JSON.readTree(happy(ToolId.A01));
         for (var entry : page.get("content")) for (String key : List.of("availableRooms", "checkIn", "checkOut", "checkedAt"))

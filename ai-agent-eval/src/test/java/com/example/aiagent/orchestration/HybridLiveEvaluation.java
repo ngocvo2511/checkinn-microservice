@@ -587,7 +587,7 @@ final class HybridLiveEvaluation {
                                 SearchCriteriaState.Origin.USER_PROVIDED), f.clock);
                         lease.commit(new ConversationState(id, ++revision, old.totalMessages(), old.recentMessages(),
                                 next, old.evidence(), old.lastActivity(), old.expiresAt(), old.selection(), old.resultSet(),
-                                old.confirmationEvents(), old.lastConfirmationAt(), old.pendingClarification(), old.personal()));
+                                old.confirmationEvents(), old.lastConfirmationAt(), old.pendingClarification(), old.personal(), old.itinerary()));
                     }
                 }
                 var selectionBefore = view == null ? null : view.selection();

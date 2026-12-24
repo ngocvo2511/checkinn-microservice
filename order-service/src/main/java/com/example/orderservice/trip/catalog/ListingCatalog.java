@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Collection;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -14,6 +16,9 @@ import java.util.UUID;
 public interface ListingCatalog {
 
     PlaceListing place(UUID placeId);
+
+    /** All of the given places in one provider call; {@code LISTING_NOT_FOUND} when any is missing. */
+    Map<UUID, PlaceListing> places(Collection<UUID> placeIds);
 
     HotelRoomListing hotelRoom(UUID hotelId, UUID roomTypeId);
 

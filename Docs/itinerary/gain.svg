@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="514" viewBox="0 0 780 514" font-family="system-ui, sans-serif">
+<rect width="780" height="514" fill="#ffffff"/><text x="16" y="26" font-size="16" font-weight="600" fill="#191919">GA tăng giá trị mục tiêu bao nhiêu so với Greedy</text>
+<text x="16" y="46" font-size="12" fill="#666666">GA có nghiệm Greedy, trung bình 30 hạt giống</text>
+<line x1="250.0" y1="84" x2="250.0" y2="480" stroke="#e7e7e7"/><text x="250.0" y="496" font-size="11" text-anchor="middle" fill="#666666">0</text>
+<line x1="326.7" y1="84" x2="326.7" y2="480" stroke="#e7e7e7"/><text x="326.7" y="496" font-size="11" text-anchor="middle" fill="#666666">5</text>
+<line x1="403.3" y1="84" x2="403.3" y2="480" stroke="#e7e7e7"/><text x="403.3" y="496" font-size="11" text-anchor="middle" fill="#666666">10</text>
+<line x1="480.0" y1="84" x2="480.0" y2="480" stroke="#e7e7e7"/><text x="480.0" y="496" font-size="11" text-anchor="middle" fill="#666666">15</text>
+<line x1="556.7" y1="84" x2="556.7" y2="480" stroke="#e7e7e7"/><text x="556.7" y="496" font-size="11" text-anchor="middle" fill="#666666">20</text>
+<line x1="633.3" y1="84" x2="633.3" y2="480" stroke="#e7e7e7"/><text x="633.3" y="496" font-size="11" text-anchor="middle" fill="#666666">25</text>
+<line x1="710.0" y1="84" x2="710.0" y2="480" stroke="#e7e7e7"/><text x="710.0" y="496" font-size="11" text-anchor="middle" fill="#666666">30</text>
+<text x="710" y="510" font-size="11" text-anchor="end" fill="#666666">% so với Greedy</text>
+<text x="240" y="101.0" font-size="12" text-anchor="end" fill="#191919">Hà Nội, 10 điểm/1 ngày</text>
+<rect x="250.0" y="90.0" width="149.7" height="14" rx="4" fill="#257de0"/><rect x="250.0" y="90.0" width="4.0" height="14" fill="#257de0"/>
+<text x="405.7" y="101.0" font-size="11" fill="#191919">9,8%</text>
+<text x="240" y="127.0" font-size="12" text-anchor="end" fill="#191919">Hà Nội, 20 điểm/3 ngày</text>
+<rect x="250.0" y="116.0" width="293.8" height="14" rx="4" fill="#257de0"/><rect x="250.0" y="116.0" width="4.0" height="14" fill="#257de0"/>
+<text x="549.8" y="127.0" font-size="11" fill="#191919">19,2%</text>
+<text x="240" y="153.0" font-size="12" text-anchor="end" fill="#191919">Hà Nội, 40 điểm/5 ngày</text>
+<rect x="250.0" y="142.0" width="395.8" height="14" rx="4" fill="#257de0"/><rect x="250.0" y="142.0" width="4.0" height="14" fill="#257de0"/>
+<text x="651.8" y="153.0" font-size="11" fill="#191919">25,8%</text>
+<text x="240" y="179.0" font-size="12" text-anchor="end" fill="#191919">Đà Nẵng, 10 điểm/1 ngày</text>
+<rect x="250.0" y="168.0" width="1.0" height="14" rx="4" fill="#257de0"/><rect x="250.0" y="168.0" width="1.0" height="14" fill="#257de0"/>
+<text x="257.0" y="179.0" font-size="11" fill="#191919">0,0%</text>
+<text x="240" y="205.0" font-size="12" text-anchor="end" fill="#191919">Đà Nẵng, 20 điểm/3 ngày</text>
+<rect x="250.0" y="194.0" width="16.1" height="14" rx="4" fill="#257de0"/><rect x="250.0" y="194.0" width="4.0" height="14" fill="#257de0"/>
+<text x="272.1" y="205.0" font-size="11" fill="#191919">1,1%</text>
+<text x="240" y="231.0" font-size="12" text-anchor="end" fill="#191919">Đà Nẵng, 23 điểm/5 ngày</text>
+<rect x="250.0" y="220.0" width="73.1" height="14" rx="4" fill="#257de0"/><rect x="250.0" y="220.0" width="4.0" height="14" fill="#257de0"/>
+<text x="329.1" y="231.0" font-size="11" fill="#191919">4,8%</text>
+<text x="240" y="257.0" font-size="12" text-anchor="end" fill="#191919">Huế, 10 điểm/1 ngày</text>
+<rect x="250.0" y="246.0" width="98.7" height="14" rx="4" fill="#257de0"/><rect x="250.0" y="246.0" width="4.0" height="14" fill="#257de0"/>
+<text x="354.7" y="257.0" font-size="11" fill="#191919">6,4%</text>
+<text x="240" y="283.0" font-size="12" text-anchor="end" fill="#191919">Huế, 20 điểm/3 ngày</text>
+<rect x="250.0" y="272.0" width="59.9" height="14" rx="4" fill="#257de0"/><rect x="250.0" y="272.0" width="4.0" height="14" fill="#257de0"/>
+<text x="315.9" y="283.0" font-size="11" fill="#191919">3,9%</text>
+<text x="240" y="309.0" font-size="12" text-anchor="end" fill="#191919">Huế, 40 điểm/5 ngày</text>
+<rect x="250.0" y="298.0" width="234.5" height="14" rx="4" fill="#257de0"/><rect x="250.0" y="298.0" width="4.0" height="14" fill="#257de0"/>
+<text x="490.5" y="309.0" font-size="11" fill="#191919">15,3%</text>
+<text x="240" y="335.0" font-size="12" text-anchor="end" fill="#191919">Hồ Chí Minh, 10 điểm/1 ngày</text>
+<rect x="250.0" y="324.0" width="230.8" height="14" rx="4" fill="#257de0"/><rect x="250.0" y="324.0" width="4.0" height="14" fill="#257de0"/>
+<text x="486.8" y="335.0" font-size="11" fill="#191919">15,1%</text>
+<text x="240" y="361.0" font-size="12" text-anchor="end" fill="#191919">Hồ Chí Minh, 20 điểm/3 ngày</text>
+<rect x="250.0" y="350.0" width="125.3" height="14" rx="4" fill="#257de0"/><rect x="250.0" y="350.0" width="4.0" height="14" fill="#257de0"/>
+<text x="381.3" y="361.0" font-size="11" fill="#191919">8,2%</text>
+<text x="240" y="387.0" font-size="12" text-anchor="end" fill="#191919">Hồ Chí Minh, 40 điểm/5 ngày</text>
+<rect x="250.0" y="376.0" width="123.0" height="14" rx="4" fill="#257de0"/><rect x="250.0" y="376.0" width="4.0" height="14" fill="#257de0"/>
+<text x="379.0" y="387.0" font-size="11" fill="#191919">8,0%</text>
+<text x="240" y="413.0" font-size="12" text-anchor="end" fill="#191919">Đà Lạt, 10 điểm/1 ngày</text>
+<rect x="250.0" y="402.0" width="239.0" height="14" rx="4" fill="#257de0"/><rect x="250.0" y="402.0" width="4.0" height="14" fill="#257de0"/>
+<text x="495.0" y="413.0" font-size="11" fill="#191919">15,6%</text>
+<text x="240" y="439.0" font-size="12" text-anchor="end" fill="#191919">Đà Lạt, 20 điểm/3 ngày</text>
+<rect x="250.0" y="428.0" width="218.8" height="14" rx="4" fill="#257de0"/><rect x="250.0" y="428.0" width="4.0" height="14" fill="#257de0"/>
+<text x="474.8" y="439.0" font-size="11" fill="#191919">14,3%</text>
+<text x="240" y="465.0" font-size="12" text-anchor="end" fill="#191919">Đà Lạt, 25 điểm/5 ngày</text>
+<rect x="250.0" y="454.0" width="171.8" height="14" rx="4" fill="#257de0"/><rect x="250.0" y="454.0" width="4.0" height="14" fill="#257de0"/>
+<text x="427.8" y="465.0" font-size="11" fill="#191919">11,2%</text>
+</svg>

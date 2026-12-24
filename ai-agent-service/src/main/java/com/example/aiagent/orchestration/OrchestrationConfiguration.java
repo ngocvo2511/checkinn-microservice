@@ -1,6 +1,9 @@
 package com.example.aiagent.orchestration;
 
 import com.example.aiagent.config.AgentProperties;
+import com.example.aiagent.itinerary.ItineraryPlanner;
+import com.example.aiagent.itinerary.PlanningPlaces;
+import com.example.aiagent.itinerary.TripCatalog;
 import com.example.aiagent.model.LlmProviderAdapter;
 import com.example.aiagent.model.UnavailableNluProvider;
 import com.example.aiagent.tools.ToolRegistry;
@@ -38,8 +41,12 @@ class OrchestrationConfiguration {
             @Value("${checkinn.hybrid-v3.enabled:false}") boolean hybridV3,
             // Phase 10 step 2: HYBRID extraction contract v4 (computed relative changes, partial apply with a stated unsupported
             // part, masked two-line history); default off. Environment: CHECKINN_HYBRID_V4_ENABLED. Takes precedence over v3.
-            @Value("${checkinn.hybrid-v4.enabled:false}") boolean hybridV4) {
-        return new AgentOrchestrator(effective(properties, provider), provider, registry, store, clock, meters, tracer, maxConcurrentModelCalls, hybridV3, hybridV4);
+            @Value("${checkinn.hybrid-v4.enabled:false}") boolean hybridV4,
+            @Value("${checkinn.itinerary.chat.enabled:false}") boolean itineraryEnabled,
+            ItineraryPlanner planner, PlanningPlaces places, TripCatalog catalog) {
+        var effective = effective(properties, provider);
+        var itinerary = itineraryEnabled ? new ItineraryFlow(planner, places, catalog, clock, effective.nlu() == AgentProperties.Nlu.HYBRID, meters) : null;
+        return new AgentOrchestrator(effective, provider, registry, store, clock, meters, tracer, maxConcurrentModelCalls, hybridV3, hybridV4, itinerary);
     }
     /**
      * Phase 8 personal booking transport (same trusted Gateway origin as the READ tools, caller's bearer per call). The write
