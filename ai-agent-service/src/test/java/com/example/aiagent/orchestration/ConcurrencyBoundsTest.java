@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.*;
 /**
  * Phase 1: process-wide concurrency bounds. A small concurrent load (8 simultaneous turns / READs) is admitted with the
  * defaults (previously a fixed pool of two rejected the third), while a configured bound still rejects with the existing
- * typed errors (MODEL_UNAVAILABLE / ADAPTER_BUSY) instead of queueing without limit. Loopback fakes only.
+ * typed errors (MODEL_UNAVAILABLE, which HYBRID answers with the grammar's question / ADAPTER_BUSY) instead of queueing without limit. Loopback fakes only.
  */
 class ConcurrencyBoundsTest {
     static final int LOAD = 8;
@@ -95,10 +95,12 @@ class ConcurrencyBoundsTest {
         }
     }
 
-    List<String> concurrentExtractionTurns(int modelBound, CountDownLatch providerGate) throws Exception {
+    /** Batch 3e: through HYBRID (formerly the offline LLM path). A rejected call ends in the grammar's question, not MODEL_UNAVAILABLE. */
+    record Load(int admitted, List<String> categories) {}
+    Load concurrentExtractionTurns(int modelBound, CountDownLatch providerGate) throws Exception {
         var entered = new AtomicInteger();
         try (var registry = registry(2, 2);
-             var agent = new AgentOrchestrator(OrchestrationTest.limits(), (request, control) -> {
+             var agent = new AgentOrchestrator(OrchestrationTest.limits().withNlu(com.example.aiagent.config.AgentProperties.Nlu.HYBRID), (request, control) -> {
                  entered.incrementAndGet();
                  try { providerGate.await(10, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
                  throw new ProviderException(ProviderException.Category.MALFORMED_RESPONSE);
@@ -106,25 +108,27 @@ class ConcurrencyBoundsTest {
             var futures = new ArrayList<Future<String>>();
             for (int i = 0; i < LOAD; i++) {
                 String id = "concurrent-" + i;
-                futures.add(callers.submit(() -> agent.turnVietnameseWithLlm(id, 0, "Tìm khách sạn ở Đà Lạt", new AtomicBoolean()).answer().category()));
+                futures.add(callers.submit(() -> agent.turnVietnameseWithContext(id, 0, "Tìm giúp mình khách sạn ở Đà Lạt", new AtomicBoolean()).answer().category()));
             }
             long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
             // Release once every admitted provider call is in flight and every rejected turn has returned.
             while (entered.get() + futures.stream().filter(Future::isDone).count() < LOAD && System.nanoTime() < until) Thread.sleep(5);
             providerGate.countDown();
-            return collect(futures);
+            var categories = collect(futures);
+            return new Load(entered.get(), categories);
         }
     }
 
     @Test void defaultModelBoundAdmitsSmallConcurrentLoad() throws Exception {
-        var categories = concurrentExtractionTurns(AgentOrchestrator.DEFAULT_MAX_CONCURRENT_MODEL_CALLS, new CountDownLatch(1));
-        assertThat(categories).hasSize(LOAD).allSatisfy(c -> assertThat(c).isEqualTo("MODEL_MALFORMED_RESPONSE"));
+        var load = concurrentExtractionTurns(AgentOrchestrator.DEFAULT_MAX_CONCURRENT_MODEL_CALLS, new CountDownLatch(1));
+        assertThat(load.admitted()).isEqualTo(LOAD);
+        assertThat(load.categories()).hasSize(LOAD).allSatisfy(c -> assertThat(c).isEqualTo("NLU_CLARIFICATION"));
     }
 
     @Test void configuredModelBoundStillRejectsTypedWhenExceeded() throws Exception {
-        var categories = concurrentExtractionTurns(2, new CountDownLatch(1));
-        assertThat(categories.stream().filter("MODEL_UNAVAILABLE"::equals)).hasSizeGreaterThanOrEqualTo(LOAD - 2);
-        assertThat(categories).allSatisfy(c -> assertThat(c).isIn("MODEL_UNAVAILABLE", "MODEL_MALFORMED_RESPONSE"));
+        var load = concurrentExtractionTurns(2, new CountDownLatch(1));
+        assertThat(load.admitted()).isBetween(1, 2);
+        assertThat(load.categories()).hasSize(LOAD).allSatisfy(c -> assertThat(c).isEqualTo("NLU_CLARIFICATION"));
     }
 
     @Test void boundsAreValidated() {

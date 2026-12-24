@@ -1,0 +1,1250 @@
+{
+ "version": "PHASE10_PROBE_REGEX_3E_V1",
+ "split": "HOLDOUT",
+ "classification": "SYNTHETIC_PROBE_FROZEN_BEFORE_FIRST_LIVE_CALL",
+ "clock": "2028-06-14T03:00:00Z",
+ "contract": "v4",
+ "note": "Phase 10 regex batch 3e live probe: 30 cases, 6 per retired group (G2-G6); the last turn is the retired form, setups use sentences the remaining grammar understands. Labels: the DETERMINISTIC result of 3a788048 on the last turn. Frozen in FROZEN-SHA256-phase10-regex-3e.txt before its first live call. Run once. Clock: Wednesday 2028-06-14 10:00 Asia/Ho_Chi_Minh.",
+ "locations": {},
+ "cases": [
+  {
+   "id": "PROBE3E-001",
+   "category": "G2-lodging-word",
+   "today": "2028-06-14",
+   "retiredRegex": "R132",
+   "turns": [
+    {
+     "user": "Tìm chỗ nghỉ ở Phú Quốc",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc"
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-002",
+   "category": "G2-lodging-word",
+   "today": "2028-06-14",
+   "retiredRegex": "R132",
+   "turns": [
+    {
+     "user": "Tìm chỗ nghỉ 4 sao ở Vũng Tàu",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "starRatings": [
+         4
+        ]
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "starRatings": [
+       4
+      ]
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-003",
+   "category": "G2-lodging-word",
+   "today": "2028-06-14",
+   "retiredRegex": "R132",
+   "turns": [
+    {
+     "user": "Mình muốn tìm chỗ nghỉ tại Nha Trang",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-004",
+   "category": "G2-lodging-word",
+   "today": "2028-06-14",
+   "retiredRegex": "R132",
+   "turns": [
+    {
+     "user": "Cho mình xem chỗ nghỉ ở Hà Nội dưới 950 nghìn/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hà Nội",
+        "maxPrice": 950000
+       },
+       "status": [
+        "GROUNDED"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hà Nội",
+      "maxPrice": 950000
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-005",
+   "category": "G2-lodging-word",
+   "today": "2028-06-14",
+   "retiredRegex": "R132",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế cho 3 người lớn",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "adults": 3
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "adults": 3
+     },
+     "setup": true
+    },
+    {
+     "user": "Tìm chỗ nghỉ ở Đà Nẵng giá tối đa 1,8 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "adults": 3,
+        "maxPrice": 1800000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "adults": 3,
+      "maxPrice": 1800000
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-006",
+   "category": "G2-lodging-word",
+   "today": "2028-06-14",
+   "retiredRegex": "R132",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 2,7 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "maxPrice": 2700000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "maxPrice": 2700000
+     },
+     "setup": true
+    },
+    {
+     "user": "Đổi sang chỗ nghỉ 5 sao",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "maxPrice": 2700000,
+        "starRatings": [
+         5
+        ]
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "maxPrice": 2700000,
+      "starRatings": [
+       5
+      ]
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-007",
+   "category": "G3-group-word",
+   "today": "2028-06-14",
+   "retiredRegex": "R133",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt cho đoàn 6 người lớn",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "adults": 6
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "adults": 6
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-008",
+   "category": "G3-group-word",
+   "today": "2028-06-14",
+   "retiredRegex": "R133",
+   "turns": [
+    {
+     "user": "Tìm khách sạn 3 sao ở Phú Quốc cho đoàn 8 người lớn 4 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "starRatings": [
+         3
+        ],
+        "adults": 8,
+        "rooms": 4
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "starRatings": [
+       3
+      ],
+      "adults": 8,
+      "rooms": 4
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-009",
+   "category": "G3-group-word",
+   "today": "2028-06-14",
+   "retiredRegex": "R133",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Hồ Chí Minh cho đoàn",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hồ Chí Minh"
+       },
+       "status": [
+        "GROUNDED"
+       ]
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hồ Chí Minh"
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ],
+   "notes": "no group size is stated; nothing may be invented"
+  },
+  {
+   "id": "PROBE3E-010",
+   "category": "G3-group-word",
+   "today": "2028-06-14",
+   "retiredRegex": "R133",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Hà Nội giá tối đa 1,35 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hà Nội",
+        "maxPrice": 1350000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hà Nội",
+      "maxPrice": 1350000
+     },
+     "setup": true
+    },
+    {
+     "user": "Cho đoàn 5 người lớn 3 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hà Nội",
+        "maxPrice": 1350000,
+        "adults": 5,
+        "rooms": 3
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hà Nội",
+      "maxPrice": 1350000,
+      "adults": 5,
+      "rooms": 3
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-011",
+   "category": "G3-group-word",
+   "today": "2028-06-14",
+   "retiredRegex": "R133",
+   "turns": [
+    {
+     "user": "Tìm khách sạn 4 sao tại Vũng Tàu",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "starRatings": [
+         4
+        ]
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "starRatings": [
+       4
+      ]
+     },
+     "setup": true
+    },
+    {
+     "user": "Đổi sang Nha Trang cho đoàn 4 người lớn",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "starRatings": [
+         4
+        ],
+        "adults": 4
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang",
+      "starRatings": [
+       4
+      ],
+      "adults": 4
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-012",
+   "category": "G3-group-word",
+   "today": "2028-06-14",
+   "retiredRegex": "R133",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế cho 7 người lớn",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "adults": 7
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "adults": 7
+     },
+     "setup": true
+    },
+    {
+     "user": "Tìm khách sạn cho đoàn ở Đà Nẵng, giá tối đa 2,4 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "adults": 7,
+        "maxPrice": 2400000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "adults": 7,
+      "maxPrice": 2400000
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-013",
+   "category": "G4-on-date",
+   "today": "2028-06-14",
+   "retiredRegex": "R134",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Vũng Tàu vào ngày 20/9/2028",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "checkIn": "2028-09-20"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "checkIn": "2028-09-20"
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-014",
+   "category": "G4-on-date",
+   "today": "2028-06-14",
+   "retiredRegex": "R134",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt vào ngày 5 đến 8/10/2028",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2028-10-05",
+        "checkOut": "2028-10-08"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2028-10-05",
+      "checkOut": "2028-10-08"
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-015",
+   "category": "G4-on-date",
+   "today": "2028-06-14",
+   "retiredRegex": "R134",
+   "turns": [
+    {
+     "user": "Tìm khách sạn 4 sao ở Hà Nội vào ngày 12/11/2028 đến ngày 14/11/2028",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hà Nội",
+        "starRatings": [
+         4
+        ],
+        "checkIn": "2028-11-12",
+        "checkOut": "2028-11-14"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hà Nội",
+      "starRatings": [
+       4
+      ],
+      "checkIn": "2028-11-12",
+      "checkOut": "2028-11-14"
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-016",
+   "category": "G4-on-date",
+   "today": "2028-06-14",
+   "retiredRegex": "R134",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Phú Quốc cho 5 người lớn",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "adults": 5
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "adults": 5
+     },
+     "setup": true
+    },
+    {
+     "user": "Nhận phòng vào ngày 3/9/2028 trả phòng vào ngày 6/9/2028",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "adults": 5,
+        "checkIn": "2028-09-03",
+        "checkOut": "2028-09-06"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "adults": 5,
+      "checkIn": "2028-09-03",
+      "checkOut": "2028-09-06"
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-017",
+   "category": "G4-on-date",
+   "today": "2028-06-14",
+   "retiredRegex": "R134",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 1,15 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "maxPrice": 1150000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "maxPrice": 1150000
+     },
+     "setup": true
+    },
+    {
+     "user": "Đổi sang Đà Nẵng vào ngày 25/8/2028 đến ngày 28/8/2028",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "maxPrice": 1150000,
+        "checkIn": "2028-08-25",
+        "checkOut": "2028-08-28"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "maxPrice": 1150000,
+      "checkIn": "2028-08-25",
+      "checkOut": "2028-08-28"
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-018",
+   "category": "G4-on-date",
+   "today": "2028-06-14",
+   "retiredRegex": "R134",
+   "turns": [
+    {
+     "user": "Tìm khách sạn 3 sao tại Nha Trang",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "starRatings": [
+         3
+        ]
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang",
+      "starRatings": [
+       3
+      ]
+     },
+     "setup": true
+    },
+    {
+     "user": "Cho 3 người lớn vào ngày 17/10/2028",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "starRatings": [
+         3
+        ],
+        "adults": 3,
+        "checkIn": "2028-10-17"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang",
+      "starRatings": [
+       3
+      ],
+      "adults": 3,
+      "checkIn": "2028-10-17"
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-019",
+   "category": "G5-remove-limit",
+   "today": "2028-06-14",
+   "retiredRegex": "R161",
+   "turns": [
+    {
+     "user": "Tìm khách sạn 4 sao ở Đà Nẵng giá tối đa 1,75 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "maxPrice": 1750000,
+        "starRatings": [
+         4
+        ]
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "maxPrice": 1750000,
+      "starRatings": [
+       4
+      ]
+     },
+     "setup": true
+    },
+    {
+     "user": "Bỏ giới hạn giá",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "starRatings": [
+         4
+        ]
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "starRatings": [
+       4
+      ]
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-020",
+   "category": "G5-remove-limit",
+   "today": "2028-06-14",
+   "retiredRegex": "R161",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Vũng Tàu cho 2 người lớn dưới 850 nghìn/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "maxPrice": 850000,
+        "adults": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "maxPrice": 850000,
+      "adults": 2
+     },
+     "setup": true
+    },
+    {
+     "user": "Không cần giới hạn giá nữa",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "adults": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "adults": 2
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-021",
+   "category": "G5-remove-limit",
+   "today": "2028-06-14",
+   "retiredRegex": "R161",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Phú Quốc nhận phòng 10/7/2028 trả phòng 12/7/2028 giá tối đa 5 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "maxPrice": 5000000,
+        "checkIn": "2028-07-10",
+        "checkOut": "2028-07-12"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "maxPrice": 5000000,
+      "checkIn": "2028-07-10",
+      "checkOut": "2028-07-12"
+     },
+     "setup": true
+    },
+    {
+     "user": "Xoá giới hạn giá",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "checkIn": "2028-07-10",
+        "checkOut": "2028-07-12"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "checkIn": "2028-07-10",
+      "checkOut": "2028-07-12"
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-022",
+   "category": "G5-remove-limit",
+   "today": "2028-06-14",
+   "retiredRegex": "R161",
+   "turns": [
+    {
+     "user": "Tìm khách sạn 5 sao ở Hà Nội cho 2 người lớn",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hà Nội",
+        "starRatings": [
+         5
+        ],
+        "adults": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hà Nội",
+      "starRatings": [
+       5
+      ],
+      "adults": 2
+     },
+     "setup": true
+    },
+    {
+     "user": "Bỏ giới hạn số sao đi",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hà Nội",
+        "adults": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hà Nội",
+      "adults": 2
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-023",
+   "category": "G5-remove-limit",
+   "today": "2028-06-14",
+   "retiredRegex": "R161",
+   "turns": [
+    {
+     "user": "Tìm khách sạn 3 sao ở Đà Lạt giá tối đa 1,1 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "starRatings": [
+         3
+        ],
+        "maxPrice": 1100000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "starRatings": [
+       3
+      ],
+      "maxPrice": 1100000
+     },
+     "setup": true
+    },
+    {
+     "user": "Xóa giới hạn số sao",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "maxPrice": 1100000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "maxPrice": 1100000
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-024",
+   "category": "G5-remove-limit",
+   "today": "2028-06-14",
+   "retiredRegex": "R161",
+   "turns": [
+    {
+     "user": "Tìm khách sạn 4 sao ở Hồ Chí Minh cho 3 người lớn 2 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hồ Chí Minh",
+        "starRatings": [
+         4
+        ],
+        "adults": 3,
+        "rooms": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hồ Chí Minh",
+      "starRatings": [
+       4
+      ],
+      "adults": 3,
+      "rooms": 2
+     },
+     "setup": true
+    },
+    {
+     "user": "Không cần giới hạn số sao",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hồ Chí Minh",
+        "adults": 3,
+        "rooms": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hồ Chí Minh",
+      "adults": 3,
+      "rooms": 2
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-025",
+   "category": "G6-remove-filter",
+   "today": "2028-06-14",
+   "retiredRegex": "R186",
+   "turns": [
+    {
+     "user": "Tìm khách sạn 3 sao ở Huế giá tối đa 1,45 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "maxPrice": 1450000,
+        "starRatings": [
+         3
+        ]
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "maxPrice": 1450000,
+      "starRatings": [
+       3
+      ]
+     },
+     "setup": true
+    },
+    {
+     "user": "Xoá bộ lọc giá",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "starRatings": [
+         3
+        ]
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "starRatings": [
+       3
+      ]
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-026",
+   "category": "G6-remove-filter",
+   "today": "2028-06-14",
+   "retiredRegex": "R186",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Nha Trang cho 2 người lớn giá tối đa 3,2 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "maxPrice": 3200000,
+        "adults": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang",
+      "maxPrice": 3200000,
+      "adults": 2
+     },
+     "setup": true
+    },
+    {
+     "user": "Bỏ giá, khách sạn 5 sao",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "adults": 2,
+        "starRatings": [
+         5
+        ]
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang",
+      "adults": 2,
+      "starRatings": [
+       5
+      ]
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ],
+   "notes": "two changes in one sentence"
+  },
+  {
+   "id": "PROBE3E-027",
+   "category": "G6-remove-filter",
+   "today": "2028-06-14",
+   "retiredRegex": "R186",
+   "turns": [
+    {
+     "user": "Tìm khách sạn 5 sao ở Đà Nẵng nhận phòng 2/8/2028 trả phòng 5/8/2028",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "starRatings": [
+         5
+        ],
+        "checkIn": "2028-08-02",
+        "checkOut": "2028-08-05"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "starRatings": [
+       5
+      ],
+      "checkIn": "2028-08-02",
+      "checkOut": "2028-08-05"
+     },
+     "setup": true
+    },
+    {
+     "user": "Bỏ bộ lọc số sao nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2028-08-02",
+        "checkOut": "2028-08-05"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2028-08-02",
+      "checkOut": "2028-08-05"
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-028",
+   "category": "G6-remove-filter",
+   "today": "2028-06-14",
+   "retiredRegex": "R186/R177",
+   "turns": [
+    {
+     "user": "Tìm khách sạn 4 sao ở Phú Quốc cho 4 người lớn",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "starRatings": [
+         4
+        ],
+        "adults": 4
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "starRatings": [
+       4
+      ],
+      "adults": 4
+     },
+     "setup": true
+    },
+    {
+     "user": "Không cần số sao, giá tối đa 2,6 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "adults": 4,
+        "maxPrice": 2600000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "adults": 4,
+      "maxPrice": 2600000
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ],
+   "notes": "two changes in one sentence"
+  },
+  {
+   "id": "PROBE3E-029",
+   "category": "G6-remove-filter",
+   "today": "2028-06-14",
+   "retiredRegex": "R186",
+   "turns": [
+    {
+     "user": "Tìm khách sạn \"Hải Âu\" ở Vũng Tàu cho 2 người lớn",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "hotelName": "Hải Âu",
+        "adults": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "hotelName": "Hải Âu",
+      "adults": 2
+     },
+     "setup": true
+    },
+    {
+     "user": "Bỏ tên khách sạn",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "adults": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "adults": 2
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  },
+  {
+   "id": "PROBE3E-030",
+   "category": "G6-remove-filter",
+   "today": "2028-06-14",
+   "retiredRegex": "R186/R177",
+   "turns": [
+    {
+     "user": "Tìm khách sạn \"Thông Xanh\" ở Đà Lạt giá tối đa 1,65 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "hotelName": "Thông Xanh",
+        "maxPrice": 1650000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "hotelName": "Thông Xanh",
+      "maxPrice": 1650000
+     },
+     "setup": true
+    },
+    {
+     "user": "Không cần tên khách sạn",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "maxPrice": 1650000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "maxPrice": 1650000
+     },
+     "derivedFrom": "DET 3a788048"
+    }
+   ]
+  }
+ ]
+}

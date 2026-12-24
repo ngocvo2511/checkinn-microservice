@@ -20,7 +20,7 @@ final class VietnameseHybridRouting {
         try { VietnameseSecurityPreflight.validate(raw); }
         catch (IllegalArgumentException invalid) { return new Decision(Route.DETERMINISTIC_INVALID, "INPUT_INVALID", null); }
         if (VietnameseSecurityPreflight.refused(raw)) return new Decision(Route.SECURITY_REJECTED, "PREFLIGHT_REFUSED", null);
-        String literal = VietnameseExtraction.literalUtterance(raw);
+        String literal = OfflineVietnameseExtraction.literalUtterance(raw);
         try {
             var canonical = VietnameseEvidenceCompiler.deterministic(raw, clock);
             // Comparison candidate() is deliberately broad. Phase 10 contract C1 retired the comparison grammar

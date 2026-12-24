@@ -17,9 +17,9 @@ class VietnameseCorroborationFixTest {
         for (var row : data.path("observations")) {
             boolean accepted = false;
             try {
-                var proposal = VietnameseExtraction.parse(row.path("actualExtractionText").asText(), clock);
+                var proposal = OfflineVietnameseExtraction.parse(row.path("actualExtractionText").asText(), clock);
                 var effective = GeminiExtractionSmoke.corroborate(proposal, row.path("utterance").asText(), clock);
-                accepted = proposal.action() == VietnameseExtraction.Action.CLARIFY || effective.clarification() == null;
+                accepted = proposal.action() == OfflineVietnameseExtraction.Action.CLARIFY || effective.clarification() == null;
             } catch (IllegalArgumentException | DateTimeException rejected) { }
             if (!row.path("schemaValid").asBoolean()) { assertThat(accepted).isFalse(); invalid++; }
             // Phase 10 batch 3c, expectation changed: accepted → rejected, the parser no longer reads the retired phrasing.
@@ -31,7 +31,7 @@ class VietnameseCorroborationFixTest {
     }
     void semantic(String raw, String text) {
         var compiled = VietnameseSemanticCompiler.compile(VietnameseSemanticCompiler.parse(raw), CLOCK);
-        GeminiExtractionSmoke.corroborate(VietnameseExtraction.parse(compiled.toString(), CLOCK), text, CLOCK);
+        GeminiExtractionSmoke.corroborate(OfflineVietnameseExtraction.parse(compiled.toString(), CLOCK), text, CLOCK);
     }
     @ParameterizedTest @ValueSource(strings = {"Chỉ giữ khách sạn 4 sao", "Giữ lại khách sạn 4 sao", "Chỉ lọc khách sạn 4 sao"})
     void keepFilterParaphrases(String text) {
@@ -77,11 +77,15 @@ class VietnameseCorroborationFixTest {
     }
     @ParameterizedTest @ValueSource(strings={"Bỏ giới hạn giá đi","Xóa giới hạn giá","Không cần giới hạn giá nữa"})
     void observedRemovalDiagnosticKeepsFullOperationValidation(String text) {
-        semantic("{\"intent\":\"REFINE\",\"remove\":[\"PRICE\"]}",text);
+        // Phase 10 batch 3e (R161/R186 retired), expectation changed: the price removal → a clarification with no field.
+        assertThatThrownBy(()->semantic("{\"intent\":\"REFINE\",\"remove\":[\"PRICE\"]}",text)).isInstanceOf(IllegalArgumentException.class);
+        semantic("{\"intent\":\"CLARIFY\"}",text);
         assertThatThrownBy(()->semantic("{\"intent\":\"REFINE\",\"remove\":[\"STARS\"]}",text)).isInstanceOf(IllegalArgumentException.class);
     }
     @Test void starRemovalAndUnknownRemovalSuffixRemainDistinct() {
-        semantic("{\"intent\":\"REFINE\",\"remove\":[\"STARS\"]}","Không cần giới hạn số sao nữa");
+        // Phase 10 batch 3e, expectation changed: the star removal → a clarification with no field.
+        assertThatThrownBy(()->semantic("{\"intent\":\"REFINE\",\"remove\":[\"STARS\"]}","Không cần giới hạn số sao nữa")).isInstanceOf(IllegalArgumentException.class);
+        semantic("{\"intent\":\"CLARIFY\"}","Không cần giới hạn số sao nữa");
         assertThatThrownBy(()->semantic("{\"intent\":\"REFINE\",\"remove\":[\"PRICE\"]}","Bỏ giới hạn giá thêm điều kiện lạ")).isInstanceOf(IllegalArgumentException.class);
     }
 }

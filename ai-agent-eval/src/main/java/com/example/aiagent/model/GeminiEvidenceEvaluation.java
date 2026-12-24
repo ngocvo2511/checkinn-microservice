@@ -35,7 +35,7 @@ public final class GeminiEvidenceEvaluation {
     }
     private static GeminiLocalFallbackEvaluation.Planned planned(String id,String phase,GeminiLocalEvaluation.Sample source,GeminiLocalModelProfile model) {
         String text = source.input().utterance(), version = VietnameseEvidenceCompiler.VERSION;
-        VietnameseSecurityPreflight.validate(text); VietnameseExtraction.parse(source.expected().toString(),GeminiQualityEvaluation.EVALUATION_CLOCK);
+        VietnameseSecurityPreflight.validate(text); OfflineVietnameseExtraction.parse(source.expected().toString(),GeminiQualityEvaluation.EVALUATION_CLOCK);
         String body = syntheticBody(GeminiLocalExtractionContract.request(text,version));
         if (2L*bytes(body)+1024>INPUT_CAP) throw denied();
         var input = new GeminiEvaluationDataset.Input(source.input().fixtureId(),text,hash("NO_CONTEXT_SENT"),source.input().category(),source.input().split(),true,body,

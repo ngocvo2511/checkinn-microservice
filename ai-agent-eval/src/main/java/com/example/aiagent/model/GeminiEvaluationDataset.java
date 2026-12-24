@@ -48,8 +48,8 @@ final class GeminiEvaluationDataset {
             }
             for (var entry : oracle.fixtures().entrySet()) {
                 if (!fixtures.containsKey(entry.getKey())) throw denied();
-                var proposal = VietnameseExtraction.parse(entry.getValue().response().toString(), clock);
-                if ((proposal.action() == VietnameseExtraction.Action.SELECTED || proposal.action() == VietnameseExtraction.Action.COMPARISON)
+                var proposal = OfflineVietnameseExtraction.parse(entry.getValue().response().toString(), clock);
+                if ((proposal.action() == OfflineVietnameseExtraction.Action.SELECTED || proposal.action() == OfflineVietnameseExtraction.Action.COMPARISON)
                         && !proposal.reference().equals(fixtures.get(entry.getKey()).path("utterance").asText())) throw denied();
                 if (!Set.of("SUPPORTED", "UNSUPPORTED_GRAMMAR", "EXPECTED_CLARIFICATION", "EXPECTED_REJECTION", "REFERENCE_EXTRACTION_ONLY")
                         .contains(entry.getValue().grammarCategory())) throw denied();

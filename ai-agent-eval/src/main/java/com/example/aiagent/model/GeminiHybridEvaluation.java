@@ -45,7 +45,7 @@ public final class GeminiHybridEvaluation {
     private static GeminiLocalFallbackEvaluation.Planned planned(String id, String phase, String raw, JsonNode expected, GeminiLocalModelProfile model) {
         VietnameseSecurityPreflight.validate(raw);
         if (VietnameseSecurityPreflight.refused(raw)) throw denied();
-        VietnameseExtraction.parse(expected.toString(), GeminiQualityEvaluation.EVALUATION_CLOCK);
+        OfflineVietnameseExtraction.parse(expected.toString(), GeminiQualityEvaluation.EVALUATION_CLOCK);
         String protocol = VietnameseEvidenceCompiler.VERSION;
         String body = syntheticBody(GeminiLocalExtractionContract.request(raw, protocol));
         var input = new GeminiEvaluationDataset.Input(id, raw, hash("NO_CONTEXT_SENT"), "HYBRID_SYNTHETIC", "DEVELOPMENT", true, body,

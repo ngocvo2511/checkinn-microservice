@@ -103,7 +103,7 @@ class NluVocabularyEquivalenceTest {
         System.out.printf("3d equivalence: unsupported criteria %d texts with a match%n", hits);
     }
     /**
-     * The copy in {@code VietnameseExtraction.corroborate} was {@code matches(".*(?:…).*")}, which differs from the shared check on
+     * The copy in {@code OfflineVietnameseExtraction.corroborate} was {@code matches(".*(?:…).*")}, which differs from the shared check on
      * U+2028 (accepted input). No result can change: a sentence the parser asks about must be CLARIFY or COMPARISON, and both
      * return before that branch. Every other action is refused.
      */
@@ -119,11 +119,11 @@ class NluVocabularyEquivalenceTest {
         for (String sentence : asked) {
             var literal = VietnameseParser.reviewedDefaults().extract(sentence, Clock.fixed(Instant.parse("2026-12-23T00:00:00Z"), ZoneOffset.UTC));
             assertThat(literal.clarification()).as(sentence).isNotNull();
-            for (var action : VietnameseExtraction.Action.values()) for (var intent : ExtractionProposal.Intent.values())
+            for (var action : OfflineVietnameseExtraction.Action.values()) for (var intent : ExtractionProposal.Intent.values())
                 for (String reference : List.of("", sentence)) {
-                    var proposed = new VietnameseExtraction.Proposal(action, new ExtractionProposal(intent, Map.of(), null), reference, List.of(), List.of());
+                    var proposed = new OfflineVietnameseExtraction.Proposal(action, new ExtractionProposal(intent, Map.of(), null), reference, List.of(), List.of());
                     ExtractionProposal result;
-                    try { result = VietnameseExtraction.corroborate(proposed, literal, sentence); } catch (IllegalArgumentException refused) { continue; }
+                    try { result = OfflineVietnameseExtraction.corroborate(proposed, literal, sentence); } catch (IllegalArgumentException refused) { continue; }
                     returned++;
                     assertThat(result.clarification()).doesNotStartWith("Không thể áp dụng bộ lọc này").doesNotStartWith("Khoảng giá hoặc đơn vị giá");
                 }

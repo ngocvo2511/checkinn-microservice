@@ -1,6 +1,6 @@
 package com.example.aiagent.model;
 
-import com.example.aiagent.nlu.VietnameseExtraction;
+import com.example.aiagent.nlu.OfflineVietnameseExtraction;
 import java.nio.file.*;
 import static com.example.aiagent.model.GeminiExtractionProtocol.hash;
 
@@ -26,7 +26,7 @@ public final class GeminiHybridReplay {
                     var compiled=path.equals("originalC") ? VietnameseEvidenceCompiler.compile(VietnameseEvidenceCompiler.parse(text),raw,clock)
                             : VietnameseHybridRouting.assist(VietnameseHybridRouting.route(raw,clock),raw,text,clock);
                     outcome.put("compiled",true).set("canonical",compiled);
-                    var proposed=VietnameseExtraction.parse(compiled.toString(),clock);
+                    var proposed=OfflineVietnameseExtraction.parse(compiled.toString(),clock);
                     GeminiExtractionSmoke.corroborateQuality(proposed,raw,clock);
                     outcome.put("corroborated",true);
                 } catch(IllegalArgumentException | java.time.DateTimeException rejected) { outcome.put("rejected",true); }

@@ -1,6 +1,6 @@
 package com.example.aiagent.model;
 
-import com.example.aiagent.nlu.VietnameseExtraction;
+import com.example.aiagent.nlu.OfflineVietnameseExtraction;
 import com.fasterxml.jackson.core.*;
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -184,7 +184,7 @@ final class VietnameseSemanticCompiler {
             }
         }
         var slots=out.putArray("missingSlots"); missing.forEach(slots::add);
-        VietnameseExtraction.parse(out.toString(),clock); return out;
+        OfflineVietnameseExtraction.parse(out.toString(),clock); return out;
     }
     static ObjectNode compile(JsonNode semantic, Clock clock, String version) {
         if (VERSION.equals(version)) return compile(semantic, clock);

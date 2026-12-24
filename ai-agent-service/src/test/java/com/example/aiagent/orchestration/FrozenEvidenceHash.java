@@ -10,18 +10,21 @@ import java.util.Set;
 final class FrozenEvidenceHash {
     private FrozenEvidenceHash() {}
 
-    /** Evaluation resources moved byte-identical to ai-agent-eval in phase 6B; frozen manifests keep their old keys. */
+    /** Evaluation resources moved byte-identical to ai-agent-eval in phase 6B (the offline extraction schema and its pack in phase 10 batch 3e); frozen manifests keep their old keys. */
     private static final Set<String> MOVED_TO_EVAL = Set.of(
             "ai-agent-service/src/main/resources/gemini/extraction-candidates-v1.json",
             "ai-agent-service/src/main/resources/gemini/local-development-oracle-v1.json",
             "ai-agent-service/src/main/resources/gemini/nlu-quality-diagnostics-v1.json",
             "ai-agent-service/src/main/resources/gemini/semantic-quality-fresh-v2.json",
             "ai-agent-service/src/main/resources/gemini/vietnamese-nlu-evaluation-candidates-v1.json",
+            "ai-agent-service/src/main/resources/nlu/vietnamese-extraction.schema.json",
             "ai-agent-service/src/test/resources/gemini/actual-b40-semantic-v1.json",
             "ai-agent-service/src/test/resources/gemini/actual-historical-responses-v1.json",
             "ai-agent-service/src/test/resources/gemini/actual-quality-diagnostic-r1-v2.json",
             "ai-agent-service/src/test/resources/gemini/compatibility/gemini-3.5-usage-metadata.json",
             "ai-agent-service/src/test/resources/gemini/compatibility/gemini-reference-price-missing-exclusive.json",
+            "ai-agent-service/src/test/resources/gemini/vietnamese-extraction-live-candidates.json",
+            "ai-agent-service/src/test/resources/gemini/vietnamese-extraction-live-candidates.sha256",
             "ai-agent-service/src/test/resources/gemini/vietnamese-nlu-evaluation-candidates-v1.json",
             "ai-agent-service/src/test/resources/gemini/vietnamese-nlu-evaluation-candidates-v1.sha256");
 

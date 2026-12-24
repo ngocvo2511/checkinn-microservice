@@ -5,12 +5,14 @@ dropped: 15 sites become 4 shared ones, 3 go to code that was already there and 
 source text (its words now come from the file) is counted on both sides.
 """
 import json
+import subprocess
 import unittest
 from collections import Counter
-from pathlib import Path
 
-from test_regex_c1 import committed, inventory, key
+from test_regex_c1 import committed, key
 
+MERGED_VALIDATOR = "3a788048"  # batch 3e removes sites after this merge, so "after" is the merged tree, not the working tree
+VOCABULARY = "ai-agent-service/src/main/resources/nlu/vietnamese-vocabulary-v1.json"
 VALIDATOR, DATES, NUMBERS = "nlu/ExtractionValidator.java", "nlu/RelativeDateResolver.java", "nlu/VietnameseNumbers.java"
 # shared site -> the sites it replaces
 MERGED = {
@@ -32,7 +34,7 @@ def place(row):
 
 class RegexValidatorMergeTest(unittest.TestCase):
     def test_every_site_is_accounted_for(self):
-        before, after = committed("68ca5f56"), inventory(Path.cwd())
+        before, after = committed("68ca5f56"), committed(MERGED_VALIDATOR)
         self.assertEqual(230, len(before))
         self.assertEqual(215, len(after))
         old, new = Counter(map(place, before)), Counter(map(place, after))
@@ -45,7 +47,7 @@ class RegexValidatorMergeTest(unittest.TestCase):
         self.assertEqual({"A": 88, "B": 78, "C": 33, "D": 1, "E": 14, "I": 1}, dict(Counter(r["group"] for r in after)))
 
     def test_word_counts(self):
-        words = json.loads(Path("ai-agent-service/src/main/resources/nlu/vietnamese-vocabulary-v1.json").read_text(encoding="utf-8"))
+        words = json.loads(subprocess.run(["git", "show", f"{MERGED_VALIDATOR}:{VOCABULARY}"], check=True, capture_output=True).stdout)
         self.assertEqual({"destinations": 8, "fillers": 25, "unsupportedCriteria": 8, "guestGroups": 6, "soloGuests": 2,
                           "positionWords": 3, "reportedWords": 2, "reportedFragments": 7, "distanceWords": 17, "contactWords": 21,
                           "accommodationNouns": 12}, {name: len(values) for name, values in words.items() if name != "version"})

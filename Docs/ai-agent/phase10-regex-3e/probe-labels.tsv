@@ -1,0 +1,31 @@
+dataset	case	turn	kind	sentence	removedSites	groups	statusBefore	statusAfter	newlyApplied	toolCallsAfter	reachesModel	correctBefore	correctAfter
+probe-regex-3e-v1	PROBE3E-001	1	FORM	Tìm chỗ nghỉ ở Phú Quốc	R132	G2	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-002	1	FORM	Tìm chỗ nghỉ 4 sao ở Vũng Tàu	R132	G2	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-003	1	FORM	Mình muốn tìm chỗ nghỉ tại Nha Trang	R132	G2	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-004	1	FORM	Cho mình xem chỗ nghỉ ở Hà Nội dưới 950 nghìn/đêm	R132	G2	GROUNDED	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-005	2	FORM	Tìm chỗ nghỉ ở Đà Nẵng giá tối đa 1,8 triệu/đêm	R132	G2	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-006	2	FORM	Đổi sang chỗ nghỉ 5 sao	R132	G2	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-007	1	FORM	Tìm khách sạn ở Đà Lạt cho đoàn 6 người lớn	R133	G3	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-008	1	FORM	Tìm khách sạn 3 sao ở Phú Quốc cho đoàn 8 người lớn 4 phòng	R133	G3	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-009	1	FORM	Tìm khách sạn ở Hồ Chí Minh cho đoàn	R133	G3	GROUNDED	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-010	2	FORM	Cho đoàn 5 người lớn 3 phòng	R133	G3	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-011	2	FORM	Đổi sang Nha Trang cho đoàn 4 người lớn	R133	G3	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-012	2	FORM	Tìm khách sạn cho đoàn ở Đà Nẵng, giá tối đa 2,4 triệu/đêm	R133	G3	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-013	1	FORM	Tìm khách sạn ở Vũng Tàu vào ngày 20/9/2028	R134	G4	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-014	1	FORM	Tìm khách sạn ở Đà Lạt vào ngày 5 đến 8/10/2028	R134	G4	NEED_OCCUPANCY	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-015	1	FORM	Tìm khách sạn 4 sao ở Hà Nội vào ngày 12/11/2028 đến ngày 14/11/2028	R134	G4	NEED_OCCUPANCY	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-016	2	FORM	Nhận phòng vào ngày 3/9/2028 trả phòng vào ngày 6/9/2028	R134	G4	NEED_OCCUPANCY	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-017	2	FORM	Đổi sang Đà Nẵng vào ngày 25/8/2028 đến ngày 28/8/2028	R134	G4	NEED_OCCUPANCY	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-018	2	FORM	Cho 3 người lớn vào ngày 17/10/2028	R134	G4	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-019	2	FORM	Bỏ giới hạn giá	R161	G5	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-020	2	FORM	Không cần giới hạn giá nữa	R161	G5	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-021	2	FORM	Xoá giới hạn giá	R161	G5	NEED_OCCUPANCY	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-022	2	FORM	Bỏ giới hạn số sao đi	R161	G5	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-023	2	FORM	Xóa giới hạn số sao	R161	G5	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-024	2	FORM	Không cần giới hạn số sao	R161	G5	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-025	2	FORM	Xoá bộ lọc giá	R186	G6	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-026	2	FORM	Bỏ giá, khách sạn 5 sao	R186	G6	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-027	2	FORM	Bỏ bộ lọc số sao nhé	R186	G6	NEED_OCCUPANCY	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-028	2	FORM	Không cần số sao, giá tối đa 2,6 triệu/đêm	R186/R177	G6	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-029	2	FORM	Bỏ tên khách sạn	R186	G6	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+probe-regex-3e-v1	PROBE3E-030	2	FORM	Không cần tên khách sạn	R186/R177	G6	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False

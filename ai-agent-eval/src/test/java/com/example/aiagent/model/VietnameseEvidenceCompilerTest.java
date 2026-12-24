@@ -130,8 +130,8 @@ class VietnameseEvidenceCompilerTest {
             assertThat(actual.path("reference").asText()).isEmpty();
             return;
         }
-        if (VietnameseHybridRoutingTest.RETIRED_3C.contains(id)) {
-            // Phase 10 batch 3c, expectation changed: the exact reading → CLARIFY with no field.
+        if (VietnameseHybridRoutingTest.RETIRED_3C.contains(id) || VietnameseHybridRoutingTest.RETIRED_3E.contains(id)) {
+            // Phase 10 batches 3c and 3e, expectation changed: the exact reading → CLARIFY with no field.
             assertThat(actual.path("action").asText()).as(id).isEqualTo("CLARIFY");
             assertThat(actual.path("fields").isEmpty()).as(id).isTrue();
             return;

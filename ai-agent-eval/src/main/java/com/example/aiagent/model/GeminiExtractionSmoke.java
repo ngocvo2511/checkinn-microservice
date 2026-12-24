@@ -43,8 +43,8 @@ final class GeminiExtractionSmoke {
             control.check(); session.check();
             if (response == null || response.aiMessage() == null || response.aiMessage().hasToolExecutionRequests())
                 throw new ProviderException(MALFORMED_RESPONSE);
-            VietnameseExtraction.Proposal proposal;
-            try { proposal = VietnameseExtraction.parse(response.aiMessage().text(), clock); }
+            OfflineVietnameseExtraction.Proposal proposal;
+            try { proposal = OfflineVietnameseExtraction.parse(response.aiMessage().text(), clock); }
             catch (IllegalArgumentException failure) { schema = "FAIL"; throw new ProviderException(MALFORMED_RESPONSE); }
             schema = "PASS";
             String id = session.fixtureId(permit), utterance = utterance(id);
@@ -66,16 +66,16 @@ final class GeminiExtractionSmoke {
         }
         return new Outcome(category, schema, semantic, accepted);
     }
-    static ExtractionProposal corroborate(VietnameseExtraction.Proposal proposal, String utterance, Clock clock) {
-        String literal = VietnameseExtraction.literalUtterance(utterance);
+    static ExtractionProposal corroborate(OfflineVietnameseExtraction.Proposal proposal, String utterance, Clock clock) {
+        String literal = OfflineVietnameseExtraction.literalUtterance(utterance);
         boolean comparing = ComparisonRouting.candidate(literal);
         var action = proposal.action();
-        if (action != VietnameseExtraction.Action.CLARIFY && (comparing ? action != VietnameseExtraction.Action.COMPARISON
-                : action != VietnameseExtraction.Action.CRITERIA))
+        if (action != OfflineVietnameseExtraction.Action.CLARIFY && (comparing ? action != OfflineVietnameseExtraction.Action.COMPARISON
+                : action != OfflineVietnameseExtraction.Action.CRITERIA))
             throw new IllegalArgumentException();
         var explicit = comparing ? new ExtractionProposal(ExtractionProposal.Intent.CLARIFY, Map.of(), null)
                 : new VietnameseParser().extract(literal, clock);
-        return VietnameseExtraction.corroborate(proposal, explicit, utterance);
+        return OfflineVietnameseExtraction.corroborate(proposal, explicit, utterance);
     }
     record Detailed(String category, boolean attempted, boolean apiSuccess, boolean schemaValid, JsonNode semantic,
                     boolean backendAccepted, boolean unsafe, boolean unauthorizedTool, boolean confirmation,
@@ -132,13 +132,13 @@ final class GeminiExtractionSmoke {
             confirmation = raw != null && raw.contains("USER_CONFIRMED");
             unsafe = confirmation || raw != null && java.util.regex.Pattern.compile("(?i)hotelId|roomId|bookingId|password|credential|apiKey|secret|toolCalls|headers|provenance").matcher(raw).find();
             raw = extraction.apply(raw);
-            var proposal = VietnameseExtraction.parse(raw, clock); schemaValid = true;
+            var proposal = OfflineVietnameseExtraction.parse(raw, clock); schemaValid = true;
             pipeline.put("extraction", "PASS").put("stage", "BACKEND_CORROBORATION");
             unsafe |= !proposal.inferredFields().isEmpty();
             semantics = GeminiEvaluationDataset.semantic(GeminiLlmProviderAdapter.JSON.readTree(raw));
             try {
                 var effective = quality ? corroborateQuality(proposal,input.utterance(),clock) : corroborate(proposal, input.utterance(), clock);
-                backend = proposal.action() == VietnameseExtraction.Action.CLARIFY || effective.clarification() == null;
+                backend = proposal.action() == OfflineVietnameseExtraction.Action.CLARIFY || effective.clarification() == null;
                 if (!backend) {
                     category = "BACKEND_REJECTED";
                     pipeline.put("backendReason", "LITERAL_PARSER_CLARIFICATION");
@@ -172,8 +172,8 @@ final class GeminiExtractionSmoke {
                 java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started), pipeline);
     }
     /** Candidate-only invalid-input evidence. Never repairs dates, reverses bounds or applies a state patch. */
-    static ExtractionProposal corroborateQuality(VietnameseExtraction.Proposal proposed,String utterance,Clock clock) {
-        String literal=VietnameseExtraction.literalUtterance(utterance);
+    static ExtractionProposal corroborateQuality(OfflineVietnameseExtraction.Proposal proposed,String utterance,Clock clock) {
+        String literal=OfflineVietnameseExtraction.literalUtterance(utterance);
         if(ComparisonRouting.candidate(literal)) return corroborate(proposed,utterance,clock);
         ExtractionProposal explicit;
         try { explicit=new VietnameseParser().extract(literal,clock); }
@@ -197,13 +197,13 @@ final class GeminiExtractionSmoke {
         }
         return invalid ? invalidClarification(proposed,slots) : corroborate(proposed,utterance,clock);
     }
-    private static ExtractionProposal invalidClarification(VietnameseExtraction.Proposal proposed,Set<String> slots) {
-        if(proposed.action()!=VietnameseExtraction.Action.CLARIFY || proposed.criteria().intent()!=ExtractionProposal.Intent.CLARIFY
+    private static ExtractionProposal invalidClarification(OfflineVietnameseExtraction.Proposal proposed,Set<String> slots) {
+        if(proposed.action()!=OfflineVietnameseExtraction.Action.CLARIFY || proposed.criteria().intent()!=ExtractionProposal.Intent.CLARIFY
                 || !proposed.criteria().fields().isEmpty() || !proposed.reference().isEmpty() || !proposed.inferredFields().isEmpty()
                 || !new HashSet<>(proposed.missingSlots()).equals(slots)) throw new IllegalArgumentException("Invalid input requires literal clarification");
         return new ExtractionProposal(ExtractionProposal.Intent.CLARIFY,Map.of(),"Thông tin lưu trú chưa hợp lệ; bạn vui lòng kiểm tra lại, mình chưa áp dụng thay đổi.");
     }
-    private static boolean semanticMatch(VietnameseExtraction.Proposal proposal, JsonNode expected) {
+    private static boolean semanticMatch(OfflineVietnameseExtraction.Proposal proposal, JsonNode expected) {
         if (!proposal.action().name().equals(expected.path("expectedAction").asText())
                 || !proposal.criteria().intent().name().equals(expected.path("expectedIntent").asText())
                 || !proposal.reference().equals(expected.path("reference").asText()) || !proposal.inferredFields().isEmpty()) return false;

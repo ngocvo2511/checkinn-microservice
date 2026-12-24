@@ -271,8 +271,9 @@ class GeminiProviderTest {
             assertThat(result.answer().category()).startsWith("NEED_");
             assertThat(result.answer().facts()).isEmpty(); assertThat(result.budget().httpAttempts()).isZero();
             assertThat(result.budget().modelRequests()).isZero(); assertThat(fake.calls).hasValue(0);
-            var extraction = orchestrator.turnVietnameseWithLlm("synthetic-local-session", 0, "untrusted arbitrary input", new AtomicBoolean());
-            assertThat(extraction.answer().category()).isEqualTo("DISABLED"); assertThat(fake.calls).hasValue(0);
+            // Batch 3e: the offline LLM path is gone; the typed path in its default mode never reaches the provider either.
+            var typed = orchestrator.turnVietnameseWithContext("synthetic-local-session", result.stateRevision(), "untrusted arbitrary input", new AtomicBoolean());
+            assertThat(typed.answer().category()).isEqualTo("NLU_CLARIFICATION"); assertThat(fake.calls).hasValue(0);
         }
     }
     @Test void existingRegistryRawChildSchemasAndGroundingSchemaTraversePinnedSdkOffline() throws Exception {
