@@ -43,7 +43,7 @@ public final class RelativeDateResolver {
     private static final Pattern IN_DAYS = VietnameseNumbers.counted("ngay (?:nua|toi)");
     private static final Pattern NIGHTS = VietnameseNumbers.counted("dem");
     private static final Pattern WRITTEN = Pattern.compile("ngay ([0-9]{1,2}) thang ([0-9]{1,2})(?! ?/)(?: nam ([0-9]{4}))?");
-    private static final Pattern SHORT_RANGE = Pattern.compile("(?<![0-9/])([0-9]{1,2})(?: ?[-–] ?| den (?:ngay )?)([0-9]{1,2})/([0-9]{1,2})(?:/([0-9]{4}))?(?![0-9/])");
+    private static final Pattern SHORT_RANGE = Pattern.compile("(?<![0-9/])([0-9]{1,2})(?: ?[-–] ?| (?:den|toi) (het )?(?:ngay )?)([0-9]{1,2})/([0-9]{1,2})(?:/([0-9]{4}))?(?![0-9/])");
     private static final Pattern DATE = Pattern.compile("(?<![0-9/])([0-9]{1,2})/([0-9]{1,2})(?:/([0-9]{4}))?(?![0-9/])");
     private RelativeDateResolver() {}
 
@@ -139,17 +139,19 @@ public final class RelativeDateResolver {
     }
 
     /**
-     * Code parse of an absolute span: one date or a range in d/M[/yyyy], d-d/M[/yyyy], "d đến [ngày] d/M[/yyyy]" or "ngày d tháng M [năm y]". A
+     * Code parse of an absolute span: one date or a range in d/M[/yyyy], d-d/M[/yyyy], "d đến/tới [ngày] d/M[/yyyy]" or "ngày d tháng M [năm y]". A
      * year-less date takes its next occurrence on/after today (needs confirmation); a year-less check-out follows the
-     * check-in year (rolled forward when earlier). Invalid calendar dates, three or more dates → empty.
+     * check-in year (rolled forward when earlier). Invalid calendar dates, three or more dates → empty,
+     * and so is "d đến hết d/M": only {@link #untilEndOfDay} reads both of its days, here the first one would be lost.
      */
     public static Optional<Stay> absolute(String span, LocalDate today) {
         try {
             String text = VietnameseNumbers.normalizeGrammar(span);
             text = WRITTEN.matcher(text).replaceAll(m -> m.group(1) + "/" + m.group(2) + (m.group(3) == null ? "" : "/" + m.group(3)));
             text = SHORT_RANGE.matcher(text).replaceAll(m -> {
-                String year = m.group(4) == null ? "" : "/" + m.group(4);
-                return m.group(1) + "/" + m.group(3) + year + " den " + m.group(2) + "/" + m.group(3) + year;
+                if (m.group(2) != null) throw new DateTimeException("Until the end of a day");
+                String year = m.group(5) == null ? "" : "/" + m.group(5);
+                return m.group(1) + "/" + m.group(4) + year + " den " + m.group(3) + "/" + m.group(4) + year;
             });
             var found = new ArrayList<int[]>();
             var m = DATE.matcher(text);

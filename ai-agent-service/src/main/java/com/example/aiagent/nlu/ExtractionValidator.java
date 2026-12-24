@@ -1151,13 +1151,17 @@ public final class ExtractionValidator {
         if (!span.contains(PiiRedactor.PHONE_MASK) && !span.contains(PiiRedactor.EMAIL_MASK)) return false;
         return allIn(PII_WORDS, normalize(span).split("[\\s.,]+")); // no "/" here, unlike onlyFillers: "sđt/[SĐT]" stays reported
     }
+    /** "5 tối 8/12" is an evening, not "5 tới 8/12": told apart while the accents are there, both are "toi" once normalized. */
+    private static String evening(String span) {
+        return java.text.Normalizer.normalize(span, java.text.Normalizer.Form.NFC).toLowerCase(Locale.ROOT).replace("tối", "buổi tối");
+    }
     private static RelativeDateResolver.Stay stay(HybridExtraction.StayDraft draft, LocalDate today) {
         String span = normalize(draft.span());
         Optional<RelativeDateResolver.Stay> computed;
         if (draft.kind() == HybridExtraction.Kind.RELATIVE) {
             if (!RelativeDateResolver.expresses(draft.relative(), draft.days(), span)) return null;
             computed = RelativeDateResolver.relative(draft.relative(), draft.days(), today);
-        } else computed = RelativeDateResolver.absolute(span, today);
+        } else computed = RelativeDateResolver.absolute(normalize(evening(draft.span())), today);
         if (computed.isEmpty()) return null;
         var stay = computed.get();
         if (draft.nights() != null) {
