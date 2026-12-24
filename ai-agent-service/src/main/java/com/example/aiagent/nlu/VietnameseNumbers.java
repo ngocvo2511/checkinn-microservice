@@ -76,7 +76,9 @@ final class VietnameseNumbers {
                 BigDecimal.valueOf(integer(m.group(1))).add(BigDecimal.valueOf(integer(m.group(2)), 3)).toPlainString() + " trieu");
         text = replace(text, "(?<![a-z0-9])(" + NUMBER + ") trieu ruoi(?![a-z])", m ->
                 BigDecimal.valueOf(integer(m.group(1))).add(new BigDecimal("0.5")).toPlainString() + " trieu");
-        return replace(text, "(?<![a-z0-9])(" + NUMBER + ") (?=nguoi lon\\b|tre em\\b|phong\\b|trieu\\b|nghin\\b|ngan\\b|sao\\b)",
+        // Digits right after a decimal separator are not a number of their own: "1,05 trieu" must not become "1,5 trieu". The two
+        // replacements above have no such guard on purpose: "1,2 trieu ruoi" must stay malformed, not lose its "ruoi".
+        return replace(text, "(?<![a-z0-9])(?<![0-9][.,](?=[0-9]))(" + NUMBER + ") (?=nguoi lon\\b|tre em\\b|phong\\b|trieu\\b|nghin\\b|ngan\\b|sao\\b)",
                 m -> integer(m.group(1)) + " ");
     }
 }
