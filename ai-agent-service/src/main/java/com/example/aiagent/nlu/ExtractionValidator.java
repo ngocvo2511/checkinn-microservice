@@ -296,7 +296,7 @@ public final class ExtractionValidator {
                 return Outcome.rejected(reset ? "RESET_WITH_CONTENT" : "COMPARE_WITH_CONTENT");
             for (var ref : refs.compare()) if (ordinalMismatch(ref) || groupMismatch(ref)) return Outcome.rejected("NUMBER_MISMATCH");
             var standalone = covered(sentence, ReportedSpans.of(draft));
-            if (unreportedNumber(sentence, standalone) || written.countOutside(standalone)) return Outcome.rejected("UNREPORTED_NUMBER");
+            if (unreportedNumber(sentence, standalone) || written.countOutside(standalone) || written.amountOutside(standalone)) return Outcome.rejected("UNREPORTED_NUMBER");
             if (unreportedDate(sentence, standalone)) return Outcome.rejected(UNREPORTED_DATE);
             return new Outcome(reset ? Kind.RESET : Kind.COMPARE, Map.of(), draft.intent(), List.of(), null, reset ? "RESET" : "COMPARE", null, false,
                     List.of(), List.of(), List.of(), new Refs(null, refs.compare(), false));
@@ -307,7 +307,7 @@ public final class ExtractionValidator {
         // read as criteria below (the question type is ignored). Uncovered numbers/dates are still never dropped.
         if (draft.intent().question() && draft.slots().isEmpty() && draft.stay() == null && !draft.catalogPhrases() && !draft.v4Content() && partial.isEmpty()) {
             var questionCovered = covered(sentence, spans);
-            if (unreportedNumber(sentence, questionCovered) || v4 && written.countOutside(questionCovered)) return Outcome.rejected("UNREPORTED_NUMBER");
+            if (unreportedNumber(sentence, questionCovered) || v4 && (written.countOutside(questionCovered) || written.amountOutside(questionCovered))) return Outcome.rejected("UNREPORTED_NUMBER");
             if (unreportedDate(sentence, questionCovered)) return Outcome.rejected(UNREPORTED_DATE);
             return new Outcome(Kind.QUESTION, Map.of(), draft.intent(), List.of(), null, "QUESTION", null, false,
                     List.of(), List.of(), List.of(), target == null ? null : new Refs(target, List.of(), false));
@@ -472,7 +472,7 @@ public final class ExtractionValidator {
         // v5: last, so the more specific reasons above keep their codes; an otherwise valid draft never drops a number.
         // v6 (decision 08/12/2026, HOLD5-027): nor a date/time phrase, checked on the same uncovered text.
         var covered = covered(sentence, spans);
-        if (unreportedNumber(sentence, covered) || v4 && (written.countOutside(covered) || written.noneOutside(covered))) return Outcome.rejected("UNREPORTED_NUMBER");
+        if (unreportedNumber(sentence, covered) || v4 && (written.countOutside(covered) || written.amountOutside(covered) || written.noneOutside(covered))) return Outcome.rejected("UNREPORTED_NUMBER");
         if (unreportedDate(sentence, covered)) return Outcome.rejected(UNREPORTED_DATE);
         try { criteria.update(patch, clock); }
         catch (RuntimeException invalid) { return new Outcome(Kind.INVALID_CRITERIA, Map.of(), draft.intent(), List.of(), null, "CRITERIA_VALIDATOR", invalid, false); }

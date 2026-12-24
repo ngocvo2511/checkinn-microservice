@@ -13,10 +13,14 @@ final class SentenceNumbers {
     private record Word(String text, String raw, String gap, int start, int end) {}
     /** Words {@code first} to {@code last}. {@code unsure}: one word typed without accents that may be no number ("mien nam phong dep"). */
     private record Number(int first, int last, boolean unsure) {}
+    /** Words {@code first} to {@code last}, units and "rưỡi" included. {@code unit}: of its first number. {@code inWords}: a part of it is no digit. */
+    private record Amount(int first, int last, String unit, boolean inWords) {}
     private static final Set<String> ACCENTED = Set.of("một", "mốt", "bốn", "năm", "sáu", "bảy", "bẩy", "tám", "chín", "mười", "mươi", "trăm", "lẻ", "lăm", "tư");
     /** Words that are often something else without their accents: nam, sau, bay, tầm, từ, làm, lễ. */
     private static final Set<String> AMBIGUOUS = Set.of("nam", "sau", "bay", "tam", "tu", "lam", "le");
     private static final Map<String, Integer> MONEY_UNITS = Map.of("trieu", 3, "tr", 3, "nghin", 2, "ngan", 2, "k", 2, "dong", 1, "vnd", 1, "d", 1);
+    /** The units of an amount that {@link #amountOutside} checks. */
+    private static final Set<String> MILLIONS_OR_THOUSANDS = Set.of("trieu", "nghin", "ngan");
     /** A number right after one of these names a day or a place ("ngày 5, hai phòng", "quận hai, ba phòng"). */
     private static final Set<String> NAMED_BY_NUMBER = Set.of("ngay", "mung", "thu", "thang", "quan", "phuong", "duong", "khu", "tang", "lau", "so");
     /** Words of the longest number read here, "chín trăm chín mươi chín". */
@@ -121,6 +125,46 @@ final class SentenceNumbers {
         };
     }
 
+    /**
+     * An amount in words with "triệu", "nghìn" or "ngàn" and a character outside every reported span: "hai triệu" of "từ một triệu đến hai
+     * triệu". Its tail belongs to it: "một triệu hai trăm nghìn", "1 triệu rưỡi", and "một triệu tư" where the price ends after it.
+     */
+    boolean amountOutside(boolean[] reported) {
+        for (var amount : amounts()) {
+            if (!MILLIONS_OR_THOUSANDS.contains(amount.unit())) continue;
+            boolean tenth = textAt(amount.last()).equals("trieu") && tenth(amount.last() + 1);
+            if (!amount.inWords() && !tenth) continue; // digits have their own check
+            for (int i = words.get(amount.first()).start(); i < words.get(amount.last() + (tenth ? 1 : 0)).end(); i++) if (!reported[i]) return true;
+        }
+        return false;
+    }
+    /** One digit word after the millions ("một triệu tư"), by the rule the price checks read it with. */
+    private boolean tenth(int word) {
+        if (word >= words.size() || !joined(word) || digits(word) || !numberWord(word) || !textAt(word).equals("tu") && !readable(word, word)
+                || Set.of("mot", "muoi").contains(textAt(word))) return false;
+        var rest = new StringBuilder();
+        for (int i = word + 1; i < words.size(); i++) rest.append(words.get(i).gap()).append(words.get(i).raw());
+        return PriceExpressions.endsTenth(rest.toString());
+    }
+    /** Numbers with a money unit; a smaller one right after belongs to the same amount ("hai triệu năm trăm nghìn"), "rưỡi" too. */
+    private List<Amount> amounts() {
+        var out = new ArrayList<Amount>();
+        for (int i = 0; i < numbers.size(); i++) {
+            var number = numbers.get(i); String first = after(number);
+            Integer unit = MONEY_UNITS.get(first);
+            if (unit == null) continue;
+            boolean inWords = !digits(number.first()); int last = number.last() + 1;
+            for (; i + 1 < numbers.size() && numbers.get(i + 1).first() == last + 1 && joined(last + 1); i++) {
+                Integer smaller = MONEY_UNITS.get(after(numbers.get(i + 1)));
+                if (smaller == null || smaller >= unit) break;
+                unit = smaller; last = numbers.get(i + 1).last() + 1; inWords |= !digits(numbers.get(i + 1).first());
+            }
+            if (textAt(last + 1).equals("ruoi") && joined(last + 1)) { last++; inWords = true; }
+            out.add(new Amount(number.first(), last, first, inWords));
+        }
+        return out;
+    }
+
     /** The places of a normalized span in the text, at whole words only. */
     private List<int[]> places(String span) {
         var out = new ArrayList<int[]>();
@@ -134,20 +178,8 @@ final class SentenceNumbers {
     private static boolean cut(int[] place, int start, int end) { return place[0] < end && place[1] > start && (place[0] > start || place[1] < end); }
     /** The span ends or starts inside an amount: "một triệu" of "một triệu hai trăm nghìn" or of "một triệu rưỡi", "hai triệu" of "mười hai triệu". */
     boolean cutsAmount(String span) {
-        for (int i = 0; i < numbers.size(); i++) {
-            var number = numbers.get(i);
-            Integer unit = MONEY_UNITS.get(after(number));
-            if (unit == null) continue;
-            int from = start(number), last = number.last() + 1;
-            for (; i + 1 < numbers.size() && numbers.get(i + 1).first() == last + 1 && joined(last + 1); i++) {
-                Integer smaller = MONEY_UNITS.get(after(numbers.get(i + 1)));
-                if (smaller == null || smaller >= unit) break;
-                unit = smaller; last = numbers.get(i + 1).last() + 1;
-            }
-            if (textAt(last + 1).equals("ruoi") && joined(last + 1)) last++;
-            for (int[] place : places(span)) if (cut(place, from, words.get(last).end())) return true;
-        }
-        return false;
+        var places = places(span);
+        return amounts().stream().anyMatch(amount -> places.stream().anyMatch(place -> cut(place, words.get(amount.first()).start(), words.get(amount.last()).end())));
     }
     /** A count span that starts inside a number wherever it stands ("hai phòng" of "mười hai phòng"), or is a bare part of one. */
     boolean cutsCount(String span) {

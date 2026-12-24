@@ -18,7 +18,8 @@ import static org.assertj.core.api.Assertions.*;
  *   <li>N: "1 triệu năm mới" (new year) was read as 1.500.000, because "mới" and "mỗi" are both "moi";</li>
  *   <li>K: "hai phòng" outside every reported span was dropped;</li>
  *   <li>L: a span cut inside a number ("một triệu" of "một triệu hai trăm nghìn", "hai phòng" of "mười hai phòng") was applied;</li>
- *   <li>M: "hai, ba phòng" and "2,5 phòng" were read as their last number.</li>
+ *   <li>M: "hai, ba phòng" and "2,5 phòng" were read as their last number;</li>
+ *   <li>O: "từ một triệu đến hai triệu" with only the minimum reported was applied without the maximum.</li>
  * </ul>
  */
 class DroppedNumberWordsTest {
@@ -251,6 +252,75 @@ class DroppedNumberWordsTest {
                 draftWith(slot(c[1], "2", c[0]), price("MAX", "tối đa " + head, M)), Map.of("maxPrice", "1000000", c[1], "2"));
         accepted(HUE + "tối đa một triệu rưỡi/đêm, ba phòng", draftWith(slot("rooms", "3", "ba phòng"), price("MAX", "tối đa một triệu rưỡi", 1_500_000)), Map.of("maxPrice", "1500000", "rooms", "3"));
         accepted(HUE + "một triệu rưỡi trở xuống/đêm", draft(price("MAX", "một triệu rưỡi trở xuống", 1_500_000)), Map.of("maxPrice", "1500000"));
+    }
+
+    // ------------------------------------------------------------------ O
+    @ParameterizedTest @CsvSource(delimiter = '|', value = {"từ một triệu đến hai triệu/đêm|MIN|từ một triệu|1000000", "tối thiểu một triệu, tối đa hai triệu/đêm|MAX|tối đa hai triệu|2000000", "tối thiểu một triệu, tối đa hai triệu/đêm|MIN|tối thiểu một triệu|1000000",
+            "tối đa hai triệu, tối thiểu tám trăm nghìn/đêm|MAX|tối đa hai triệu|2000000", "tối thiểu một triệu hai trăm ngàn, tối đa 2 triệu/đêm|MAX|tối đa 2 triệu|2000000", "tối thiểu 1 triệu, tối đa một triệu rưỡi/đêm|MIN|tối thiểu 1 triệu|1000000",
+            "từ một triệu đến một triệu tư/đêm|MIN|từ một triệu|1000000"})
+    void anAmountInWordsLeftOutIsAsked(String text, String kind, String span, long amount) {
+        String draft = draft(price(kind, span, amount));
+        assertThat(validate(draft, HUE + text).reason()).isEqualTo("UNREPORTED_NUMBER");
+        assertThat(validate(plain(draft).replace("\"min\"", "\"MIN\""), ascii(HUE + text)).reason()).isEqualTo("UNREPORTED_NUMBER");
+        asks("o", HUE + text, draft);
+    }
+    @Test void anAmountInAnyReportedSpanIsNotLeftOut() {
+        accepted(HUE + "tối đa hai triệu/đêm, đúng rồi tối đa hai triệu", draft(price("MAX", "tối đa hai triệu", 2 * M)), Map.of("maxPrice", "2000000"));
+        accepted(HUE + "không phải một triệu, tối đa hai triệu/đêm", draft("\"corrections\":[{\"span\":\"không phải một triệu\"}]," + price("MAX", "tối đa hai triệu", 2 * M)), Map.of("maxPrice", "2000000"));
+        refused(HUE + "không phải một triệu, tối đa hai triệu/đêm", draft(price("MAX", "tối đa hai triệu", 2 * M)));
+        for (String amount : List.of("một triệu", "1 triệu")) {
+            String pool = "\"unsupported\":[{\"category\":\"AMENITY\",\"span\":\"hồ bơi giá " + amount + "\"}],", text = HUE + "tối đa hai triệu/đêm, có hồ bơi giá " + amount;
+            accepted(text, draft(price("MAX", "tối đa hai triệu", 2 * M)).replace("\"slots\"", pool + "\"slots\""), Map.of("maxPrice", "2000000"));
+            refused(text, draft(price("MAX", "tối đa hai triệu", 2 * M)).replace("\"slots\"", pool.replace(" giá " + amount, "") + "\"slots\""));
+        }
+        for (String unit : List.of("một phòng một đêm", "một phòng/đêm")) for (String head : List.of("hai triệu", "800 nghìn", "tám trăm nghìn"))
+            accepted(HUE + "tối đa " + head + " " + unit, draft(price("MAX", "tối đa " + head, head.contains("triệu") ? 2 * M : 800_000)), Map.of("maxPrice", head.contains("triệu") ? "2000000" : "800000"));
+    }
+    /** No number stands before the unit, so nothing certain was left out. */
+    @ParameterizedTest @ValueSource(strings = {"vài triệu", "mấy triệu", "tiền triệu"})
+    void aVagueAmountIsNotANumber(String vague) {
+        accepted(HUE + "hai phòng, có " + vague + " trong túi", draftWith(slot("rooms", "2", "hai phòng"), ""), Map.of("rooms", "2"));
+    }
+    @Test void unaccentedDirectionWordsAreNotAnAmount() {
+        accepted("khach san o hue tam 2 trieu/dem", plain(draft(price("APPROXIMATE", "tam 2 trieu", 2 * M))).replace("approximate", "APPROXIMATE"), Map.of("minPrice", "1600000", "maxPrice", "2400000"));
+        accepted("khach san o hue tu mot trieu/dem", plain(draft(price("MIN", "tu mot trieu", M))).replace("\"min\"", "\"MIN\""), Map.of("minPrice", "1000000"));
+    }
+    @Test void aQuestionOrResetWithAnAmountIsAsInDigits() {
+        for (String amount : List.of("năm trăm nghìn", "500 nghìn")) {
+            assertThat(validate("{\"action\":\"CRITERIA\",\"intent\":\"CANCELLATION_POLICY\"}", "đặt cọc " + amount + " được không").reason()).as(amount).isEqualTo("UNREPORTED_NUMBER");
+            assertThat(validate("{\"action\":\"RESET\",\"intent\":\"SEARCH\",\"resetSpan\":\"tìm lại từ đầu\"}", "tìm lại từ đầu, " + amount).reason()).as(amount).isEqualTo("UNREPORTED_NUMBER");
+        }
+    }
+    /** Two prices A < B in words, digits or one of each: both are applied, a draft with only one of them asks. */
+    @Test void twoPricesAreBothReportedOrAsked() {
+        record Amount(String words, String digits, long value) {}
+        var amounts = new ArrayList<Amount>();
+        for (int y = 100; y < 1_000; y += 50) amounts.add(new Amount(words(y) + " nghìn", y + " nghìn", y * 1_000L));
+        for (int x = 1; x <= 20; x++) {
+            amounts.add(new Amount(words(x) + " triệu", x + " triệu", x * M)); amounts.add(new Amount(words(x) + " triệu rưỡi", x + " triệu rưỡi", x * M + 500_000));
+            amounts.add(new Amount(words(x) + " triệu hai trăm nghìn", x + " triệu 200 nghìn", x * M + 200_000)); amounts.add(new Amount(words(x) + " triệu tư", x + " triệu 4", x * M + 400_000));
+        }
+        amounts.sort(Comparator.comparingLong(Amount::value));
+        var wrong = Collections.synchronizedList(new ArrayList<String>()); var missing = new java.util.concurrent.atomic.AtomicInteger();
+        IntStream.range(0, 1_500).parallel().forEach(i -> {
+            var random = new Random(27_000 + i); int low = random.nextInt(amounts.size() - 1), high = low + 1 + random.nextInt(amounts.size() - low - 1);
+            var a = amounts.get(low); var b = amounts.get(high); int mix = random.nextInt(3); boolean bare = random.nextBoolean();
+            String min = mix == 1 ? a.digits() : a.words(), max = mix == 2 ? b.digits() : b.words();
+            for (int form = 0; form < 4; form++) {
+                String from = (form < 2 ? "từ " : "tối thiểu ") + min, to = form == 0 ? "đến " + max : form == 1 ? "tới " + max : "tối đa " + max;
+                String sentence = HUE + (form < 2 ? from + " " + to : form == 2 ? from + ", " + to : to + ", " + from) + "/đêm";
+                if (form < 2) {
+                    String d = draft(price("RANGE", from + " " + to, a.value(), b.value()));
+                    if (!bare && !result(sentence, d).equals("{maxPrice=" + b.value() + ", minPrice=" + a.value() + "}")) wrong.add(sentence + " full -> " + result(sentence, d));
+                }
+                for (String[] one : new String[][]{{"MIN", from, "" + a.value()}, {"MAX", to, "" + b.value()}, {"MIN", min, "" + a.value()}, {"MAX", max, "" + b.value()}}) {
+                    String d = draft(price(one[0], one[1], Long.parseLong(one[2]))); missing.incrementAndGet();
+                    String got = result(bare ? ascii(sentence) : sentence, bare ? plain(d).replace("\"min\"", "\"MIN\"") : d);
+                    if (!got.equals("ASK")) wrong.add((bare ? ascii(sentence) : sentence) + " [" + one[1] + "] -> " + got);
+                }
+            }
+        });
+        assertThat(wrong.stream().limit(30).toList()).as(wrong.size() + " wrong of " + missing).isEmpty();
     }
 
     /** Two to five criteria in any order, in words and in digits, with and without accents: the full draft is applied, a draft without one of them asks. */
