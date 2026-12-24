@@ -10,9 +10,10 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
-from test_regex_c1 import committed, inventory, key
+from test_regex_c1 import committed, key
 
 BASE = "3a788048"
+MERGED_3E = "160d3ccc"  # the price and day range fix edits three sites after this merge, so "after" is the merged tree
 REMOVED = ("R130", "R131", "R133", "R134", "R136", "R137", "R138", "R161", "R177", "R186")
 KEPT = ("R076", "R077", "R132", "R135", "R153", "R154", "R164", "R166", "R168", "R169", "R170", "R175", "R176", "R180", "R195", "R204")
 DROPPED_PART = "(?:bo|xoa|khong can) (?:bo loc )?(?:dia diem|ten khach san|gia|so sao)|"
@@ -23,7 +24,7 @@ class Regex3eInventoryTest(unittest.TestCase):
         with Path(__file__).with_name("regex-inventory-v1.tsv").open(encoding="utf-8") as stream:
             audit = {r["id"]: key(r) for r in csv.DictReader(stream, delimiter="\t")}
         before = Counter(map(key, committed(BASE)))
-        after = Counter(map(key, inventory(Path.cwd())))
+        after = Counter(map(key, committed(MERGED_3E)))
         self.assertEqual(215, before.total())
         self.assertEqual(205, after.total())
         old = audit["R206"]
@@ -40,8 +41,8 @@ class Regex3eInventoryTest(unittest.TestCase):
     def test_word_file_is_unchanged(self):
         """No phrase was moved from a regex to a word list."""
         path = "ai-agent-service/src/main/resources/nlu/vietnamese-vocabulary-v1.json"
-        old = subprocess.run(["git", "show", f"{BASE}:{path}"], check=True, capture_output=True).stdout
-        self.assertEqual(old.replace(b"\r\n", b"\n"), Path(path).read_bytes().replace(b"\r\n", b"\n"))
+        old, new = (subprocess.run(["git", "show", f"{commit}:{path}"], check=True, capture_output=True).stdout for commit in (BASE, MERGED_3E))
+        self.assertEqual(old, new)
 
 
 if __name__ == "__main__":
