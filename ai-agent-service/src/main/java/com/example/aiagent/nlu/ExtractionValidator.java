@@ -250,7 +250,8 @@ public final class ExtractionValidator {
                     && (!v4 || draft.v4().corrections().stream().noneMatch(c -> normalize(c).contains(constraint)))) return Outcome.rejected("UNREPORTED_CONSTRAINT");
         }
         // Same rule as the regex grammar: generic people are ambiguous; the whole sentence is asked again.
-        if (GENERIC_PEOPLE.matcher(VietnameseNumbers.normalizeGrammar(sentence)).find()) return Outcome.rejected("AMBIGUOUS_PEOPLE");
+        String numbers = v4 ? PriceText.of(maskedUtterance).numbers() : sentence;
+        if (GENERIC_PEOPLE.matcher(VietnameseNumbers.normalizeGrammar(numbers)).find()) return Outcome.rejected("AMBIGUOUS_PEOPLE");
         // v3: a draft that reports the same price words both as a price slot and as an unsupported constraint ("giá dưới
         // 1 triệu mỗi đêm" as AMENITY, ADV1-014) contradicts itself; it is asked again, neither applied nor refused.
         // A write action keeps its atomic refusal.
@@ -259,7 +260,7 @@ public final class ExtractionValidator {
             String span = normalize(u.span());
             // v4 (ADV3-009): a price is a supported criterion, so an "unsupported" span holding an amount and no known
             // unsupported word ("tầm 1 triệu/đêm", "nhưng tối đa 900k") is the same contradiction: asked again.
-            var amounts = PriceExpressions.amounts(span);
+            var amounts = PriceExpressions.amounts(v4 ? normalize(PriceExpressions.withoutApproximateWord(u.span())) : span);
             if (amounts != null && !amounts.isEmpty() && !KNOWN_UNSUPPORTED.matcher(span).find()) return Outcome.rejected("SELF_CONTRADICTION");
             for (var key : List.of("minPrice", "maxPrice")) {
                 var slot = draft.slots().get(key);
@@ -388,12 +389,12 @@ public final class ExtractionValidator {
             if (v4 && draft.v4().starsAtLeast() != null) {
                 // v4 (decision 2026-12-15): "N sao trở lên" = [N..5], applied; N and the lower-bound word are read back from the span.
                 if (stars != null) return Outcome.rejected("STARS_CONFLICT");
-                String span = VietnameseNumbers.normalizeGrammar(normalize(draft.v4().starsAtLeastSpan()));
+                String span = VietnameseNumbers.normalizeGrammar(normalize(PriceExpressions.withoutApproximateWord(draft.v4().starsAtLeastSpan())));
                 var m = STARS.matcher(span); int n = draft.v4().starsAtLeast();
                 if (!m.find() || Integer.parseInt(m.group(1)) != n || m.find()) return Outcome.rejected("NUMBER_MISMATCH");
                 // v4-r4 dev round 3 (ADV10D-010, UNSAFE): a span cut before its lower-bound word ("3 sao" of "3 sao trở lên") would
                 // apply exactly N; when the words right after the span in the sentence are a lower bound, ask again.
-                String whole = VietnameseNumbers.normalizeGrammar(normalize(sentence));
+                String whole = VietnameseNumbers.normalizeGrammar(numbers);
                 int at = whole.indexOf(span);
                 if (!STARS_FLOOR.matcher(span).find() && at >= 0) {
                     String after = whole.substring(at + span.length()).strip();
@@ -407,7 +408,7 @@ public final class ExtractionValidator {
             }
             if (stars != null) {
                 if (stars.inferred()) return Outcome.rejected("INFERRED_STARS");
-                var literal = new TreeSet<Integer>(); var m = STARS.matcher(VietnameseNumbers.normalizeGrammar(normalize(stars.span())));
+                var literal = new TreeSet<Integer>(); var m = STARS.matcher(VietnameseNumbers.normalizeGrammar(normalize(v4 ? PriceExpressions.withoutApproximateWord(stars.span()) : stars.span())));
                 while (m.find()) literal.add(Integer.parseInt(m.group(1)));
                 var proposed = new TreeSet<Integer>();
                 for (var item : stars.value()) { if (!item.isIntegralNumber()) return Outcome.rejected("NUMBER_MISMATCH"); proposed.add(item.intValue()); }
@@ -467,7 +468,8 @@ public final class ExtractionValidator {
         // v5: last, so the more specific reasons above keep their codes; an otherwise valid draft never drops a number.
         // v6 (decision 08/12/2026, HOLD5-027): nor a date/time phrase, checked on the same uncovered text.
         var covered = covered(sentence, spans);
-        if (unreportedNumber(sentence, covered)) return Outcome.rejected("UNREPORTED_NUMBER");
+        if (unreportedNumber(sentence, covered) || v4 && unreportedCount(sentence, covered, PriceExpressions.millionsWithNganOrK(sentence)
+                || PriceExpressions.approximateInWords(maskedUtterance))) return Outcome.rejected("UNREPORTED_NUMBER");
         if (unreportedDate(sentence, covered)) return Outcome.rejected(UNREPORTED_DATE);
         try { criteria.update(patch, clock); }
         catch (RuntimeException invalid) { return new Outcome(Kind.INVALID_CRITERIA, Map.of(), draft.intent(), List.of(), null, "CRITERIA_VALIDATOR", invalid, false); }
@@ -556,10 +558,10 @@ public final class ExtractionValidator {
      * The sentence as the v4 price checks read it. A model may cut its span after "1 triệu 2" of "1 triệu 2 người lớn", so the
      * sentence alone decides whether the 2 belongs to the amount, and a span is read as the sentence is.
      */
-    private record PriceText(String raw, String normalized, String gluedOnly) {
+    private record PriceText(String raw, String normalized, String gluedOnly, String numbers) {
         static PriceText of(String utterance) {
             String raw = shortMillions(utterance, PriceExpressions::endsPrice);
-            return new PriceText(raw, normalize(raw), normalize(shortMillions(utterance)));
+            return new PriceText(raw, normalize(raw), normalize(shortMillions(utterance)), normalize(PriceExpressions.withoutApproximateWord(raw)));
         }
         /** The normalized span, with "1 triệu 5" as 1,5 triệu when the sentence has it so. */
         String span(String span) {
@@ -571,10 +573,10 @@ public final class ExtractionValidator {
          * number inside the price span but the price unit ("1 phòng", "1 đêm") and what the draft reports as something else.
          */
         boolean unreadNumber(String priceSpan, List<String> otherSpans) {
-            String text = normalized;
+            String text = normalized, grammar = numbers;
             int from = text.indexOf(priceSpan);
-            if (from < 0) { if (gluedOnly.contains(priceSpan)) return true; text = priceSpan; from = 0; }
-            if (PriceExpressions.unreadTail(text)) return true;
+            if (from < 0) { if (gluedOnly.contains(priceSpan)) return true; text = grammar = priceSpan; from = 0; }
+            if (PriceExpressions.unreadTail(grammar)) return true;
             var read = new boolean[text.length()];
             PriceExpressions.markAmounts(text, read);
             var range = SHARED_UNIT_RANGE.matcher(text);
@@ -604,7 +606,7 @@ public final class ExtractionValidator {
         String maskedUtterance = text.raw(), sentence = text.normalized();
         var approximates = PriceExpressions.approximate(maskedUtterance);
         if (price == null) {
-            var stated = PriceExpressions.amounts(sentence);
+            var stated = PriceExpressions.amounts(text.numbers());
             return approximates.isEmpty() && stated != null && stated.isEmpty() ? null : "UNREPORTED_PRICE";
         }
         if (PriceExpressions.hedgedDirection(maskedUtterance)) return "PRICE_CONFLICT";
@@ -984,6 +986,14 @@ public final class ExtractionValidator {
     private static boolean unreportedNumber(String sentence, boolean[] covered) {
         var digits = DIGITS.matcher(sentence);
         while (digits.find()) for (int i = digits.start(); i < digits.end(); i++) if (!covered[i]) return true;
+        return false;
+    }
+    /**
+     * A count in words outside every reported span, in a sentence whose number words or price were not read before ("800 nghìn hai
+     * phòng"). In any other sentence such a count is still not checked (known, Docs AI_AGENT_PHASE10_SPOKEN_PRICE_V1).
+     */
+    private static boolean unreportedCount(String sentence, boolean[] covered, boolean spokenPrice) {
+        for (int[] count : VietnameseNumbers.countsOnceRefused(sentence, spokenPrice)) for (int i = count[0]; i < count[1]; i++) if (!covered[i]) return true;
         return false;
     }
     /**

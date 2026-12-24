@@ -127,6 +127,55 @@ public final class PriceExpressions {
     }
     private static final Pattern HEDGE = Pattern.compile("(?<![\\p{L}\\p{N}])(?:" + APPROXIMATE + ")\\s+(\\p{L}+(?:\\s\\p{L}+){0,2})");
 
+    /**
+     * "tu mot trieu hai tram nghin": a floor whose millions are written in words and that has thousands. The fast path asks it and
+     * leaves it to the model; the validator reads it like the same amount in digits.
+     */
+    static boolean compoundFloorInWords(String normalized) {
+        var words = ExtractionValidator.words(normalized);
+        for (int i = words.indexOf("trieu"); i >= 0 && i < words.size(); i++) {
+            if (!words.get(i).equals("trieu")) continue;
+            int from = i, to = i + 1;
+            while (from > 0 && VietnameseNumbers.numberToken(words.get(from - 1)) && !words.get(from - 1).equals("tu")) from--;
+            while (to < words.size() && VietnameseNumbers.numberToken(words.get(to))) to++;
+            if (from > 0 && from < i && words.get(from - 1).equals("tu") && !Character.isDigit(words.get(from).charAt(0))
+                    && to > i + 1 && to < words.size() && List.of("nghin", "ngan", "k").contains(words.get(to))) return true;
+        }
+        return false;
+    }
+    /** "1 trieu 200 ngan", "1 trieu 200k", "1tr200k": the amounts read as "1 trieu 200 nghin". */
+    static boolean millionsWithNganOrK(String normalized) {
+        var words = ExtractionValidator.words(normalized);
+        for (int i = 0; i < words.size(); i++) {
+            String word = words.get(i);
+            int tr = word.indexOf("tr");
+            boolean glued = tr > 0 && Character.isDigit(word.charAt(tr - 1));
+            if (glued && word.endsWith("k")) return true;
+            if (!glued && !word.equals("trieu") && !word.equals("tr")) continue;
+            int at = i + 1;
+            while (at < words.size() && VietnameseNumbers.numberToken(words.get(at))) at++;
+            if (at == words.size()) continue;
+            String unit = words.get(at);
+            if (Character.isDigit(unit.charAt(0)) ? unit.endsWith("k") : (at > i + 1 || glued) && (unit.equals("ngan") || unit.equals("k"))) return true;
+        }
+        return false;
+    }
+    /** "tầm một triệu hai trăm nghìn": an approximate amount in words with its thousands, read by {@link #MILLIONS_AND_THOUSANDS} only. */
+    static boolean approximateInWords(String raw) {
+        return approximate(raw).stream().map(Approximate::normalizedAmount).anyMatch(amount -> !Character.isDigit(amount.charAt(0)) && amount.contains("trieu ") && !amount.endsWith("ruoi"));
+    }
+    /**
+     * The normalized text for the number grammar only, never for a span or a word check: "tầm" and "tám" are both "tam" without
+     * accents, so "tầm hai triệu" was the unreadable number "tam hai". Told apart while the accents are there; "gan" has the same
+     * length, so a position in this text is the same one in the plain normalized text.
+     */
+    static String withoutApproximateWord(String raw) {
+        var out = new StringBuilder(Normalizer.normalize(raw, Normalizer.Form.NFC).toLowerCase(Locale.ROOT));
+        for (int at = out.indexOf("tầm"); at >= 0; at = out.indexOf("tầm", at + 3))
+            if ((at == 0 || !Character.isLetterOrDigit(out.charAt(at - 1))) && (at + 3 == out.length() || !Character.isLetterOrDigit(out.charAt(at + 3)))) out.replace(at, at + 3, "gần");
+        return out.toString();
+    }
+
     /** Exactly one amount in a normalized span, parsed by code; null when none, several or malformed. */
     public static BigDecimal money(String normalizedSpan) {
         var all = amounts(normalizedSpan);
