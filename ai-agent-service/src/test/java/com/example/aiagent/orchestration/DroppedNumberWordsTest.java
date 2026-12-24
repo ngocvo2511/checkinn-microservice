@@ -18,6 +18,7 @@ import static org.assertj.core.api.Assertions.*;
  *   <li>N: "1 triệu năm mới" (new year) was read as 1.500.000, because "mới" and "mỗi" are both "moi";</li>
  *   <li>K: "hai phòng" outside every reported span was dropped;</li>
  *   <li>L: a span cut inside a number ("một triệu" of "một triệu hai trăm nghìn", "hai phòng" of "mười hai phòng") was applied;</li>
+ *   <li>M: "hai, ba phòng" and "2,5 phòng" were read as their last number.</li>
  * </ul>
  */
 class DroppedNumberWordsTest {
@@ -147,8 +148,9 @@ class DroppedNumberWordsTest {
         var base = SearchCriteriaState.empty().update(OrchestrationTest.patch("{\"cityName\":\"Huế\",\"maxPrice\":3000000,\"adults\":2,\"rooms\":1}", SearchCriteriaState.Origin.USER_CONFIRMED), CLOCK);
         record Case(String sentence, String field, String amount, String span, boolean applied) {}
         for (var c : List.of(new Case("tăng thêm một triệu rưỡi", "maxPrice", "\"amountVnd\":1000000", "tăng thêm một triệu", false), new Case("tăng thêm một triệu rưỡi", "maxPrice", "\"amountVnd\":1500000", "tăng thêm một triệu rưỡi", true),
-                new Case("tăng thêm một triệu hai trăm nghìn", "maxPrice", "\"amountVnd\":1000000", "tăng thêm một triệu", false),
-                new Case("thêm mười hai phòng nữa", "rooms", "\"amount\":2", "hai phòng nữa", false), new Case("thêm hai phòng nữa", "rooms", "\"amount\":2", "thêm hai phòng nữa", true))) {
+                new Case("tăng thêm một triệu hai trăm nghìn", "maxPrice", "\"amountVnd\":1000000", "tăng thêm một triệu", false), new Case("tăng thêm một, hai triệu", "maxPrice", "\"amountVnd\":2000000", "tăng thêm một, hai triệu", false),
+                new Case("thêm mười hai phòng nữa", "rooms", "\"amount\":2", "hai phòng nữa", false), new Case("thêm hai phòng nữa", "rooms", "\"amount\":2", "thêm hai phòng nữa", true),
+                new Case("thêm hai hoặc ba phòng", "rooms", "\"amount\":3", "thêm hai hoặc ba phòng", false))) {
             var outcome = ExtractionValidator.validate(HybridExtraction.parseV4("{\"action\":\"CRITERIA\",\"intent\":\"REFINE\",\"operations\":[{\"op\":\"ADD\",\"field\":\"" + c.field() + "\"," + c.amount() + ",\"span\":\"" + c.span() + "\"}]}"), c.sentence(), base, CLOCK);
             assertThat(outcome.kind()).as(c + " " + outcome.reason()).isEqualTo(c.applied() ? ExtractionValidator.Kind.ACCEPTED : ExtractionValidator.Kind.REJECTED);
         }
@@ -200,6 +202,55 @@ class DroppedNumberWordsTest {
         }
         assertThat(wrong.stream().limit(30).toList()).as(wrong.size() + " wrong").isEmpty();
         assertThat(whole).isEqualTo(3 * 99 * 2);
+    }
+
+    // ------------------------------------------------------------------ M
+    @Test void oneOfTwoNumbersIsAsked() {
+        for (String link : List.of(", ", ",", " hoặc ", " hay ", ", hoặc ")) for (int a = 1; a < 9; a++) for (boolean spoken : new boolean[]{true, false}) for (boolean bare : new boolean[]{false, true}) {
+            String two = (spoken ? words(a) : "" + a) + link + (spoken ? words(a + 1) : "" + (a + 1));
+            if (bare && spoken && a >= 5 && !link.contains("hoặc")) continue; // "hue nam, sau phong" may be "nam" (south), as in "mien nam, hai phong"
+            for (int value : new int[]{a, a + 1}) {
+                for (String unit : List.of(" phòng", " người lớn", " sao")) {
+                    String field = unit.equals(" phòng") ? "rooms" : unit.equals(" sao") ? "starRatings" : "adults", v = unit.equals(" sao") ? "[" + value + "]" : "" + value;
+                    if (unit.equals(" sao") && value > 5) continue;
+                    for (String span : List.of(two + unit, (spoken ? words(a + 1) : "" + (a + 1)) + unit)) { String d = draftWith(slot(field, v, span), "");
+                        assertThat(result(bare ? ascii(HUE + two + unit) : HUE + two + unit, bare ? plain(d) : d)).as(two + unit + " [" + span + "] " + value).isEqualTo("ASK"); }
+                }
+                if (link.equals(",") && !spoken) continue; // "2,3 triệu" is 2.300.000
+                String d = draft(price("MAX", "tối đa " + two + " triệu", value * M)), sentence = HUE + "tối đa " + two + " triệu/đêm";
+                assertThat(result(bare ? ascii(sentence) : sentence, bare ? plain(d) : d)).as(two + " triệu " + value).isEqualTo("ASK");
+            }
+        }
+        asks("m1", HUE + "tối đa hai, ba triệu/đêm", draft(price("MAX", "tối đa hai, ba triệu", 3 * M)));
+        asks("m2", HUE + "hai, ba phòng", draftWith(slot("rooms", "3", "ba phòng"), ""));
+        refused(HUE + "2,5 phòng", draftWith(slot("rooms", "5", "2,5 phòng"), ""));
+        refused(HUE + "2.5 phòng", draftWith(slot("rooms", "5", "2.5 phòng"), ""));
+        refused(HUE + "4,5 sao", draftWith(slot("starRatings", "[5]", "4,5 sao"), ""));
+    }
+    @Test void aNumberWithItsOwnNounIsNotAChoice() {
+        String rooms = slot("rooms", "3", "ba phòng");
+        accepted(HUE + "mỗi đêm tối đa 2 triệu, ba phòng", draftWith(rooms, price("MAX", "tối đa 2 triệu", 2 * M)), Map.of("maxPrice", "2000000", "rooms", "3"));
+        accepted(HUE + "mỗi đêm tối đa hai triệu, ba phòng", draftWith(rooms, price("MAX", "tối đa hai triệu", 2 * M)), Map.of("maxPrice", "2000000", "rooms", "3"));
+        accepted(HUE + "mỗi đêm tối đa một triệu hai, ba phòng", draftWith(rooms, price("MAX", "tối đa một triệu hai", 1_200_000)), Map.of("maxPrice", "1200000", "rooms", "3"));
+        accepted(HUE + "mỗi đêm tối đa 1 triệu 5, ba phòng", draftWith(rooms, price("MAX", "tối đa 1 triệu 5", 1_500_000)), Map.of("maxPrice", "1500000", "rooms", "3"));
+        accepted(HUE + "hai phòng, ba người lớn", draftWith(slot("rooms", "2", "hai phòng") + slot("adults", "3", "ba người lớn"), ""), Map.of("adults", "3", "rooms", "2"));
+        accepted(HUE + "4 sao hoặc 5 sao", draftWith(slot("starRatings", "[4,5]", "4 sao hoặc 5 sao"), ""), Map.of("starRatings", "[4,5]"));
+        accepted(HUE + "ngày 5/12, ba phòng", draftWith(rooms, stay("ngày 5/12", "2026-12-05", null)), Map.of("checkIn", "2026-12-05", "rooms", "3"));
+        accepted(HUE + "ngày 5/12,3 phòng", draftWith(slot("rooms", "3", "3 phòng"), stay("ngày 5/12", "2026-12-05", null)), Map.of("checkIn", "2026-12-05", "rooms", "3"));
+        for (String place : List.of("quận hai", "tầng hai", "về sau", "miền nam")) {
+            accepted(HUE + place + ", ba phòng", draftWith(rooms, ""), Map.of("rooms", "3"));
+            accepted(ascii(HUE + place + ", ba phòng"), plain(draftWith(rooms, "")), Map.of("rooms", "3"));
+        }
+    }
+    @ParameterizedTest @CsvSource(delimiter = '|', value = {"từ một triệu đến hai triệu|1000000|2000000", "1-2 triệu|1000000|2000000", "từ hai triệu tới ba triệu rưỡi|2000000|3500000", "từ hai triệu đến hai triệu rưỡi|2000000|2500000"})
+    void aRangeIsNotAChoice(String text, long min, long max) {
+        for (String span : List.of(text, text + "/đêm")) accepted(HUE + text + "/đêm", draft(price("RANGE", span, min, max)), Map.of("minPrice", "" + min, "maxPrice", "" + max));
+    }
+    @Test void anotherCountRightAfterTheAmountIsNotItsTail() {
+        for (String head : List.of("một triệu", "1 triệu")) for (String[] c : new String[][]{{"hai phòng", "rooms"}, {"hai người lớn", "adults"}}) accepted(HUE + "mỗi đêm tối đa " + head + " " + c[0],
+                draftWith(slot(c[1], "2", c[0]), price("MAX", "tối đa " + head, M)), Map.of("maxPrice", "1000000", c[1], "2"));
+        accepted(HUE + "tối đa một triệu rưỡi/đêm, ba phòng", draftWith(slot("rooms", "3", "ba phòng"), price("MAX", "tối đa một triệu rưỡi", 1_500_000)), Map.of("maxPrice", "1500000", "rooms", "3"));
+        accepted(HUE + "một triệu rưỡi trở xuống/đêm", draft(price("MAX", "một triệu rưỡi trở xuống", 1_500_000)), Map.of("maxPrice", "1500000"));
     }
 
     /** Two to five criteria in any order, in words and in digits, with and without accents: the full draft is applied, a draft without one of them asks. */

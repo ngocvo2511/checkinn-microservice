@@ -619,7 +619,7 @@ public final class ExtractionValidator {
             boolean found = from >= 0;
             if (from < 0) { if (gluedOnly.contains(priceSpan)) return true; text = grammar = priceSpan; from = 0; }
             if (PriceExpressions.unreadTail(grammar) || accented && PriceExpressions.digitWordAfterAmount(raw)) return true;
-            if (written.cutsAmount(priceSpan)) return true;
+            if (written.cutsAmount(priceSpan) || written.oneOfTwo(priceSpan, true, otherSpans)) return true;
             var read = new boolean[text.length()];
             PriceExpressions.markAmounts(text, read);
             var range = SHARED_UNIT_RANGE.matcher(text);
@@ -1028,10 +1028,13 @@ public final class ExtractionValidator {
         }
         return covered;
     }
-    /** The count of a span is not a whole number of the sentence: a part of one ("hai phòng" of "mười hai phòng"). */
+    /** Spans whose numbers are never the first of two alternatives for a count: a date, a hotel name, a room feature. */
+    private static final Set<ReportedSpans.Source> NOT_A_NUMBER_SLOT = Set.copyOf(EnumSet.complementOf(EnumSet.of(ReportedSpans.Source.COUNT, ReportedSpans.Source.PRICE,
+            ReportedSpans.Source.STARS, ReportedSpans.Source.OPERATION)));
+    /** The count of a span is not a whole number of the sentence: a part of one ("hai phòng" of "mười hai phòng") or one of two ("hai, ba phòng"). */
     private static boolean partOfNumber(SentenceNumbers written, String span, ReportedSpans spans) {
         String text = normalize(span);
-        return written.cutsCount(text);
+        return written.cutsCount(text) || written.oneOfTwo(text, false, spans.texts(NOT_A_NUMBER_SLOT).toList());
     }
     /** v5: a digit of the sentence outside every reported span. */
     private static boolean unreportedNumber(String sentence, boolean[] covered) {

@@ -5,7 +5,7 @@ import java.util.*;
 
 /**
  * The whole numbers of one sentence, in digits or in words, at their positions in the normalized text. Contract v4 checks that a number
- * read back from a model span is one of them: not left out, not a part of a longer number. The accents of
+ * read back from a model span is one of them: not left out, not a part of a longer number, not one of two alternatives. The accents of
  * the raw sentence tell "năm" from "nam" (south), "sáu" from "sau" (after) and "tư" from "từ". Reads literals only, no regular expression.
  */
 final class SentenceNumbers {
@@ -17,6 +17,8 @@ final class SentenceNumbers {
     /** Words that are often something else without their accents: nam, sau, bay, tầm, từ, làm, lễ. */
     private static final Set<String> AMBIGUOUS = Set.of("nam", "sau", "bay", "tam", "tu", "lam", "le");
     private static final Map<String, Integer> MONEY_UNITS = Map.of("trieu", 3, "tr", 3, "nghin", 2, "ngan", 2, "k", 2, "dong", 1, "vnd", 1, "d", 1);
+    /** A number right after one of these names a day or a place ("ngày 5, hai phòng", "quận hai, ba phòng"). */
+    private static final Set<String> NAMED_BY_NUMBER = Set.of("ngay", "mung", "thu", "thang", "quan", "phuong", "duong", "khu", "tang", "lau", "so");
     /** Words of the longest number read here, "chín trăm chín mươi chín". */
     private static final int LONGEST = 5;
 
@@ -152,5 +154,33 @@ final class SentenceNumbers {
         var places = places(span);
         return !places.isEmpty() && places.stream().allMatch(place -> numbers.stream().anyMatch(number -> cut(place, start(number), end(number))
                 && (place[0] > start(number) || place[0] == start(number) && place[1] < end(number))));
+    }
+
+    /**
+     * A number of the span is the second of two alternatives: another number stands right before it, with only a comma, "hoặc" or "hay"
+     * between, and no unit or noun of its own ("hai, ba phòng", "2,5 phòng"). "2 triệu, ba phòng" and "ngày 5, ba phòng" are none.
+     * @param money the span is a price, where "1,5 triệu" is a decimal
+     * @param others spans the draft reports as something else; a number inside one is not an alternative
+     */
+    boolean oneOfTwo(String span, boolean money, List<String> others) {
+        for (int i = 1; i < numbers.size(); i++) {
+            Number before = numbers.get(i - 1), number = numbers.get(i);
+            if (before.unsure() && !textAt(number.first() - 1).equals("hoac") || !alternative(before.last() + 1, number.first(), money)) continue;
+            if (places(span).stream().noneMatch(place -> place[0] < end(number) && place[1] > start(number))) continue;
+            String gap = words.get(before.first()).gap(), named = textAt(before.first() - 1);
+            if (gap.contains("/") || gap.isBlank() && (NAMED_BY_NUMBER.contains(named) || MONEY_UNITS.containsKey(named))) continue;
+            if (others.stream().noneMatch(other -> other.length() > end(before) - start(before)
+                    && places(other).stream().anyMatch(place -> place[0] <= start(before) && place[1] >= end(before)))) return true;
+        }
+        return false;
+    }
+    /** Only a comma, "hoặc" or "hay" stands between two numbers; {@code next} is the first word after the first of them. */
+    private boolean alternative(int next, int second, boolean money) {
+        String gap = words.get(next).gap();
+        if (next == second) {
+            boolean decimal = digits(next) && digits(next - 1) && gap.length() == 1;
+            return gap.strip().equals(",") && !(money && decimal) || decimal && gap.equals(".") && !money;
+        }
+        return next + 1 == second && Set.of("hoặc", "hoac", "hay").contains(words.get(next).raw()) && joined(second) && (gap.isBlank() || gap.strip().equals(","));
     }
 }
