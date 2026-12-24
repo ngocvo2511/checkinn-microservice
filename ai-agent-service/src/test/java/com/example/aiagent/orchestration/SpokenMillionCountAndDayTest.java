@@ -58,13 +58,23 @@ class SpokenMillionCountAndDayTest {
         assertThat(h.criteria("fast")).isEmpty();
     }
     /** Rule 2 and 3: a tail that is not one digit 1-9 is never guessed and never dropped, in digits or in words. */
-    @ParameterizedTest @ValueSource(strings = {"1 triệu 50", "1 triệu 200", "1 triệu 500", "1 triệu 05", "1 triệu 0", "1tr250", "1,5 triệu 5", "một triệu năm", "một triệu tư",
-            "một triệu hai trăm", "một triệu năm mươi", "một triệu 5", "500 nghìn 5", "1 triệu 5%"})
+    @ParameterizedTest @ValueSource(strings = {"1 triệu 50", "1 triệu 200", "1 triệu 500", "1 triệu 05", "1 triệu 0", "1tr250", "1,5 triệu 5",
+            "một triệu hai trăm", "một triệu năm mươi", "500 nghìn 5", "1 triệu 5%"})
     void anUnreadTailIsRefused(String text) {
         // known, unchanged: "từ" before a number word is also "tư", so "từ một triệu ..." is refused as a whole before any check
         for (String word : Character.isDigit(text.charAt(0)) ? List.of("tối đa", "từ", "tầm") : List.of("tối đa", "tầm")) for (String night : List.of("/đêm", " mỗi đêm", " một đêm", " 1 đêm"))
             for (String span : List.of(word + " " + text, word + " " + text + night)) for (long guess : new long[]{1_000_000, 1_500_000, 1_050_000, 1_200_000, 1_005_000, 1_400_000, 500_000})
                 refused(HUE + word + " " + text + night, draft(price(word.equals("tối đa") ? "MAX" : word.equals("từ") ? "MIN" : "APPROXIMATE", span, guess)));
+    }
+    /** Fault H of {@link SpokenPriceWordsTest}: these three tails were refused with every draft; now the right one is read. */
+    @ParameterizedTest @CsvSource(delimiter = '|', value = {"một triệu năm|1500000", "một triệu tư|1400000", "một triệu 5|1500000"})
+    void aTailAfterMillionsInWordsIsReadOrRefused(String text, long amount) {
+        var near = PriceExpressions.range(BigDecimal.valueOf(amount));
+        for (String word : List.of("tối đa", "tầm")) for (String night : List.of("/đêm", " mỗi đêm", " một đêm", " 1 đêm")) for (String span : List.of(word + " " + text, word + " " + text + night)) {
+            boolean max = word.equals("tối đa"); String sentence = HUE + word + " " + text + night;
+            if (max || !night.equals(" 1 đêm")) accepted(sentence, draft(price(max ? "MAX" : "APPROXIMATE", span, amount)), max ? Map.of("maxPrice", "" + amount) : Map.of("minPrice", near.min().toPlainString(), "maxPrice", near.max().toPlainString()));
+            for (long guess : new long[]{1_000_000, 1_500_000, 1_050_000, 1_200_000, 1_005_000, 1_400_000, 500_000}) if (guess != amount) refused(sentence, draft(price(max ? "MAX" : "APPROXIMATE", span, guess)));
+        }
     }
     /** The span may stop before the tail, or another reported span may cover the whole sentence: the head is still never applied. */
     @ParameterizedTest @ValueSource(strings = {"1 triệu 5", "1 triệu 50", "một triệu năm"})

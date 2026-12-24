@@ -9,9 +9,10 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
-from test_regex_c1 import committed, inventory, key
+from test_regex_c1 import committed, key
 
 BASE = "160d3ccc"
+HEAD = "eb5175dc"  # the last commit of this fix, before master (with the itinerary feature) was merged into its branch
 EDITED = Counter({("nlu/VietnameseNumbers.java", "normalizeGrammar()", "A"): 1, ("nlu/RelativeDateResolver.java", "SHORT_RANGE", "A"): 1,
                   ("nlu/ExtractionValidator.java", "SHORT_MILLION", "B"): 1, ("nlu/VietnameseExtraction.java", "literalUtterance()", "A"): 1,
                   ("nlu/VietnameseParser.java", "extract()", "A"): 1, ("nlu/VietnameseParser.java", "extract()", "C"): 1})
@@ -20,7 +21,7 @@ WORDS = "ai-agent-service/src/main/resources/nlu/vietnamese-vocabulary-v1.json"
 
 class RegexPriceDateInventoryTest(unittest.TestCase):
     def test_six_sites_are_edited_in_place(self):
-        before, after = Counter(map(key, committed(BASE))), Counter(map(key, inventory(Path.cwd())))
+        before, after = Counter(map(key, committed(BASE))), Counter(map(key, committed(HEAD)))
         self.assertEqual(205, before.total())
         self.assertEqual(205, after.total())
         for gone in (before - after, after - before):

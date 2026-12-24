@@ -45,11 +45,15 @@ public final class PriceExpressions {
     private static final String APPROXIMATE = "tầm tầm|khoảng chừng|xấp xỉ|tầm|khoảng|cỡ|chừng|quanh"
             + "|tam tam|khoang chung|xap xi|tam|khoang"; // v3: no unaccented "co" (có) or "chung" (chung, chúng)
     private static final String UNIT = "triệu|trieu|tr|nghìn|nghin|ngàn|ngan|k|vnđ|vnd|đồng|dong|đ|d";
+    private static final String RAW_WORD = "(?:" + VietnameseNumbers.WORD + "|không|một|bốn|năm|sáu|bảy|bẩy|tám|chín|mười|mươi|trăm|lẻ|lăm|tư)";
+    /** "1 triệu 200 ngàn", "1tr200k", "một triệu hai trăm nghìn": both parts are one amount, in digits or in number words only. */
+    private static final String MILLIONS_AND_THOUSANDS = "(?:[0-9]{1,3}|" + RAW_WORD + "(?:\\s" + RAW_WORD + "){0,3})\\s?(?:triệu|trieu|tr)\\s?(?:[0-9]{1,3}|"
+            + RAW_WORD + "(?:\\s" + RAW_WORD + "){0,6})\\s?(?:nghìn|nghin|ngàn|ngan|k)";
     /** Digits with a unit ("800k", "1,5 triệu", "1.200.000 đồng", "1 triệu 200 nghìn", "1 triệu rưỡi") or number words up to a unit. */
-    private static final String AMOUNT = "(?:[0-9][0-9.,]*\\s?(?:" + UNIT + ")(?:\\s(?:rưỡi|ruoi)|\\s[0-9]{1,3}\\s?(?:nghìn|nghin|ngàn|ngan|k))?"
+    private static final String AMOUNT = "(?:" + MILLIONS_AND_THOUSANDS + "|[0-9][0-9.,]*\\s?(?:" + UNIT + ")(?:\\s(?:rưỡi|ruoi)|\\s[0-9]{1,3}\\s?(?:nghìn|nghin|ngàn|ngan|k))?"
             + "|(?:\\p{L}+\\s){1,5}(?:triệu|trieu|nghìn|nghin|ngàn|ngan)(?:\\s(?:rưỡi|ruoi))?)";
     /** v3: an amount written in words must be number words only ("hai triệu"), never any word before a unit ("phòng dưới hai triệu"). */
-    private static final Pattern NUMBER_WORDS = Pattern.compile("(?:" + VietnameseNumbers.WORD + " )+(?:trieu|nghin|ngan)(?: ruoi)?");
+    private static final Pattern NUMBER_WORDS = Pattern.compile("(?:" + VietnameseNumbers.WORD + " )+(?:trieu (?:[0-9]{1,3} ?|(?:" + VietnameseNumbers.WORD + " )+)(?:nghin|ngan|k)|(?:trieu|nghin|ngan)(?: ruoi)?)");
     private static final Pattern APPROXIMATE_PRICE =Pattern.compile("(?<![\\p{L}\\p{N}])(" + APPROXIMATE + ")\\s+(" + AMOUNT + ")(?![\\p{L}\\p{N}])(?!\\s*[0-9])");
     private static final Pattern MONEY = Pattern.compile("(?<![0-9.,])([0-9]{1,12}(?:[.,][0-9]{1,3})*) ?(trieu|tr|nghin|ngan|k|vnd|dong|d)(?![a-z])");
     private static final Pattern MAX_WORD = Pattern.compile("(?<![a-z])(?:toi da|khong qua|khong vuot qua|tro xuong)(?![a-z])");
@@ -123,6 +127,108 @@ public final class PriceExpressions {
     }
     private static final Pattern HEDGE = Pattern.compile("(?<![\\p{L}\\p{N}])(?:" + APPROXIMATE + ")\\s+(\\p{L}+(?:\\s\\p{L}+){0,2})");
 
+    /**
+     * "tu mot trieu hai tram nghin": a floor whose millions are written in words and that has thousands. The fast path asks it and
+     * leaves it to the model; the validator reads it like the same amount in digits.
+     */
+    static boolean compoundFloorInWords(String normalized) {
+        var words = ExtractionValidator.words(normalized);
+        for (int i = words.indexOf("trieu"); i >= 0 && i < words.size(); i++) {
+            if (!words.get(i).equals("trieu")) continue;
+            int from = i, to = i + 1;
+            while (from > 0 && VietnameseNumbers.numberToken(words.get(from - 1)) && !words.get(from - 1).equals("tu")) from--;
+            while (to < words.size() && VietnameseNumbers.numberToken(words.get(to))) to++;
+            if (from > 0 && from < i && words.get(from - 1).equals("tu") && !Character.isDigit(words.get(from).charAt(0))
+                    && to > i + 1 && to < words.size() && List.of("nghin", "ngan", "k").contains(words.get(to))) return true;
+        }
+        return false;
+    }
+    /** "1 trieu 200 ngan", "1 trieu 200k", "1tr200k": the amounts read as "1 trieu 200 nghin". */
+    static boolean millionsWithNganOrK(String normalized) {
+        var words = ExtractionValidator.words(normalized);
+        for (int i = 0; i < words.size(); i++) {
+            String word = words.get(i);
+            int tr = word.indexOf("tr");
+            boolean glued = tr > 0 && Character.isDigit(word.charAt(tr - 1));
+            if (glued && word.endsWith("k")) return true;
+            if (!glued && !word.equals("trieu") && !word.equals("tr")) continue;
+            int at = i + 1;
+            while (at < words.size() && VietnameseNumbers.numberToken(words.get(at))) at++;
+            if (at == words.size()) continue;
+            String unit = words.get(at);
+            if (Character.isDigit(unit.charAt(0)) ? unit.endsWith("k") : (at > i + 1 || glued) && (unit.equals("ngan") || unit.equals("k"))) return true;
+        }
+        return false;
+    }
+    /** "tầm một triệu hai trăm nghìn": an approximate amount in words with its thousands, read by {@link #MILLIONS_AND_THOUSANDS} only. */
+    static boolean approximateInWords(String raw) {
+        return approximate(raw).stream().map(Approximate::normalizedAmount).anyMatch(amount -> !Character.isDigit(amount.charAt(0)) && amount.contains("trieu ") && !amount.endsWith("ruoi"));
+    }
+    /**
+     * The normalized text for the number grammar only, never for a span or a word check: "tầm" and "tám" are both "tam" without
+     * accents, so "tầm hai triệu" was the unreadable number "tam hai". Told apart while the accents are there; "gan" has the same
+     * length, so a position in this text is the same one in the plain normalized text.
+     */
+    static String withoutApproximateWord(String raw) {
+        var out = new StringBuilder(Normalizer.normalize(raw, Normalizer.Form.NFC).toLowerCase(Locale.ROOT));
+        for (int at = out.indexOf("tầm"); at >= 0; at = out.indexOf("tầm", at + 3))
+            if ((at == 0 || !Character.isLetterOrDigit(out.charAt(at - 1))) && (at + 3 == out.length() || !Character.isLetterOrDigit(out.charAt(at + 3)))) out.replace(at, at + 3, "gần");
+        return out.toString();
+    }
+
+    /** The text is typed with Vietnamese accents somewhere. */
+    static boolean accented(String raw) {
+        return Normalizer.normalize(raw, Normalizer.Form.NFD).chars().anyMatch(c -> c == 'đ' || c == 'Đ' || Character.getType(c) == Character.NON_SPACING_MARK);
+    }
+    /** Where the run of number words right before {@code end} starts; "từ" and "tầm" are told from "tư" and "tám" by their accents. */
+    static int numberBefore(String nfc, int end) {
+        int from = end;
+        while (true) {
+            int stop = from;
+            while (stop > 0 && Character.isWhitespace(nfc.charAt(stop - 1))) stop--;
+            int start = stop;
+            while (start > 0 && Character.isLetterOrDigit(nfc.charAt(start - 1))) start--;
+            String word = nfc.substring(start, stop).toLowerCase(Locale.ROOT);
+            // the first word of a number is never "tu"
+            if (word.equals("từ") || word.equals("tầm") || !VietnameseNumbers.numberToken(VietnameseParser.normalize(word))) break;
+            from = start;
+        }
+        while (from < end && nfc.regionMatches(true, from, "tu ", 0, 3)) from += 3;
+        return from;
+    }
+    /**
+     * "tư" right after an amount of the raw text ("1 triệu tư", "800 nghìn tư"), four and not "từ"; or "mốt", not the "một" of
+     * "một/đêm". Typed without accents, "tu" counts
+     * as four unless a date or another amount follows ("1 trieu tu 5/12/2026", "2 trieu tu 1 trieu").
+     */
+    static boolean digitWordAfterAmount(String raw) {
+        String text = Normalizer.normalize(raw, Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
+        String last = "", beforeLast = "";
+        for (int at = 0; at < text.length(); ) {
+            if (!Character.isLetterOrDigit(text.charAt(at))) { at++; continue; }
+            int end = at;
+            while (end < text.length() && Character.isLetterOrDigit(text.charAt(end))) end++;
+            String word = text.substring(at, end);
+            if ((word.equals("tư") || word.equals("mốt") || word.equals("tu") && !startsDateOrAmount(text.substring(end))) && amountUnit(beforeLast, last)) return true;
+            beforeLast = last; last = VietnameseParser.normalize(word); at = end;
+        }
+        return false;
+    }
+    /** "trieu", "800k", "1tr5", or đồng after digits (Lâm Đồng is a place). */
+    private static boolean amountUnit(String before, String word) {
+        int digits = 0;
+        while (digits < word.length() && Character.isDigit(word.charAt(digits))) digits++;
+        String unit = word.substring(digits);
+        boolean amount = digits > 0 || !before.isEmpty() && Character.isDigit(before.charAt(before.length() - 1));
+        return SCALED_UNITS.contains(unit) || amount && (unit.equals("dong") || unit.equals("vnd") || unit.equals("d")) || digits > 0 && unit.startsWith("tr");
+    }
+    private static boolean startsDateOrAmount(String rest) {
+        String text = VietnameseParser.normalize(rest);
+        int digits = 0;
+        while (digits < text.length() && Character.isDigit(text.charAt(digits))) digits++;
+        return digits > 0 && digits < text.length() && "/-–".indexOf(text.charAt(digits)) >= 0 || text.startsWith("ngay ") || startsWithAmount(text);
+    }
+
     /** Exactly one amount in a normalized span, parsed by code; null when none, several or malformed. */
     public static BigDecimal money(String normalizedSpan) {
         var all = amounts(normalizedSpan);
@@ -140,9 +246,18 @@ public final class PriceExpressions {
         String number = thousands ? digits.substring(0, separator) + digits.substring(separator + 1) : digits.replace(',', '.');
         return new BigDecimal(number).multiply(BigDecimal.valueOf(1_000));
     }
+    private static final Set<String> SCALED_UNITS = Set.of("trieu", "tr", "nghin", "ngan", "k"), AMOUNT_UNITS = Set.of("trieu", "tr", "nghin", "ngan", "k", "vnd", "dong", "d");
     /** The normalized text starts with an amount and its unit ("2 trieu 5", "hai trieu"), not with a day ("8/12/2026"). */
     static boolean startsWithAmount(String normalized) {
-        try { return MONEY.matcher(VietnameseNumbers.normalizeGrammar(normalized)).lookingAt(); }
+        // Up to its unit only: in "2 trieu hai mot phong" the words after it are no number and must not hide the amount.
+        int end = 0;
+        while (end < normalized.length()) {
+            while (end < normalized.length() && !Character.isLetter(normalized.charAt(end))) end++;
+            int start = end;
+            while (end < normalized.length() && Character.isLetter(normalized.charAt(end))) end++;
+            if (AMOUNT_UNITS.contains(normalized.substring(start, end))) break;
+        }
+        try { return MONEY.matcher(VietnameseNumbers.normalizeGrammar(normalized.substring(0, end))).lookingAt(); }
         catch (IllegalArgumentException | ArithmeticException invalid) { return false; }
     }
     /** What may follow the last word of a price; no counted noun is here ("nguoi", "sao", "dem" alone), so "1 trieu 2 nguoi lon" never ends after 2. */
@@ -163,6 +278,12 @@ public final class PriceExpressions {
         if (text.startsWith("cho ")) return Character.isDigit(text.charAt(4)) || text.startsWith("mot ", 4) || text.startsWith("moi ", 4); // "cho" is also "chỗ"
         return oneNight(text) || AFTER_PRICE.stream().anyMatch(word -> text.startsWith(word) && (text.length() == word.length() || !Character.isLetterOrDigit(text.charAt(word.length()))));
     }
+    /** Words that start no counted noun: a number word before one of them is left over from the price ("mot trieu nam nha/dem"). */
+    private static final Set<String> NO_NOUN = Set.of("nha", "nhe", "nhi", "a", "ha", "ruoi", "do", "co", "gan", "va", "voi", "hoac", "view");
+    private static boolean stopsNumber(String rest) {
+        var words = ExtractionValidator.words(rest);
+        return rest.startsWith(" ") && !words.isEmpty() && NO_NOUN.contains(words.getFirst());
+    }
     /** "mot/dem", "mot /dem": the "mot" is one night, not a digit of the price. */
     private static boolean oneNight(String text) { return text.startsWith("mot") && text.substring(3).stripLeading().startsWith("/"); }
     /**
@@ -181,7 +302,7 @@ public final class PriceExpressions {
                 while (end < text.length() && Character.isLetterOrDigit(text.charAt(end))) end++;
                 String rest = text.substring(end);
                 if (!VietnameseNumbers.numberToken(text.substring(at + 1, end)) || oneNight(text.substring(at + 1))) break;
-                if (endsPrice(rest) || floor && words == 0 && (rest.startsWith(" den ") || rest.startsWith(" toi "))) return true;
+                if (endsPrice(rest) || stopsNumber(rest) || floor && words == 0 && (rest.startsWith(" den ") || rest.startsWith(" toi "))) return true;
                 at = end;
             }
         }

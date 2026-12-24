@@ -1,3 +1,12 @@
+## Phase 10 prices and counts in words (2026-12-24)
+
+H: the fast path applied "1 triệu tư" as 1.000.000, because "tư" without accents is the filler "tu"; it now asks, and the v4 validator
+reads X triệu + one digit word (or "một triệu 5") as X,Y triệu where the sentence ends the price there. I: "800 nghìn một phòng", "từ một
+triệu" and "tầm hai triệu" ended the turn with INVALID_NLU; words now give the result of digits, or a question, and words that never start
+a number stay in the text for the remainder checks. J: "1 triệu 200 ngàn" is 1.200.000 on both paths, "1 triệu 200k" in the validator.
+251 sites and group C 24 as on 81334ed3, five edited in place. 0 differences on the datasets and recorded runs; 0 Gemini requests.
+Known, not fixed: the validator still drops a count in words that the model leaves out ("hai phòng, tối đa 2 triệu").
+
 ## Phase 10 price and day range fix (2026-12-24)
 
 Four values were applied wrong without asking. A: the zero after a decimal separator was lost ("1,05 triệu", "1 triệu 50 nghìn" were

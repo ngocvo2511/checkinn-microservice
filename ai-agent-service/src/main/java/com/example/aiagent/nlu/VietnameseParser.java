@@ -86,6 +86,8 @@ public final class VietnameseParser {
         // HYBRID the model reads it and code computes the range (PriceExpressions, validator); DETERMINISTIC asks.
         if (!PriceExpressions.approximate(raw).isEmpty() || PriceExpressions.hedgedDirection(raw))
             return ask(intent, "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm, ví dụ \"tối đa 900k/đêm\".");
+        // "1 triệu tư" is no 1 triệu: without accents "tư" is the filler "tu", which the remainder check below would drop.
+        if (PriceExpressions.compoundFloorInWords(text) || PriceExpressions.digitWordAfterAmount(raw) || ExtractionValidator.spokenTenths(raw)) return ask(intent, "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm, ví dụ \"tối đa 900k/đêm\".");
         text = VietnameseNumbers.normalizeGrammar(text);
         text = RegexCache.replaceAll(text.replace("moi phong moi dem", "/phong/dem"),
                 "([0-9]+(?:[.,][0-9]+)? (?:trieu|tr|nghin|ngan|k)) vnd\\b", "$1");
