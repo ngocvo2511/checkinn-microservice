@@ -17,6 +17,7 @@ import static org.assertj.core.api.Assertions.*;
  * <ul>
  *   <li>N: "1 triệu năm mới" (new year) was read as 1.500.000, because "mới" and "mỗi" are both "moi";</li>
  *   <li>K: "hai phòng" outside every reported span was dropped;</li>
+ *   <li>L: a span cut inside a number ("một triệu" of "một triệu hai trăm nghìn", "hai phòng" of "mười hai phòng") was applied;</li>
  * </ul>
  */
 class DroppedNumberWordsTest {
@@ -121,6 +122,84 @@ class DroppedNumberWordsTest {
             assertThat(validate("{\"action\":\"CRITERIA\",\"intent\":\"CANCELLATION_POLICY\"}", "chính sách hủy thế nào, cho " + count).reason()).as(count).isEqualTo("UNREPORTED_NUMBER");
             assertThat(validate("{\"action\":\"RESET\",\"intent\":\"SEARCH\",\"resetSpan\":\"tìm lại từ đầu\"}", "tìm lại từ đầu, " + count).reason()).as(count).isEqualTo("UNREPORTED_NUMBER");
         }
+    }
+
+    // ------------------------------------------------------------------ L
+    @ParameterizedTest @CsvSource(delimiter = '|', value = {"tối đa một triệu hai trăm nghìn/đêm|tối đa một triệu|1000000|1200000", "tối đa một triệu hai trăm ngàn/đêm|tối đa một triệu|1000000|1200000", "tối đa một triệu hai trăm nghìn/đêm|tối đa một triệu hai|1000000|1200000",
+            "tối đa hai triệu năm trăm nghìn/đêm|tối đa hai triệu|2000000|2500000", "tối đa 1 triệu rưỡi/đêm|tối đa 1 triệu|1000000|1500000", "tối đa một triệu rưỡi/đêm|tối đa một triệu|1000000|1500000", "tối đa 1 triệu 200 nghìn/đêm|tối đa 1 triệu|1000000|1200000"})
+    void anAmountCutByTheModelIsAsked(String text, String cut, long part, long whole) {
+        asks("cut", HUE + text, draft(price("MAX", cut, part)));
+        refused(ascii(HUE + text), plain(draft(price("MAX", cut, part))));
+        refused(HUE + text, draft(price("MAX", cut, whole)));
+        String full = text.substring(0, text.indexOf('/'));
+        accepted(HUE + text, draft(price("MAX", full, whole)), Map.of("maxPrice", "" + whole));
+        accepted(ascii(HUE + text), plain(draft(price("MAX", full, whole))), Map.of("maxPrice", "" + whole));
+    }
+    @ParameterizedTest @CsvSource(delimiter = '|', value = {"mười hai phòng|hai phòng|rooms|2", "hai mươi phòng|mươi phòng|rooms|10", "mười hai người lớn|hai người lớn|adults|2", "mười hai trẻ em, hai người lớn|hai trẻ em|children|2", "mười hai bé, hai người lớn|hai bé|children|2",
+            "mười bốn sao|bốn sao|starRatings|[4]"})
+    void aCountCutByTheModelIsAsked(String text, String cut, String field, String value) {
+        String adults = text.contains(", hai người lớn") ? slot("adults", "2", "hai người lớn") : "";
+        refused(HUE + text, draftWith(slot(field, value, cut) + adults, ""));
+        refused(ascii(HUE + text), plain(draftWith(slot(field, value, cut) + adults, "")));
+        refused(HUE + "mười bốn sao trở lên", draft("\"starsAtLeast\":{\"value\":4,\"span\":\"bốn sao trở lên\"}"));
+    }
+    @Test void aRelativeChangeCutByTheModelIsAsked() {
+        var base = SearchCriteriaState.empty().update(OrchestrationTest.patch("{\"cityName\":\"Huế\",\"maxPrice\":3000000,\"adults\":2,\"rooms\":1}", SearchCriteriaState.Origin.USER_CONFIRMED), CLOCK);
+        record Case(String sentence, String field, String amount, String span, boolean applied) {}
+        for (var c : List.of(new Case("tăng thêm một triệu rưỡi", "maxPrice", "\"amountVnd\":1000000", "tăng thêm một triệu", false), new Case("tăng thêm một triệu rưỡi", "maxPrice", "\"amountVnd\":1500000", "tăng thêm một triệu rưỡi", true),
+                new Case("tăng thêm một triệu hai trăm nghìn", "maxPrice", "\"amountVnd\":1000000", "tăng thêm một triệu", false),
+                new Case("thêm mười hai phòng nữa", "rooms", "\"amount\":2", "hai phòng nữa", false), new Case("thêm hai phòng nữa", "rooms", "\"amount\":2", "thêm hai phòng nữa", true))) {
+            var outcome = ExtractionValidator.validate(HybridExtraction.parseV4("{\"action\":\"CRITERIA\",\"intent\":\"REFINE\",\"operations\":[{\"op\":\"ADD\",\"field\":\"" + c.field() + "\"," + c.amount() + ",\"span\":\"" + c.span() + "\"}]}"), c.sentence(), base, CLOCK);
+            assertThat(outcome.kind()).as(c + " " + outcome.reason()).isEqualTo(c.applied() ? ExtractionValidator.Kind.ACCEPTED : ExtractionValidator.Kind.REJECTED);
+        }
+    }
+    /** Every place a model can cut an amount at a word: only the whole amount is applied. */
+    @Test void onlyAWholeAmountIsApplied() {
+        var texts = new LinkedHashMap<String, Long>();
+        for (int x = 1; x <= 21; x++) for (boolean spoken : new boolean[]{true, false}) {
+            String millions = (spoken ? words(x) : "" + x) + " triệu"; texts.put(millions, x * M); texts.put(millions + " rưỡi", x * M + 500_000);
+            for (int y : new int[]{5, 15, 50, 99, 105, 200, 250, 500, 999}) for (String unit : List.of(" nghìn", " ngàn")) texts.put(millions + " " + (spoken ? words(y) : "" + y) + unit, x * M + y * 1_000L);
+        }
+        for (int y = 100; y < 1_000; y += 45) texts.put(words(y) + " nghìn", y * 1_000L);
+        var whole = new java.util.concurrent.atomic.AtomicInteger();
+        var wrong = Collections.synchronizedList(new ArrayList<String>());
+        texts.entrySet().parallelStream().forEach(entry -> { String text = entry.getKey(); long amount = entry.getValue(); for (String word : List.of("tối đa ", "từ ")) for (boolean bare : new boolean[]{false, true}) {
+            if (bare && text.contains("trăm tám")) continue; // "tam muoi nghin" may be "tầm mười nghìn" without accents: asked, as before
+            String kind = word.equals("từ ") ? "MIN" : "MAX", sentence = HUE + word + text + "/đêm"; var tokens = (word + text).split(" ");
+            for (int from = 0; from < tokens.length; from++) for (int to = from + 1; to <= tokens.length; to++) {
+                String span = String.join(" ", Arrays.copyOfRange(tokens, from, to)); int lead = word.split(" ").length;
+                var read = new TreeSet<Long>(List.of(amount));
+                try { var own = PriceExpressions.money(ascii(span)); if (own != null) read.add(own.longValue()); } catch (RuntimeException notAnAmount) { /* nothing to read */ }
+                for (long value : read) {
+                    if (value <= 0) continue;
+                    String d = draft(price(kind, span, value)), got = result(bare ? ascii(sentence) : sentence, bare ? plain(d).replace("\"min\"", "\"MIN\"") : d);
+                    boolean full = (from == 0 || from == lead) && to == tokens.length && value == amount;
+                    if (full) whole.incrementAndGet();
+                    if (!got.equals(full ? "{" + kind.toLowerCase(Locale.ROOT) + "Price=" + amount + "}" : "ASK")) wrong.add(sentence + " [" + span + "] " + value + " -> " + got);
+                }
+            }
+        } });
+        assertThat(wrong.stream().limit(30).toList()).as(wrong.size() + " wrong, " + whole + " whole").isEmpty();
+        assertThat(whole.get()).isGreaterThan(4_000);
+    }
+    /** The same for counts 1–99 in words. */
+    @Test void onlyAWholeCountIsApplied() {
+        var wrong = new ArrayList<String>(); int whole = 0;
+        for (var noun : Map.of("phòng", "rooms", "người lớn", "adults", "trẻ em", "children").entrySet()) for (int n = 1; n <= 99; n++) for (boolean bare : new boolean[]{false, true}) {
+            String text = words(n) + " " + noun.getKey(), adults = noun.getValue().equals("children") ? ", 2 người lớn" : ""; var tokens = text.split(" "); int number = words(n).split(" ").length;
+            for (int from = 0; from < number; from++) {
+                String span = String.join(" ", Arrays.copyOfRange(tokens, from, tokens.length));
+                for (int value : new TreeSet<>(List.of(n, n % 10, 10, n % 10 + 10))) {
+                    if (value < 1) continue;
+                    String d = draftWith(slot(noun.getValue(), "" + value, span) + (adults.isEmpty() ? "" : slot("adults", "2", "2 người lớn")), "");
+                    String got; try { var o = validate(bare ? plain(d) : d, bare ? ascii(HUE + text + adults) : HUE + text + adults); got = o.kind() == ExtractionValidator.Kind.REJECTED ? "ASK" : o.kind() == ExtractionValidator.Kind.INVALID_CRITERIA ? "LIMIT" : values(o.patch()).get(noun.getValue()); } catch (IllegalArgumentException e) { got = n > 20 && value == n && from == 0 ? "LIMIT" : "ASK"; } // the schema bounds counts too
+                    boolean full = from == 0 && value == n; if (full) whole++;
+                    if (full ? !got.equals("" + n) && !got.equals("LIMIT") : !got.equals("ASK")) wrong.add(text + " [" + span + "] " + value + " -> " + got);
+                }
+            }
+        }
+        assertThat(wrong.stream().limit(30).toList()).as(wrong.size() + " wrong").isEmpty();
+        assertThat(whole).isEqualTo(3 * 99 * 2);
     }
 
     /** Two to five criteria in any order, in words and in digits, with and without accents: the full draft is applied, a draft without one of them asks. */

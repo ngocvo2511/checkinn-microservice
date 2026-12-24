@@ -4,8 +4,9 @@ import java.text.Normalizer;
 import java.util.*;
 
 /**
- * The whole numbers of one sentence, in digits or in words, at their positions in the normalized text. Contract v4 checks that
- * the counts among them are not left out of the model spans. The accents of the raw sentence tell "năm" from "nam" (south), "sáu" from "sau" (after) and "tư" from "từ". Reads literals only, no regular expression.
+ * The whole numbers of one sentence, in digits or in words, at their positions in the normalized text. Contract v4 checks that a number
+ * read back from a model span is one of them: not left out, not a part of a longer number. The accents of
+ * the raw sentence tell "năm" from "nam" (south), "sáu" from "sau" (after) and "tư" from "từ". Reads literals only, no regular expression.
  */
 final class SentenceNumbers {
     /** @param gap the raw text between the word before and this one */
@@ -116,5 +117,40 @@ final class SentenceNumbers {
             case "tre" -> textAt(at + 1).equals("em");
             default -> false;
         };
+    }
+
+    /** The places of a normalized span in the text, at whole words only. */
+    private List<int[]> places(String span) {
+        var out = new ArrayList<int[]>();
+        if (!span.isEmpty()) for (int at = text.indexOf(span); at >= 0; at = text.indexOf(span, at + 1)) {
+            int end = at + span.length();
+            if ((at == 0 || !Character.isLetterOrDigit(text.charAt(at - 1)) || !Character.isLetterOrDigit(span.charAt(0)))
+                    && (end == text.length() || !Character.isLetterOrDigit(text.charAt(end)) || !Character.isLetterOrDigit(text.charAt(end - 1)))) out.add(new int[]{at, end});
+        }
+        return out;
+    }
+    private static boolean cut(int[] place, int start, int end) { return place[0] < end && place[1] > start && (place[0] > start || place[1] < end); }
+    /** The span ends or starts inside an amount: "một triệu" of "một triệu hai trăm nghìn" or of "một triệu rưỡi", "hai triệu" of "mười hai triệu". */
+    boolean cutsAmount(String span) {
+        for (int i = 0; i < numbers.size(); i++) {
+            var number = numbers.get(i);
+            Integer unit = MONEY_UNITS.get(after(number));
+            if (unit == null) continue;
+            int from = start(number), last = number.last() + 1;
+            for (; i + 1 < numbers.size() && numbers.get(i + 1).first() == last + 1 && joined(last + 1); i++) {
+                Integer smaller = MONEY_UNITS.get(after(numbers.get(i + 1)));
+                if (smaller == null || smaller >= unit) break;
+                unit = smaller; last = numbers.get(i + 1).last() + 1;
+            }
+            if (textAt(last + 1).equals("ruoi") && joined(last + 1)) last++;
+            for (int[] place : places(span)) if (cut(place, from, words.get(last).end())) return true;
+        }
+        return false;
+    }
+    /** A count span that starts inside a number wherever it stands ("hai phòng" of "mười hai phòng"), or is a bare part of one. */
+    boolean cutsCount(String span) {
+        var places = places(span);
+        return !places.isEmpty() && places.stream().allMatch(place -> numbers.stream().anyMatch(number -> cut(place, start(number), end(number))
+                && (place[0] > start(number) || place[0] == start(number) && place[1] < end(number))));
     }
 }
