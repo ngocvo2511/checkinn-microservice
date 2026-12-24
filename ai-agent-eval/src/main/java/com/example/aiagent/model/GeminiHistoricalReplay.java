@@ -1,6 +1,6 @@
 package com.example.aiagent.model;
 
-import com.example.aiagent.nlu.VietnameseExtraction;
+import com.example.aiagent.nlu.OfflineVietnameseExtraction;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.nio.file.*;
 import java.time.*;
@@ -33,9 +33,9 @@ public final class GeminiHistoricalReplay {
             row.put("responseSha256", GeminiExtractionProtocol.hash(raw)).set("expectedExtraction", old.path("expectedExtraction"));
             row.put("utterance", old.path("utterance").asText()).put("schemaValid", false).put("backendAccepted", false);
             try {
-                var proposal = VietnameseExtraction.parse(raw, clock); row.put("schemaValid", true);
+                var proposal = OfflineVietnameseExtraction.parse(raw, clock); row.put("schemaValid", true);
                 var effective = GeminiExtractionSmoke.corroborate(proposal, old.path("utterance").asText(), clock);
-                row.put("backendAccepted", proposal.action() == VietnameseExtraction.Action.CLARIFY || effective.clarification() == null);
+                row.put("backendAccepted", proposal.action() == OfflineVietnameseExtraction.Action.CLARIFY || effective.clarification() == null);
                 row.put("status", "REPLAYED");
             } catch (IllegalArgumentException | DateTimeException rejected) {
                 row.put("status", row.path("schemaValid").asBoolean() ? "REPLAYED" : "SCHEMA_REJECTED");

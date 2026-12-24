@@ -228,6 +228,51 @@ class Phase10DatasetsTest {
     }
 
     /**
+     * Regex batch 3e live probe: probe-regex-3e-v1 shares no typed sentence (setups included) with any other dataset, repeats none
+     * itself, has 6 cases per retired group (G2-G6), labels its last turn from the DETERMINISTIC result of 3a788048, and matches
+     * FROZEN-SHA256-phase10-regex-3e.txt. Every last turn has the retired form of its group; no case removes the destination
+     * (contract v4 cannot). In G5 and G6 a setup turn sets what the last turn removes, and the other criteria are in the label.
+     */
+    @Test void regexBatch3eProbeIsNewAndFrozen() throws Exception {
+        var older = new HashSet<String>();
+        for (String name : HybridLiveEvaluation.Datasets.NAMES) if (!name.equals("probe-regex-3e-v1")) older.addAll(sentences(name));
+        assertThat(intersection(sentences("probe-regex-3e-v1"), older)).as("probe regex 3e").isEmpty();
+        var frozen = HybridLiveEvaluation.Datasets.load("probe-regex-3e-v1");
+        assertThat(frozen.frozen()).isTrue();
+        HybridLiveEvaluation.Datasets.verifyFrozen(frozen);
+        var forms = Map.of("G2-lodging-word", ".*cho nghi.*", "G3-group-word", ".*cho doan.*", "G4-on-date", ".*vao ngay.*",
+                "G5-remove-limit", "^(?:bo|xoa|khong can) gioi han (?:gia|so sao)(?: di| nua)?[.!?]?$",
+                "G6-remove-filter", ".*(?:bo|xoa|khong can) (?:bo loc )?(?:ten khach san|gia|so sao).*");
+        var removable = Map.of("gia", "maxPrice", "so sao", "starRatings", "ten khach san", "hotelName");
+        var root = JSON.readTree(HybridLiveEvaluation.PHASE10.resolve("probe-regex-3e-v1.json").toFile());
+        var groups = new TreeMap<String, Integer>(); var later = new TreeSet<String>(); var typed = new HashSet<String>(); var removed = new TreeSet<String>();
+        for (var c : root.path("cases")) {
+            String id = c.path("id").asText(), category = c.path("category").asText(); var turns = c.path("turns");
+            groups.merge(category, 1, Integer::sum);
+            if (turns.size() > 1) later.add(category);
+            for (int i = 0; i < turns.size(); i++) {
+                assertThat(typed.add(turns.get(i).path("user").asText())).as(id + " repeats a sentence").isTrue();
+                if (i < turns.size() - 1) assertThat(turns.get(i).path("setup").asBoolean()).as(id).isTrue();
+            }
+            var last = turns.get(turns.size() - 1);
+            assertThat(last.path("derivedFrom").asText()).as(id).isEqualTo("DET 3a788048");
+            String text = VietnameseParser.normalize(last.path("user").asText());
+            assertThat(text).as(id).matches(forms.get(category)).doesNotContain("dia diem");
+            if (!category.startsWith("G5") && !category.startsWith("G6")) continue;
+            assertThat(turns.size()).as(id).isEqualTo(2);
+            var before = turns.get(0).at("/acceptable/0/applied"); var after = last.at("/acceptable/0/applied");
+            var gone = new ArrayList<String>(); before.fieldNames().forEachRemaining(f -> { if (!after.has(f)) gone.add(f); });
+            assertThat(gone).as(id).hasSize(1);
+            assertThat(removable.entrySet().stream().filter(e -> text.matches(".*(?:bo|xoa|khong can|gioi han|bo loc) " + e.getKey() + "(?![a-z]).*")).map(Map.Entry::getValue)).as(id).contains(gone.getFirst());
+            before.fieldNames().forEachRemaining(f -> { if (!gone.contains(f)) assertThat(after.get(f)).as(id + " " + f).isEqualTo(before.get(f)); });
+            removed.add(category.substring(0, 2) + " " + gone.getFirst());
+        }
+        assertThat(groups).hasSize(5).allSatisfy((group, cases) -> assertThat(cases).as(group).isEqualTo(6));
+        assertThat(later).isEqualTo(new TreeSet<>(forms.keySet()));
+        assertThat(removed).containsExactly("G5 maxPrice", "G5 starRatings", "G6 hotelName", "G6 maxPrice", "G6 starRatings");
+    }
+
+    /**
      * Phase 10 contract C1 (decisions 2026-12-19): compare-shift-dev-v1 (tuning, not a gate) and compare-shift-holdout-v1
      * (frozen in FROZEN-SHA256-phase10-c1.txt before its first live call). Neither shares a typed sentence (setups included)
      * with any older harness dataset; the holdout shares none with the dev set or with any few-shot example of the prompt,

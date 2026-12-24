@@ -1,3 +1,10 @@
+## Phase 10 regex batch 3e (2026-12-24)
+
+Review the last 16 group C sites: 215 -> 205 sites, group C 33 -> 24, no new site; prompt v4-r11 unchanged. Removed: R130/R131 (the
+offline `turnVietnameseWithLlm` path and its schema moved to ai-agent-eval), R136-R138, R133, R134, R161, R186 with R177 and its part
+of R206. R132 ("chỗ nghỉ") was removed, failed the live probe 2/6 and was restored. The other groups scored 5/6, 5/6, 6/6, 5/6 with
+0 UNSAFE; supported60-v2 52/60. The validator always refuses "vào ngày d đến d/M/yyyy", so that form now only asks. 76 requests.
+
 ## Phase 10 validator merge (2026-12-23)
 
 Merge duplicated validator code (reported spans, number + unit, day phrases, span words and names) and move six validator word lists

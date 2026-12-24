@@ -21,7 +21,7 @@ public final class GeminiQualityEvaluation {
         return List.copyOf(result);
     }
     private static GeminiLocalFallbackEvaluation.Planned planned(String id,String phase,String text,com.fasterxml.jackson.databind.JsonNode expected,String version,String category,String split) {
-        VietnameseSecurityPreflight.validate(text); VietnameseExtraction.parse(expected.toString(),EVALUATION_CLOCK);
+        VietnameseSecurityPreflight.validate(text); OfflineVietnameseExtraction.parse(expected.toString(),EVALUATION_CLOCK);
         String body=syntheticBody(GeminiLocalExtractionContract.request(text,version));
         if(2L*bytes(body)+1024>INPUT_CAP) throw denied();
         var input=new GeminiEvaluationDataset.Input(id,text,hash("NO_CONTEXT_SENT"),category,split,true,body,

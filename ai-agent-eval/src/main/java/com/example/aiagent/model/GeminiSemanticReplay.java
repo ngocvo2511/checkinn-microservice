@@ -1,6 +1,6 @@
 package com.example.aiagent.model;
 
-import com.example.aiagent.nlu.VietnameseExtraction;
+import com.example.aiagent.nlu.OfflineVietnameseExtraction;
 import dev.langchain4j.http.client.SuccessfulHttpResponse;
 import java.nio.file.*;
 import java.time.*;

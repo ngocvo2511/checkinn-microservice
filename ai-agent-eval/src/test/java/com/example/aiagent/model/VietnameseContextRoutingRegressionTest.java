@@ -27,8 +27,10 @@ class VietnameseContextRoutingRegressionTest {
             boolean retired=p.sample().expected().path("action").asText().equals("SELECTED");
             // Phase 10 batch 3c: the ten retired phrasings are no longer read (expectation changed: exact → not exact); eight of
             // them name a lodging word and are a language gap for this older router.
+            // Batch 3e: the three "giới hạn giá / số sao" removals are no longer read; this older router asks without a model.
             boolean phrasing=VietnameseHybridRoutingTest.RETIRED_3C.contains(p.sample().id());
-            assertThat(exact).as(p.sample().id()).isEqualTo(!retired && !phrasing);
+            boolean removal=VietnameseHybridRoutingTest.RETIRED_3E.contains(p.sample().id());
+            assertThat(exact).as(p.sample().id()).isEqualTo(!retired && !phrasing && !removal);
             assertThat(d.needsModel()).as(p.sample().id()).isEqualTo(java.util.Set.of("VNE1-013", "VNE1-030", "VNE1-033", "FRESH2-17").contains(p.sample().id())
                     || phrasing && !java.util.Set.of("VNE1-028", "FRESH2-15").contains(p.sample().id()));
             supported.addObject().put("id",p.sample().id()).put("exact",exact).put("modelCalls",0);

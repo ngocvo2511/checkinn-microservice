@@ -102,7 +102,7 @@ class GeminiExtractionUnblockTest {
             var original = VietnameseExtractionPreflightTest.serialize(utterance).request;
             String compact = body(id);
             var row = measurements.addObject().put("id", id).put("systemBytes", bytes(instruction())).put("userBytes", bytes(utterance))
-                    .put("schemaBeforeBytes", bytes(VietnameseExtraction.schema())).put("schemaAfterBytes", bytes(schema()))
+                    .put("schemaBeforeBytes", bytes(OfflineVietnameseExtraction.schema())).put("schemaAfterBytes", bytes(schema()))
                     .put("bodyBeforeBytes", bytes(original.body())).put("bodyAfterBytes", bytes(compact))
                     .put("estimateBefore", 2 * bytes(original.body()) + 1024).put("estimateAfter", 2 * bytes(compact) + 1024)
                     .put("outputCap", OUTPUT_CAP).put("inputCap", INPUT_CAP)
@@ -112,7 +112,7 @@ class GeminiExtractionUnblockTest {
             assertThat(row.path("estimateBefore").asInt()).isGreaterThan(INPUT_CAP);
             assertThat(bytes(compact)).isLessThanOrEqualTo(BYTE_CAP);
             var wire = GeminiLlmProviderAdapter.JSON.readTree(compact);
-            assertThat(wire.at("/generationConfig/responseJsonSchema")).isEqualTo(GeminiLlmProviderAdapter.JSON.readTree(VietnameseExtraction.schema()));
+            assertThat(wire.at("/generationConfig/responseJsonSchema")).isEqualTo(GeminiLlmProviderAdapter.JSON.readTree(OfflineVietnameseExtraction.schema()));
             assertThat(wire.at("/generationConfig/maxOutputTokens").asInt()).isEqualTo(1024);
             assertThat(wire.has("tools")).isFalse();
             assertThat(wire.at("/contents/0/role").asText()).isEqualTo("user");

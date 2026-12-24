@@ -1,6 +1,6 @@
 package com.example.aiagent.model;
 
-import com.example.aiagent.nlu.VietnameseExtraction;
+import com.example.aiagent.nlu.OfflineVietnameseExtraction;
 import com.example.aiagent.nlu.VietnameseSecurityPreflight;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -155,9 +155,9 @@ public final class GeminiLocalEvaluation {
         String text = fixture.path("utterance").asText();
         if (!fixture.path("privacyClassification").asText().equals("SYNTHETIC_ONLY")
                 || text.isBlank() || VietnameseSecurityPreflight.refused(text)) throw denied();
-        VietnameseSecurityPreflight.validate(text); VietnameseExtraction.parse(expected.toString(), clock);
+        VietnameseSecurityPreflight.validate(text); OfflineVietnameseExtraction.parse(expected.toString(), clock);
         // Full dated smoke must remain valid under the actual execution clock.
-        if (id.equals("VEX1-03")) GeminiExtractionSmoke.corroborate(VietnameseExtraction.parse(expected.toString(), clock), text, clock);
+        if (id.equals("VEX1-03")) GeminiExtractionSmoke.corroborate(OfflineVietnameseExtraction.parse(expected.toString(), clock), text, clock);
         String body = syntheticBody(GeminiLocalExtractionContract.request(text, protocol));
         if (2L * bytes(body) + 1024 > INPUT_CAP) throw denied();
         var input = new GeminiEvaluationDataset.Input(id, text, hash("NO_CONTEXT_SENT"), fixture.path("category").asText(),

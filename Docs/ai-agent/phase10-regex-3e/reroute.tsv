@@ -1,0 +1,9 @@
+dataset	case	turn	kind	sentence	removedSites	groups	routeBefore	routeAfter	callsBefore	callsAfter
+supported60	VNE1-029	1	REROUTED	Bỏ giới hạn giá đi	R161	G5	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60	VNE1-041	1	REROUTED	Mình muốn kiếm một chỗ nghỉ tại Huế	R132	G2	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60	VNE1-051	1	REROUTED	Không cần giới hạn số sao nữa	R161	G5	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60	FRESH2-14	1	REROUTED	Xóa giới hạn giá đi	R161	G5	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60-v2	VNE1-029	1	REROUTED	Bỏ giới hạn giá đi	R161	G5	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60-v2	VNE1-041	1	REROUTED	Mình muốn kiếm một chỗ nghỉ tại Huế	R132	G2	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60-v2	VNE1-051	1	REROUTED	Không cần giới hạn số sao nữa	R161	G5	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1
+supported60-v2	FRESH2-14	1	REROUTED	Xóa giới hạn giá đi	R161	G5	{"FAST_PATH": 1}	{"CLARIFY": 1}	0	1

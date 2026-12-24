@@ -1,0 +1,9 @@
+dataset	case	turn	kind	sentence	removedSites	groups	statusBefore	statusAfter	newlyApplied	toolCallsAfter	reachesModel	correctBefore	correctAfter
+supported60	VNE1-029	1	FORM	Bỏ giới hạn giá đi	R161	G5	NEED_DESTINATION	NLU_CLARIFICATION	{}	0	True	False	False
+supported60	VNE1-041	1	FORM	Mình muốn kiếm một chỗ nghỉ tại Huế	R132	G2	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+supported60	VNE1-051	1	FORM	Không cần giới hạn số sao nữa	R161	G5	NEED_DESTINATION	NLU_CLARIFICATION	{}	0	True	False	False
+supported60	FRESH2-14	1	FORM	Xóa giới hạn giá đi	R161	G5	NEED_DESTINATION	NLU_CLARIFICATION	{}	0	True	False	False
+supported60-v2	VNE1-029	1	FORM	Bỏ giới hạn giá đi	R161	G5	NEED_DESTINATION	NLU_CLARIFICATION	{}	0	True	False	False
+supported60-v2	VNE1-041	1	FORM	Mình muốn kiếm một chỗ nghỉ tại Huế	R132	G2	NEED_DATES	NLU_CLARIFICATION	{}	0	True	True	False
+supported60-v2	VNE1-051	1	FORM	Không cần giới hạn số sao nữa	R161	G5	NEED_DESTINATION	NLU_CLARIFICATION	{}	0	True	False	False
+supported60-v2	FRESH2-14	1	FORM	Xóa giới hạn giá đi	R161	G5	NEED_DESTINATION	NLU_CLARIFICATION	{}	0	True	False	False

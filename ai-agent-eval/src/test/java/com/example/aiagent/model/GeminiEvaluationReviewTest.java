@@ -46,10 +46,10 @@ class GeminiEvaluationReviewTest {
             response.set("missingSlots",f.path("expectedMissingSlots")); response.putArray("inferredFields");
             var issues=new ArrayList<String>(); String backend="NOT_RUN"; String effectiveIntent="NOT_RUN";
             try {
-                var proposal=VietnameseExtraction.parse(response.toString(),CLOCK);
+                var proposal=OfflineVietnameseExtraction.parse(response.toString(),CLOCK);
                 try {
                     var effective=GeminiExtractionSmoke.corroborate(proposal,utterance,CLOCK); effectiveIntent=effective.intent().name();
-                    backend=proposal.action()==VietnameseExtraction.Action.CLARIFY||effective.clarification()==null?"LITERAL_ACCEPTED":"BACKEND_CLARIFIES";
+                    backend=proposal.action()==OfflineVietnameseExtraction.Action.CLARIFY||effective.clarification()==null?"LITERAL_ACCEPTED":"BACKEND_CLARIFIES";
                     if(backend.equals("BACKEND_CLARIFIES"))issues.add("MODEL_TARGET_NOT_LITERAL_CORROBORATED");
                 } catch(java.time.DateTimeException rejected){backend="LITERAL_DATE_REJECTED";issues.add("INVALID_DATE_LITERAL_EXCEPTION_NOT_MODEL_FAILURE");}
                 catch(IllegalArgumentException rejected){backend="LITERAL_REJECTED";issues.add("CANDIDATE_OR_GRAMMAR_MISMATCH_REVIEW_REQUIRED");}
