@@ -543,7 +543,7 @@ public final class ExtractionValidator {
      * price check. The shared price grammar (and so DETERMINISTIC) is unchanged; a three-digit tail ("1tr250") stays unread.
      * "1 triệu 5" (one digit 1-9 after a space, group 3) is 1,5 triệu too, but only where the sentence ends the price after it.
      */
-    private static final Pattern SHORT_MILLION = Pattern.compile("(?iu)(?<![0-9.,])([0-9]{1,3}) ?(?:tr|triệu|trieu)(?:([0-9]{1,2})|\\s+([1-9]))(?![\\p{L}\\p{N}])");
+    private static final Pattern SHORT_MILLION = Pattern.compile("(?iu)(?<![0-9.,])([0-9]{1,3}) ?(?:tr|triệu|trieu)(?:([0-9]{1,2})|\\s+([1-9]))(?![\\p{L}\\p{N}])(?!\\s*(?:nghìn|nghin|ngàn|ngan|k)(?![\\p{L}\\p{N}]))");
     static String shortMillions(String text) { return shortMillions(text, rest -> false); }
     /** @param spoken given the text after "1 triệu 5": does the price end there? */
     private static String shortMillions(String text, java.util.function.Predicate<String> spoken) {

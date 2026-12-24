@@ -45,11 +45,15 @@ public final class PriceExpressions {
     private static final String APPROXIMATE = "tầm tầm|khoảng chừng|xấp xỉ|tầm|khoảng|cỡ|chừng|quanh"
             + "|tam tam|khoang chung|xap xi|tam|khoang"; // v3: no unaccented "co" (có) or "chung" (chung, chúng)
     private static final String UNIT = "triệu|trieu|tr|nghìn|nghin|ngàn|ngan|k|vnđ|vnd|đồng|dong|đ|d";
+    private static final String RAW_WORD = "(?:" + VietnameseNumbers.WORD + "|không|một|bốn|năm|sáu|bảy|bẩy|tám|chín|mười|mươi|trăm|lẻ|lăm|tư)";
+    /** "1 triệu 200 ngàn", "1tr200k", "một triệu hai trăm nghìn": both parts are one amount, in digits or in number words only. */
+    private static final String MILLIONS_AND_THOUSANDS = "(?:[0-9]{1,3}|" + RAW_WORD + "(?:\\s" + RAW_WORD + "){0,3})\\s?(?:triệu|trieu|tr)\\s?(?:[0-9]{1,3}|"
+            + RAW_WORD + "(?:\\s" + RAW_WORD + "){0,6})\\s?(?:nghìn|nghin|ngàn|ngan|k)";
     /** Digits with a unit ("800k", "1,5 triệu", "1.200.000 đồng", "1 triệu 200 nghìn", "1 triệu rưỡi") or number words up to a unit. */
-    private static final String AMOUNT = "(?:[0-9][0-9.,]*\\s?(?:" + UNIT + ")(?:\\s(?:rưỡi|ruoi)|\\s[0-9]{1,3}\\s?(?:nghìn|nghin|ngàn|ngan|k))?"
+    private static final String AMOUNT = "(?:" + MILLIONS_AND_THOUSANDS + "|[0-9][0-9.,]*\\s?(?:" + UNIT + ")(?:\\s(?:rưỡi|ruoi)|\\s[0-9]{1,3}\\s?(?:nghìn|nghin|ngàn|ngan|k))?"
             + "|(?:\\p{L}+\\s){1,5}(?:triệu|trieu|nghìn|nghin|ngàn|ngan)(?:\\s(?:rưỡi|ruoi))?)";
     /** v3: an amount written in words must be number words only ("hai triệu"), never any word before a unit ("phòng dưới hai triệu"). */
-    private static final Pattern NUMBER_WORDS = Pattern.compile("(?:" + VietnameseNumbers.WORD + " )+(?:trieu|nghin|ngan)(?: ruoi)?");
+    private static final Pattern NUMBER_WORDS = Pattern.compile("(?:" + VietnameseNumbers.WORD + " )+(?:trieu (?:[0-9]{1,3} ?|(?:" + VietnameseNumbers.WORD + " )+)(?:nghin|ngan|k)|(?:trieu|nghin|ngan)(?: ruoi)?)");
     private static final Pattern APPROXIMATE_PRICE =Pattern.compile("(?<![\\p{L}\\p{N}])(" + APPROXIMATE + ")\\s+(" + AMOUNT + ")(?![\\p{L}\\p{N}])(?!\\s*[0-9])");
     private static final Pattern MONEY = Pattern.compile("(?<![0-9.,])([0-9]{1,12}(?:[.,][0-9]{1,3})*) ?(trieu|tr|nghin|ngan|k|vnd|dong|d)(?![a-z])");
     private static final Pattern MAX_WORD = Pattern.compile("(?<![a-z])(?:toi da|khong qua|khong vuot qua|tro xuong)(?![a-z])");

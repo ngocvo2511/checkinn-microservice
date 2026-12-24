@@ -77,7 +77,8 @@ final class VietnameseNumbers {
                 m -> m.group(1) + "/" + m.group(3) + "/" + m.group(4) + " den " + m.group(2) + "/" + m.group(3) + "/" + m.group(4));
         text = replace(text, "(?<![0-9/])([0-9]{1,2}/[0-9]{1,2}) den ([0-9]{1,2}/[0-9]{1,2}/([0-9]{4}))(?![0-9])",
                 m -> m.group(1) + "/" + m.group(3) + " den " + m.group(2));
-        text = replace(text, "(?<![a-z0-9])(" + NUMBER + ") trieu (" + NUMBER + ") nghin(?![a-z])", m ->
+        // "1 trieu 200 ngan", "1 trieu 200k" and "1tr200k" are the same amount as "1 trieu 200 nghin".
+        text = replace(text, "(?<![a-z0-9])(" + NUMBER + ")(?: trieu | ?tr ?)(" + NUMBER + ")(?: ?nghin| ?ngan| ?k)(?![a-z0-9])", m ->
                 BigDecimal.valueOf(integer(m.group(1))).add(BigDecimal.valueOf(integer(m.group(2)), 3)).toPlainString() + " trieu");
         text = replace(text, "(?<![a-z0-9])(" + NUMBER + ") trieu ruoi(?![a-z])", m ->
                 BigDecimal.valueOf(integer(m.group(1))).add(new BigDecimal("0.5")).toPlainString() + " trieu");
