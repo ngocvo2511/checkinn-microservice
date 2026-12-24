@@ -147,7 +147,10 @@ public final class VietnameseParser {
             if (!referenceBelow && !text.contains("mot dem") && !text.contains("1 dem") && !text.contains("/dem") && !text.contains("moi dem"))
                 return ask(intent, "Ngân sách này tính cho một phòng mỗi đêm hay tổng chuyến đi?");
             if (budget.group(2).length() > 18) throw new IllegalArgumentException("Invalid budget size");
-            var amount = switch (budget.group(3)) { case "vnd", "dong" -> new BigDecimal(budget.group(2).replace(',', '.')); default -> PriceExpressions.scaled(budget.group(2), budget.group(3)); };
+            // An amount in đồng is whole: the validator's reader takes "900.000 dong" as 900.000 and refuses "900.5 dong", asked here.
+            var amount = switch (budget.group(3)) {
+                case "vnd", "dong" -> PriceExpressions.money(budget.group(2) + " " + budget.group(3)); default -> PriceExpressions.scaled(budget.group(2), budget.group(3)); };
+            if (amount == null) return ask(intent, "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm, ví dụ \"tối đa 900k/đêm\".");
             // v5: a price bound is strictly positive ("tối đa 0 đồng/đêm", "dưới 0 triệu/đêm" were applied as maxPrice 0).
             if (amount.signum() <= 0) return ask(intent, PriceExpressions.POSITIVE_BUDGET_QUESTION);
             put(fields, budget.group(1).equals("tu") ? "minPrice" : "maxPrice", amount);

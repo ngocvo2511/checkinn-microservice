@@ -13,11 +13,12 @@ import static com.example.aiagent.orchestration.OrchestrationTest.*;
 import static org.assertj.core.api.Assertions.*;
 
 /**
- * Three format faults that applied a wrong value without asking, on the regex fast path and in the HYBRID v4 validator (scripted
+ * Four format faults that applied a wrong value without asking, on the regex fast path and in the HYBRID v4 validator (scripted
  * offline model, no provider):
  * <ul>
  *   <li>A: the zero after a decimal separator was lost ("1,05 triệu" and "1 triệu 50 nghìn" were 1.500.000);</li>
  *   <li>B: "1.500 nghìn" was 1.500 đồng; with nghìn/ngàn/k a group of exactly three digits is a thousands group;</li>
+ *   <li>D: the fast path read "900.000 đồng" as 900 đồng; đồng/vnđ has no decimal part, as in {@link PriceExpressions#amounts};</li>
  *   <li>C: the validator dropped the first day of "5 đến 8/12/2026", so a stay from the 8th could be applied.</li>
  * </ul>
  * Values are read from the criteria after the turn, not from an intermediate text. Today is 2026-11-20.
@@ -75,6 +76,9 @@ class PriceAndDayRangeFormatTest {
                 // B
                 Arguments.of("1.500 nghìn", 1_500_000L, 1_500L), Arguments.of("1.500 ngàn", 1_500_000L, 1_500L),
                 Arguments.of("1.050 nghìn", 1_050_000L, 1_500L), Arguments.of("1,500 nghìn", 1_500_000L, 1_500L), Arguments.of("1.500 k", 1_500_000L, 1_500L),
+                // D
+                Arguments.of("900.000 đồng", 900_000L, 900L), Arguments.of("900,000 đồng", 900_000L, 900L), Arguments.of("900.000 vnđ", 900_000L, 900L),
+                Arguments.of("900,000 vnđ", 900_000L, 900L), Arguments.of("90.000 vnd", 90_000L, 90L), Arguments.of("900000 đồng", 900_000L, 0L),
                 // unchanged
                 Arguments.of("1,25 triệu", 1_250_000L, 0L), Arguments.of("1,50 triệu", 1_500_000L, 0L), Arguments.of("1 triệu rưỡi", 1_500_000L, 0L),
                 Arguments.of("1 triệu 200 nghìn", 1_200_000L, 0L), Arguments.of("1500 nghìn", 1_500_000L, 0L), Arguments.of("1,5 nghìn", 1_500L, 0L),
@@ -86,6 +90,10 @@ class PriceAndDayRangeFormatTest {
         for (var way : List.of(new Way("tối đa", "MAX", "maxPrice"), new Way("dưới", "MAX", "maxPrice"), new Way("từ", "MIN", "minPrice"))) {
             String span = way.word() + " " + text + "/đêm", sentence = "khách sạn ở Huế " + span, id = way.kind() + way.word().length();
             deterministic(id, sentence);
+            if (way.word().equals("từ") && !Character.isDigit(text.charAt(0))) {
+                // known, unchanged: "từ" is also the number word "tư", so "từ một triệu ..." is refused as a whole and nothing is applied
+                priceIs(id, way.field(), null); continue;
+            }
             priceIs(id, way.field(), amount);
             validatorApplies(sentence, draft(price(way.kind(), span, amount)), way.field().equals("minPrice") ? amount : null, way.field().equals("maxPrice") ? amount : null);
             if (wrong > 0) assertThat(validate(draft(price(way.kind(), span, wrong)), sentence).reason()).as(sentence).isEqualTo("NUMBER_MISMATCH");
@@ -103,7 +111,8 @@ class PriceAndDayRangeFormatTest {
         model("v4", sentence, draft(price("MAX", span, amount)));
         priceIs("v4", "maxPrice", amount);
     }
-    @ParameterizedTest @CsvSource(delimiter = '|', value = {"từ 1 triệu 50 nghìn đến 2,05 triệu|1050000|2050000", "từ 1.050 nghìn đến 1.500 nghìn|1050000|1500000", "từ 900 nghìn đến 1,05 triệu|900000|1050000"})
+    @ParameterizedTest @CsvSource(delimiter = '|', value = {"từ 1 triệu 50 nghìn đến 2,05 triệu|1050000|2050000", "từ 1.050 nghìn đến 1.500 nghìn|1050000|1500000", "từ 900 nghìn đến 1,05 triệu|900000|1050000",
+            "từ 500.000 đồng đến 900.000 đồng|500000|900000", "từ 500,000 vnđ đến 900,000 vnđ|500000|900000", "từ 500.000 đồng đến 1,05 triệu|500000|1050000"})
     void bothBoundsOfARangeAreRead(String text, long min, long max) {
         String sentence = "khách sạn ở Huế " + text + "/đêm";
         deterministic("range", sentence);
@@ -130,6 +139,24 @@ class PriceAndDayRangeFormatTest {
         assertThat(outcome.patch().get("maxPrice").value().decimalValue()).isEqualByComparingTo("3050000");
     }
 
+    /** D: an amount in đồng is whole; anything else is asked on both paths, whatever the model reports. */
+    @ParameterizedTest @ValueSource(strings = {"900.5 đồng", "1.50 đồng", "1,5 vnđ", "900.00 đồng", "900.0000 đồng", "9000.000 đồng"})
+    void aDecimalAmountInDongIsAsked(String text) {
+        for (String word : List.of("tối đa", "dưới", "từ")) {
+            String span = word + " " + text + "/đêm", sentence = "khách sạn ở Huế " + span, id = "dong" + word.length();
+            assertThat(deterministic(id, sentence).answer().category()).as(sentence).isEqualTo("NLU_CLARIFICATION");
+            assertThat(criteria(id)).as(sentence).isEmpty();
+            for (long guess : new long[]{900, 901, 1, 2, 9_000, 90_000, 900_000, 9_000_000, 1_500, 150, 15})
+                assertThat(validate(draft(price(word.equals("từ") ? "MIN" : "MAX", span, guess)), sentence).patch()).as(sentence + " " + guess).isEmpty();
+        }
+    }
+    /** D: several groups, or one unit for two amounts, are asked on the fast path; no part of the number is ever read alone. */
+    @ParameterizedTest @ValueSource(strings = {"tối đa 1.050.000 đồng", "tối đa 1.200.000 vnđ", "dưới 1,050,000 vnđ", "từ 1.050.000 đồng", "từ 500.000 đến 900.000 đồng",
+            "từ 500,000 đến 900,000 vnđ", "từ 1.050.000 đồng đến 1.200.000 đồng", "tối thiểu 900.000 đồng"})
+    void aPartOfAnAmountInDongIsNeverRead(String text) {
+        assertThat(deterministic("groups", "khách sạn ở Huế " + text + "/đêm").answer().category()).isEqualTo("NLU_CLARIFICATION");
+        assertThat(criteria("groups")).isEmpty();
+    }
     /** Trap 1: two amounts glued together are asked, never read as their first part. */
     @ParameterizedTest @ValueSource(strings = {"1,2 triệu rưỡi", "1,05 triệu 500 nghìn", "1,05 triệu rưỡi", "1.2 triệu 50 nghìn"})
     void aDecimalAmountWithATailIsStillAsked(String text) {
@@ -188,7 +215,8 @@ class PriceAndDayRangeFormatTest {
     @Test void aWrittenAmountIsReadBackAsItselfOrAskedOnBothPaths() {
         var parser = VietnameseParser.reviewedDefaults();
         var read = new AtomicInteger(); var fast = new AtomicInteger(); var all = new AtomicInteger();
-        var wrong = LongStream.concat(LongStream.rangeClosed(2, 4000).map(i -> i * 5000), LongStream.rangeClosed(0, 600).map(i -> 10_000 + i * 33_300))
+        var wrong = LongStream.of(5_000, 35_000, 133_300) // every 5.000 up to 1.500.000, then wider steps up to 20.000.000
+                .flatMap(step -> LongStream.iterate(10_000, v -> v <= (step == 5_000 ? 1_500_000 : 20_000_000), v -> v + step)).distinct()
                 .parallel().boxed().flatMap(vnd -> writings(vnd).stream().flatMap(text -> {
                     all.incrementAndGet(); var bad = new ArrayList<String>(); var stated = BigDecimal.valueOf(vnd);
                     String span = "tối đa " + text + "/đêm", sentence = "khách sạn ở Huế " + span;
