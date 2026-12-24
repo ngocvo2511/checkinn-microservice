@@ -49,37 +49,6 @@ final class VietnameseNumbers {
         String skipped = from == 0 ? "" : String.join(" ", words.subList(0, from)) + " ";
         return skipped + integer(String.join(" ", words.subList(from, words.size())));
     }
-    /**
-     * Counts in words ("hai phong", "ba nguoi lon"; not "mot", also the unit of a price) as start and end positions, for a sentence that
-     * was refused as a whole before its numbers could be read: a run like "nghin hai" or "tu hai" before a unit, or {@code spokenPrice}.
-     * The caller checks that each was reported, as it does for a digit. Empty for any other sentence.
-     */
-    static List<int[]> countsOnceRefused(String text, boolean spokenPrice) {
-        var words = new ArrayList<String>(); var starts = new ArrayList<Integer>(); var counts = new ArrayList<int[]>();
-        for (int at = 0; at < text.length(); ) {
-            int end = at;
-            while (end < text.length() && Character.isLetterOrDigit(text.charAt(end))) end++;
-            if (end > at) { words.add(text.substring(at, end)); starts.add(at); } else if (text.charAt(at) != ' ') { words.add(""); starts.add(at); }
-            at = Math.max(end, at + 1);
-        }
-        boolean refused = spokenPrice;
-        for (int i = 1; i < words.size(); i++) {
-            String word = words.get(i), next = i + 1 < words.size() ? words.get(i + 1) : "";
-            boolean counted = word.equals("phong") || word.equals("sao") || word.equals("nguoi") && next.equals("lon") || word.equals("tre") && next.equals("em");
-            if (!counted && !List.of("trieu", "nghin", "ngan").contains(word)) continue;
-            int from = i;
-            while (from > 0 && !Character.isDigit(words.get(from - 1).isEmpty() ? ' ' : words.get(from - 1).charAt(0))
-                    && (numberToken(words.get(from - 1)) || List.of("nghin", "ngan", "khong").contains(words.get(from - 1)))) from--;
-            if (from == i) continue;
-            if (read(String.join(" ", words.subList(from, i))).isEmpty()) {
-                refused = true;
-                for (int k = from; counted && k < i; k++) if (words.get(k).equals("nghin") || words.get(k).equals("ngan")) from = k + 1;
-                while (from < i - 1 && (NEVER_FIRST.contains(words.get(from)) || words.get(from).equals("tam"))) from++;
-            }
-            if (counted && from < i && !(from == i - 1 && words.get(from).equals("mot"))) counts.add(new int[]{starts.get(from), starts.get(i) - 1});
-        }
-        return refused ? counts : List.of();
-    }
     /** The words {@link #digits} left before the number, "" when none. */
     private static String before(String digits) { return digits.substring(0, digits.lastIndexOf(' ') + 1); }
     private static BigDecimal value(String digits) { return new BigDecimal(digits.substring(digits.lastIndexOf(' ') + 1)); }

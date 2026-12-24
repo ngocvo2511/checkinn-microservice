@@ -143,27 +143,6 @@ public final class PriceExpressions {
         }
         return false;
     }
-    /** "1 trieu 200 ngan", "1 trieu 200k", "1tr200k": the amounts read as "1 trieu 200 nghin". */
-    static boolean millionsWithNganOrK(String normalized) {
-        var words = ExtractionValidator.words(normalized);
-        for (int i = 0; i < words.size(); i++) {
-            String word = words.get(i);
-            int tr = word.indexOf("tr");
-            boolean glued = tr > 0 && Character.isDigit(word.charAt(tr - 1));
-            if (glued && word.endsWith("k")) return true;
-            if (!glued && !word.equals("trieu") && !word.equals("tr")) continue;
-            int at = i + 1;
-            while (at < words.size() && VietnameseNumbers.numberToken(words.get(at))) at++;
-            if (at == words.size()) continue;
-            String unit = words.get(at);
-            if (Character.isDigit(unit.charAt(0)) ? unit.endsWith("k") : (at > i + 1 || glued) && (unit.equals("ngan") || unit.equals("k"))) return true;
-        }
-        return false;
-    }
-    /** "tầm một triệu hai trăm nghìn": an approximate amount in words with its thousands, read by {@link #MILLIONS_AND_THOUSANDS} only. */
-    static boolean approximateInWords(String raw) {
-        return approximate(raw).stream().map(Approximate::normalizedAmount).anyMatch(amount -> !Character.isDigit(amount.charAt(0)) && amount.contains("trieu ") && !amount.endsWith("ruoi"));
-    }
     /**
      * The normalized text for the number grammar only, never for a span or a word check: "tầm" and "tám" are both "tam" without
      * accents, so "tầm hai triệu" was the unreadable number "tam hai". Told apart while the accents are there; "gan" has the same
