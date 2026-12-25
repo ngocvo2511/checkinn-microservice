@@ -295,7 +295,7 @@ public final class ExtractionValidator {
             if (content(draft) || !partial.isEmpty() || declined || reset && (refs.target() != null || !refs.compare().isEmpty()))
                 return Outcome.rejected(reset ? "RESET_WITH_CONTENT" : "COMPARE_WITH_CONTENT");
             for (var ref : refs.compare()) if (ordinalMismatch(ref) || groupMismatch(ref)) return Outcome.rejected("NUMBER_MISMATCH");
-            var standalone = covered(sentence, ReportedSpans.of(draft));
+            var standalone = covered(sentence, ReportedSpans.of(draft), v4);
             if (unreportedNumber(sentence, standalone) || written.countOutside(standalone) || written.amountOutside(standalone)) return Outcome.rejected("UNREPORTED_NUMBER");
             if (unreportedDate(sentence, standalone)) return Outcome.rejected(UNREPORTED_DATE);
             return new Outcome(reset ? Kind.RESET : Kind.COMPARE, Map.of(), draft.intent(), List.of(), null, reset ? "RESET" : "COMPARE", null, false,
@@ -306,7 +306,7 @@ public final class ExtractionValidator {
         // Phase 7 (v3): a question type with nothing else in the draft. A question that also states a search criterion is
         // read as criteria below (the question type is ignored). Uncovered numbers/dates are still never dropped.
         if (draft.intent().question() && draft.slots().isEmpty() && draft.stay() == null && !draft.catalogPhrases() && !draft.v4Content() && partial.isEmpty()) {
-            var questionCovered = covered(sentence, spans);
+            var questionCovered = covered(sentence, spans, v4);
             if (unreportedNumber(sentence, questionCovered) || v4 && (written.countOutside(questionCovered) || written.amountOutside(questionCovered))) return Outcome.rejected("UNREPORTED_NUMBER");
             if (unreportedDate(sentence, questionCovered)) return Outcome.rejected(UNREPORTED_DATE);
             return new Outcome(Kind.QUESTION, Map.of(), draft.intent(), List.of(), null, "QUESTION", null, false,
@@ -471,7 +471,7 @@ public final class ExtractionValidator {
         if (!v4Question && unreportedDestination(sentence, reported)) return Outcome.rejected("UNREPORTED_DESTINATION");
         // v5: last, so the more specific reasons above keep their codes; an otherwise valid draft never drops a number.
         // v6 (decision 08/12/2026, HOLD5-027): nor a date/time phrase, checked on the same uncovered text.
-        var covered = covered(sentence, spans);
+        var covered = covered(sentence, spans, v4);
         if (unreportedNumber(sentence, covered) || v4 && (written.countOutside(covered) || written.amountOutside(covered) || written.noneOutside(covered))) return Outcome.rejected("UNREPORTED_NUMBER");
         if (unreportedDate(sentence, covered)) return Outcome.rejected(UNREPORTED_DATE);
         try { criteria.update(patch, clock); }
@@ -524,15 +524,48 @@ public final class ExtractionValidator {
     static String directionWords(String normalized) {
         return TEEN_MAX.matcher(TEEN_NOT_OVER.matcher(normalized).replaceAll("khong qua")).replaceAll("toi da");
     }
+    /**
+     * "tu nam tram den 800 nghin" with the bare first amount in digits: the shared grammar only reads number words before a unit. A first
+     * "tam" that is no part of the number is "tầm". Anything that is not one whole number stays as it is.
+     */
+    private static String firstOfRange(String grammar) {
+        var words = new ArrayList<>(Arrays.asList(grammar.split(" ")));
+        for (int link = 1; link + 1 < words.size(); link++) {
+            if (!Set.of("den", "toi", "-", "–").contains(words.get(link)) || !Character.isDigit(words.get(link + 1).charAt(0))) continue;
+            int from = link;
+            while (from > 0 && VietnameseNumbers.numberToken(words.get(from - 1))) from--;
+            while (from < link && words.get(from).equals("tu")) from++;
+            if (from == link || Character.isDigit(words.get(link - 1).charAt(0))) continue;
+            var number = VietnameseNumbers.read(String.join(" ", words.subList(from, link)));
+            if (number.isEmpty() && words.get(from).equals("tam")) number = VietnameseNumbers.read(String.join(" ", words.subList(++from, link)));
+            if (number.isEmpty()) continue;
+            words.subList(from, link).clear();
+            words.add(from, "" + number.getAsInt());
+            return String.join(" ", words);
+        }
+        return grammar;
+    }
+    /**
+     * The bare first amount may leave out a "trăm" or "mươi" of the second: "từ năm đến tám trăm nghìn" is 500 to 800 nghìn or 5 to 800
+     * nghìn. Not guessed. Digits ("từ 5 đến 80 nghìn") only leave out hundreds.
+     */
+    private static boolean unsureFirst(java.math.BigDecimal first, java.math.BigDecimal second, boolean spoken) {
+        if (first.compareTo(java.math.BigDecimal.TEN) >= 0 || second.compareTo(java.math.BigDecimal.TEN) < 0) return false;
+        return second.remainder(java.math.BigDecimal.valueOf(100)).signum() == 0
+                || spoken && second.remainder(java.math.BigDecimal.TEN).signum() == 0 && first.movePointRight(1).compareTo(second) < 0;
+    }
     /** The two amounts of a range phrase; a bare first amount shares the unit of the second. Null unless exactly two. */
     static List<java.math.BigDecimal> rangeAmounts(String phrase) {
         String grammar;
         try { grammar = VietnameseNumbers.normalizeGrammar(phrase); } catch (IllegalArgumentException | ArithmeticException invalid) { return null; }
-        var m = SHARED_UNIT_RANGE.matcher(grammar);
+        String digits = firstOfRange(grammar);
+        var m = SHARED_UNIT_RANGE.matcher(digits);
         if (m.find()) {
             String unit1 = m.group(2) == null ? m.group(4) : m.group(2);
             var a = PriceExpressions.money(m.group(1) + " " + unit1); var b = PriceExpressions.money(m.group(3) + " " + m.group(4));
-            if (m.find() || a == null || b == null) return null;
+            boolean bare = m.group(2) == null, spoken = !phrase.contains(m.group(3));
+            var unit = PriceExpressions.money("1 " + m.group(4));
+            if (m.find() || a == null || b == null || bare && unsureFirst(a.divide(unit), b.divide(unit), spoken)) return null;
             return List.of(a, b);
         }
         var all = PriceExpressions.amounts(phrase);
@@ -644,10 +677,10 @@ public final class ExtractionValidator {
     }
     private static String pricesV4(HybridExtraction.PriceDraft price, String utterance, List<String> otherSpans, Map<String, SearchCriteriaState.Slot> patch) {
         var text = PriceText.of(utterance);
-        String rejection = pricesV4(price, text, patch);
+        String rejection = pricesV4(price, text, otherSpans, patch);
         return rejection != null || price == null ? rejection : text.unreadNumber(text.span(price.span()), otherSpans) ? "NUMBER_MISMATCH" : null;
     }
-    private static String pricesV4(HybridExtraction.PriceDraft price, PriceText text, Map<String, SearchCriteriaState.Slot> patch) {
+    private static String pricesV4(HybridExtraction.PriceDraft price, PriceText text, List<String> otherSpans, Map<String, SearchCriteriaState.Slot> patch) {
         String maskedUtterance = text.raw(), sentence = text.normalized();
         var approximates = PriceExpressions.approximate(maskedUtterance);
         if (price == null) {
@@ -678,6 +711,8 @@ public final class ExtractionValidator {
                     if (PriceExpressions.negatedBelow(sentence)) return "PRICE_DIRECTION";
                 }
                 boolean max = price.kind() == HybridExtraction.PriceKind.MAX;
+                // "cao nhất X", "xuống còn X", "X đổ lại": no direction word of the shared grammar, but one right at the amount.
+                if (max && direction == PriceExpressions.Direction.NONE && text.written().ceiling(span, otherSpans)) direction = PriceExpressions.Direction.MAX;
                 if (max ? direction != PriceExpressions.Direction.MAX && direction != PriceExpressions.Direction.BELOW : direction != PriceExpressions.Direction.MIN)
                     return "PRICE_DIRECTION";
                 var amount = PriceExpressions.money(span);
@@ -689,6 +724,7 @@ public final class ExtractionValidator {
                 if (!approximates.isEmpty()) return "PRICE_CONFLICT";
                 var read = rangeAmounts(PriceExpressions.phrase(span, sentence));
                 if (read == null) return "PRICE_DIRECTION";
+                if (text.written().cutsCount(span) || text.written().afterNumber(span)) return "NUMBER_MISMATCH";
                 if (read.get(0).compareTo(amounts.get(0)) != 0 || read.get(1).compareTo(amounts.get(1)) != 0) return "NUMBER_MISMATCH";
                 if (read.get(0).compareTo(read.get(1)) >= 0) return "PRICE_DIRECTION";
                 patch.put("minPrice", new SearchCriteriaState.Slot(JSON.getNodeFactory().numberNode(read.get(0)), SearchCriteriaState.Origin.USER_PROVIDED));
@@ -1011,7 +1047,7 @@ public final class ExtractionValidator {
     private static boolean isAccommodationType(HybridExtraction.Draft draft, String phrase) { return draft.accommodationTypes().contains(phrase); }
 
     /** v5: positions of the (normalized) sentence inside a reported span of any source, an OTHER item included. */
-    private static boolean[] covered(String sentence, ReportedSpans spans) {
+    private static boolean[] covered(String sentence, ReportedSpans spans, boolean v4) {
         var covered = new boolean[sentence.length()];
         for (var span : spans.spans()) {
             int length = span.text().length();
@@ -1022,6 +1058,9 @@ public final class ExtractionValidator {
                 // v6: the per-night scope right after a price span ("2 triệu một đêm") belongs to that price, not to the stay.
                 int from = at + length;
                 while (from < sentence.length() && (sentence.charAt(from) == ' ' || sentence.charAt(from) == ',')) from++;
+                // "1 triệu đổ lại một đêm" with the span "1 triệu": the maximum word belongs to the price too.
+                if (v4) for (String word : NluVocabulary.REVIEWED.ceilingAfter())
+                    if (from > at + length && sentence.startsWith(VietnameseParser.normalize(word) + " ", from)) { from += VietnameseParser.normalize(word).length() + 1; break; }
                 var scope = PER_NIGHT.matcher(sentence).region(from, sentence.length());
                 if (scope.lookingAt()) Arrays.fill(covered, at, scope.end(), true);
             }

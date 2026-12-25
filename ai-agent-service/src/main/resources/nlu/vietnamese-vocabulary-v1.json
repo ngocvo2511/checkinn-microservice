@@ -10,5 +10,9 @@
   "reportedFragments": ["ho boi", "bai do xe", "tien ich", "sap xep", "re nhat", "gia thap nhat", "khong phai"],
   "distanceWords": ["cach", "sat", "ngay", "canh", "ke", "doi dien", "di bo", "buoc", "phut", "trung tam", "ven", "ben", "quanh", "tren", "duoi", "mat tien", "huong"],
   "contactWords": ["sdt", "so", "dien", "thoai", "email", "mail", "e", "lien", "he", "goi", "minh", "toi", "tui", "em", "la", "cua", "qua", "theo", "nhe", "nha", "ban"],
-  "accommodationNouns": ["khach san", "ks", "resort", "homestay", "villa", "nha nghi", "nha khach", "hotel", "motel", "hostel", "khu nghi duong", "can ho"]
+  "accommodationNouns": ["khach san", "ks", "resort", "homestay", "villa", "nha nghi", "nha khach", "hotel", "motel", "hostel", "khu nghi duong", "can ho"],
+  "ceilingBefore": ["cao nhất", "xuống còn"],
+  "ceilingAfter": ["đổ lại"],
+  "ceilingBlockers": ["danh gia", "xep hang", "hang", "diem", "chat luong", "tang", "lau"],
+  "floorWords": ["từ", "tối thiểu", "ít nhất", "trên", "trở lên"]
 }
