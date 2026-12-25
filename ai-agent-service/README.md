@@ -293,7 +293,10 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
   gate 3 và 4 ([báo cáo](../Docs/ai-agent/hybrid-nlu-live-v6/LIVE_EVAL_REPORT_V6.md)). Mặc định trong `application.yml`
   vẫn là DETERMINISTIC; Docker mặc định HYBRID. Trước production cần qua gate 1–4 trên HOLDOUT mới và gate 5b
   (timeout lần gọi đầu ≤ 5%) trên key có billing.
-- Free tier không đều: lúc đo, 45% lần gọi model đầu tiên bị timeout 10 s hoặc 503 và lượt đó trả lời bằng regex.
+- Free tier không đều: lúc đo v6, 45% lần gọi model đầu tiên bị timeout 10 s hoặc 503; ngày 25/12/2026 là 3,7% (11/295, đều 503). Agent
+  không gọi lại, lượt đó trả lời bằng regex.
+- **`AGENT_NLU=DETERMINISTIC` với cấu hình Docker vẫn cần `GEMINI_API_KEY`**: thiếu key thì agent không khởi động được (lỗi đã biết, chưa sửa).
+  Muốn chạy chỉ regex mà không có key thì để `HYBRID` ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_CLOSING_V1.md)).
 - Luồng xác nhận đề xuất của HYBRID (`/confirmations`) chưa có bằng chứng chạy trong Docker.
 - Giai đoạn 7: HYBRID contract v3 (câu hỏi về mục đang chọn, lọc loại hình/tiện ích theo danh mục A07/A08), cờ
   `CHECKINN_HYBRID_V3_ENABLED`: **bật cho dev** (Docker, runner Supabase, `run-hybrid-dev.ps1`) sau khi đạt gate r2
@@ -323,8 +326,8 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
   là 1.050.000; với nghìn/ngàn/k, đúng 3 chữ số sau dấu là hàng nghìn ("1.500 nghìn" = 1.500.000, triệu không đổi); đồng/vnđ không có
   phần lẻ ("900.000 đồng" = 900.000, "900.5 đồng" hỏi lại); validator hiểu "5 đến 8/12/2026" và "5 tới 8/12/2026" như "5-8/12/2026"
   và từ chối draft chỉ báo ngày cuối. Validator đọc "1 triệu 5" là 1.500.000 khi giá kết thúc ở đó trong câu gốc, còn "1 triệu 50" thì
-  hỏi lại. Đường nhanh đọc cả số đếm ngay sau dấu câu ("…/đêm,2 phòng"). Báo cáo liệt kê sáu lỗi có sẵn chưa sửa, ví dụ "1 triệu tư/đêm"
-  ở đường nhanh thành 1.000.000.
+  hỏi lại. Đường nhanh đọc cả số đếm ngay sau dấu câu ("…/đêm,2 phòng"). Báo cáo liệt kê sáu lỗi có sẵn chưa sửa lúc đó; "1 triệu tư/đêm"
+  ở đường nhanh đã được PR #84 sửa.
 - Giai đoạn 10 [số viết bằng chữ bị bỏ sót](../Docs/ai-agent/AI_AGENT_PHASE10_DROPPED_NUMBERS_V1.md): validator v4 kiểm số bằng chữ chặt như
   chữ số. Model bỏ sót "hai phòng" hoặc một đầu của "từ một triệu đến hai triệu", cắt "một triệu hai trăm nghìn" thành "một triệu",
   hoặc chọn một số trong "hai, ba phòng" thì hỏi lại.
