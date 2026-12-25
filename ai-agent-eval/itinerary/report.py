@@ -14,7 +14,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / 'Docs/itinerary'
 RESULTS = OUT / 'results'
-METHODS = [('GREEDY', 'Greedy'), ('GA_RANDOM_START', 'GA, khởi tạo ngẫu nhiên'), ('GA_GREEDY_START', 'GA, có nghiệm Greedy')]
+METHODS = [('GREEDY', 'Greedy'), ('GREEDY_SCORED', 'Greedy có tính điểm'), ('GA_RANDOM_START', 'GA, khởi tạo ngẫu nhiên'), ('GA_GREEDY_START', 'GA, có nghiệm Greedy')]
+NAMES = dict(METHODS)
 BLUE, ORANGE, INK, MUTED, GRID = '#257de0', '#f47230', '#191919', '#666666', '#e7e7e7'
 
 
@@ -55,69 +56,92 @@ def wilcoxon(pairs):
     return len(differences), min(1.0, 2 * sum(c for v, c in ways.items() if v <= low) / 2 ** len(differences))
 
 
-comparison = rows('comparison.csv')
-for r in comparison:
-    r['score'] = float(r['fitness']) + float(r['travel_weight']) * (int(r['travel_minutes']) + int(r['wait_minutes']))
-    r['per_sight'] = int(r['travel_minutes']) / int(r['visited'])
-runs = collections.defaultdict(list)
-for r in comparison:
-    runs[r['instance'], r['method']].append(r)
-exact = [r['instance'] for r in comparison if r['method'] == 'EXACT']
-main = [i for i in dict.fromkeys(r['instance'] for r in comparison) if i not in exact]
+class Results:
+    """The runs of one experimental setting; `main` are the compared instances, `exact` the enumerated ones."""
+
+    def __init__(self, *files):
+        self.rows = [r for name in files for r in rows(name)]
+        self.runs = collections.defaultdict(list)
+        for r in self.rows:
+            r['score'] = float(r['fitness']) + float(r['travel_weight']) * (int(r['travel_minutes']) + int(r['wait_minutes']))
+            r['per_sight'] = int(r['travel_minutes']) / int(r['visited'])
+            self.runs[r['instance'], r['method']].append(r)
+        self.exact = [r['instance'] for r in self.rows if r['method'] == 'EXACT']
+        self.main = [i for i in dict.fromkeys(r['instance'] for r in self.rows) if i not in self.exact]
+
+    def values(self, instance, method, field):
+        return [float(r[field]) for r in self.runs[instance, method]]
+
+    def mean(self, instance, method, field):
+        return st.mean(self.values(instance, method, field))
+
+    def label(self, instance):
+        r = self.runs[instance, 'GREEDY'][0]
+        return f"{r['city']}, {r['sights']} điểm/{r['days']} ngày"
+
+    def pairs(self, base, method, field):
+        return [(self.mean(i, base, field), self.mean(i, method, field)) for i in self.main]
+
+    def gains(self, base, method, field='fitness'):
+        return [100 * (b - a) / a for a, b in self.pairs(base, method, field)]
+
+    def gap(self, method):
+        return st.mean(100 * (1 - self.mean(i, method, 'fitness') / self.mean(i, 'EXACT', 'fitness')) for i in self.exact)
+
+    def shortfall(self, method):
+        return st.mean(self.mean(i, 'EXACT', 'fitness') - self.mean(i, method, 'fitness') for i in self.exact)
 
 
-def values(instance, method, field):
-    return [float(r[field]) for r in runs[instance, method]]
+FIELDS = {'fitness': 'Mục tiêu', 'score': 'Điểm tham quan quy đổi', 'visited': 'Số điểm', 'travel_minutes': 'Di chuyển', 'per_sight': 'Di chuyển/điểm', 'wait_minutes': 'Chờ'}
 
 
-def mean(instance, method, field):
-    return st.mean(values(instance, method, field))
-
-
-def label(instance):
-    r = runs[instance, 'GREEDY'][0]
-    return f"{r['city']}, {r['sights']} điểm/{r['days']} ngày"
-
-
-def gain(instance, method):
-    base = mean(instance, 'GREEDY', 'fitness')
-    return 100 * (mean(instance, method, 'fitness') - base) / base
-
-
-def quality_table(instances):
-    body = []
-    for i in instances:
-        for m, name in METHODS:
-            valid = 100 * sum(r['valid'] == 'true' for r in runs[i, m]) / len(runs[i, m])
-            body.append([label(i) if m == 'GREEDY' else '', name, spread(values(i, m, 'fitness')), spread(values(i, m, 'score')), spread(values(i, m, 'visited'), 0 if len(set(values(i, m, 'visited'))) == 1 else 1),
-                         spread(values(i, m, 'travel_minutes')), spread(values(i, m, 'per_sight')), spread(values(i, m, 'wait_minutes')), num(valid, 0) + '%', spread(values(i, m, 'millis'))])
-    return table(['Bộ dữ liệu', 'Phương pháp', 'Mục tiêu', 'Điểm tham quan quy đổi', 'Số điểm', 'Di chuyển (phút)', 'Di chuyển/điểm', 'Chờ (phút)', 'Hợp lệ', 'Thời gian chạy (ms)'], body)
-
-
-def tests_table():
-    body = []
-    for m, name in METHODS[1:]:
-        for field, title in [('fitness', 'Mục tiêu'), ('score', 'Điểm tham quan quy đổi'), ('visited', 'Số điểm'), ('travel_minutes', 'Di chuyển'), ('per_sight', 'Di chuyển/điểm'), ('wait_minutes', 'Chờ')]:
-            pairs = [(mean(i, 'GREEDY', field), mean(i, m, field)) for i in main]
-            n, p = wilcoxon(pairs)
-            higher, lower = sum(b > a + 1e-6 for a, b in pairs), sum(b < a - 1e-6 for a, b in pairs)
-            body.append([f'{name} so với Greedy', title, num(st.mean(b - a for a, b in pairs), 2), higher, lower, len(pairs) - higher - lower, '<0,001' if p < 0.001 else num(p, 3), 'có' if p < 0.05 else 'không'])
-    pairs = [(mean(i, 'GA_RANDOM_START', 'fitness'), mean(i, 'GA_GREEDY_START', 'fitness')) for i in main]
-    n, p = wilcoxon(pairs)
+def direction(pairs):
     higher, lower = sum(b > a + 1e-6 for a, b in pairs), sum(b < a - 1e-6 for a, b in pairs)
-    body.append(['GA có nghiệm Greedy so với GA ngẫu nhiên', 'Mục tiêu', num(st.mean(b - a for a, b in pairs), 2), higher, lower, len(pairs) - higher - lower, num(p, 3), 'có' if p < 0.05 else 'không'])
+    return higher, lower, len(pairs) - higher - lower
+
+
+def p_value(pairs):
+    p = wilcoxon(pairs)[1]
+    return '<0,001' if p < 0.001 else num(p, 3)
+
+
+def p_text(pairs):
+    p = p_value(pairs)
+    return 'p ' + (p.replace('<', '< ') if p.startswith('<') else '= ' + p)
+
+
+def quality_table(data, with_score=True):
+    body = []
+    for i in data.main:
+        for m, name in METHODS:
+            valid = 100 * sum(r['valid'] == 'true' for r in data.runs[i, m]) / len(data.runs[i, m])
+            visited = data.values(i, m, 'visited')
+            body.append([data.label(i) if m == 'GREEDY' else '', name, spread(data.values(i, m, 'fitness'))] + [spread(data.values(i, m, 'score'))] * with_score
+                        + [spread(visited, 0 if len(set(visited)) == 1 else 1)] + [spread(data.values(i, m, f)) for f in ('travel_minutes', 'per_sight', 'wait_minutes')]
+                        + [num(valid, 0) + '%', spread(data.values(i, m, 'millis'))])
+    return table(['Bộ dữ liệu', 'Phương pháp', 'Mục tiêu'] + ['Điểm tham quan quy đổi'] * with_score + ['Số điểm', 'Di chuyển (phút)', 'Di chuyển/điểm', 'Chờ (phút)', 'Hợp lệ', 'Thời gian chạy (ms)'], body)
+
+
+def tests_table(data, comparisons):
+    body = []
+    for base, method, fields in comparisons:
+        for field in fields:
+            pairs = data.pairs(base, method, field)
+            body.append([f'{NAMES[method]} so với {NAMES[base]}', FIELDS[field], num(st.mean(b - a for a, b in pairs), 2), *direction(pairs), p_value(pairs), 'có' if wilcoxon(pairs)[1] < 0.05 else 'không'])
     return table(['So sánh', 'Chỉ số', 'Chênh lệch trung bình', 'Cao hơn', 'Thấp hơn', 'Bằng', 'p', 'Khác biệt ở mức 5%'], body)
 
 
-def exact_table():
+def exact_table(data, percent=True):
+    """Points instead of percent where an optimum can be near or below zero."""
     body = []
-    for i in exact:
-        best = mean(i, 'EXACT', 'fitness')
-        row = [label(i), num(best, 0)]
+    for i in data.exact:
+        best = data.mean(i, 'EXACT', 'fitness')
+        row = [data.label(i), num(best, 0)]
         for m, _ in METHODS:
-            row += [num(100 * (best - mean(i, m, 'fitness')) / best, 2) + '%', num(100 * sum(v >= best - 1e-6 for v in values(i, m, 'fitness')) / len(runs[i, m]), 0) + '%']
+            short = best - data.mean(i, m, 'fitness')
+            row += [num(100 * short / best, 2) + '%' if percent else num(short), num(100 * sum(v >= best - 1e-6 for v in data.values(i, m, 'fitness')) / len(data.runs[i, m]), 0) + '%']
         body.append(row)
-    return table(['Bộ dữ liệu', 'Tối ưu'] + [f'{name}: {what}' for _, name in METHODS for what in ('khoảng cách', 'số lần đạt')], body)
+    return table(['Bộ dữ liệu', 'Tối ưu'] + [f'{name}: {what}' for _, name in METHODS for what in ('khoảng cách' if percent else 'kém tối ưu', 'số lần đạt')], body)
 
 
 def tuning_table():
@@ -144,9 +168,9 @@ def weights_table():
                  [[num(w, 2), num(st.mean(int(r['visited']) for r in c), 2), num(st.mean(int(r['travel_minutes']) for r in c)), num(st.mean(int(r['wait_minutes']) for r in c))] for w, c in sorted(grid.items())])
 
 
-def chart(title, subtitle, legend, unit, draw_row, scale_max, ticks):
+def chart(data, title, subtitle, legend, unit, points, scale_max, ticks):
     left, width, top, step = 250, 460, 84, 26
-    height = top + step * len(main) + 40
+    height = top + step * len(data.main) + 40
     x = lambda v: left + width * v / scale_max
     svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="780" height="{height}" viewBox="0 0 780 {height}" font-family="system-ui, sans-serif">',
            f'<rect width="780" height="{height}" fill="#ffffff"/><text x="16" y="26" font-size="16" font-weight="600" fill="{INK}">{title}</text>',
@@ -158,50 +182,93 @@ def chart(title, subtitle, legend, unit, draw_row, scale_max, ticks):
     for t in ticks:
         svg.append(f'<line x1="{x(t):.1f}" y1="{top}" x2="{x(t):.1f}" y2="{height - 34}" stroke="{GRID}"/><text x="{x(t):.1f}" y="{height - 18}" font-size="11" text-anchor="middle" fill="{MUTED}">{t}</text>')
     svg.append(f'<text x="{left + width}" y="{height - 4}" font-size="11" text-anchor="end" fill="{MUTED}">{unit}</text>')
-    for n, i in enumerate(main):
+    for n, i in enumerate(data.main):
         y = top + step * n + step / 2
-        svg.append(f'<text x="{left - 10}" y="{y + 4:.1f}" font-size="12" text-anchor="end" fill="{INK}">{label(i)}</text>')
-        svg += draw_row(i, x, y)
+        svg.append(f'<text x="{left - 10}" y="{y + 4:.1f}" font-size="12" text-anchor="end" fill="{INK}">{data.label(i)}</text>')
+        a, b = points(i)
+        svg.append(f'<line x1="{x(a):.1f}" y1="{y:.1f}" x2="{x(b):.1f}" y2="{y:.1f}" stroke="{MUTED}" stroke-width="2"/>')
+        svg += [f'<circle cx="{x(v):.1f}" cy="{y:.1f}" r="5" fill="{color}" stroke="#ffffff" stroke-width="2"/>' for v, color in ((a, ORANGE), (b, BLUE))]
     return '\n'.join(svg + ['</svg>', ''])
-
-
-def gain_row(i, x, y):
-    v = gain(i, 'GA_GREEDY_START')
-    end = max(x(v), x(0) + 1)
-    return [f'<rect x="{x(0):.1f}" y="{y - 7:.1f}" width="{end - x(0):.1f}" height="14" rx="4" fill="{BLUE}"/><rect x="{x(0):.1f}" y="{y - 7:.1f}" width="{min(4, end - x(0)):.1f}" height="14" fill="{BLUE}"/>',
-            f'<text x="{end + 6:.1f}" y="{y + 4:.1f}" font-size="11" fill="{INK}">{num(v)}%</text>']
-
-
-def travel_row(i, x, y):
-    a, b = mean(i, 'GREEDY', 'per_sight'), mean(i, 'GA_GREEDY_START', 'per_sight')
-    return [f'<line x1="{x(a):.1f}" y1="{y:.1f}" x2="{x(b):.1f}" y2="{y:.1f}" stroke="{MUTED}" stroke-width="2"/>'] + [
-        f'<circle cx="{x(v):.1f}" cy="{y:.1f}" r="5" fill="{color}" stroke="#ffffff" stroke-width="2"/>' for v, color in ((a, ORANGE), (b, BLUE))]
 
 
 CHOSEN = {'population': 100, 'generations': 200, 'mutation': 0.2}
 VALUES = {}
-for r in comparison:
+service, equal = Results('comparison.csv', 'scored-greedy.csv'), Results('equal-value.csv')
+for r in service.rows + equal.rows:
     if r['method'].startswith('GA') and (int(r['population']), int(r['generations']), float(r['mutation'])) != tuple(CHOSEN.values()):
-        raise SystemExit('comparison.csv was not run with the chosen parameters')
+        raise SystemExit('The comparison was not run with the chosen parameters')
+GA, GA_RANDOM = 'GA_GREEDY_START', 'GA_RANDOM_START'
+ALL = list(FIELDS)
+OUTLINE = [f for f in ALL if f != 'score']
+
+
+def significant(data, base, method, field, sign):
+    pairs = data.pairs(base, method, field)
+    return wilcoxon(pairs)[1] < 0.05 and sign * st.mean(b - a for a, b in pairs) > 0
+
+
 # Sentences of the template that state a fact without a number.
-if any(len({mean(i, m, 'visited') for m, _ in METHODS}) > 1 for i in main) or any(mean(i, m, 'wait_minutes') for i in main for m, _ in METHODS[1:]):
-    raise SystemExit('The template says that all methods visit equally many sights and that GA never waits; the data disagrees')
-gains = [gain(i, 'GA_GREEDY_START') for i in main]
-travel = [(mean(i, 'GREEDY', 'travel_minutes'), mean(i, 'GA_GREEDY_START', 'travel_minutes')) for i in main]
-gaps = {m: [100 * (1 - mean(i, m, 'fitness') / mean(i, 'EXACT', 'fitness')) for i in exact] for m, _ in METHODS}
+CLAIMS = {
+    'all methods visit equally many sights': all(len({service.mean(i, m, 'visited') for m, _ in METHODS}) == 1 for i in service.main),
+    'GA never waits': not any(d.mean(i, m, 'wait_minutes') for d in (service, equal) for i in d.main for m in (GA, GA_RANDOM)),
+    'GA beats both baselines on the objective': all(significant(d, b, GA, 'fitness', 1) for d in (service, equal) for b in ('GREEDY', 'GREEDY_SCORED')),
+    'GA travels less than the scored baseline': significant(service, 'GREEDY_SCORED', GA, 'travel_minutes', -1),
+    'with equal values GA travels less per sight than both baselines': all(significant(equal, b, GA, 'per_sight', -1) for b in ('GREEDY', 'GREEDY_SCORED')),
+    'with equal values the number of sights does not differ significantly': all(wilcoxon(equal.pairs(b, GA, 'visited'))[1] >= 0.05 for b in ('GREEDY', 'GREEDY_SCORED')),
+    'with equal values GA travels longer only where it visits more': all(equal.mean(i, GA, 'visited') > equal.mean(i, 'GREEDY', 'visited') for i in equal.main if equal.mean(i, GA, 'travel_minutes') > equal.mean(i, 'GREEDY', 'travel_minutes') + 1e-6),
+    'with equal values GA visits fewer sights in one instance only': sum(equal.mean(i, GA, 'visited') < equal.mean(i, 'GREEDY', 'visited') - 1e-6 for i in equal.main) == 1,
+    'with equal values the Greedy start matters': significant(equal, GA_RANDOM, GA, 'fitness', 1),
+}
+if not all(CLAIMS.values()):
+    raise SystemExit(f'The data disagrees with the template: {[c for c, holds in CLAIMS.items() if not holds]}')
+
+
+def names(data, instances):
+    return '; '.join(data.label(i) for i in instances)
+
+
+gains, scored_gains = service.gains('GREEDY', GA), service.gains('GREEDY_SCORED', GA)
+travel_more, travel_less, _ = direction(service.pairs('GREEDY', GA, 'travel_minutes'))
+equal_travel = equal.gains('GREEDY', GA, 'travel_minutes')
+equal_more, _, equal_same = direction(equal.pairs('GREEDY', GA, 'visited'))
+fewer = [i for i in equal.main if equal.mean(i, GA, 'visited') < equal.mean(i, 'GREEDY', 'visited') - 1e-6]
 VALUES.update({
-    'tuning': tuning_table(), 'weights': weights_table(), 'quality': quality_table(main), 'tests': tests_table(), 'exact': exact_table(),
-    'runs': str(len(comparison)), 'instances': str(len(main)), 'exact_instances': str(len(exact)),
-    'invalid': str(sum(r['valid'] != 'true' for r in comparison)), 'limited': str(sum(r['time_limited'] == 'true' for r in comparison)),
+    'tuning': tuning_table(), 'weights': weights_table(), 'quality': quality_table(service), 'exact': exact_table(service),
+    'tests': tests_table(service, [('GREEDY', GA_RANDOM, ALL), ('GREEDY', GA, ALL), ('GREEDY_SCORED', GA, ALL), ('GREEDY', 'GREEDY_SCORED', ALL), (GA_RANDOM, GA, ['fitness'])]),
+    'equal_quality': quality_table(equal, with_score=False), 'equal_exact': exact_table(equal, percent=False),
+    'equal_tests': tests_table(equal, [('GREEDY', GA_RANDOM, OUTLINE), ('GREEDY', GA, OUTLINE), ('GREEDY_SCORED', GA, OUTLINE), (GA_RANDOM, GA, ['fitness'])]),
+    'runs': str(len(service.rows) + len(equal.rows)), 'instances': str(len(service.main)), 'exact_instances': str(len(service.exact)),
+    'invalid': str(sum(r['valid'] != 'true' for r in service.rows + equal.rows)), 'limited': str(sum(r['time_limited'] == 'true' for r in service.rows + equal.rows)),
     'gain_mean': num(st.mean(gains)), 'gain_min': num(min(gains)), 'gain_max': num(max(gains)), 'gain_none': str(sum(g < 0.05 for g in gains)),
-    'travel_less': str(sum(b < a - 1e-6 for a, b in travel)), 'travel_more': str(sum(b > a + 1e-6 for a, b in travel)),
-    'greedy_wait': ', '.join(label(i) for i in main if mean(i, 'GREEDY', 'wait_minutes') > 0),
-    'gap_greedy': num(st.mean(gaps['GREEDY']), 2), 'gap_random': num(st.mean(gaps['GA_RANDOM_START']), 2), 'gap_seeded': num(st.mean(gaps['GA_GREEDY_START']), 2),
-    'slowest': num(max(float(r['millis']) for r in comparison if r['method'].startswith('GA')), 0),
+    'scored_mean': num(st.mean(scored_gains)), 'scored_min': num(min(scored_gains)), 'scored_max': num(max(scored_gains)),
+    'scored_worse': str(direction(service.pairs('GREEDY', 'GREEDY_SCORED', 'fitness'))[1]), 'scored_p': p_value(service.pairs('GREEDY', 'GREEDY_SCORED', 'fitness')),
+    'scored_travel': num(-st.mean(service.gains('GREEDY_SCORED', GA, 'travel_minutes'))),
+    'travel_less': str(travel_less), 'travel_more': str(travel_more), 'travel_p': p_value(service.pairs('GREEDY', GA, 'travel_minutes')),
+    'greedy_wait': names(service, [i for i in service.main if service.mean(i, 'GREEDY', 'wait_minutes') > 0]),
+    'gap_greedy': num(service.gap('GREEDY'), 2), 'gap_scored': num(service.gap('GREEDY_SCORED'), 2), 'gap_random': num(service.gap(GA_RANDOM), 2), 'gap_seeded': num(service.gap(GA), 2),
+    'equal_travel_mean': num(-st.mean(equal_travel)), 'equal_travel_p': p_value(equal.pairs('GREEDY', GA, 'travel_minutes')),
+    'equal_travel_less': str(sum(t < -1e-6 for t in equal_travel)), 'equal_travel_more': names(equal, [i for i, t in zip(equal.main, equal_travel) if t > 1e-6]),
+    'equal_per_sight': num(-st.mean(equal.gains('GREEDY', GA, 'per_sight'))), 'equal_per_sight_p': p_text(equal.pairs('GREEDY', GA, 'per_sight')),
+    'equal_more': str(equal_more), 'equal_fewer': names(equal, fewer),
+    'equal_fewer_sights': num(sum(equal.mean(i, 'GREEDY', 'visited') - equal.mean(i, GA, 'visited') for i in fewer)),
+    'equal_fewer_travel': num(sum(equal.mean(i, 'GREEDY', 'travel_minutes') - equal.mean(i, GA, 'travel_minutes') for i in fewer), 0), 'equal_same': str(equal_same), 'equal_visited_p': p_value(equal.pairs('GREEDY', GA, 'visited')),
+    'equal_random_lost': names(equal, [i for i in equal.main if equal.mean(i, GA_RANDOM, 'fitness') < equal.mean(i, 'GREEDY', 'fitness') - 1e-6]),
+    'equal_gap_greedy': num(equal.shortfall('GREEDY')), 'equal_gap_seeded': num(equal.shortfall(GA)),
+    'slowest': num(max(float(r['millis']) for r in service.rows + equal.rows if r['method'].startswith('GA')), 0),
 })
+
+
+def travel_chart(data, subtitle, scale_max):
+    return chart(data, 'Phút di chuyển trên mỗi điểm tham quan', subtitle, [('Greedy', ORANGE), ('GA có nghiệm Greedy', BLUE)], 'phút/điểm',
+                 lambda i: (data.mean(i, 'GREEDY', 'per_sight'), data.mean(i, GA, 'per_sight')), scale_max, range(0, scale_max + 1, 5))
+
+
+by_instance = {i: pair for i, pair in zip(service.main, zip(gains, scored_gains))}
 files = {
-    OUT / 'gain.svg': chart('GA tăng giá trị mục tiêu bao nhiêu so với Greedy', 'GA có nghiệm Greedy, trung bình 30 hạt giống', [], '% so với Greedy', gain_row, 30, range(0, 31, 5)),
-    OUT / 'travel.svg': chart('Phút di chuyển trên mỗi điểm tham quan', 'Thấp hơn là đi ít hơn; GA không phải lúc nào cũng thấp hơn', [('Greedy', ORANGE), ('GA có nghiệm Greedy', BLUE)], 'phút/điểm', travel_row, 20, range(0, 21, 5)),
+    OUT / 'gain.svg': chart(service, 'GA tăng giá trị mục tiêu bao nhiêu so với hai loại Greedy', 'GA có nghiệm Greedy, trung bình 30 hạt giống', [('So với Greedy', ORANGE), ('So với Greedy có tính điểm', BLUE)],
+                            '% tăng', by_instance.get, 30, range(0, 31, 5)),
+    OUT / 'travel.svg': travel_chart(service, 'Thấp hơn là đi ít hơn; GA không phải lúc nào cũng thấp hơn', 20),
+    OUT / 'travel-equal.svg': travel_chart(equal, 'Mọi điểm có giá trị như nhau, không giới hạn số điểm mỗi ngày; thấp hơn là đi ít hơn', 25),
 }
 used = set()
 template = (pathlib.Path(__file__).parent / 'report.template.md').read_text(encoding='utf8')

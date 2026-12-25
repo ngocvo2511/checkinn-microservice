@@ -1,0 +1,751 @@
+instance,city,sights,days,method,seed,population,generations,mutation,travel_weight,fitness,visited,travel_minutes,wait_minutes,missed_meals,valid,generations_run,time_limited,millis
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,1,,,,1.0,243.0000,4,47,0,0,true,0,false,8.170
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,2,,,,1.0,243.0000,4,47,0,0,true,0,false,8.246
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,3,,,,1.0,243.0000,4,47,0,0,true,0,false,7.897
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,4,,,,1.0,243.0000,4,47,0,0,true,0,false,8.308
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,5,,,,1.0,243.0000,4,47,0,0,true,0,false,2.456
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,6,,,,1.0,243.0000,4,47,0,0,true,0,false,2.234
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,7,,,,1.0,243.0000,4,47,0,0,true,0,false,2.508
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,8,,,,1.0,243.0000,4,47,0,0,true,0,false,2.691
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,9,,,,1.0,243.0000,4,47,0,0,true,0,false,1.300
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,10,,,,1.0,243.0000,4,47,0,0,true,0,false,0.981
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,11,,,,1.0,243.0000,4,47,0,0,true,0,false,1.182
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,12,,,,1.0,243.0000,4,47,0,0,true,0,false,1.210
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,13,,,,1.0,243.0000,4,47,0,0,true,0,false,0.754
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,14,,,,1.0,243.0000,4,47,0,0,true,0,false,0.801
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,15,,,,1.0,243.0000,4,47,0,0,true,0,false,1.422
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,16,,,,1.0,243.0000,4,47,0,0,true,0,false,1.341
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,17,,,,1.0,243.0000,4,47,0,0,true,0,false,1.258
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,18,,,,1.0,243.0000,4,47,0,0,true,0,false,1.243
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,19,,,,1.0,243.0000,4,47,0,0,true,0,false,1.715
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,20,,,,1.0,243.0000,4,47,0,0,true,0,false,1.529
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,21,,,,1.0,243.0000,4,47,0,0,true,0,false,1.472
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,22,,,,1.0,243.0000,4,47,0,0,true,0,false,1.629
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,23,,,,1.0,243.0000,4,47,0,0,true,0,false,1.254
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,24,,,,1.0,243.0000,4,47,0,0,true,0,false,1.261
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,25,,,,1.0,243.0000,4,47,0,0,true,0,false,1.350
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,26,,,,1.0,243.0000,4,47,0,0,true,0,false,1.306
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,27,,,,1.0,243.0000,4,47,0,0,true,0,false,0.935
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,28,,,,1.0,243.0000,4,47,0,0,true,0,false,1.037
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,29,,,,1.0,243.0000,4,47,0,0,true,0,false,1.110
+ha-noi-10-1d,Hà Nội,10,1,GREEDY_SCORED,30,,,,1.0,243.0000,4,47,0,0,true,0,false,1.165
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,1,,,,1.0,648.0000,12,197,0,0,true,0,false,6.682
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,2,,,,1.0,648.0000,12,197,0,0,true,0,false,6.940
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,3,,,,1.0,648.0000,12,197,0,0,true,0,false,8.128
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,4,,,,1.0,648.0000,12,197,0,0,true,0,false,8.061
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,5,,,,1.0,648.0000,12,197,0,0,true,0,false,5.732
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,6,,,,1.0,648.0000,12,197,0,0,true,0,false,5.154
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,7,,,,1.0,648.0000,12,197,0,0,true,0,false,7.910
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,8,,,,1.0,648.0000,12,197,0,0,true,0,false,7.885
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,9,,,,1.0,648.0000,12,197,0,0,true,0,false,4.502
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,10,,,,1.0,648.0000,12,197,0,0,true,0,false,4.283
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,11,,,,1.0,648.0000,12,197,0,0,true,0,false,1.919
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,12,,,,1.0,648.0000,12,197,0,0,true,0,false,2.200
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,13,,,,1.0,648.0000,12,197,0,0,true,0,false,1.737
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,14,,,,1.0,648.0000,12,197,0,0,true,0,false,1.774
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,15,,,,1.0,648.0000,12,197,0,0,true,0,false,1.432
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,16,,,,1.0,648.0000,12,197,0,0,true,0,false,1.507
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,17,,,,1.0,648.0000,12,197,0,0,true,0,false,1.864
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,18,,,,1.0,648.0000,12,197,0,0,true,0,false,1.607
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,19,,,,1.0,648.0000,12,197,0,0,true,0,false,1.523
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,20,,,,1.0,648.0000,12,197,0,0,true,0,false,1.511
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,21,,,,1.0,648.0000,12,197,0,0,true,0,false,1.821
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,22,,,,1.0,648.0000,12,197,0,0,true,0,false,1.864
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,23,,,,1.0,648.0000,12,197,0,0,true,0,false,1.600
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,24,,,,1.0,648.0000,12,197,0,0,true,0,false,1.663
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,25,,,,1.0,648.0000,12,197,0,0,true,0,false,1.729
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,26,,,,1.0,648.0000,12,197,0,0,true,0,false,1.733
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,27,,,,1.0,648.0000,12,197,0,0,true,0,false,1.135
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,28,,,,1.0,648.0000,12,197,0,0,true,0,false,1.148
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,29,,,,1.0,648.0000,12,197,0,0,true,0,false,1.644
+ha-noi-20-3d,Hà Nội,20,3,GREEDY_SCORED,30,,,,1.0,648.0000,12,197,0,0,true,0,false,1.641
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,1,,,,1.0,1028.0000,20,322,0,0,true,0,false,5.488
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,2,,,,1.0,1028.0000,20,322,0,0,true,0,false,5.012
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,3,,,,1.0,1028.0000,20,322,0,0,true,0,false,5.166
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,4,,,,1.0,1028.0000,20,322,0,0,true,0,false,6.446
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,5,,,,1.0,1028.0000,20,322,0,0,true,0,false,3.784
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,6,,,,1.0,1028.0000,20,322,0,0,true,0,false,5.005
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,7,,,,1.0,1028.0000,20,322,0,0,true,0,false,4.090
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,8,,,,1.0,1028.0000,20,322,0,0,true,0,false,5.882
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,9,,,,1.0,1028.0000,20,322,0,0,true,0,false,4.568
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,10,,,,1.0,1028.0000,20,322,0,0,true,0,false,4.308
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,11,,,,1.0,1028.0000,20,322,0,0,true,0,false,5.258
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,12,,,,1.0,1028.0000,20,322,0,0,true,0,false,3.799
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,13,,,,1.0,1028.0000,20,322,0,0,true,0,false,5.632
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,14,,,,1.0,1028.0000,20,322,0,0,true,0,false,4.927
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,15,,,,1.0,1028.0000,20,322,0,0,true,0,false,4.475
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,16,,,,1.0,1028.0000,20,322,0,0,true,0,false,4.209
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,17,,,,1.0,1028.0000,20,322,0,0,true,0,false,5.475
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,18,,,,1.0,1028.0000,20,322,0,0,true,0,false,6.116
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,19,,,,1.0,1028.0000,20,322,0,0,true,0,false,4.810
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,20,,,,1.0,1028.0000,20,322,0,0,true,0,false,4.636
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,21,,,,1.0,1028.0000,20,322,0,0,true,0,false,3.400
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,22,,,,1.0,1028.0000,20,322,0,0,true,0,false,3.005
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,23,,,,1.0,1028.0000,20,322,0,0,true,0,false,4.220
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,24,,,,1.0,1028.0000,20,322,0,0,true,0,false,2.248
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,25,,,,1.0,1028.0000,20,322,0,0,true,0,false,2.249
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,26,,,,1.0,1028.0000,20,322,0,0,true,0,false,2.413
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,27,,,,1.0,1028.0000,20,322,0,0,true,0,false,6.857
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,28,,,,1.0,1028.0000,20,322,0,0,true,0,false,2.357
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,29,,,,1.0,1028.0000,20,322,0,0,true,0,false,7.816
+ha-noi-40-5d,Hà Nội,40,5,GREEDY_SCORED,30,,,,1.0,1028.0000,20,322,0,0,true,0,false,7.827
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,1,,,,1.0,179.0000,4,51,0,0,true,0,false,1.247
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,2,,,,1.0,179.0000,4,51,0,0,true,0,false,1.358
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,3,,,,1.0,179.0000,4,51,0,0,true,0,false,1.222
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,4,,,,1.0,179.0000,4,51,0,0,true,0,false,1.578
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,5,,,,1.0,179.0000,4,51,0,0,true,0,false,1.453
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,6,,,,1.0,179.0000,4,51,0,0,true,0,false,1.410
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,7,,,,1.0,179.0000,4,51,0,0,true,0,false,1.427
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,8,,,,1.0,179.0000,4,51,0,0,true,0,false,1.361
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,9,,,,1.0,179.0000,4,51,0,0,true,0,false,1.337
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,10,,,,1.0,179.0000,4,51,0,0,true,0,false,1.334
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,11,,,,1.0,179.0000,4,51,0,0,true,0,false,1.342
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,12,,,,1.0,179.0000,4,51,0,0,true,0,false,1.462
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,13,,,,1.0,179.0000,4,51,0,0,true,0,false,1.311
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,14,,,,1.0,179.0000,4,51,0,0,true,0,false,1.285
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,15,,,,1.0,179.0000,4,51,0,0,true,0,false,1.334
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,16,,,,1.0,179.0000,4,51,0,0,true,0,false,1.426
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,17,,,,1.0,179.0000,4,51,0,0,true,0,false,1.330
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,18,,,,1.0,179.0000,4,51,0,0,true,0,false,1.198
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,19,,,,1.0,179.0000,4,51,0,0,true,0,false,1.061
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,20,,,,1.0,179.0000,4,51,0,0,true,0,false,1.285
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,21,,,,1.0,179.0000,4,51,0,0,true,0,false,1.406
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,22,,,,1.0,179.0000,4,51,0,0,true,0,false,1.182
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,23,,,,1.0,179.0000,4,51,0,0,true,0,false,1.172
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,24,,,,1.0,179.0000,4,51,0,0,true,0,false,1.298
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,25,,,,1.0,179.0000,4,51,0,0,true,0,false,1.438
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,26,,,,1.0,179.0000,4,51,0,0,true,0,false,1.239
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,27,,,,1.0,179.0000,4,51,0,0,true,0,false,1.230
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,28,,,,1.0,179.0000,4,51,0,0,true,0,false,1.100
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,29,,,,1.0,179.0000,4,51,0,0,true,0,false,1.045
+da-nang-10-1d,Đà Nẵng,10,1,GREEDY_SCORED,30,,,,1.0,179.0000,4,51,0,0,true,0,false,1.092
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,1,,,,1.0,411.0000,12,254,0,0,true,0,false,3.674
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,2,,,,1.0,411.0000,12,254,0,0,true,0,false,3.495
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,3,,,,1.0,411.0000,12,254,0,0,true,0,false,3.406
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,4,,,,1.0,411.0000,12,254,0,0,true,0,false,2.691
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,5,,,,1.0,411.0000,12,254,0,0,true,0,false,3.134
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,6,,,,1.0,411.0000,12,254,0,0,true,0,false,3.124
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,7,,,,1.0,411.0000,12,254,0,0,true,0,false,3.105
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,8,,,,1.0,411.0000,12,254,0,0,true,0,false,3.306
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,9,,,,1.0,411.0000,12,254,0,0,true,0,false,2.738
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,10,,,,1.0,411.0000,12,254,0,0,true,0,false,2.711
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,11,,,,1.0,411.0000,12,254,0,0,true,0,false,2.791
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,12,,,,1.0,411.0000,12,254,0,0,true,0,false,2.597
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,13,,,,1.0,411.0000,12,254,0,0,true,0,false,2.638
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,14,,,,1.0,411.0000,12,254,0,0,true,0,false,2.773
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,15,,,,1.0,411.0000,12,254,0,0,true,0,false,2.698
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,16,,,,1.0,411.0000,12,254,0,0,true,0,false,2.566
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,17,,,,1.0,411.0000,12,254,0,0,true,0,false,0.775
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,18,,,,1.0,411.0000,12,254,0,0,true,0,false,0.954
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,19,,,,1.0,411.0000,12,254,0,0,true,0,false,0.924
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,20,,,,1.0,411.0000,12,254,0,0,true,0,false,1.071
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,21,,,,1.0,411.0000,12,254,0,0,true,0,false,0.666
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,22,,,,1.0,411.0000,12,254,0,0,true,0,false,0.984
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,23,,,,1.0,411.0000,12,254,0,0,true,0,false,0.705
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,24,,,,1.0,411.0000,12,254,0,0,true,0,false,1.155
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,25,,,,1.0,411.0000,12,254,0,0,true,0,false,0.739
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,26,,,,1.0,411.0000,12,254,0,0,true,0,false,0.748
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,27,,,,1.0,411.0000,12,254,0,0,true,0,false,0.913
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,28,,,,1.0,411.0000,12,254,0,0,true,0,false,0.927
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,29,,,,1.0,411.0000,12,254,0,0,true,0,false,1.001
+da-nang-20-3d,Đà Nẵng,20,3,GREEDY_SCORED,30,,,,1.0,411.0000,12,254,0,0,true,0,false,0.814
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,1,,,,1.0,609.0000,20,401,0,0,true,0,false,1.676
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,2,,,,1.0,609.0000,20,401,0,0,true,0,false,1.652
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,3,,,,1.0,609.0000,20,401,0,0,true,0,false,1.875
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,4,,,,1.0,609.0000,20,401,0,0,true,0,false,1.568
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,5,,,,1.0,609.0000,20,401,0,0,true,0,false,1.753
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,6,,,,1.0,609.0000,20,401,0,0,true,0,false,1.371
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,7,,,,1.0,609.0000,20,401,0,0,true,0,false,1.326
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,8,,,,1.0,609.0000,20,401,0,0,true,0,false,2.058
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,9,,,,1.0,609.0000,20,401,0,0,true,0,false,1.338
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,10,,,,1.0,609.0000,20,401,0,0,true,0,false,1.383
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,11,,,,1.0,609.0000,20,401,0,0,true,0,false,1.783
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,12,,,,1.0,609.0000,20,401,0,0,true,0,false,2.056
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,13,,,,1.0,609.0000,20,401,0,0,true,0,false,1.368
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,14,,,,1.0,609.0000,20,401,0,0,true,0,false,1.341
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,15,,,,1.0,609.0000,20,401,0,0,true,0,false,1.761
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,16,,,,1.0,609.0000,20,401,0,0,true,0,false,1.619
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,17,,,,1.0,609.0000,20,401,0,0,true,0,false,1.525
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,18,,,,1.0,609.0000,20,401,0,0,true,0,false,2.171
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,19,,,,1.0,609.0000,20,401,0,0,true,0,false,1.534
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,20,,,,1.0,609.0000,20,401,0,0,true,0,false,1.426
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,21,,,,1.0,609.0000,20,401,0,0,true,0,false,1.473
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,22,,,,1.0,609.0000,20,401,0,0,true,0,false,1.510
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,23,,,,1.0,609.0000,20,401,0,0,true,0,false,1.778
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,24,,,,1.0,609.0000,20,401,0,0,true,0,false,1.227
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,25,,,,1.0,609.0000,20,401,0,0,true,0,false,1.127
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,26,,,,1.0,609.0000,20,401,0,0,true,0,false,1.110
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,27,,,,1.0,609.0000,20,401,0,0,true,0,false,1.089
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,28,,,,1.0,609.0000,20,401,0,0,true,0,false,1.091
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,29,,,,1.0,609.0000,20,401,0,0,true,0,false,1.631
+da-nang-40-5d,Đà Nẵng,23,5,GREEDY_SCORED,30,,,,1.0,609.0000,20,401,0,0,true,0,false,1.031
+hue-10-1d,Huế,10,1,GREEDY_SCORED,1,,,,1.0,242.0000,4,38,0,0,true,0,false,0.119
+hue-10-1d,Huế,10,1,GREEDY_SCORED,2,,,,1.0,242.0000,4,38,0,0,true,0,false,0.121
+hue-10-1d,Huế,10,1,GREEDY_SCORED,3,,,,1.0,242.0000,4,38,0,0,true,0,false,0.104
+hue-10-1d,Huế,10,1,GREEDY_SCORED,4,,,,1.0,242.0000,4,38,0,0,true,0,false,0.143
+hue-10-1d,Huế,10,1,GREEDY_SCORED,5,,,,1.0,242.0000,4,38,0,0,true,0,false,0.109
+hue-10-1d,Huế,10,1,GREEDY_SCORED,6,,,,1.0,242.0000,4,38,0,0,true,0,false,0.100
+hue-10-1d,Huế,10,1,GREEDY_SCORED,7,,,,1.0,242.0000,4,38,0,0,true,0,false,0.091
+hue-10-1d,Huế,10,1,GREEDY_SCORED,8,,,,1.0,242.0000,4,38,0,0,true,0,false,0.093
+hue-10-1d,Huế,10,1,GREEDY_SCORED,9,,,,1.0,242.0000,4,38,0,0,true,0,false,0.095
+hue-10-1d,Huế,10,1,GREEDY_SCORED,10,,,,1.0,242.0000,4,38,0,0,true,0,false,0.096
+hue-10-1d,Huế,10,1,GREEDY_SCORED,11,,,,1.0,242.0000,4,38,0,0,true,0,false,0.175
+hue-10-1d,Huế,10,1,GREEDY_SCORED,12,,,,1.0,242.0000,4,38,0,0,true,0,false,0.103
+hue-10-1d,Huế,10,1,GREEDY_SCORED,13,,,,1.0,242.0000,4,38,0,0,true,0,false,0.099
+hue-10-1d,Huế,10,1,GREEDY_SCORED,14,,,,1.0,242.0000,4,38,0,0,true,0,false,0.082
+hue-10-1d,Huế,10,1,GREEDY_SCORED,15,,,,1.0,242.0000,4,38,0,0,true,0,false,0.106
+hue-10-1d,Huế,10,1,GREEDY_SCORED,16,,,,1.0,242.0000,4,38,0,0,true,0,false,0.166
+hue-10-1d,Huế,10,1,GREEDY_SCORED,17,,,,1.0,242.0000,4,38,0,0,true,0,false,0.100
+hue-10-1d,Huế,10,1,GREEDY_SCORED,18,,,,1.0,242.0000,4,38,0,0,true,0,false,0.139
+hue-10-1d,Huế,10,1,GREEDY_SCORED,19,,,,1.0,242.0000,4,38,0,0,true,0,false,0.172
+hue-10-1d,Huế,10,1,GREEDY_SCORED,20,,,,1.0,242.0000,4,38,0,0,true,0,false,0.094
+hue-10-1d,Huế,10,1,GREEDY_SCORED,21,,,,1.0,242.0000,4,38,0,0,true,0,false,0.151
+hue-10-1d,Huế,10,1,GREEDY_SCORED,22,,,,1.0,242.0000,4,38,0,0,true,0,false,0.135
+hue-10-1d,Huế,10,1,GREEDY_SCORED,23,,,,1.0,242.0000,4,38,0,0,true,0,false,0.098
+hue-10-1d,Huế,10,1,GREEDY_SCORED,24,,,,1.0,242.0000,4,38,0,0,true,0,false,0.163
+hue-10-1d,Huế,10,1,GREEDY_SCORED,25,,,,1.0,242.0000,4,38,0,0,true,0,false,0.093
+hue-10-1d,Huế,10,1,GREEDY_SCORED,26,,,,1.0,242.0000,4,38,0,0,true,0,false,0.164
+hue-10-1d,Huế,10,1,GREEDY_SCORED,27,,,,1.0,242.0000,4,38,0,0,true,0,false,0.103
+hue-10-1d,Huế,10,1,GREEDY_SCORED,28,,,,1.0,242.0000,4,38,0,0,true,0,false,0.086
+hue-10-1d,Huế,10,1,GREEDY_SCORED,29,,,,1.0,242.0000,4,38,0,0,true,0,false,0.131
+hue-10-1d,Huế,10,1,GREEDY_SCORED,30,,,,1.0,242.0000,4,38,0,0,true,0,false,0.174
+hue-20-3d,Huế,20,3,GREEDY_SCORED,1,,,,1.0,669.0000,12,146,0,0,true,0,false,0.490
+hue-20-3d,Huế,20,3,GREEDY_SCORED,2,,,,1.0,669.0000,12,146,0,0,true,0,false,0.965
+hue-20-3d,Huế,20,3,GREEDY_SCORED,3,,,,1.0,669.0000,12,146,0,0,true,0,false,0.527
+hue-20-3d,Huế,20,3,GREEDY_SCORED,4,,,,1.0,669.0000,12,146,0,0,true,0,false,0.894
+hue-20-3d,Huế,20,3,GREEDY_SCORED,5,,,,1.0,669.0000,12,146,0,0,true,0,false,0.547
+hue-20-3d,Huế,20,3,GREEDY_SCORED,6,,,,1.0,669.0000,12,146,0,0,true,0,false,0.596
+hue-20-3d,Huế,20,3,GREEDY_SCORED,7,,,,1.0,669.0000,12,146,0,0,true,0,false,0.549
+hue-20-3d,Huế,20,3,GREEDY_SCORED,8,,,,1.0,669.0000,12,146,0,0,true,0,false,0.550
+hue-20-3d,Huế,20,3,GREEDY_SCORED,9,,,,1.0,669.0000,12,146,0,0,true,0,false,0.586
+hue-20-3d,Huế,20,3,GREEDY_SCORED,10,,,,1.0,669.0000,12,146,0,0,true,0,false,0.921
+hue-20-3d,Huế,20,3,GREEDY_SCORED,11,,,,1.0,669.0000,12,146,0,0,true,0,false,0.786
+hue-20-3d,Huế,20,3,GREEDY_SCORED,12,,,,1.0,669.0000,12,146,0,0,true,0,false,0.552
+hue-20-3d,Huế,20,3,GREEDY_SCORED,13,,,,1.0,669.0000,12,146,0,0,true,0,false,0.531
+hue-20-3d,Huế,20,3,GREEDY_SCORED,14,,,,1.0,669.0000,12,146,0,0,true,0,false,0.494
+hue-20-3d,Huế,20,3,GREEDY_SCORED,15,,,,1.0,669.0000,12,146,0,0,true,0,false,0.892
+hue-20-3d,Huế,20,3,GREEDY_SCORED,16,,,,1.0,669.0000,12,146,0,0,true,0,false,0.836
+hue-20-3d,Huế,20,3,GREEDY_SCORED,17,,,,1.0,669.0000,12,146,0,0,true,0,false,0.556
+hue-20-3d,Huế,20,3,GREEDY_SCORED,18,,,,1.0,669.0000,12,146,0,0,true,0,false,0.546
+hue-20-3d,Huế,20,3,GREEDY_SCORED,19,,,,1.0,669.0000,12,146,0,0,true,0,false,0.567
+hue-20-3d,Huế,20,3,GREEDY_SCORED,20,,,,1.0,669.0000,12,146,0,0,true,0,false,0.876
+hue-20-3d,Huế,20,3,GREEDY_SCORED,21,,,,1.0,669.0000,12,146,0,0,true,0,false,0.544
+hue-20-3d,Huế,20,3,GREEDY_SCORED,22,,,,1.0,669.0000,12,146,0,0,true,0,false,0.950
+hue-20-3d,Huế,20,3,GREEDY_SCORED,23,,,,1.0,669.0000,12,146,0,0,true,0,false,0.772
+hue-20-3d,Huế,20,3,GREEDY_SCORED,24,,,,1.0,669.0000,12,146,0,0,true,0,false,0.465
+hue-20-3d,Huế,20,3,GREEDY_SCORED,25,,,,1.0,669.0000,12,146,0,0,true,0,false,0.856
+hue-20-3d,Huế,20,3,GREEDY_SCORED,26,,,,1.0,669.0000,12,146,0,0,true,0,false,0.862
+hue-20-3d,Huế,20,3,GREEDY_SCORED,27,,,,1.0,669.0000,12,146,0,0,true,0,false,0.527
+hue-20-3d,Huế,20,3,GREEDY_SCORED,28,,,,1.0,669.0000,12,146,0,0,true,0,false,0.540
+hue-20-3d,Huế,20,3,GREEDY_SCORED,29,,,,1.0,669.0000,12,146,0,0,true,0,false,0.495
+hue-20-3d,Huế,20,3,GREEDY_SCORED,30,,,,1.0,669.0000,12,146,0,0,true,0,false,0.537
+hue-40-5d,Huế,40,5,GREEDY_SCORED,1,,,,1.0,992.0000,20,318,0,0,true,0,false,2.937
+hue-40-5d,Huế,40,5,GREEDY_SCORED,2,,,,1.0,992.0000,20,318,0,0,true,0,false,2.939
+hue-40-5d,Huế,40,5,GREEDY_SCORED,3,,,,1.0,992.0000,20,318,0,0,true,0,false,1.993
+hue-40-5d,Huế,40,5,GREEDY_SCORED,4,,,,1.0,992.0000,20,318,0,0,true,0,false,1.780
+hue-40-5d,Huế,40,5,GREEDY_SCORED,5,,,,1.0,992.0000,20,318,0,0,true,0,false,1.697
+hue-40-5d,Huế,40,5,GREEDY_SCORED,6,,,,1.0,992.0000,20,318,0,0,true,0,false,1.694
+hue-40-5d,Huế,40,5,GREEDY_SCORED,7,,,,1.0,992.0000,20,318,0,0,true,0,false,4.178
+hue-40-5d,Huế,40,5,GREEDY_SCORED,8,,,,1.0,992.0000,20,318,0,0,true,0,false,3.616
+hue-40-5d,Huế,40,5,GREEDY_SCORED,9,,,,1.0,992.0000,20,318,0,0,true,0,false,1.456
+hue-40-5d,Huế,40,5,GREEDY_SCORED,10,,,,1.0,992.0000,20,318,0,0,true,0,false,1.548
+hue-40-5d,Huế,40,5,GREEDY_SCORED,11,,,,1.0,992.0000,20,318,0,0,true,0,false,2.014
+hue-40-5d,Huế,40,5,GREEDY_SCORED,12,,,,1.0,992.0000,20,318,0,0,true,0,false,1.470
+hue-40-5d,Huế,40,5,GREEDY_SCORED,13,,,,1.0,992.0000,20,318,0,0,true,0,false,1.960
+hue-40-5d,Huế,40,5,GREEDY_SCORED,14,,,,1.0,992.0000,20,318,0,0,true,0,false,1.465
+hue-40-5d,Huế,40,5,GREEDY_SCORED,15,,,,1.0,992.0000,20,318,0,0,true,0,false,1.402
+hue-40-5d,Huế,40,5,GREEDY_SCORED,16,,,,1.0,992.0000,20,318,0,0,true,0,false,1.683
+hue-40-5d,Huế,40,5,GREEDY_SCORED,17,,,,1.0,992.0000,20,318,0,0,true,0,false,2.047
+hue-40-5d,Huế,40,5,GREEDY_SCORED,18,,,,1.0,992.0000,20,318,0,0,true,0,false,1.948
+hue-40-5d,Huế,40,5,GREEDY_SCORED,19,,,,1.0,992.0000,20,318,0,0,true,0,false,1.325
+hue-40-5d,Huế,40,5,GREEDY_SCORED,20,,,,1.0,992.0000,20,318,0,0,true,0,false,1.402
+hue-40-5d,Huế,40,5,GREEDY_SCORED,21,,,,1.0,992.0000,20,318,0,0,true,0,false,1.912
+hue-40-5d,Huế,40,5,GREEDY_SCORED,22,,,,1.0,992.0000,20,318,0,0,true,0,false,1.971
+hue-40-5d,Huế,40,5,GREEDY_SCORED,23,,,,1.0,992.0000,20,318,0,0,true,0,false,1.425
+hue-40-5d,Huế,40,5,GREEDY_SCORED,24,,,,1.0,992.0000,20,318,0,0,true,0,false,1.321
+hue-40-5d,Huế,40,5,GREEDY_SCORED,25,,,,1.0,992.0000,20,318,0,0,true,0,false,2.150
+hue-40-5d,Huế,40,5,GREEDY_SCORED,26,,,,1.0,992.0000,20,318,0,0,true,0,false,2.128
+hue-40-5d,Huế,40,5,GREEDY_SCORED,27,,,,1.0,992.0000,20,318,0,0,true,0,false,1.397
+hue-40-5d,Huế,40,5,GREEDY_SCORED,28,,,,1.0,992.0000,20,318,0,0,true,0,false,1.384
+hue-40-5d,Huế,40,5,GREEDY_SCORED,29,,,,1.0,992.0000,20,318,0,0,true,0,false,1.211
+hue-40-5d,Huế,40,5,GREEDY_SCORED,30,,,,1.0,992.0000,20,318,0,0,true,0,false,2.065
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,1,,,,1.0,211.0000,4,49,0,0,true,0,false,0.093
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,2,,,,1.0,211.0000,4,49,0,0,true,0,false,0.070
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,3,,,,1.0,211.0000,4,49,0,0,true,0,false,0.063
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,4,,,,1.0,211.0000,4,49,0,0,true,0,false,0.124
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,5,,,,1.0,211.0000,4,49,0,0,true,0,false,0.080
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,6,,,,1.0,211.0000,4,49,0,0,true,0,false,0.069
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,7,,,,1.0,211.0000,4,49,0,0,true,0,false,0.139
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,8,,,,1.0,211.0000,4,49,0,0,true,0,false,0.081
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,9,,,,1.0,211.0000,4,49,0,0,true,0,false,0.075
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,10,,,,1.0,211.0000,4,49,0,0,true,0,false,0.080
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,11,,,,1.0,211.0000,4,49,0,0,true,0,false,0.129
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,12,,,,1.0,211.0000,4,49,0,0,true,0,false,0.072
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,13,,,,1.0,211.0000,4,49,0,0,true,0,false,0.073
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,14,,,,1.0,211.0000,4,49,0,0,true,0,false,0.137
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,15,,,,1.0,211.0000,4,49,0,0,true,0,false,0.086
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,16,,,,1.0,211.0000,4,49,0,0,true,0,false,0.069
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,17,,,,1.0,211.0000,4,49,0,0,true,0,false,0.087
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,18,,,,1.0,211.0000,4,49,0,0,true,0,false,0.121
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,19,,,,1.0,211.0000,4,49,0,0,true,0,false,0.078
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,20,,,,1.0,211.0000,4,49,0,0,true,0,false,0.079
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,21,,,,1.0,211.0000,4,49,0,0,true,0,false,0.059
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,22,,,,1.0,211.0000,4,49,0,0,true,0,false,0.116
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,23,,,,1.0,211.0000,4,49,0,0,true,0,false,0.069
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,24,,,,1.0,211.0000,4,49,0,0,true,0,false,0.065
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,25,,,,1.0,211.0000,4,49,0,0,true,0,false,0.059
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,26,,,,1.0,211.0000,4,49,0,0,true,0,false,0.047
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,27,,,,1.0,211.0000,4,49,0,0,true,0,false,0.069
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,28,,,,1.0,211.0000,4,49,0,0,true,0,false,0.118
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,29,,,,1.0,211.0000,4,49,0,0,true,0,false,0.101
+ho-chi-minh-10-1d,Hồ Chí Minh,10,1,GREEDY_SCORED,30,,,,1.0,211.0000,4,49,0,0,true,0,false,0.066
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,1,,,,1.0,565.0000,12,165,0,0,true,0,false,0.566
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,2,,,,1.0,565.0000,12,165,0,0,true,0,false,0.495
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,3,,,,1.0,565.0000,12,165,0,0,true,0,false,0.813
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,4,,,,1.0,565.0000,12,165,0,0,true,0,false,0.838
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,5,,,,1.0,565.0000,12,165,0,0,true,0,false,0.446
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,6,,,,1.0,565.0000,12,165,0,0,true,0,false,0.315
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,7,,,,1.0,565.0000,12,165,0,0,true,0,false,0.870
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,8,,,,1.0,565.0000,12,165,0,0,true,0,false,0.367
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,9,,,,1.0,565.0000,12,165,0,0,true,0,false,0.361
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,10,,,,1.0,565.0000,12,165,0,0,true,0,false,0.655
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,11,,,,1.0,565.0000,12,165,0,0,true,0,false,0.436
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,12,,,,1.0,565.0000,12,165,0,0,true,0,false,0.418
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,13,,,,1.0,565.0000,12,165,0,0,true,0,false,0.340
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,14,,,,1.0,565.0000,12,165,0,0,true,0,false,0.401
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,15,,,,1.0,565.0000,12,165,0,0,true,0,false,0.664
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,16,,,,1.0,565.0000,12,165,0,0,true,0,false,0.668
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,17,,,,1.0,565.0000,12,165,0,0,true,0,false,0.493
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,18,,,,1.0,565.0000,12,165,0,0,true,0,false,0.338
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,19,,,,1.0,565.0000,12,165,0,0,true,0,false,0.594
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,20,,,,1.0,565.0000,12,165,0,0,true,0,false,0.615
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,21,,,,1.0,565.0000,12,165,0,0,true,0,false,0.549
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,22,,,,1.0,565.0000,12,165,0,0,true,0,false,0.452
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,23,,,,1.0,565.0000,12,165,0,0,true,0,false,0.256
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,24,,,,1.0,565.0000,12,165,0,0,true,0,false,0.659
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,25,,,,1.0,565.0000,12,165,0,0,true,0,false,0.648
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,26,,,,1.0,565.0000,12,165,0,0,true,0,false,0.602
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,27,,,,1.0,565.0000,12,165,0,0,true,0,false,0.380
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,28,,,,1.0,565.0000,12,165,0,0,true,0,false,0.250
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,29,,,,1.0,565.0000,12,165,0,0,true,0,false,0.691
+ho-chi-minh-20-3d,Hồ Chí Minh,20,3,GREEDY_SCORED,30,,,,1.0,565.0000,12,165,0,0,true,0,false,0.629
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,1,,,,1.0,888.0000,20,267,0,0,true,0,false,2.264
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,2,,,,1.0,888.0000,20,267,0,0,true,0,false,1.533
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,3,,,,1.0,888.0000,20,267,0,0,true,0,false,2.111
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,4,,,,1.0,888.0000,20,267,0,0,true,0,false,2.489
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,5,,,,1.0,888.0000,20,267,0,0,true,0,false,1.548
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,6,,,,1.0,888.0000,20,267,0,0,true,0,false,2.341
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,7,,,,1.0,888.0000,20,267,0,0,true,0,false,2.149
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,8,,,,1.0,888.0000,20,267,0,0,true,0,false,1.589
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,9,,,,1.0,888.0000,20,267,0,0,true,0,false,1.597
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,10,,,,1.0,888.0000,20,267,0,0,true,0,false,1.592
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,11,,,,1.0,888.0000,20,267,0,0,true,0,false,1.590
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,12,,,,1.0,888.0000,20,267,0,0,true,0,false,1.715
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,13,,,,1.0,888.0000,20,267,0,0,true,0,false,2.440
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,14,,,,1.0,888.0000,20,267,0,0,true,0,false,1.718
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,15,,,,1.0,888.0000,20,267,0,0,true,0,false,1.669
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,16,,,,1.0,888.0000,20,267,0,0,true,0,false,1.466
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,17,,,,1.0,888.0000,20,267,0,0,true,0,false,2.355
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,18,,,,1.0,888.0000,20,267,0,0,true,0,false,1.664
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,19,,,,1.0,888.0000,20,267,0,0,true,0,false,1.571
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,20,,,,1.0,888.0000,20,267,0,0,true,0,false,1.944
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,21,,,,1.0,888.0000,20,267,0,0,true,0,false,1.658
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,22,,,,1.0,888.0000,20,267,0,0,true,0,false,1.557
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,23,,,,1.0,888.0000,20,267,0,0,true,0,false,2.352
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,24,,,,1.0,888.0000,20,267,0,0,true,0,false,2.065
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,25,,,,1.0,888.0000,20,267,0,0,true,0,false,1.566
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,26,,,,1.0,888.0000,20,267,0,0,true,0,false,1.528
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,27,,,,1.0,888.0000,20,267,0,0,true,0,false,2.576
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,28,,,,1.0,888.0000,20,267,0,0,true,0,false,1.651
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,29,,,,1.0,888.0000,20,267,0,0,true,0,false,1.661
+ho-chi-minh-40-5d,Hồ Chí Minh,40,5,GREEDY_SCORED,30,,,,1.0,888.0000,20,267,0,0,true,0,false,1.651
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,1,,,,1.0,159.0000,4,86,0,0,true,0,false,0.125
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,2,,,,1.0,159.0000,4,86,0,0,true,0,false,0.104
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,3,,,,1.0,159.0000,4,86,0,0,true,0,false,0.115
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,4,,,,1.0,159.0000,4,86,0,0,true,0,false,0.142
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,5,,,,1.0,159.0000,4,86,0,0,true,0,false,0.071
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,6,,,,1.0,159.0000,4,86,0,0,true,0,false,0.063
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,7,,,,1.0,159.0000,4,86,0,0,true,0,false,0.052
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,8,,,,1.0,159.0000,4,86,0,0,true,0,false,0.060
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,9,,,,1.0,159.0000,4,86,0,0,true,0,false,0.160
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,10,,,,1.0,159.0000,4,86,0,0,true,0,false,0.100
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,11,,,,1.0,159.0000,4,86,0,0,true,0,false,0.118
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,12,,,,1.0,159.0000,4,86,0,0,true,0,false,0.089
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,13,,,,1.0,159.0000,4,86,0,0,true,0,false,0.084
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,14,,,,1.0,159.0000,4,86,0,0,true,0,false,0.153
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,15,,,,1.0,159.0000,4,86,0,0,true,0,false,0.126
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,16,,,,1.0,159.0000,4,86,0,0,true,0,false,0.085
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,17,,,,1.0,159.0000,4,86,0,0,true,0,false,0.123
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,18,,,,1.0,159.0000,4,86,0,0,true,0,false,0.086
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,19,,,,1.0,159.0000,4,86,0,0,true,0,false,0.107
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,20,,,,1.0,159.0000,4,86,0,0,true,0,false,0.122
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,21,,,,1.0,159.0000,4,86,0,0,true,0,false,0.068
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,22,,,,1.0,159.0000,4,86,0,0,true,0,false,0.090
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,23,,,,1.0,159.0000,4,86,0,0,true,0,false,0.143
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,24,,,,1.0,159.0000,4,86,0,0,true,0,false,0.147
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,25,,,,1.0,159.0000,4,86,0,0,true,0,false,0.166
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,26,,,,1.0,159.0000,4,86,0,0,true,0,false,0.116
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,27,,,,1.0,159.0000,4,86,0,0,true,0,false,0.126
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,28,,,,1.0,159.0000,4,86,0,0,true,0,false,0.140
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,29,,,,1.0,159.0000,4,86,0,0,true,0,false,0.129
+da-lat-10-1d,Đà Lạt,10,1,GREEDY_SCORED,30,,,,1.0,159.0000,4,86,0,0,true,0,false,0.129
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,1,,,,1.0,443.0000,12,182,0,0,true,0,false,0.714
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,2,,,,1.0,443.0000,12,182,0,0,true,0,false,0.579
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,3,,,,1.0,443.0000,12,182,0,0,true,0,false,0.785
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,4,,,,1.0,443.0000,12,182,0,0,true,0,false,0.714
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,5,,,,1.0,443.0000,12,182,0,0,true,0,false,0.365
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,6,,,,1.0,443.0000,12,182,0,0,true,0,false,0.525
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,7,,,,1.0,443.0000,12,182,0,0,true,0,false,0.570
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,8,,,,1.0,443.0000,12,182,0,0,true,0,false,0.737
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,9,,,,1.0,443.0000,12,182,0,0,true,0,false,0.431
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,10,,,,1.0,443.0000,12,182,0,0,true,0,false,0.542
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,11,,,,1.0,443.0000,12,182,0,0,true,0,false,0.520
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,12,,,,1.0,443.0000,12,182,0,0,true,0,false,0.500
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,13,,,,1.0,443.0000,12,182,0,0,true,0,false,0.665
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,14,,,,1.0,443.0000,12,182,0,0,true,0,false,0.497
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,15,,,,1.0,443.0000,12,182,0,0,true,0,false,0.516
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,16,,,,1.0,443.0000,12,182,0,0,true,0,false,0.519
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,17,,,,1.0,443.0000,12,182,0,0,true,0,false,0.755
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,18,,,,1.0,443.0000,12,182,0,0,true,0,false,0.508
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,19,,,,1.0,443.0000,12,182,0,0,true,0,false,0.572
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,20,,,,1.0,443.0000,12,182,0,0,true,0,false,0.554
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,21,,,,1.0,443.0000,12,182,0,0,true,0,false,0.530
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,22,,,,1.0,443.0000,12,182,0,0,true,0,false,0.641
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,23,,,,1.0,443.0000,12,182,0,0,true,0,false,0.530
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,24,,,,1.0,443.0000,12,182,0,0,true,0,false,0.523
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,25,,,,1.0,443.0000,12,182,0,0,true,0,false,0.519
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,26,,,,1.0,443.0000,12,182,0,0,true,0,false,0.501
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,27,,,,1.0,443.0000,12,182,0,0,true,0,false,0.511
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,28,,,,1.0,443.0000,12,182,0,0,true,0,false,0.719
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,29,,,,1.0,443.0000,12,182,0,0,true,0,false,0.482
+da-lat-20-3d,Đà Lạt,20,3,GREEDY_SCORED,30,,,,1.0,443.0000,12,182,0,0,true,0,false,0.500
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,1,,,,1.0,618.0000,20,392,0,0,true,0,false,0.991
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,2,,,,1.0,618.0000,20,392,0,0,true,0,false,1.511
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,3,,,,1.0,618.0000,20,392,0,0,true,0,false,1.029
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,4,,,,1.0,618.0000,20,392,0,0,true,0,false,1.030
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,5,,,,1.0,618.0000,20,392,0,0,true,0,false,0.899
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,6,,,,1.0,618.0000,20,392,0,0,true,0,false,0.969
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,7,,,,1.0,618.0000,20,392,0,0,true,0,false,1.002
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,8,,,,1.0,618.0000,20,392,0,0,true,0,false,1.493
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,9,,,,1.0,618.0000,20,392,0,0,true,0,false,0.978
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,10,,,,1.0,618.0000,20,392,0,0,true,0,false,0.972
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,11,,,,1.0,618.0000,20,392,0,0,true,0,false,0.992
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,12,,,,1.0,618.0000,20,392,0,0,true,0,false,0.909
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,13,,,,1.0,618.0000,20,392,0,0,true,0,false,1.470
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,14,,,,1.0,618.0000,20,392,0,0,true,0,false,1.005
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,15,,,,1.0,618.0000,20,392,0,0,true,0,false,1.008
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,16,,,,1.0,618.0000,20,392,0,0,true,0,false,0.974
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,17,,,,1.0,618.0000,20,392,0,0,true,0,false,2.413
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,18,,,,1.0,618.0000,20,392,0,0,true,0,false,2.454
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,19,,,,1.0,618.0000,20,392,0,0,true,0,false,2.326
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,20,,,,1.0,618.0000,20,392,0,0,true,0,false,2.711
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,21,,,,1.0,618.0000,20,392,0,0,true,0,false,1.105
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,22,,,,1.0,618.0000,20,392,0,0,true,0,false,1.109
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,23,,,,1.0,618.0000,20,392,0,0,true,0,false,0.713
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,24,,,,1.0,618.0000,20,392,0,0,true,0,false,1.312
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,25,,,,1.0,618.0000,20,392,0,0,true,0,false,0.832
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,26,,,,1.0,618.0000,20,392,0,0,true,0,false,1.220
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,27,,,,1.0,618.0000,20,392,0,0,true,0,false,1.213
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,28,,,,1.0,618.0000,20,392,0,0,true,0,false,0.807
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,29,,,,1.0,618.0000,20,392,0,0,true,0,false,1.305
+da-lat-40-5d,Đà Lạt,25,5,GREEDY_SCORED,30,,,,1.0,618.0000,20,392,0,0,true,0,false,1.075
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,1,,,,1.0,243.0000,4,47,0,0,true,0,false,0.058
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,2,,,,1.0,243.0000,4,47,0,0,true,0,false,0.057
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,3,,,,1.0,243.0000,4,47,0,0,true,0,false,0.072
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,4,,,,1.0,243.0000,4,47,0,0,true,0,false,0.070
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,5,,,,1.0,243.0000,4,47,0,0,true,0,false,0.070
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,6,,,,1.0,243.0000,4,47,0,0,true,0,false,0.069
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,7,,,,1.0,243.0000,4,47,0,0,true,0,false,0.064
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,8,,,,1.0,243.0000,4,47,0,0,true,0,false,0.061
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,9,,,,1.0,243.0000,4,47,0,0,true,0,false,0.071
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,10,,,,1.0,243.0000,4,47,0,0,true,0,false,0.101
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,11,,,,1.0,243.0000,4,47,0,0,true,0,false,0.078
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,12,,,,1.0,243.0000,4,47,0,0,true,0,false,0.075
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,13,,,,1.0,243.0000,4,47,0,0,true,0,false,0.070
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,14,,,,1.0,243.0000,4,47,0,0,true,0,false,0.078
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,15,,,,1.0,243.0000,4,47,0,0,true,0,false,0.078
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,16,,,,1.0,243.0000,4,47,0,0,true,0,false,0.075
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,17,,,,1.0,243.0000,4,47,0,0,true,0,false,0.056
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,18,,,,1.0,243.0000,4,47,0,0,true,0,false,0.058
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,19,,,,1.0,243.0000,4,47,0,0,true,0,false,0.097
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,20,,,,1.0,243.0000,4,47,0,0,true,0,false,0.072
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,21,,,,1.0,243.0000,4,47,0,0,true,0,false,0.073
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,22,,,,1.0,243.0000,4,47,0,0,true,0,false,0.050
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,23,,,,1.0,243.0000,4,47,0,0,true,0,false,0.050
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,24,,,,1.0,243.0000,4,47,0,0,true,0,false,0.097
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,25,,,,1.0,243.0000,4,47,0,0,true,0,false,0.098
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,26,,,,1.0,243.0000,4,47,0,0,true,0,false,0.066
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,27,,,,1.0,243.0000,4,47,0,0,true,0,false,0.069
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,28,,,,1.0,243.0000,4,47,0,0,true,0,false,0.048
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,29,,,,1.0,243.0000,4,47,0,0,true,0,false,0.047
+ha-noi-08-1d,Hà Nội,8,1,GREEDY_SCORED,30,,,,1.0,243.0000,4,47,0,0,true,0,false,0.087
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,1,,,,1.0,435.0000,8,150,0,0,true,0,false,0.192
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,2,,,,1.0,435.0000,8,150,0,0,true,0,false,0.152
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,3,,,,1.0,435.0000,8,150,0,0,true,0,false,0.148
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,4,,,,1.0,435.0000,8,150,0,0,true,0,false,0.159
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,5,,,,1.0,435.0000,8,150,0,0,true,0,false,0.128
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,6,,,,1.0,435.0000,8,150,0,0,true,0,false,0.138
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,7,,,,1.0,435.0000,8,150,0,0,true,0,false,0.169
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,8,,,,1.0,435.0000,8,150,0,0,true,0,false,0.192
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,9,,,,1.0,435.0000,8,150,0,0,true,0,false,0.126
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,10,,,,1.0,435.0000,8,150,0,0,true,0,false,0.123
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,11,,,,1.0,435.0000,8,150,0,0,true,0,false,0.169
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,12,,,,1.0,435.0000,8,150,0,0,true,0,false,0.112
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,13,,,,1.0,435.0000,8,150,0,0,true,0,false,0.113
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,14,,,,1.0,435.0000,8,150,0,0,true,0,false,0.180
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,15,,,,1.0,435.0000,8,150,0,0,true,0,false,0.172
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,16,,,,1.0,435.0000,8,150,0,0,true,0,false,0.131
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,17,,,,1.0,435.0000,8,150,0,0,true,0,false,0.118
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,18,,,,1.0,435.0000,8,150,0,0,true,0,false,0.108
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,19,,,,1.0,435.0000,8,150,0,0,true,0,false,0.186
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,20,,,,1.0,435.0000,8,150,0,0,true,0,false,0.126
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,21,,,,1.0,435.0000,8,150,0,0,true,0,false,0.190
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,22,,,,1.0,435.0000,8,150,0,0,true,0,false,0.127
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,23,,,,1.0,435.0000,8,150,0,0,true,0,false,0.119
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,24,,,,1.0,435.0000,8,150,0,0,true,0,false,0.184
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,25,,,,1.0,435.0000,8,150,0,0,true,0,false,0.195
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,26,,,,1.0,435.0000,8,150,0,0,true,0,false,0.142
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,27,,,,1.0,435.0000,8,150,0,0,true,0,false,0.140
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,28,,,,1.0,435.0000,8,150,0,0,true,0,false,0.177
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,29,,,,1.0,435.0000,8,150,0,0,true,0,false,0.171
+ha-noi-08-2d,Hà Nội,8,2,GREEDY_SCORED,30,,,,1.0,435.0000,8,150,0,0,true,0,false,0.182
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,1,,,,1.0,179.0000,4,51,0,0,true,0,false,0.112
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,2,,,,1.0,179.0000,4,51,0,0,true,0,false,0.085
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,3,,,,1.0,179.0000,4,51,0,0,true,0,false,0.057
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,4,,,,1.0,179.0000,4,51,0,0,true,0,false,0.098
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,5,,,,1.0,179.0000,4,51,0,0,true,0,false,0.054
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,6,,,,1.0,179.0000,4,51,0,0,true,0,false,0.093
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,7,,,,1.0,179.0000,4,51,0,0,true,0,false,0.048
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,8,,,,1.0,179.0000,4,51,0,0,true,0,false,0.091
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,9,,,,1.0,179.0000,4,51,0,0,true,0,false,0.088
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,10,,,,1.0,179.0000,4,51,0,0,true,0,false,0.062
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,11,,,,1.0,179.0000,4,51,0,0,true,0,false,0.045
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,12,,,,1.0,179.0000,4,51,0,0,true,0,false,0.099
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,13,,,,1.0,179.0000,4,51,0,0,true,0,false,0.105
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,14,,,,1.0,179.0000,4,51,0,0,true,0,false,0.071
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,15,,,,1.0,179.0000,4,51,0,0,true,0,false,0.057
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,16,,,,1.0,179.0000,4,51,0,0,true,0,false,0.058
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,17,,,,1.0,179.0000,4,51,0,0,true,0,false,0.106
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,18,,,,1.0,179.0000,4,51,0,0,true,0,false,0.064
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,19,,,,1.0,179.0000,4,51,0,0,true,0,false,0.071
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,20,,,,1.0,179.0000,4,51,0,0,true,0,false,0.109
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,21,,,,1.0,179.0000,4,51,0,0,true,0,false,0.101
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,22,,,,1.0,179.0000,4,51,0,0,true,0,false,0.080
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,23,,,,1.0,179.0000,4,51,0,0,true,0,false,0.047
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,24,,,,1.0,179.0000,4,51,0,0,true,0,false,0.055
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,25,,,,1.0,179.0000,4,51,0,0,true,0,false,0.102
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,26,,,,1.0,179.0000,4,51,0,0,true,0,false,0.069
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,27,,,,1.0,179.0000,4,51,0,0,true,0,false,0.124
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,28,,,,1.0,179.0000,4,51,0,0,true,0,false,0.071
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,29,,,,1.0,179.0000,4,51,0,0,true,0,false,0.061
+da-nang-08-1d,Đà Nẵng,8,1,GREEDY_SCORED,30,,,,1.0,179.0000,4,51,0,0,true,0,false,0.063
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,1,,,,1.0,238.0000,7,187,0,0,true,0,false,0.179
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,2,,,,1.0,238.0000,7,187,0,0,true,0,false,0.113
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,3,,,,1.0,238.0000,7,187,0,0,true,0,false,0.216
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,4,,,,1.0,238.0000,7,187,0,0,true,0,false,0.128
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,5,,,,1.0,238.0000,7,187,0,0,true,0,false,0.110
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,6,,,,1.0,238.0000,7,187,0,0,true,0,false,0.183
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,7,,,,1.0,238.0000,7,187,0,0,true,0,false,0.127
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,8,,,,1.0,238.0000,7,187,0,0,true,0,false,0.116
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,9,,,,1.0,238.0000,7,187,0,0,true,0,false,0.189
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,10,,,,1.0,238.0000,7,187,0,0,true,0,false,0.158
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,11,,,,1.0,238.0000,7,187,0,0,true,0,false,0.144
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,12,,,,1.0,238.0000,7,187,0,0,true,0,false,0.153
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,13,,,,1.0,238.0000,7,187,0,0,true,0,false,0.160
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,14,,,,1.0,238.0000,7,187,0,0,true,0,false,0.142
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,15,,,,1.0,238.0000,7,187,0,0,true,0,false,0.155
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,16,,,,1.0,238.0000,7,187,0,0,true,0,false,0.183
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,17,,,,1.0,238.0000,7,187,0,0,true,0,false,0.130
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,18,,,,1.0,238.0000,7,187,0,0,true,0,false,0.158
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,19,,,,1.0,238.0000,7,187,0,0,true,0,false,0.170
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,20,,,,1.0,238.0000,7,187,0,0,true,0,false,0.132
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,21,,,,1.0,238.0000,7,187,0,0,true,0,false,0.225
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,22,,,,1.0,238.0000,7,187,0,0,true,0,false,0.126
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,23,,,,1.0,238.0000,7,187,0,0,true,0,false,0.202
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,24,,,,1.0,238.0000,7,187,0,0,true,0,false,0.143
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,25,,,,1.0,238.0000,7,187,0,0,true,0,false,0.123
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,26,,,,1.0,238.0000,7,187,0,0,true,0,false,0.092
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,27,,,,1.0,238.0000,7,187,0,0,true,0,false,0.210
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,28,,,,1.0,238.0000,7,187,0,0,true,0,false,0.195
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,29,,,,1.0,238.0000,7,187,0,0,true,0,false,0.131
+da-nang-08-2d,Đà Nẵng,8,2,GREEDY_SCORED,30,,,,1.0,238.0000,7,187,0,0,true,0,false,0.134
+hue-08-1d,Huế,8,1,GREEDY_SCORED,1,,,,1.0,242.0000,4,38,0,0,true,0,false,0.061
+hue-08-1d,Huế,8,1,GREEDY_SCORED,2,,,,1.0,242.0000,4,38,0,0,true,0,false,0.050
+hue-08-1d,Huế,8,1,GREEDY_SCORED,3,,,,1.0,242.0000,4,38,0,0,true,0,false,0.105
+hue-08-1d,Huế,8,1,GREEDY_SCORED,4,,,,1.0,242.0000,4,38,0,0,true,0,false,0.065
+hue-08-1d,Huế,8,1,GREEDY_SCORED,5,,,,1.0,242.0000,4,38,0,0,true,0,false,0.113
+hue-08-1d,Huế,8,1,GREEDY_SCORED,6,,,,1.0,242.0000,4,38,0,0,true,0,false,0.077
+hue-08-1d,Huế,8,1,GREEDY_SCORED,7,,,,1.0,242.0000,4,38,0,0,true,0,false,0.057
+hue-08-1d,Huế,8,1,GREEDY_SCORED,8,,,,1.0,242.0000,4,38,0,0,true,0,false,0.058
+hue-08-1d,Huế,8,1,GREEDY_SCORED,9,,,,1.0,242.0000,4,38,0,0,true,0,false,0.103
+hue-08-1d,Huế,8,1,GREEDY_SCORED,10,,,,1.0,242.0000,4,38,0,0,true,0,false,0.065
+hue-08-1d,Huế,8,1,GREEDY_SCORED,11,,,,1.0,242.0000,4,38,0,0,true,0,false,0.116
+hue-08-1d,Huế,8,1,GREEDY_SCORED,12,,,,1.0,242.0000,4,38,0,0,true,0,false,0.078
+hue-08-1d,Huế,8,1,GREEDY_SCORED,13,,,,1.0,242.0000,4,38,0,0,true,0,false,0.070
+hue-08-1d,Huế,8,1,GREEDY_SCORED,14,,,,1.0,242.0000,4,38,0,0,true,0,false,0.097
+hue-08-1d,Huế,8,1,GREEDY_SCORED,15,,,,1.0,242.0000,4,38,0,0,true,0,false,0.063
+hue-08-1d,Huế,8,1,GREEDY_SCORED,16,,,,1.0,242.0000,4,38,0,0,true,0,false,0.061
+hue-08-1d,Huế,8,1,GREEDY_SCORED,17,,,,1.0,242.0000,4,38,0,0,true,0,false,0.102
+hue-08-1d,Huế,8,1,GREEDY_SCORED,18,,,,1.0,242.0000,4,38,0,0,true,0,false,0.084
+hue-08-1d,Huế,8,1,GREEDY_SCORED,19,,,,1.0,242.0000,4,38,0,0,true,0,false,0.071
+hue-08-1d,Huế,8,1,GREEDY_SCORED,20,,,,1.0,242.0000,4,38,0,0,true,0,false,0.085
+hue-08-1d,Huế,8,1,GREEDY_SCORED,21,,,,1.0,242.0000,4,38,0,0,true,0,false,0.066
+hue-08-1d,Huế,8,1,GREEDY_SCORED,22,,,,1.0,242.0000,4,38,0,0,true,0,false,0.065
+hue-08-1d,Huế,8,1,GREEDY_SCORED,23,,,,1.0,242.0000,4,38,0,0,true,0,false,0.124
+hue-08-1d,Huế,8,1,GREEDY_SCORED,24,,,,1.0,242.0000,4,38,0,0,true,0,false,0.102
+hue-08-1d,Huế,8,1,GREEDY_SCORED,25,,,,1.0,242.0000,4,38,0,0,true,0,false,0.065
+hue-08-1d,Huế,8,1,GREEDY_SCORED,26,,,,1.0,242.0000,4,38,0,0,true,0,false,0.100
+hue-08-1d,Huế,8,1,GREEDY_SCORED,27,,,,1.0,242.0000,4,38,0,0,true,0,false,0.072
+hue-08-1d,Huế,8,1,GREEDY_SCORED,28,,,,1.0,242.0000,4,38,0,0,true,0,false,0.066
+hue-08-1d,Huế,8,1,GREEDY_SCORED,29,,,,1.0,242.0000,4,38,0,0,true,0,false,0.077
+hue-08-1d,Huế,8,1,GREEDY_SCORED,30,,,,1.0,242.0000,4,38,0,0,true,0,false,0.055
+hue-08-2d,Huế,8,2,GREEDY_SCORED,1,,,,1.0,451.0000,8,104,0,0,true,0,false,0.105
+hue-08-2d,Huế,8,2,GREEDY_SCORED,2,,,,1.0,451.0000,8,104,0,0,true,0,false,0.195
+hue-08-2d,Huế,8,2,GREEDY_SCORED,3,,,,1.0,451.0000,8,104,0,0,true,0,false,0.143
+hue-08-2d,Huế,8,2,GREEDY_SCORED,4,,,,1.0,451.0000,8,104,0,0,true,0,false,0.184
+hue-08-2d,Huế,8,2,GREEDY_SCORED,5,,,,1.0,451.0000,8,104,0,0,true,0,false,0.118
+hue-08-2d,Huế,8,2,GREEDY_SCORED,6,,,,1.0,451.0000,8,104,0,0,true,0,false,0.126
+hue-08-2d,Huế,8,2,GREEDY_SCORED,7,,,,1.0,451.0000,8,104,0,0,true,0,false,0.238
+hue-08-2d,Huế,8,2,GREEDY_SCORED,8,,,,1.0,451.0000,8,104,0,0,true,0,false,0.135
+hue-08-2d,Huế,8,2,GREEDY_SCORED,9,,,,1.0,451.0000,8,104,0,0,true,0,false,0.217
+hue-08-2d,Huế,8,2,GREEDY_SCORED,10,,,,1.0,451.0000,8,104,0,0,true,0,false,0.134
+hue-08-2d,Huế,8,2,GREEDY_SCORED,11,,,,1.0,451.0000,8,104,0,0,true,0,false,0.118
+hue-08-2d,Huế,8,2,GREEDY_SCORED,12,,,,1.0,451.0000,8,104,0,0,true,0,false,0.163
+hue-08-2d,Huế,8,2,GREEDY_SCORED,13,,,,1.0,451.0000,8,104,0,0,true,0,false,0.164
+hue-08-2d,Huế,8,2,GREEDY_SCORED,14,,,,1.0,451.0000,8,104,0,0,true,0,false,0.219
+hue-08-2d,Huế,8,2,GREEDY_SCORED,15,,,,1.0,451.0000,8,104,0,0,true,0,false,0.160
+hue-08-2d,Huế,8,2,GREEDY_SCORED,16,,,,1.0,451.0000,8,104,0,0,true,0,false,0.122
+hue-08-2d,Huế,8,2,GREEDY_SCORED,17,,,,1.0,451.0000,8,104,0,0,true,0,false,0.149
+hue-08-2d,Huế,8,2,GREEDY_SCORED,18,,,,1.0,451.0000,8,104,0,0,true,0,false,0.146
+hue-08-2d,Huế,8,2,GREEDY_SCORED,19,,,,1.0,451.0000,8,104,0,0,true,0,false,0.188
+hue-08-2d,Huế,8,2,GREEDY_SCORED,20,,,,1.0,451.0000,8,104,0,0,true,0,false,0.110
+hue-08-2d,Huế,8,2,GREEDY_SCORED,21,,,,1.0,451.0000,8,104,0,0,true,0,false,0.122
+hue-08-2d,Huế,8,2,GREEDY_SCORED,22,,,,1.0,451.0000,8,104,0,0,true,0,false,0.140
+hue-08-2d,Huế,8,2,GREEDY_SCORED,23,,,,1.0,451.0000,8,104,0,0,true,0,false,0.133
+hue-08-2d,Huế,8,2,GREEDY_SCORED,24,,,,1.0,451.0000,8,104,0,0,true,0,false,0.218
+hue-08-2d,Huế,8,2,GREEDY_SCORED,25,,,,1.0,451.0000,8,104,0,0,true,0,false,0.136
+hue-08-2d,Huế,8,2,GREEDY_SCORED,26,,,,1.0,451.0000,8,104,0,0,true,0,false,0.144
+hue-08-2d,Huế,8,2,GREEDY_SCORED,27,,,,1.0,451.0000,8,104,0,0,true,0,false,0.143
+hue-08-2d,Huế,8,2,GREEDY_SCORED,28,,,,1.0,451.0000,8,104,0,0,true,0,false,0.078
+hue-08-2d,Huế,8,2,GREEDY_SCORED,29,,,,1.0,451.0000,8,104,0,0,true,0,false,0.224
+hue-08-2d,Huế,8,2,GREEDY_SCORED,30,,,,1.0,451.0000,8,104,0,0,true,0,false,0.131
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,1,,,,1.0,211.0000,4,49,0,0,true,0,false,0.092
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,2,,,,1.0,211.0000,4,49,0,0,true,0,false,0.075
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,3,,,,1.0,211.0000,4,49,0,0,true,0,false,0.066
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,4,,,,1.0,211.0000,4,49,0,0,true,0,false,0.068
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,5,,,,1.0,211.0000,4,49,0,0,true,0,false,0.069
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,6,,,,1.0,211.0000,4,49,0,0,true,0,false,0.051
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,7,,,,1.0,211.0000,4,49,0,0,true,0,false,0.057
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,8,,,,1.0,211.0000,4,49,0,0,true,0,false,0.053
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,9,,,,1.0,211.0000,4,49,0,0,true,0,false,0.049
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,10,,,,1.0,211.0000,4,49,0,0,true,0,false,0.098
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,11,,,,1.0,211.0000,4,49,0,0,true,0,false,0.055
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,12,,,,1.0,211.0000,4,49,0,0,true,0,false,0.058
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,13,,,,1.0,211.0000,4,49,0,0,true,0,false,0.073
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,14,,,,1.0,211.0000,4,49,0,0,true,0,false,0.055
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,15,,,,1.0,211.0000,4,49,0,0,true,0,false,0.061
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,16,,,,1.0,211.0000,4,49,0,0,true,0,false,0.117
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,17,,,,1.0,211.0000,4,49,0,0,true,0,false,0.074
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,18,,,,1.0,211.0000,4,49,0,0,true,0,false,0.070
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,19,,,,1.0,211.0000,4,49,0,0,true,0,false,0.064
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,20,,,,1.0,211.0000,4,49,0,0,true,0,false,0.077
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,21,,,,1.0,211.0000,4,49,0,0,true,0,false,0.076
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,22,,,,1.0,211.0000,4,49,0,0,true,0,false,0.076
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,23,,,,1.0,211.0000,4,49,0,0,true,0,false,0.108
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,24,,,,1.0,211.0000,4,49,0,0,true,0,false,0.072
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,25,,,,1.0,211.0000,4,49,0,0,true,0,false,0.077
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,26,,,,1.0,211.0000,4,49,0,0,true,0,false,0.065
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,27,,,,1.0,211.0000,4,49,0,0,true,0,false,0.066
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,28,,,,1.0,211.0000,4,49,0,0,true,0,false,0.149
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,29,,,,1.0,211.0000,4,49,0,0,true,0,false,0.076
+ho-chi-minh-08-1d,Hồ Chí Minh,8,1,GREEDY_SCORED,30,,,,1.0,211.0000,4,49,0,0,true,0,false,0.073
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,1,,,,1.0,393.0000,8,87,0,0,true,0,false,0.121
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,2,,,,1.0,393.0000,8,87,0,0,true,0,false,0.088
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,3,,,,1.0,393.0000,8,87,0,0,true,0,false,0.101
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,4,,,,1.0,393.0000,8,87,0,0,true,0,false,0.170
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,5,,,,1.0,393.0000,8,87,0,0,true,0,false,0.089
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,6,,,,1.0,393.0000,8,87,0,0,true,0,false,0.099
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,7,,,,1.0,393.0000,8,87,0,0,true,0,false,0.091
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,8,,,,1.0,393.0000,8,87,0,0,true,0,false,0.072
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,9,,,,1.0,393.0000,8,87,0,0,true,0,false,0.072
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,10,,,,1.0,393.0000,8,87,0,0,true,0,false,0.069
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,11,,,,1.0,393.0000,8,87,0,0,true,0,false,0.072
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,12,,,,1.0,393.0000,8,87,0,0,true,0,false,0.080
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,13,,,,1.0,393.0000,8,87,0,0,true,0,false,0.077
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,14,,,,1.0,393.0000,8,87,0,0,true,0,false,0.144
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,15,,,,1.0,393.0000,8,87,0,0,true,0,false,0.064
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,16,,,,1.0,393.0000,8,87,0,0,true,0,false,0.093
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,17,,,,1.0,393.0000,8,87,0,0,true,0,false,0.075
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,18,,,,1.0,393.0000,8,87,0,0,true,0,false,0.067
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,19,,,,1.0,393.0000,8,87,0,0,true,0,false,0.144
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,20,,,,1.0,393.0000,8,87,0,0,true,0,false,0.105
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,21,,,,1.0,393.0000,8,87,0,0,true,0,false,0.083
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,22,,,,1.0,393.0000,8,87,0,0,true,0,false,0.081
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,23,,,,1.0,393.0000,8,87,0,0,true,0,false,0.111
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,24,,,,1.0,393.0000,8,87,0,0,true,0,false,0.095
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,25,,,,1.0,393.0000,8,87,0,0,true,0,false,0.091
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,26,,,,1.0,393.0000,8,87,0,0,true,0,false,0.138
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,27,,,,1.0,393.0000,8,87,0,0,true,0,false,0.096
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,28,,,,1.0,393.0000,8,87,0,0,true,0,false,0.090
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,29,,,,1.0,393.0000,8,87,0,0,true,0,false,0.093
+ho-chi-minh-08-2d,Hồ Chí Minh,8,2,GREEDY_SCORED,30,,,,1.0,393.0000,8,87,0,0,true,0,false,0.139
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,1,,,,1.0,159.0000,4,86,0,0,true,0,false,0.062
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,2,,,,1.0,159.0000,4,86,0,0,true,0,false,0.063
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,3,,,,1.0,159.0000,4,86,0,0,true,0,false,0.060
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,4,,,,1.0,159.0000,4,86,0,0,true,0,false,0.042
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,5,,,,1.0,159.0000,4,86,0,0,true,0,false,0.047
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,6,,,,1.0,159.0000,4,86,0,0,true,0,false,0.052
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,7,,,,1.0,159.0000,4,86,0,0,true,0,false,0.041
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,8,,,,1.0,159.0000,4,86,0,0,true,0,false,0.083
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,9,,,,1.0,159.0000,4,86,0,0,true,0,false,0.044
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,10,,,,1.0,159.0000,4,86,0,0,true,0,false,0.048
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,11,,,,1.0,159.0000,4,86,0,0,true,0,false,0.044
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,12,,,,1.0,159.0000,4,86,0,0,true,0,false,0.045
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,13,,,,1.0,159.0000,4,86,0,0,true,0,false,0.042
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,14,,,,1.0,159.0000,4,86,0,0,true,0,false,0.041
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,15,,,,1.0,159.0000,4,86,0,0,true,0,false,0.042
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,16,,,,1.0,159.0000,4,86,0,0,true,0,false,0.082
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,17,,,,1.0,159.0000,4,86,0,0,true,0,false,0.054
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,18,,,,1.0,159.0000,4,86,0,0,true,0,false,0.045
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,19,,,,1.0,159.0000,4,86,0,0,true,0,false,0.041
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,20,,,,1.0,159.0000,4,86,0,0,true,0,false,0.044
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,21,,,,1.0,159.0000,4,86,0,0,true,0,false,0.050
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,22,,,,1.0,159.0000,4,86,0,0,true,0,false,0.043
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,23,,,,1.0,159.0000,4,86,0,0,true,0,false,0.085
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,24,,,,1.0,159.0000,4,86,0,0,true,0,false,0.045
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,25,,,,1.0,159.0000,4,86,0,0,true,0,false,0.048
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,26,,,,1.0,159.0000,4,86,0,0,true,0,false,0.046
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,27,,,,1.0,159.0000,4,86,0,0,true,0,false,0.041
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,28,,,,1.0,159.0000,4,86,0,0,true,0,false,0.046
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,29,,,,1.0,159.0000,4,86,0,0,true,0,false,0.044
+da-lat-08-1d,Đà Lạt,8,1,GREEDY_SCORED,30,,,,1.0,159.0000,4,86,0,0,true,0,false,0.044
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,1,,,,1.0,278.0000,8,187,0,0,true,0,false,0.142
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,2,,,,1.0,278.0000,8,187,0,0,true,0,false,0.090
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,3,,,,1.0,278.0000,8,187,0,0,true,0,false,0.084
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,4,,,,1.0,278.0000,8,187,0,0,true,0,false,0.075
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,5,,,,1.0,278.0000,8,187,0,0,true,0,false,0.080
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,6,,,,1.0,278.0000,8,187,0,0,true,0,false,0.081
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,7,,,,1.0,278.0000,8,187,0,0,true,0,false,0.076
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,8,,,,1.0,278.0000,8,187,0,0,true,0,false,0.138
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,9,,,,1.0,278.0000,8,187,0,0,true,0,false,0.076
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,10,,,,1.0,278.0000,8,187,0,0,true,0,false,0.086
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,11,,,,1.0,278.0000,8,187,0,0,true,0,false,0.084
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,12,,,,1.0,278.0000,8,187,0,0,true,0,false,0.077
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,13,,,,1.0,278.0000,8,187,0,0,true,0,false,0.088
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,14,,,,1.0,278.0000,8,187,0,0,true,0,false,0.083
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,15,,,,1.0,278.0000,8,187,0,0,true,0,false,0.144
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,16,,,,1.0,278.0000,8,187,0,0,true,0,false,0.075
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,17,,,,1.0,278.0000,8,187,0,0,true,0,false,0.078
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,18,,,,1.0,278.0000,8,187,0,0,true,0,false,0.080
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,19,,,,1.0,278.0000,8,187,0,0,true,0,false,0.080
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,20,,,,1.0,278.0000,8,187,0,0,true,0,false,0.070
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,21,,,,1.0,278.0000,8,187,0,0,true,0,false,0.140
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,22,,,,1.0,278.0000,8,187,0,0,true,0,false,0.079
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,23,,,,1.0,278.0000,8,187,0,0,true,0,false,0.078
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,24,,,,1.0,278.0000,8,187,0,0,true,0,false,0.070
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,25,,,,1.0,278.0000,8,187,0,0,true,0,false,0.085
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,26,,,,1.0,278.0000,8,187,0,0,true,0,false,0.078
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,27,,,,1.0,278.0000,8,187,0,0,true,0,false,0.074
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,28,,,,1.0,278.0000,8,187,0,0,true,0,false,0.140
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,29,,,,1.0,278.0000,8,187,0,0,true,0,false,0.074
+da-lat-08-2d,Đà Lạt,8,2,GREEDY_SCORED,30,,,,1.0,278.0000,8,187,0,0,true,0,false,0.081
