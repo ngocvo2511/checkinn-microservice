@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="410" viewBox="0 0 780 410" font-family="system-ui, sans-serif">
+<rect width="780" height="410" fill="#ffffff"/><text x="16" y="26" font-size="16" font-weight="600" fill="#191919">Kém nghiệm tốt nhất từng biết bao nhiêu</text>
+<text x="16" y="46" font-size="12" fill="#666666">Cấu hình của dịch vụ, đơn vị mục tiêu, trung bình 30 hạt giống; càng gần 0 càng tốt</text>
+<circle cx="255" cy="64" r="5" fill="#f47230"/><text x="265" y="68" font-size="12" fill="#666666">Greedy</text>
+<circle cx="425" cy="64" r="5" fill="#2a9d6e"/><text x="435" y="68" font-size="12" fill="#666666">Tìm kiếm cục bộ</text>
+<circle cx="595" cy="64" r="5" fill="#257de0"/><text x="605" y="68" font-size="12" fill="#666666">GA có nghiệm Greedy</text>
+<line x1="250.0" y1="84" x2="250.0" y2="376" stroke="#e7e7e7"/><text x="250.0" y="392" font-size="11" text-anchor="middle" fill="#666666">0</text>
+<line x1="326.7" y1="84" x2="326.7" y2="376" stroke="#e7e7e7"/><text x="326.7" y="392" font-size="11" text-anchor="middle" fill="#666666">20</text>
+<line x1="403.3" y1="84" x2="403.3" y2="376" stroke="#e7e7e7"/><text x="403.3" y="392" font-size="11" text-anchor="middle" fill="#666666">40</text>
+<line x1="480.0" y1="84" x2="480.0" y2="376" stroke="#e7e7e7"/><text x="480.0" y="392" font-size="11" text-anchor="middle" fill="#666666">60</text>
+<line x1="556.7" y1="84" x2="556.7" y2="376" stroke="#e7e7e7"/><text x="556.7" y="392" font-size="11" text-anchor="middle" fill="#666666">80</text>
+<line x1="633.3" y1="84" x2="633.3" y2="376" stroke="#e7e7e7"/><text x="633.3" y="392" font-size="11" text-anchor="middle" fill="#666666">100</text>
+<line x1="710.0" y1="84" x2="710.0" y2="376" stroke="#e7e7e7"/><text x="710.0" y="392" font-size="11" text-anchor="middle" fill="#666666">120</text>
+<text x="710" y="406" font-size="11" text-anchor="end" fill="#666666">đơn vị mục tiêu</text>
+<text x="240" y="101.0" font-size="12" text-anchor="end" fill="#191919">Bắc Ninh, 35 điểm/4 ngày</text>
+<line x1="295.4" y1="97.0" x2="671.7" y2="97.0" stroke="#666666" stroke-width="2"/>
+<circle cx="671.7" cy="97.0" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="295.4" cy="97.0" r="5" fill="#2a9d6e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="361.3" cy="97.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="240" y="127.0" font-size="12" text-anchor="end" fill="#191919">Thủ Dầu Một, 20 điểm/2 ngày</text>
+<line x1="267.2" y1="123.0" x2="468.5" y2="123.0" stroke="#666666" stroke-width="2"/>
+<circle cx="468.5" cy="123.0" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="267.2" cy="123.0" r="5" fill="#2a9d6e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="290.9" cy="123.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="240" y="153.0" font-size="12" text-anchor="end" fill="#191919">Vũng Tàu, 15 điểm/1 ngày</text>
+<line x1="251.5" y1="149.0" x2="299.8" y2="149.0" stroke="#666666" stroke-width="2"/>
+<circle cx="299.8" cy="149.0" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="255.4" cy="149.0" r="5" fill="#2a9d6e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="251.5" cy="149.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="240" y="179.0" font-size="12" text-anchor="end" fill="#191919">Quy Nhơn, 14 điểm/1 ngày</text>
+<line x1="250.0" y1="175.0" x2="334.3" y2="175.0" stroke="#666666" stroke-width="2"/>
+<circle cx="334.3" cy="175.0" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="250.0" cy="175.0" r="5" fill="#2a9d6e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="250.0" cy="175.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="240" y="205.0" font-size="12" text-anchor="end" fill="#191919">Nam Định, 13 điểm/1 ngày</text>
+<line x1="250.0" y1="201.0" x2="265.3" y2="201.0" stroke="#666666" stroke-width="2"/>
+<circle cx="265.3" cy="201.0" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="250.0" cy="201.0" r="5" fill="#2a9d6e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="250.0" cy="201.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="240" y="231.0" font-size="12" text-anchor="end" fill="#191919">Hạ Long, 12 điểm/1 ngày</text>
+<line x1="250.0" y1="227.0" x2="338.2" y2="227.0" stroke="#666666" stroke-width="2"/>
+<circle cx="338.2" cy="227.0" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="250.0" cy="227.0" r="5" fill="#2a9d6e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="251.4" cy="227.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="240" y="257.0" font-size="12" text-anchor="end" fill="#191919">Cần Thơ, 10 điểm/1 ngày</text>
+<line x1="250.0" y1="253.0" x2="250.0" y2="253.0" stroke="#666666" stroke-width="2"/>
+<circle cx="250.0" cy="253.0" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="250.0" cy="253.0" r="5" fill="#2a9d6e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="250.0" cy="253.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="240" y="283.0" font-size="12" text-anchor="end" fill="#191919">Lào Cai, 8 điểm/1 ngày</text>
+<line x1="250.0" y1="279.0" x2="441.7" y2="279.0" stroke="#666666" stroke-width="2"/>
+<circle cx="441.7" cy="279.0" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="250.0" cy="279.0" r="5" fill="#2a9d6e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="250.0" cy="279.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="240" y="309.0" font-size="12" text-anchor="end" fill="#191919">Việt Trì, 8 điểm/1 ngày</text>
+<line x1="250.0" y1="305.0" x2="376.5" y2="305.0" stroke="#666666" stroke-width="2"/>
+<circle cx="376.5" cy="305.0" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="250.0" cy="305.0" r="5" fill="#2a9d6e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="250.0" cy="305.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="240" y="335.0" font-size="12" text-anchor="end" fill="#191919">Phan Thiết, 8 điểm/1 ngày</text>
+<line x1="250.0" y1="331.0" x2="457.0" y2="331.0" stroke="#666666" stroke-width="2"/>
+<circle cx="457.0" cy="331.0" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="250.0" cy="331.0" r="5" fill="#2a9d6e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="250.0" cy="331.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="240" y="361.0" font-size="12" text-anchor="end" fill="#191919">Biên Hòa, 8 điểm/1 ngày</text>
+<line x1="250.0" y1="357.0" x2="299.8" y2="357.0" stroke="#666666" stroke-width="2"/>
+<circle cx="299.8" cy="357.0" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="250.0" cy="357.0" r="5" fill="#2a9d6e" stroke="#ffffff" stroke-width="2"/>
+<circle cx="250.0" cy="357.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+</svg>

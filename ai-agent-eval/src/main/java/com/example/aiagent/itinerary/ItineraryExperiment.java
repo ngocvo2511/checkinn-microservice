@@ -152,7 +152,7 @@ public final class ItineraryExperiment {
         for (int repeat = 1; repeat <= GREEDY_REPEATS; repeat++) runs.add(greedy(instance, setting, baseline, repeat));
     }
 
-    private static GeneticPlanner.Settings defaults() {
+    static GeneticPlanner.Settings defaults() {
         var chosen = GeneticPlanner.Settings.DEFAULT;
         return new GeneticPlanner.Settings(chosen.population(), chosen.generations(), chosen.mutationRate(), chosen.stagnationLimit(), NO_LIMIT);
     }
