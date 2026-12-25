@@ -25,8 +25,10 @@ SCENARIOS = {
 
 class Runs:
 
-    def __init__(self, name):
+    def __init__(self, name, later=None):
+        """`later` names runs made after the study; they only count towards the best known plans."""
         self.rows = rows(name)
+        self.known = self.rows + (rows(later) if later else [])
         self.runs = collections.defaultdict(list)
         for r in self.rows:
             r['per_sight'] = int(r['travel_minutes']) / int(r['visited'])
@@ -46,7 +48,7 @@ class Runs:
 
     @functools.cache
     def best(self, setting, instance):
-        return max(float(r['fitness']) for r in self.rows if r['setting'] == setting and r['instance'] == instance)
+        return max(float(r['fitness']) for r in self.known if r['setting'] == setting and r['instance'] == instance)
 
 
 def holm(ps):
@@ -98,7 +100,7 @@ def gap_table(data):
 
 
 def gap_chart():
-    data = Runs('confirmation.csv')
+    data = Runs('confirmation.csv', 'hybrid-evaluation.csv')
     return chart(data.instances, data.label, 'Kém nghiệm tốt nhất từng biết bao nhiêu', 'Cấu hình của dịch vụ, đơn vị mục tiêu, trung bình 30 hạt giống; càng gần 0 càng tốt',
                  [('Greedy', ORANGE), ('Tìm kiếm cục bộ', GREEN), ('GA có nghiệm Greedy', BLUE)], 'đơn vị mục tiêu',
                  lambda i: [data.best('SERVICE', i) - data.mean('SERVICE', i, m) for m in (GREEDY, LOCAL, GA)], 120, range(0, 121, 20))
@@ -137,7 +139,7 @@ def quality_table(groups):
 def values():
     if hashlib.sha256((OUT / 'CONFIRMATION_PROTOCOL.md').read_bytes()).hexdigest() != PROTOCOL_SHA256:
         raise SystemExit('The protocol was edited after the runs')
-    data, sensitivity = Runs('confirmation.csv'), Runs('sensitivity.csv')
+    data, sensitivity = Runs('confirmation.csv', 'hybrid-evaluation.csv'), Runs('sensitivity.csv')
     adjusted, test_table = tests(data)
     groups = quality_rows()
     ids = [[p['id'] for i in g for p in i['sights']] for g in groups]
@@ -163,7 +165,7 @@ def values():
     share = lambda s, m: num(100 * (1 - data.mean(s, large, m) / data.best(s, large)), 1)
     return {
         'confirm_tests': test_table, 'confirm_gaps': gap_table(data), 'sensitivity': sensitivity_table(sensitivity), 'data_quality': quality_table(groups),
-        'areas': str(len(data.instances)), 'verified': str(verify.verify()), 'sensitivity_runs': str(len(sensitivity.rows)), 'sensitivity_units': str(len(sensitivity.instances)), 'scenarios': str(len(SCENARIOS)),
+        'areas': str(len(data.instances)), 'verified': str(verify.verify('confirmation.csv')), 'sensitivity_runs': str(len(sensitivity.rows)), 'sensitivity_units': str(len(sensitivity.instances)), 'scenarios': str(len(SCENARIOS)),
         'h1_percent': percent(GREEDY, GA_RANDOM), 'h2_percent': percent(SCORED, GA), 'h3_percent': num(-st.mean(100 * (b - a) / a for a, b in data.pairs('EQUAL', GREEDY, GA, 'per_sight'))),
         **{f'h{n}_p': p(f'H{n}') for n in range(1, 8)},
         'local_higher': str(direction(data.pairs('SERVICE', LOCAL, GA))[0]), 'local_lower': str(direction(data.pairs('SERVICE', LOCAL, GA))[1]), 'local_same': str(direction(data.pairs('SERVICE', LOCAL, GA))[2]),

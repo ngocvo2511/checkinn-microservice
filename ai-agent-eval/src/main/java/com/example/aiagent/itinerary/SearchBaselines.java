@@ -39,14 +39,7 @@ final class SearchBaselines {
         Schedule best = ScheduleDecoder.decode(problem, order);
         double bestFitness = best.fitness(problem);
         for (int i = 1; i < evaluations && order.length > 1; i++) {
-            int[] neighbour = order.clone();
-            int a = random.nextInt(order.length);
-            int b = random.nextInt(order.length);
-            switch (random.nextInt(3)) {
-                case 0 -> GeneticPlanner.swap(neighbour, a, b);
-                case 1 -> GeneticPlanner.insert(neighbour, a, b);
-                default -> GeneticPlanner.invert(neighbour, Math.min(a, b), Math.max(a, b));
-            }
+            int[] neighbour = neighbour(order, random);
             var candidate = ScheduleDecoder.decode(problem, neighbour);
             double fitness = candidate.fitness(problem);
             if (fitness >= bestFitness) {
@@ -56,6 +49,25 @@ final class SearchBaselines {
             }
         }
         return best;
+    }
+
+    /** A copy changed by one randomly chosen genetic mutation. */
+    static int[] neighbour(int[] order, SplittableRandom random) {
+        int[] neighbour = order.clone();
+        int a = random.nextInt(order.length);
+        int b = random.nextInt(order.length);
+        switch (random.nextInt(3)) {
+            case 0 -> GeneticPlanner.swap(neighbour, a, b);
+            case 1 -> GeneticPlanner.insert(neighbour, a, b);
+            default -> GeneticPlanner.invert(neighbour, Math.min(a, b), Math.max(a, b));
+        }
+        return neighbour;
+    }
+
+    static int[] randomOrder(PlanningProblem problem, SplittableRandom random) {
+        int[] order = identity(problem);
+        shuffle(order, random);
+        return order;
     }
 
     private static int[] identity(PlanningProblem problem) {

@@ -11,6 +11,7 @@ import statistics as st
 import sys
 
 import confirmation
+import hybrid
 from reporting import *
 
 METHODS = [('GREEDY', 'Greedy'), ('GREEDY_SCORED', 'Greedy có tính điểm'), ('GA_RANDOM_START', 'GA, khởi tạo ngẫu nhiên'), ('GA_GREEDY_START', 'GA, có nghiệm Greedy')]
@@ -208,6 +209,7 @@ files = {
     OUT / 'travel-equal.svg': travel_chart(equal, 'Mọi điểm có giá trị như nhau, không giới hạn số điểm mỗi ngày; thấp hơn là đi ít hơn', 25),
 }
 VALUES.update(confirmation.values())
+VALUES.update(hybrid.values())
 files[OUT / 'confirmation.svg'] = confirmation.gap_chart()
 used = set()
 template = (pathlib.Path(__file__).parent / 'report.template.md').read_text(encoding='utf8')

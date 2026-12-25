@@ -4,7 +4,7 @@
 
 ## Kết luận
 
-Báo cáo gồm hai phần có sức nặng khác nhau. **Phần thăm dò** ({{instances}} bộ, 5 thành phố) dùng để phát hiện và đặt giả thuyết. **Phần kiểm chứng** ({{areas}} khu vực chưa từng dùng, không chung điểm tham quan nào) kiểm định bảy giả thuyết chốt trước trong [đề cương](CONFIRMATION_PROTOCOL.md). Chỉ nên khẳng định những gì phần kiểm chứng ủng hộ.
+Báo cáo gồm ba phần có sức nặng khác nhau. **Phần thăm dò** ({{instances}} bộ, 5 thành phố) dùng để phát hiện và đặt giả thuyết. **Phần kiểm chứng** ({{areas}} khu vực chưa từng dùng, không chung điểm tham quan nào) kiểm định bảy giả thuyết chốt trước trong [đề cương](CONFIRMATION_PROTOCOL.md). **Phần GA lai** thử một hướng cải tiến sau khi đã thấy kết quả kiểm chứng, nên cũng là thăm dò. Chỉ nên khẳng định những gì phần kiểm chứng ủng hộ.
 
 **Được ủng hộ** (p sau hiệu chỉnh Holm):
 
@@ -17,6 +17,8 @@ Báo cáo gồm hai phần có sức nặng khác nhau. **Phần thăm dò** ({{
 
 - GA **không** giúp đi được nhiều điểm hơn Greedy ({{h4_p}}).
 - GA **không** tốt hơn tìm kiếm cục bộ đơn giản với cùng số lần thử ({{h6_p}} và {{h7_p}}). Xu hướng còn nghiêng về tìm kiếm cục bộ, rõ nhất ở khu vực lớn: tại {{large_area}}, GA kém nghiệm tốt nhất từng biết {{large_ga}}%, tìm kiếm cục bộ kém {{large_local}}%.
+
+**Hướng cải tiến đã thử (thăm dò):** thêm tìm kiếm cục bộ vào GA cho kết quả tốt hơn GA hiện tại ({{hybrid_ga_p}} trở xuống ở cả hai cấu hình, sau hiệu chỉnh) với thời gian chạy tương đương, nhưng chưa cho thấy tốt hơn tìm kiếm cục bộ. Xem [Phần 3](#phần-3-thử-thêm-tìm-kiếm-cục-bộ-vào-ga).
 
 **Không nên viết:** "GA cho lịch trình tối ưu", "GA tăng số điểm tham quan", "GA là thuật toán tốt nhất cho bài toán này", hoặc "GA giảm thời gian di chuyển" mà không nêu cấu hình.
 
@@ -50,7 +52,7 @@ Mọi lịch trình đều hợp lệ. Riêng {{verified}} lịch trình của p
 - Ở cấu hình của dịch vụ, GA hơn ở {{local_higher}} khu vực, kém ở {{local_lower}} và bằng ở {{local_same}}. Phần lớn khu vực nhỏ đến mức cả hai cùng tới nghiệm tốt nhất, nên khác biệt chỉ lộ ra ở khu vực lớn, và ở hai khu vực lớn nhất tìm kiếm cục bộ tốt hơn trong cả hai cấu hình.
 - Ở cấu hình giá trị như nhau, tại {{large_area}}, GA kém nghiệm tốt nhất từng biết {{large_ga_equal}}%, tìm kiếm cục bộ kém {{large_local_equal}}%.
 - "Tốt nhất từng biết" lấy từ mọi lần chạy, kể cả ba lần tìm kiếm cục bộ dài 300.000 lần thử. Nghiệm tối ưu thật có thể còn tốt hơn.
-- Hướng cải tiến hợp lý là thêm bước tìm kiếm cục bộ vào GA (memetic algorithm). Đây là đề xuất, chưa được thử, và cần dữ liệu mới để kiểm chứng.
+- **Cập nhật sau kiểm chứng:** các lần chạy ở Phần 3 tìm được nghiệm tốt hơn cho {{hybrid_improved}} trường hợp của cấu hình giá trị như nhau, nên cột "Tốt nhất từng biết" và các khoảng cách ở cấu hình đó đã tính theo nghiệm mới. Bảy kiểm định không dùng cột này nên không đổi.
 
 ## Độ nhạy
 
@@ -145,6 +147,40 @@ Cột "kém tối ưu" tính bằng đơn vị mục tiêu, không phải phần
 
 {{equal_exact}}
 
+# Phần 3: Thử thêm tìm kiếm cục bộ vào GA
+
+Phần kiểm chứng cho thấy GA không hơn tìm kiếm cục bộ, nên nhóm thử kết hợp hai cách (memetic algorithm). Thử nghiệm được thiết kế **sau** khi đã thấy kết quả của các khu vực này. Vì vậy đây là thăm dò, và không đủ để khẳng định GA lai tốt hơn trên khu vực mới.
+
+## Cách làm
+
+- **GA lai:** sau mỗi thế hệ, các cá thể tốt nhất có giá trị mục tiêu khác nhau được cải thiện bằng tìm kiếm cục bộ, với đúng ba phép đột biến của GA.
+- **Đối chứng bỏ lai ghép:** giống GA lai nhưng cá thể con chỉ là bản sao đã đột biến. Đối chứng này cho biết phép lai ghép đóng góp gì.
+- **Cùng ngân sách:** với mỗi khu vực và hạt giống, mọi phương pháp được giải mã đúng số thứ tự mà GA hiện tại đã dùng.
+- **Chọn tham số:** {{hybrid_grid}} cấu hình cho mỗi biến thể, 10 hạt giống, trên các bộ 20 và 40 điểm của {{hybrid_first}} thành phố cũ. Khi chấm một thành phố cũ, tham số chỉ được chọn từ các thành phố còn lại. Lần nào GA lai cũng chọn cùng một cấu hình: quần thể {{hybrid_population}}, cải thiện {{hybrid_refined}} cá thể, mỗi cá thể {{hybrid_steps}} bước.
+- **Chấm điểm:** {{hybrid_areas}} khu vực, gồm {{hybrid_first}} thành phố cũ (10 hạt giống) và {{areas}} khu vực kiểm chứng (30 hạt giống). Đơn vị phân tích là khu vực. Mọi lịch trình đều hợp lệ; {{hybrid_verified}} lịch trình ở {{areas}} khu vực kiểm chứng còn được chương trình Python tính lại.
+
+## Kết quả
+
+{{hybrid_tests}}
+
+"Hơn", "Kém" và "Bằng" là số khu vực. p Holm hiệu chỉnh cho sáu phép so sánh trong bảng.
+
+- **So với GA hiện tại:** GA lai tốt hơn ở cả hai cấu hình và không kém ở khu vực nào. Trên {{areas}} khu vực kiểm chứng, thời gian chạy trung bình là {{hybrid_millis}} ms so với {{hybrid_ga_millis}} ms.
+- **So với tìm kiếm cục bộ:** chưa thấy khác biệt ở cấu hình của dịch vụ ({{hybrid_local_p}}). Ở cấu hình giá trị như nhau, khác biệt chỉ có ý nghĩa khi chưa hiệu chỉnh ({{hybrid_local_equal_raw}}, sau hiệu chỉnh {{hybrid_local_equal_p}}).
+- **Vai trò của lai ghép:** bỏ lai ghép không làm kết quả kém đi một cách rõ rệt. Vì vậy chưa có bằng chứng rằng phần cải thiện đến từ lai ghép, là phép đặc trưng của GA.
+- **Khi tăng ngân sách** lên {{hybrid_full_budget}} lần thử cho mọi phương pháp trên {{areas}} khu vực kiểm chứng, GA lai hơn/kém/bằng tìm kiếm cục bộ ở {{hybrid_full_service}} khu vực với cấu hình của dịch vụ và {{hybrid_full_equal}} với cấu hình giá trị như nhau.
+
+## Các bộ lớn nhất
+
+Khoảng cách trung bình tới nghiệm tốt nhất từng biết, ở {{hybrid_large_count}} bộ có từ {{hybrid_large_from}} điểm:
+
+{{hybrid_large}}
+
+- Ở cả {{hybrid_large_count}} bộ này, GA lai tốt hơn GA hiện tại nhưng kém tìm kiếm cục bộ, trong cả hai cấu hình. Ở các bộ nhỏ hơn, tính theo khu vực, GA lai không kém tìm kiếm cục bộ ở nơi nào.
+- Mốc {{hybrid_large_from}} điểm được chọn sau khi xem kết quả và chỉ có {{hybrid_large_count}} khu vực, nên đây là một nhận xét để kiểm tra tiếp, không phải kết luận.
+
+**Quyết định:** không thay GA trong dịch vụ, vì GA lai chưa cho thấy tốt hơn tìm kiếm cục bộ. Muốn đi tiếp cần đề cương mới, công bố trước khi chạy, và các khu vực mới có nhiều điểm.
+
 # Hạn chế
 
 - **Quy mô kiểm chứng:** {{areas}} khu vực, trong đó 9 khu vực chỉ có một ngày. Bằng chứng về lịch trình nhiều ngày ở khu vực mới còn ít, và cỡ mẫu này khó phát hiện khác biệt nhỏ.
@@ -154,6 +190,7 @@ Cột "kém tối ưu" tính bằng đơn vị mục tiêu, không phải phần
 - **Thời gian di chuyển:** giả định đi ô tô, không theo giờ cao điểm; phần độ nhạy chỉ thử tăng đều 1,5 lần.
 - **Đối chứng:** chưa so với bộ giải chính xác hay thuật toán chuyên dụng cho bài toán team orienteering có khung giờ.
 - **Tham số GA** được chỉnh trên Ninh Bình và Nha Trang, là các bộ nhỏ, nên có thể chưa phù hợp với bài toán lớn.
+- **GA lai (Phần 3)** được thiết kế và chấm trên các khu vực đã biết kết quả của GA và tìm kiếm cục bộ, nên cần dữ liệu mới để xác nhận.
 - **Các giá trị p ở Phần 2** không hiệu chỉnh nhiều lần kiểm định và không độc lập.
 
 # Câu hỏi hội đồng có thể đặt ra
@@ -161,7 +198,7 @@ Cột "kém tối ưu" tính bằng đơn vị mục tiêu, không phải phần
 1. **Vì sao không dùng Greedy cho đơn giản?** Vì chất lượng thấp hơn rõ rệt trên khu vực mới ({{h1_percent}}%, {{h1_p}}), trong khi GA chỉ mất trung bình {{ga_millis}} ms mỗi lịch trình khi đo trên máy phát triển.
 2. **Có phải đối chứng quá yếu?** Greedy gần nhất là đối chứng trong đề cương. Nhóm thêm Greedy có tính điểm, dùng đúng thông tin GA dùng, và GA vẫn hơn {{h2_percent}}% ({{h2_p}}).
 3. **GA hơn gì việc thử ngẫu nhiên?** Với cùng số lần thử, GA tốt hơn có ý nghĩa ({{h5_p}}).
-4. **Vì sao chọn GA mà không phải tìm kiếm cục bộ?** GA là phương pháp đã đăng ký trong đề cương. Kết quả không cho thấy GA tốt hơn tìm kiếm cục bộ, và ở khu vực lớn còn kém hơn. Nhóm báo cáo điều này và đề xuất kết hợp hai cách.
+4. **Vì sao chọn GA mà không phải tìm kiếm cục bộ?** GA là phương pháp đã đăng ký trong đề cương. Kết quả không cho thấy GA tốt hơn tìm kiếm cục bộ, và ở khu vực lớn còn kém hơn. Nhóm báo cáo điều này và đã thử kết hợp hai cách (Phần 3): GA lai hơn GA hiện tại, nhưng chưa cho thấy hơn tìm kiếm cục bộ.
 5. **15 bộ dữ liệu có độc lập không?** Không, chỉ có 5 đơn vị độc lập. Vì vậy mới có phần kiểm chứng trên {{areas}} khu vực không chung điểm nào.
 6. **Có chọn kết quả đẹp để báo cáo không?** Giả thuyết, cách chọn khu vực và kiểm định được chốt trước khi chạy; ba trong bảy giả thuyết không được ủng hộ và đều được ghi.
 7. **Dữ liệu phần lớn là giả định thì kết luận còn đúng không?** Tính trung bình, GA vẫn hơn cả hai loại Greedy trong toàn bộ {{scenarios}} tình huống thay đổi giả định và trọng số. Còn độ chính xác của từng lịch trình ngoài thực tế thì chưa được đánh giá.
@@ -180,6 +217,10 @@ java -cp "$CP" com.example.aiagent.itinerary.ItineraryExperiment equal ai-agent-
 # Phần kiểm chứng: confirmation.csv, sensitivity.csv
 java -cp "$CP" com.example.aiagent.itinerary.ConfirmationExperiment confirm <tệp CSV mới> 4 ai-agent-eval/itinerary/confirmation-instances
 java -cp "$CP" com.example.aiagent.itinerary.ConfirmationExperiment sensitivity <tệp CSV mới> 4 ai-agent-eval/itinerary/confirmation-instances ai-agent-eval/itinerary/instances
+
+# Phần GA lai: hybrid-grid.csv (khoảng 10 phút với 10 luồng), hybrid-evaluation.csv
+java -cp "$CP" com.example.aiagent.itinerary.HybridExperiment grid <tệp CSV mới> 10 ai-agent-eval/itinerary/instances
+java -cp "$CP" com.example.aiagent.itinerary.HybridExperiment evaluate <tệp CSV mới> 10 ai-agent-eval/itinerary/confirmation-instances HYBRID_20_5_200 NO_CROSSOVER_100_5_200
 
 python3 ai-agent-eval/itinerary/verify.py
 python3 ai-agent-eval/itinerary/report.py
