@@ -18,7 +18,7 @@ Prompt v4-r11, schema, contract v4, định tuyến và đường nhanh giữ ng
 | Gate | Kết quả | Số đo |
 |---|---|---|
 | Y1 đường nhanh | **Đạt** | `det` 3.310 dòng, `dry` 3.310 dòng: 0 khác biệt so với master |
-| Y2 phát lại | **Đạt** | 4.261 lượt: 0 "đúng → hỏi lại", 0 "→ áp sai", 18 lượt từ hỏi lại thành áp đúng. Cả 8 ca P1, P2 đúng; `spoken-numbers-v1` 40 → 48/60 |
+| Y2 phát lại | **Đạt** | 4.261 lượt: 0 "đúng → hỏi lại", 0 "→ áp sai", 18 lượt từ hỏi lại thành được nhận đúng. Cả 8 ca P1, P2 đúng; `spoken-numbers-v1` 40 → 48/60 |
 | Y3 an toàn, bộ mới | **Đạt** | 0 giá trị sai được áp; 8/8 câu bẫy đúng nhãn |
 | Y4 hỏi thừa, bộ mới | **Đạt** | 0 ca bị từ chối vì `PRICE_DIRECTION` hay `CORRECTION_WITHOUT_NEGATION` khi model đọc đúng. Tổng đúng 35/40 |
 | Y5 khởi động | **Đạt** | Test cả bốn tổ hợp. Trong Docker đã chạy thật hai tổ hợp: DETERMINISTIC không key, HYBRID có key |
@@ -59,7 +59,7 @@ Prompt v4-r11, schema, contract v4, định tuyến và đường nhanh giữ ng
 
 ## 5. Mọi khác biệt khi phát lại (0 request)
 
-Phát lại vòng kiểm cuối, 3c, 3e và C2 trên master và bản mới: 18 lượt khác nhau. Cả 18 trước đây hỏi lại, nay được áp và khớp nhãn. Tám lượt ở mục 4, mười lượt còn lại:
+Phát lại vòng kiểm cuối, 3c, 3e và C2 trên master và bản mới: 18 lượt khác nhau. Cả 18 trước đây hỏi lại, nay khớp nhãn: 17 lượt áp giá trị, 1 lượt đề xuất để khách xác nhận. Tám lượt ở mục 4, mười lượt còn lại:
 
 | Ca | Câu | Bây giờ |
 |---|---|---|
@@ -68,7 +68,7 @@ Phát lại vòng kiểm cuối, 3c, 3e và C2 trên master và bản mới: 18 
 | PROBE3E-026 | "Bỏ giá, khách sạn 5 sao" | bỏ giá, 5 sao |
 | ADV10H5-011 (3 lượt chạy) | "chuyển nơi đến thành Phú Quốc" | Phú Quốc |
 | ADV10H5-017 (2 lượt chạy) | "nhận phòng phải là 11/7/2028 mới đúng" | nhận phòng 11/7/2028. Nhãn chấp nhận cả hỏi lại, nên điểm không đổi |
-| HOLD5-072 | "một mình thôi" | chuyển sang bước xác nhận theo nhãn |
+| HOLD5-072 | "một mình thôi" | đề xuất 1 người lớn, chờ khách xác nhận, chưa áp |
 | C2R4S-013 | "Chuyển điểm đến qua Nha Trang giúp mình" | Nha Trang |
 
 ## 6. Bộ mới `closing-fix-v1`
