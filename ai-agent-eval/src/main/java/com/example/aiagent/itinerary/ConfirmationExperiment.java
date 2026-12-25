@@ -175,9 +175,9 @@ public final class ConfirmationExperiment {
         return tasks;
     }
 
-    private record Runner(String setting, ItineraryInstance instance, PlanningProblem problem, boolean keepSchedule) {
+    record Runner(String setting, ItineraryInstance instance, PlanningProblem problem, boolean keepSchedule) {
 
-        private interface Planner {
+        interface Planner {
             Schedule plan();
         }
 
@@ -195,7 +195,7 @@ public final class ConfirmationExperiment {
             return rows;
         }
 
-        private int genetic(List<String> rows, String method, long seed, boolean greedyStart) {
+        int genetic(List<String> rows, String method, long seed, boolean greedyStart) {
             long started = System.nanoTime();
             var result = GeneticPlanner.plan(problem, ItineraryExperiment.defaults(), seed, greedyStart);
             double millis = (System.nanoTime() - started) / 1e6;

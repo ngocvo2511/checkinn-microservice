@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Re-checks every schedule of confirmation.csv from the frozen data, sharing no code with the Java planner.
+"""Re-checks every recorded schedule of the confirmation areas from the frozen data, sharing no code with the Java planner.
 
 Usage: python3 ai-agent-eval/itinerary/verify.py
 """
@@ -12,7 +12,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 INSTANCES = ROOT / 'ai-agent-eval/itinerary/confirmation-instances'
-RESULTS = ROOT / 'Docs/itinerary/results/confirmation.csv'
+RESULTS = ROOT / 'Docs/itinerary/results'
 MEALS = {'LUNCH': (660, 810), 'DINNER': (1050, 1200)}
 CAP = {'RELAXED': 3, 'BALANCED': 4, 'PACKED': 6}
 
@@ -102,10 +102,10 @@ def self_test(row, instances):
         raise SystemExit(f'Damage not caught: {missed}')
 
 
-def verify():
+def verify(name):
     """Number of schedules checked; stops at the first run whose schedule or numbers are wrong."""
     instances = load()
-    with open(RESULTS, encoding='utf8') as f:
+    with open(RESULTS / name, encoding='utf8') as f:
         data = list(csv.DictReader(f))
     for row in data:
         problems = differences(row, instances)
@@ -117,4 +117,5 @@ def verify():
 
 
 if __name__ == '__main__':
-    print(verify(), 'schedules agree with the frozen data')
+    for name in ('confirmation.csv', 'hybrid-evaluation.csv'):
+        print(name, verify(name), 'schedules agree with the frozen data')
