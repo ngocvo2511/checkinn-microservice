@@ -201,6 +201,15 @@ final class SentenceNumbers {
         }
         return false;
     }
+    /** A number of the span, a count or not, has a character outside every reported span. "Ba" of "ba mẹ" (parents) is no number. */
+    boolean numberLeftIn(String span, boolean[] reported) {
+        for (int[] place : places(span)) for (var number : numbers) {
+            if (place[0] >= end(number) || place[1] <= start(number)) continue;
+            if (NluVocabulary.REVIEWED.guestCompanions().stream().anyMatch(word -> phraseAt(number.first(), word))) continue;
+            for (int i = start(number); i < end(number); i++) if (!reported[i]) return true;
+        }
+        return false;
+    }
     private static int length(String phrase) { return phrase.split(" ").length; }
     /** The words of a phrase of the vocabulary from this one, joined, each typed with its accents or with none. */
     private boolean phraseAt(int at, String phrase) {

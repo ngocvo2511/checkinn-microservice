@@ -117,4 +117,43 @@ class ClosingFaultsTest {
         for (String kind : List.of("MAX", "MIN")) for (String span : List.of("từ năm trăm đến tám trăm nghìn", "tám trăm nghìn", "đến tám trăm nghìn"))
             asked("từ năm trăm đến tám trăm nghìn một đêm", draft(price(kind, span, 800_000)));
     }
+
+    // ------------------------------------------------------------------ P2
+    static String fix(String slots, String more, String... corrections) {
+        return "{\"action\":\"CRITERIA\",\"intent\":\"REFINE\",\"slots\":{" + slots.replaceFirst("^,", "") + "}" + (more.isEmpty() ? "" : "," + more) + ",\"corrections\":["
+                + Stream.of(corrections).map(c -> "{\"span\":\"" + c + "\"}").collect(Collectors.joining(",")) + "]}";
+    }
+    static String count(String field, int value, String span) { return slot(field, "" + value, span); }
+    static void both(String sentence, String draft, String expected) {
+        assertThat(result(sentence, draft)).as(sentence).isEqualTo(expected);
+        assertThat(result(ascii(sentence), noAccents(draft))).as(ascii(sentence)).isEqualTo(expected);
+    }
+    @Test void aCorrectionWithoutANegationIsIgnoredNextToAValue() {
+        both("Thôi nâng lên tối đa hai triệu rưỡi một đêm đi", fix("", price("MAX", "tối đa hai triệu rưỡi một đêm", 2_500_000), "Thôi"), "{maxPrice=2500000}");
+        both("Nhóm mình thành năm người lớn, ba phòng nhé", fix(count("adults", 5, "năm người lớn") + count("rooms", 3, "ba phòng"), "", "Nhóm mình thành"), "{adults=5, rooms=3}");
+        both("Ba mẹ mình cũng đi nữa, thành bốn người lớn, hai phòng nhé", fix(count("adults", 4, "bốn người lớn") + count("rooms", 2, "hai phòng"), "", "Ba mẹ mình cũng đi nữa, thành"), "{adults=4, rooms=2}");
+        both("Đổi lại thành ba phòng nhé", fix(count("rooms", 3, "ba phòng"), "", "Đổi lại thành ba phòng"), "{rooms=3}"); // the number is reported as the rooms
+        both("Không phải hai phòng, ba phòng nhé", fix(count("rooms", 3, "ba phòng"), "", "Không phải hai phòng"), "{rooms=3}"); // a real correction, as before
+        both("Thôi, không phải hai phòng, ba phòng nhé", fix(count("rooms", 3, "ba phòng"), "", "Thôi", "không phải hai phòng"), "{rooms=3}");
+    }
+    @Test void theIgnoredTextCountsAsNotReported() {
+        String rooms = count("rooms", 3, "ba phòng");
+        for (String[] c : new String[][]{{"Đổi từ hai phòng thành ba phòng", "Đổi từ hai phòng"}, {"Đổi từ 2 phòng thành ba phòng", "Đổi từ 2 phòng"}, {"Ba phòng à, đổi thành một phòng đi", "đổi thành một phòng"},
+                {"Ba phòng à, đổi thành hai đi", "đổi thành hai"}, {"Ba phòng, thêm hai người lớn", "thêm hai người lớn"}, {"Đổi ngày mai, ba phòng nhé", "Đổi ngày mai"}, {"Đổi sang 12/3/2027, ba phòng nhé", "Đổi sang 12/3/2027"},
+                {"Đổi sang Đà Nẵng, ba phòng nhé", "Đổi sang Đà Nẵng"}, {"Đổi thành một triệu một đêm, ba phòng nhé", "Đổi thành một triệu một đêm"}, {"Đổi chỗ có hồ bơi, ba phòng nhé", "Đổi chỗ có hồ bơi"},
+                {"Ba con mình cũng đi, thành ba phòng", "Ba con mình cũng đi, thành"}, {"Hai vợ chồng thôi, ba phòng nhé", "Hai vợ chồng thôi"}})
+            both(c[0], fix(rooms.replace("ba phòng", c[0].startsWith("Ba phòng") ? "Ba phòng" : "ba phòng"), "", c[1]), "ASK");
+        refused("Đổi sang Quy Nhơn, ba phòng nhé", fix(rooms, "", "Đổi sang Quy Nhơn")); // a place no list knows, told by its capitals
+        refused("Ba phòng thôi, Quy Nhơn nhé", fix(count("rooms", 3, "Ba phòng"), "", "Quy Nhơn"));
+    }
+    @Test void withoutAnyValueOrWithAWrongOneItStillAsks() {
+        for (String text : List.of("Nhóm mình thành", "Thôi nâng lên", "sửa lại nhé")) {
+            var outcome = validate(fix("", "", text), text);
+            assertThat(outcome.reason()).isEqualTo("CORRECTION_WITHOUT_NEGATION");
+        }
+        assertThat(validate("{\"action\":\"RESET\",\"intent\":\"REFINE\",\"resetSpan\":\"Bỏ hết bộ lọc\",\"corrections\":[{\"span\":\"Thôi\"}]}", "Thôi Bỏ hết bộ lọc").reason()).isEqualTo("CORRECTION_WITHOUT_NEGATION");
+        refused("sua lai thanh ba phong, sau nguoi lon nhe", fix(count("rooms", 3, "ba phong") + slot("starRatings", "[4]", "sau"), "", "sua lai")); // SPOKEN-030
+        refused("sua lai thanh ba phong, sau nguoi lon nhe", fix(count("rooms", 3, "ba phong"), "", "sua lai"));
+        refused("Nhóm mình thành năm người lớn", fix(count("adults", 4, "năm người lớn"), "", "Nhóm mình thành"));
+    }
 }

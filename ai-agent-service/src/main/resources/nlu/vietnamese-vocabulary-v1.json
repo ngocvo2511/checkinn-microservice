@@ -14,5 +14,6 @@
   "ceilingBefore": ["cao nhất", "xuống còn"],
   "ceilingAfter": ["đổ lại"],
   "ceilingBlockers": ["danh gia", "xep hang", "hang", "diem", "chat luong", "tang", "lau"],
-  "floorWords": ["từ", "tối thiểu", "ít nhất", "trên", "trở lên"]
+  "floorWords": ["từ", "tối thiểu", "ít nhất", "trên", "trở lên"],
+  "guestCompanions": ["ba mẹ", "ba má"]
 }

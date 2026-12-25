@@ -16,7 +16,7 @@ import java.util.stream.*;
 record NluVocabulary(int version, List<String> destinations, List<String> fillers, List<String> unsupportedCriteria,
                      List<String> guestGroups, List<String> soloGuests, List<String> positionWords, List<String> reportedWords,
                      List<String> reportedFragments, List<String> distanceWords, List<String> contactWords, List<String> accommodationNouns,
-                     List<String> ceilingBefore, List<String> ceilingAfter, List<String> ceilingBlockers, List<String> floorWords) {
+                     List<String> ceilingBefore, List<String> ceilingAfter, List<String> ceilingBlockers, List<String> floorWords, List<String> guestCompanions) {
     static final String RESOURCE = "/nlu/vietnamese-vocabulary-v1.json";
     static final NluVocabulary REVIEWED = load(NluVocabulary.class.getResourceAsStream(RESOURCE));
 
@@ -38,6 +38,7 @@ record NluVocabulary(int version, List<String> destinations, List<String> filler
         ceilingAfter = checked("ceilingAfter", ceilingAfter, false);
         ceilingBlockers = checked("ceilingBlockers", ceilingBlockers, true);
         floorWords = checked("floorWords", floorWords, false);
+        guestCompanions = checked("guestCompanions", guestCompanions, false);
     }
     static NluVocabulary load(InputStream resource) {
         if (resource == null) throw new IllegalStateException("Missing NLU vocabulary " + RESOURCE);

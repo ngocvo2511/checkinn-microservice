@@ -307,7 +307,7 @@ class HybridV4ContractTest {
         assertThat(validate(draft("REFINE", "\"corrections\":[{\"span\":\"chứ không phải Huế\"}]"), "Hội An chứ không phải Huế").reason())
                 .isEqualTo("CORRECTION_WITHOUT_VALUE");
         assertThat(validate(draft("REFINE", "\"slots\":{" + city("Hội An") + "},\"corrections\":[{\"span\":\"Huế\"}]"), "Hội An Huế").reason())
-                .as("a correction span must hold the negation").isEqualTo("CORRECTION_WITHOUT_NEGATION");
+                .as("a correction without a negation is ignored, so the old city is not reported").isEqualTo("UNREPORTED_DESTINATION");
     }
 
     // ------------------------------------------------------------ partial apply (decision 2026-12-15)

@@ -166,7 +166,20 @@ public final class ExtractionValidator {
         boolean v4 = draft.v4() != null;
         var written = v4 ? SentenceNumbers.of(maskedUtterance, sentence) : null;
         if (v4) {
-            for (String correction : draft.v4().corrections()) if (!CORRECTION_WORD.matcher(normalize(correction)).find()) return Outcome.rejected("CORRECTION_WITHOUT_NEGATION");
+            // A correction without a negation ("Thôi nâng lên", "Nhóm mình thành") corrects nothing: it is ignored next to a value, and
+            // its text counts as not reported, so what it holds is asked like any other text the draft leaves out.
+            var ignored = draft.v4().corrections().stream().filter(correction -> !CORRECTION_WORD.matcher(normalize(correction)).find()).toList();
+            if (!ignored.isEmpty()) {
+                if (!content(draft)) return Outcome.rejected("CORRECTION_WITHOUT_NEGATION");
+                draft = withoutCorrections(draft, ignored);
+                spans = ReportedSpans.of(draft);
+                var reportedText = covered(sentence, spans, true);
+                // Stricter than the checks below, which let "một phòng" and a number without a noun pass: here it may be the new value.
+                for (String correction : ignored) {
+                    if (written.numberLeftIn(normalize(correction), reportedText)) return Outcome.rejected("UNREPORTED_NUMBER");
+                    if (nameLeftIn(correction, maskedUtterance, spans)) return Outcome.rejected("UNREPORTED_DESTINATION");
+                }
+            }
             if (!draft.v4().corrections().isEmpty() && draft.slots().isEmpty() && draft.stay() == null && !draft.v4Content() && !draft.catalogPhrases())
                 return Outcome.rejected("CORRECTION_WITHOUT_VALUE");
         }
@@ -513,6 +526,25 @@ public final class ExtractionValidator {
     }
     private static boolean content(HybridExtraction.Draft draft) {
         return !draft.slots().isEmpty() || draft.stay() != null || draft.catalogPhrases() || draft.v4Content();
+    }
+    private static HybridExtraction.Draft withoutCorrections(HybridExtraction.Draft draft, List<String> ignored) {
+        var v4 = draft.v4();
+        var kept = v4.corrections().stream().filter(correction -> !ignored.contains(correction)).toList();
+        return new HybridExtraction.Draft(draft.action(), draft.intent(), draft.slots(), draft.stay(), draft.unsupported(), draft.accommodationTypes(), draft.amenities(),
+                new HybridExtraction.V4(v4.price(), v4.starsAtLeast(), v4.starsAtLeastSpan(), v4.operations(), kept, v4.target(), v4.compare(), v4.resetSpan()));
+    }
+    /** A capitalized word inside the sentence, in an ignored correction and in no reported span: it may be a place no list knows ("đổi sang Quy Nhơn"). */
+    private static boolean nameLeftIn(String correction, String sentence, ReportedSpans spans) {
+        var reported = spans.texts(ReportedSpans.READ).toList();
+        for (int at = 1; at < correction.length(); at++)
+            if (Character.isUpperCase(correction.charAt(at)) && !Character.isLetterOrDigit(correction.charAt(at - 1))) {
+                int end = at;
+                while (end < correction.length() && Character.isLetterOrDigit(correction.charAt(end))) end++;
+                String word = normalize(correction.substring(at, end));
+                if (reported.stream().noneMatch(text -> words(text).contains(word))) return true;
+            }
+        return !correction.isEmpty() && Character.isUpperCase(correction.charAt(0)) && !sentence.strip().startsWith(correction)
+                && reported.stream().noneMatch(text -> words(text).contains(words(normalize(correction)).getFirst()));
     }
     /** v4: the count in a span that is only a number, when a correction span names that field with the old count. */
     private static int correctedCount(String field, String span, List<String> corrections) {
