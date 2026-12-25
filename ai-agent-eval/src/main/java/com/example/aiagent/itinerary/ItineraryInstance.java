@@ -18,7 +18,7 @@ import java.util.Set;
 public record ItineraryInstance(String name, Purpose purpose, String city, int requestedSights, List<Day> days, Pace pace, Set<Theme> interests,
                                 List<PlanningPlace> sights, List<PlanningPlace> dining, TravelMatrix matrix) {
 
-    public enum Purpose { TUNING, COMPARISON, EXACT }
+    public enum Purpose { TUNING, COMPARISON, EXACT, CONFIRMATION }
 
     /** ISO date and minutes after midnight. */
     public record Day(String date, int start, int end) {

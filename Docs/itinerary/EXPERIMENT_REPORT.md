@@ -4,12 +4,142 @@
 
 ## Kết luận
 
-- **So với Greedy của đề cương** (luôn đến điểm gần nhất), GA có nghiệm Greedy đạt giá trị mục tiêu cao hơn trung bình **10,6%** (thấp nhất 0,0%, cao nhất 25,8%) trên 15 bộ dữ liệu; 1 bộ không cải thiện. Phần tăng đến chủ yếu từ việc chọn điểm nổi bật và hợp sở thích hơn: GA di chuyển ít hơn ở 6 bộ nhưng nhiều hơn ở 8 bộ (p = 0,296).
-- **So với Greedy có tính điểm**, một đối thủ cũng nhìn độ nổi bật và sở thích, GA vẫn cao hơn ở mọi bộ nhưng mức tăng chỉ còn trung bình **5,4%** (từ 1,0% đến 12,4%). Lần này GA hơn nhờ đi ít hơn: thời gian di chuyển thấp hơn trung bình 20,6%, đổi lại điểm tham quan quy đổi thấp hơn một chút.
-- **Khi mọi điểm có giá trị như nhau và không giới hạn số điểm mỗi ngày**, tức chỉ xét các tiêu chí của đề cương, GA giảm thời gian di chuyển trung bình **5,4%** so với Greedy (p = 0,003), tính trên mỗi điểm là 8,3% (p < 0,001). Số điểm tham quan nhiều hơn ở 6 bộ, nhưng khác biệt chung không có ý nghĩa thống kê (p = 0,172).
-- Vì vậy chỉ nên nói GA giảm thời gian di chuyển khi nêu rõ cấu hình. Với cấu hình dịch vụ đang dùng, GA không giảm thời gian di chuyển so với Greedy của đề cương.
-- Mọi lịch trình đều hợp lệ (số lần vi phạm: 0 trên 6020 lần chạy).
-- Trên 10 bộ nhỏ có thể liệt kê hết, với cấu hình của dịch vụ, khoảng cách trung bình tới nghiệm tốt nhất là 0,09% với GA có nghiệm Greedy, 0,09% với GA khởi tạo ngẫu nhiên, 4,01% với Greedy có tính điểm và 5,33% với Greedy.
+Báo cáo gồm hai phần có sức nặng khác nhau. **Phần thăm dò** (15 bộ, 5 thành phố) dùng để phát hiện và đặt giả thuyết. **Phần kiểm chứng** (11 khu vực chưa từng dùng, không chung điểm tham quan nào) kiểm định bảy giả thuyết chốt trước trong [đề cương](CONFIRMATION_PROTOCOL.md). Chỉ nên khẳng định những gì phần kiểm chứng ủng hộ.
+
+**Được ủng hộ** (p sau hiệu chỉnh Holm):
+
+- GA tốt hơn Greedy của đề cương về giá trị mục tiêu: trung bình 24,4%, p = 0,012. Kết quả này dùng GA khởi tạo ngẫu nhiên, nên không phải do GA được cho sẵn nghiệm Greedy.
+- GA tốt hơn Greedy có tính điểm: trung bình 9,1%, p = 0,007. Lợi thế của GA không chỉ do đối chứng ban đầu yếu.
+- Khi mọi điểm có giá trị như nhau, GA giảm thời gian di chuyển trên mỗi điểm so với Greedy: trung bình 7,0%, p = 0,039.
+- GA tốt hơn tìm ngẫu nhiên với cùng số lần thử, p = 0,039: tiến hóa có tác dụng thật.
+
+**Không được ủng hộ:**
+
+- GA **không** giúp đi được nhiều điểm hơn Greedy (p = 0,891).
+- GA **không** tốt hơn tìm kiếm cục bộ đơn giản với cùng số lần thử (p = 0,891 và p = 0,891). Xu hướng còn nghiêng về tìm kiếm cục bộ, rõ nhất ở khu vực lớn: tại Bắc Ninh, 35 điểm/4 ngày, GA kém nghiệm tốt nhất từng biết 8,1%, tìm kiếm cục bộ kém 3,3%.
+
+**Không nên viết:** "GA cho lịch trình tối ưu", "GA tăng số điểm tham quan", "GA là thuật toán tốt nhất cho bài toán này", hoặc "GA giảm thời gian di chuyển" mà không nêu cấu hình.
+
+Mọi lịch trình đều hợp lệ. Riêng 2750 lịch trình của phần kiểm chứng được một chương trình thứ hai, viết bằng Python và không chung mã, kiểm tra và tính lại điểm từ dữ liệu gốc.
+
+![Kém nghiệm tốt nhất từng biết bao nhiêu](confirmation.svg)
+
+## Chất lượng dữ liệu
+
+| Nhóm | Khu vực | Số điểm | Điểm có giờ ghi nhận | Quán ăn có giờ ghi nhận | Điểm hợp sở thích | Di chuyển giữa hai điểm, trung vị (phút) | Lâu nhất (phút) | Cặp ước tính |
+|---|---|---|---|---|---|---|---|---|
+| Bộ đầu | Hà Nội | 40 | 9/40 | 14/25 | 48% | 9 | 32 | 1 |
+|  | Đà Nẵng | 23 | 3/23 | 21/25 | 17% | 20 | 85 | 0 |
+|  | Huế | 40 | 5/40 | 21/25 | 45% | 12 | 41 | 0 |
+|  | Hồ Chí Minh | 40 | 7/40 | 18/25 | 18% | 9 | 23 | 0 |
+|  | Đà Lạt | 25 | 2/25 | 19/25 | 16% | 15 | 53 | 0 |
+| Kiểm chứng | Bắc Ninh | 35 | 4/35 | 14/25 | 9% | 32 | 86 | 0 |
+|  | Thủ Dầu Một | 20 | 2/20 | 20/25 | 20% | 38 | 74 | 0 |
+|  | Vũng Tàu | 15 | 0/15 | 11/25 | 7% | 17 | 54 | 0 |
+|  | Quy Nhơn | 14 | 2/14 | 21/25 | 14% | 34 | 77 | 0 |
+|  | Nam Định | 13 | 0/13 | 12/25 | 0% | 52 | 97 | 0 |
+|  | Hạ Long | 12 | 0/12 | 14/25 | 58% | 46 | 152 | 0 |
+|  | Cần Thơ | 10 | 3/10 | 19/25 | 10% | 52 | 65 | 0 |
+|  | Lào Cai | 8 | 1/8 | 10/25 | 50% | 44 | 136 | 0 |
+|  | Việt Trì | 8 | 0/8 | 8/24 | 62% | 34 | 131 | 0 |
+|  | Phan Thiết | 8 | 1/8 | 14/25 | 25% | 37 | 58 | 0 |
+|  | Biên Hòa | 8 | 1/8 | 19/25 | 0% | 29 | 38 | 0 |
+
+- **Nguồn:** địa điểm, giờ mở cửa và độ nổi bật từ place-service; thời gian di chuyển từ OSRM trên bản đồ OpenStreetMap Việt Nam. Mọi bộ được đóng băng kèm SHA-256.
+- **Giờ mở cửa phần lớn là giả định:** chỉ 26/168 điểm ở bộ đầu và 14/151 điểm ở bộ kiểm chứng có giờ ghi nhận; còn lại dùng giờ mặc định theo loại. Toàn bộ thời lượng tham quan cũng là giá trị mặc định theo loại.
+- **Ảnh hưởng tới kết luận:** mọi phương pháp dùng chung dữ liệu nên phép so sánh vẫn công bằng, nhưng lịch trình cụ thể có thể sai so với thực tế. Phần độ nhạy đổi thời lượng ±25%, thu hẹp giờ giả định và tăng thời gian di chuyển để xem kết luận có đổi không.
+- **Hai nhóm khác nhau:** khu vực kiểm chứng ít điểm hơn và các điểm cách xa nhau hơn, vì bán kính là 30 km thay vì 20 km. Đây là phép thử ở điều kiện khác, không phải lặp lại y hệt.
+
+# Phần 1: Kiểm chứng độc lập
+
+Đề cương (SHA-256 bắt đầu bằng `9423f837a0e0`) được viết trước khi xuất dữ liệu. Nếu tệp bị sửa, chương trình sinh báo cáo sẽ dừng. Không có thay đổi nào so với đề cương và không khu vực nào bị loại.
+
+## Bảy giả thuyết
+
+| Mã | Cấu hình | So sánh | Chỉ số | Chênh lệch trung bình | KTC 95% | Cao hơn | Thấp hơn | Bằng | Tương quan hạng | p | p Holm | Khác biệt ở mức 5% |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| H1 | Dịch vụ | GA, khởi tạo ngẫu nhiên so với Greedy | Mục tiêu | 29,52 | 17,52 đến 41,95 | 10 | 0 | 1 | 1,00 | 0,002 | 0,012 | có |
+| H2 | Dịch vụ | GA, có nghiệm Greedy so với Greedy có tính điểm | Mục tiêu | 14,68 | 6,29 đến 27,29 | 11 | 0 | 0 | 1,00 | <0,001 | 0,007 | có |
+| H3 | Giá trị như nhau | GA, có nghiệm Greedy so với Greedy | Di chuyển/điểm | -2,00 | -3,56 đến -0,69 | 1 | 9 | 1 | -0,89 | 0,010 | 0,039 | có |
+| H4 | Giá trị như nhau | GA, có nghiệm Greedy so với Greedy | Số điểm | 0,00 | -0,37 đến 0,33 | 3 | 2 | 6 | -0,20 | 0,812 | 0,891 | **không** |
+| H5 | Dịch vụ | GA, khởi tạo ngẫu nhiên so với Tìm ngẫu nhiên | Mục tiêu | 11,70 | 0,36 đến 30,72 | 8 | 0 | 3 | 1,00 | 0,008 | 0,039 | có |
+| H6 | Dịch vụ | GA, có nghiệm Greedy so với Tìm kiếm cục bộ | Mục tiêu | -2,07 | -5,72 đến 0,15 | 1 | 3 | 7 | -0,60 | 0,375 | 0,891 | **không** |
+| H7 | Giá trị như nhau | GA, có nghiệm Greedy so với Tìm kiếm cục bộ | Mục tiêu | -4,64 | -13,40 đến 0,51 | 2 | 5 | 4 | -0,50 | 0,297 | 0,891 | **không** |
+
+Đơn vị phân tích là khu vực (n = 11). Khoảng tin cậy là bootstrap theo khu vực, chưa hiệu chỉnh nhiều lần kiểm định. Tương quan hạng bằng 1 hoặc −1 nghĩa là mọi khu vực có khác biệt đều nghiêng về một phía. "Không khác biệt" không có nghĩa là đã chứng minh hai phương pháp ngang nhau.
+
+## GA so với tìm kiếm cục bộ
+
+| Cấu hình | Khu vực | Tốt nhất từng biết | Greedy: kém | Greedy có tính điểm: kém | Tìm ngẫu nhiên: kém | Tìm kiếm cục bộ: kém | GA, khởi tạo ngẫu nhiên: kém | GA, có nghiệm Greedy: kém |
+|---|---|---|---|---|---|---|---|---|
+| Dịch vụ | Bắc Ninh, 35 điểm/4 ngày | 358 | 110,0 | 99,0 | 137,4 | 11,8 | 48,6 | 29,0 |
+|  | Thủ Dầu Một, 20 điểm/2 ngày | 242 | 57,0 | 32,0 | 40,4 | 4,5 | 5,1 | 10,7 |
+|  | Vũng Tàu, 15 điểm/1 ngày | 146 | 13,0 | 9,0 | 2,4 | 1,4 | 0,4 | 0,4 |
+|  | Quy Nhơn, 14 điểm/1 ngày | 157 | 22,0 | 2,0 | 0,4 | 0,0 | 0,0 | 0,0 |
+|  | Nam Định, 13 điểm/1 ngày | 85 | 4,0 | 4,0 | 0,8 | 0,0 | 0,0 | 0,0 |
+|  | Hạ Long, 12 điểm/1 ngày | 205 | 23,0 | 13,0 | 1,4 | 0,0 | 0,1 | 0,4 |
+|  | Cần Thơ, 10 điểm/1 ngày | 127 | 0,0 | 1,0 | 0,0 | 0,0 | 0,0 | 0,0 |
+|  | Lào Cai, 8 điểm/1 ngày | 121 | 50,0 | 15,0 | 0,0 | 0,0 | 0,0 | 0,0 |
+|  | Việt Trì, 8 điểm/1 ngày | 138 | 33,0 | 13,0 | 0,1 | 0,0 | 0,0 | 0,0 |
+|  | Phan Thiết, 8 điểm/1 ngày | 157 | 54,0 | 1,0 | 0,0 | 0,0 | 0,0 | 0,0 |
+|  | Biên Hòa, 8 điểm/1 ngày | 85 | 13,0 | 13,0 | 0,1 | 0,0 | 0,0 | 0,0 |
+| Giá trị như nhau | Bắc Ninh, 35 điểm/4 ngày | 322 | 194,0 | 200,0 | 284,0 | 40,0 | 121,9 | 85,9 |
+|  | Thủ Dầu Một, 20 điểm/2 ngày | 157 | 35,0 | 35,0 | 91,0 | 12,8 | 22,8 | 17,4 |
+|  | Vũng Tàu, 15 điểm/1 ngày | 172 | 21,0 | 21,0 | 20,3 | 11,3 | 16,0 | 12,7 |
+|  | Quy Nhơn, 14 điểm/1 ngày | 113 | 0,0 | 0,0 | 13,5 | 0,0 | 5,0 | 0,0 |
+|  | Nam Định, 13 điểm/1 ngày | 30 | 37,0 | 37,0 | 15,6 | 3,5 | 5,7 | 7,3 |
+|  | Hạ Long, 12 điểm/1 ngày | 99 | 1,0 | 1,0 | 2,1 | 0,0 | 0,5 | 0,0 |
+|  | Cần Thơ, 10 điểm/1 ngày | 38 | 16,0 | 16,0 | 2,3 | 1,3 | 0,3 | 0,5 |
+|  | Lào Cai, 8 điểm/1 ngày | 64 | 2,0 | 2,0 | 0,0 | 0,0 | 0,0 | 0,0 |
+|  | Việt Trì, 8 điểm/1 ngày | 33 | 18,0 | 11,0 | 0,9 | 0,8 | 0,6 | 1,0 |
+|  | Phan Thiết, 8 điểm/1 ngày | 67 | 100,0 | 43,0 | 1,0 | 4,9 | 0,7 | 0,7 |
+|  | Biên Hòa, 8 điểm/1 ngày | 87 | 8,0 | 0,0 | 3,0 | 0,0 | 0,0 | 0,0 |
+
+- Ở cấu hình của dịch vụ, GA hơn ở 1 khu vực, kém ở 3 và bằng ở 7. Phần lớn khu vực nhỏ đến mức cả hai cùng tới nghiệm tốt nhất, nên khác biệt chỉ lộ ra ở khu vực lớn, và ở hai khu vực lớn nhất tìm kiếm cục bộ tốt hơn trong cả hai cấu hình.
+- Ở cấu hình giá trị như nhau, tại Bắc Ninh, 35 điểm/4 ngày, GA kém nghiệm tốt nhất từng biết 26,7%, tìm kiếm cục bộ kém 12,4%.
+- "Tốt nhất từng biết" lấy từ mọi lần chạy, kể cả ba lần tìm kiếm cục bộ dài 300.000 lần thử. Nghiệm tối ưu thật có thể còn tốt hơn.
+- Hướng cải tiến hợp lý là thêm bước tìm kiếm cục bộ vào GA (memetic algorithm). Đây là đề xuất, chưa được thử, và cần dữ liệu mới để kiểm chứng.
+
+## Độ nhạy
+
+Mỗi dòng đổi đúng một yếu tố, chạy trên 16 khu vực độc lập (11 khu vực mới và 5 thành phố cũ, bộ 20 điểm/3 ngày), 10 hạt giống. Mỗi ô ghi chênh lệch mục tiêu trung bình và (số khu vực GA hơn/kém). Tổng cộng 10080 lần chạy, không lần nào vi phạm ràng buộc. Phần này là mô tả, không kiểm định.
+
+| Thay đổi | GA so với Greedy | GA so với Greedy có tính điểm | GA ngẫu nhiên so với tìm ngẫu nhiên | GA so với tìm kiếm cục bộ | Di chuyển, GA so với Greedy |
+|---|---|---|---|---|---|
+| Không đổi | 36,4 (15/0) | 19,4 (16/0) | 16,5 (12/0) | -2,2 (2/6) | -2,1% |
+| Nhịp 3 điểm/ngày | 34,8 (16/0) | 12,9 (12/1) | 11,8 (8/0) | -0,9 (3/5) | 6,3% |
+| Nhịp 6 điểm/ngày | 35,6 (15/0) | 41,1 (15/0) | 24,7 (14/1) | -2,7 (2/10) | -3,5% |
+| Không có sở thích | 22,0 (15/0) | 12,9 (16/0) | 16,1 (12/0) | -2,4 (0/7) | -5,9% |
+| Sở thích bảo tàng và tôn giáo | 30,1 (14/0) | 16,9 (15/0) | 18,9 (11/1) | -2,2 (3/8) | 2,0% |
+| Bắt đầu thứ Bảy | 35,9 (15/0) | 19,9 (16/0) | 16,5 (12/0) | -1,8 (2/6) | -2,5% |
+| Thời lượng tham quan ×0,75 | 40,6 (16/0) | 21,1 (16/0) | 17,0 (11/0) | -1,4 (2/6) | -3,3% |
+| Thời lượng tham quan ×1,25 | 42,3 (15/0) | 19,9 (15/1) | 16,8 (11/1) | -2,1 (0/10) | -2,5% |
+| Thời gian di chuyển ×1,5 | 41,9 (16/0) | 22,8 (16/0) | 24,3 (12/0) | -3,2 (1/8) | -4,2% |
+| Giờ giả định hẹp lại 1 giờ mỗi đầu | 54,4 (16/0) | 16,5 (15/1) | 17,4 (12/1) | -1,7 (2/8) | -2,2% |
+| Không xếp bữa ăn | 30,9 (15/0) | 15,1 (16/0) | 15,4 (11/0) | -0,6 (0/7) | 3,1% |
+| Trọng số di chuyển và chờ 0,5 | 34,8 (15/0) | 15,8 (14/1) | 9,5 (11/1) | -1,0 (2/8) | 12,1% |
+| Trọng số di chuyển và chờ 2 | 47,7 (15/0) | 29,5 (16/0) | 28,6 (12/0) | -4,9 (1/8) | -4,9% |
+| Trọng số độ nổi bật 0 | 37,2 (15/0) | 15,6 (15/0) | 16,8 (12/0) | -2,7 (0/7) | -3,0% |
+| Trọng số độ nổi bật 10 | 40,0 (15/0) | 24,7 (16/0) | 17,9 (12/0) | -2,5 (0/8) | -0,6% |
+
+- Trong cả 15 tình huống, GA hơn Greedy ở ít nhất 14 trên 16 khu vực và không kém ở khu vực nào; so với Greedy có tính điểm, GA kém nhiều nhất ở 1 khu vực. Kết luận không phụ thuộc vào một lựa chọn giả định hay trọng số cụ thể trong các mức đã thử.
+- Tìm kiếm cục bộ cũng hơn GA ở nhiều khu vực hơn trong cả 15 tình huống, nên nhận xét ở trên không phải ngẫu nhiên của một cấu hình.
+- Thời gian di chuyển lúc tăng lúc giảm tùy tình huống, đúng với cảnh báo không nói chung chung rằng GA giảm di chuyển.
+
+# Phần 2: Thăm dò trên 5 thành phố
+
+- **So với Greedy của đề cương**, GA có nghiệm Greedy cao hơn trung bình **10,6%** (từ 0,0% đến 25,8%); 1 bộ không cải thiện. GA di chuyển ít hơn ở 6 bộ nhưng nhiều hơn ở 8 bộ (p = 0,296).
+- **So với Greedy có tính điểm**, GA cao hơn trung bình **5,4%** (từ 1,0% đến 12,4%) và di chuyển ít hơn 20,6%.
+- **Khi mọi điểm có giá trị như nhau**, GA giảm di chuyển trung bình **5,4%** (p = 0,003), tính trên mỗi điểm là 8,3% (p < 0,001). Số điểm nhiều hơn ở 6 bộ, không có ý nghĩa thống kê (p = 0,172).
+- Trên 10 bộ nhỏ có thể liệt kê hết, khoảng cách trung bình tới nghiệm tốt nhất là 0,09% với GA có nghiệm Greedy, 0,09% với GA khởi tạo ngẫu nhiên, 4,01% với Greedy có tính điểm và 5,33% với Greedy. Con số này chỉ đúng cho bộ 8 điểm; ở khu vực lớn GA còn cách nghiệm tốt nhất khá xa.
+
+**Các giá trị p trong phần này không phải bằng chứng độc lập.** Bộ 10 điểm nằm trọn trong bộ 20, bộ 20 nằm trọn trong bộ 40. Gộp theo thành phố thì chỉ còn 5 đơn vị, và p nhỏ nhất có thể đạt là 0,0625:
+
+| So sánh | Số thành phố | Cao hơn | Thấp hơn | p |
+|---|---|---|---|---|
+| GA có nghiệm Greedy so với Greedy, mục tiêu | 5 | 5 | 0 | 0,062 |
+| GA có nghiệm Greedy so với Greedy có tính điểm, mục tiêu | 5 | 5 | 0 | 0,062 |
+| GA có nghiệm Greedy so với Greedy, di chuyển/điểm, giá trị như nhau | 5 | 0 | 5 | 0,062 |
 
 ![Mức tăng giá trị mục tiêu](gain.svg)
 
@@ -18,13 +148,13 @@
 - **Dữ liệu:** địa điểm và giờ mở cửa từ place-service, ma trận thời gian từ OSRM, xuất ngày 23/12/2026 và đóng băng trong `ai-agent-eval/itinerary/instances` cùng `SHA256SUMS`. Tệp sai checksum làm chương trình dừng. Khi chạy không cần mạng hay cơ sở dữ liệu.
 - **Bộ so sánh:** Hà Nội, Đà Nẵng, Huế, Hồ Chí Minh, Đà Lạt; mỗi nơi xin 10 điểm/1 ngày, 20 điểm/3 ngày, 40 điểm/5 ngày trong bán kính 20 km. Nơi không đủ điểm dùng số thật ghi trong bảng (Đà Nẵng 23, Đà Lạt 25).
 - **Yêu cầu chung:** từ thứ Hai 11/01/2027, 08:00–21:00, nhịp vừa phải (tối đa 4 điểm/ngày), có bữa trưa và tối, sở thích di tích và thiên nhiên.
-- **Bốn phương pháp:** *Greedy* là đối chứng của đề cương, luôn đến điểm khả thi gần nhất. *Greedy có tính điểm* chọn điểm khả thi có (điểm tham quan quy đổi − phút di chuyển − phút chờ) cao nhất, tính cả đường vòng ghé ăn nếu bữa ăn đến trước điểm đó. GA chạy hai kiểu: khởi tạo ngẫu nhiên và có nghiệm Greedy trong quần thể đầu, đúng như dịch vụ. Greedy có tính điểm không được đưa vào quần thể đầu.
+- **Các phương pháp:** *Greedy* là đối chứng của đề cương, luôn đến điểm khả thi gần nhất. *Greedy có tính điểm* chọn điểm khả thi có (điểm tham quan quy đổi − phút di chuyển − phút chờ) cao nhất, tính cả đường vòng ghé ăn nếu bữa ăn đến trước điểm đó. GA chạy hai kiểu: khởi tạo ngẫu nhiên và có nghiệm Greedy trong quần thể đầu, đúng như dịch vụ. Greedy có tính điểm không được đưa vào quần thể đầu.
 - **Hai cấu hình:** *cấu hình của dịch vụ* dùng hàm mục tiêu dưới đây và tối đa 4 điểm/ngày. *Cấu hình giá trị như nhau* cho mỗi điểm đúng 30, bỏ phần nổi bật và sở thích, và bỏ giới hạn số điểm/ngày; giờ mở cửa và giờ kết thúc ngày vẫn giữ. Ở cấu hình đầu mọi phương pháp đều chạm trần 4 điểm/ngày nên số điểm không thể khác nhau.
-- **Thứ tự thực hiện:** Greedy có tính điểm và cấu hình giá trị như nhau được thêm ngày 25/12/2026, sau khi đã biết kết quả so sánh đầu tiên, nhằm trả lời hai hạn chế của nó. Cách tính được chốt trước khi chạy và tham số GA không chỉnh lại.
+- **Thứ tự thực hiện:** Greedy có tính điểm và cấu hình giá trị như nhau được thêm ngày 25/12/2026, sau khi đã biết kết quả so sánh đầu tiên, nhằm trả lời hai hạn chế của nó. Vì vậy cả hai được kiểm chứng lại ở Phần 1. Cách tính được chốt trước khi chạy và tham số GA không chỉnh lại.
 - **Công bằng:** các phương pháp dùng chung ứng viên, ma trận, quy tắc bữa ăn và bộ giải mã. Tính hợp lệ do một bộ kiểm tra viết riêng xác nhận.
 - **Hàm mục tiêu:** mỗi điểm tham quan được 30 + 5 × độ nổi bật + 20 nếu hợp sở thích ("điểm tham quan quy đổi"), trừ 1 cho mỗi phút di chuyển và mỗi phút chờ.
-- **Lặp lại:** GA chạy 30 hạt giống (1–30) mỗi bộ. Hai loại Greedy là tất định, lặp 30 lần chỉ để đo thời gian. Giới hạn 2 giây của dịch vụ được tắt để kết quả tái lập được; số lần bị cắt vì thời gian: 0. Hai lần chạy toàn bộ cho cùng mọi cột trừ thời gian.
-- **Kiểm định:** Wilcoxon dấu-hạng, hai phía, tính chính xác, ghép cặp theo trung bình của từng bộ dữ liệu.
+- **Lặp lại:** GA chạy 30 hạt giống (1–30) mỗi bộ. Hai loại Greedy là tất định, lặp 30 lần chỉ để đo thời gian. Giới hạn 2 giây của dịch vụ được tắt để kết quả tái lập được; số lần bị cắt vì thời gian: 0. Tổng số lần chạy của phần này là 6020, số lần vi phạm ràng buộc là 0. Hai lần chạy toàn bộ cho cùng mọi cột trừ thời gian.
+- **Kiểm định:** Wilcoxon dấu-hạng, hai phía, tính chính xác, ghép cặp theo trung bình của từng bộ dữ liệu (Phần 1: từng khu vực).
 - **Máy đo:** Intel Core i5-1340P, 16 GB RAM, OpenJDK 21, 4 luồng song song, máy đang chạy các chương trình khác. Thời gian chỉ để tham khảo; số đo trong container ghi ở README của ai-agent-service.
 
 ## Chọn tham số
@@ -263,7 +393,7 @@ Mục tiêu ở đây là 30 × số điểm − phút di chuyển − phút ch�
 
 - GA có nghiệm Greedy di chuyển ít hơn Greedy ở 12 bộ. Ba bộ di chuyển nhiều hơn (Hà Nội, 10 điểm/1 ngày; Hồ Chí Minh, 10 điểm/1 ngày; Đà Lạt, 10 điểm/1 ngày) đều là bộ mà GA xếp được nhiều điểm hơn.
 - Số điểm: GA nhiều hơn ở 6 bộ, bằng ở 8 bộ và ít hơn ở Đà Nẵng, 20 điểm/3 ngày. Ở bộ đó GA xếp ít hơn trung bình 1,0 điểm nhưng bớt được 66 phút di chuyển, đúng với mức 30 cho mỗi điểm.
-- GA khởi tạo ngẫu nhiên thua Greedy ở Huế, 40 điểm/5 ngày; Hồ Chí Minh, 40 điểm/5 ngày. Với bài toán lớn hơn, tham số đã chọn chưa đủ để tìm từ đầu, nên việc đưa nghiệm Greedy vào quần thể đầu có tác dụng rõ; ở cấu hình của dịch vụ thì không thấy khác biệt.
+- GA khởi tạo ngẫu nhiên thua Greedy ở Huế, 40 điểm/5 ngày; Hồ Chí Minh, 40 điểm/5 ngày. Với bài toán lớn hơn, tham số đã chọn chưa đủ để tìm từ đầu, nên việc đưa nghiệm Greedy vào quần thể đầu có ích ở đây; ở cấu hình của dịch vụ thì không thấy khác biệt.
 
 ### Kiểm định
 
@@ -303,17 +433,30 @@ Cột "kém tối ưu" tính bằng đơn vị mục tiêu, không phải phần
 | Đà Lạt, 8 điểm/1 ngày | 128 | 22,0 | 0% | 22,0 | 0% | 0,5 | 97% | 0,0 | 100% |
 | Đà Lạt, 8 điểm/2 ngày | 77 | 9,0 | 0% | 9,0 | 0% | 0,5 | 53% | 0,7 | 40% |
 
-## Hạn chế
+# Hạn chế
 
-- Greedy có tính điểm chỉ là một cách làm baseline mạnh hơn; tìm kiếm cục bộ hoặc bộ giải chính xác có thể mạnh hơn nữa và chưa được thử.
-- Mức 30 cho mỗi điểm ở cấu hình giá trị như nhau là mức nền có sẵn của hàm mục tiêu, không phải số đo từ người dùng. Mức khác sẽ đổi cách đánh đổi giữa số điểm và thời gian di chuyển.
-- Các giá trị p không hiệu chỉnh cho việc kiểm định nhiều lần, nên các giá trị p sát 0,05 chỉ là gợi ý.
-- Phần lớn giờ mở cửa và toàn bộ thời lượng tham quan là giả định theo loại địa điểm. Dữ liệu được đóng băng trước khi 9 nơi được rà soát lại theo trang chính thức, nên kết quả không phản ánh lần rà soát đó.
-- Thời gian di chuyển giả định đi ô tô, không theo giờ cao điểm. Một cặp điểm ở bộ Hà Nội 40 điểm không có tuyến đường và dùng ước tính.
-- 15 bộ dữ liệu từ 5 thành phố, trong đó các bộ cùng thành phố có điểm trùng nhau nên không hoàn toàn độc lập; giá trị p cần đọc thận trọng.
-- Chỉ thử một nhịp độ, một cặp sở thích và một ngày bắt đầu.
+- **Quy mô kiểm chứng:** 11 khu vực, trong đó 9 khu vực chỉ có một ngày. Bằng chứng về lịch trình nhiều ngày ở khu vực mới còn ít, và cỡ mẫu này khó phát hiện khác biệt nhỏ.
+- **Thứ tự thời gian của đề cương:** đề cương được viết trước khi chạy nhưng không đăng ký ở bên thứ ba. SHA-256 chỉ chứng minh tệp không bị sửa so với bản mà chương trình đang giữ.
+- **Dữ liệu giả định:** xem phần Chất lượng dữ liệu. Dữ liệu bộ đầu được đóng băng trước khi 9 nơi được rà soát lại theo trang chính thức.
+- **Hàm mục tiêu do nhóm đặt ra:** điểm nổi bật, sở thích và mức 30 mỗi điểm chưa được đối chiếu với đánh giá của người dùng thật. "Tốt hơn" trong báo cáo là tốt hơn theo hàm này.
+- **Thời gian di chuyển:** giả định đi ô tô, không theo giờ cao điểm; phần độ nhạy chỉ thử tăng đều 1,5 lần.
+- **Đối chứng:** chưa so với bộ giải chính xác hay thuật toán chuyên dụng cho bài toán team orienteering có khung giờ.
+- **Tham số GA** được chỉnh trên Ninh Bình và Nha Trang, là các bộ nhỏ, nên có thể chưa phù hợp với bài toán lớn.
+- **Các giá trị p ở Phần 2** không hiệu chỉnh nhiều lần kiểm định và không độc lập.
 
-## Chạy lại
+# Câu hỏi hội đồng có thể đặt ra
+
+1. **Vì sao không dùng Greedy cho đơn giản?** Vì chất lượng thấp hơn rõ rệt trên khu vực mới (24,4%, p = 0,012), trong khi GA chỉ mất trung bình 159 ms mỗi lịch trình khi đo trên máy phát triển.
+2. **Có phải đối chứng quá yếu?** Greedy gần nhất là đối chứng trong đề cương. Nhóm thêm Greedy có tính điểm, dùng đúng thông tin GA dùng, và GA vẫn hơn 9,1% (p = 0,007).
+3. **GA hơn gì việc thử ngẫu nhiên?** Với cùng số lần thử, GA tốt hơn có ý nghĩa (p = 0,039).
+4. **Vì sao chọn GA mà không phải tìm kiếm cục bộ?** GA là phương pháp đã đăng ký trong đề cương. Kết quả không cho thấy GA tốt hơn tìm kiếm cục bộ, và ở khu vực lớn còn kém hơn. Nhóm báo cáo điều này và đề xuất kết hợp hai cách.
+5. **15 bộ dữ liệu có độc lập không?** Không, chỉ có 5 đơn vị độc lập. Vì vậy mới có phần kiểm chứng trên 11 khu vực không chung điểm nào.
+6. **Có chọn kết quả đẹp để báo cáo không?** Giả thuyết, cách chọn khu vực và kiểm định được chốt trước khi chạy; ba trong bảy giả thuyết không được ủng hộ và đều được ghi.
+7. **Dữ liệu phần lớn là giả định thì kết luận còn đúng không?** Tính trung bình, GA vẫn hơn cả hai loại Greedy trong toàn bộ 15 tình huống thay đổi giả định và trọng số. Còn độ chính xác của từng lịch trình ngoài thực tế thì chưa được đánh giá.
+8. **Ai kiểm tra chương trình?** Bộ kiểm tra ràng buộc viết riêng trong Java, và một chương trình Python độc lập tính lại 2750 lịch trình. Chương trình này cũng được thử với lịch trình cố ý làm sai để chắc chắn nó phát hiện được lỗi.
+9. **GA có cho nghiệm tối ưu không?** Không bảo đảm. GA gần như tối ưu ở bộ 8 điểm, nhưng ở khu vực lớn nhất kém nghiệm tốt nhất từng biết 8,1%.
+
+# Chạy lại
 
 ```bash
 mvn -o -B -pl ai-agent-eval -am package dependency:build-classpath -DskipTests -Dmdep.outputFile=target/eval-classpath.txt -DincludeScope=runtime
@@ -321,6 +464,12 @@ CP=ai-agent-eval/target/classes:$(cat ai-agent-eval/target/eval-classpath.txt)
 java -cp "$CP" com.example.aiagent.itinerary.ItineraryExperiment compare ai-agent-eval/itinerary/instances <tệp CSV mới> 4   # comparison.csv
 java -cp "$CP" com.example.aiagent.itinerary.ItineraryExperiment scored ai-agent-eval/itinerary/instances <tệp CSV mới> 4    # scored-greedy.csv
 java -cp "$CP" com.example.aiagent.itinerary.ItineraryExperiment equal ai-agent-eval/itinerary/instances <tệp CSV mới> 4     # equal-value.csv
+
+# Phần kiểm chứng: confirmation.csv, sensitivity.csv
+java -cp "$CP" com.example.aiagent.itinerary.ConfirmationExperiment confirm <tệp CSV mới> 4 ai-agent-eval/itinerary/confirmation-instances
+java -cp "$CP" com.example.aiagent.itinerary.ConfirmationExperiment sensitivity <tệp CSV mới> 4 ai-agent-eval/itinerary/confirmation-instances ai-agent-eval/itinerary/instances
+
+python3 ai-agent-eval/itinerary/verify.py
 python3 ai-agent-eval/itinerary/report.py
 ```
 

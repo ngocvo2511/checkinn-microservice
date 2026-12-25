@@ -5,55 +5,16 @@ Usage: python3 ai-agent-eval/itinerary/report.py [--check]
 The prose lives in report.template.md; {{name}} is replaced by a value or table computed here.
 """
 import collections
-import csv
 import pathlib
 import re
 import statistics as st
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / 'Docs/itinerary'
-RESULTS = OUT / 'results'
+import confirmation
+from reporting import *
+
 METHODS = [('GREEDY', 'Greedy'), ('GREEDY_SCORED', 'Greedy có tính điểm'), ('GA_RANDOM_START', 'GA, khởi tạo ngẫu nhiên'), ('GA_GREEDY_START', 'GA, có nghiệm Greedy')]
 NAMES = dict(METHODS)
-BLUE, ORANGE, INK, MUTED, GRID = '#257de0', '#f47230', '#191919', '#666666', '#e7e7e7'
-
-
-def rows(name):
-    with open(RESULTS / name, encoding='utf8') as f:
-        return list(csv.DictReader(f))
-
-
-def num(value, digits=1):
-    return f'{value:.{digits}f}'.replace('.', ',')
-
-
-def spread(values, digits=1):
-    return num(st.mean(values), digits) + (f' ± {num(st.stdev(values), digits)}' if len(set(values)) > 1 else '')
-
-
-def table(header, body):
-    return '\n'.join(['| ' + ' | '.join(header) + ' |', '|' + '---|' * len(header)] + ['| ' + ' | '.join(map(str, r)) + ' |' for r in body])
-
-
-def wilcoxon(pairs):
-    """Two-sided exact signed-rank test; zero differences are dropped and ties share the mean rank."""
-    differences = [round(b - a, 6) for a, b in pairs if abs(b - a) > 1e-6]
-    if not differences:
-        return 0, 1.0
-    ordered = sorted(map(abs, differences))
-    # Twice the rank, so that shared ranks stay whole numbers.
-    ranks = {v: 2 * ordered.index(v) + ordered.count(v) + 1 for v in ordered}
-    positive = sum(ranks[abs(d)] for d in differences if d > 0)
-    total = sum(ranks[abs(d)] for d in differences)
-    ways = collections.Counter({0: 1})
-    for d in differences:
-        step = collections.Counter(ways)
-        for value, count in ways.items():
-            step[value + ranks[abs(d)]] += count
-        ways = step
-    low = min(positive, total - positive)
-    return len(differences), min(1.0, 2 * sum(c for v, c in ways.items() if v <= low) / 2 ** len(differences))
 
 
 class Results:
@@ -95,21 +56,6 @@ class Results:
 FIELDS = {'fitness': 'Mục tiêu', 'score': 'Điểm tham quan quy đổi', 'visited': 'Số điểm', 'travel_minutes': 'Di chuyển', 'per_sight': 'Di chuyển/điểm', 'wait_minutes': 'Chờ'}
 
 
-def direction(pairs):
-    higher, lower = sum(b > a + 1e-6 for a, b in pairs), sum(b < a - 1e-6 for a, b in pairs)
-    return higher, lower, len(pairs) - higher - lower
-
-
-def p_value(pairs):
-    p = wilcoxon(pairs)[1]
-    return '<0,001' if p < 0.001 else num(p, 3)
-
-
-def p_text(pairs):
-    p = p_value(pairs)
-    return 'p ' + (p.replace('<', '< ') if p.startswith('<') else '= ' + p)
-
-
 def quality_table(data, with_score=True):
     body = []
     for i in data.main:
@@ -129,6 +75,20 @@ def tests_table(data, comparisons):
             pairs = data.pairs(base, method, field)
             body.append([f'{NAMES[method]} so với {NAMES[base]}', FIELDS[field], num(st.mean(b - a for a, b in pairs), 2), *direction(pairs), p_value(pairs), 'có' if wilcoxon(pairs)[1] < 0.05 else 'không'])
     return table(['So sánh', 'Chỉ số', 'Chênh lệch trung bình', 'Cao hơn', 'Thấp hơn', 'Bằng', 'p', 'Khác biệt ở mức 5%'], body)
+
+
+def city_table(service, equal):
+    """The three sizes of a city share sights, so the city is the independent unit."""
+    body = []
+    for name, data, base, field in (('GA có nghiệm Greedy so với Greedy, mục tiêu', service, 'GREEDY', 'fitness'), ('GA có nghiệm Greedy so với Greedy có tính điểm, mục tiêu', service, 'GREEDY_SCORED', 'fitness'),
+                                    ('GA có nghiệm Greedy so với Greedy, di chuyển/điểm, giá trị như nhau', equal, 'GREEDY', 'per_sight')):
+        cities = collections.defaultdict(list)
+        for i in data.main:
+            cities[i.rsplit('-', 2)[0]].append((data.mean(i, base, field), data.mean(i, 'GA_GREEDY_START', field)))
+        pairs = [tuple(map(st.mean, zip(*c))) for c in cities.values()]
+        higher, lower, _ = direction(pairs)
+        body.append([name, len(pairs), higher, lower, p_value(pairs)])
+    return table(['So sánh', 'Số thành phố', 'Cao hơn', 'Thấp hơn', 'p'], body)
 
 
 def exact_table(data, percent=True):
@@ -166,29 +126,6 @@ def weights_table():
         grid[float(r['travel_weight'])].append(r)
     return table(['Trọng số phút di chuyển và chờ', 'Số điểm trung bình', 'Di chuyển (phút)', 'Chờ (phút)'],
                  [[num(w, 2), num(st.mean(int(r['visited']) for r in c), 2), num(st.mean(int(r['travel_minutes']) for r in c)), num(st.mean(int(r['wait_minutes']) for r in c))] for w, c in sorted(grid.items())])
-
-
-def chart(data, title, subtitle, legend, unit, points, scale_max, ticks):
-    left, width, top, step = 250, 460, 84, 26
-    height = top + step * len(data.main) + 40
-    x = lambda v: left + width * v / scale_max
-    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="780" height="{height}" viewBox="0 0 780 {height}" font-family="system-ui, sans-serif">',
-           f'<rect width="780" height="{height}" fill="#ffffff"/><text x="16" y="26" font-size="16" font-weight="600" fill="{INK}">{title}</text>',
-           f'<text x="16" y="46" font-size="12" fill="{MUTED}">{subtitle}</text>']
-    at = left
-    for name, color in legend:
-        svg.append(f'<circle cx="{at + 5}" cy="64" r="5" fill="{color}"/><text x="{at + 15}" y="68" font-size="12" fill="{MUTED}">{name}</text>')
-        at += 170
-    for t in ticks:
-        svg.append(f'<line x1="{x(t):.1f}" y1="{top}" x2="{x(t):.1f}" y2="{height - 34}" stroke="{GRID}"/><text x="{x(t):.1f}" y="{height - 18}" font-size="11" text-anchor="middle" fill="{MUTED}">{t}</text>')
-    svg.append(f'<text x="{left + width}" y="{height - 4}" font-size="11" text-anchor="end" fill="{MUTED}">{unit}</text>')
-    for n, i in enumerate(data.main):
-        y = top + step * n + step / 2
-        svg.append(f'<text x="{left - 10}" y="{y + 4:.1f}" font-size="12" text-anchor="end" fill="{INK}">{data.label(i)}</text>')
-        a, b = points(i)
-        svg.append(f'<line x1="{x(a):.1f}" y1="{y:.1f}" x2="{x(b):.1f}" y2="{y:.1f}" stroke="{MUTED}" stroke-width="2"/>')
-        svg += [f'<circle cx="{x(v):.1f}" cy="{y:.1f}" r="5" fill="{color}" stroke="#ffffff" stroke-width="2"/>' for v, color in ((a, ORANGE), (b, BLUE))]
-    return '\n'.join(svg + ['</svg>', ''])
 
 
 CHOSEN = {'population': 100, 'generations': 200, 'mutation': 0.2}
@@ -239,7 +176,7 @@ VALUES.update({
     'equal_tests': tests_table(equal, [('GREEDY', GA_RANDOM, OUTLINE), ('GREEDY', GA, OUTLINE), ('GREEDY_SCORED', GA, OUTLINE), (GA_RANDOM, GA, ['fitness'])]),
     'runs': str(len(service.rows) + len(equal.rows)), 'instances': str(len(service.main)), 'exact_instances': str(len(service.exact)),
     'invalid': str(sum(r['valid'] != 'true' for r in service.rows + equal.rows)), 'limited': str(sum(r['time_limited'] == 'true' for r in service.rows + equal.rows)),
-    'gain_mean': num(st.mean(gains)), 'gain_min': num(min(gains)), 'gain_max': num(max(gains)), 'gain_none': str(sum(g < 0.05 for g in gains)),
+    'city_tests': city_table(service, equal), 'gain_mean': num(st.mean(gains)), 'gain_min': num(min(gains)), 'gain_max': num(max(gains)), 'gain_none': str(sum(g < 0.05 for g in gains)),
     'scored_mean': num(st.mean(scored_gains)), 'scored_min': num(min(scored_gains)), 'scored_max': num(max(scored_gains)),
     'scored_worse': str(direction(service.pairs('GREEDY', 'GREEDY_SCORED', 'fitness'))[1]), 'scored_p': p_value(service.pairs('GREEDY', 'GREEDY_SCORED', 'fitness')),
     'scored_travel': num(-st.mean(service.gains('GREEDY_SCORED', GA, 'travel_minutes'))),
@@ -259,17 +196,19 @@ VALUES.update({
 
 
 def travel_chart(data, subtitle, scale_max):
-    return chart(data, 'Phút di chuyển trên mỗi điểm tham quan', subtitle, [('Greedy', ORANGE), ('GA có nghiệm Greedy', BLUE)], 'phút/điểm',
+    return chart(data.main, data.label, 'Phút di chuyển trên mỗi điểm tham quan', subtitle, [('Greedy', ORANGE), ('GA có nghiệm Greedy', BLUE)], 'phút/điểm',
                  lambda i: (data.mean(i, 'GREEDY', 'per_sight'), data.mean(i, GA, 'per_sight')), scale_max, range(0, scale_max + 1, 5))
 
 
 by_instance = {i: pair for i, pair in zip(service.main, zip(gains, scored_gains))}
 files = {
-    OUT / 'gain.svg': chart(service, 'GA tăng giá trị mục tiêu bao nhiêu so với hai loại Greedy', 'GA có nghiệm Greedy, trung bình 30 hạt giống', [('So với Greedy', ORANGE), ('So với Greedy có tính điểm', BLUE)],
+    OUT / 'gain.svg': chart(service.main, service.label, 'GA tăng giá trị mục tiêu bao nhiêu so với hai loại Greedy', 'GA có nghiệm Greedy, trung bình 30 hạt giống', [('So với Greedy', ORANGE), ('So với Greedy có tính điểm', BLUE)],
                             '% tăng', by_instance.get, 30, range(0, 31, 5)),
     OUT / 'travel.svg': travel_chart(service, 'Thấp hơn là đi ít hơn; GA không phải lúc nào cũng thấp hơn', 20),
     OUT / 'travel-equal.svg': travel_chart(equal, 'Mọi điểm có giá trị như nhau, không giới hạn số điểm mỗi ngày; thấp hơn là đi ít hơn', 25),
 }
+VALUES.update(confirmation.values())
+files[OUT / 'confirmation.svg'] = confirmation.gap_chart()
 used = set()
 template = (pathlib.Path(__file__).parent / 'report.template.md').read_text(encoding='utf8')
 files[OUT / 'EXPERIMENT_REPORT.md'] = re.sub(r'\{\{(\w+)}}', lambda m: used.add(m[1]) or VALUES[m[1]], template)

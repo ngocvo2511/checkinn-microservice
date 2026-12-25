@@ -25,7 +25,7 @@ class ItineraryExperimentTest {
     @TempDir
     Path directory;
 
-    private static ItineraryInstance instance(String name, Purpose purpose, int sights, int days, long seed) {
+    static ItineraryInstance instance(String name, Purpose purpose, int sights, int days, long seed) {
         var random = new SplittableRandom(seed);
         var places = new ArrayList<PlanningPlace>();
         for (int i = 0; i < sights + 3; i++) {
