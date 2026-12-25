@@ -210,17 +210,23 @@ final class SentenceNumbers {
         }
         return false;
     }
-    private static int length(String phrase) { return phrase.split(" ").length; }
+    /** The space-separated words of a phrase. */
+    static List<String> phraseWords(String phrase) {
+        var words = new ArrayList<String>();
+        for (var all = new StringTokenizer(phrase); all.hasMoreTokens(); ) words.add(all.nextToken());
+        return words;
+    }
+    private static int length(String phrase) { return phraseWords(phrase).size(); }
     /** The words of a phrase of the vocabulary from this one, joined, each typed with its accents or with none. */
     private boolean phraseAt(int at, String phrase) {
         if (!normalizedAt(at, VietnameseParser.normalize(phrase))) return false;
-        var typed = phrase.split(" ");
-        for (int i = 0; i < typed.length; i++) if (!words.get(at + i).raw().equals(typed[i]) && !words.get(at + i).raw().equals(textAt(at + i))) return false;
+        var typed = phraseWords(phrase);
+        for (int i = 0; i < typed.size(); i++) if (!words.get(at + i).raw().equals(typed.get(i)) && !words.get(at + i).raw().equals(textAt(at + i))) return false;
         return true;
     }
     private boolean normalizedAt(int at, String phrase) {
-        var wanted = phrase.split(" ");
-        for (int i = 0; i < wanted.length; i++) if (!textAt(at + i).equals(wanted[i]) || i > 0 && !joined(at + i)) return false;
+        var wanted = phraseWords(phrase);
+        for (int i = 0; i < wanted.size(); i++) if (!textAt(at + i).equals(wanted.get(i)) || i > 0 && !joined(at + i)) return false;
         return true;
     }
 

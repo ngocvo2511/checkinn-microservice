@@ -561,7 +561,7 @@ public final class ExtractionValidator {
      * "tam" that is no part of the number is "tầm". Anything that is not one whole number stays as it is.
      */
     private static String firstOfRange(String grammar) {
-        var words = new ArrayList<>(Arrays.asList(grammar.split(" ")));
+        var words = SentenceNumbers.phraseWords(grammar);
         for (int link = 1; link + 1 < words.size(); link++) {
             if (!Set.of("den", "toi", "-", "–").contains(words.get(link)) || !Character.isDigit(words.get(link + 1).charAt(0))) continue;
             int from = link;
