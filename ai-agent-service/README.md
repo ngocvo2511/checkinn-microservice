@@ -294,7 +294,10 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
   vẫn là DETERMINISTIC; Docker mặc định HYBRID. Trước production cần qua gate 1–4 trên HOLDOUT mới và gate 5b
   (timeout lần gọi đầu ≤ 5%) trên key có billing.
 - Free tier không đều: lúc đo v6, 45% lần gọi model đầu tiên bị timeout 10 s hoặc 503; ngày 25/12/2026 là 3,7% (11/295, đều 503). Agent
-  không gọi lại, lượt đó trả lời bằng regex.
+  gọi lại đúng một lần mỗi lượt và chỉ khi gặp HTTP 503 (chờ 0,5 s, trong thời hạn còn lại của lượt, tính vào bộ đếm RPD); lỗi khác
+  hoặc 503 lần hai thì lượt đó trả lời bằng regex.
+- Mỗi lần gọi model có một dòng log `agent_model_call requestId= attempt= result= http= error= validator= ms=`: chỉ có mã và số, không
+  có câu của khách, câu trả lời của model, giá trị tiêu chí hay key.
 - **`AGENT_NLU=DETERMINISTIC` không cần `GEMINI_API_KEY`** và không gọi model, kể cả khi có key: log có dòng
   `AGENT_NLU=DETERMINISTIC: chỉ dùng regex` ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_CLOSING_FIX_V1.md)).
 - Luồng xác nhận đề xuất của HYBRID (`/confirmations`) chưa có bằng chứng chạy trong Docker.

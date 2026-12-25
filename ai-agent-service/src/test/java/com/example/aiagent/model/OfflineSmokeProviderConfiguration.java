@@ -12,6 +12,8 @@ public final class OfflineSmokeProviderConfiguration extends ProviderConfigurati
     public static final String SYNTHETIC_KEY = "synthetic-smoke-key-never-a-real-key-0005";
     private final UnaryOperator<String> modelText;
     private final String key;
+    /** HTTP status of the n-th exchange (from 1); anything but 200 is a provider error. */
+    public volatile java.util.function.IntUnaryOperator statuses = n -> 200;
     public final AtomicInteger exchanges = new AtomicInteger();
     public final java.util.List<String> keyVariablesRequested = new java.util.concurrent.CopyOnWriteArrayList<>();
     /** @param modelText model text (a v2 extraction JSON) for the request body sent to the synthetic transport */
@@ -26,7 +28,8 @@ public final class OfflineSmokeProviderConfiguration extends ProviderConfigurati
     @Override String apiKey(String variable) { keyVariablesRequested.add(variable); return key; }
     @Override GeminiLlmProviderAdapter.Exchange exchange() {
         return (wire, control, timeout) -> {
-            exchanges.incrementAndGet();
+            int status = statuses.applyAsInt(exchanges.incrementAndGet());
+            if (status != 200) throw new ProviderException(status == 429 ? ProviderException.Category.QUOTA_EXCEEDED : ProviderException.Category.UNAVAILABLE, status);
             String text = com.fasterxml.jackson.databind.node.TextNode.valueOf(modelText.apply(wire.body())).toString();
             return SuccessfulHttpResponse.builder().statusCode(200).body(GeminiProviderTest.response("[{\"text\":" + text + "}]")).build();
         };

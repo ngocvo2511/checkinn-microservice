@@ -64,6 +64,7 @@ class HybridRuntimeStartupSmokeTest {
     }
 
     static OfflineSmokeProviderConfiguration providers;
+    static java.util.function.IntUnaryOperator statuses = n -> 200;
     static String key = OfflineSmokeProviderConfiguration.SYNTHETIC_KEY;
     @Configuration(proxyBeanMethods = false)
     @EnableConfigurationProperties({AgentProperties.class, GeminiProperties.class, GeminiRuntimeProperties.class})
@@ -72,6 +73,7 @@ class HybridRuntimeStartupSmokeTest {
         @Bean LlmProviderAdapter llmProviderAdapter(AgentProperties agent, GeminiProperties gemini, GeminiRuntimeProperties runtime, MeterRegistry meters) {
             providers = new OfflineSmokeProviderConfiguration(runtime, body -> v2("{\"cityName\":" + slot("Nha Trang", "Nha Trang", false)
                     + ",\"maxPrice\":" + slot(800000, "tầm 800k/đêm", false) + "}", "null", "[]"), key);
+            providers.statuses = statuses;
             return providers.llmProviderAdapter(agent, gemini, meters);
         }
     }
@@ -81,7 +83,7 @@ class HybridRuntimeStartupSmokeTest {
     @BeforeEach void setup() throws Exception {
         Files.createDirectories(Path.of(".local"));
         directory = Files.createTempDirectory(Path.of(".local"), "rpd-smoke-").toAbsolutePath().normalize();
-        f.start(); key = OfflineSmokeProviderConfiguration.SYNTHETIC_KEY;
+        f.start(); key = OfflineSmokeProviderConfiguration.SYNTHETIC_KEY; statuses = n -> 200;
     }
     @AfterEach void cleanup() throws Exception {
         f.close();
@@ -118,6 +120,27 @@ class HybridRuntimeStartupSmokeTest {
         });
         assertThat(output.getAll()).doesNotContain(OfflineSmokeProviderConfiguration.SYNTHETIC_KEY);
         if (nlu.equals("DETERMINISTIC")) assertThat(output.getAll()).contains("AGENT_NLU=DETERMINISTIC: chỉ dùng regex").doesNotContain("không dùng được Gemini");
+    }
+
+    /** Closing fix P4: every request on the wire counts, so a retried 503 costs two; without quota for it there is no retry. */
+    @ParameterizedTest @CsvSource({"500,503,2,2,NEED_DATES", "1,503,1,1,NLU_CLARIFICATION", "500,500,1,1,NLU_CLARIFICATION", "500,429,1,1,NLU_CLARIFICATION"})
+    void aRetryIsChargedToTheDailyQuota(int limit, int firstStatus, int exchanges, int used, String answer) {
+        statuses = n -> n == 1 ? firstStatus : 200;
+        var environment = checklist(directory);
+        environment.put("AGENT_GEMINI_RPD_LIMIT", "" + limit);
+        runner(environment).run(context -> {
+            assertThat(context).hasNotFailed();
+            var adapter = context.getBean(LlmProviderAdapter.class);
+            var effective = OrchestrationConfiguration.effective(context.getBean(AgentProperties.class), adapter);
+            try (var agent = ModelRetryTest.agent(f, adapter, effective, true)) {
+                var result = agent.turnVietnameseWithContext("retry", 0, "Tìm chỗ nghỉ ở Nha Trang giúp mình, tầm 800k/đêm", new AtomicBoolean());
+                assertThat(result.answer().category()).isEqualTo(answer);
+            }
+            assertThat(providers.exchanges).hasValue(exchanges);
+            try (var files = Files.list(directory)) {
+                assertThat(Files.readString(files.filter(p -> p.toString().endsWith(".state")).findFirst().orElseThrow())).contains("used=" + used + "\n");
+            }
+        });
     }
 
     static ApplicationContextRunner runner(Map<String, Object> environment) {

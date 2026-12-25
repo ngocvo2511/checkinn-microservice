@@ -53,7 +53,12 @@ class GeminiTransportTest {
         try {
             var transport = new GeminiHttpTransport(URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/"));
             Runnable call = () -> transport.execute(request(), new LlmProviderAdapter.CallControl(Duration.ofSeconds(2)), Duration.ofSeconds(1));
-            if (status == 200) call.run(); else GeminiProviderTest.error(call, status == 429 ? QUOTA_EXCEEDED : UNAVAILABLE);
+            if (status == 200) call.run();
+            else assertThatThrownBy(call::run).isInstanceOfSatisfying(ProviderException.class, failure -> {
+                assertThat(failure.category()).isEqualTo(status == 429 ? QUOTA_EXCEEDED : UNAVAILABLE);
+                assertThat(failure.httpStatus()).isEqualTo(status);
+                assertThat(failure).hasMessage("Model call rejected: " + failure.category().name()).hasNoCause(); // the status is not in the message
+            });
             assertThat(calls).hasValue(1);
             assertThat(transport.observedStatus()).isEqualTo(status);
             assertThat(captured.get().getFirst("x-goog-api-key")).isEqualTo("synthetic-noncredential");
