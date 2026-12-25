@@ -8,7 +8,9 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -85,6 +87,46 @@ class ItineraryExperimentTest {
         assertThat(first.stream().map(row -> row.split(",")[4]).distinct()).contains("GREEDY", "GA_RANDOM_START", "GA_GREEDY_START", "EXACT");
     }
 
+    @Test
+    void equalValueRunsAreReproducibleValidAndMayExceedThePace() throws Exception {
+        var instances = List.of(instance("a-12-2d", Purpose.COMPARISON, 12, 2, 3), instance("b-07-1d", Purpose.EXACT, 7, 1, 4));
+        var first = ItineraryExperiment.run(ItineraryExperiment.equalValue(instances, 3), 3);
+        assertThat(quality(first)).isEqualTo(quality(ItineraryExperiment.run(ItineraryExperiment.equalValue(instances, 3), 1)));
+        var cells = first.stream().skip(1).map(row -> row.split(",")).toList();
+        assertThat(cells).allMatch(c -> c[15].equals("true"));
+        assertThat(cells).as("sights beyond the pace cap").anyMatch(c -> Integer.parseInt(c[11]) > Integer.parseInt(c[3]) * Pace.BALANCED.sightsPerDay());
+        assertThat(cells).allMatch(c -> Math.abs(Double.parseDouble(c[10]) - (30 * Integer.parseInt(c[11]) - Integer.parseInt(c[12]) - Integer.parseInt(c[13]))) < 1e-6);
+        assertThat(cells.stream().map(c -> c[4]).distinct()).containsExactlyInAnyOrder("GREEDY", "GREEDY_SCORED", "GA_RANDOM_START", "GA_GREEDY_START", "EXACT");
+    }
+
+    @Test
+    void scoredGreedyPrefersValueOverDistance() {
+        // Nearest is place 0 (5 min, score 10); place 1 is 20 min away but nets 80.
+        var minutes = new int[][]{{0, 5, 20}, {5, 0, 15}, {20, 15, 0}};
+        var always = Collections.nCopies(7, List.of(new Window(0, 1440)));
+        var sights = List.of(new PlanningProblem.Site("near", 60, always, 10, false), new PlanningProblem.Site("famous", 60, always, 100, false));
+        var problem = new PlanningProblem(List.of(new PlanningProblem.Day(LocalDate.of(2027, 1, 11), 480, 1260)), sights, List.of(),
+                new TravelMatrix(minutes, new double[3][3], new boolean[3][3]), 1, false, PlannerWeights.DEFAULT);
+
+        assertThat(GreedyPlanner.order(problem)).containsExactly(0, 1);
+        assertThat(ScoredGreedyPlanner.order(problem)).containsExactly(1, 0);
+        assertThat(ScoredGreedyPlanner.plan(problem).fitness(problem)).isEqualTo(100 - 40);
+    }
+
+    @Test
+    void scoredGreedyIsAlwaysValidAndDecodesToItsOwnOrder() {
+        for (long seed = 1; seed <= 200; seed++) {
+            var problem = instance("x", Purpose.COMPARISON, 14, 2, seed).problem(PlannerWeights.DEFAULT);
+            var schedule = ScoredGreedyPlanner.plan(problem);
+            var visited = schedule.days().stream().flatMap(d -> d.stops().stream()).filter(s -> s.meal() == null).map(s -> s.node() - 1).toList();
+            var order = Arrays.stream(ScoredGreedyPlanner.order(problem)).boxed().toList();
+
+            assertThat(ScheduleValidator.violations(problem, schedule)).as("seed " + seed).isEmpty();
+            assertThat(order.subList(0, visited.size())).as("seed " + seed).isEqualTo(visited);
+            assertThat(order).doesNotHaveDuplicates().hasSize(14);
+        }
+    }
+
     private static List<String> quality(List<String> rows) {
         return rows.stream().map(row -> row.substring(0, row.lastIndexOf(','))).toList();
     }
@@ -95,6 +137,7 @@ class ItineraryExperimentTest {
             var problem = instance("x", Purpose.EXACT, 6, 1, seed).problem(PlannerWeights.DEFAULT);
             double best = ItineraryExperiment.exact(problem).fitness(problem);
             assertThat(best).isGreaterThanOrEqualTo(GreedyPlanner.plan(problem).fitness(problem));
+            assertThat(best).isGreaterThanOrEqualTo(ScoredGreedyPlanner.plan(problem).fitness(problem));
             assertThat(best).isGreaterThanOrEqualTo(GeneticPlanner.plan(problem, GeneticPlanner.Settings.DEFAULT, seed, true).fitness());
         }
     }
