@@ -1,3 +1,11 @@
+## Phase 10 closing check (2026-12-25)
+
+Measurement only on 6be09ada; no service code changed. New set spoken-numbers-v1: 40/60, 20 questions, 0 wrong values (gate 48, failed). Older
+sets: supported60-v2 52/60, compare-shift 37/40, selection-holdout-v5 38/40, advanced-holdout-v5 103/112, 0 new UNSAFE. Replaying the 483
+turns on 160d3ccc and master: 0 "correct -> asked", 0 "-> wrong", 19 "asked -> correct". In the app 11 of 12 sentences were right (gate 12, failed;
+the other one asked) and 3 of 3 asked with the model off. 307 Gemini requests. Found, not fixed: AGENT_NLU=DETERMINISTIC without a key does
+not start in Docker; the validator refuses right prices such as "từ năm trăm đến tám trăm nghìn" and "cao nhất 1 triệu tư".
+
 ## Phase 10 dropped number words (2026-12-24)
 
 The v4 validator now checks numbers in words as strictly as digits; v2/v3 and the fast path are unchanged. K: "hai phòng" outside every
