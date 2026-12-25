@@ -15,6 +15,12 @@ public class ProviderConfiguration {
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(ProviderConfiguration.class);
     @Bean
     public LlmProviderAdapter llmProviderAdapter(AgentProperties properties, GeminiProperties gemini, MeterRegistry meters) {
+        // DETERMINISTIC never calls a model, so it needs no key and builds no transport: neither the hotel NLU nor the itinerary can
+        // reach the network through this adapter, whatever the environment holds.
+        if (runtime.enabled() && properties.nlu() == AgentProperties.Nlu.DETERMINISTIC && properties.provider() == AgentProperties.Provider.GEMINI) {
+            LOG.info("AGENT_NLU=DETERMINISTIC: chỉ dùng regex, không gọi Gemini và không cần {}.", properties.apiKeyEnvironmentVariable());
+            return new UnavailableNluProvider(ProviderException.Category.DISABLED);
+        }
         if (properties.nlu() != AgentProperties.Nlu.HYBRID || properties.provider() != AgentProperties.Provider.GEMINI)
             return configuredAdapter(properties, gemini, meters);
         try { return configuredAdapter(properties, gemini, meters); }

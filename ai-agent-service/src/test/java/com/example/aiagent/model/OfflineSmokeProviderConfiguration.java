@@ -11,14 +11,19 @@ import java.util.function.UnaryOperator;
 public final class OfflineSmokeProviderConfiguration extends ProviderConfiguration {
     public static final String SYNTHETIC_KEY = "synthetic-smoke-key-never-a-real-key-0005";
     private final UnaryOperator<String> modelText;
+    private final String key;
     public final AtomicInteger exchanges = new AtomicInteger();
     public final java.util.List<String> keyVariablesRequested = new java.util.concurrent.CopyOnWriteArrayList<>();
     /** @param modelText model text (a v2 extraction JSON) for the request body sent to the synthetic transport */
     public OfflineSmokeProviderConfiguration(GeminiRuntimeProperties runtime, UnaryOperator<String> modelText) {
-        super(runtime);
-        this.modelText = modelText;
+        this(runtime, modelText, SYNTHETIC_KEY);
     }
-    @Override String apiKey(String variable) { keyVariablesRequested.add(variable); return SYNTHETIC_KEY; }
+    /** @param key the synthetic key, or null for an environment without one */
+    public OfflineSmokeProviderConfiguration(GeminiRuntimeProperties runtime, UnaryOperator<String> modelText, String key) {
+        super(runtime);
+        this.modelText = modelText; this.key = key;
+    }
+    @Override String apiKey(String variable) { keyVariablesRequested.add(variable); return key; }
     @Override GeminiLlmProviderAdapter.Exchange exchange() {
         return (wire, control, timeout) -> {
             exchanges.incrementAndGet();

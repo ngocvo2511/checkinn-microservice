@@ -434,6 +434,7 @@ services:
   # no host port. No database, no gRPC, no Eureka client (the Gateway uses the static AGENT_SERVICE_URI above).
   # AGENT_NLU defaults to HYBRID for development (user decision 09/12/2026, ai-agent-service/README.md). Without
   # GEMINI_API_KEY or the five operator attestations in the shell environment it starts DETERMINISTIC with one WARN.
+  # AGENT_NLU=DETERMINISTIC needs neither: it reads no key and never calls the model.
   # The key and the attestations come only from the shell environment: never put them in .env/.env.test (stack.ps1
   # refuses), and never run `docker compose config` without --quiet while they are set (it prints resolved values).
   # No depends_on api-gateway either way: READ calls reach the Gateway at request time (a missing Gateway is a

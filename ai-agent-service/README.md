@@ -295,8 +295,8 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
   (timeout lần gọi đầu ≤ 5%) trên key có billing.
 - Free tier không đều: lúc đo v6, 45% lần gọi model đầu tiên bị timeout 10 s hoặc 503; ngày 25/12/2026 là 3,7% (11/295, đều 503). Agent
   không gọi lại, lượt đó trả lời bằng regex.
-- **`AGENT_NLU=DETERMINISTIC` với cấu hình Docker vẫn cần `GEMINI_API_KEY`**: thiếu key thì agent không khởi động được (lỗi đã biết, chưa sửa).
-  Muốn chạy chỉ regex mà không có key thì để `HYBRID` ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_CLOSING_V1.md)).
+- **`AGENT_NLU=DETERMINISTIC` không cần `GEMINI_API_KEY`** và không gọi model, kể cả khi có key: log có dòng
+  `AGENT_NLU=DETERMINISTIC: chỉ dùng regex` ([báo cáo](../Docs/ai-agent/AI_AGENT_PHASE10_CLOSING_FIX_V1.md)).
 - Luồng xác nhận đề xuất của HYBRID (`/confirmations`) chưa có bằng chứng chạy trong Docker.
 - Giai đoạn 7: HYBRID contract v3 (câu hỏi về mục đang chọn, lọc loại hình/tiện ích theo danh mục A07/A08), cờ
   `CHECKINN_HYBRID_V3_ENABLED`: **bật cho dev** (Docker, runner Supabase, `run-hybrid-dev.ps1`) sau khi đạt gate r2

@@ -14,6 +14,8 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.env.YamlPropertySourceLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -62,13 +64,14 @@ class HybridRuntimeStartupSmokeTest {
     }
 
     static OfflineSmokeProviderConfiguration providers;
+    static String key = OfflineSmokeProviderConfiguration.SYNTHETIC_KEY;
     @Configuration(proxyBeanMethods = false)
     @EnableConfigurationProperties({AgentProperties.class, GeminiProperties.class, GeminiRuntimeProperties.class})
     static class Smoke {
         @Bean MeterRegistry meters() { return new SimpleMeterRegistry(); }
         @Bean LlmProviderAdapter llmProviderAdapter(AgentProperties agent, GeminiProperties gemini, GeminiRuntimeProperties runtime, MeterRegistry meters) {
             providers = new OfflineSmokeProviderConfiguration(runtime, body -> v2("{\"cityName\":" + slot("Nha Trang", "Nha Trang", false)
-                    + ",\"maxPrice\":" + slot(800000, "tầm 800k/đêm", false) + "}", "null", "[]"));
+                    + ",\"maxPrice\":" + slot(800000, "tầm 800k/đêm", false) + "}", "null", "[]"), key);
             return providers.llmProviderAdapter(agent, gemini, meters);
         }
     }
@@ -78,7 +81,7 @@ class HybridRuntimeStartupSmokeTest {
     @BeforeEach void setup() throws Exception {
         Files.createDirectories(Path.of(".local"));
         directory = Files.createTempDirectory(Path.of(".local"), "rpd-smoke-").toAbsolutePath().normalize();
-        f.start();
+        f.start(); key = OfflineSmokeProviderConfiguration.SYNTHETIC_KEY;
     }
     @AfterEach void cleanup() throws Exception {
         f.close();
@@ -86,19 +89,53 @@ class HybridRuntimeStartupSmokeTest {
         Files.delete(directory);
     }
 
-    @Test void theChecklistStartsHybridAndOneTurnIsCountedWithoutLoggingTheKey(CapturedOutput output) {
-        new ApplicationContextRunner()
+    /**
+     * Closing fix P3: all four combinations start, each in the right mode. DETERMINISTIC reads no key and calls no model even
+     * when the environment holds one, and with the attestations missing too (the Docker default).
+     */
+    @ParameterizedTest @CsvSource({"HYBRID,true,HYBRID", "HYBRID,false,DETERMINISTIC", "DETERMINISTIC,true,DETERMINISTIC", "DETERMINISTIC,false,DETERMINISTIC"})
+    void everyModeStartsWithAndWithoutAKey(String nlu, boolean hasKey, AgentProperties.Nlu running, CapturedOutput output) {
+        if (!hasKey) key = null;
+        var environment = new HashMap<>(checklist(directory));
+        environment.put("AGENT_NLU", nlu);
+        if (!hasKey) environment.replaceAll((name, value) -> "VERIFIED".equals(value) ? "NOT_VERIFIED" : value);
+        runner(environment).run(context -> {
+            assertThat(context).hasNotFailed();
+            var adapter = context.getBean(LlmProviderAdapter.class);
+            var effective = OrchestrationConfiguration.effective(context.getBean(AgentProperties.class), adapter);
+            assertThat(effective.nlu()).isEqualTo(running);
+            boolean model = running == AgentProperties.Nlu.HYBRID;
+            var result = f.agent(adapter, effective).turnVietnameseWithContext("mode", 0, "Tìm chỗ nghỉ ở Nha Trang giúp mình, tầm 800k/đêm", new AtomicBoolean());
+            assertThat(result.budget().modelRequests()).isEqualTo(model ? 1 : 0);
+            assertThat(providers.exchanges).hasValue(model ? 1 : 0);
+            if (nlu.equals("DETERMINISTIC")) assertThat(providers.keyVariablesRequested).isEmpty();
+            if (model) return;
+            assertThat(result.answer().category()).isEqualTo("NLU_CLARIFICATION"); // asked back by the regex grammar
+            // The itinerary shares this adapter: whatever reaches it is refused before any transport.
+            assertThatThrownBy(() -> adapter.generate(null, null)).isInstanceOfSatisfying(com.example.aiagent.model.ProviderException.class,
+                    refused -> assertThat(refused.category()).isEqualTo(com.example.aiagent.model.ProviderException.Category.DISABLED));
+            assertThat(providers.exchanges).hasValue(0);
+        });
+        assertThat(output.getAll()).doesNotContain(OfflineSmokeProviderConfiguration.SYNTHETIC_KEY);
+        if (nlu.equals("DETERMINISTIC")) assertThat(output.getAll()).contains("AGENT_NLU=DETERMINISTIC: chỉ dùng regex").doesNotContain("không dùng được Gemini");
+    }
+
+    static ApplicationContextRunner runner(Map<String, Object> environment) {
+        return new ApplicationContextRunner()
                 .withInitializer(context -> {
                     try {
                         var sources = context.getEnvironment().getPropertySources();
                         for (var yaml : new YamlPropertySourceLoader().load("application.yml", new ClassPathResource("application.yml"))) sources.addLast(yaml);
                         // "-systemEnvironment" suffix: Spring then binds env names the way a real process environment does
                         // (CHECKINN_GEMINIRUNTIME_ENABLED → checkinn.gemini-runtime.enabled).
-                        sources.addFirst(new SystemEnvironmentPropertySource("smoke-checklist-systemEnvironment", checklist(directory)));
+                        sources.addFirst(new SystemEnvironmentPropertySource("smoke-checklist-systemEnvironment", environment));
                     } catch (java.io.IOException unreadable) { throw new IllegalStateException(unreadable); }
                 })
-                .withUserConfiguration(Smoke.class)
-                .run(context -> {
+                .withUserConfiguration(Smoke.class);
+    }
+
+    @Test void theChecklistStartsHybridAndOneTurnIsCountedWithoutLoggingTheKey(CapturedOutput output) {
+        runner(checklist(directory)).run(context -> {
                     assertThat(context).hasNotFailed();
                     var agent = context.getBean(AgentProperties.class);
                     var adapter = context.getBean(LlmProviderAdapter.class);
