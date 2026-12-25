@@ -143,27 +143,6 @@ public final class PriceExpressions {
         }
         return false;
     }
-    /** "1 trieu 200 ngan", "1 trieu 200k", "1tr200k": the amounts read as "1 trieu 200 nghin". */
-    static boolean millionsWithNganOrK(String normalized) {
-        var words = ExtractionValidator.words(normalized);
-        for (int i = 0; i < words.size(); i++) {
-            String word = words.get(i);
-            int tr = word.indexOf("tr");
-            boolean glued = tr > 0 && Character.isDigit(word.charAt(tr - 1));
-            if (glued && word.endsWith("k")) return true;
-            if (!glued && !word.equals("trieu") && !word.equals("tr")) continue;
-            int at = i + 1;
-            while (at < words.size() && VietnameseNumbers.numberToken(words.get(at))) at++;
-            if (at == words.size()) continue;
-            String unit = words.get(at);
-            if (Character.isDigit(unit.charAt(0)) ? unit.endsWith("k") : (at > i + 1 || glued) && (unit.equals("ngan") || unit.equals("k"))) return true;
-        }
-        return false;
-    }
-    /** "tầm một triệu hai trăm nghìn": an approximate amount in words with its thousands, read by {@link #MILLIONS_AND_THOUSANDS} only. */
-    static boolean approximateInWords(String raw) {
-        return approximate(raw).stream().map(Approximate::normalizedAmount).anyMatch(amount -> !Character.isDigit(amount.charAt(0)) && amount.contains("trieu ") && !amount.endsWith("ruoi"));
-    }
     /**
      * The normalized text for the number grammar only, never for a span or a word check: "tầm" and "tám" are both "tam" without
      * accents, so "tầm hai triệu" was the unreadable number "tam hai". Told apart while the accents are there; "gan" has the same
@@ -277,6 +256,21 @@ public final class PriceExpressions {
         if (text.startsWith("den ") || text.startsWith("toi ")) return startsWithAmount(text.substring(4));
         if (text.startsWith("cho ")) return Character.isDigit(text.charAt(4)) || text.startsWith("mot ", 4) || text.startsWith("moi ", 4); // "cho" is also "chỗ"
         return oneNight(text) || AFTER_PRICE.stream().anyMatch(word -> text.startsWith(word) && (text.length() == word.length() || !Character.isLetterOrDigit(text.charAt(word.length()))));
+    }
+    /**
+     * {@link #endsPrice}, and the "moi" after the price is "mỗi" ("1 triệu 5 mỗi đêm"), not "mới" ("1 triệu, năm mới này"). Without
+     * accents it must be "moi dem", "moi phong" or "moi ngay". Used where a digit after the millions is read; the checks that only ask
+     * (the fast path, {@link #unreadTail}) keep the wider rule, so such a sentence is never read as the millions alone.
+     */
+    static boolean endsTenth(String rest) {
+        if (!endsPrice(rest)) return false;
+        String text = Normalizer.normalize(rest, Normalizer.Form.NFC).toLowerCase(Locale.ROOT).stripLeading();
+        if (text.startsWith("/")) text = text.substring(1);
+        var words = new StringTokenizer(text, " \t\n,.;:!?/");
+        String word = words.hasMoreTokens() ? words.nextToken() : "";
+        if (VietnameseParser.normalize(word).equals("cho") && words.hasMoreTokens()) word = words.nextToken();
+        if (word.equals("mỗi") || !VietnameseParser.normalize(word).equals("moi")) return true;
+        return !word.equals("mới") && words.hasMoreTokens() && List.of("dem", "phong", "ngay").contains(VietnameseParser.normalize(words.nextToken()));
     }
     /** Words that start no counted noun: a number word before one of them is left over from the price ("mot trieu nam nha/dem"). */
     private static final Set<String> NO_NOUN = Set.of("nha", "nhe", "nhi", "a", "ha", "ruoi", "do", "co", "gan", "va", "voi", "hoac", "view");

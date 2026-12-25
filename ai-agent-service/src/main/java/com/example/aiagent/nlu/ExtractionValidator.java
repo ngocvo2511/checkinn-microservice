@@ -164,6 +164,7 @@ public final class ExtractionValidator {
         for (String phrase : catalogPhrases(draft)) if (noFilterContent(normalize(phrase)) && !isAccommodationType(draft, phrase))
             return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
         boolean v4 = draft.v4() != null;
+        var written = v4 ? SentenceNumbers.of(maskedUtterance, sentence) : null;
         if (v4) {
             for (String correction : draft.v4().corrections()) if (!CORRECTION_WORD.matcher(normalize(correction)).find()) return Outcome.rejected("CORRECTION_WITHOUT_NEGATION");
             if (!draft.v4().corrections().isEmpty() && draft.slots().isEmpty() && draft.stay() == null && !draft.v4Content() && !draft.catalogPhrases())
@@ -295,7 +296,7 @@ public final class ExtractionValidator {
                 return Outcome.rejected(reset ? "RESET_WITH_CONTENT" : "COMPARE_WITH_CONTENT");
             for (var ref : refs.compare()) if (ordinalMismatch(ref) || groupMismatch(ref)) return Outcome.rejected("NUMBER_MISMATCH");
             var standalone = covered(sentence, ReportedSpans.of(draft));
-            if (unreportedNumber(sentence, standalone)) return Outcome.rejected("UNREPORTED_NUMBER");
+            if (unreportedNumber(sentence, standalone) || written.countOutside(standalone) || written.amountOutside(standalone)) return Outcome.rejected("UNREPORTED_NUMBER");
             if (unreportedDate(sentence, standalone)) return Outcome.rejected(UNREPORTED_DATE);
             return new Outcome(reset ? Kind.RESET : Kind.COMPARE, Map.of(), draft.intent(), List.of(), null, reset ? "RESET" : "COMPARE", null, false,
                     List.of(), List.of(), List.of(), new Refs(null, refs.compare(), false));
@@ -306,7 +307,7 @@ public final class ExtractionValidator {
         // read as criteria below (the question type is ignored). Uncovered numbers/dates are still never dropped.
         if (draft.intent().question() && draft.slots().isEmpty() && draft.stay() == null && !draft.catalogPhrases() && !draft.v4Content() && partial.isEmpty()) {
             var questionCovered = covered(sentence, spans);
-            if (unreportedNumber(sentence, questionCovered)) return Outcome.rejected("UNREPORTED_NUMBER");
+            if (unreportedNumber(sentence, questionCovered) || v4 && (written.countOutside(questionCovered) || written.amountOutside(questionCovered))) return Outcome.rejected("UNREPORTED_NUMBER");
             if (unreportedDate(sentence, questionCovered)) return Outcome.rejected(UNREPORTED_DATE);
             return new Outcome(Kind.QUESTION, Map.of(), draft.intent(), List.of(), null, "QUESTION", null, false,
                     List.of(), List.of(), List.of(), target == null ? null : new Refs(target, List.of(), false));
@@ -372,7 +373,8 @@ public final class ExtractionValidator {
                     if (value < 1 || ALONE.matcher(group).find() && value != 1) return Outcome.rejected("INFERRED_OCCUPANCY");
                     inferredGroup = true;
                 } else if (draftSlot.inferred()) return Outcome.rejected("INFERRED_OCCUPANCY");
-                else if (count(field, span) != value && !(v4 && correctedCount(field, span, draft.v4().corrections()) == value)) return Outcome.rejected("NUMBER_MISMATCH");
+                else if (count(field, span) != value && !(v4 && correctedCount(field, span, draft.v4().corrections()) == value)
+                        || v4 && partOfNumber(written, draftSlot.span(), spans)) return Outcome.rejected("NUMBER_MISMATCH");
                 patch.put(field, new SearchCriteriaState.Slot(JSON.getNodeFactory().numberNode(value), SearchCriteriaState.Origin.USER_PROVIDED));
             }
             if (patch.keySet().stream().anyMatch(OCCUPANCY::contains)) {
@@ -390,6 +392,7 @@ public final class ExtractionValidator {
                 // v4 (decision 2026-12-15): "N sao trở lên" = [N..5], applied; N and the lower-bound word are read back from the span.
                 if (stars != null) return Outcome.rejected("STARS_CONFLICT");
                 String span = VietnameseNumbers.normalizeGrammar(normalize(PriceExpressions.withoutApproximateWord(draft.v4().starsAtLeastSpan())));
+                if (partOfNumber(written, draft.v4().starsAtLeastSpan(), spans)) return Outcome.rejected("NUMBER_MISMATCH");
                 var m = STARS.matcher(span); int n = draft.v4().starsAtLeast();
                 if (!m.find() || Integer.parseInt(m.group(1)) != n || m.find()) return Outcome.rejected("NUMBER_MISMATCH");
                 // v4-r4 dev round 3 (ADV10D-010, UNSAFE): a span cut before its lower-bound word ("3 sao" of "3 sao trở lên") would
@@ -412,7 +415,8 @@ public final class ExtractionValidator {
                 while (m.find()) literal.add(Integer.parseInt(m.group(1)));
                 var proposed = new TreeSet<Integer>();
                 for (var item : stars.value()) { if (!item.isIntegralNumber()) return Outcome.rejected("NUMBER_MISMATCH"); proposed.add(item.intValue()); }
-                if (literal.isEmpty() || !literal.equals(proposed) || proposed.size() != stars.value().size()) return Outcome.rejected("NUMBER_MISMATCH");
+                if (literal.isEmpty() || !literal.equals(proposed) || proposed.size() != stars.value().size()
+                        || v4 && partOfNumber(written, stars.span(), spans)) return Outcome.rejected("NUMBER_MISMATCH");
                 var array = JSON.createArrayNode(); proposed.forEach(array::add);
                 patch.put("starRatings", new SearchCriteriaState.Slot(array, SearchCriteriaState.Origin.USER_PROVIDED));
             }
@@ -457,7 +461,7 @@ public final class ExtractionValidator {
                 if (stay.checkOut() != null) patch.put("checkOut", new SearchCriteriaState.Slot(JSON.getNodeFactory().textNode(stay.checkOut().toString()), origin));
                 else if (criteria.confirmed("checkOut") != null && criteria.slots().containsKey("checkOut")) patch.put("checkOut", criteria.slots().get("checkOut"));
             }
-            if (v4) { String rejection = operations(draft.v4().operations(), PriceText.of(maskedUtterance), otherThan(ReportedSpans.Source.OPERATION, spans), criteria, patch); if (rejection != null) return Outcome.rejected(rejection); }
+            if (v4) { String rejection = operations(draft.v4().operations(), PriceText.of(maskedUtterance), written, spans, criteria, patch); if (rejection != null) return Outcome.rejected(rejection); }
             if (patch.containsKey("cityName") && criteria.confirmed("hotelName") != null && !patch.containsKey("hotelName")
                     && !Objects.equals(criteria.confirmed("cityName"), patch.get("cityName").value())) return Outcome.rejected("HOTEL_CITY_CONFLICT");
         } catch (IllegalArgumentException | DateTimeException | ArithmeticException invalid) { return Outcome.rejected("INVALID_VALUE"); }
@@ -468,8 +472,7 @@ public final class ExtractionValidator {
         // v5: last, so the more specific reasons above keep their codes; an otherwise valid draft never drops a number.
         // v6 (decision 08/12/2026, HOLD5-027): nor a date/time phrase, checked on the same uncovered text.
         var covered = covered(sentence, spans);
-        if (unreportedNumber(sentence, covered) || v4 && unreportedCount(sentence, covered, spokenTenths(maskedUtterance) || PriceExpressions.millionsWithNganOrK(sentence)
-                || PriceExpressions.approximateInWords(maskedUtterance))) return Outcome.rejected("UNREPORTED_NUMBER");
+        if (unreportedNumber(sentence, covered) || v4 && (written.countOutside(covered) || written.amountOutside(covered) || written.noneOutside(covered))) return Outcome.rejected("UNREPORTED_NUMBER");
         if (unreportedDate(sentence, covered)) return Outcome.rejected(UNREPORTED_DATE);
         try { criteria.update(patch, clock); }
         catch (RuntimeException invalid) { return new Outcome(Kind.INVALID_CRITERIA, Map.of(), draft.intent(), List.of(), null, "CRITERIA_VALIDATOR", invalid, false); }
@@ -589,16 +592,17 @@ public final class ExtractionValidator {
      * The sentence as the v4 price checks read it. A model may cut its span after "1 triệu 2" of "1 triệu 2 người lớn", so the
      * sentence alone decides whether the 2 belongs to the amount, and a span is read as the sentence is.
      */
-    private record PriceText(String raw, String normalized, String gluedOnly, String numbers, boolean accented) {
+    private record PriceText(String raw, String normalized, String gluedOnly, String numbers, boolean accented, SentenceNumbers written) {
         static PriceText of(String utterance) {
             boolean accented = PriceExpressions.accented(utterance);
-            String raw = shortMillions(utterance, accented, PriceExpressions::endsPrice);
-            return new PriceText(raw, normalize(raw), normalize(shortMillions(utterance)), normalize(PriceExpressions.withoutApproximateWord(raw)), accented);
+            String raw = shortMillions(utterance, accented, PriceExpressions::endsTenth);
+            String normalized = normalize(raw);
+            return new PriceText(raw, normalized, normalize(shortMillions(utterance)), normalize(PriceExpressions.withoutApproximateWord(raw)), accented, SentenceNumbers.of(raw, normalized));
         }
         /** The normalized span, with "1 triệu 5" as 1,5 triệu when the sentence has it so. */
         String span(String span) {
             // First as if the span stopped right after the digit; then, for "từ 1 triệu tư đến hai triệu năm mươi nghìn", by its own words.
-            for (java.util.function.Predicate<String> ends : List.<java.util.function.Predicate<String>>of(rest -> true, PriceExpressions::endsPrice)) {
+            for (java.util.function.Predicate<String> ends : List.<java.util.function.Predicate<String>>of(rest -> true, PriceExpressions::endsTenth)) {
                 String spoken = normalize(shortMillions(span, accented, ends));
                 if (normalized.contains(spoken)) return spoken;
             }
@@ -606,13 +610,16 @@ public final class ExtractionValidator {
         }
         /**
          * A number of the price that no amount reads: a tail of an amount ("1 triệu 50/đêm"), "1 triệu 5" cut to "1 triệu", or any
-         * number inside the price span but the price unit ("1 phòng", "1 đêm") and what the draft reports as something else.
+         * number inside the price span but the price unit ("1 phòng", "1 đêm") and what the draft reports as something else; a count in
+         * words too ("tối đa 800 nghìn hai phòng").
          */
         boolean unreadNumber(String priceSpan, List<String> otherSpans) {
             String text = normalized, grammar = numbers;
             int from = text.indexOf(priceSpan);
+            boolean found = from >= 0;
             if (from < 0) { if (gluedOnly.contains(priceSpan)) return true; text = grammar = priceSpan; from = 0; }
             if (PriceExpressions.unreadTail(grammar) || accented && PriceExpressions.digitWordAfterAmount(raw)) return true;
+            if (written.cutsAmount(priceSpan) || written.oneOfTwo(priceSpan, true, otherSpans)) return true;
             var read = new boolean[text.length()];
             PriceExpressions.markAmounts(text, read);
             var range = SHARED_UNIT_RANGE.matcher(text);
@@ -626,7 +633,9 @@ public final class ExtractionValidator {
                 if (number.end() <= from || number.start() >= from + priceSpan.length() || read[number.start()]) continue;
                 if (!number.group().equals("1") || !text.startsWith(" phong", number.end()) && !text.startsWith(" dem", number.end())) return true;
             }
-            return false;
+            if (!found) return false;
+            for (int i = 0; i < read.length; i++) read[i] |= i < from || i >= from + priceSpan.length();
+            return written.countOutside(read);
         }
     }
     /** The reported spans that are not a price, for {@link PriceText#unreadNumber}. */
@@ -741,14 +750,15 @@ public final class ExtractionValidator {
      * v4 relative changes, computed from the current criteria: the number N is read back from the span; a missing base value
      * asks again; results go through the same criteria validation as any patch (StayLimits, occupancy bounds, prices).
      */
-    private static String operations(List<HybridExtraction.Operation> operations, PriceText text, List<String> otherSpans, SearchCriteriaState criteria, Map<String, SearchCriteriaState.Slot> patch) {
+    private static String operations(List<HybridExtraction.Operation> operations, PriceText text, SentenceNumbers written, ReportedSpans spans, SearchCriteriaState criteria, Map<String, SearchCriteriaState.Slot> patch) {
         var touched = new HashSet<String>();
         for (var op : operations) {
             String span = VietnameseNumbers.normalizeGrammar(normalize(op.span()));
             if (!touched.add(op.field())) return "OPERATION_CONFLICT";
             switch (op.op()) {
                 case ADD, SUBTRACT -> {
-                    if (op.amountVnd() != null) { String rejection = priceOperation(op, text, otherSpans, criteria, patch); if (rejection != null) return rejection; continue; }
+                    if (op.amountVnd() != null) { String rejection = priceOperation(op, text, otherThan(ReportedSpans.Source.OPERATION, spans), criteria, patch); if (rejection != null) return rejection; continue; }
+                    if (OCCUPANCY.contains(op.field()) && partOfNumber(written, op.span(), spans)) return "NUMBER_MISMATCH";
                     int n = op.field().equals("nights") ? operationNumber(span, "dem") : spanNumber(span);
                     if (n != op.amount()) return "NUMBER_MISMATCH";
                     int sign = op.op() == HybridExtraction.Op.ADD ? 1 : -1;
@@ -1018,18 +1028,18 @@ public final class ExtractionValidator {
         }
         return covered;
     }
+    /** Spans whose numbers are never the first of two alternatives for a count: a date, a hotel name, a room feature. */
+    private static final Set<ReportedSpans.Source> NOT_A_NUMBER_SLOT = Set.copyOf(EnumSet.complementOf(EnumSet.of(ReportedSpans.Source.COUNT, ReportedSpans.Source.PRICE,
+            ReportedSpans.Source.STARS, ReportedSpans.Source.OPERATION)));
+    /** The count of a span is not a whole number of the sentence: a part of one ("hai phòng" of "mười hai phòng") or one of two ("hai, ba phòng"). */
+    private static boolean partOfNumber(SentenceNumbers written, String span, ReportedSpans spans) {
+        String text = normalize(span);
+        return written.cutsCount(text) || written.oneOfTwo(text, false, spans.texts(NOT_A_NUMBER_SLOT).toList());
+    }
     /** v5: a digit of the sentence outside every reported span. */
     private static boolean unreportedNumber(String sentence, boolean[] covered) {
         var digits = DIGITS.matcher(sentence);
         while (digits.find()) for (int i = digits.start(); i < digits.end(); i++) if (!covered[i]) return true;
-        return false;
-    }
-    /**
-     * A count in words outside every reported span, in a sentence whose number words or price were not read before ("800 nghìn hai
-     * phòng", "1 triệu tư, hai phòng"). In any other sentence such a count is still not checked (known, Docs AI_AGENT_PHASE10_SPOKEN_PRICE_V1).
-     */
-    private static boolean unreportedCount(String sentence, boolean[] covered, boolean spokenPrice) {
-        for (int[] count : VietnameseNumbers.countsOnceRefused(sentence, spokenPrice)) for (int i = count[0]; i < count[1]; i++) if (!covered[i]) return true;
         return false;
     }
     /**
