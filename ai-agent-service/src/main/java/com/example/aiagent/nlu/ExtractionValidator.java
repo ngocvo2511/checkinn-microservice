@@ -152,20 +152,16 @@ public final class ExtractionValidator {
     }
 
     /**
-     * Reported parts that may order a search instead of being refused. {@code OTHER} (the trip mood) joins only a search that
-     * is made anyway. Sort, actions, questions, comparisons and resets keep their rules.
+     * Reported parts that may order a search instead of being refused: AMENITY and DISTANCE only. {@code OTHER} (trip purpose, time
+     * phrase) keeps the rule it has without preference search, as do sort, actions, questions, comparisons and resets.
      */
     private static List<HybridExtraction.Unsupported> wishes(HybridExtraction.Draft draft, List<HybridExtraction.Unsupported> items, String maskedUtterance) {
         var v4 = draft.v4();
         if (v4 == null || draft.intent().question() || draft.action() == HybridExtraction.Action.RESET || v4.target() != null || !v4.compare().isEmpty()) return List.of();
-        boolean content = content(draft);
-        if (content ? draft.action() == HybridExtraction.Action.CLARIFY
+        if (content(draft) ? draft.action() == HybridExtraction.Action.CLARIFY
                 : items.stream().anyMatch(u -> u.category() == HybridExtraction.UnsupportedCategory.WRITE_ACTION)) return List.of();
-        var wishes = new ArrayList<>(items.stream().filter(u -> (u.category() == HybridExtraction.UnsupportedCategory.AMENITY
-                || u.category() == HybridExtraction.UnsupportedCategory.DISTANCE) && wish(u.span(), maskedUtterance)).toList());
-        if (content || !wishes.isEmpty()) for (var u : draft.unsupported())
-            if (u.category() == HybridExtraction.UnsupportedCategory.OTHER && !noFilterContent(normalize(u.span())) && wish(u.span(), maskedUtterance)) wishes.add(u);
-        return wishes;
+        return items.stream().filter(u -> (u.category() == HybridExtraction.UnsupportedCategory.AMENITY
+                || u.category() == HybridExtraction.UnsupportedCategory.DISTANCE) && wish(u.span(), maskedUtterance)).toList();
     }
     private static final Pattern REFUSAL = Pattern.compile("(?iu)(?<!\\p{L})(?:không|khong|ko|đừng|chẳng|bỏ|khỏi|tránh)(?:\\s+(?:cần|can|muốn|muon|thích|thich|phải|phai|có|co|ở|o))*$");
     private static final Pattern STARTS_REFUSED = Pattern.compile("(?iu)^(?:không|khong|ko|đừng|chẳng|bỏ|khỏi|tránh)\\s+(?:cần|can|muốn|muon|thích|thich|phải|phai|có|co|gần|gan|ở|o)(?!\\p{L})");

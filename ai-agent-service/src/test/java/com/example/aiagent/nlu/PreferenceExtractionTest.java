@@ -27,7 +27,7 @@ class PreferenceExtractionTest {
     @Test void sampleSentenceKeepsEveryWishInTheGuestsWords() {
         var outcome = on(draft("SEARCH", SAMPLE_PARTS), SAMPLE);
         accepted(outcome);
-        assertThat(outcome.preferences()).containsExactly("yên tĩnh", "gần biển", "ban công ngắm hoàng hôn", "nghỉ dưỡng");
+        assertThat(outcome.preferences()).containsExactly("yên tĩnh", "gần biển", "ban công ngắm hoàng hôn");
         assertThat(outcome.amenities()).containsExactly("bàn làm việc");
         assertThat(outcome.unsupportedParts()).isEmpty();
     }
@@ -71,6 +71,18 @@ class PreferenceExtractionTest {
         var outcome = on(draft("SEARCH", unsupported("nghỉ dưỡng|OTHER")), "đi nghỉ dưỡng");
         assertThat(outcome.kind()).isNotEqualTo(ExtractionValidator.Kind.ACCEPTED);
         assertThat(outcome.preferences()).isEmpty();
+    }
+    /** Trip purposes and time phrases come as OTHER: they never order a search and leave the outcome as with the flag off. */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {"tìm chỗ ở Huế đi thăm ông bà|đi thăm ông bà", "tìm chỗ ở Huế dịp Noel|dịp Noel", "tìm chỗ ở Huế để săn mây|săn mây",
+            "tìm chỗ ở Huế cho cả nhà|cả nhà"})
+    void otherItemsAreNeverWishes(String sentence, String span) {
+        String raw = draft("SEARCH", "\"slots\":{" + city("Huế") + "}," + unsupported(span + "|OTHER"));
+        var outcome = on(raw, sentence);
+        assertThat(outcome.preferences()).isEmpty();
+        assertThat(outcome).usingRecursiveComparison().isEqualTo(validate(raw, sentence));
+        String both = draft("SEARCH", "\"slots\":{" + city("Huế") + "}," + unsupported(span + "|OTHER", "yên tĩnh|AMENITY"));
+        assertThat(on(both, sentence + ", yên tĩnh").preferences()).containsExactly("yên tĩnh");
     }
     @Test void aQuestionAboutAHotelStatesNoWish() {
         var outcome = on(draft("HOTEL_DETAIL", unsupported("gần biển|DISTANCE")), "chỗ đó có gần biển không");
