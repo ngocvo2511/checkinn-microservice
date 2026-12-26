@@ -154,8 +154,9 @@ switch ($Action) {
         } else {
             # Starting every JVM together on a few vCPUs makes all of them miss their health deadlines.
             $core = @('eureka-server', 'api-gateway', 'admin-server')
+            # postgres-test has a build section too, but the services that need it start it through depends_on.
             $rest = @($config.services.PSObject.Properties |
-                Where-Object { $_.Value.build -and $_.Name -notin $core -and $_.Name -notin $skipped } | ForEach-Object Name)
+                Where-Object { $_.Value.build -and $_.Name -notin ($core + 'postgres-test') -and $_.Name -notin $skipped } | ForEach-Object Name)
             Invoke-ComposeBatches (@(,$core) + @(Split-Batches $rest $StartBatch)) $upCommand
         }
     }

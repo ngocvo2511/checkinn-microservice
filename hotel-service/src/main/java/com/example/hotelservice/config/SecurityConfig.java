@@ -50,6 +50,7 @@ public class SecurityConfig {
                                 .addFilterBefore(jwtMdcFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/admin/inventory-reviews", "/admin/inventory-reviews/**").access(adminOnly)
+                        .requestMatchers("/admin/search-index", "/admin/search-index/**").access(adminOnly)
                         .requestMatchers("/api/v1/{roomId}/inventory-review").authenticated()
                          .requestMatchers("/admin/amenity-catalog", "/admin/amenity-catalog/**", "/admin/amenity-mappings", "/admin/amenity-mappings/**").access(adminOnly)
                         .requestMatchers("/hotels/{hotelId}/amenity-mappings", "/hotels/{hotelId}/amenity-mappings/**").authenticated()

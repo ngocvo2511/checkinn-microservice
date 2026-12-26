@@ -48,11 +48,27 @@ public class HotelOfferController {
             @ModelAttribute HotelOfferCriteria criteria,
             @ModelAttribute com.example.hotelservice.Hotel.dto.request.HotelOfferPageCriteria page,
             jakarta.servlet.http.HttpServletRequest request) {
+        return page(criteria.withoutText(),page,request,null);
+    }
+
+    /** Not mapped: {@link HotelTextSearchController} embeds the query first, so that no connection is held meanwhile. */
+    @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
+    public com.example.hotelservice.Hotel.dto.response.HotelOfferPageResponse searchPageByText(HotelOfferCriteria criteria,
+            com.example.hotelservice.Hotel.dto.request.HotelOfferPageCriteria page,jakarta.servlet.http.HttpServletRequest request,
+            java.util.function.Function<List<com.example.hotelservice.Hotel.dto.response.HotelOfferPageResponse.RatedOffer>,
+                    com.example.hotelservice.search.HotelTextSearch.Ranking> ranker) {
+        return page(criteria,page,request,ranker);
+    }
+
+    private com.example.hotelservice.Hotel.dto.response.HotelOfferPageResponse page(HotelOfferCriteria criteria,
+            com.example.hotelservice.Hotel.dto.request.HotelOfferPageCriteria page,jakarta.servlet.http.HttpServletRequest request,
+            java.util.function.Function<List<com.example.hotelservice.Hotel.dto.response.HotelOfferPageResponse.RatedOffer>,
+                    com.example.hotelservice.search.HotelTextSearch.Ranking> ranker) {
         // A literal amenity may contain a comma; collection conversion must not split it.
         String[] literalAmenities=request.getParameterValues("amenities");
         page=new com.example.hotelservice.Hotel.dto.request.HotelOfferPageCriteria(page.page(),page.size(),page.sort(),
                 page.starRatings(),page.guestRatings(),literalAmenities==null?null:Arrays.asList(literalAmenities));
-        page.validate();
+        if(ranker==null)page.validate();else page.validateForText();
         var entities=candidateHotels(criteria);
         List<HotelOfferResponse> candidates=new ArrayList<>();
         var eligibility=candidateReader.read(new ArrayList<>(entities.values()));
@@ -64,22 +80,23 @@ public class HotelOfferController {
         Map<UUID,com.example.hotelservice.Review.dto.response.ReviewSummaryResponse> facts=new HashMap<>();
         for(int offset=0;offset<reviewIds.size();offset+=com.example.hotelservice.Review.service.ReviewSummaryService.MAX_HOTELS)
             for(var summary:summaries.summarize(reviewIds.subList(offset,Math.min(offset+com.example.hotelservice.Review.service.ReviewSummaryService.MAX_HOTELS,reviewIds.size()))))facts.put(summary.hotelId(),summary);
-        var selection=com.example.hotelservice.Hotel.service.HotelOfferPaging.page(candidates,facts,page);
+        var selection=com.example.hotelservice.Hotel.service.HotelOfferPaging.page(candidates,facts,page,ranker);
         // Full public representations only for the selected page, mapped with one batched fact read.
         var details=selection.content().isEmpty() ? List.<com.example.hotelservice.Hotel.dto.response.HotelResponse>of()
                 : mapper.toPublicHotelResponses(selection.content().stream().map(selected->entities.get(selected.hotel().id())).toList());
         var content=java.util.stream.IntStream.range(0,selection.content().size()).mapToObj(i->{
                 var selected=selection.content().get(i);
                 return new com.example.hotelservice.Hotel.dto.response.HotelOfferPageResponse.RatedOffer(
-                        details.get(i),selected.offer(),selected.reviews());}).toList();
+                        details.get(i),selected.offer(),selected.reviews(),selected.match());}).toList();
         return new com.example.hotelservice.Hotel.dto.response.HotelOfferPageResponse(content,selection.page(),selection.size(),
-                selection.totalElements(),selection.totalPages(),selection.sort(),selection.availableAmenities());
+                selection.totalElements(),selection.totalPages(),selection.sort(),selection.availableAmenities(),selection.search());
     }
 
     /** Additive contract; legacy hotel lists keep their response shape. */
     @GetMapping("/offers")
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    public List<HotelOfferResponse> search(@ModelAttribute HotelOfferCriteria criteria) {
+    public List<HotelOfferResponse> search(@ModelAttribute HotelOfferCriteria requested) {
+        var criteria = requested.withoutText();
         List<HotelOfferResponse> result = new ArrayList<>();
         var hotels = new ArrayList<>(candidateHotels(criteria).values());
         if (hotels.isEmpty()) return result;
@@ -97,8 +114,7 @@ public class HotelOfferController {
         criteria.validate();
         amenities.validateCodes(criteria.amenityCodes());
         Set<UUID> cityIds = new HashSet<>();
-        boolean locationFilter = criteria.cityId() != null || criteria.provinceId() != null ||
-            (criteria.cityName() != null && !criteria.cityName().isBlank());
+        boolean locationFilter = criteria.hasLocation();
         if (criteria.cityId() != null) cityIds.add(criteria.cityId());
         else if (criteria.provinceId() != null) cities.findByProvince_Id(criteria.provinceId()).forEach(c -> cityIds.add(c.getId()));
         else if (locationFilter) {
@@ -109,7 +125,8 @@ public class HotelOfferController {
         }
         if (locationFilter && cityIds.isEmpty()) return Map.of();
         List<Hotel> candidates;
-        if (criteria.hotelName() != null && !criteria.hotelName().isBlank()) candidates = hotels.searchByName(criteria.hotelName());
+        if (criteria.hasHotelName()) candidates = hotels.searchByName(criteria.hotelName());
+        else if (!locationFilter) candidates = hotels.getAllApprovedHotels();
         else candidates = hotels.getByCities(cityIds);
         Map<UUID,Hotel> unique = new TreeMap<>();
         for (var hotel : candidates) {

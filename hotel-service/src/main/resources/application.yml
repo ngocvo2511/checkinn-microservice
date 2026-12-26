@@ -86,6 +86,11 @@ hold:
   expiry:
     minutes: 15
 
+hotel:
+  text-search:
+    enabled: ${HOTEL_TEXT_SEARCH_ENABLED:false}
+    model-dir: ${HOTEL_TEXT_SEARCH_MODEL_DIR:/opt/checkinn/search-model}
+
 logging:
   file:
     name: logs/${spring.application.name}-${server.port}.log

@@ -10,6 +10,8 @@ import org.springframework.http.HttpStatus;
 public final class ApiErrorSupport {
     private ApiErrorSupport() {}
     private static final ObjectMapper JSON = new ObjectMapper();
+    /** The only 503 codes a caller may see: a client retries a busy search but not one that is switched off. */
+    private static final Set<String> TEXT_SEARCH_CODES = Set.of("SEARCH_NOT_READY","SEARCH_BUSY");
     public static Map<String,Object> body(int status,String path,Object original) {
         HttpStatus known=HttpStatus.resolve(status);
         String reason=known==null?"Request failed":known.getReasonPhrase();
@@ -28,6 +30,7 @@ public final class ApiErrorSupport {
             if(source.get("code") instanceof String text && text.matches("[A-Z][A-Z0-9_]{0,63}")) code=text;
             else if(source.get("fieldErrors") instanceof Map<?,?>) code="VALIDATION_ERROR";
         }
+        if(status==503 && source.get("code") instanceof String text && TEXT_SEARCH_CODES.contains(text)) code=text;
         Map<String,Object> result=new LinkedHashMap<>();
         result.put("timestamp",Instant.now().toString()); result.put("status",status); result.put("error",reason);
         result.put("code",code); result.put("message",message); result.put("path",path);

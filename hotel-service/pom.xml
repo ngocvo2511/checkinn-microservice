@@ -158,7 +158,10 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-redis</artifactId>
         </dependency>
-        <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-core</artifactId><scope>runtime</scope></dependency>
+        <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-core</artifactId></dependency>
+        <!-- Hotel text search -->
+        <dependency><groupId>com.microsoft.onnxruntime</groupId><artifactId>onnxruntime</artifactId><version>1.20.0</version></dependency>
+        <dependency><groupId>ai.djl.sentencepiece</groupId><artifactId>sentencepiece</artifactId><version>0.36.0</version></dependency>
         <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-database-postgresql</artifactId><scope>runtime</scope></dependency>
     </dependencies>
 

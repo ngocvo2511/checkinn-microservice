@@ -38,7 +38,7 @@ class HotelOfferControllerTest {
         var response=mock(com.example.hotelservice.Hotel.dto.response.HotelResponse.class);
         when(mapper.toPublicHotelResponses(List.of(b))).thenReturn(List.of(response));
         when(offers.match(eq(response),any(),any(),any())).thenReturn(java.util.Optional.empty());
-        assertTrue(controller.search(new HotelOfferCriteria(null,null,null,"Fixture",null,null,1,1,0,null,null,null,List.of("WIFI_FREE"))).isEmpty());
+        assertTrue(controller.search(new HotelOfferCriteria(null,null,null,"Fixture",null,null,1,1,0,null,null,null,List.of("WIFI_FREE"),null)).isEmpty());
         verify(amenities,times(1)).matchingHotels(anyCollection(),eq(List.of("WIFI_FREE")));
         verify(amenities,never()).matches(any(),any());
         // Filtered hotel a is never mapped; b is mapped in one batched call (Batch8D).
@@ -64,7 +64,7 @@ class HotelOfferControllerTest {
         }
         when(hotels.searchByName("Fixture")).thenReturn(entities);
         when(summaries.summarize(anyList())).thenReturn(facts);
-        var result=controller.searchPage(new HotelOfferCriteria(null,null,null,"Fixture",null,null,1,1,0,null,null,null,null),
+        var result=controller.searchPage(new HotelOfferCriteria(null,null,null,"Fixture",null,null,1,1,0,null,null,null,null,null),
                 new com.example.hotelservice.Hotel.dto.request.HotelOfferPageCriteria(0,1,"PRICE_ASC",null,null,null),
                 new org.springframework.mock.web.MockHttpServletRequest());
         assertEquals(3,result.totalElements());
@@ -107,7 +107,7 @@ class HotelOfferControllerTest {
         mvc.perform(get("/hotels/offers").param("hotelName","Fixture").param("amenityCodes","UNKNOWN")).andExpect(status().isBadRequest());
     }
     @Test void typesUseOrAndExcludeLegacyNullBeforeRoomMapping() {
-        var criteria=new HotelOfferCriteria(null,null,null,"Fixture",null,null,1,1,0,null,null,List.of("VILLA","HOTEL"),null);
+        var criteria=new HotelOfferCriteria(null,null,null,"Fixture",null,null,1,1,0,null,null,List.of("VILLA","HOTEL"),null,null);
         criteria.validate();
         assertTrue(criteria.matchesType(com.example.hotelservice.Hotel.enums.AccommodationType.VILLA));
         assertTrue(criteria.matchesType(com.example.hotelservice.Hotel.enums.AccommodationType.HOTEL));
@@ -136,9 +136,9 @@ class HotelOfferControllerTest {
     @Test void publicationIsEnforcedEvenIfCandidateListContainsPrivateHotel() {
         var h=new Hotel(); h.setId(UUID.randomUUID()); h.setIsActive(false); h.setApprovedStatus(HotelApprovalStatus.APPROVED);
         when(hotels.searchByName("Fixture")).thenReturn(List.of(h));
-        assertTrue(controller.search(new HotelOfferCriteria(null,null,null,"Fixture",null,null,1,1,0,null,null,null,null)).isEmpty());
+        assertTrue(controller.search(new HotelOfferCriteria(null,null,null,"Fixture",null,null,1,1,0,null,null,null,null,null)).isEmpty());
         h.setIsActive(true); h.setApprovedStatus(HotelApprovalStatus.DRAFT);
-        assertTrue(controller.search(new HotelOfferCriteria(null,null,null,"Fixture",null,null,1,1,0,null,null,null,null)).isEmpty());
+        assertTrue(controller.search(new HotelOfferCriteria(null,null,null,"Fixture",null,null,1,1,0,null,null,null,null,null)).isEmpty());
         verifyNoInteractions(mapper,offers);
     }
     @Test void provinceSearchUsesStableParentIdInsteadOfDisplayName() {
@@ -147,12 +147,12 @@ class HotelOfferControllerTest {
         when(locations.searchLocations("Fixture")).thenReturn(List.of(new LocationResponse(province,"Renamed",null,null,0,null,null,"PROVINCE")));
         when(cities.findByProvince_Id(province)).thenReturn(List.of(c));
         when(hotels.getByCities(java.util.Set.of(city))).thenReturn(List.of());
-        assertTrue(controller.search(new HotelOfferCriteria(null,null,"Fixture",null,null,null,1,1,0,null,null,null,null)).isEmpty());
+        assertTrue(controller.search(new HotelOfferCriteria(null,null,"Fixture",null,null,null,1,1,0,null,null,null,null,null)).isEmpty());
         verify(cities).findByProvince_Id(province); verify(hotels).getByCities(java.util.Set.of(city));
     }
     @Test void cityIdAvoidsNameResolution() {
         UUID city=UUID.randomUUID(); when(hotels.getByCities(java.util.Set.of(city))).thenReturn(List.of());
-        controller.search(new HotelOfferCriteria(city,null,"Ambiguous",null,null,null,1,1,0,null,null,null,null));
+        controller.search(new HotelOfferCriteria(city,null,"Ambiguous",null,null,null,1,1,0,null,null,null,null,null));
         verifyNoInteractions(locations,cities); verify(hotels).getByCities(java.util.Set.of(city));
     }
     @Test void cityResponsePreservesParentIdentityAndName() {

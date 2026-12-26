@@ -6,9 +6,15 @@ import java.util.Set;
 
 public record HotelOfferPageCriteria(Integer page,Integer size,String sort,List<Integer> starRatings,
         List<BigDecimal> guestRatings,List<String> amenities) {
+    public static final String RELEVANCE="RELEVANCE";
     public int pageNumber(){return page==null?0:page;}
     public int pageSize(){return size==null?20:size;}
     public String sortOrder(){return sort==null?"DEFAULT":sort;}
+    /** A text query sets the order itself, so any other sort is a contradiction. */
+    public void validateForText(){
+        if(sort!=null && !sort.equals(RELEVANCE)) throw new IllegalArgumentException("A text query can only be sorted by RELEVANCE");
+        new HotelOfferPageCriteria(page,size,null,starRatings,guestRatings,amenities).validate();
+    }
     public void validate(){
         if(pageNumber()<0 || pageSize()<1 || pageSize()>50 || !Set.of("DEFAULT","PRICE_ASC","PRICE_DESC","RATING_DESC").contains(sortOrder()))
             throw new IllegalArgumentException("Invalid page, size or sort; size must be between 1 and 50");

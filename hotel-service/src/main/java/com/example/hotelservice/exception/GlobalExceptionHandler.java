@@ -21,6 +21,14 @@ import java.util.stream.Collectors;
 @Slf4j
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(com.example.hotelservice.search.TextSearchUnavailableException.class)
+    public ResponseEntity<Map<String,Object>> handleTextSearchUnavailable(
+            com.example.hotelservice.search.TextSearchUnavailableException ex, HttpServletRequest req) {
+        var response=buildErrorResponse(HttpStatus.SERVICE_UNAVAILABLE,null,req.getRequestURI());
+        response.getBody().put("code",ex.getReason().name());
+        return response;
+    }
+
     @ExceptionHandler(com.example.hotelservice.Room.availability.service.InventoryApprovalRequiredException.class)
     public ResponseEntity<Map<String,Object>> handleInventoryApprovalRequired(
             com.example.hotelservice.Room.availability.service.InventoryApprovalRequiredException ex,

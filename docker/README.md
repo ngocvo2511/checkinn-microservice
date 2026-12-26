@@ -123,6 +123,94 @@ inventory review rows. `order-saga-smoke.py`, `booking-hold-verification-smoke.p
 and `booking-security-smoke.py` clone or read this hotel and depend on it. Seed an already initialized volume
 with `python -X utf8 docker/init-test-canonical.py --fixtures-only`; it is idempotent.
 
+### Hotel text search (25/12/2026)
+
+`GET /api/hotel/hotels/offers/page?q=...` ranks the hotels that pass the normal filters by a description in Vietnamese.
+Everything runs inside hotel-service; there is no extra container.
+
+| Parameter | Values |
+| --- | --- |
+| `q` | 2-300 characters. Destination and hotel name become optional. |
+| `mode` | `HYBRID` (default), `SEMANTIC`, `KEYWORD` |
+| `rerank` | `true` (default) or `false`, `HYBRID` only |
+
+Set up, from the backend root:
+
+```powershell
+python -X utf8 docker/fetch-search-model.py        # once, about 125 MB into docker/search-model
+cd docker; ./stack.ps1 -Test -Action Build -Scope App -Service hotel-service
+./stack.ps1 -Test -Action Up -Scope App -Service hotel-service
+```
+
+- `HOTEL_TEXT_SEARCH_ENABLED` is on in the test overlay and off elsewhere.
+- The index is refreshed at startup and every 5 minutes. Administrators read its state with
+  `GET /api/hotel/admin/search-index` and force a full run with `POST /api/hotel/admin/search-index/rebuild`.
+- 503 `SEARCH_NOT_READY`: flag off, no pgvector, no model or no finished index run. 503 `SEARCH_BUSY`: too many text
+  searches at once. Searches without `q` and bookings are not affected.
+- Without the model files only `KEYWORD` works.
+- `CHECKINN_AGENT_PREFERENCE_SEARCH_ENABLED` lets the chat assistant send wishes such as "yên tĩnh" as `q`. On in the test
+  overlay, off elsewhere. Deploy hotel-service before ai-agent-service. Rules and test results:
+  `Docs/ai-agent/AI_AGENT_PREFERENCE_SEARCH_V1.md`.
+
+**Database.** `postgres-test` runs `checkinn/postgres-test:18-pgvector`, built from `docker/postgres-test/Dockerfile`: the
+same pinned `postgres:18-alpine` with Alpine's pgvector 0.8.1 files added. Do not replace it with a Debian based image such
+as `pgvector/pgvector`: its different text sorting would corrupt existing indexes. hotel-service creates schema `search` at
+startup from `hotel-service/src/main/resources/db/search`, with its own history table `search.flyway_schema_history`;
+`migrate-test-canonical.py` does not touch it. To return to the plain image, first remove schema `search` and extension
+`vector` from `checkinn_hotel`.
+
+**Tests.**
+
+```powershell
+python -X utf8 docker/text-search-schema-test.py    # throwaway databases, never the test stack
+python -X utf8 docker/hotel-text-search-smoke.py    # test stack; hides a hotel and changes a price, then restores both
+python -X utf8 docker/search-run.py docker/search-queries-dev.jsonl --repeat 2 --out result.json
+```
+
+**Memory** of the hotel-service container (`HOTEL_MEM_LIMIT`, now 896 MB):
+
+| State | Memory |
+| --- | --- |
+| Before this change | 320-341 MB |
+| With model and index, after start | 517-536 MB |
+| After three index rebuilds and more than 200 searches | 581 MB |
+
+**Quality** on the 18 development queries and the 11 seeded hotels with real content:
+
+| Variant | MRR | nDCG@5 | Median time |
+| --- | --- | --- | --- |
+| `KEYWORD` | 0.963 | 0.932 | 53 ms |
+| `SEMANTIC` | 0.798 | 0.782 | 81 ms |
+| `HYBRID`, no re-ranking | 0.889 | 0.907 | 77 ms |
+| `HYBRID` with re-ranking | 0.944 | 0.934 | 112 ms |
+
+These numbers only guided the formula. With 11 hotels one query moves an average by up to 0.06, and most of these queries
+share words with the hotel texts, which favours `KEYWORD`. They are not evidence for the thesis comparison. Full precision
+instead of int8 changed the re-ranked nDCG@5 from 0.934 to 0.938, so int8 stays.
+
+**Supabase runbook** (not applied to a real project yet; rehearsed by `HostedDatabaseRehearsalTest`, which
+`text-search-schema-test.py` runs with separate owner and application roles and a pool of three):
+
+1. In the hotel project, as `postgres` in the SQL editor, with the role names without the `.<project-ref>` suffix that the pooler login needs:
+
+   ```sql
+   CREATE SCHEMA IF NOT EXISTS extensions;
+   CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA extensions;
+   GRANT USAGE ON SCHEMA extensions TO checkinn_hotel_migrator, checkinn_hotel_app;
+   ```
+
+2. The migrator must be allowed to create schema `search`: `GRANT CREATE ON DATABASE postgres TO checkinn_hotel_migrator;`. The migration
+   grants the table rights to `checkinn_hotel_app`; with another application role name, grant them by hand as listed at the end
+   of `V1__text_search.sql`.
+3. Keep `HOTEL_DB_URL` on the session pooler (port 5432). Indexing holds an advisory lock for the whole run, which the
+   transaction pooler (port 6543) does not keep.
+4. Run `docker/fetch-search-model.py`, set `HOTEL_TEXT_SEARCH_ENABLED=true`, then rebuild and restart hotel-service.
+5. Read `GET /api/hotel/admin/search-index` until a run has finished, then try one search per `mode`.
+6. Only then set `CHECKINN_AGENT_PREFERENCE_SEARCH_ENABLED=true` and `NEXT_PUBLIC_TEXT_SEARCH_ENABLED=true`, and rebuild
+   the frontend.
+
+To go back, set the flags to `false`. Schema `search` is derived data and can stay.
+
 ### Canonical schema follow-up migrations (04/12/2026)
 
 Supersedes "canonical is frozen at V1" wherever older sections, the canonical smoke text below or

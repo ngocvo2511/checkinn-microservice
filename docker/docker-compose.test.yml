@@ -3,7 +3,8 @@
 # profile. The pre-UUID clone volume checkinn-test_postgres-test-data is retained but no longer mounted.
 services:
   postgres-test:
-    image: postgres:18-alpine
+    build: {context: ./postgres-test}
+    image: checkinn/postgres-test:18-pgvector
     restart: unless-stopped
     networks: [checkinn]
     environment:
@@ -56,6 +57,7 @@ services:
 
   hotel-service:
     environment:
+      HOTEL_TEXT_SEARCH_ENABLED: ${HOTEL_TEXT_SEARCH_ENABLED:-true}
       SPRING_PROFILES_ACTIVE: canonical
       CANONICAL_DB_URL: jdbc:postgresql://postgres-test:5432/checkinn_hotel?currentSchema=public
       CANONICAL_APP_USER: checkinn_test
@@ -67,6 +69,10 @@ services:
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 1
     depends_on:
       postgres-test: {condition: service_healthy}
+
+  ai-agent-service:
+    environment:
+      CHECKINN_AGENT_PREFERENCE_SEARCH_ENABLED: ${CHECKINN_AGENT_PREFERENCE_SEARCH_ENABLED:-true}
 
   booking-service:
     environment:
