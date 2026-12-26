@@ -158,10 +158,23 @@ public final class ExtractionValidator {
     private static List<HybridExtraction.Unsupported> wishes(HybridExtraction.Draft draft, List<HybridExtraction.Unsupported> items, String maskedUtterance) {
         var v4 = draft.v4();
         if (v4 == null || draft.intent().question() || draft.action() == HybridExtraction.Action.RESET || v4.target() != null || !v4.compare().isEmpty()) return List.of();
-        if (content(draft) ? draft.action() == HybridExtraction.Action.CLARIFY
-                : items.stream().anyMatch(u -> u.category() == HybridExtraction.UnsupportedCategory.WRITE_ACTION)) return List.of();
+        if (!content(draft) && items.stream().anyMatch(u -> u.category() == HybridExtraction.UnsupportedCategory.WRITE_ACTION)) return List.of();
         return items.stream().filter(u -> (u.category() == HybridExtraction.UnsupportedCategory.AMENITY
                 || u.category() == HybridExtraction.UnsupportedCategory.DISTANCE) && wish(u.span(), maskedUtterance)).toList();
+    }
+    /**
+     * Wishes of a draft that applied nothing, so the answer can say they were not used. The rest of such a draft may be wrong, so
+     * each wish must stand in the sentence by itself.
+     */
+    public static List<String> unusedWishes(HybridExtraction.Draft draft, String maskedUtterance) {
+        if (draft.unsupported().stream().anyMatch(u -> u.category() == HybridExtraction.UnsupportedCategory.EXISTING_BOOKING)) return List.of();
+        String sentence = normalize(maskedUtterance);
+        var items = draft.unsupported().stream().filter(u -> {
+            String span = normalize(u.span());
+            return u.category() == HybridExtraction.UnsupportedCategory.WRITE_ACTION || sentence.contains(span) && !maskedPiiOnly(u.span()) && !noFilterContent(span)
+                    && (u.category() != HybridExtraction.UnsupportedCategory.DISTANCE || DISTANCE_RELATION.matcher(span).find());
+        }).toList();
+        return wishes(withoutGenericTypes(draft), items, maskedUtterance).stream().map(u -> u.span().strip()).distinct().toList();
     }
     private static final Pattern REFUSAL = Pattern.compile("(?iu)(?<!\\p{L})(?:không|khong|ko|đừng|chẳng|bỏ|khỏi|tránh)(?:\\s+(?:cần|can|muốn|muon|thích|thich|phải|phai|có|co|ở|o))*$");
     private static final Pattern STARTS_REFUSED = Pattern.compile("(?iu)^(?:không|khong|ko|đừng|chẳng|bỏ|khỏi|tránh)\\s+(?:cần|can|muốn|muon|thích|thich|phải|phai|có|co|gần|gan|ở|o)(?!\\p{L})");
@@ -321,7 +334,8 @@ public final class ExtractionValidator {
         // v4 (decision 2026-12-15): AMENITY/DISTANCE/SORT no longer refuse the whole sentence. The supported part is validated
         // as usual and the answer must name every unsupported part; a write action next to criteria is declined as in v5.
         // With nothing supported left, the sentence stays UNSUPPORTED.
-        var wishes = preferenceSearch ? wishes(draft, unsupportedItems, maskedUtterance) : List.<HybridExtraction.Unsupported>of();
+        boolean asks = draft.action() == HybridExtraction.Action.CLARIFY && content(draft); // the model asks; nothing is applied
+        var wishes = preferenceSearch && !asks ? wishes(draft, unsupportedItems, maskedUtterance) : List.<HybridExtraction.Unsupported>of();
         var preferences = wishes.stream().map(u -> u.span().strip()).distinct().toList();
         unsupportedItems = unsupportedItems.stream().filter(u -> !wishes.contains(u)).toList();
         boolean searchable = content(draft) || !preferences.isEmpty();
