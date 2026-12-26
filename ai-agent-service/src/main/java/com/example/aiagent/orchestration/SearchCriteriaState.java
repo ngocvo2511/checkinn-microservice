@@ -1,5 +1,6 @@
 package com.example.aiagent.orchestration;
 
+import com.example.aiagent.nlu.VietnameseParser;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.*;
@@ -15,7 +16,12 @@ public record SearchCriteriaState(Map<String, Slot> slots, long revision) {
         @Override public String toString() { return "Slot[origin=" + origin + "]"; }
     }
     private static final Set<String> FIELDS = Set.of("cityId", "provinceId", "cityName", "hotelName", "checkIn", "checkOut",
-            "rooms", "adults", "children", "minPrice", "maxPrice", "referencePriceExclusive", "accommodationTypes", "amenityCodes", "starRatings", "guestRatings");
+            "rooms", "adults", "children", "minPrice", "maxPrice", "referencePriceExclusive", "accommodationTypes", "amenityCodes", "starRatings", "guestRatings", "preferences");
+    /** Wishes with no exact filter, in the guest's own words; they only order the results. */
+    public static final String PREFERENCES = "preferences";
+    static final int MAX_PREFERENCES = 5, MAX_PREFERENCE_LENGTH = 100, MAX_TEXT_QUERY = 300;
+    private static final List<String> LOCATION = List.of("cityId", "provinceId", "cityName");
+    private static final List<String> PRICE = List.of("minPrice", "maxPrice");
     public SearchCriteriaState { slots = Map.copyOf(slots); if (revision < 0) throw new IllegalArgumentException("Invalid revision"); }
     @Override public String toString() { return "SearchCriteriaState[revision=" + revision + ", fields=" + slots.keySet() + "]"; }
     public static SearchCriteriaState empty() { return new SearchCriteriaState(Map.of(), 0); }
@@ -32,8 +38,48 @@ public record SearchCriteriaState(Map<String, Slot> slots, long revision) {
             next.remove("checkIn"); next.remove("checkOut");
         }
         patch.forEach((key, value) -> { if (value == null || value.value().isNull()) next.remove(key); else next.put(key, value); });
+        if (!patch.containsKey(PREFERENCES) && newDestination(next)) next.remove(PREFERENCES);
+        // Prices differ too much between cities for the old bound to be a safe guess.
+        if (otherCity(next)) {
+            for (String bound : PRICE) if (!patch.containsKey(bound)) next.remove(bound);
+            if (!next.containsKey("maxPrice")) next.remove("referencePriceExclusive");
+        }
         validate(next, clock);
         return new SearchCriteriaState(next, next.equals(slots) ? revision : revision + 1);
+    }
+    /** Naming the first destination refines the same search; replacing one, or naming a hotel, starts another. */
+    private boolean newDestination(Map<String, Slot> next) {
+        var hotel = next.get("hotelName");
+        if (hotel != null && (slots.get("hotelName") == null || !slots.get("hotelName").value().equals(hotel.value()))) return true;
+        return otherCity(next);
+    }
+    private boolean otherCity(Map<String, Slot> next) {
+        var before = location(slots); var after = location(next);
+        return !before.isEmpty() && !after.isEmpty() && !before.equals(after);
+    }
+    /** This turn moved the search from {@code previous} to another city without stating a price again. */
+    boolean droppedPriceOf(SearchCriteriaState previous) {
+        return PRICE.stream().anyMatch(previous.slots::containsKey) && PRICE.stream().noneMatch(slots::containsKey) && previous.otherCity(slots);
+    }
+    /** Case and accents are ignored: "da nang" restates "Đà Nẵng". */
+    private static Map<String, String> location(Map<String, Slot> slots) {
+        var result = new HashMap<String, String>();
+        for (String key : LOCATION) if (slots.containsKey(key)) result.put(key, VietnameseParser.normalize(slots.get(key).value().asText()));
+        return result;
+    }
+    /** Current wishes plus the stated ones without repeats; the newest stay when there is no room for all. */
+    static Slot preferences(JsonNode current, List<String> stated) {
+        var wishes = new LinkedHashMap<String, String>();
+        if (current != null) current.forEach(w -> wishes.put(w.textValue().toLowerCase(Locale.ROOT), w.textValue()));
+        for (String wish : stated) {
+            String text = wish.strip().replaceAll("\\s+", " ");
+            if (text.length() > MAX_PREFERENCE_LENGTH) text = text.substring(0, MAX_PREFERENCE_LENGTH).strip();
+            wishes.putIfAbsent(text.toLowerCase(Locale.ROOT), text);
+        }
+        var kept = new ArrayDeque<>(wishes.values());
+        while (kept.size() > MAX_PREFERENCES || String.join(", ", kept).length() > MAX_TEXT_QUERY) kept.removeFirst();
+        var array = new ObjectMapper().createArrayNode(); kept.forEach(array::add);
+        return new Slot(array, Origin.USER_PROVIDED);
     }
     private static void validate(Map<String, Slot> slots, Clock clock) {
         var mapper = new ObjectMapper();
@@ -64,6 +110,11 @@ public record SearchCriteriaState(Map<String, Slot> slots, long revision) {
                     };
                     if (!valid) throw new IllegalArgumentException("Invalid filter");
                 }
+            } else if (key.equals(PREFERENCES)) {
+                if (!value.isArray() || value.isEmpty() || value.size() > MAX_PREFERENCES) throw new IllegalArgumentException("Invalid preferences");
+                for (var wish : value) if (!wish.isTextual() || wish.textValue().strip().length() < 2 || wish.textValue().length() > MAX_PREFERENCE_LENGTH)
+                    throw new IllegalArgumentException("Invalid preferences");
+                if (textQuery(value).length() > MAX_TEXT_QUERY) throw new IllegalArgumentException("Invalid preferences");
             } else if (!value.isTextual() || value.textValue().isBlank() || value.textValue().length() > 200) {
                 throw new IllegalArgumentException("Invalid criteria");
             }
@@ -98,14 +149,34 @@ public record SearchCriteriaState(Map<String, Slot> slots, long revision) {
         return slot != null && slot.origin() == Origin.USER_CONFIRMED ? slot.value().intValue() : null;
     }
     public boolean hasDestination() { return List.of("cityId", "provinceId", "cityName", "hotelName").stream().anyMatch(k -> confirmed(k) != null); }
+    public boolean hasPreferences() { return confirmed(PREFERENCES) != null; }
+    public List<String> preferences() {
+        var result = new ArrayList<String>();
+        if (hasPreferences()) confirmed(PREFERENCES).forEach(w -> result.add(w.textValue()));
+        return List.copyOf(result);
+    }
+    /** The same criteria at the same revision, for the normal search that replaces an unavailable text search. */
+    SearchCriteriaState withoutPreferences() {
+        var next = new HashMap<>(slots); next.remove(PREFERENCES); return new SearchCriteriaState(next, revision);
+    }
+    private static String textQuery(JsonNode wishes) {
+        var words = new ArrayList<String>(); wishes.forEach(w -> words.add(w.textValue())); return String.join(", ", words);
+    }
     public boolean hasDates() { return confirmed("checkIn") != null && confirmed("checkOut") != null; }
     public boolean hasOccupancy() { return occupancy("rooms") != null && occupancy("adults") != null && occupancy("children") != null; }
     public JsonNode confirmedJson() {
         var result = new ObjectMapper().createObjectNode();
         slots.forEach((key, value) -> { if (confirmed(key) != null) result.set(key, confirmed(key)); }); return result;
     }
+    /** What the extraction prompt may see: wishes stay out, so the prompt is the same with preference search on and off. */
+    JsonNode promptJson() {
+        var result = (com.fasterxml.jackson.databind.node.ObjectNode) confirmedJson(); result.remove(PREFERENCES); return result;
+    }
     /** Exact inclusive superset for A01; the exclusive reference-price predicate is applied to fresh cards locally. */
     public com.fasterxml.jackson.databind.node.ObjectNode searchArguments() {
-        var result = (com.fasterxml.jackson.databind.node.ObjectNode) confirmedJson(); result.remove("referencePriceExclusive"); return result;
+        var result = (com.fasterxml.jackson.databind.node.ObjectNode) confirmedJson(); result.remove("referencePriceExclusive");
+        var wishes = result.remove(PREFERENCES);
+        if (wishes != null) result.put("q", textQuery(wishes));
+        return result;
     }
 }

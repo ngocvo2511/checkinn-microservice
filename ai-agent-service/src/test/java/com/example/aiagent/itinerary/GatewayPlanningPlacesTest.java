@@ -98,6 +98,15 @@ class GatewayPlanningPlacesTest {
     }
 
     @Test
+    void readsTheCityNamesOfTheHotelCatalog() {
+        response = "[{\"name\":\"Hội An\",\"parentName\":\"Đà Nẵng\"},{\"name\":\"TP. Hồ Chí Minh\"}]";
+        assertThat(places.cityNames()).containsExactly("Hội An", "TP. Hồ Chí Minh");
+        assertThat(requests).containsExactly("GET /api/hotel/cities ");
+        response = "[{\"name\":null}]";
+        assertThatThrownBy(() -> places.cityNames()).isInstanceOf(PlanningRejected.class);
+    }
+
+    @Test
     void everyFailureIsPlacesUnavailable() {
         var point = new Point(1, 2);
         status = 503;

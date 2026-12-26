@@ -126,7 +126,8 @@ public final class PublicAgentView {
     public record Criteria(String cityName, String cityId, String provinceId, String hotelName, String checkIn, String checkOut,
                            Integer adults, Integer children, Integer rooms, boolean occupancyConfirmed,
                            BigDecimal minPrice, BigDecimal maxPrice, Boolean referencePriceExclusive,
-                           List<Integer> starRatings, List<BigDecimal> guestRatings, List<String> accommodationTypes, List<String> amenityCodes) {}
+                           List<Integer> starRatings, List<BigDecimal> guestRatings, List<String> accommodationTypes, List<String> amenityCodes,
+                           /* Absent without wishes. */ List<String> preferences) {}
     /** Backend-issued confirmation target: the exact server-side tuple a UI confirmation must repeat. */
     public record PendingConfirmation(String confirmationType, int adults, int children, int rooms) {}
     /**
@@ -272,7 +273,7 @@ public final class PublicAgentView {
         var criteria = state.criteria();
         var pending = pendingOccupancy(criteria);
         var missing = new ArrayList<String>();
-        if (!criteria.hasDestination()) missing.add("DESTINATION");
+        if (!criteria.hasDestination() && !criteria.hasPreferences()) missing.add("DESTINATION");
         for (String key : List.of("checkIn", "checkOut")) if (criteria.confirmed(key) == null) missing.add(key.equals("checkIn") ? "CHECK_IN" : "CHECK_OUT");
         for (String key : List.of("adults", "children", "rooms")) if (criteria.occupancy(key) == null) missing.add(key.toUpperCase(Locale.ROOT));
         var actions = new ArrayList<String>();
@@ -375,7 +376,8 @@ public final class PublicAgentView {
                 decimal(c.confirmed("minPrice")), decimal(c.confirmed("maxPrice")),
                 c.confirmed("referencePriceExclusive") != null && c.confirmed("referencePriceExclusive").isBoolean() ? c.confirmed("referencePriceExclusive").booleanValue() : null,
                 list(c.confirmed("starRatings"), PublicAgentView::integer), list(c.confirmed("guestRatings"), PublicAgentView::decimal),
-                list(c.confirmed("accommodationTypes"), PublicAgentView::text), list(c.confirmed("amenityCodes"), PublicAgentView::text));
+                list(c.confirmed("accommodationTypes"), PublicAgentView::text), list(c.confirmed("amenityCodes"), PublicAgentView::text),
+                c.hasPreferences() ? c.preferences() : null);
     }
 
     private static Selection selection(ConversationState state, Clock clock) {

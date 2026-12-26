@@ -7,7 +7,7 @@ import static com.example.aiagent.tools.ToolError.Category.*;
 final class UpstreamErrors {
     private static final Set<String> CODES = Set.of("INVALID_REQUEST", "VALIDATION_ERROR", "NOT_FOUND", "UNAUTHORIZED",
             "FORBIDDEN", "INVENTORY_APPROVAL_REQUIRED", "INVENTORY_NOT_CONFIGURED", "INVENTORY_INCONSISTENT",
-            "CONFLICT", "RATE_LIMITED", "INTERNAL_ERROR", "DEPENDENCY_UNAVAILABLE", "DEPENDENCY_TIMEOUT");
+            "CONFLICT", "RATE_LIMITED", "INTERNAL_ERROR", "DEPENDENCY_UNAVAILABLE", "DEPENDENCY_TIMEOUT", "SEARCH_NOT_READY", "SEARCH_BUSY");
     static ToolError map(int status, JsonNode body) {
         String raw = body != null && body.isObject() ? body.path("code").asText() : "";
         String code = CODES.contains(raw) ? raw : "UPSTREAM_FAILURE";

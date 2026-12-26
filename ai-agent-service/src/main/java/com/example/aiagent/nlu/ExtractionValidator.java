@@ -36,14 +36,22 @@ public final class ExtractionValidator {
     /**
      * @param destinationToResolve non-null when the accepted cityName is not a reviewed label and must be resolved through A06
      * @param reason short code for metrics/tests (never shown to users)
+     * @param preferences wishes with no exact filter, in the words of the masked sentence; they order the search results
      * @param declinedAction v5: the draft also asked for an action the agent cannot perform (send/save the results); the
      *                       criteria are still applied and the answer says the action was not performed
      */
     public record Outcome(Kind kind, Map<String, SearchCriteriaState.Slot> patch, HybridExtraction.Intent intent,
                           List<HybridExtraction.UnsupportedCategory> unsupported, String destinationToResolve,
                           String reason, RuntimeException invalid, boolean declinedAction,
-                          List<String> accommodationTypes, List<String> amenities, List<String> unsupportedParts, Refs refs) {
-        public Outcome { patch = Map.copyOf(patch); unsupported = List.copyOf(unsupported); accommodationTypes = List.copyOf(accommodationTypes); amenities = List.copyOf(amenities); unsupportedParts = List.copyOf(unsupportedParts); }
+                          List<String> accommodationTypes, List<String> amenities, List<String> unsupportedParts, Refs refs, List<String> preferences) {
+        public Outcome { preferences = List.copyOf(preferences); patch = Map.copyOf(patch); unsupported = List.copyOf(unsupported); accommodationTypes = List.copyOf(accommodationTypes); amenities = List.copyOf(amenities); unsupportedParts = List.copyOf(unsupportedParts); }
+        /** Without preference search: no wishes. */
+        public Outcome(Kind kind, Map<String, SearchCriteriaState.Slot> patch, HybridExtraction.Intent intent,
+                       List<HybridExtraction.UnsupportedCategory> unsupported, String destinationToResolve,
+                       String reason, RuntimeException invalid, boolean declinedAction,
+                       List<String> accommodationTypes, List<String> amenities, List<String> unsupportedParts, Refs refs) {
+            this(kind, patch, intent, unsupported, destinationToResolve, reason, invalid, declinedAction, accommodationTypes, amenities, unsupportedParts, refs, List.of());
+        }
         /** v4 shape: no v4-r3 references. */
         public Outcome(Kind kind, Map<String, SearchCriteriaState.Slot> patch, HybridExtraction.Intent intent,
                        List<HybridExtraction.UnsupportedCategory> unsupported, String destinationToResolve,
@@ -143,7 +151,38 @@ public final class ExtractionValidator {
         return VietnameseParser.normalize(text).replaceAll("[\"“”‘’'!?;:()\\[\\]]", " ").replaceAll("\\s+", " ").strip();
     }
 
+    /**
+     * Reported parts that may order a search instead of being refused. {@code OTHER} (the trip mood) joins only a search that
+     * is made anyway. Sort, actions, questions, comparisons and resets keep their rules.
+     */
+    private static List<HybridExtraction.Unsupported> wishes(HybridExtraction.Draft draft, List<HybridExtraction.Unsupported> items, String maskedUtterance) {
+        var v4 = draft.v4();
+        if (v4 == null || draft.intent().question() || draft.action() == HybridExtraction.Action.RESET || v4.target() != null || !v4.compare().isEmpty()) return List.of();
+        boolean content = content(draft);
+        if (content ? draft.action() == HybridExtraction.Action.CLARIFY
+                : items.stream().anyMatch(u -> u.category() == HybridExtraction.UnsupportedCategory.WRITE_ACTION)) return List.of();
+        var wishes = new ArrayList<>(items.stream().filter(u -> (u.category() == HybridExtraction.UnsupportedCategory.AMENITY
+                || u.category() == HybridExtraction.UnsupportedCategory.DISTANCE) && wish(u.span(), maskedUtterance)).toList());
+        if (content || !wishes.isEmpty()) for (var u : draft.unsupported())
+            if (u.category() == HybridExtraction.UnsupportedCategory.OTHER && !noFilterContent(normalize(u.span())) && wish(u.span(), maskedUtterance)) wishes.add(u);
+        return wishes;
+    }
+    private static final Pattern REFUSAL = Pattern.compile("(?iu)(?<!\\p{L})(?:không|khong|ko|đừng|chẳng|bỏ|khỏi|tránh)(?:\\s+(?:cần|can|muốn|muon|thích|thich|phải|phai|có|co|ở|o))*$");
+    private static final Pattern STARTS_REFUSED = Pattern.compile("(?iu)^(?:không|khong|ko|đừng|chẳng|bỏ|khỏi|tránh)\\s+(?:cần|can|muốn|muon|thích|thich|phải|phai|có|co|gần|gan|ở|o)(?!\\p{L})");
+    /** An order by meaning cannot honour a measured distance, a date or a refusal ("không cần gần biển"); masked contact data is never searched. */
+    public static boolean wish(String span, String maskedUtterance) {
+        String text = span.strip();
+        if (text.length() < 2 || text.contains(PiiRedactor.PHONE_MASK) || text.contains(PiiRedactor.EMAIL_MASK)
+                || DIGITS.matcher(text).find() || RelativeDateResolver.mentionsDate(normalize(text)) || STARTS_REFUSED.matcher(text).find()) return false;
+        int at = maskedUtterance.toLowerCase(Locale.ROOT).indexOf(text.toLowerCase(Locale.ROOT));
+        return at < 0 || !REFUSAL.matcher(maskedUtterance.substring(0, at).stripTrailing()).find();
+    }
+
     public static Outcome validate(HybridExtraction.Draft draft, String maskedUtterance, SearchCriteriaState criteria, Clock clock) {
+        return validate(draft, maskedUtterance, criteria, clock, false);
+    }
+    /** @param preferenceSearch false keeps every outcome as it was before wishes could order a search */
+    public static Outcome validate(HybridExtraction.Draft draft, String maskedUtterance, SearchCriteriaState criteria, Clock clock, boolean preferenceSearch) {
         String sentence = normalize(maskedUtterance);
         draft = withoutGenericTypes(draft);
         // Spans first: anything not literally in the sentence makes the whole draft untrustworthy.
@@ -273,8 +312,12 @@ public final class ExtractionValidator {
         // v4 (decision 2026-12-15): AMENITY/DISTANCE/SORT no longer refuse the whole sentence. The supported part is validated
         // as usual and the answer must name every unsupported part; a write action next to criteria is declined as in v5.
         // With nothing supported left, the sentence stays UNSUPPORTED.
+        var wishes = preferenceSearch ? wishes(draft, unsupportedItems, maskedUtterance) : List.<HybridExtraction.Unsupported>of();
+        var preferences = wishes.stream().map(u -> u.span().strip()).distinct().toList();
+        unsupportedItems = unsupportedItems.stream().filter(u -> !wishes.contains(u)).toList();
+        boolean searchable = content(draft) || !preferences.isEmpty();
         var partial = new ArrayList<String>();
-        if (v4 && !unsupportedItems.isEmpty() && content(draft)) {
+        if (v4 && !unsupportedItems.isEmpty() && searchable) {
             if (unsupportedItems.stream().anyMatch(u -> u.category() == HybridExtraction.UnsupportedCategory.WRITE_ACTION)) declined = true;
             for (var u : unsupportedItems) if (u.category() != HybridExtraction.UnsupportedCategory.WRITE_ACTION) partial.add(u.span().strip());
             unsupportedItems = List.of();
@@ -315,8 +358,8 @@ public final class ExtractionValidator {
         // v4-r3: a target next to criteria only for a stay-date change of the selected item (checked on the patch below).
         if (target != null && (target.kind() != HybridExtraction.RefKind.SELECTED || draft.action() == HybridExtraction.Action.CLARIFY))
             return Outcome.rejected("TARGET_WITH_CRITERIA");
-        if (draft.action() == HybridExtraction.Action.CLARIFY) return new Outcome(Kind.CLARIFY, Map.of(), draft.intent(), List.of(), null, "MODEL_CLARIFY", null, false);
-        if (!content(draft)) return Outcome.rejected("EMPTY");
+        if (draft.action() == HybridExtraction.Action.CLARIFY && preferences.isEmpty()) return new Outcome(Kind.CLARIFY, Map.of(), draft.intent(), List.of(), null, "MODEL_CLARIFY", null, false);
+        if (!searchable) return Outcome.rejected("EMPTY");
 
         var patch = new HashMap<String, SearchCriteriaState.Slot>();
         String destination = null;
@@ -480,7 +523,7 @@ public final class ExtractionValidator {
         if (target != null && (patch.isEmpty() || !Set.of("checkIn", "checkOut").containsAll(patch.keySet()) || !partial.isEmpty() || declined || draft.catalogPhrases()))
             return Outcome.rejected("TARGET_WITH_CRITERIA");
         return new Outcome(Kind.ACCEPTED, patch, intent, List.of(), destination, partial.isEmpty() ? "ACCEPTED" : "ACCEPTED_PARTIAL", null, declined,
-                draft.accommodationTypes(), draft.amenities(), partial, target == null ? null : new Refs(target, List.of(), true));
+                draft.accommodationTypes(), draft.amenities(), partial, target == null ? null : new Refs(target, List.of(), true), preferences);
     }
     // ------------------------------------------------------------------ contract v4 helpers
     /** v4-r4: occupancy slots and operation fields an AVAILABILITY question may carry (stay dates travel in the stay draft). */

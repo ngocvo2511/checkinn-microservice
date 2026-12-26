@@ -70,8 +70,11 @@ public final class AgentOrchestrator implements AutoCloseable {
     private final boolean hybridV3;
     /** Phase 10 step 2: HYBRID uses extraction contract v4 (computed relative changes, partial apply, masked history); default off. */
     private final boolean hybridV4;
+    /** Wishes without an exact filter order the search instead of being refused; needs contract v4. */
+    private final boolean preferenceSearch;
     /** Null while the itinerary function is switched off: no message is then routed to it. */
     private final ItineraryFlow itinerary;
+    private final java.util.function.Supplier<com.example.aiagent.nlu.CatalogCities> cities;
     public AgentOrchestrator(AgentProperties properties, LlmProviderAdapter provider, ToolRegistry registry,
                              ConversationStore store, Clock clock, MeterRegistry meters) {
         this(properties, provider, registry, store, clock, meters, null);
@@ -98,7 +101,20 @@ public final class AgentOrchestrator implements AutoCloseable {
     AgentOrchestrator(AgentProperties properties, LlmProviderAdapter provider, ToolRegistry registry,
                       ConversationStore store, Clock clock, MeterRegistry meters, io.micrometer.tracing.Tracer tracer,
                       int maxConcurrentModelCalls, boolean hybridV3, boolean hybridV4, ItineraryFlow itinerary) {
-        this.itinerary = itinerary;
+        this(properties, provider, registry, store, clock, meters, tracer, maxConcurrentModelCalls, hybridV3, hybridV4, itinerary, false);
+    }
+    AgentOrchestrator(AgentProperties properties, LlmProviderAdapter provider, ToolRegistry registry,
+                      ConversationStore store, Clock clock, MeterRegistry meters, io.micrometer.tracing.Tracer tracer,
+                      int maxConcurrentModelCalls, boolean hybridV3, boolean hybridV4, ItineraryFlow itinerary, boolean preferenceSearch) {
+        this(properties, provider, registry, store, clock, meters, tracer, maxConcurrentModelCalls, hybridV3, hybridV4, itinerary, preferenceSearch,
+                () -> com.example.aiagent.nlu.CatalogCities.NONE);
+    }
+    AgentOrchestrator(AgentProperties properties, LlmProviderAdapter provider, ToolRegistry registry,
+                      ConversationStore store, Clock clock, MeterRegistry meters, io.micrometer.tracing.Tracer tracer,
+                      int maxConcurrentModelCalls, boolean hybridV3, boolean hybridV4, ItineraryFlow itinerary, boolean preferenceSearch,
+                      java.util.function.Supplier<com.example.aiagent.nlu.CatalogCities> cities) {
+        this.cities = Objects.requireNonNull(cities);
+        this.itinerary = itinerary; this.preferenceSearch = preferenceSearch && hybridV4;
         if (!properties.isWithinApprovedLimits()) throw new IllegalArgumentException("Invalid limits");
         this.hybridV3 = hybridV3 || hybridV4; this.hybridV4 = hybridV4;
         if (maxConcurrentModelCalls < 1 || maxConcurrentModelCalls > MAX_CONCURRENT_MODEL_CALLS_LIMIT)
@@ -266,7 +282,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                 step = applyCriteria(plan, mode, previous);
             } catch (EarlyAnswer early) { return result(requestId, previous.revision(), early.answer, budget, 0); }
             var plan = step.plan(); var criteria = step.criteria();
-            var read = withPartialNote(withDeclinedAction(withApproximatePrice(executeReads(plan, criteria, previous, requestId, budget), request.message(), plan.request().criteriaPatch(), criteria), plan.declinedAction()), plan.partialNote());
+            var read = withPartialNote(withDeclinedAction(withDroppedPrice(withApproximatePrice(withPreferenceNote(executeReads(plan, criteria, previous, requestId, budget), plan, criteria), request.message(), plan.request().criteriaPatch(), criteria), previous.criteria(), criteria), plan.declinedAction()), plan.partialNote());
             var next = buildNextState(previous, plan, criteria, read, context, typed);
             if (context) {
                 // Last cancellation/deadline observation after the complete next state is built; the store re-checks
@@ -385,7 +401,8 @@ public final class AgentOrchestrator implements AutoCloseable {
                         ? "UNVERIFIED_CLAIM" : "UNSUPPORTED", safety.clarification() == null
                         ? "Mình chỉ hỗ trợ READ; bạn thực hiện thao tác phù hợp qua website." : safety.clarification(), List.of());
             }
-            var resolved = RESOLVER.resolve(request.message(), previous, clock);
+            var resolved = cities.get().resolve(RESOLVER, request.message(), previous, clock)
+                    .orElseGet(() -> RESOLVER.resolve(request.message(), previous, clock));
             budget.check();
             if (properties.nlu() == AgentProperties.Nlu.HYBRID && nluClarification == null) {
                 // Phase 4 routing: the safety filter above already ran; a complete regex reading is used as is (0 model
@@ -481,6 +498,14 @@ public final class AgentOrchestrator implements AutoCloseable {
         return new ReadOutcome(new GroundingGate.Answer(answer.category(), note + " " + answer.message(), answer.facts()),
                 read.completed(), read.evidence(), read.observations(), read.history());
     }
+    /** Without this the guest would see hotels above a budget they believe is still applied. */
+    private static ReadOutcome withDroppedPrice(ReadOutcome read, SearchCriteriaState previous, SearchCriteriaState criteria) {
+        if (read.answer() == null || !criteria.droppedPriceOf(previous)) return read;
+        var answer = read.answer();
+        return new ReadOutcome(new GroundingGate.Answer(answer.category(), DROPPED_PRICE_NOTE + " " + answer.message(), answer.facts()),
+                read.completed(), read.evidence(), read.observations(), read.history());
+    }
+    static final String DROPPED_PRICE_NOTE = "Bạn đổi điểm đến nên mình đã bỏ mức giá của lần tìm trước; muốn giới hạn giá, bạn nêu lại nhé.";
     /** Decision 08/12/2026 (v4): "dưới X/đêm" was applied as maxPrice X; the answer states the inclusive filter used. */
     private static String belowNote(String message, Map<String, SearchCriteriaState.Slot> patch, SearchCriteriaState criteria) {
         if (!patch.containsKey("maxPrice") || patch.containsKey("minPrice") || criteria.confirmed("maxPrice") == null) return null;
@@ -519,14 +544,36 @@ public final class AgentOrchestrator implements AutoCloseable {
     public static final String PARTIAL_UNSUPPORTED_MARKER = "Mình chưa lọc được theo";
     /** "Mình chưa lọc được theo "gần biển", "view"; ..." from the (masked) spans the model reported, each bounded. */
     static String partialNote(List<String> spans) {
-        if (spans == null || spans.isEmpty()) return null;
+        return spans == null || spans.isEmpty() ? null : PARTIAL_UNSUPPORTED_MARKER + " " + quoted(spans);
+    }
+    private static String quoted(List<String> spans) {
         var quoted = new ArrayList<String>();
         for (String span : spans) {
             String text = PiiRedactor.redact(span).strip();
             if (text.length() > 60) text = text.substring(0, 60) + "…";
             if (!text.isEmpty() && !quoted.contains("\"" + text + "\"")) quoted.add("\"" + text + "\"");
         }
-        return PARTIAL_UNSUPPORTED_MARKER + " " + String.join(", ", quoted);
+        return String.join(", ", quoted);
+    }
+    /** Says what the order means. The text names only the guest's own wishes, never that a hotel fulfils one. */
+    private static ReadOutcome withPreferenceNote(ReadOutcome read, TurnPlan plan, SearchCriteriaState criteria) {
+        if (!criteria.hasPreferences() || plan.comparison() != null || plan.clarification() != null || read.answer() == null) return read;
+        var answer = read.answer(); String wishes = quoted(criteria.preferences());
+        boolean ignored = read.observations().stream().anyMatch(PolicyExecutor.Outcome::preferencesIgnored);
+        var search = answer.facts().stream().filter(f -> f.toolId() == ToolId.A01).findFirst();
+        if (search.isEmpty()) {
+            if (!ignored || criteria.hasDestination() || !answer.facts().isEmpty()) return read;
+            var ask = new GroundingGate.Answer("NEED_DESTINATION", "Lúc này mình chưa tìm được theo mong muốn " + wishes
+                    + ". Bạn cho mình biết tỉnh/thành phố để tìm theo cách thông thường nhé.", List.of());
+            return new ReadOutcome(ask, read.completed(), read.evidence(), read.observations().stream().filter(o -> !o.preferencesIgnored()).toList(), read.history());
+        }
+        String note;
+        if (ignored) note = "Lúc này mình chưa xếp được theo mong muốn " + wishes + "; dưới đây là kết quả tìm kiếm thông thường.";
+        else if (search.get().values().path("items").isEmpty()) return read;
+        else note = "Kết quả được xếp theo mức phù hợp với mong muốn " + wishes + "; mình chưa xác minh từng mong muốn, bạn xem chi tiết khách sạn để kiểm tra."
+                + (criteria.hasDestination() ? "" : " Mình đang tìm ở mọi điểm đến; bạn có thể nêu thành phố hoặc ngày ở để thu hẹp.");
+        return new ReadOutcome(new GroundingGate.Answer(answer.category(), note + " " + answer.message(), answer.facts()),
+                read.completed(), read.evidence(), read.observations(), read.history());
     }
     private static GroundingGate.Answer prefixed(GroundingGate.Answer answer, String note, boolean grounded) {
         String tail = grounded ? "; kết quả dưới đây chỉ theo các tiêu chí còn lại." : "; mình chỉ dùng các tiêu chí còn lại.";
@@ -590,9 +637,9 @@ public final class AgentOrchestrator implements AutoCloseable {
         try {
             budget.reserveModel();
             var today = RelativeDateResolver.today(clock);
-            var response = generate(hybridV4 ? HybridExtraction.requestV4(message, today, criteria.confirmedJson(), recentTurns(previous), pageShown(previous))
-                    : hybridV3 ? HybridExtraction.requestV3(message, today, criteria.confirmedJson())
-                    : HybridExtraction.request(message, today, criteria.confirmedJson()), budget);
+            var response = generate(hybridV4 ? HybridExtraction.requestV4(message, today, criteria.promptJson(), recentTurns(previous), pageShown(previous))
+                    : hybridV3 ? HybridExtraction.requestV3(message, today, criteria.promptJson())
+                    : HybridExtraction.request(message, today, criteria.promptJson()), budget);
             budget.check();
             if (response == null || response.aiMessage() == null || response.aiMessage().hasToolExecutionRequests() || response.aiMessage().text() == null)
                 throw new ProviderException(ProviderException.Category.MALFORMED_RESPONSE);
@@ -600,7 +647,7 @@ public final class AgentOrchestrator implements AutoCloseable {
             String sentence = PiiRedactor.redact(message);
             var draft = hybridV4 ? namedCardRead(HybridExtraction.parseV4(raw), previous, sentence)
                     : hybridV3 ? HybridExtraction.parseV3(raw) : HybridExtraction.parse(raw);
-            outcome = ExtractionValidator.validate(draft, sentence, criteria, clock);
+            outcome = ExtractionValidator.validate(draft, sentence, criteria, clock, preferenceSearch);
         } catch (ProviderException failure) { hybridOutcome("MODEL_FAILED"); return new HybridStep(fallback, null); }
         catch (IllegalArgumentException malformed) { hybridOutcome("MODEL_MALFORMED"); return new HybridStep(fallback, null); }
         hybridOutcome(outcome.kind().name());
@@ -675,19 +722,28 @@ public final class AgentOrchestrator implements AutoCloseable {
                     "Có nhiều khách sạn khớp tên này. Bạn muốn xem thẻ nào trong danh sách vừa rồi?", List.of())).noted(note);
         }
         var patch = new HashMap<>(outcome.patch());
+        // A cached name needs no A06 round, which is also accent-sensitive and lists a city next to its province of the same name.
+        String destination = outcome.destinationToResolve(), known = destination == null ? null : cities.get().named(destination);
+        if (known != null) { hybridOutcome("DESTINATION_CACHED"); patch.put("cityName", cityName(known, patch)); destination = null; }
         CatalogStep mapped = null;
         if (outcome.catalogPhrases()) {
             // A06 + A07/A08 + A01 would need three READ rounds (limit two): ask for the destination first instead.
-            if (outcome.destinationToResolve() != null) { hybridOutcome("CATALOG_WITH_DESTINATION"); return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION", CATALOG_DESTINATION_FIRST, List.of())).noted(note); }
+            if (destination != null) { hybridOutcome("CATALOG_WITH_DESTINATION"); return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION", CATALOG_DESTINATION_FIRST, List.of())).noted(note); }
             mapped = mapCatalog(outcome, criteria, budget);
             if (mapped.answer() != null) return new HybridStep(NOTHING, mapped.answer(), false, List.of(), Map.of()).noted(note);
             patch.putAll(mapped.patch());
         }
-        if (outcome.destinationToResolve() != null) {
-            var located = resolveDestination(outcome.destinationToResolve(), budget);
+        var wishes = new ArrayList<>(outcome.preferences());
+        if (mapped != null) wishes.addAll(mapped.wishes());
+        if (!wishes.isEmpty()) {
+            hybridOutcome("PREFERENCES");
+            patch.put(SearchCriteriaState.PREFERENCES, SearchCriteriaState.preferences(
+                    outcome.intent() == HybridExtraction.Intent.REFINE ? criteria.confirmed(SearchCriteriaState.PREFERENCES) : null, wishes));
+        }
+        if (destination != null) {
+            var located = resolveDestination(destination, budget);
             if (located.answer() != null) return new HybridStep(NOTHING, located.answer()).noted(note);
-            var origin = patch.get("cityName").origin();
-            patch.put("cityName", new SearchCriteriaState.Slot(com.fasterxml.jackson.databind.node.TextNode.valueOf(located.name()), origin));
+            patch.put("cityName", cityName(located.name(), patch));
         }
         boolean browse = outcome.intent() == HybridExtraction.Intent.BROWSE || ReadIntentRouting.automaticBrowseCandidate(message)
                 || catalogFilterOnly(outcome.intent(), patch);
@@ -697,6 +753,10 @@ public final class AgentOrchestrator implements AutoCloseable {
         // proposal questions: proposalAnswer, after carrying held proposals
         return (mapped == null ? new HybridStep(resolution, null, outcome.declinedAction())
                 : new HybridStep(resolution, null, outcome.declinedAction(), mapped.records(), mapped.labels())).noted(note);
+    }
+    /** The catalog's spelling with the origin the model's reading had, so an inferred city is still confirmed by the guest. */
+    private static SearchCriteriaState.Slot cityName(String name, Map<String, SearchCriteriaState.Slot> patch) {
+        return new SearchCriteriaState.Slot(com.fasterxml.jackson.databind.node.TextNode.valueOf(name), patch.get("cityName").origin());
     }
     private static final Set<String> CATALOG_FILTER_KEYS = Set.of("accommodationTypes", "amenityCodes");
     private static final Set<String> FILTER_ONLY_KEYS = Set.of("cityName", "accommodationTypes", "amenityCodes");
@@ -813,7 +873,10 @@ public final class AgentOrchestrator implements AutoCloseable {
     static final String HELD_FILTERS_MESSAGE = "Bạn xác nhận bộ lọc loại hình/tiện ích đang chờ, hoặc nêu lại loại hình/tiện ích cần tìm, trước khi mình tìm tiếp.";
     /** Codes to apply (or hold as proposals), or an answer that applies nothing; catalog records are this turn's own. */
     private record CatalogStep(Map<String, SearchCriteriaState.Slot> patch, GroundingGate.Answer answer,
-                               List<EvidenceLedger.Record> records, Map<String, String> labels) {}
+                               List<EvidenceLedger.Record> records, Map<String, String> labels, List<String> wishes) {
+        CatalogStep(Map<String, SearchCriteriaState.Slot> patch, GroundingGate.Answer answer,
+                    List<EvidenceLedger.Record> records, Map<String, String> labels) { this(patch, answer, records, labels, List.of()); }
+    }
     /**
      * Phase 7 (item 2): maps v3 catalog phrases to codes using only the A07/A08 catalogs read now, through the normal policy
      * path (CATALOG scope; admission, budget, de-duplication), in a ledger at the revision the updated criteria will have.
@@ -859,7 +922,7 @@ public final class AgentOrchestrator implements AutoCloseable {
             else if (codes.isEmpty()) unresolved.add(phrase);
             else questions.add("\"" + phrase.text() + "\" khớp nhiều mục: " + labels(catalogs.get(phrase.kind()), codes));
         }
-        var proposed = new LinkedHashMap<CatalogChoice.Phrase, String>();
+        var proposed = new LinkedHashMap<CatalogChoice.Phrase, String>(); var wishes = new ArrayList<String>();
         if (questions.isEmpty() && !unresolved.isEmpty()) {
             List<CatalogChoice.Choice> choices = null;
             try {
@@ -882,6 +945,7 @@ public final class AgentOrchestrator implements AutoCloseable {
             for (var phrase : unresolved) {
                 var choice = choices.stream().filter(c -> c.phrase().equals(phrase)).findFirst().map(CatalogChoice.Choice::code).orElse(null);
                 if (choice != null) proposed.put(phrase, choice);
+                else if (preferenceSearch && phrase.kind() == CatalogChoice.Kind.AMENITY && ExtractionValidator.wish(phrase.text(), "")) wishes.add(phrase.text());
                 else questions.add((phrase.kind() == CatalogChoice.Kind.TYPE ? "Danh mục không có loại hình \"" : "Danh mục không có tiện ích \"") + phrase.text() + "\"");
             }
         }
@@ -903,16 +967,17 @@ public final class AgentOrchestrator implements AutoCloseable {
             if (refine && current != null) current.forEach(c -> codes.add(c.asText()));
             boolean inferred = false;
             for (var phrase : phrases) {
-                if (phrase.kind() != kind) continue;
+                if (phrase.kind() != kind || wishes.contains(phrase.text())) continue;
                 if (exact.containsKey(phrase)) codes.add(exact.get(phrase));
                 else { codes.add(proposed.get(phrase)); inferred = true; }
             }
+            if (codes.isEmpty()) continue;
             var array = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.arrayNode(); codes.forEach(array::add);
             patch.put(field, new SearchCriteriaState.Slot(array, inferred ? SearchCriteriaState.Origin.MODEL_PROPOSED : SearchCriteriaState.Origin.USER_PROVIDED));
             for (String code : codes) labels.put(code, catalogs.get(kind).getOrDefault(code, code));
         }
         hybridOutcome(proposed.isEmpty() ? "CATALOG_EXACT" : "CATALOG_PROPOSED");
-        return new CatalogStep(patch, null, records, labels);
+        return new CatalogStep(patch, null, records, labels, wishes);
     }
     /** First words of the answer when the code-choice call failed: it says nothing about what the catalog holds. */
     static final String CATALOG_CHOICE_FAILED_PREFIX = "Mình chưa chọn được mục danh mục cho";
@@ -1110,7 +1175,10 @@ public final class AgentOrchestrator implements AutoCloseable {
                 && STAY_AND_GROUP.stream().anyMatch(k -> criteria.confirmed(k) != null))
             request = new Request(request.conversationId(), request.expectedRevision(), request.message(),
                     new PolicyExecutor.Scope(PolicyExecutor.Intent.SEARCH, null, null), request.criteriaPatch(), request.cancelled());
-        if (plan.automaticBrowse() && nluClarification == null && criteria.hasDestination()
+        // Wishes are answered with a list right away, as a plain destination is; dates and guests can follow.
+        boolean preferences = criteria.hasPreferences() && request.scope().intent() == PolicyExecutor.Intent.SEARCH
+                && plan.comparison() == null && !plan.contextReset();
+        if ((plan.automaticBrowse() && criteria.hasDestination() || preferences) && nluClarification == null
                 && criteria.confirmed("hotelName") == null
                 && STAY_AND_GROUP.stream().noneMatch(k -> criteria.confirmed(k) != null))
             request = new Request(request.conversationId(), request.expectedRevision(), request.message(),

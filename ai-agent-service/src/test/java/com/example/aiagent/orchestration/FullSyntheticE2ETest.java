@@ -63,6 +63,8 @@ class FullSyntheticE2ETest {
                     current = frozen;
                 }
             }
+            // Preference search added the optional search_hotels "q" after the freeze; without it the schema must be the frozen one.
+            if (e.getKey().equals("ai-agent-service/src/main/resources/tools/read-input-schemas.json")) current = withoutPreferenceQuery(current);
             assertThat(FrozenEvidenceHash.matches(current, e.getValue().asText())).as(e.getKey()).isTrue();
         }
         var scenarios = JSON.createArrayNode(); var turns = JSON.createArrayNode();
@@ -262,5 +264,14 @@ class FullSyntheticE2ETest {
         if (tool == ToolId.A05) return f.fixtures.path("AVAILABLE").path("body").toString();
         if (tool == ToolId.A09) return "[{\"hotelId\":\"" + H + "\",\"totalReviews\":0,\"averageRating\":null}]";
         return f.fixtures.path("POLICY").path("body").toString();
+    }
+    private static byte[] withoutPreferenceQuery(byte[] schema) {
+        String text = new String(schema, java.nio.charset.StandardCharsets.UTF_8).replace("\r\n", "\n");
+        for (String added : List.of("        \"q\": {\n          \"type\": \"string\",\n          \"minLength\": 2,\n          \"maxLength\": 300\n        },\n",
+                ",\n        {\n          \"required\": [\n            \"q\"\n          ]\n        }")) {
+            assertThat(text).containsOnlyOnce(added);
+            text = text.replace(added, "");
+        }
+        return text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
     }
 }
