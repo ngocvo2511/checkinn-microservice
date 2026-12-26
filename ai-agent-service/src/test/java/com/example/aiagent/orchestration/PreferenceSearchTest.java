@@ -28,7 +28,7 @@ class PreferenceSearchTest {
     final Deque<String> model = new ConcurrentLinkedDeque<>();
     HttpServer server; ToolRegistry registry;
     CatalogCities cities = CatalogCities.NONE;
-    volatile String textSearchError; volatile boolean allDown;
+    volatile String locations = "[]"; volatile String textSearchError; volatile boolean allDown;
 
     @BeforeEach void start() throws Exception {
         f.start();
@@ -41,7 +41,9 @@ class PreferenceSearchTest {
                 if (allDown || text && textSearchError != null) {
                     status = 503; body = "{\"status\":503,\"code\":\"" + (textSearchError == null ? "DEPENDENCY_UNAVAILABLE" : textSearchError) + "\"}";
                 } else body = page(text);
-            } else if (path.contains("amenity-catalog")) body = "[{\"code\":\"POOL\",\"label\":\"Hồ bơi\",\"active\":true}]";
+            } else if (path.contains("locations")) body = locations;
+            else if (path.contains("accommodation-types")) body = "[{\"code\":\"HOTEL\",\"label\":\"Khách sạn\",\"active\":true}]";
+            else if (path.contains("amenity-catalog")) body = "[{\"code\":\"POOL\",\"label\":\"Hồ bơi\",\"active\":true}]";
             else {
                 var detail = (ObjectNode) f.fixtures.path("DETAIL").path("body").deepCopy();
                 if (path.endsWith(SECOND)) detail.put("id", SECOND);
@@ -249,6 +251,84 @@ class PreferenceSearchTest {
         assertThat(detail.status()).as(detail.message()).isEqualTo("GROUNDED");
         assertThat(detail.selection().hotelId()).isEqualTo(H);
         assertThat(detail.message()).doesNotContain(DESCRIPTION).doesNotContain("yên tĩnh");
+    }
+    // ---- a selected hotel (F2)
+    /** A list, then the first card opened by its button: the hotel is selected. */
+    PublicAgentView.Conversation selected(PublicAgentApplication app, String id, String... wishes) {
+        if (wishes.length > 0) model.add(wishes("SEARCH", city("Đà Nẵng"), wishes));
+        var list = app.message(OWNER, id, 0, wishes.length > 0 ? "chỗ nghỉ ở Đà Nẵng nào " + String.join(" ", wishes) + " vậy" : "Tìm khách sạn ở Đà Nẵng");
+        var card = list.results().getFirst();
+        var view = app.select(OWNER, id, list.revision(), card.reference());
+        assertThat(view.selection()).as(view.message()).isNotNull();
+        return view;
+    }
+    @Test void wishesAloneKeepTheSelectedHotelAndAsk() {
+        for (String[] held : new String[][] {{}, {"yên tĩnh"}}) {
+            searches.clear();
+            var app = app(true); String id = app.create(OWNER).conversationId();
+            var open = selected(app, id, held); var before = criteria(id); int asked = searches.size();
+            model.add(wishes("SEARCH", "", "view đẹp nhất"));
+            var view = app.message(OWNER, id, open.revision(), "phòng nào view đẹp nhất");
+            assertThat(view.status()).as(view.message()).isEqualTo("NLU_CLARIFICATION");
+            assertThat(view.selection()).isEqualTo(open.selection());
+            assertThat(criteria(id)).isEqualTo(before);
+            assertThat(searches).hasSize(asked);
+            assertThat(view.message()).containsOnlyOnce("\"view đẹp nhất\"").contains("danh sách phòng").contains("khách sạn khác").doesNotContain("yên tĩnh");
+        }
+    }
+    @Test void aSortNextToTheWishIsNamedInTheSameQuestion() {
+        var app = app(true); String id = app.create(OWNER).conversationId(); var open = selected(app, id);
+        model.add("{\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"unsupported\":[{\"span\":\"view biển\",\"category\":\"AMENITY\"},{\"span\":\"rẻ nhất\",\"category\":\"SORT\"}]}");
+        var view = app.message(OWNER, id, open.revision(), "phòng nào view biển mà rẻ nhất vậy");
+        assertThat(view.selection()).isEqualTo(open.selection());
+        assertThat(view.message()).contains("\"view biển\", \"rẻ nhất\"").doesNotContain("tiêu chí còn lại");
+    }
+    @Test void aWishWithANewPlaceStillSearchesWhenAHotelIsSelected() {
+        var app = app(true); String id = app.create(OWNER).conversationId(); var open = selected(app, id);
+        model.add(wishes("SEARCH", city("Nha Trang"), "gần biển"));
+        var view = app.message(OWNER, id, open.revision(), "ở Nha Trang chỗ nào gần biển vậy");
+        assertThat(view.status()).as(view.message()).isEqualTo("GROUNDED");
+        assertThat(searches.getLast()).containsEntry("q", "gần biển").containsEntry("cityName", "Nha Trang");
+        assertThat(view.selection()).isNull();
+    }
+    @Test void anExpiredSelectionDoesNotStopTheSearch() {
+        var app = app(true); String id = app.create(OWNER).conversationId(); var open = selected(app, id);
+        f.clock.advance(Duration.ofSeconds(31));
+        model.add(wishes("SEARCH", "", "yên tĩnh"));
+        assertThat(app.message(OWNER, id, open.revision(), "chỗ nào yên tĩnh vậy").status()).isEqualTo("GROUNDED");
+        assertThat(searches.getLast()).containsEntry("q", "yên tĩnh");
+    }
+    /** New dates keep the selected hotel; a wish next to them must not drop it. */
+    @Test void aWishNextToNewDatesKeepsTheSelectedHotel() {
+        var app = app(true); String id = app.create(OWNER).conversationId(); var open = selected(app, id);
+        var day = java.time.LocalDate.now(f.clock).plusDays(20); var format = java.time.format.DateTimeFormatter.ofPattern("d/M/uuuu");
+        String dates = day.format(format) + " đến " + day.plusDays(2).format(format);
+        model.add("{\"action\":\"CRITERIA\",\"intent\":\"REFINE\",\"stay\":{\"kind\":\"ABSOLUTE\",\"span\":\"" + dates + "\",\"checkIn\":\"" + day + "\",\"checkOut\":\"" + day.plusDays(2)
+                + "\"},\"unsupported\":[{\"span\":\"view biển\",\"category\":\"AMENITY\"}]}");
+        var view = app.message(OWNER, id, open.revision(), "mình ở " + dates + " muốn view biển");
+        assertThat(view.criteria().checkIn()).as(view.message()).isNotNull();
+        assertThat(view.selection()).as(view.message()).isEqualTo(open.selection());
+        assertThat(criteria(id).hasPreferences()).isFalse();
+    }
+    /** Held wishes change nothing about the selection: the same conversation without them ends each turn the same way. */
+    @Test void heldWishesNeverDropASelectedHotel() {
+        for (String next : List.of("khách sạn Đà Nẵng", "Tìm khách sạn ở Đà Nẵng", "có phòng nào không", "còn phòng không", "xem đánh giá", "2 người lớn", "dưới 3 triệu mỗi đêm")) {
+            var kept = new ArrayList<Boolean>(); var usable = new ArrayList<Boolean>(); var status = new ArrayList<String>();
+            for (String[] held : new String[][] {{}, {"yên tĩnh"}}) {
+                model.clear();
+                var app = app(true); String id = app.create(OWNER).conversationId(); var open = selected(app, id, held);
+                for (int i = 0; i < 3; i++) model.add("{\"action\":\"CLARIFY\",\"intent\":\"SEARCH\"}");
+                var view = app.message(OWNER, id, open.revision(), next);
+                kept.add(open.selection().equals(view.selection()));
+                status.add(open.selection().equals(view.selection()) ? view.status() : "-"); // no new list behind a kept selection
+                usable.add(app.message(OWNER, id, view.revision(), "xem đánh giá").selection() != null);
+                app.delete(OWNER, id);
+            }
+            assertThat(kept.get(1)).as(next).isEqualTo(kept.get(0));
+            assertThat(status.get(1)).as(next).isEqualTo(status.get(0));
+            assertThat(usable.get(1)).as(next).isEqualTo(usable.get(0));
+        }
+        model.clear();
     }
     @Test void offAnswersAsBefore() {
         var app = app(false); String id = app.create(OWNER).conversationId();

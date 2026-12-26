@@ -744,6 +744,15 @@ public final class AgentOrchestrator implements AutoCloseable {
         }
         var wishes = new ArrayList<>(outcome.preferences());
         if (mapped != null) wishes.addAll(mapped.wishes());
+        // A new wish order would replace the list the selected hotel came from. The state decides, never the words of the sentence.
+        if (!wishes.isEmpty() && destination == null && STAY_GROUP.containsAll(patch.keySet()) && selectionCurrent(previous)) {
+            if (patch.isEmpty()) {
+                hybridOutcome("PREFERENCES_WITH_SELECTION");
+                var parts = new ArrayList<>(wishes); parts.addAll(outcome.unsupportedParts());
+                return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION", selectionWishQuestion(parts), List.of()));
+            }
+            wishes.clear(); // new dates keep the selected hotel, as they do without a wish
+        }
         if (!wishes.isEmpty()) {
             hybridOutcome("PREFERENCES");
             patch.put(SearchCriteriaState.PREFERENCES, SearchCriteriaState.preferences(
@@ -762,6 +771,13 @@ public final class AgentOrchestrator implements AutoCloseable {
         // proposal questions: proposalAnswer, after carrying held proposals
         return (mapped == null ? new HybridStep(resolution, null, outcome.declinedAction())
                 : new HybridStep(resolution, null, outcome.declinedAction(), mapped.records(), mapped.labels())).noted(note);
+    }
+    private boolean selectionCurrent(ConversationState state) {
+        return state.selection() != null && state.selection().scope(state, PolicyExecutor.Intent.DETAIL, clock).isPresent();
+    }
+    private static String selectionWishQuestion(List<String> parts) {
+        return "Mình chưa lọc phòng theo " + quoted(parts) + " được. Bạn muốn xem danh sách phòng của khách sạn đang chọn, hay tìm khách sạn khác theo "
+                + "mong muốn này? Nếu tìm khách sạn khác, bạn nêu cả nơi muốn đến và mong muốn trong một câu nhé.";
     }
     /** The catalog's spelling with the origin the model's reading had, so an inferred city is still confirmed by the guest. */
     private static SearchCriteriaState.Slot cityName(String name, Map<String, SearchCriteriaState.Slot> patch) {
@@ -1187,8 +1203,10 @@ public final class AgentOrchestrator implements AutoCloseable {
                 && STAY_AND_GROUP.stream().anyMatch(k -> criteria.confirmed(k) != null))
             request = new Request(request.conversationId(), request.expectedRevision(), request.message(),
                     new PolicyExecutor.Scope(PolicyExecutor.Intent.SEARCH, null, null), request.criteriaPatch(), request.cancelled());
-        // Wishes are answered with a list right away, as a plain destination is; dates and guests can follow.
-        boolean preferences = criteria.hasPreferences() && request.scope().intent() == PolicyExecutor.Intent.SEARCH
+        // Wishes are answered with a list right away, as a plain destination is; dates and guests can follow. Held wishes alone never
+        // turn a message that changes nothing into a new list while a hotel is selected.
+        boolean preferences = criteria.hasPreferences()
+                && !(criteria.revision() == previous.criteria().revision() && selectionCurrent(previous)) && request.scope().intent() == PolicyExecutor.Intent.SEARCH
                 && plan.comparison() == null && !plan.contextReset();
         if ((plan.automaticBrowse() && criteria.hasDestination() || preferences) && nluClarification == null
                 && criteria.confirmed("hotelName") == null
