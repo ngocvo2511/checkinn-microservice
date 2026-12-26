@@ -49,7 +49,7 @@ final class GatewayReadClient implements AutoCloseable {
         if (tool == ToolId.A01) {
             if (!args.has("page")) query.add("page=0");
             if (!args.has("size")) query.add("size=5");
-            if (!args.has("sort")) query.add("sort=DEFAULT");
+            if (!args.has("sort") && !args.has("q")) query.add("sort=DEFAULT");
         }
         URI uri = origin.resolve(path + (query.isEmpty() ? "" : "?" + String.join("&", query)));
         HttpGet request = new HttpGet(uri);

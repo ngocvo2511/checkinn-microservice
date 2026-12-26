@@ -31,6 +31,13 @@ checkinn:
   # CHECKINN_HYBRID_V4_ENABLED=true (user decision 2026-12-16); Docker dev also enables v4 for HYBRID.
   hybrid-v4:
     enabled: ${CHECKINN_HYBRID_V4_ENABLED:false}
+  # Wishes without an exact filter ("yên tĩnh", "gần biển") order the search through the text search of hotel-service.
+  # Needs contract v4; off keeps every answer as before.
+  preference-search:
+    enabled: ${CHECKINN_AGENT_PREFERENCE_SEARCH_ENABLED:false}
+  # City names of hotel-service for the offline grammar, kept one hour; a city outside the reviewed list then needs no model.
+  catalog-cities:
+    enabled: ${CHECKINN_AGENT_CATALOG_CITIES_ENABLED:false}
   # Itineraries in the chat; the /api/agent/itineraries endpoints work regardless.
   itinerary:
     chat:

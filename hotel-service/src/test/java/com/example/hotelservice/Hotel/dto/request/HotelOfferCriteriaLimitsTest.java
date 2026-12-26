@@ -14,7 +14,7 @@ class HotelOfferCriteriaLimitsTest {
     static final LocalDate TODAY = LocalDate.of(2030, 1, 10);
 
     static HotelOfferCriteria criteria(LocalDate in, LocalDate out, Integer rooms, Integer adults, Integer children) {
-        return new HotelOfferCriteria(null, null, null, "Fixture", in, out, rooms, adults, children, null, null, null, null);
+        return new HotelOfferCriteria(null, null, null, "Fixture", in, out, rooms, adults, children, null, null, null, null, null);
     }
 
     static void ok(HotelOfferCriteria c) { assertThatCode(() -> c.validate(TODAY)).doesNotThrowAnyException(); }

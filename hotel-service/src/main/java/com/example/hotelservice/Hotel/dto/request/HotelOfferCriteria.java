@@ -7,7 +7,19 @@ import java.util.UUID;
 public record HotelOfferCriteria(UUID cityId, UUID provinceId, String cityName, String hotelName,
         @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate checkIn,
         @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) LocalDate checkOut, Integer rooms, Integer adults, Integer children,
-        BigDecimal minPrice, BigDecimal maxPrice, java.util.List<String> accommodationTypes, java.util.List<String> amenityCodes) {
+        BigDecimal minPrice, BigDecimal maxPrice, java.util.List<String> accommodationTypes, java.util.List<String> amenityCodes, String q) {
+    private static final int MIN_TEXT = 2;
+    private static final int MAX_TEXT = 300;
+
+    public boolean hasText() { return q != null; }
+    public String textQuery() { return q.strip().replaceAll("\\s+", " "); }
+    /** Searches that do not rank by text must ignore {@code q} instead of losing the destination rule. */
+    public HotelOfferCriteria withoutText() {
+        return new HotelOfferCriteria(cityId, provinceId, cityName, hotelName, checkIn, checkOut, rooms, adults, children, minPrice, maxPrice, accommodationTypes, amenityCodes, null);
+    }
+    public boolean hasLocation() { return cityId != null || provinceId != null || (cityName != null && !cityName.isBlank()); }
+    public boolean hasHotelName() { return hotelName != null && !hotelName.isBlank(); }
+
     public boolean matchesType(com.example.hotelservice.Hotel.enums.AccommodationType type) {
         return accommodationTypes == null || accommodationTypes.isEmpty() || (type != null && accommodationTypes.contains(type.name()));
     }
@@ -29,7 +41,9 @@ public record HotelOfferCriteria(UUID cityId, UUID provinceId, String cityName, 
         if (checkIn != null) com.example.hotelservice.validation.StayLimits.requireStay(checkIn, checkOut, today);
         if ((minPrice != null && minPrice.signum() < 0) || (maxPrice != null && maxPrice.signum() < 0)
                 || (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0)) throw new IllegalArgumentException("Invalid price range");
-        if (cityId == null && provinceId == null && (cityName == null || cityName.isBlank()) && (hotelName == null || hotelName.isBlank()))
+        if (hasText() && (textQuery().length() < MIN_TEXT || textQuery().length() > MAX_TEXT))
+            throw new IllegalArgumentException("The text query must have between 2 and 300 characters");
+        if (!hasText() && !hasLocation() && !hasHotelName())
             throw new IllegalArgumentException("A destination or hotel name is required");
     }
 }

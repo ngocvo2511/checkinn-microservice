@@ -1,11 +1,13 @@
 package com.example.aiagent.orchestration;
 
 import com.example.aiagent.config.AgentProperties;
+import com.example.aiagent.itinerary.GatewayPlanningPlaces;
 import com.example.aiagent.itinerary.ItineraryPlanner;
 import com.example.aiagent.itinerary.PlanningPlaces;
 import com.example.aiagent.itinerary.TripCatalog;
 import com.example.aiagent.model.LlmProviderAdapter;
 import com.example.aiagent.model.UnavailableNluProvider;
+import com.example.aiagent.nlu.CatalogCities;
 import com.example.aiagent.tools.ToolRegistry;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Clock;
@@ -43,10 +45,19 @@ class OrchestrationConfiguration {
             // part, masked two-line history); default off. Environment: CHECKINN_HYBRID_V4_ENABLED. Takes precedence over v3.
             @Value("${checkinn.hybrid-v4.enabled:false}") boolean hybridV4,
             @Value("${checkinn.itinerary.chat.enabled:false}") boolean itineraryEnabled,
-            ItineraryPlanner planner, PlanningPlaces places, TripCatalog catalog) {
+            @Value("${checkinn.preference-search.enabled:false}") boolean preferenceSearch,
+            ItineraryPlanner planner, PlanningPlaces places, TripCatalog catalog, Supplier<CatalogCities> cityNames) {
         var effective = effective(properties, provider);
         var itinerary = itineraryEnabled ? new ItineraryFlow(planner, places, catalog, clock, effective.nlu() == AgentProperties.Nlu.HYBRID, meters) : null;
-        return new AgentOrchestrator(effective, provider, registry, store, clock, meters, tracer, maxConcurrentModelCalls, hybridV3, hybridV4, itinerary, true);
+        return new AgentOrchestrator(effective, provider, registry, store, clock, meters, tracer, maxConcurrentModelCalls, hybridV3, hybridV4, itinerary, true, preferenceSearch, cityNames);
+    }
+    /** Read once at startup, so the first guest already has the names. Off: only the reviewed labels need no model. */
+    @Bean Supplier<CatalogCities> cityNames(AgentProperties properties, GatewayPlanningPlaces gateway, Clock clock,
+            @Value("${checkinn.catalog-cities.enabled:false}") boolean enabled) {
+        if (!enabled || !properties.enabled()) return () -> CatalogCities.NONE;
+        var cache = new CityNameCache(gateway::cityNames, clock, Thread::startVirtualThread);
+        cache.get();
+        return cache;
     }
     /**
      * Phase 8 personal booking transport (same trusted Gateway origin as the READ tools, caller's bearer per call). The write

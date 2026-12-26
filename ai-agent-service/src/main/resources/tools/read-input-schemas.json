@@ -61,6 +61,11 @@
           "minLength": 1,
           "maxLength": 200
         },
+        "q": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 300
+        },
         "checkIn": {
           "$ref": "#/$defs/date"
         },
@@ -167,6 +172,11 @@
         {
           "required": [
             "hotelName"
+          ]
+        },
+        {
+          "required": [
+            "q"
           ]
         }
       ],

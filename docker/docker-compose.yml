@@ -191,6 +191,11 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-test:5432/checkinn_hotel
       SPRING_DATASOURCE_USERNAME: checkinn_test
       SPRING_DATASOURCE_PASSWORD: ${TEST_POSTGRES_PASSWORD:-}
+      # Text search needs pgvector and the model files; without them the service reports it as not ready.
+      HOTEL_TEXT_SEARCH_ENABLED: ${HOTEL_TEXT_SEARCH_ENABLED:-false}
+    # The embedding model lives outside the Java heap.
+    mem_limit: ${HOTEL_MEM_LIMIT:-896m}
+    volumes: ["./search-model:/opt/checkinn/search-model:ro"]
     depends_on:
       eureka-server: {condition: service_healthy}
       redis: {condition: service_healthy}
@@ -475,6 +480,9 @@ services:
       CHECKINN_AGENT_WRITE_ENABLED: ${CHECKINN_AGENT_WRITE_ENABLED:-true}
       # Itineraries in the chat: on for Docker dev; the code default (application.yml) stays false.
       CHECKINN_AGENT_ITINERARY_ENABLED: ${CHECKINN_AGENT_ITINERARY_ENABLED:-true}
+      CHECKINN_AGENT_CATALOG_CITIES_ENABLED: ${CHECKINN_AGENT_CATALOG_CITIES_ENABLED:-true}
+      # Needs HOTEL_TEXT_SEARCH_ENABLED on hotel-service; without it wishes fall back to a normal search.
+      CHECKINN_AGENT_PREFERENCE_SEARCH_ENABLED: ${CHECKINN_AGENT_PREFERENCE_SEARCH_ENABLED:-false}
       AGENT_GEMINI_LIVE_ENABLED: "true"
       AGENT_GEMINI_SYNTHETIC_ONLY: "true"
       AGENT_GEMINI_REVIEWED_MODEL_ID: gemini-3.5-flash-lite
@@ -503,6 +511,7 @@ services:
       args:
         NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8080}
         NEXT_PUBLIC_COMMUNITY_ENABLED: ${NEXT_PUBLIC_COMMUNITY_ENABLED:-false}
+        NEXT_PUBLIC_TEXT_SEARCH_ENABLED: ${NEXT_PUBLIC_TEXT_SEARCH_ENABLED:-false}
     image: checkinn/frontend:local
     init: true
     restart: unless-stopped

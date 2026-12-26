@@ -35,7 +35,7 @@ Các API contract cũ sau có thật nhưng **không đưa vào MVP allow-list**
 
 Source `HotelOfferCriteria`, `HotelOfferPageCriteria`, `HotelOfferPaging`, `HotelOfferSearchService` là evidence cho các quy tắc sau:
 
-- UUID string native identifiers, không số/v4-only. cityId precedence trước provinceId rồi cityName; Agent chọn đúng một location selector để tránh silent precedence. hotelName có thể bổ sung location (AND). Ít nhất một selector hoặc hotelName.
+- UUID string native identifiers, không số/v4-only. cityId precedence trước provinceId rồi cityName; Agent chọn đúng một location selector để tránh silent precedence. hotelName có thể bổ sung location (AND). Ít nhất một selector, hotelName hoặc `q`. `q` là mong muốn của khách (2–300 ký tự) để hotel-service xếp theo mức phù hợp; chỉ gửi khi `CHECKINN_AGENT_PREFERENCE_SEARCH_ENABLED=true`, không gửi kèm `sort` khác `RELEVANCE`.
 - Ngày civil `YYYY-MM-DD`, cả hai hoặc không; checkIn ≥ today Asia/Ho_Chi_Minh, checkOut>checkIn, tối đa 30 đêm lịch. Backend mặc định rooms=1/adults=1/children=0; **không được biến defaults thành thông tin người dùng đã cung cấp**.
 - Agent browse mode: không dates/occupancy/price nếu người dùng chưa cho; request bỏ occupancy nên backend dùng defaults, trả metadata `occupancyBasis=BACKEND_DEFAULT_BROWSE`, nói đây là gợi ý catalog sơ bộ, chưa kiểm ngày/số khách. Không cần hỏi ngày trước khi đưa gợi ý sơ bộ cho “Tìm khách sạn ở Đà Nẵng”.
 - Agent stay mode: yêu cầu đủ hai ngày, rooms, adults, children (có thể người dùng xác nhận “không trẻ em”); nếu thiếu hỏi đúng slot trước tuyên bố phù hợp đoàn/availability. Không tự chọn ngân sách, ngày, hoặc children=0 cho confirmed fit. Nếu “2 khách” mơ hồ adults/children thì hỏi. Nếu yêu cầu ngày cụ thể mà thiếu occupancy, có thể trả catalog với caveat, không gọi dated fit mặc định.
@@ -64,6 +64,7 @@ Registry này là artifact có thể trích xuất để validate trong 10B. T�
       "properties":{
         "cityId":{"$ref":"#/$defs/id"},"provinceId":{"$ref":"#/$defs/id"},
         "cityName":{"type":"string","minLength":1,"maxLength":120},
+        "q":{"type":"string","minLength":2,"maxLength":300},
         "hotelName":{"type":"string","minLength":1,"maxLength":200},
         "checkIn":{"$ref":"#/$defs/date"},"checkOut":{"$ref":"#/$defs/date"},
         "rooms":{"type":"integer","minimum":1,"maximum":20},
@@ -78,7 +79,7 @@ Registry này là artifact có thể trích xuất để validate trong 10B. T�
         "size":{"type":"integer","minimum":1,"maximum":5},
         "sort":{"enum":["DEFAULT","PRICE_ASC","PRICE_DESC","RATING_DESC"]}
       },
-      "anyOf":[{"required":["cityId"]},{"required":["provinceId"]},{"required":["cityName"]},{"required":["hotelName"]}],
+      "anyOf":[{"required":["cityId"]},{"required":["provinceId"]},{"required":["cityName"]},{"required":["hotelName"]},{"required":["q"]}],
       "dependentRequired":{"checkIn":["checkOut"],"checkOut":["checkIn"]}
     },
     "get_hotel":{"$ref":"#/$defs/hotel"},

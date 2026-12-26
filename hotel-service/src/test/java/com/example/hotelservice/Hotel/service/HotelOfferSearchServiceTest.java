@@ -58,7 +58,7 @@ class HotelOfferSearchServiceTest {
     }
     HotelOfferCriteria criteria(int rooms, int adults, int children, Integer min, Integer max, boolean dated) {
         return new HotelOfferCriteria(null,null,null,"Fixture",dated?in:null,dated?out:null,rooms,adults,children,
-            min==null?null:BigDecimal.valueOf(min),max==null?null:BigDecimal.valueOf(max),null,null);
+            min==null?null:BigDecimal.valueOf(min),max==null?null:BigDecimal.valueOf(max),null,null,null);
     }
     RoomTypeResponse room(int price, int adults, int children, int total, boolean active) {
         return new RoomTypeResponse(UUID.randomUUID(),UUID.randomUUID(),"Room",BigDecimal.valueOf(price),

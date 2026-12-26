@@ -100,7 +100,7 @@ Gemini Free Tier được chọn trước; Gemini Paid/OpenAI là hướng sau, 
 
 Conversation state: đề xuất context hữu hạn 8 message gần nhất + typed slots/evidence, 30 phút idle TTL, không bền vững, một replica thử nghiệm. Server-issued opaque session + in-memory map bounded 1.000 session, không client tự khai toàn bộ tool history. Restart mất context thì hỏi lại. Multi-replica cần sticky routing hoặc state store riêng được duyệt, không tận dụng Redis sessions của User như storage Agent. Session token không log, không là user identity.
 
-Memory dài hạn, embeddings, vector DB, RAG **không cần** để tìm inventory/giá có cấu trúc từ API hiện tại. RAG chỉ xét lại khi có knowledge corpus được chủ quản duyệt và use case không thể đáp ứng bằng public API. Không dùng index/cache lâu dài để trả availability.
+Memory dài hạn, embeddings, vector DB, RAG **không cần** để tìm inventory/giá có cấu trúc từ API hiện tại. Từ 25/12/2026, mong muốn không có bộ lọc ("yên tĩnh", "gần biển") được xếp hạng bằng embedding **bên trong hotel-service**; agent chỉ gửi `q` qua `search_hotels`, không giữ vector và không đọc nội dung chỉ mục (xem `AI_AGENT_PREFERENCE_SEARCH_V1.md`). RAG chỉ xét lại khi có knowledge corpus được chủ quản duyệt và use case không thể đáp ứng bằng public API. Không dùng index/cache lâu dài để trả availability.
 
 ## 5. Security và observability
 

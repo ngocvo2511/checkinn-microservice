@@ -118,6 +118,18 @@ public final class GatewayPlanningPlaces implements PlanningPlaces, TripCatalog,
         return found;
     }
 
+    /** Names of every city of the hotel catalog. */
+    public List<String> cityNames() {
+        JsonNode root = exchange(new HttpGet(origin.resolve("/api/hotel/cities")));
+        if (!root.isArray()) throw invalid();
+        var names = new ArrayList<String>();
+        for (JsonNode node : root) {
+            if (!node.path("name").isTextual()) throw invalid();
+            names.add(node.path("name").textValue());
+        }
+        return names;
+    }
+
     @Override
     public Hotel hotel(String hotelId) {
         JsonNode root = exchange(new HttpGet(origin.resolve("/api/hotel/hotels/" + UUID.fromString(hotelId))));

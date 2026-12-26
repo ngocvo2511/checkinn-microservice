@@ -92,7 +92,7 @@ class ModelRetryTest {
         assertThat(calls).hasValue(1);
         calls.set(0);
         var wired = new OrchestrationConfiguration().agentOrchestrator(limits().withNlu(AgentProperties.Nlu.HYBRID), (request, control) -> { calls.incrementAndGet(); throw failure(ProviderException.Category.UNAVAILABLE, 503); },
-                f.registry, f.store, f.meters, null, f.clock, 4, true, true, false, null, null, null);
+                f.registry, f.store, f.meters, null, f.clock, 4, true, true, false, false, null, null, null, () -> com.example.aiagent.nlu.CatalogCities.NONE);
         f.agents.add(wired); turn(wired, new AtomicBoolean());
         assertThat(calls).hasValue(2);
     }

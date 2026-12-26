@@ -187,7 +187,7 @@ public final class GroundingGate {
                         + "Khi chưa có ngày lưu trú: chưa kiểm tra phòng trống theo ngày. Chưa đủ tiêu chí để kết luận phù hợp hơn.", facts);
     }
     public Answer clarification(SearchCriteriaState criteria) {
-        if (!criteria.hasDestination()) {
+        if (!criteria.hasDestination() && !criteria.hasPreferences()) {
             String missingStay = criteria.hasDates() ? "" : " Bạn cung cấp ngày nhận và trả phòng.";
             String missingGroup = criteria.hasOccupancy() ? "" : " Bạn cung cấp số người lớn, trẻ em và phòng.";
             return new Answer("NEED_DESTINATION", "Bạn muốn tìm ở đâu hoặc khách sạn nào?" + missingStay + missingGroup, List.of());

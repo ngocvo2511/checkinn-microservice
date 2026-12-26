@@ -175,6 +175,7 @@ Mặc định đọc từ [`application.yml`](src/main/resources/application.yml
 | `AGENT_PROVIDER` / `GEMINI_MODEL_ID` | `FAKE` / `fake-v1` | HYBRID thật cần `GEMINI` / `gemini-3.5-flash-lite` |
 | `CHECKINN_AGENT_WRITE_ENABLED` | `false` | giai đoạn 8: thẻ hủy, `CANCEL_BOOKING` và link "Đặt phòng này"; Docker dev và `run-hybrid-dev.ps1` bật `true` |
 | `CHECKINN_AGENT_ITINERARY_ENABLED` | `false` | lập lịch trình trong chat (mục "Lịch trình"); Docker dev bật `true`. Hai API `/api/agent/itineraries` không phụ thuộc cờ này |
+| `CHECKINN_AGENT_CATALOG_CITIES_ENABLED` | `false` | tên thành phố đọc từ `GET /api/hotel/cities`, giữ 1 giờ: câu đơn giản nêu thành phố ngoài 8 tên có sẵn không cần model. Chỉ nhận tên gõ đủ dấu ("hai phòng" cũng là "Hải Phòng" khi bỏ dấu). Tên không dấu cần model đọc trước, rồi so với danh sách này. Docker dev và `run-hybrid-dev.ps1` bật `true` |
 | `checkinn.agent-personal.max-concurrent-calls` | `10` | số lời gọi booking-service cá nhân đồng thời |
 
 **Timeout** (không có biến `AGENT_*`; đổi qua `CHECKINN_AGENT_*` nếu thật cần): model `10s`, mỗi lượt READ `10s`, cả

@@ -11,7 +11,8 @@ public final class PolicyExecutor {
     /** CATALOG (phase 7): the A07/A08 code catalogs read during HYBRID mapping of catalog phrases; no arguments, no identity. */
     public enum Intent { SEARCH, BROWSE, DETAIL, ROOM_DETAIL, ROOMS, AVAILABILITY, REVIEWS, LOCATIONS, CANCELLATION, CATALOG }
     public record Scope(Intent intent, String hotelId, String roomTypeId) { public Scope { Objects.requireNonNull(intent); } }
-    public record Outcome(String category, String evidenceId, ToolResult.Status status, ResponseSemantics.ErrorCode error) {
+    public record Outcome(String category, String evidenceId, ToolResult.Status status, ResponseSemantics.ErrorCode error, boolean preferencesIgnored) {
+        public Outcome(String category, String evidenceId, ToolResult.Status status, ResponseSemantics.ErrorCode error) { this(category, evidenceId, status, error, false); }
         public Outcome(String category, String evidenceId, ToolResult.Status status) { this(category, evidenceId, status, null); }
     }
     private static final com.fasterxml.jackson.databind.ObjectMapper JSON = new com.fasterxml.jackson.databind.ObjectMapper();
@@ -24,7 +25,7 @@ public final class PolicyExecutor {
         var ids = EnumSet.noneOf(ToolId.class);
         switch (scope.intent()) {
             case SEARCH, BROWSE -> {
-                if (criteria.hasDestination() && (scope.intent() == Intent.BROWSE || criteria.hasDates() && criteria.hasOccupancy())) {
+                if ((criteria.hasDestination() || criteria.hasPreferences()) && (scope.intent() == Intent.BROWSE || criteria.hasDates() && criteria.hasOccupancy())) {
                     boolean needTypes = criteria.confirmed("accommodationTypes") != null && !criteria.confirmed("accommodationTypes").isEmpty();
                     boolean needAmenities = criteria.confirmed("amenityCodes") != null && !criteria.confirmed("amenityCodes").isEmpty();
                     if (needTypes && evidence.codes(ToolId.A07, "types").isEmpty()) ids.add(ToolId.A07);
@@ -55,8 +56,25 @@ public final class PolicyExecutor {
         if (proposals.isEmpty()) throw new IllegalArgumentException("Empty tool round");
         budget.reserveProposals(proposals.size()); budget.reserveRound();
         var outcomes = new ArrayList<Outcome>();
-        for (var proposal : proposals) outcomes.add(execute(proposal, offered, scope, criteria, evidence, budget, executed));
+        for (var proposal : proposals) {
+            var outcome = execute(proposal, offered, scope, criteria, evidence, budget, executed);
+            boolean textSearchDown = proposal.name().equals(ToolId.A01.toolName()) && criteria.hasPreferences()
+                    && outcome.error() == ResponseSemantics.ErrorCode.DEPENDENCY_UNAVAILABLE;
+            outcomes.add(textSearchDown ? withoutPreferences(outcome, offered, scope, criteria, evidence, budget, executed) : outcome);
+        }
         return List.copyOf(outcomes);
+    }
+    /** Same round, so a turn that already read the amenity catalogue can still fall back. Needs a destination. */
+    private Outcome withoutPreferences(Outcome failed, Set<ToolId> offered, Scope scope, SearchCriteriaState criteria,
+                                       EvidenceLedger evidence, TurnBudget budget, Set<String> executed) {
+        var outcome = failed;
+        if (criteria.hasDestination()) {
+            var plain = criteria.withoutPreferences();
+            budget.reserveProposals(1);
+            outcome = execute(ToolExecutionRequest.builder().id(UUID.randomUUID().toString()).name(ToolId.A01.toolName())
+                    .arguments(plain.searchArguments().toString()).build(), offered, scope, plain, evidence, budget, executed);
+        }
+        return new Outcome(outcome.category(), outcome.evidenceId(), outcome.status(), outcome.error(), true);
     }
     private Outcome execute(ToolExecutionRequest proposal, Set<ToolId> offered, Scope scope, SearchCriteriaState criteria,
                            EvidenceLedger evidence, TurnBudget budget, Set<String> executed) {
@@ -78,7 +96,7 @@ public final class PolicyExecutor {
         if (id == ToolId.A01) {
             if (!normalized.has("page")) normalized.put("page", 0);
             if (!normalized.has("size")) normalized.put("size", 5);
-            if (!normalized.has("sort")) normalized.put("sort", "DEFAULT");
+            if (!normalized.has("sort")) normalized.put("sort", normalized.has("q") ? "RELEVANCE" : "DEFAULT");
         }
         String relationship = id == ToolId.A05 ? evidence.roomHotels().get(scope.roomTypeId()) : "";
         String key = id + ":" + EvidenceLedger.fingerprint(normalized) + ":" + criteria.revision() + ":" + relationship;

@@ -51,7 +51,7 @@ final class ToolProjection {
         check(pages == total / size + (total % size == 0 ? 0 : 1));
         long offset = page * size;
         check(content.size() == (offset >= total ? 0 : Math.min(size, total - offset)));
-        String sort = text(source, "sort"); check(sort.equals(args.path("sort").asText("DEFAULT")));
+        String sort = text(source, "sort"); check(sort.equals(args.path("sort").asText(args.has("q") ? "RELEVANCE" : "DEFAULT")));
         var out = node(); var items = out.putArray("items"); Set<String> ids = new HashSet<>();
         for (var entry : content) {
             var hotel = required(entry, "hotel"); published(hotel);

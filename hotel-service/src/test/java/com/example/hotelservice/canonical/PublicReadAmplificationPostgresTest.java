@@ -216,7 +216,7 @@ class PublicReadAmplificationPostgresTest {
     }
 
     private HotelOfferCriteria criteria(UUID city, boolean dated) {
-        return new HotelOfferCriteria(city, null, null, null, dated ? IN : null, dated ? OUT : null, 1, 1, 0, null, null, null, null);
+        return new HotelOfferCriteria(city, null, null, null, dated ? IN : null, dated ? OUT : null, 1, 1, 0, null, null, null, null, null);
     }
 
     private void assertPublic(HotelResponse hotel, Shape shape) {
