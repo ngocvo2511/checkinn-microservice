@@ -176,15 +176,41 @@ public final class ExtractionValidator {
         }).toList();
         return wishes(withoutGenericTypes(draft), items, maskedUtterance).stream().map(u -> u.span().strip()).distinct().toList();
     }
-    private static final Pattern REFUSAL = Pattern.compile("(?iu)(?<!\\p{L})(?:không|khong|ko|đừng|chẳng|bỏ|khỏi|tránh)(?:\\s+(?:cần|can|muốn|muon|thích|thich|phải|phai|có|co|ở|o))*$");
-    private static final Pattern STARTS_REFUSED = Pattern.compile("(?iu)^(?:không|khong|ko|đừng|chẳng|bỏ|khỏi|tránh)\\s+(?:cần|can|muốn|muon|thích|thich|phải|phai|có|co|gần|gan|ở|o)(?!\\p{L})");
+    /** "không cần" right before the wish: a refusal word, then only words that may stand between it and what is refused. */
+    static boolean endsRefused(String before) {
+        var words = new StringTokenizer(before.stripTrailing().toLowerCase(Locale.ROOT), WORD_SPACE);
+        boolean refused = false;
+        while (words.hasMoreTokens()) {
+            String word = words.nextToken();
+            if (!refused || !NluVocabulary.REVIEWED.refusalLinks().contains(word)) refused = NluVocabulary.REVIEWED.refusalWords().contains(lastLetters(word));
+        }
+        return refused;
+    }
+    /** The wish itself starts with a refusal: "không cần gần biển". "không ồn" and "không khí trong lành" are wishes. */
+    static boolean startsRefused(String wish) {
+        var words = new StringTokenizer(wish.toLowerCase(Locale.ROOT), WORD_SPACE);
+        if (words.countTokens() < 2 || !NluVocabulary.REVIEWED.refusalWords().contains(words.nextToken())) return false;
+        String next = firstLetters(words.nextToken());
+        return NluVocabulary.REVIEWED.refusalLinks().contains(next) || NluVocabulary.REVIEWED.refusedPositions().contains(next);
+    }
+    private static final String WORD_SPACE = " \t\n\u000B\f\r";
+    private static String firstLetters(String word) {
+        int end = 0;
+        while (end < word.length() && Character.isLetter(word.codePointAt(end))) end += Character.charCount(word.codePointAt(end));
+        return word.substring(0, end);
+    }
+    private static String lastLetters(String word) {
+        int start = word.length();
+        while (start > 0 && Character.isLetter(word.codePointBefore(start))) start -= Character.charCount(word.codePointBefore(start));
+        return word.substring(start);
+    }
     /** An order by meaning cannot honour a measured distance, a date or a refusal ("không cần gần biển"); masked contact data is never searched. */
     public static boolean wish(String span, String maskedUtterance) {
         String text = span.strip();
         if (text.length() < 2 || text.contains(PiiRedactor.PHONE_MASK) || text.contains(PiiRedactor.EMAIL_MASK)
-                || DIGITS.matcher(text).find() || RelativeDateResolver.mentionsDate(normalize(text)) || STARTS_REFUSED.matcher(text).find()) return false;
+                || DIGITS.matcher(text).find() || RelativeDateResolver.mentionsDate(normalize(text)) || startsRefused(text)) return false;
         int at = maskedUtterance.toLowerCase(Locale.ROOT).indexOf(text.toLowerCase(Locale.ROOT));
-        return at < 0 || !REFUSAL.matcher(maskedUtterance.substring(0, at).stripTrailing()).find();
+        return at < 0 || !endsRefused(maskedUtterance.substring(0, at));
     }
 
     public static Outcome validate(HybridExtraction.Draft draft, String maskedUtterance, SearchCriteriaState criteria, Clock clock) {

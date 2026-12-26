@@ -15,5 +15,8 @@
   "ceilingAfter": ["đổ lại"],
   "ceilingBlockers": ["danh gia", "xep hang", "hang", "diem", "chat luong", "tang", "lau"],
   "floorWords": ["từ", "tối thiểu", "ít nhất", "trên", "trở lên"],
-  "guestCompanions": ["ba mẹ", "ba má"]
+  "guestCompanions": ["ba mẹ", "ba má"],
+  "refusalWords": ["không", "khong", "ko", "đừng", "chẳng", "bỏ", "khỏi", "tránh"],
+  "refusalLinks": ["cần", "can", "muốn", "muon", "thích", "thich", "phải", "phai", "có", "co", "ở", "o"],
+  "refusedPositions": ["gần", "gan"]
 }

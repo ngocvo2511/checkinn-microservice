@@ -2,6 +2,7 @@ package com.example.aiagent.nlu;
 
 import com.example.aiagent.orchestration.SearchCriteriaState;
 import java.util.*;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -97,6 +98,31 @@ class PreferenceExtractionTest {
             "bỏ gần biển đi|gần biển|false", "đừng gần chợ|gần chợ|false"})
     void onlyWordsAnOrderByMeaningCanHonourAreWishes(String sentence, String span, boolean wish) {
         assertThat(ExtractionValidator.wish(span, sentence)).isEqualTo(wish);
+    }
+    /** The two patterns of master 4ed2d85d, kept here only as the reference for the word lists that replaced them. */
+    private static final Pattern OLD_REFUSAL = Pattern.compile("(?iu)(?<!\\p{L})(?:không|khong|ko|đừng|chẳng|bỏ|khỏi|tránh)(?:\\s+(?:cần|can|muốn|muon|thích|thich|phải|phai|có|co|ở|o))*$");
+    private static final Pattern OLD_STARTS_REFUSED = Pattern.compile("(?iu)^(?:không|khong|ko|đừng|chẳng|bỏ|khỏi|tránh)\\s+(?:cần|can|muốn|muon|thích|thich|phải|phai|có|co|gần|gan|ở|o)(?!\\p{L})");
+    @Test void theRefusalWordListsReadWhatThePatternsRead() {
+        var refusals = List.of("không", "khong", "KHÔNG", "Ko", "đừng", "dung", "chẳng", "bỏ", "bo", "khỏi", "tránh", "tranh", "xkhông", "không,", "(không", "3không", "k", "");
+        var links = List.of("", "cần", "can", "muốn", "muon", "thích", "thich", "phải", "phai", "có", "co", "ở", "o", "Cần", "cần phải", "muốn  ở", "có\tcần", "cần,", "cầnx",
+                "gần", "gan", "quá", "cần không", "có 2", "o2", "được cần");
+        var wishes = List.of("gần biển", "gan bien", "yên tĩnh", "yen tinh", "view núi", "ở trung tâm", "cần thang máy", "có ban công", "co ban cong", "khí trong lành", "ồn", "on", "gần, biển", "gầnbiển");
+        int refused = 0, checked = 0;
+        for (String lead : List.of("", "mình ", "phòng đẹp, ", "Huế.", "ở Huế thì ", "\u00a0", "không ", "x\n"))
+            for (String refusal : refusals) for (String link : links) for (String gap : List.of(" ", "\u2003", "\n", "")) for (String wish : wishes) {
+                String before = lead + refusal + " " + link + gap, own = refusal + " " + link + gap + wish, sentence = before + wish;
+                assertThat(ExtractionValidator.endsRefused(before)).as("[%s]", before).isEqualTo(OLD_REFUSAL.matcher(before.stripTrailing()).find());
+                for (String span : List.of(own.strip(), wish, (link + " " + wish).strip())) {
+                    assertThat(ExtractionValidator.startsRefused(span)).as("[%s]", span).isEqualTo(OLD_STARTS_REFUSED.matcher(span).find());
+                    if (ExtractionValidator.endsRefused(before) || ExtractionValidator.startsRefused(span)) refused++;
+                    checked++;
+                }
+                int at = sentence.toLowerCase(Locale.ROOT).indexOf(wish.toLowerCase(Locale.ROOT));
+                boolean old = !OLD_STARTS_REFUSED.matcher(wish).find() && (at < 0 || !OLD_REFUSAL.matcher(sentence.substring(0, at).stripTrailing()).find());
+                assertThat(ExtractionValidator.wish(wish, sentence)).as("[%s] in [%s]", wish, sentence).isEqualTo(old);
+            }
+        assertThat(checked).isGreaterThan(100_000);
+        assertThat(refused).as("both answers are covered").isBetween(checked / 20, checked * 19 / 20);
     }
     @Test void offKeepsEveryOutcome() {
         var cases = Map.of(draft("SEARCH", SAMPLE_PARTS), SAMPLE,
