@@ -1,3 +1,12 @@
+## Preference search fix (2026-12-27)
+
+Three faults of preference search (PR #91), found by replaying recorded model output; the flag stays off by default. F1: only AMENITY and DISTANCE
+items become wishes, so a trip purpose or time phrase (OTHER) is handled as with the flag off. F2: a sentence with only wishes keeps the selected
+hotel and asks; new dates next to a wish and wishes held from an earlier turn no longer drop the selection or its list. F3: each valid wish is
+named once: ranked, noted, or not used. F4: the patterns REFUSAL and STARTS_REFUSED became word lists in vietnamese-vocabulary-v1.json; 257 regex
+sites, none added. Flags off: 0 differences on 4,316 replayed and 3,365 det turns. Flag on against cities only: 261 -> 115 turns differ. Gate P5
+fails as written: 14 of 63 "right -> wrong" turns have another reason than the two it allows, none with a wrong value. 0 Gemini requests.
+
 ## Phase 10 closing fix (2026-12-26)
 
 Four faults of the closing check. P1: the v4 validator reads "cao nhất", "xuống còn", "đổ lại" and ranges in words; "từ 5 đến 800 nghìn", which
