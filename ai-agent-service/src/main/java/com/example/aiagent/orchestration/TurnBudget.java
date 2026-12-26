@@ -23,6 +23,9 @@ public final class TurnBudget {
     private final AtomicBoolean cancelled;
     private final List<ToolExecutionContext> contexts = new ArrayList<>();
     private int models, proposals, rounds, denials;
+    private boolean retried;
+    /** Random id of the turn, for its result and its log lines. */
+    private final String requestId = UUID.randomUUID().toString();
 
     public TurnBudget(AgentProperties limits, AtomicBoolean cancelled) { this(limits, cancelled, System::nanoTime); }
     public TurnBudget(AgentProperties limits, AtomicBoolean cancelled, LongSupplier ticker) {
@@ -30,6 +33,7 @@ public final class TurnBudget {
         this.limits = limits; this.cancelled = Objects.requireNonNull(cancelled); this.ticker = ticker;
         started = ticker.getAsLong(); deadline = started + limits.turnDeadline().toNanos();
     }
+    public String requestId() { return requestId; }
     public void check() {
         if (cancelled.get() || Thread.currentThread().isInterrupted()) throw new Stop("CANCELLED");
         if (deadline - ticker.getAsLong() <= 0) throw new Stop("TURN_TIMEOUT");
@@ -37,6 +41,15 @@ public final class TurnBudget {
     public long remainingNanos() { check(); return deadline - ticker.getAsLong(); }
     public Duration modelTimeout() { return Duration.ofNanos(Math.min(remainingNanos(), limits.modelTimeout().toNanos())); }
     public void reserveModel() { check(); if (models >= limits.modelRequests()) throw new Stop("MODEL_BUDGET"); models++; }
+    /**
+     * The turn's single model retry: false when it was used, when no model request is left, or when the turn would end within
+     * {@code waitNanos}. It counts as a model request like any other.
+     */
+    public boolean reserveRetry(long waitNanos) {
+        if (retried || models >= limits.modelRequests() || remainingNanos() <= waitNanos) return false;
+        retried = true; models++;
+        return true;
+    }
     public void reserveProposals(int count) {
         check();
         if (count < 0 || count > limits.toolProposals() - proposals) throw new Stop("PROPOSAL_BUDGET");

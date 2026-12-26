@@ -264,8 +264,16 @@ class GeminiDailyQuotaTest {
         } finally { logger.detachAppender(appender); }
     }
 
-    @Test void deterministicGeminiWithoutAKeyStillFailsAtStartUp() {
+    /** Closing fix P3: DETERMINISTIC never calls the model, so a missing key is no start-up failure any more. */
+    @Test void deterministicGeminiWithoutAKeyStartsAndRefusesEveryCall() {
         var configuration = new ProviderConfiguration(new GeminiRuntimeProperties(true, "", false, 500, 0.8, directory.toString()));
+        var adapter = configuration.llmProviderAdapter(agent(AgentProperties.Nlu.DETERMINISTIC, ABSENT), GeminiRuntimeIntegrationTest.limits(), meters);
+        assertThat(adapter).isInstanceOf(UnavailableNluProvider.class);
+        GeminiProviderTest.error(() -> adapter.generate(GeminiRuntimeIntegrationTest.request(), GeminiProviderTest.control()), ProviderException.Category.DISABLED);
+    }
+    /** Without the chat runtime the Gemini provider is the synthetic smoke path: its gates still stop the start-up. */
+    @Test void deterministicOutsideTheChatRuntimeKeepsItsGates() {
+        var configuration = new ProviderConfiguration(new GeminiRuntimeProperties(false, "", false, 500, 0.8, directory.toString()));
         GeminiProviderTest.error(() -> configuration.llmProviderAdapter(agent(AgentProperties.Nlu.DETERMINISTIC, ABSENT),
                 GeminiRuntimeIntegrationTest.limits(), meters), ProviderException.Category.CONFIGURATION);
     }

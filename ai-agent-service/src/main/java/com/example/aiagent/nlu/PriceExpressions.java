@@ -263,6 +263,9 @@ public final class PriceExpressions {
      * (the fast path, {@link #unreadTail}) keep the wider rule, so such a sentence is never read as the millions alone.
      */
     static boolean endsTenth(String rest) {
+        // "1 triệu năm đổ lại", not "năm đó lại": only here, the fast path does not read "đổ lại".
+        String typed = Normalizer.normalize(rest, Normalizer.Form.NFC).toLowerCase(Locale.ROOT).strip();
+        for (String word : NluVocabulary.REVIEWED.ceilingAfter()) if (startsWithWord(typed, word) || startsWithWord(typed, VietnameseParser.normalize(word))) return true;
         if (!endsPrice(rest)) return false;
         String text = Normalizer.normalize(rest, Normalizer.Form.NFC).toLowerCase(Locale.ROOT).stripLeading();
         if (text.startsWith("/")) text = text.substring(1);

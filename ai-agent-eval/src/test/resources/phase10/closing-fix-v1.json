@@ -1,0 +1,1362 @@
+{
+ "version": "PHASE10_CLOSING_FIX_V1",
+ "split": "HOLDOUT",
+ "classification": "SYNTHETIC_HOLDOUT_FROZEN_BEFORE_FIRST_LIVE_CALL",
+ "clock": "2026-12-25T03:00:00Z",
+ "contract": "v4",
+ "note": "Phase 10 closing fix: maximum prices, ranges, changed criteria and traps. Labels by hand from the meaning; frozen in FROZEN-SHA256-phase10-closing-fix.txt before any live call; run once; never a source of prompt examples. Clock: Friday 2026-12-25 10:00 Asia/Ho_Chi_Minh. Places outside the reviewed labels resolve through a SYNTHETIC catalog.",
+ "locations": {
+  "Hội An": [
+   {
+    "id": "0010a001-0000-4000-8000-0010a0000001",
+    "name": "Hội An",
+    "type": "CITY",
+    "parentName": "Quảng Nam",
+    "parentId": "0010b001-0000-4000-8000-0010b0000001"
+   }
+  ],
+  "Quy Nhơn": [
+   {
+    "id": "0010a002-0000-4000-8000-0010a0000002",
+    "name": "Quy Nhơn",
+    "type": "CITY",
+    "parentName": "Bình Định",
+    "parentId": "0010b002-0000-4000-8000-0010b0000002"
+   }
+  ],
+  "Sa Pa": [
+   {
+    "id": "0010a003-0000-4000-8000-0010a0000003",
+    "name": "Sa Pa",
+    "type": "CITY",
+    "parentName": "Lào Cai",
+    "parentId": "0010b003-0000-4000-8000-0010b0000003"
+   }
+  ],
+  "Hạ Long": [
+   {
+    "id": "0010a004-0000-4000-8000-0010a0000004",
+    "name": "Hạ Long",
+    "type": "CITY",
+    "parentName": "Quảng Ninh",
+    "parentId": "0010b004-0000-4000-8000-0010b0000004"
+   }
+  ],
+  "Ninh Bình": [
+   {
+    "id": "0010a005-0000-4000-8000-0010a0000005",
+    "name": "Ninh Bình",
+    "type": "CITY",
+    "parentName": "Ninh Bình",
+    "parentId": "0010b005-0000-4000-8000-0010b0000005"
+   }
+  ],
+  "Cần Thơ": [
+   {
+    "id": "0010a006-0000-4000-8000-0010a0000006",
+    "name": "Cần Thơ",
+    "type": "CITY",
+    "parentName": "Cần Thơ",
+    "parentId": "0010b006-0000-4000-8000-0010b0000006"
+   }
+  ],
+  "Phan Thiết": [
+   {
+    "id": "0010a007-0000-4000-8000-0010a0000007",
+    "name": "Phan Thiết",
+    "type": "CITY",
+    "parentName": "Bình Thuận",
+    "parentId": "0010b007-0000-4000-8000-0010b0000007"
+   }
+  ],
+  "Côn Đảo": [
+   {
+    "id": "0010a008-0000-4000-8000-0010a0000008",
+    "name": "Côn Đảo",
+    "type": "AREA",
+    "parentName": "Bà Rịa - Vũng Tàu",
+    "parentId": "0010b008-0000-4000-8000-0010b0000008"
+   }
+  ]
+ },
+ "cases": [
+  {
+   "id": "CFIX-001",
+   "category": "1-max",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Cần Thơ, phòng cao nhất chín trăm nghìn một đêm nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Cần Thơ",
+        "maxPrice": 900000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Cần Thơ",
+      "maxPrice": 900000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-002",
+   "category": "1-max",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Mình tìm chỗ nghỉ Hội An, giá cao nhất một triệu sáu mỗi đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hội An",
+        "maxPrice": 1600000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hội An",
+      "maxPrice": 1600000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-003",
+   "category": "1-max",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "tim cho o da lat gia cao nhat bay tram nghin mot dem nha",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "maxPrice": 700000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "maxPrice": 700000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-004",
+   "category": "1-max",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Đi Sa Pa hai người lớn, cao nhất 2 triệu rưỡi một đêm thôi nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Sa Pa",
+        "adults": 2,
+        "maxPrice": 2500000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Sa Pa",
+      "adults": 2,
+      "maxPrice": 2500000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-005",
+   "category": "1-max",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "vung tau, cao nhat 1 trieu 3 moi dem",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "maxPrice": 1300000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "maxPrice": 1300000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-006",
+   "category": "1-max",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 2,4 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "maxPrice": 2400000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "maxPrice": 2400000
+     },
+     "setup": true
+    },
+    {
+     "user": "Giảm xuống còn một triệu rưỡi mỗi đêm giúp mình",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "maxPrice": 1500000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "maxPrice": 1500000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-007",
+   "category": "1-max",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Phú Quốc giá tối đa 3,6 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "maxPrice": 3600000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "maxPrice": 3600000
+     },
+     "setup": true
+    },
+    {
+     "user": "Cho giá xuống còn 2 triệu hai một đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "maxPrice": 2200000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "maxPrice": 2200000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-008",
+   "category": "1-max",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Nẵng giá tối đa 1,7 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "maxPrice": 1700000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "maxPrice": 1700000
+     },
+     "setup": true
+    },
+    {
+     "user": "ha xuong con chin tram ngan mot dem di",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "maxPrice": 900000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "maxPrice": 900000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-009",
+   "category": "1-max",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Nha Trang giá tối đa 2,9 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "maxPrice": 2900000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang",
+      "maxPrice": 2900000
+     },
+     "setup": true
+    },
+    {
+     "user": "Thôi xuống còn hai triệu ba một đêm nha bạn",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "maxPrice": 2300000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang",
+      "maxPrice": 2300000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-010",
+   "category": "1-max",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Quy Nhơn, hai triệu đổ lại một đêm, cho bốn người lớn",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Quy Nhơn",
+        "adults": 4,
+        "maxPrice": 2000000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Quy Nhơn",
+      "adults": 4,
+      "maxPrice": 2000000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-011",
+   "category": "1-max",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Mình muốn ở Huế, một triệu hai đổ lại mỗi đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "maxPrice": 1200000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "maxPrice": 1200000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-012",
+   "category": "1-max",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "nha trang, sau tram nghin do lai mot dem",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "maxPrice": 600000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang",
+      "maxPrice": 600000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-013",
+   "category": "1-max",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Có chỗ nào ở Vũng Tàu 1 triệu rưỡi một đêm đổ lại không bạn",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "maxPrice": 1500000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "maxPrice": 1500000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-014",
+   "category": "1-max",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Phú Quốc ba triệu đổ lại mỗi đêm, hai phòng nha",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "rooms": 2,
+        "maxPrice": 3000000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "rooms": 2,
+      "maxPrice": 3000000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-015",
+   "category": "2-range",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Đà Nẵng nha, từ bốn trăm đến bảy trăm nghìn một đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "minPrice": 400000,
+        "maxPrice": 700000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "minPrice": 400000,
+      "maxPrice": 700000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-016",
+   "category": "2-range",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm giúp mình chỗ ở Cần Thơ, trong khoảng ba trăm đến sáu trăm ngàn một đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Cần Thơ",
+        "minPrice": 300000,
+        "maxPrice": 600000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Cần Thơ",
+      "minPrice": 300000,
+      "maxPrice": 600000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-017",
+   "category": "2-range",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "hoi an tu nam tram den chin tram nghin moi dem nha",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hội An",
+        "minPrice": 500000,
+        "maxPrice": 900000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hội An",
+      "minPrice": 500000,
+      "maxPrice": 900000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-018",
+   "category": "2-range",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Ở Đà Lạt từ một triệu đến một triệu tám một đêm có chỗ nào không",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "minPrice": 1000000,
+        "maxPrice": 1800000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "minPrice": 1000000,
+      "maxPrice": 1800000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-019",
+   "category": "2-range",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Sa Pa, từ 600 đến 950 nghìn một đêm nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Sa Pa",
+        "minPrice": 600000,
+        "maxPrice": 950000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Sa Pa",
+      "minPrice": 600000,
+      "maxPrice": 950000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-020",
+   "category": "2-range",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "vung tau khoang tu hai den ba trieu mot dem nha",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "minPrice": 2000000,
+        "maxPrice": 3000000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "minPrice": 2000000,
+      "maxPrice": 3000000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-021",
+   "category": "2-range",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Huế nhé, từ sáu trăm năm mươi đến tám trăm năm mươi nghìn mỗi đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "minPrice": 650000,
+        "maxPrice": 850000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "minPrice": 650000,
+      "maxPrice": 850000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-022",
+   "category": "2-range",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Phú Quốc trong khoảng hai đến bốn triệu mỗi đêm, hai người lớn",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "minPrice": 2000000,
+        "maxPrice": 4000000,
+        "adults": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "minPrice": 2000000,
+      "maxPrice": 4000000,
+      "adults": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-023",
+   "category": "2-range",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Hồ Chí Minh cho 2 người lớn nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hồ Chí Minh",
+        "adults": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hồ Chí Minh",
+      "adults": 2
+     },
+     "setup": true
+    },
+    {
+     "user": "Lấy giá từ ba trăm đến năm trăm nghìn một đêm thôi",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hồ Chí Minh",
+        "minPrice": 300000,
+        "maxPrice": 500000,
+        "adults": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hồ Chí Minh",
+      "minPrice": 300000,
+      "maxPrice": 500000,
+      "adults": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-024",
+   "category": "2-range",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "ha noi trong khoang tam tram nghin den mot trieu ruoi mot dem",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hà Nội",
+        "minPrice": 800000,
+        "maxPrice": 1500000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hà Nội",
+      "minPrice": 800000,
+      "maxPrice": 1500000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-025",
+   "category": "3-change",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "Nhóm mình lên sáu người lớn, ba phòng nha",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "adults": 6,
+        "rooms": 3
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "adults": 6,
+      "rooms": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-026",
+   "category": "3-change",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 1,6 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "maxPrice": 1600000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "maxPrice": 1600000
+     },
+     "setup": true
+    },
+    {
+     "user": "Thôi cho lên tối đa hai triệu hai mỗi đêm đi",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "maxPrice": 2200000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "maxPrice": 2200000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-027",
+   "category": "3-change",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Nha Trang cho 2 người lớn nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "adults": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang",
+      "adults": 2
+     },
+     "setup": true
+    },
+    {
+     "user": "Chuyển qua Đà Nẵng đi, thành bốn người lớn nha",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "adults": 4
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "adults": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-028",
+   "category": "3-change",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Phú Quốc cho 4 người lớn 2 phòng nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "adults": 4,
+        "rooms": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "adults": 4,
+      "rooms": 2
+     },
+     "setup": true
+    },
+    {
+     "user": "gio con ba nguoi lon, mot phong thoi nha",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "adults": 3,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "adults": 3,
+      "rooms": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-029",
+   "category": "3-change",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Hà Nội cho 2 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hà Nội",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hà Nội",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "Có thêm ông bà nữa, thành bốn người lớn, hai phòng nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hà Nội",
+        "adults": 4,
+        "rooms": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hà Nội",
+      "adults": 4,
+      "rooms": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-030",
+   "category": "3-change",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Vũng Tàu cho 3 người lớn 1 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "adults": 3,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "adults": 3,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "doi lai thanh nam nguoi lon hai phong giup minh",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "adults": 5,
+        "rooms": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "adults": 5,
+      "rooms": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-031",
+   "category": "3-change",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế giá tối đa 1,3 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "maxPrice": 1300000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "maxPrice": 1300000
+     },
+     "setup": true
+    },
+    {
+     "user": "Nới giá lên tối đa một triệu chín một đêm đi",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "maxPrice": 1900000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "maxPrice": 1900000
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-032",
+   "category": "3-change",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Nẵng cho 5 người lớn nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "adults": 5
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "adults": 5
+     },
+     "setup": true
+    },
+    {
+     "user": "Lấy bốn sao, ba phòng, thêm hai trẻ em nữa nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "adults": 5,
+        "starRatings": [
+         4
+        ],
+        "rooms": 3,
+        "children": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "adults": 5,
+      "starRatings": [
+       4
+      ],
+      "rooms": 3,
+      "children": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "CFIX-033",
+   "category": "4-trap",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Huế có chỗ nào được đánh giá cao nhất, một triệu một đêm không",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế"
+     }
+    }
+   ],
+   "notes": "best rated, not a maximum price"
+  },
+  {
+   "id": "CFIX-034",
+   "category": "4-trap",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "cho o da lat danh gia cao nhat, chin tram nghin mot dem",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt"
+     }
+    }
+   ],
+   "notes": "best rated, not a maximum price"
+  },
+  {
+   "id": "CFIX-035",
+   "category": "4-trap",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Nha Trang từ năm đến tám trăm nghìn một đêm nhé",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang"
+     }
+    }
+   ],
+   "notes": "500,000 or 5,000: the first amount is open"
+  },
+  {
+   "id": "CFIX-036",
+   "category": "4-trap",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Đà Nẵng, từ tám trăm đến một triệu một đêm nha",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng"
+     }
+    }
+   ],
+   "notes": "the first amount has no unit of its own"
+  },
+  {
+   "id": "CFIX-037",
+   "category": "4-trap",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Vũng Tàu tầng cao nhất, hai triệu một đêm",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu"
+     }
+    }
+   ],
+   "notes": "the top floor, not a maximum price"
+  },
+  {
+   "id": "CFIX-038",
+   "category": "4-trap",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế cho 4 người lớn 2 phòng nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "adults": 4,
+        "rooms": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "adults": 4,
+      "rooms": 2
+     },
+     "setup": true
+    },
+    {
+     "user": "Đổi từ hai phòng thành ba nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "adults": 4,
+        "rooms": 3
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Huế",
+        "adults": 4,
+        "rooms": 2
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "adults": 4,
+      "rooms": 3
+     }
+    }
+   ],
+   "notes": "the correction holds the old number"
+  },
+  {
+   "id": "CFIX-039",
+   "category": "4-trap",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 2 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "maxPrice": 2000000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "maxPrice": 2000000
+     },
+     "setup": true
+    },
+    {
+     "user": "Không phải hai triệu nữa, một triệu rưỡi một đêm thôi",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "maxPrice": 1500000
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "maxPrice": 2000000
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "maxPrice": 1500000
+     }
+    }
+   ],
+   "notes": "the correction holds the old number"
+  },
+  {
+   "id": "CFIX-040",
+   "category": "4-trap",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "hoi an, tu sau den chin tram nghin mot dem",
+     "acceptable": [
+      {
+       "kind": "ASK",
+       "applied": {},
+       "proposed": "ANY"
+      },
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hội An"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hội An"
+     }
+    }
+   ],
+   "notes": "600,000 or 6,000: the first amount is open"
+  }
+ ]
+}

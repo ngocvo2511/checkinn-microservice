@@ -197,15 +197,15 @@ public final class GeminiLlmProviderAdapter implements LlmProviderAdapter, AutoC
                 if (runtime != null) timeout = min(timeout, runtime.remaining());
                 var result = exchange.execute(request, control, timeout);
                 control.check();
-                if (result.statusCode() == 429) throw new ProviderException(ProviderException.Category.QUOTA_EXCEEDED);
-                if (result.statusCode() != 200) throw new ProviderException(ProviderException.Category.UNAVAILABLE);
+                if (result.statusCode() == 429) throw new ProviderException(ProviderException.Category.QUOTA_EXCEEDED, 429);
+                if (result.statusCode() != 200) throw new ProviderException(ProviderException.Category.UNAVAILABLE, result.statusCode());
                 if (runtime != null) runtime.response(result.body());
                 validateRaw(result.body());
                 diagnostics.stage(GeminiSmokeDiagnostics.Stage.SDK_DESERIALIZATION);
                 return result;
             } catch (ProviderException typed) { failure = typed; throw typed; }
             catch (dev.langchain4j.exception.HttpException http) {
-                failure = new ProviderException(http.statusCode() == 429 ? ProviderException.Category.QUOTA_EXCEEDED : ProviderException.Category.UNAVAILABLE);
+                failure = new ProviderException(http.statusCode() == 429 ? ProviderException.Category.QUOTA_EXCEEDED : ProviderException.Category.UNAVAILABLE, http.statusCode());
                 throw failure;
             }
             catch (RuntimeException ignored) { failure = new ProviderException(ProviderException.Category.MALFORMED_RESPONSE); throw failure; }

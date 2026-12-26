@@ -46,7 +46,7 @@ class OrchestrationConfiguration {
             ItineraryPlanner planner, PlanningPlaces places, TripCatalog catalog) {
         var effective = effective(properties, provider);
         var itinerary = itineraryEnabled ? new ItineraryFlow(planner, places, catalog, clock, effective.nlu() == AgentProperties.Nlu.HYBRID, meters) : null;
-        return new AgentOrchestrator(effective, provider, registry, store, clock, meters, tracer, maxConcurrentModelCalls, hybridV3, hybridV4, itinerary);
+        return new AgentOrchestrator(effective, provider, registry, store, clock, meters, tracer, maxConcurrentModelCalls, hybridV3, hybridV4, itinerary, true);
     }
     /**
      * Phase 8 personal booking transport (same trusted Gateway origin as the READ tools, caller's bearer per call). The write

@@ -74,7 +74,7 @@ final class GeminiHttpTransport implements GeminiLlmProviderAdapter.Exchange {
                 int status = response.getCode();
                 observedStatus = status;
                 statusObserver.accept(status);
-                if (status == 429 && !localDiagnostics) { post.cancel(); throw new ProviderException(ProviderException.Category.QUOTA_EXCEEDED); }
+                if (status == 429 && !localDiagnostics) { post.cancel(); throw new ProviderException(ProviderException.Category.QUOTA_EXCEEDED, status); }
                 var retry = response.getFirstHeader("Retry-After");
                 if (retry != null && retry.getValue().length() <= 128) retryAfter = retry.getValue();
                 if (localDiagnostics && status != 200) {
@@ -88,15 +88,15 @@ final class GeminiHttpTransport implements GeminiLlmProviderAdapter.Exchange {
                     try { quota |= java.util.Set.of("RESOURCE_EXHAUSTED", "QUOTA_EXCEEDED").contains(
                             GeminiLlmProviderAdapter.JSON.readTree(errorBody).path("error").path("status").asText()); }
                     catch (Exception ignored) { /* Bounded sanitized body retained even for non-JSON errors. */ }
-                    throw new ProviderException(quota ? ProviderException.Category.QUOTA_EXCEEDED : ProviderException.Category.UNAVAILABLE);
+                    throw new ProviderException(quota ? ProviderException.Category.QUOTA_EXCEEDED : ProviderException.Category.UNAVAILABLE, status);
                 }
-                if (status >= 300 && status < 400) { post.cancel(); throw new ProviderException(ProviderException.Category.UNAVAILABLE); }
+                if (status >= 300 && status < 400) { post.cancel(); throw new ProviderException(ProviderException.Category.UNAVAILABLE, status); }
                 var entity = response.getEntity();
                 if (entity == null || entity.getContentType() == null
                         || !entity.getContentType().split(";", 2)[0].trim().equalsIgnoreCase("application/json")
                         || entity.getContentEncoding() != null && !entity.getContentEncoding().equalsIgnoreCase("identity")
                         || entity.getContentLength() > MAX_RESPONSE_BYTES)
-                    { post.cancel(); throw new ProviderException(status == 429 ? ProviderException.Category.QUOTA_EXCEEDED : status == 200 ? ProviderException.Category.MALFORMED_RESPONSE : ProviderException.Category.UNAVAILABLE); }
+                    { post.cancel(); throw new ProviderException(status == 429 ? ProviderException.Category.QUOTA_EXCEEDED : status == 200 ? ProviderException.Category.MALFORMED_RESPONSE : ProviderException.Category.UNAVAILABLE, status); }
                 try (var body = entity.getContent(); var bytes = new ByteArrayOutputStream()) {
                     byte[] block = new byte[4096]; int count;
                     while ((count = body.read(block, 0, Math.min(block.length, MAX_RESPONSE_BYTES + 1 - bytes.size()))) != -1) {
@@ -113,7 +113,7 @@ final class GeminiHttpTransport implements GeminiLlmProviderAdapter.Exchange {
                                     || error.path("code").asInt() == 429;
                         } catch (Exception ignored) { /* Never retain or expose arbitrary error bodies. */ }
                         post.cancel();
-                        throw new ProviderException(quota ? ProviderException.Category.QUOTA_EXCEEDED : ProviderException.Category.UNAVAILABLE);
+                        throw new ProviderException(quota ? ProviderException.Category.QUOTA_EXCEEDED : ProviderException.Category.UNAVAILABLE, status);
                     }
                     return SuccessfulHttpResponse.builder().statusCode(200).headers(Map.of()).body(payload).build();
                 }
