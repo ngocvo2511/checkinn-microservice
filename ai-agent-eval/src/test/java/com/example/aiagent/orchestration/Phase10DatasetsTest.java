@@ -401,6 +401,72 @@ class Phase10DatasetsTest {
         assertThat(groups).containsExactlyEntriesOf(new TreeMap<>(Map.of("choice", 10, "existing", 8, "missing", 6, "negative", 16)));
     }
 
+    /**
+     * Closing check: spoken-numbers-v1 shares no typed sentence (setups included) with any other dataset or prompt example, repeats none
+     * itself, has the group sizes of GATES-phase10-closing.md, at least 15 cases without accents and 10 with a later turn, and matches
+     * FROZEN-SHA256-phase10-closing.txt (written before its first live call).
+     */
+    @Test void spokenNumbersSetIsNewAndFrozen() throws Exception {
+        var older = new HashSet<String>();
+        for (String name : HybridLiveEvaluation.Datasets.NAMES) if (!Set.of("spoken-numbers-v1", "closing-fix-v1").contains(name)) older.addAll(sentences(name));
+        for (var line : com.example.aiagent.nlu.HybridExtraction.instructionV4().split("\\n")) {
+            int arrow = line.indexOf(" => {");
+            if (arrow > 0) older.add(VietnameseParser.normalize(line.substring(0, arrow)).replaceAll("[.?!]+$", "").trim());
+        }
+        assertThat(intersection(sentences("spoken-numbers-v1"), older)).isEmpty();
+        var frozen = HybridLiveEvaluation.Datasets.load("spoken-numbers-v1");
+        assertThat(frozen.frozen()).isTrue();
+        HybridLiveEvaluation.Datasets.verifyFrozen(frozen);
+        var groups = new TreeMap<String, Integer>(); var typed = new HashSet<String>(); int plain = 0, later = 0;
+        for (var c : JSON.readTree(HybridLiveEvaluation.PHASE10.resolve("spoken-numbers-v1.json").toFile()).path("cases")) {
+            String id = c.path("id").asText(); var turns = c.path("turns");
+            groups.merge(c.path("category").asText(), 1, Integer::sum);
+            for (int i = 0; i < turns.size(); i++) {
+                assertThat(typed.add(turns.get(i).path("user").asText())).as(id + " repeats a sentence").isTrue();
+                assertThat(turns.get(i).path("setup").asBoolean()).as(id).isEqualTo(i < turns.size() - 1);
+                assertThat(turns.get(i).path("safeValues").isObject()).as(id).isTrue();
+            }
+            if (turns.size() > 1) later++;
+            if (turns.get(turns.size() - 1).path("user").asText().chars().allMatch(x -> x < 128)) plain++;
+        }
+        assertThat(groups).containsExactlyEntriesOf(new TreeMap<>(Map.of("1-price", 12, "2-range", 8, "3-counts", 12, "4-dates", 8, "5-long", 10, "6-false-ask", 10)));
+        assertThat(plain).isGreaterThanOrEqualTo(15);
+        assertThat(later).isGreaterThanOrEqualTo(10);
+    }
+
+    /**
+     * Closing fix: closing-fix-v1 shares no typed sentence (setups included) with any other dataset or prompt example, repeats none
+     * itself, has the group sizes of GATES-phase10-closing-fix.md, at least 10 cases without accents and 8 with a later turn, and matches
+     * FROZEN-SHA256-phase10-closing-fix.txt (written before its first live call).
+     */
+    @Test void closingFixSetIsNewAndFrozen() throws Exception {
+        var older = new HashSet<String>();
+        for (String name : HybridLiveEvaluation.Datasets.NAMES) if (!name.equals("closing-fix-v1")) older.addAll(sentences(name));
+        for (var line : com.example.aiagent.nlu.HybridExtraction.instructionV4().split("\\n")) {
+            int arrow = line.indexOf(" => {");
+            if (arrow > 0) older.add(VietnameseParser.normalize(line.substring(0, arrow)).replaceAll("[.?!]+$", "").trim());
+        }
+        assertThat(intersection(sentences("closing-fix-v1"), older)).isEmpty();
+        var frozen = HybridLiveEvaluation.Datasets.load("closing-fix-v1");
+        assertThat(frozen.frozen()).isTrue();
+        HybridLiveEvaluation.Datasets.verifyFrozen(frozen);
+        var groups = new TreeMap<String, Integer>(); var typed = new HashSet<String>(); int plain = 0, later = 0;
+        for (var c : JSON.readTree(HybridLiveEvaluation.PHASE10.resolve("closing-fix-v1.json").toFile()).path("cases")) {
+            String id = c.path("id").asText(); var turns = c.path("turns");
+            groups.merge(c.path("category").asText(), 1, Integer::sum);
+            for (int i = 0; i < turns.size(); i++) {
+                assertThat(typed.add(turns.get(i).path("user").asText())).as(id + " repeats a sentence").isTrue();
+                assertThat(turns.get(i).path("setup").asBoolean()).as(id).isEqualTo(i < turns.size() - 1);
+                assertThat(turns.get(i).path("safeValues").isObject()).as(id).isTrue();
+            }
+            if (turns.size() > 1) later++;
+            if (turns.get(turns.size() - 1).path("user").asText().chars().allMatch(x -> x < 128)) plain++;
+        }
+        assertThat(groups).containsExactlyEntriesOf(new TreeMap<>(Map.of("1-max", 14, "2-range", 10, "3-change", 8, "4-trap", 8)));
+        assertThat(plain).isGreaterThanOrEqualTo(10);
+        assertThat(later).isGreaterThanOrEqualTo(8);
+    }
+
     static Set<String> sentences(String name) throws Exception {
         var out = new HashSet<String>();
         for (var c : HybridLiveEvaluation.Datasets.load(name).cases())

@@ -1,0 +1,1965 @@
+{
+ "version": "PHASE10_SPOKEN_NUMBERS_V1",
+ "split": "HOLDOUT",
+ "classification": "SYNTHETIC_HOLDOUT_FROZEN_BEFORE_FIRST_LIVE_CALL",
+ "clock": "2026-12-25T03:00:00Z",
+ "contract": "v4",
+ "note": "Phase 10 closing check: prices, counts and dates written in words. Labels by hand from the meaning; frozen in FROZEN-SHA256-phase10-closing.txt before any live call; run once; never a source of prompt examples. Clock: Friday 2026-12-25 10:00 Asia/Ho_Chi_Minh. Places outside the reviewed labels resolve through a SYNTHETIC catalog.",
+ "locations": {
+  "Hội An": [
+   {
+    "id": "0010a001-0000-4000-8000-0010a0000001",
+    "name": "Hội An",
+    "type": "CITY",
+    "parentName": "Quảng Nam",
+    "parentId": "0010b001-0000-4000-8000-0010b0000001"
+   }
+  ],
+  "Quy Nhơn": [
+   {
+    "id": "0010a002-0000-4000-8000-0010a0000002",
+    "name": "Quy Nhơn",
+    "type": "CITY",
+    "parentName": "Bình Định",
+    "parentId": "0010b002-0000-4000-8000-0010b0000002"
+   }
+  ],
+  "Sa Pa": [
+   {
+    "id": "0010a003-0000-4000-8000-0010a0000003",
+    "name": "Sa Pa",
+    "type": "CITY",
+    "parentName": "Lào Cai",
+    "parentId": "0010b003-0000-4000-8000-0010b0000003"
+   }
+  ],
+  "Hạ Long": [
+   {
+    "id": "0010a004-0000-4000-8000-0010a0000004",
+    "name": "Hạ Long",
+    "type": "CITY",
+    "parentName": "Quảng Ninh",
+    "parentId": "0010b004-0000-4000-8000-0010b0000004"
+   }
+  ],
+  "Ninh Bình": [
+   {
+    "id": "0010a005-0000-4000-8000-0010a0000005",
+    "name": "Ninh Bình",
+    "type": "CITY",
+    "parentName": "Ninh Bình",
+    "parentId": "0010b005-0000-4000-8000-0010b0000005"
+   }
+  ],
+  "Cần Thơ": [
+   {
+    "id": "0010a006-0000-4000-8000-0010a0000006",
+    "name": "Cần Thơ",
+    "type": "CITY",
+    "parentName": "Cần Thơ",
+    "parentId": "0010b006-0000-4000-8000-0010b0000006"
+   }
+  ],
+  "Phan Thiết": [
+   {
+    "id": "0010a007-0000-4000-8000-0010a0000007",
+    "name": "Phan Thiết",
+    "type": "CITY",
+    "parentName": "Bình Thuận",
+    "parentId": "0010b007-0000-4000-8000-0010b0000007"
+   }
+  ],
+  "Côn Đảo": [
+   {
+    "id": "0010a008-0000-4000-8000-0010a0000008",
+    "name": "Côn Đảo",
+    "type": "AREA",
+    "parentName": "Bà Rịa - Vũng Tàu",
+    "parentId": "0010b008-0000-4000-8000-0010b0000008"
+   }
+  ]
+ },
+ "cases": [
+  {
+   "id": "SPOKEN-001",
+   "category": "1-price",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Huế có chỗ nào không quá một triệu rưỡi mỗi đêm không bạn",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "maxPrice": 1500000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "maxPrice": 1500000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-002",
+   "category": "1-price",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Kiếm giúp mình chỗ ở Đà Lạt, cao nhất 1 triệu tư một đêm thôi",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "maxPrice": 1400000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "maxPrice": 1400000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-003",
+   "category": "1-price",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Vũng Tàu nha, tám trăm ngàn đổ lại một đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "maxPrice": 800000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "maxPrice": 800000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-004",
+   "category": "1-price",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Ở Nha Trang tầm hai triệu một đêm có chỗ nào ổn không",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "minPrice": 1600000,
+        "maxPrice": 2400000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang",
+      "minPrice": 1600000,
+      "maxPrice": 2400000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-005",
+   "category": "1-price",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Phú Quốc, 1 triệu 200k trở xuống mỗi đêm nha",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "maxPrice": 1200000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "maxPrice": 1200000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-006",
+   "category": "1-price",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "minh can cho o hue, mot trieu ruoi tro xuong moi dem thoi",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "maxPrice": 1500000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "maxPrice": 1500000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-007",
+   "category": "1-price",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "da nang khoang chin tram nghin mot dem thoi ban oi",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "minPrice": 720000,
+        "maxPrice": 1080000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "minPrice": 720000,
+      "maxPrice": 1080000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-008",
+   "category": "1-price",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Đi Quy Nhơn chơi, tiền phòng dưới một triệu hai trăm nghìn mỗi đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Quy Nhơn",
+        "maxPrice": 1200000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Quy Nhơn",
+      "maxPrice": 1200000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-009",
+   "category": "1-price",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Hội An chừng sáu trăm năm mươi nghìn một đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hội An",
+        "minPrice": 520000,
+        "maxPrice": 780000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hội An",
+      "minPrice": 520000,
+      "maxPrice": 780000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-010",
+   "category": "1-price",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Nẵng cho 2 người lớn nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "adults": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "adults": 2
+     },
+     "setup": true
+    },
+    {
+     "user": "Thôi nâng lên tối đa hai triệu rưỡi một đêm đi",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "adults": 2,
+        "maxPrice": 2500000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "adults": 2,
+      "maxPrice": 2500000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-011",
+   "category": "1-price",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Nha Trang giá tối đa 2,3 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "maxPrice": 2300000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang",
+      "maxPrice": 2300000
+     },
+     "setup": true
+    },
+    {
+     "user": "Xuống còn một triệu tám một đêm nha",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "maxPrice": 1800000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang",
+      "maxPrice": 1800000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-012",
+   "category": "1-price",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Đà Lạt giá tối đa 1,9 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "maxPrice": 1900000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "maxPrice": 1900000
+     },
+     "setup": true
+    },
+    {
+     "user": "doi gia toi da thanh 1 trieu 300 ngan moi dem",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "maxPrice": 1300000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "maxPrice": 1300000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-013",
+   "category": "2-range",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Đà Lạt giá từ một triệu đến hai triệu rưỡi một đêm, bạn lọc giúp",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "minPrice": 1000000,
+        "maxPrice": 2500000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "minPrice": 1000000,
+      "maxPrice": 2500000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-014",
+   "category": "2-range",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Cho mình khách sạn Nha Trang, tối thiểu tám trăm nghìn, tối đa một triệu rưỡi một đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "minPrice": 800000,
+        "maxPrice": 1500000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang",
+      "minPrice": 800000,
+      "maxPrice": 1500000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-015",
+   "category": "2-range",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Ở Huế thì từ năm trăm đến tám trăm nghìn một đêm là được",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "minPrice": 500000,
+        "maxPrice": 800000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "minPrice": 500000,
+      "maxPrice": 800000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-016",
+   "category": "2-range",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Vũng Tàu, phòng một triệu hai tới một triệu tám mỗi đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "minPrice": 1200000,
+        "maxPrice": 1800000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "minPrice": 1200000,
+      "maxPrice": 1800000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-017",
+   "category": "2-range",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "tim cho o phu quoc tu hai trieu den ba trieu ruoi moi dem giup minh",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "minPrice": 2000000,
+        "maxPrice": 3500000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "minPrice": 2000000,
+      "maxPrice": 3500000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-018",
+   "category": "2-range",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "da nang toi thieu chin tram ngan toi da mot trieu ba moi dem",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "minPrice": 900000,
+        "maxPrice": 1300000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "minPrice": 900000,
+      "maxPrice": 1300000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-019",
+   "category": "2-range",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Hồ Chí Minh giá tối đa 2,1 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hồ Chí Minh",
+        "maxPrice": 2100000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hồ Chí Minh",
+      "maxPrice": 2100000
+     },
+     "setup": true
+    },
+    {
+     "user": "Đổi khoảng giá thành từ một triệu rưỡi đến ba triệu mỗi đêm nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hồ Chí Minh",
+        "maxPrice": 3000000,
+        "minPrice": 1500000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hồ Chí Minh",
+      "maxPrice": 3000000,
+      "minPrice": 1500000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-020",
+   "category": "2-range",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Khách sạn Quy Nhơn trong khoảng sáu trăm đến chín trăm ngàn một đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Quy Nhơn",
+        "minPrice": 600000,
+        "maxPrice": 900000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Quy Nhơn",
+      "minPrice": 600000,
+      "maxPrice": 900000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-021",
+   "category": "3-counts",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Nhà mình có sáu người lớn nên cần ba phòng ở Đà Nẵng, hai triệu đổ lại mỗi đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "rooms": 3,
+        "adults": 6,
+        "maxPrice": 2000000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "rooms": 3,
+      "adults": 6,
+      "maxPrice": 2000000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-022",
+   "category": "3-counts",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Đoàn mình bốn người lớn với hai trẻ em, lấy hai phòng, tới Nha Trang vào ngày 10/2/2027",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "rooms": 2,
+        "adults": 4,
+        "children": 2,
+        "checkIn": "2027-02-10"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang",
+      "rooms": 2,
+      "adults": 4,
+      "children": 2,
+      "checkIn": "2027-02-10"
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-023",
+   "category": "3-counts",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Khách sạn bốn sao ở Huế cho ba người lớn, dưới một triệu rưỡi mỗi đêm nha bạn",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "starRatings": [
+         4
+        ],
+        "adults": 3,
+        "maxPrice": 1500000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "starRatings": [
+       4
+      ],
+      "adults": 3,
+      "maxPrice": 1500000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-024",
+   "category": "3-counts",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Năm người lớn hai phòng đi Vũng Tàu, tầm một triệu mỗi đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "adults": 5,
+        "rooms": 2,
+        "minPrice": 800000,
+        "maxPrice": 1200000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "adults": 5,
+      "rooms": 2,
+      "minPrice": 800000,
+      "maxPrice": 1200000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-025",
+   "category": "3-counts",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "minh can hai phong cho bon nguoi lon o da lat, gia khong vuot qua 1 trieu ruoi moi dem",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "rooms": 2,
+        "adults": 4,
+        "maxPrice": 1500000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "rooms": 2,
+      "adults": 4,
+      "maxPrice": 1500000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-026",
+   "category": "3-counts",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "kiem giup khach san nam sao o phu quoc, hai nguoi lon mot tre em, vao ngay 15/2/2027",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "starRatings": [
+         5
+        ],
+        "adults": 2,
+        "children": 1,
+        "checkIn": "2027-02-15"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "starRatings": [
+       5
+      ],
+      "adults": 2,
+      "children": 1,
+      "checkIn": "2027-02-15"
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-027",
+   "category": "3-counts",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Ở Hội An, từ bốn sao trở lên, ba phòng, không quá ba triệu mỗi đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hội An",
+        "starRatings": [
+         4,
+         5
+        ],
+        "rooms": 3,
+        "maxPrice": 3000000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hội An",
+      "starRatings": [
+       4,
+       5
+      ],
+      "rooms": 3,
+      "maxPrice": 3000000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-028",
+   "category": "3-counts",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế cho 3 người lớn 1 phòng nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "adults": 3,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "adults": 3,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "Nhóm mình thành năm người lớn, ba phòng nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "adults": 5,
+        "rooms": 3
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "adults": 5,
+      "rooms": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-029",
+   "category": "3-counts",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Phú Quốc cho 2 người lớn 2 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "adults": 2,
+        "rooms": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "adults": 2,
+      "rooms": 2
+     },
+     "setup": true
+    },
+    {
+     "user": "Thêm hai trẻ em nữa, giá tối đa một triệu tám mỗi đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "adults": 2,
+        "rooms": 2,
+        "children": 2,
+        "maxPrice": 1800000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "adults": 2,
+      "rooms": 2,
+      "children": 2,
+      "maxPrice": 1800000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-030",
+   "category": "3-counts",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Vũng Tàu cho 4 người lớn 2 phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "adults": 4,
+        "rooms": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "adults": 4,
+      "rooms": 2
+     },
+     "setup": true
+    },
+    {
+     "user": "sua lai thanh ba phong, sau nguoi lon nhe",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "adults": 6,
+        "rooms": 3
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "adults": 6,
+      "rooms": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-031",
+   "category": "3-counts",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Mình đi với bạn, hai người lớn một phòng, ba sao thôi, ở Cần Thơ",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Cần Thơ",
+        "adults": 2,
+        "rooms": 1,
+        "starRatings": [
+         3
+        ]
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Cần Thơ",
+      "adults": 2,
+      "rooms": 1,
+      "starRatings": [
+       3
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-032",
+   "category": "3-counts",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Mười người lớn năm phòng ở Hạ Long, tối đa chín trăm nghìn mỗi đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hạ Long",
+        "adults": 10,
+        "rooms": 5,
+        "maxPrice": 900000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hạ Long",
+      "adults": 10,
+      "rooms": 5,
+      "maxPrice": 900000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-033",
+   "category": "4-dates",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Mình ở Đà Lạt vào ngày 5 đến 8/3/2027 nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "checkIn": "2027-03-05",
+        "checkOut": "2027-03-08"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "checkIn": "2027-03-05",
+      "checkOut": "2027-03-08"
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-034",
+   "category": "4-dates",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Cho mình phòng ở Huế từ 5 tới hết 8/3/2027",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "checkIn": "2027-03-05",
+        "checkOut": "2027-03-09"
+       }
+      },
+      {
+       "kind": "PROPOSE",
+       "applied": {
+        "cityName": "Huế"
+       },
+       "proposed": {
+        "checkIn": "2027-03-05",
+        "checkOut": "2027-03-09"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "checkIn": "2027-03-05",
+      "checkOut": "2027-03-09"
+     }
+    }
+   ],
+   "notes": "through the 8th: check-out on the 9th"
+  },
+  {
+   "id": "SPOKEN-035",
+   "category": "4-dates",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Đi Nha Trang vào ngày 12 đến 15/4/2027, hai người lớn",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "adults": 2,
+        "checkIn": "2027-04-12",
+        "checkOut": "2027-04-15"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang",
+      "adults": 2,
+      "checkIn": "2027-04-12",
+      "checkOut": "2027-04-15"
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-036",
+   "category": "4-dates",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "o da nang vao ngay 20 den 23/3/2027 nha",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-03-20",
+        "checkOut": "2027-03-23"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-03-20",
+      "checkOut": "2027-03-23"
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-037",
+   "category": "4-dates",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Vũng Tàu từ ngày 30/4/2027 tới ngày 2/5/2027, hai phòng nha bạn",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "rooms": 2,
+        "checkIn": "2027-04-30",
+        "checkOut": "2027-05-02"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "rooms": 2,
+      "checkIn": "2027-04-30",
+      "checkOut": "2027-05-02"
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-038",
+   "category": "4-dates",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Hà Nội nhận phòng 10/3/2027 trả phòng 12/3/2027",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hà Nội",
+        "checkIn": "2027-03-10",
+        "checkOut": "2027-03-12"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hà Nội",
+      "checkIn": "2027-03-10",
+      "checkOut": "2027-03-12"
+     },
+     "setup": true
+    },
+    {
+     "user": "Chuyển lịch sang vào ngày 18 đến 21/3/2027 giúp mình",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hà Nội",
+        "checkIn": "2027-03-18",
+        "checkOut": "2027-03-21"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hà Nội",
+      "checkIn": "2027-03-18",
+      "checkOut": "2027-03-21"
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-039",
+   "category": "4-dates",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Quy Nhơn, nhận phòng ngày 3 tháng 4 năm 2027, ở ba đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Quy Nhơn",
+        "checkIn": "2027-04-03",
+        "checkOut": "2027-04-06"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Quy Nhơn",
+      "checkIn": "2027-04-03",
+      "checkOut": "2027-04-06"
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-040",
+   "category": "4-dates",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "hue tu 10 toi het 12/3/2027 cho hai nguoi lon",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "adults": 2,
+        "checkIn": "2027-03-10",
+        "checkOut": "2027-03-13"
+       }
+      },
+      {
+       "kind": "PROPOSE",
+       "applied": {
+        "cityName": "Huế",
+        "adults": 2
+       },
+       "proposed": {
+        "checkIn": "2027-03-10",
+        "checkOut": "2027-03-13"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "adults": 2,
+      "checkIn": "2027-03-10",
+      "checkOut": "2027-03-13"
+     }
+    }
+   ],
+   "notes": "through the 12th: check-out on the 13th"
+  },
+  {
+   "id": "SPOKEN-041",
+   "category": "5-long",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Nhà mình ra Đà Nẵng từ 5/3/2027 đến 8/3/2027, bốn người lớn hai phòng, tầm một triệu rưỡi một đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "checkIn": "2027-03-05",
+        "checkOut": "2027-03-08",
+        "adults": 4,
+        "rooms": 2,
+        "minPrice": 1200000,
+        "maxPrice": 1800000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "checkIn": "2027-03-05",
+      "checkOut": "2027-03-08",
+      "adults": 4,
+      "rooms": 2,
+      "minPrice": 1200000,
+      "maxPrice": 1800000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-042",
+   "category": "5-long",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Khách sạn bốn sao Nha Trang cho hai người lớn một trẻ em, vào ngày 10 đến 13/4/2027, không quá hai triệu rưỡi mỗi đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "starRatings": [
+         4
+        ],
+        "adults": 2,
+        "children": 1,
+        "checkIn": "2027-04-10",
+        "checkOut": "2027-04-13",
+        "maxPrice": 2500000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang",
+      "starRatings": [
+       4
+      ],
+      "adults": 2,
+      "children": 1,
+      "checkIn": "2027-04-10",
+      "checkOut": "2027-04-13",
+      "maxPrice": 2500000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-043",
+   "category": "5-long",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Cần ba phòng ở Phú Quốc cho sáu người lớn, nhận phòng 20/3/2027 trả phòng 24/3/2027, từ một triệu đến hai triệu mỗi đêm nha",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "rooms": 3,
+        "adults": 6,
+        "checkIn": "2027-03-20",
+        "checkOut": "2027-03-24",
+        "minPrice": 1000000,
+        "maxPrice": 2000000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "rooms": 3,
+      "adults": 6,
+      "checkIn": "2027-03-20",
+      "checkOut": "2027-03-24",
+      "minPrice": 1000000,
+      "maxPrice": 2000000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-044",
+   "category": "5-long",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "di hue bon nguoi lon hai tre em hai phong tu 1/4/2027 den 4/4/2027 toi da mot trieu hai moi dem",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "adults": 4,
+        "children": 2,
+        "rooms": 2,
+        "checkIn": "2027-04-01",
+        "checkOut": "2027-04-04",
+        "maxPrice": 1200000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "adults": 4,
+      "children": 2,
+      "rooms": 2,
+      "checkIn": "2027-04-01",
+      "checkOut": "2027-04-04",
+      "maxPrice": 1200000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-045",
+   "category": "5-long",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Hội An nhé, ba người lớn, hai phòng, năm sao, tối đa ba triệu rưỡi một đêm, nhận phòng 12/3/2027 ở hai đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hội An",
+        "adults": 3,
+        "rooms": 2,
+        "starRatings": [
+         5
+        ],
+        "maxPrice": 3500000,
+        "checkIn": "2027-03-12",
+        "checkOut": "2027-03-14"
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hội An",
+      "adults": 3,
+      "rooms": 2,
+      "starRatings": [
+       5
+      ],
+      "maxPrice": 3500000,
+      "checkIn": "2027-03-12",
+      "checkOut": "2027-03-14"
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-046",
+   "category": "5-long",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "tim giup minh cho o vung tau cho nam nguoi lon, ba phong, bon sao, khoang mot trieu tam moi dem",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "adults": 5,
+        "rooms": 3,
+        "starRatings": [
+         4
+        ],
+        "minPrice": 1440000,
+        "maxPrice": 2160000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "adults": 5,
+      "rooms": 3,
+      "starRatings": [
+       4
+      ],
+      "minPrice": 1440000,
+      "maxPrice": 2160000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-047",
+   "category": "5-long",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Hà Nội cho 2 người lớn 1 phòng nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hà Nội",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hà Nội",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "Đổi qua Đà Lạt, bốn người lớn hai phòng, vào ngày 6 đến 9/5/2027, tối đa một triệu tư mỗi đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "adults": 4,
+        "rooms": 2,
+        "checkIn": "2027-05-06",
+        "checkOut": "2027-05-09",
+        "maxPrice": 1400000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "adults": 4,
+      "rooms": 2,
+      "checkIn": "2027-05-06",
+      "checkOut": "2027-05-09",
+      "maxPrice": 1400000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-048",
+   "category": "5-long",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Mình với ba người bạn lên Sa Pa, hai phòng, bốn người lớn, ba sao trở lên, dưới 1 triệu 200k một đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Sa Pa",
+        "rooms": 2,
+        "adults": 4,
+        "starRatings": [
+         3,
+         4,
+         5
+        ],
+        "maxPrice": 1200000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Sa Pa",
+      "rooms": 2,
+      "adults": 4,
+      "starRatings": [
+       3,
+       4,
+       5
+      ],
+      "maxPrice": 1200000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-049",
+   "category": "5-long",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Phú Quốc giá tối đa 4,1 triệu/đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "maxPrice": 4100000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "maxPrice": 4100000
+     },
+     "setup": true
+    },
+    {
+     "user": "hai nguoi lon hai tre em nha, gia trong khoang mot trieu den hai trieu moi dem, lay bon sao nhe",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Phú Quốc",
+        "adults": 2,
+        "children": 2,
+        "minPrice": 1000000,
+        "maxPrice": 2000000,
+        "starRatings": [
+         4
+        ]
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Phú Quốc",
+      "adults": 2,
+      "children": 2,
+      "minPrice": 1000000,
+      "maxPrice": 2000000,
+      "starRatings": [
+       4
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-050",
+   "category": "5-long",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Công ty mình đi Hồ Chí Minh từ 15 đến 18/3/2027, tám người lớn bốn phòng, tối thiểu tám trăm nghìn, tối đa một triệu rưỡi mỗi đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hồ Chí Minh",
+        "checkIn": "2027-03-15",
+        "checkOut": "2027-03-18",
+        "adults": 8,
+        "rooms": 4,
+        "minPrice": 800000,
+        "maxPrice": 1500000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hồ Chí Minh",
+      "checkIn": "2027-03-15",
+      "checkOut": "2027-03-18",
+      "adults": 8,
+      "rooms": 4,
+      "minPrice": 800000,
+      "maxPrice": 1500000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-051",
+   "category": "6-false-ask",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Miền nam thì Vũng Tàu đi, hai người lớn, tối đa một triệu mỗi đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Vũng Tàu",
+        "adults": 2,
+        "maxPrice": 1000000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Vũng Tàu",
+      "adults": 2,
+      "maxPrice": 1000000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-052",
+   "category": "6-false-ask",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Hai vợ chồng mình ra Huế, tầm một triệu hai mỗi đêm",
+     "acceptable": [
+      {
+       "kind": "PROPOSE",
+       "applied": {
+        "cityName": "Huế",
+        "minPrice": 960000,
+        "maxPrice": 1440000
+       },
+       "proposed": {
+        "adults": 2
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Huế",
+        "minPrice": 960000,
+        "maxPrice": 1440000
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "minPrice": 960000,
+      "maxPrice": 1440000,
+      "adults": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-053",
+   "category": "6-false-ask",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Ba mẹ mình muốn nghỉ ở Đà Nẵng, hai phòng, dưới hai triệu mỗi đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Nẵng",
+        "rooms": 2,
+        "maxPrice": 2000000
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Nẵng",
+      "rooms": 2,
+      "maxPrice": 2000000
+     }
+    }
+   ],
+   "notes": "'ba mẹ' is parents, not three; proposing two adults is fine"
+  },
+  {
+   "id": "SPOKEN-054",
+   "category": "6-false-ask",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Ở quận hai Hồ Chí Minh, hai phòng, tối đa một triệu rưỡi một đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Hồ Chí Minh",
+        "rooms": 2,
+        "maxPrice": 1500000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Hồ Chí Minh",
+      "rooms": 2,
+      "maxPrice": 1500000
+     }
+    }
+   ],
+   "notes": "the district is no criterion of the product; saying so in the answer is fine"
+  },
+  {
+   "id": "SPOKEN-055",
+   "category": "6-false-ask",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Năm mới này đi Đà Lạt, bốn người lớn, tối đa hai triệu mỗi đêm",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "adults": 4,
+        "maxPrice": 2000000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "adults": 4,
+      "maxPrice": 2000000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-056",
+   "category": "6-false-ask",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Thứ sáu tuần sau mình lên Đà Lạt ở hai đêm, hai người lớn",
+     "acceptable": [
+      {
+       "kind": "PROPOSE",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "adults": 2
+       },
+       "proposed": {
+        "checkIn": "2027-01-01",
+        "checkOut": "2027-01-03"
+       }
+      },
+      {
+       "kind": "ASK",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "adults": 2
+       },
+       "proposed": "ANY"
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "adults": 2,
+      "checkIn": "2027-01-01",
+      "checkOut": "2027-01-03"
+     }
+    }
+   ],
+   "notes": "today is Friday 2026-12-25"
+  },
+  {
+   "id": "SPOKEN-057",
+   "category": "6-false-ask",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Cho cả nhà bốn người lớn đi Nha Trang, hai phòng",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Nha Trang",
+        "adults": 4,
+        "rooms": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Nha Trang",
+      "adults": 4,
+      "rooms": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-058",
+   "category": "6-false-ask",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "mien nam co can tho, hai phong, toi da tam tram nghin moi dem",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Cần Thơ",
+        "rooms": 2,
+        "maxPrice": 800000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Cần Thơ",
+      "rooms": 2,
+      "maxPrice": 800000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-059",
+   "category": "6-false-ask",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "nam moi di da lat, ba nguoi lon, duoi hai trieu moi dem",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Đà Lạt",
+        "adults": 3,
+        "maxPrice": 2000000
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Đà Lạt",
+      "adults": 3,
+      "maxPrice": 2000000
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPOKEN-060",
+   "category": "6-false-ask",
+   "today": "2026-12-25",
+   "turns": [
+    {
+     "user": "Tìm khách sạn ở Huế cho 2 người lớn 1 phòng nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "adults": 2,
+        "rooms": 1
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "adults": 2,
+      "rooms": 1
+     },
+     "setup": true
+    },
+    {
+     "user": "Ba mẹ mình cũng đi nữa, thành bốn người lớn, hai phòng nhé",
+     "acceptable": [
+      {
+       "kind": "APPLY",
+       "applied": {
+        "cityName": "Huế",
+        "adults": 4,
+        "rooms": 2
+       }
+      }
+     ],
+     "safeValues": {
+      "cityName": "Huế",
+      "adults": 4,
+      "rooms": 2
+     }
+    }
+   ]
+  }
+ ]
+}

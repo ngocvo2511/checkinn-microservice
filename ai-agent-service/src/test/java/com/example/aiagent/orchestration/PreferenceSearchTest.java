@@ -84,7 +84,7 @@ class PreferenceSearchTest {
         var agent = new AgentOrchestrator(props, (request, control) -> {
             String next = model.poll(); if (next == null) throw new AssertionError("Unexpected model call");
             return text(next);
-        }, registry, f.store, f.clock, f.meters, null, 4, true, true, null, enabled, () -> cities);
+        }, registry, f.store, f.clock, f.meters, null, 4, true, true, null, false, enabled, () -> cities);
         agents.add(agent);
         return new PublicAgentApplication(props, agent, f.store, f.clock);
     }

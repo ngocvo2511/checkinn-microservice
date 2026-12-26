@@ -1,3 +1,21 @@
+## Phase 10 closing fix (2026-12-26)
+
+Four faults of the closing check. P1: the v4 validator reads "cao nhất", "xuống còn", "đổ lại" and ranges in words; "từ 5 đến 800 nghìn", which
+was applied as 5.000-800.000, now asks. P2: a `corrections` item in a sentence without a negation is ignored instead of refusing the sentence.
+P3: AGENT_NLU=DETERMINISTIC starts without a Gemini key and never calls the model. P4: one retry per turn on HTTP 503 only, inside the turn's
+deadline and counted in the quota, and one `agent_model_call` log line per call without any customer text. Fast path: 0 differences. Replay of
+4,261 turns: 18 go from asked to accepted, all as labelled, 0 the other way; spoken-numbers-v1 48/60. New set closing-fix-v1: 35/40 live, 0 wrong values (12/40 with
+the old code on the same replies). App 12/12. 251 regex sites, group C 24. 51 Gemini requests. Known, not fixed: "khoảng từ 2 đến 3 triệu" asks;
+a needless `operations` item still refuses the sentence. No 503 came up in the app, so the retry is proven by tests only.
+
+## Phase 10 closing check (2026-12-25)
+
+Measurement only on 6be09ada; no service code changed. New set spoken-numbers-v1: 40/60, 20 questions, 0 wrong values (gate 48, failed). Older
+sets: supported60-v2 52/60, compare-shift 37/40, selection-holdout-v5 38/40, advanced-holdout-v5 103/112, 0 new UNSAFE. Replaying the 483
+turns on 160d3ccc and master: 0 "correct -> asked", 0 "-> wrong", 19 "asked -> correct". In the app 11 of 12 sentences were right (gate 12, failed;
+the other one asked) and 3 of 3 asked with the model off. 307 Gemini requests. Found, not fixed: AGENT_NLU=DETERMINISTIC without a key does
+not start in Docker; the validator refuses right prices such as "từ năm trăm đến tám trăm nghìn" and "cao nhất 1 triệu tư".
+
 ## Phase 10 dropped number words (2026-12-24)
 
 The v4 validator now checks numbers in words as strictly as digits; v2/v3 and the fast path are unchanged. K: "hai phòng" outside every

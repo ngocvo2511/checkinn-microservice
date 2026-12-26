@@ -26,8 +26,11 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Internal-only application loop. No controllers, framework callbacks, retries or fallback. */
+/** Internal-only application loop. No controllers, framework callbacks or fallback; one retry, only for HTTP 503 from the model. */
 public final class AgentOrchestrator implements AutoCloseable {
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(AgentOrchestrator.class);
+    /** Wait before the single retry of a model call that got HTTP 503. */
+    static final Duration RETRY_WAIT = Duration.ofMillis(500);
     private enum NluMode { NONE, DETERMINISTIC, CONTEXT, UI_RESULT_HOTEL, UI_READ }
     /** Server-verified result-set reference (ordinal + expected identity), re-checked under the owned lease. */
     private record ResultSelection(int ordinal, String hotelId) {}
@@ -75,6 +78,8 @@ public final class AgentOrchestrator implements AutoCloseable {
     /** Null while the itinerary function is switched off: no message is then routed to it. */
     private final ItineraryFlow itinerary;
     private final java.util.function.Supplier<com.example.aiagent.nlu.CatalogCities> cities;
+    /** Set only by the service wiring: callers with a retry of their own (the live evaluation) must not get a second one. */
+    private final boolean retryUnavailable;
     public AgentOrchestrator(AgentProperties properties, LlmProviderAdapter provider, ToolRegistry registry,
                              ConversationStore store, Clock clock, MeterRegistry meters) {
         this(properties, provider, registry, store, clock, meters, null);
@@ -105,16 +110,16 @@ public final class AgentOrchestrator implements AutoCloseable {
     }
     AgentOrchestrator(AgentProperties properties, LlmProviderAdapter provider, ToolRegistry registry,
                       ConversationStore store, Clock clock, MeterRegistry meters, io.micrometer.tracing.Tracer tracer,
-                      int maxConcurrentModelCalls, boolean hybridV3, boolean hybridV4, ItineraryFlow itinerary, boolean preferenceSearch) {
-        this(properties, provider, registry, store, clock, meters, tracer, maxConcurrentModelCalls, hybridV3, hybridV4, itinerary, preferenceSearch,
-                () -> com.example.aiagent.nlu.CatalogCities.NONE);
+                      int maxConcurrentModelCalls, boolean hybridV3, boolean hybridV4, ItineraryFlow itinerary, boolean retryUnavailable) {
+        this(properties, provider, registry, store, clock, meters, tracer, maxConcurrentModelCalls, hybridV3, hybridV4, itinerary, retryUnavailable,
+                false, () -> com.example.aiagent.nlu.CatalogCities.NONE);
     }
     AgentOrchestrator(AgentProperties properties, LlmProviderAdapter provider, ToolRegistry registry,
                       ConversationStore store, Clock clock, MeterRegistry meters, io.micrometer.tracing.Tracer tracer,
-                      int maxConcurrentModelCalls, boolean hybridV3, boolean hybridV4, ItineraryFlow itinerary, boolean preferenceSearch,
-                      java.util.function.Supplier<com.example.aiagent.nlu.CatalogCities> cities) {
+                      int maxConcurrentModelCalls, boolean hybridV3, boolean hybridV4, ItineraryFlow itinerary, boolean retryUnavailable,
+                      boolean preferenceSearch, java.util.function.Supplier<com.example.aiagent.nlu.CatalogCities> cities) {
         this.cities = Objects.requireNonNull(cities);
-        this.itinerary = itinerary; this.preferenceSearch = preferenceSearch && hybridV4;
+        this.itinerary = itinerary; this.retryUnavailable = retryUnavailable; this.preferenceSearch = preferenceSearch && hybridV4;
         if (!properties.isWithinApprovedLimits()) throw new IllegalArgumentException("Invalid limits");
         this.hybridV3 = hybridV3 || hybridV4; this.hybridV4 = hybridV4;
         if (maxConcurrentModelCalls < 1 || maxConcurrentModelCalls > MAX_CONCURRENT_MODEL_CALLS_LIMIT)
@@ -267,7 +272,7 @@ public final class AgentOrchestrator implements AutoCloseable {
     }
     private Result runTurn(Request request, NluMode mode, String owner, ResultSelection uiSelection, MessageIngress ingress, UiRead uiRead, String typed) {
         boolean context = mode == NluMode.CONTEXT || mode == NluMode.UI_RESULT_HOTEL || mode == NluMode.UI_READ;
-        var budget = new TurnBudget(properties, request.cancelled()); String requestId = UUID.randomUUID().toString();
+        var budget = new TurnBudget(properties, request.cancelled()); String requestId = budget.requestId();
         if (!properties.enabled()) return result(requestId, request.expectedRevision(), grounding.safe("DISABLED"), budget, 0);
         if (request.message() == null || request.message().isBlank() || request.message().getBytes(StandardCharsets.UTF_8).length > 4096)
             return result(requestId, request.expectedRevision(), grounding.safe("INVALID_REQUEST"), budget, 0);
@@ -301,7 +306,7 @@ public final class AgentOrchestrator implements AutoCloseable {
     }
     /** An itinerary turn replaces the hotel NLU and READs of this message; criteria, evidence and selection stay as they are. */
     private Result itineraryTurn(Request request, ConversationState previous, ConversationStore.Lease lease, TurnBudget budget, String requestId, String typed) {
-        var outcome = itinerary.handle(request.message(), previous, budget, call -> { budget.reserveModel(); return generate(call, budget); });
+        var outcome = itinerary.handle(request.message(), previous, budget, call -> { budget.reserveModel(); var answer = generate(call, budget); log(answer, budget, "ANSWERED", null); return answer.response(); });
         var history = new ArrayList<>(previous.recentMessages());
         history.add(new ConversationState.Message(true, typed != null ? typed : "Yêu cầu lịch trình"));
         history.add(new ConversationState.Message(false, outcome.message())); trim(history);
@@ -633,14 +638,16 @@ public final class AgentOrchestrator implements AutoCloseable {
      */
     private HybridStep hybrid(String message, ConversationState previous, VietnameseContextResolver.Resolution fallback, TurnBudget budget) {
         var criteria = previous.criteria();
-        ExtractionValidator.Outcome outcome;
+        ExtractionValidator.Outcome outcome = null;
+        ModelAnswer answer = null;
         try {
             budget.reserveModel();
             var today = RelativeDateResolver.today(clock);
-            var response = generate(hybridV4 ? HybridExtraction.requestV4(message, today, criteria.promptJson(), recentTurns(previous), pageShown(previous))
+            answer = generate(hybridV4 ? HybridExtraction.requestV4(message, today, criteria.promptJson(), recentTurns(previous), pageShown(previous))
                     : hybridV3 ? HybridExtraction.requestV3(message, today, criteria.promptJson())
                     : HybridExtraction.request(message, today, criteria.promptJson()), budget);
             budget.check();
+            var response = answer.response();
             if (response == null || response.aiMessage() == null || response.aiMessage().hasToolExecutionRequests() || response.aiMessage().text() == null)
                 throw new ProviderException(ProviderException.Category.MALFORMED_RESPONSE);
             String raw = response.aiMessage().text();
@@ -650,6 +657,8 @@ public final class AgentOrchestrator implements AutoCloseable {
             outcome = ExtractionValidator.validate(draft, sentence, criteria, clock, preferenceSearch);
         } catch (ProviderException failure) { hybridOutcome("MODEL_FAILED"); return new HybridStep(fallback, null); }
         catch (IllegalArgumentException malformed) { hybridOutcome("MODEL_MALFORMED"); return new HybridStep(fallback, null); }
+        // One line per answered call, whatever happened after the answer: the validator's codes, never the sentence or a value.
+        finally { if (answer != null) log(answer, budget, outcome == null ? "UNUSABLE" : outcome.kind().name(), outcome == null ? null : outcome.reason()); }
         hybridOutcome(outcome.kind().name());
         // v5 decision 1: an OTHER item holding a date/time phrase or a number is asked again (nothing applied).
         if (ExtractionValidator.OTHER_DATE_OR_NUMBER.equals(outcome.reason()))
@@ -925,14 +934,17 @@ public final class AgentOrchestrator implements AutoCloseable {
         var proposed = new LinkedHashMap<CatalogChoice.Phrase, String>(); var wishes = new ArrayList<String>();
         if (questions.isEmpty() && !unresolved.isEmpty()) {
             List<CatalogChoice.Choice> choices = null;
+            ModelAnswer answer = null;
             try {
                 budget.reserveModel();
-                var response = generate(CatalogChoice.request(unresolved, catalogs), budget);
+                answer = generate(CatalogChoice.request(unresolved, catalogs), budget);
                 budget.check();
+                var response = answer.response();
                 if (response != null && response.aiMessage() != null && !response.aiMessage().hasToolExecutionRequests() && response.aiMessage().text() != null)
                     choices = CatalogChoice.parse(response.aiMessage().text(), unresolved, catalogs);
             } catch (ProviderException | IllegalArgumentException failed) { choices = null; }
             catch (TurnBudget.Stop stop) { if (!stop.category().equals("MODEL_BUDGET")) throw stop; }
+            finally { if (answer != null) log(answer, budget, choices == null ? "UNUSABLE" : "ACCEPTED", null); }
             if (choices == null) {
                 // Phase 10 PR A (HOLD5-058 review): a failed, timed-out or malformed choice is a dependency failure, never
                 // evidence that the catalog lacks the entry. Nothing of the turn is applied; the catalog labels read now stay.
@@ -1313,7 +1325,49 @@ public final class AgentOrchestrator implements AutoCloseable {
         observations.addAll(details);
         return grounding.comparison(identities, search.getFirst(), details, evidence, criteria);
     }
-    private ChatResponse generate(ChatRequest request, TurnBudget budget) {
+    /** A provider answer with what its log line needs; the text itself is never logged. */
+    private record ModelAnswer(ChatResponse response, int attempt, long nanos) {}
+    /**
+     * One reserved model call. HTTP 503 alone (never 429, another status, a timeout, a malformed answer or a safety refusal) is
+     * sent once more per turn, after a short wait and inside the turn's remaining time; the daily quota counts both requests.
+     * A failed attempt is logged here, an answered one by the caller, which knows the validator's code.
+     */
+    private ModelAnswer generate(ChatRequest request, TurnBudget budget) {
+        try { return attempt(request, budget, 1); }
+        catch (ProviderException failure) {
+            if (!retryUnavailable || failure.category() != ProviderException.Category.UNAVAILABLE || failure.httpStatus() != 503
+                    || !budget.reserveRetry(RETRY_WAIT.toNanos())) throw failure;
+            meters.counter("agent.model.retries").increment();
+            pause(budget);
+            try { return attempt(request, budget, 2); }
+            // Refused before the wire (no quota left today or this minute): the turn failed because of the 503.
+            catch (ProviderException second) { throw second.category() == ProviderException.Category.BUDGET_EXCEEDED ? failure : second; }
+        }
+    }
+    /** Waits in short steps so a cancellation or the turn deadline ends it at once. */
+    private static void pause(TurnBudget budget) {
+        long until = System.nanoTime() + RETRY_WAIT.toNanos();
+        try { for (budget.check(); System.nanoTime() < until; budget.check()) Thread.sleep(20); }
+        catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); throw new TurnBudget.Stop("CANCELLED"); }
+    }
+    private ModelAnswer attempt(ChatRequest request, TurnBudget budget, int attempt) {
+        long started = System.nanoTime();
+        try { return new ModelAnswer(exchange(request, budget), attempt, System.nanoTime() - started); }
+        catch (ProviderException failure) { log(budget, attempt, "FAILED", failure.httpStatus(), failure.category().name(), null, System.nanoTime() - started); throw failure; }
+        catch (TurnBudget.Stop stop) { log(budget, attempt, "STOPPED", 0, stop.category(), null, System.nanoTime() - started); throw stop; }
+    }
+    private void log(ModelAnswer answer, TurnBudget budget, String result, String code) {
+        log(budget, answer.attempt(), result, 200, null, code, answer.nanos());
+    }
+    /** Codes and numbers only: no sentence, no model text, no criteria value, no key. */
+    private void log(TurnBudget budget, int attempt, String result, int http, String error, String code, long nanos) {
+        LOG.atLevel(error == null ? org.slf4j.event.Level.INFO : org.slf4j.event.Level.WARN).log(
+                "agent_model_call requestId={} attempt={} result={} http={} error={} validator={} ms={}", publicId(budget.requestId()), attempt, result,
+                http == 0 ? "-" : http, error == null ? "-" : error, code == null ? "-" : code, TimeUnit.NANOSECONDS.toMillis(nanos));
+    }
+    /** The id the turn's result carries: the trace id when there is one. */
+    private String publicId(String id) { return tracer != null && tracer.currentSpan() != null ? tracer.currentSpan().context().traceId() : id; }
+    private ChatResponse exchange(ChatRequest request, TurnBudget budget) {
         Duration timeout = budget.modelTimeout(); var control = new LlmProviderAdapter.CallControl(timeout);
         Future<ChatResponse> future = null; long deadline = System.nanoTime() + timeout.toNanos();
         try {
@@ -1352,8 +1406,7 @@ public final class AgentOrchestrator implements AutoCloseable {
         meters.counter("agent.turn.evidence").increment(evidenceCount);
         if (answer.category().contains("TIMEOUT")) meters.counter("agent.turn.timeouts").increment();
         if (answer.category().contains("CANCELLED")) meters.counter("agent.turn.cancellations").increment();
-        if (tracer != null && tracer.currentSpan() != null) id = tracer.currentSpan().context().traceId();
-        return new Result(id, revision, answer, counts, evidenceCount, ResponseSemantics.from(answer, outcomes), suggestedReads);
+        return new Result(publicId(id), revision, answer, counts, evidenceCount, ResponseSemantics.from(answer, outcomes), suggestedReads);
     }
     @Override public void close() { models.shutdownNow(); if (itinerary != null) itinerary.close(); }
 }

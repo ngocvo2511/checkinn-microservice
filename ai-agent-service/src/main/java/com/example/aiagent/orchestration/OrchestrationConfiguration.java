@@ -49,7 +49,7 @@ class OrchestrationConfiguration {
             ItineraryPlanner planner, PlanningPlaces places, TripCatalog catalog, Supplier<CatalogCities> cityNames) {
         var effective = effective(properties, provider);
         var itinerary = itineraryEnabled ? new ItineraryFlow(planner, places, catalog, clock, effective.nlu() == AgentProperties.Nlu.HYBRID, meters) : null;
-        return new AgentOrchestrator(effective, provider, registry, store, clock, meters, tracer, maxConcurrentModelCalls, hybridV3, hybridV4, itinerary, preferenceSearch, cityNames);
+        return new AgentOrchestrator(effective, provider, registry, store, clock, meters, tracer, maxConcurrentModelCalls, hybridV3, hybridV4, itinerary, true, preferenceSearch, cityNames);
     }
     /** Read once at startup, so the first guest already has the names. Off: only the reviewed labels need no model. */
     @Bean Supplier<CatalogCities> cityNames(AgentProperties properties, GatewayPlanningPlaces gateway, Clock clock,

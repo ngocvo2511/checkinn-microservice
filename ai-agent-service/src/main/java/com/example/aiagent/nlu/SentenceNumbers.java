@@ -28,10 +28,12 @@ final class SentenceNumbers {
 
     private final String text;
     private final boolean accented;
+    /** Every word has its raw form; without it a word cannot be told by its accents. */
+    private final boolean aligned;
     private final List<Word> words;
     private final List<Number> numbers = new ArrayList<>();
 
-    private SentenceNumbers(String text, boolean accented, List<Word> words) { this.text = text; this.accented = accented; this.words = words; }
+    private SentenceNumbers(String text, boolean accented, boolean aligned, List<Word> words) { this.text = text; this.accented = accented; this.aligned = aligned; this.words = words; }
     /** @param normalized {@link ExtractionValidator#normalize} of {@code raw}: the same words, without accents and some punctuation */
     static SentenceNumbers of(String raw, String normalized) {
         var words = split(normalized); var typed = split(Normalizer.normalize(raw, Normalizer.Form.NFC).toLowerCase(Locale.ROOT));
@@ -40,7 +42,7 @@ final class SentenceNumbers {
             var word = words.get(i);
             words.set(i, new Word(word.text(), typed.get(i).text(), typed.get(i).gap(), word.start(), word.end()));
         }
-        var out = new SentenceNumbers(normalized, aligned && PriceExpressions.accented(raw), words);
+        var out = new SentenceNumbers(normalized, aligned && PriceExpressions.accented(raw), aligned, words);
         for (int end = words.size() - 1; end >= 0; end--) if (out.numberWord(end)) {
             int from = end;
             while (from > 0 && out.joined(from) && out.numberWord(from - 1)) from--;
@@ -165,6 +167,69 @@ final class SentenceNumbers {
         return out;
     }
 
+    /**
+     * The only amount of a price span is a maximum by a word that stands right at it in the sentence: "cao nhất 1 triệu", "xuống còn 1
+     * triệu", "1 triệu đổ lại", "1 triệu một đêm đổ lại". Punctuation between them breaks it ("đánh giá cao nhất, 1 triệu một đêm"), a
+     * rating or a floor of the building before "cao nhất" too, and so does a minimum word that belongs to no other reported span.
+     * @param others spans the draft reports as something else ("từ 10/3 đến 12/3", "3 sao trở lên")
+     */
+    boolean ceiling(String priceSpan, List<String> others) {
+        var places = places(priceSpan);
+        if (!aligned || places.size() != 1) return false;
+        var inside = amounts().stream().filter(amount -> places.getFirst()[0] < words.get(amount.last()).end() && places.getFirst()[1] > words.get(amount.first()).start()).toList();
+        if (inside.size() != 1 || floorWord(others)) return false;
+        int first = inside.getFirst().first(), next = inside.getFirst().last() + 1;
+        while (first > 1 && digits(first) && digits(first - 1) && Set.of(",", ".").contains(words.get(first).gap())) first--; // "1,4 triệu", "1.200.000 đồng"
+        for (String word : NluVocabulary.REVIEWED.ceilingBefore()) {
+            int at = first - length(word);
+            if (at >= 0 && joined(first) && phraseAt(at, word)) return at == 0 || !joined(at) || NluVocabulary.REVIEWED.ceilingBlockers().stream()
+                    .noneMatch(blocker -> at >= length(blocker) && normalizedAt(at - length(blocker), blocker));
+        }
+        if (textAt(next + 1).equals("dem") && joined(next + 1) && joined(next) && Set.of("mot", "moi", "1").contains(textAt(next))) next += 2;
+        else if (textAt(next).equals("dem") && words.get(next).gap().strip().equals("/")) next++;
+        int after = next;
+        return after < words.size() && joined(after) && NluVocabulary.REVIEWED.ceilingAfter().stream().anyMatch(word -> phraseAt(after, word));
+    }
+    private boolean floorWord(List<String> others) {
+        var reported = others.stream().flatMap(other -> places(other).stream()).toList();
+        for (String word : NluVocabulary.REVIEWED.floorWords()) for (int i = 0; i + length(word) <= words.size(); i++) {
+            if (!phraseAt(i, word)) continue;
+            int start = words.get(i).start(), end = words.get(i + length(word) - 1).end();
+            boolean suffix = word.equals("trở lên");
+            if (reported.stream().noneMatch(place -> place[0] <= start && place[1] >= end
+                    || (suffix ? place[1] < start && text.substring(place[1], start).isBlank() : place[0] > end && text.substring(end, place[0]).isBlank()))) return true;
+        }
+        return false;
+    }
+    /** A number of the span, a count or not, has a character outside every reported span. "Ba" of "ba mẹ" (parents) is no number. */
+    boolean numberLeftIn(String span, boolean[] reported) {
+        for (int[] place : places(span)) for (var number : numbers) {
+            if (place[0] >= end(number) || place[1] <= start(number)) continue;
+            if (NluVocabulary.REVIEWED.guestCompanions().stream().anyMatch(word -> phraseAt(number.first(), word))) continue;
+            for (int i = start(number); i < end(number); i++) if (!reported[i]) return true;
+        }
+        return false;
+    }
+    /** The space-separated words of a phrase. */
+    static List<String> phraseWords(String phrase) {
+        var words = new ArrayList<String>();
+        for (var all = new StringTokenizer(phrase); all.hasMoreTokens(); ) words.add(all.nextToken());
+        return words;
+    }
+    private static int length(String phrase) { return phraseWords(phrase).size(); }
+    /** The words of a phrase of the vocabulary from this one, joined, each typed with its accents or with none. */
+    private boolean phraseAt(int at, String phrase) {
+        if (!normalizedAt(at, VietnameseParser.normalize(phrase))) return false;
+        var typed = phraseWords(phrase);
+        for (int i = 0; i < typed.size(); i++) if (!words.get(at + i).raw().equals(typed.get(i)) && !words.get(at + i).raw().equals(textAt(at + i))) return false;
+        return true;
+    }
+    private boolean normalizedAt(int at, String phrase) {
+        var wanted = phraseWords(phrase);
+        for (int i = 0; i < wanted.size(); i++) if (!textAt(at + i).equals(wanted.get(i)) || i > 0 && !joined(at + i)) return false;
+        return true;
+    }
+
     /** The places of a normalized span in the text, at whole words only. */
     private List<int[]> places(String span) {
         var out = new ArrayList<int[]>();
@@ -186,6 +251,12 @@ final class SentenceNumbers {
         var places = places(span);
         return !places.isEmpty() && places.stream().allMatch(place -> numbers.stream().anyMatch(number -> cut(place, start(number), end(number))
                 && (place[0] > start(number) || place[0] == start(number) && place[1] < end(number))));
+    }
+
+    /** A number stands right before the span, nothing between: "ba trăm" of "hai ba trăm" (two or three hundred). */
+    boolean afterNumber(String span) {
+        return places(span).stream().anyMatch(place -> numbers.stream().anyMatch(number -> !number.unsure() && end(number) < place[0]
+                && number.last() + 1 < words.size() && words.get(number.last() + 1).start() == place[0] && joined(number.last() + 1)));
     }
 
     /**
