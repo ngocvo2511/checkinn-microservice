@@ -7,6 +7,7 @@ import com.example.userservice.model.OtpIssueLog;
 import com.example.userservice.repository.OtpFailureLogRepository;
 import com.example.userservice.repository.OtpIssueLogRepository;
 import com.example.userservice.repository.OtpRepository;
+import com.example.userservice.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import java.time.*;
@@ -25,9 +26,12 @@ class OtpServiceTest {
     private final List<OtpIssueLog> issueRows = new ArrayList<>();
     private final List<OtpFailureLog> failureRows = new ArrayList<>();
     private final MutableClock clock = new MutableClock();
-    private final OtpService service = new OtpService(otps, mock(RabbitTemplate.class), issues, failures, clock);
+    private final RabbitTemplate rabbit = mock(RabbitTemplate.class);
+    private final UserRepository users = mock(UserRepository.class);
+    private final OtpService service = new OtpService(otps, rabbit, issues, failures, users, clock);
 
     OtpServiceTest() {
+        when(users.existsByEmail(anyString())).thenReturn(true);
         when(issues.save(any())).thenAnswer(call -> {
             issueRows.add(call.getArgument(0));
             return call.getArgument(0);
@@ -40,6 +44,14 @@ class OtpServiceTest {
         });
         when(failures.findByEmailHashAndFailedAtAfterOrderByFailedAtAsc(anyString(), any())).thenAnswer(call ->
                 failureRows.stream().filter(r -> r.getEmailHash().equals(call.getArgument(0)) && r.getFailedAt().isAfter(call.getArgument(1))).toList());
+    }
+
+    @Test void anEmailWithoutAnAccountGetsNoCodeButTheSameLimits() {
+        when(users.existsByEmail(EMAIL)).thenReturn(false);
+        service.generateAndSendOtp(EMAIL);
+        verifyNoInteractions(otps, rabbit);
+        assertThrows(OtpRateLimitedException.class, () -> service.generateAndSendOtp(EMAIL));
+        assertFalse(service.verifyOtp(EMAIL, "123456"));
     }
 
     @Test void secondCodeWithinCooldownIsRefusedWithRetryAfter() {

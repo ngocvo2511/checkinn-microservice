@@ -124,7 +124,7 @@ class UserServiceTest {
 
     @Test void registrationCompletesWhenTheFirstCodeIsRateLimited() {
         var otp = mock(OtpService.class);
-        when(otp.generateAndSendOtp(any())).thenThrow(new com.example.userservice.exception.OtpRateLimitedException(30));
+        doThrow(new com.example.userservice.exception.OtpRateLimitedException(30)).when(otp).generateAndSendOtp(any());
         var svc = new UserService(users, mock(UserProfileRepository.class), otp, sessions);
         when(users.save(any())).thenAnswer(call -> {
             User saved = call.getArgument(0);

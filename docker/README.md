@@ -2767,6 +2767,8 @@ Smoke result (12/12/2026, integration @ 7ac6c6d, Test overlay): PASS. revenue-hi
 - user-service: password-first login with a dummy hash, session rotation on password change and account lock, and OTP
   limits: 60 s cooldown per email, 5 issues per hour, 10 failed verifies per hour (429 `OTP_RATE_LIMITED` with
   `Retry-After`). A daily job prunes the limit tables (`otp.limits.prune-cron`).
+  Since 27/12/2026 an email without an account gets the same answer and limits but no code and no mail; a code entered
+  for it is refused as invalid (it was a 503 before).
 - `/api/otp/**` on user-service accepts only an AUTH_SERVICE service token (sub `auth-service`, aud `user-service`,
   at most 5 min); `/api/user/count` needs ADMIN. Token-less OTP calls now get 401.
 - auth-service `auth.register.issue-session` (default `false` since the 13/12/2026 cutover below). With `false`,
