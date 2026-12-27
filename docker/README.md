@@ -188,7 +188,7 @@ These numbers only guided the formula. With 11 hotels one query moves an average
 share words with the hotel texts, which favours `KEYWORD`. They are not evidence for the thesis comparison. Full precision
 instead of int8 changed the re-ranked nDCG@5 from 0.934 to 0.938, so int8 stays.
 
-**Supabase runbook** (not applied to a real project yet; rehearsed by `HostedDatabaseRehearsalTest`, which
+**Supabase runbook** (applied to the hosted hotel project on 27/12/2026; rehearsed by `HostedDatabaseRehearsalTest`, which
 `text-search-schema-test.py` runs with separate owner and application roles and a pool of three):
 
 1. In the hotel project, as `postgres` in the SQL editor, with the role names without the `.<project-ref>` suffix that the pooler login needs:
@@ -207,7 +207,11 @@ instead of int8 changed the re-ranked nDCG@5 from 0.934 to 0.938, so int8 stays.
 4. Run `docker/fetch-search-model.py`, set `HOTEL_TEXT_SEARCH_ENABLED=true`, then rebuild and restart hotel-service.
 5. Read `GET /api/hotel/admin/search-index` until a run has finished, then try one search per `mode`.
 6. Only then set `CHECKINN_AGENT_PREFERENCE_SEARCH_ENABLED=true` and `NEXT_PUBLIC_TEXT_SEARCH_ENABLED=true`, and rebuild
-   the frontend.
+   the frontend. The chat extracts wishes only in `HYBRID` mode, so ai-agent-service also needs the Gemini key and the
+   five attestations; in `DETERMINISTIC` mode the flag has no effect.
+
+On the hosted database (about 105 ms per round trip, 129 hotels, 3,376 chunks) the first index run took 4 minutes and a
+search over all hotels 3-4 seconds in every mode, with `HOTEL_DB_POOL_MAX=3`.
 
 To go back, set the flags to `false`. Schema `search` is derived data and can stay.
 
