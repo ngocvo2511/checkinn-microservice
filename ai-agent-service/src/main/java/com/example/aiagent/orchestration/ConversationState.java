@@ -36,7 +36,9 @@ public record ConversationState(String conversationId, long revision, long total
                              SearchCriteriaState criteria, List<EvidenceLedger.Record> evidence, Instant lastActivity, Instant expiresAt) {
         this(conversationId, revision, totalMessages, recentMessages, criteria, evidence, lastActivity, expiresAt, null);
     }
-    public record Message(boolean user, String text) {
+    /** {@code withheld}: shown to the guest again, but never history for the model (content of hotels and help articles, refused sentences). */
+    public record Message(boolean user, String text, boolean withheld) {
+        public Message(boolean user, String text) { this(user, text, false); }
         @Override public String toString() { return "Message[user=" + user + "]"; }
     }
     public ConversationState {

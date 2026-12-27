@@ -73,6 +73,7 @@ services:
   ai-agent-service:
     environment:
       CHECKINN_AGENT_PREFERENCE_SEARCH_ENABLED: ${CHECKINN_AGENT_PREFERENCE_SEARCH_ENABLED:-true}
+      CHECKINN_AGENT_KNOWLEDGE_ENABLED: ${CHECKINN_AGENT_KNOWLEDGE_ENABLED:-true}
 
   booking-service:
     environment:

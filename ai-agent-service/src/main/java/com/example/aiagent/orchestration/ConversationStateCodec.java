@@ -78,7 +78,10 @@ final class ConversationStateCodec {
         var n = JSON.createObjectNode();
         n.put("id", s.conversationId()).put("revision", s.revision()).put("totalMessages", s.totalMessages());
         var messages = n.putArray("recentMessages");
-        for (var m : s.recentMessages()) messages.addObject().put("user", m.user()).put("text", m.text());
+        for (var m : s.recentMessages()) {
+            var message = messages.addObject().put("user", m.user()).put("text", m.text());
+            if (m.withheld()) message.put("withheld", true);
+        }
         n.set("criteria", criteria(s.criteria()));
         var evidence = n.putArray("evidence");
         for (var r : s.evidence()) evidence.add(record(r));
@@ -196,8 +199,8 @@ final class ConversationStateCodec {
     private static ConversationState state(JsonNode n) {
         var messages = new ArrayList<ConversationState.Message>();
         for (var m : array(n, "recentMessages")) {
-            if (!m.path("user").isBoolean()) throw new Corrupt("MESSAGE");
-            messages.add(new ConversationState.Message(m.get("user").booleanValue(), text(m, "text", true)));
+            if (!m.path("user").isBoolean() || m.has("withheld") && !m.get("withheld").isBoolean()) throw new Corrupt("MESSAGE");
+            messages.add(new ConversationState.Message(m.get("user").booleanValue(), text(m, "text", true), m.path("withheld").booleanValue()));
         }
         var evidence = new ArrayList<EvidenceLedger.Record>();
         for (var r : array(n, "evidence")) evidence.add(record(r));

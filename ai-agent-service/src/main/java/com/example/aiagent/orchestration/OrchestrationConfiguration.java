@@ -5,6 +5,8 @@ import com.example.aiagent.itinerary.GatewayPlanningPlaces;
 import com.example.aiagent.itinerary.ItineraryPlanner;
 import com.example.aiagent.itinerary.PlanningPlaces;
 import com.example.aiagent.itinerary.TripCatalog;
+import com.example.aiagent.knowledge.GatewayKnowledge;
+import com.example.aiagent.knowledge.KnowledgeSource;
 import com.example.aiagent.model.LlmProviderAdapter;
 import com.example.aiagent.model.UnavailableNluProvider;
 import com.example.aiagent.nlu.CatalogCities;
@@ -46,10 +48,17 @@ class OrchestrationConfiguration {
             @Value("${checkinn.hybrid-v4.enabled:false}") boolean hybridV4,
             @Value("${checkinn.itinerary.chat.enabled:false}") boolean itineraryEnabled,
             @Value("${checkinn.preference-search.enabled:false}") boolean preferenceSearch,
+            // Answers from help articles and hotel content; needs contract v4. Environment: CHECKINN_AGENT_KNOWLEDGE_ENABLED.
+            @Value("${checkinn.knowledge.enabled:false}") boolean knowledge, KnowledgeSource passages,
             ItineraryPlanner planner, PlanningPlaces places, TripCatalog catalog, Supplier<CatalogCities> cityNames) {
         var effective = effective(properties, provider);
         var itinerary = itineraryEnabled ? new ItineraryFlow(planner, places, catalog, clock, effective.nlu() == AgentProperties.Nlu.HYBRID, meters) : null;
-        return new AgentOrchestrator(effective, provider, registry, store, clock, meters, tracer, maxConcurrentModelCalls, hybridV3, hybridV4, itinerary, true, preferenceSearch, cityNames);
+        return new AgentOrchestrator(effective, provider, registry, store, clock, meters, tracer, maxConcurrentModelCalls, hybridV3, hybridV4, itinerary, true, preferenceSearch, cityNames,
+                knowledge ? passages : null);
+    }
+    @Bean(destroyMethod = "close") GatewayKnowledge knowledgeSource(@Value("${checkinn.read-tools.gateway-origin:http://127.0.0.1:8080}") java.net.URI gatewayOrigin,
+            @Value("${checkinn.read-tools.connect-timeout:PT3S}") java.time.Duration connectTimeout) {
+        return new GatewayKnowledge(gatewayOrigin, connectTimeout);
     }
     /** Read once at startup, so the first guest already has the names. Off: only the reviewed labels need no model. */
     @Bean Supplier<CatalogCities> cityNames(AgentProperties properties, GatewayPlanningPlaces gateway, Clock clock,

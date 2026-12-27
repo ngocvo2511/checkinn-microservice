@@ -481,7 +481,7 @@ public final class RedisConversationStore implements ConversationStore {
     private String setTtl() { return Long.toString(ttl.toMillis() + leaseTtl.toMillis()); }
     /** Masked message text, bounded size; never truncated. */
     private String storable(String ownerHash, ConversationState state) {
-        var messages = state.recentMessages().stream().map(m -> new ConversationState.Message(m.user(), PiiRedactor.redact(m.text()))).toList();
+        var messages = state.recentMessages().stream().map(m -> new ConversationState.Message(m.user(), PiiRedactor.redact(m.text()), m.withheld())).toList();
         var redacted = new ConversationState(state.conversationId(), state.revision(), state.totalMessages(), messages, state.criteria(),
                 state.evidence(), state.lastActivity(), state.expiresAt(), state.selection(), state.resultSet(), state.confirmationEvents(),
                 state.lastConfirmationAt(), state.pendingClarification(), state.personal(), state.itinerary());

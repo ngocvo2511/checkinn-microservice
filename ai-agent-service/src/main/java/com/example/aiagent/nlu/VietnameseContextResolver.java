@@ -74,6 +74,7 @@ public final class VietnameseContextResolver {
                 : value instanceof JsonNode json ? json.deepCopy() : JSON.valueToTree(value);
         return new SearchCriteriaState.Slot(node, SearchCriteriaState.Origin.USER_PROVIDED);
     }
+    public static final String NOTHING_STATED = "Bạn nêu rõ tiêu chí cần tìm hoặc thay đổi.";
     private static Resolution ask(String question) { return new Resolution(Map.of(), false, false, null, null, null, question); }
     private static void put(Map<String, SearchCriteriaState.Slot> patch, String field, Object value) {
         if (patch.putIfAbsent(field, slot(value)) != null) throw new IllegalArgumentException("Conflicting operations");
@@ -169,7 +170,7 @@ public final class VietnameseContextResolver {
             try { criteria.update(patch, clock); } // independent business validation before returning any operation
             catch (RuntimeException invalid) { throw new ValidationFailure(invalid); }
             return new Resolution(patch, false, explicitBrowse || ReadIntentRouting.automaticBrowseCandidate(raw), null, null, null,
-                    patch.isEmpty() && !keepOnly ? "Bạn nêu rõ tiêu chí cần tìm hoặc thay đổi." : null, retainSelection);
+                    patch.isEmpty() && !keepOnly ? NOTHING_STATED : null, retainSelection);
         }
     }
 }

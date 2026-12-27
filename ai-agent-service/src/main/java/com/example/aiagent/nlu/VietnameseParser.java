@@ -34,6 +34,10 @@ public final class VietnameseParser {
     static final Set<String> FILLERS = Set.copyOf(NluVocabulary.REVIEWED.fillers());
     /** Relative date words the grammar asks about instead of reading (v5: also read by {@link RelativeDateResolver#mentionsDate}). */
     static final Pattern DATE_WORDS = Pattern.compile("cuoi tuan|thang sau|ngay kia");
+    public static final String NOT_UNDERSTOOD = "Câu này chưa được áp dụng vì còn phần chưa hiểu. Bạn vui lòng tách riêng từng thay đổi và ghi rõ giá trị cần sửa.";
+    public static final String NOTHING_STATED = "Bạn vui lòng nêu địa điểm hoặc tiêu chí lưu trú cụ thể.";
+    public static final String UNKNOWN_CRITERION = "Chưa có ánh xạ được xác minh cho tiêu chí này; chưa áp dụng thay đổi. Bạn muốn bỏ tiêu chí đó hay cung cấp thông tin rõ hơn?";
+    public static final String WHICH_CRITERION = "Bạn muốn xóa hoặc thay đổi tiêu chí nào?";
     /** The grammar's question for a date it does not read (v6: also asked by HYBRID for a date the model left out). */
     public static final String DATE_QUESTION = "Câu này chưa được áp dụng. Bạn gửi lại các thay đổi kèm ngày nhận và trả phòng cụ thể, gồm cả năm.";
     /**
@@ -77,11 +81,11 @@ public final class VietnameseParser {
         if (amenityCode.find() && !RegexCache.matches(amenityCode.group(1), "[a-z][a-z0-9_]{0,63}"))
             return ask(intent, "Mã tiện nghi không hợp lệ; chưa áp dụng bộ lọc. Bạn cung cấp mã từ danh mục đã xác minh.");
         if (NluVocabulary.REVIEWED.mentionsUnsupported(text))
-            return ask(intent, "Chưa có ánh xạ được xác minh cho tiêu chí này; chưa áp dụng thay đổi. Bạn muốn bỏ tiêu chí đó hay cung cấp thông tin rõ hơn?");
+            return ask(intent, UNKNOWN_CRITERION);
         if (text.contains("khong phai") && !text.contains("doi sang") || match("khong (?:can|phai) [0-9]+", text).find())
             return ask(intent, "Bạn muốn thay tiêu chí này bằng giá trị nào?");
         if (match("khong (?:can|muon)", text).find())
-            return ask(intent, "Bạn muốn xóa hoặc thay đổi tiêu chí nào?");
+            return ask(intent, WHICH_CRITERION);
         // v3 (08/12/2026): an approximate price ("tầm/khoảng/cỡ... X") is no longer read by the regex grammar. It yields: in
         // HYBRID the model reads it and code computes the range (PriceExpressions, validator); DETERMINISTIC asks.
         if (!PriceExpressions.approximate(raw).isEmpty() || PriceExpressions.hedgedDirection(raw))
@@ -177,8 +181,8 @@ public final class VietnameseParser {
         remainder = RegexCache.replaceAll(remainder, "(?:gia )?(?:toi da|khong qua|tu|den|(?<!khong )duoi) [0-9]+(?:[.,][0-9]+)? (?:trieu|tr|nghin|ngan|k|vnd|dong)\\b", " ");
         remainder = RegexCache.replaceAll(remainder, "(?:1|moi) dem|/phong/dem|/dem|khong phai|doi sang|doi thanh|doi ngay|doi tu|giu lich va so khach|theo lich da xac nhan|theo cityid da xac nhan|gia co so|gia tham khao|(?:ngay )?(?:nhan|tra) phong|\\bsang\\b", " ");
         for (String token : RegexCache.split(remainder, "[\\s.,!?;:]+")) if (!token.isEmpty() && !FILLERS.contains(token))
-            return ask(intent, "Câu này chưa được áp dụng vì còn phần chưa hiểu. Bạn vui lòng tách riêng từng thay đổi và ghi rõ giá trị cần sửa.");
-        if (fields.isEmpty() && !text.contains("theo lich da xac nhan")) return ask(intent, "Bạn vui lòng nêu địa điểm hoặc tiêu chí lưu trú cụ thể.");
+            return ask(intent, NOT_UNDERSTOOD);
+        if (fields.isEmpty() && !text.contains("theo lich da xac nhan")) return ask(intent, NOTHING_STATED);
         return new ExtractionProposal(intent, fields, null);
     }
 }

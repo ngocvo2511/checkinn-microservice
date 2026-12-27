@@ -211,6 +211,23 @@ instead of int8 changed the re-ranked nDCG@5 from 0.934 to 0.938, so int8 stays.
 
 To go back, set the flags to `false`. Schema `search` is derived data and can stay.
 
+### Answers from help articles and hotel content (27/12/2026)
+
+`CHECKINN_AGENT_KNOWLEDGE_ENABLED` lets the chat assistant answer from the help articles and from the published content of the
+selected hotel, with its sources. It is on in the test overlay and off elsewhere. It needs `HOTEL_TEXT_SEARCH_ENABLED` on
+hotel-service with the model files, and contract v4 (`AGENT_NLU=HYBRID`). When passages cannot be read, the assistant answers as before.
+
+**When it is on, hotel descriptions, amenities, room texts and policies are sent to Gemini.** Guest reviews are not. Sentences that
+the safety filter refuses are never sent; they get a help article word for word.
+
+| Gateway path (public) | Result |
+| --- | --- |
+| `GET /api/hotel/help-articles` | All articles. Works without the model |
+| `GET /api/hotel/help-articles/passages?q=` | Up to 3 articles with a score from 0 to 1 |
+| `GET /api/hotel/hotels/{id}/passages?q=&roomTypeId=` | Up to 4 passages of one public hotel |
+
+`q` has 2-300 characters. The passage paths return 503 `SEARCH_NOT_READY` or `SEARCH_BUSY` like the text search.
+
 ### Canonical schema follow-up migrations (04/12/2026)
 
 Supersedes "canonical is frozen at V1" wherever older sections, the canonical smoke text below or
