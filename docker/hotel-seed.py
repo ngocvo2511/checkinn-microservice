@@ -1,20 +1,27 @@
-"""Seeds demo hotel owners and published hotels into the isolated test stack (postgres-test).
+"""Seeds demo hotel owners, published hotels and guest reviews into the isolated test stack (postgres-test).
 
-Creates 3 OWNER accounts in checkinn_user and 10 APPROVED hotels in checkinn_hotel with photos,
-room types, reviewed room inventory, reviewed amenity mappings, policies and FAQs, so the hotels
-appear in public search and can be booked. Row ids are derived from --seed, so a re-run inserts
-nothing new and --purge removes exactly what this script created. Shared reference rows (amenity
+Creates 15 OWNER accounts and 60 guests in checkinn_user, and 129 APPROVED hotels in checkinn_hotel with photos,
+room types, reviewed room inventory, reviewed amenity mappings, policies, FAQs and reviews. The hotels appear in
+public search and can be booked. 10 hotels are described in this file; the other 119, the guests and all reviews
+come from seed-data/hotels.json. Row ids are derived from --seed, so a re-run inserts nothing new and --purge
+removes the seeded accounts and hotels, with everything attached to those hotels. Shared reference rows (amenity
 catalog codes, amenity/policy category types) are inserted only when missing and kept on purge.
 
-Photos are public Unsplash URLs; nothing is uploaded to Storage. Verification document paths are
-placeholders, so the admin document viewer cannot open them for these hotels.
+This is sample data. Hotel names and house numbers are invented; streets are real. The reviews are written for the
+demo and carry no booking id, so they change neither revenue nor loyalty points. Guests cannot log in (their
+password is not a bcrypt hash).
 
-The owner password comes from SEED_OWNER_PASSWORD (or an interactive prompt) and is never printed.
-Hashing uses the local httpd:2.4-alpine image's htpasswd, which reads the password from stdin.
+Photos are public Unsplash and Pexels URLs. All seeded hotels share four illustrated verification documents marked
+"MẪU"; --documents uploads them once to the private bucket of the hosted project.
+
+New owners get the password of an already seeded owner. On an empty database the password comes from
+SEED_OWNER_PASSWORD (or an interactive prompt) and is never printed. Hashing uses the local httpd:2.4-alpine
+image's htpasswd, which reads the password from stdin.
 
     python -X utf8 docker/hotel-seed.py
     python -X utf8 docker/hotel-seed.py --purge
     python -X utf8 docker/hotel-seed.py --supabase    # hosted databases of docker/.env; also accepts --purge
+    python -X utf8 docker/hotel-seed.py --supabase --documents    # only uploads the four sample documents
 """
 import argparse
 from datetime import datetime, timedelta, timezone
@@ -34,6 +41,10 @@ COMPOSE = ['docker', 'compose', '-p', 'checkinn-test', '--project-directory', st
            '-f', str(ROOT / 'docker-compose.yml'), '-f', str(ROOT / 'docker-compose.test.yml')]
 NAMESPACE = uuid.UUID('3b8e6c1a-52d4-4f0e-9d7a-8c2f4a6b1e90')
 OWNER_USERNAME_PREFIX = 'seed.owner.'
+CATALOG = json.loads((ROOT / 'seed-data' / 'hotels.json').read_text(encoding='utf-8'))
+DOCUMENTS = ROOT / 'seed-data' / 'documents'
+DOCUMENT_PREFIX = 'seed/hotel-documents/sample'
+GUEST_USERNAME_PREFIX = 'seed.guest.'
 SEED_SOURCE = 'hotel-seed.py demo inventory'
 HOSTED = False
 UNSPLASH = 'https://images.unsplash.com/photo-{}?auto=format&fit=crop&w=1600&q=80'
@@ -62,6 +73,15 @@ OWNERS = [
          address='12 Trần Phú, Lộc Thọ, Nha Trang'),
     dict(key='3', name='Lê Quốc Thắng', gender='MALE', birth='1982-01-30', phone='0938765403',
          address='88 Nguyễn Huệ, Bến Nghé, TP. Hồ Chí Minh'),
+    *(dict(key=str(number), name=name, gender=gender, birth=birth, phone=None, address=city)
+      for number, (name, gender, birth, city) in enumerate([
+          ('Phạm Thu Trang', 'FEMALE', '1988-02-17', 'Hà Nội'), ('Đỗ Văn Hải', 'MALE', '1979-11-05', 'Hà Nội'),
+          ('Hoàng Bích Ngọc', 'FEMALE', '1992-06-21', 'Đà Nẵng'), ('Võ Thành Công', 'MALE', '1984-08-14', 'Đà Nẵng'),
+          ('Tôn Nữ Diệu Hiền', 'FEMALE', '1976-03-09', 'Huế'), ('Nguyễn Phước Lộc', 'MALE', '1981-12-28', 'Huế'),
+          ('Lâm Mỹ Duyên', 'FEMALE', '1990-10-02', 'TP. Hồ Chí Minh'), ('Trương Minh Khang', 'MALE', '1986-07-19', 'TP. Hồ Chí Minh'),
+          ('Đinh Hoài An', 'FEMALE', '1993-01-25', 'Đà Lạt'), ('Bùi Quang Huy', 'MALE', '1983-05-30', 'Đà Lạt'),
+          ('Ngô Thanh Mai', 'FEMALE', '1987-09-11', 'Hà Nội'), ('Lý Gia Bảo', 'MALE', '1980-04-07', 'TP. Hồ Chí Minh'),
+      ], start=4)),
 ]
 
 AMENITY_CATALOG = [
@@ -74,12 +94,17 @@ AMENITY_CATALOG = [
 
 AMENITY_GROUPS = {
     'Tiện nghi chung': [('Wi-Fi miễn phí toàn khu', ['WIFI']), ('Điều hòa nhiệt độ', ['AIR_CONDITIONING']),
-                        ('Thang máy', ['ELEVATOR']), ('Bãi đỗ xe miễn phí', ['PARKING'])],
+                        ('Thang máy', ['ELEVATOR']), ('Bãi đỗ xe miễn phí', ['PARKING']),
+                        ('Trạm sạc xe điện', []), ('Sân vườn', []), ('Sân thượng', []), ('Lò sưởi ở khu chung', []),
+                        ('Góc đọc sách', [])],
     'Dịch vụ khách sạn': [('Lễ tân 24 giờ', ['FRONT_DESK_24H']), ('Dịch vụ giặt ủi', ['LAUNDRY']),
-                          ('Đưa đón sân bay', ['AIRPORT_SHUTTLE'])],
-    'Ẩm thực': [('Nhà hàng', ['RESTAURANT']), ('Quầy bar', ['BAR'])],
-    'Thư giãn & Giải trí': [('Hồ bơi ngoài trời', ['POOL']), ('Spa & massage', ['SPA']), ('Phòng gym', ['GYM']),
-                            ('Bãi biển riêng', ['BEACH_ACCESS']), ('Khu vui chơi trẻ em', ['KIDS_CLUB'])],
+                          ('Đưa đón sân bay', ['AIRPORT_SHUTTLE']), ('Cho mang theo thú cưng', ['PET_FRIENDLY']),
+                          ('Cho mượn xe đạp', []), ('Cho thuê xe máy', []), ('Phòng họp', [])],
+    'Ẩm thực': [('Nhà hàng', ['RESTAURANT']), ('Quầy bar', ['BAR']), ('Bếp chung cho khách', []), ('Quán cà phê', []),
+                ('Khu nướng BBQ', [])],
+    'Thư giãn & Giải trí': [('Hồ bơi ngoài trời', ['POOL']), ('Hồ bơi trong nhà nước ấm', ['POOL']),
+                            ('Spa & massage', ['SPA']), ('Phòng gym', ['GYM']), ('Bãi biển riêng', ['BEACH_ACCESS']),
+                            ('Đi bộ ra bãi biển', ['BEACH_ACCESS']), ('Khu vui chơi trẻ em', ['KIDS_CLUB'])],
 }
 
 POLICY_CATEGORIES = ['Thời gian nhận phòng/trả phòng', 'Giấy Tờ Bắt Buộc', 'Bữa sáng', 'Hút thuốc', 'Thú cưng',
@@ -100,7 +125,7 @@ HOTELS = [
      'beach'),
     ('1', 'Hội An Ancient Garden Villa', 'VILLA', 4, 'Hội An', '35 Trần Hưng Đạo, Minh An',
      15.8794, 108.3301, ['Wi-Fi miễn phí toàn khu', 'Điều hòa nhiệt độ', 'Bãi đỗ xe miễn phí', 'Hồ bơi ngoài trời',
-                         'Dịch vụ giặt ủi', 'Đưa đón sân bay', 'Spa & massage'],
+                         'Dịch vụ giặt ủi', 'Đưa đón sân bay', 'Spa & massage', 'Cho mang theo thú cưng'],
      'Biệt thự sân vườn kiến trúc phố cổ, cách Chùa Cầu 7 phút đi bộ. Có hồ bơi riêng và xe đạp miễn phí.',
      'villa'),
     ('1', 'Sơn Trà Homestay', 'GUEST_HOUSE', 3, 'Đà Nẵng', '18 Lê Văn Lương, Thọ Quang, Sơn Trà',
@@ -114,7 +139,7 @@ HOTELS = [
      'beach'),
     ('2', 'Đà Lạt Pine Hill Villa', 'VILLA', 4, 'Đà Lạt', '9 Trần Hưng Đạo, Phường 10',
      11.9367, 108.4469, ['Wi-Fi miễn phí toàn khu', 'Bãi đỗ xe miễn phí', 'Nhà hàng', 'Dịch vụ giặt ủi',
-                         'Khu vui chơi trẻ em'],
+                         'Khu vui chơi trẻ em', 'Cho mang theo thú cưng'],
      'Biệt thự giữa đồi thông, có lò sưởi và vườn hoa. Cách hồ Xuân Hương 5 phút lái xe.',
      'villa'),
     ('2', 'Phú Quốc Sunset Beach Resort', 'HOTEL', 5, 'Phú Quốc', '100 Trần Hưng Đạo, Dương Tơ',
@@ -160,6 +185,14 @@ ROOM_PLANS = {
 ROOM_AMENITIES = ['Wi-Fi miễn phí', 'Điều hòa', 'TV màn hình phẳng', 'Minibar', 'Két an toàn',
                   'Máy sấy tóc', 'Ấm đun nước', 'Bồn tắm', 'Ban công', 'Bếp nhỏ', 'Máy giặt']
 
+# Amenities the room or hotel description promises, or rules out, on top of the first entries of ROOM_AMENITIES.
+ROOM_CORRECTIONS = {
+    'Đà Lạt Pine Hill Villa': dict(remove=['Điều hòa'], add={}),
+    'Saigon Central Apartment': dict(remove=[], add={0: ['Bếp nhỏ'], 1: ['Bếp nhỏ']}),
+    **{name: dict(remove=[], add={1: ['Ban công']}) for name in (
+        'Mỹ Khê Ocean Resort', 'Nha Trang Bay Hotel', 'Phú Quốc Sunset Beach Resort', 'Hạ Long Pearl Bay Hotel')},
+}
+
 POLICY_TEXT = {
     'Thời gian nhận phòng/trả phòng': 'Nhận phòng từ 14:00, trả phòng trước 12:00. Nhận phòng sớm hoặc trả phòng muộn tùy tình trạng phòng.',
     'Giấy Tờ Bắt Buộc': 'Khách cần xuất trình CCCD/hộ chiếu còn hiệu lực khi nhận phòng.',
@@ -174,6 +207,10 @@ QUESTIONS = [
     ('Tôi có thể hủy đặt phòng không?', 'Bạn có thể hủy theo chính sách của đơn đặt phòng hiển thị khi thanh toán.'),
     ('Khách sạn có nhận thanh toán bằng thẻ không?', 'Có, khách sạn nhận thẻ Visa, Mastercard, JCB và chuyển khoản qua VNPay.'),
 ]
+
+
+PARKING_QUESTION = QUESTIONS[0][0]
+NO_PARKING_ANSWER = 'Không có chỗ đỗ xe riêng. Khách có thể gửi xe ở bãi gần đó và tự trả phí.'
 
 
 def run(args, data=None):
@@ -228,167 +265,252 @@ def bcrypt_hash(password):
     return '$2a$' + hashed[4:]
 
 
-def owner_rows(seed, password_hash):
-    rows = []
+class Rows:
+    """Collects rows per table and writes them as multi-row inserts, which keeps the hosted run short."""
+    CHUNK = 200
+
+    def __init__(self):
+        self.tables = {}
+
+    def add(self, table, **values):
+        columns, rows = self.tables.setdefault(table, (tuple(values), []))
+        rows.append('(' + ','.join(v if isinstance(v, Raw) else q(v) for v in (values[c] for c in columns)) + ')')
+
+    def sql(self):
+        for table, (columns, rows) in self.tables.items():
+            for start in range(0, len(rows), self.CHUNK):
+                yield (f"INSERT INTO {table}({','.join(columns)}) VALUES\n" + ',\n'.join(rows[start:start + self.CHUNK])
+                       + '\nON CONFLICT DO NOTHING;')
+
+
+class Raw(str):
+    """SQL that is already quoted."""
+
+
+def jsonb(value):
+    return Raw(qj(value))
+
+
+def lookup(database, query):
+    return dict(line.split('|', 1) for line in psql(database, query).splitlines() if line)
+
+
+def account_rows(seed, password):
+    owners_since = datetime(2025, 9, 1)
+    rows = Rows()
     for owner in OWNERS:
         user_id = sid(seed, 'owner', owner['key'])
-        rows.append(
-            f"INSERT INTO users(id,username,email,password,role,is_email_verified,is_active,created_at) VALUES "
-            f"({q(user_id)},{q(OWNER_USERNAME_PREFIX + owner['key'])},{q('seed.owner' + owner['key'] + '@checkinn.test')},"
-            f"{q(password_hash)},'OWNER',true,true,now()) ON CONFLICT (id) DO NOTHING;")
-        rows.append(
-            f"INSERT INTO user_profiles(id,full_name,gender,birth_date,phone,address,country,user_id) VALUES "
-            f"({q(sid(seed, 'owner-profile', owner['key']))},{q(owner['name'])},{q(owner['gender'])},{q(owner['birth'])},"
-            f"{q(owner['phone'])},{q(owner['address'])},'Việt Nam',{q(user_id)}) ON CONFLICT (id) DO NOTHING;")
-    return rows
+        rows.add('users', id=user_id, username=OWNER_USERNAME_PREFIX + owner['key'],
+                 email=f"seed.owner{owner['key']}@checkinn.test", password=password, role='OWNER',
+                 is_email_verified=True, is_active=True, created_at=owners_since.isoformat())
+        rows.add('user_profiles', id=sid(seed, 'owner-profile', owner['key']), full_name=owner['name'],
+                 gender=owner['gender'], birth_date=owner['birth'], phone=owner['phone'], address=owner['address'],
+                 country='Việt Nam', user_id=user_id)
+    for index, name in enumerate(CATALOG['guests']):
+        user_id, username = sid(seed, 'guest', index), f'{GUEST_USERNAME_PREFIX}{index + 1:02d}'
+        rows.add('users', id=user_id, username=username, email=f'{username}@example.invalid', password='!seed-no-login',
+                 role='CUSTOMER', is_email_verified=True, is_active=True, created_at=owners_since.isoformat())
+        rows.add('user_profiles', id=sid(seed, 'guest-profile', index), full_name=name, gender=None, birth_date=None,
+                 phone=None, address=None, country='Việt Nam', user_id=user_id)
+    return list(rows.sql())
 
 
 def reference_rows(seed, admin_id):
-    rows = []
+    rows = Rows()
     for code, label in AMENITY_CATALOG:
-        rows.append(
-            f"INSERT INTO amenity_catalog(code,label,description,active,created_by,updated_by) VALUES "
-            f"({q(code)},{q(label)},NULL,true,{q(admin_id)},{q(admin_id)}) ON CONFLICT (code) DO NOTHING;")
+        rows.add('amenity_catalog', code=code, label=label, active=True, created_by=admin_id, updated_by=admin_id)
     for name in AMENITY_GROUPS:
-        rows.append(f"INSERT INTO amenity_category_types(id,name) SELECT {q(sid(seed, 'amenity-type', name))},{q(name)} "
-                    f"WHERE NOT EXISTS (SELECT 1 FROM amenity_category_types WHERE name={q(name)});")
+        rows.add('amenity_category_types', id=sid(seed, 'amenity-type', name), name=name)
     for name in POLICY_CATEGORIES:
-        rows.append(f"INSERT INTO policy_category_types(id,name) SELECT {q(sid(seed, 'policy-type', name))},{q(name)} "
-                    f"WHERE NOT EXISTS (SELECT 1 FROM policy_category_types WHERE name={q(name)});")
-    return rows
+        rows.add('policy_category_types', id=sid(seed, 'policy-type', name), name=name)
+    return list(rows.sql())
 
 
-def hotel_rows(seed, admin_id, base_time):
-    rows, photo_cursor, room_photo_cursor = [], 0, 0
-    city_counts = {}
-    for index, (owner_key, name, kind, stars, city, street, lat, lng, amenities, description, plan) in enumerate(HOTELS):
-        hotel_id = sid(seed, 'hotel', index)
-        owner_id = sid(seed, 'owner', owner_key)
-        created = base_time + timedelta(hours=index)
-        requested = created + timedelta(minutes=20)
-        reviewed = created + timedelta(hours=2)
-        city_counts[city] = city_counts.get(city, 0) + 1
-        address = {'street': street, 'city': city, 'country': 'Việt Nam', 'latitude': lat, 'longitude': lng,
-                   'coordinateSource': 'OWNER_PROVIDED'}
-        docs = f'seed/hotel-documents/{hotel_id}'
-        rows.append(
-            "INSERT INTO hotels(id,owner_id,city_id,name,description,accommodation_type,revision,star_rating,address,"
-            "contact_email,contact_phone,business_license_number,tax_id,operation_license_number,owner_identity_number,"
-            "business_license_file_path,operation_license_file_path,owner_identity_front_path,owner_identity_back_path,"
-            "is_active,approved_status,created_at,updated_at) "
-            f"SELECT {q(hotel_id)},{q(owner_id)},c.id,{q(name)},{q(description)},{q(kind)},0,{stars},{qj(address)},"
-            f"{q(f'booking{index + 1}@seed-hotels.checkinn.test')},{q(f'02363{index:06d}')},{q(f'SEED-BL-{index + 1:04d}')},"
-            f"{q(f'03{index + 1:08d}')},{q(f'SEED-OL-{index + 1:04d}')},{q(f'0790{owner_key}{index:07d}')},"
-            f"{q(docs + '/business-license.pdf')},{q(docs + '/operation-license.pdf')},{q(docs + '/identity-front.jpg')},"
-            f"{q(docs + '/identity-back.jpg')},true,'APPROVED',{q(created.isoformat())},{q(reviewed.isoformat())} "
-            f"FROM cities c WHERE c.name={q(city)} ON CONFLICT (id) DO NOTHING;")
+def room_amenities(hotel_name, room_index):
+    fix = ROOM_CORRECTIONS.get(hotel_name, dict(remove=[], add={}))
+    names = [name for name in ROOM_AMENITIES[:6 + room_index * 2] if name not in fix['remove']]
+    return names + [name for name in fix['add'].get(room_index, []) if name not in names]
 
-        for order in range(5):
-            photo = HOTEL_PHOTOS[photo_cursor % len(HOTEL_PHOTOS)]
-            photo_cursor += 1
-            rows.append(
-                "INSERT INTO media_assets(id,target_id,target_type,url,is_thumbnail,sort_order,created_at,updated_at) VALUES "
-                f"({q(sid(seed, 'hotel-photo', index, order))},{q(hotel_id)},'HOTEL',{q(UNSPLASH.format(photo))},"
-                f"{q(order == 0)},{order},{q(created.isoformat())},{q(created.isoformat())}) ON CONFLICT (id) DO NOTHING;")
 
-        for group, items in AMENITY_GROUPS.items():
-            chosen = [(title, codes) for title, codes in items if title in amenities]
-            if not chosen:
+def core_hotels(base_time):
+    """The ten hotels of this file, in the shape of seed-data/hotels.json. Their key is their position."""
+    reviews = {entry['name']: entry for entry in CATALOG['existing']}
+    hotel_photo, room_photo = 0, 0
+    for index, (owner, name, kind, stars, city, street, lat, lng, titles, description, plan) in enumerate(HOTELS):
+        photos = [HOTEL_PHOTOS[(hotel_photo + n) % len(HOTEL_PHOTOS)] for n in range(5)]
+        hotel_photo += 5
+        policies = dict(POLICY_TEXT)
+        if kind == 'VILLA':
+            policies['Thú cưng'] = 'Cho phép thú cưng nhỏ dưới 10 kg, phụ thu 200.000đ/đêm.'
+        rooms = []
+        for room_index, (room, price, adults, children, bed, size, breakfast, breakfasts, total) in enumerate(ROOM_PLANS[plan]):
+            rooms.append(dict(
+                name=room, basePrice=price, adults=adults, children=children, bedType=bed, roomSize=size,
+                breakfastQuantity=breakfasts if breakfast else 0, totalRooms=total,
+                amenities=room_amenities(name, room_index),
+                description=(f'{room} rộng {size} m², {bed}, tối đa {adults} người lớn'
+                             + (f' và {children} trẻ em' if children else '') + '.'
+                             + (' Đã bao gồm bữa sáng.' if breakfast else ' Không bao gồm bữa sáng.')),
+                photos=[UNSPLASH.format(ROOM_PHOTOS[(room_photo + n) % len(ROOM_PHOTOS)]) for n in range(2)]))
+            room_photo += 2
+        faqs = [dict(question=question, answer=NO_PARKING_ANSWER
+                     if question == PARKING_QUESTION and 'Bãi đỗ xe miễn phí' not in titles else answer)
+                for question, answer in QUESTIONS]
+        yield dict(
+            key=index, number=index + 1, owner=owner, name=name, type=kind, stars=stars, city=city, street=street,
+            latitude=lat, longitude=lng, phone=f'02363{index:06d}', description=description,
+            createdAt=(base_time + timedelta(hours=index)).isoformat(),
+            amenities={group: [title for title, _ in items if title in titles] for group, items in AMENITY_GROUPS.items()},
+            photos=[reviews[name]['cover'], *(UNSPLASH.format(photo) for photo in photos[1:])],
+            originalCover=UNSPLASH.format(photos[0]), policies=policies, faqs=faqs, rooms=rooms,
+            reviews=reviews[name]['reviews'])
+
+
+def all_hotels():
+    core = list(core_hotels(datetime(2026, 11, 1, 8, 0, tzinfo=timezone.utc)))
+    return core + [dict(hotel, number=len(core) + position, owner=str(hotel['owner']))
+                   for position, hotel in enumerate(CATALOG['hotels'], start=1)]
+
+
+def documents():
+    return dict(business_license_file_path=f'{DOCUMENT_PREFIX}/business-license.jpg',
+                operation_license_file_path=f'{DOCUMENT_PREFIX}/operation-license.jpg',
+                owner_identity_front_path=f'{DOCUMENT_PREFIX}/identity-front.jpg',
+                owner_identity_back_path=f'{DOCUMENT_PREFIX}/identity-back.jpg')
+
+
+def photo_rows(rows, target_id, target_type, id_parts, urls, created):
+    for order, url in enumerate(urls):
+        rows.add('media_assets', id=sid(*id_parts, order), target_id=target_id, target_type=target_type, url=url,
+                 is_thumbnail=order == 0, sort_order=order, created_at=created, updated_at=created)
+
+
+def hotel_rows(seed, admin_id, hotels, city_ids, policy_ids):
+    rows = Rows()
+    codes = {title: found for items in AMENITY_GROUPS.values() for title, found in items}
+    for hotel in hotels:
+        key, number = hotel['key'], hotel['number']
+        hotel_id, owner_id = sid(seed, 'hotel', key), sid(seed, 'owner', hotel['owner'])
+        start = datetime.fromisoformat(hotel['createdAt'])
+        created = start.isoformat()
+        requested, reviewed = (start + timedelta(minutes=20)).isoformat(), (start + timedelta(hours=2)).isoformat()
+        rows.add('hotels', id=hotel_id, owner_id=owner_id, city_id=city_ids[hotel['city']], name=hotel['name'],
+                 description=hotel['description'], accommodation_type=hotel['type'], revision=0, star_rating=hotel['stars'],
+                 address=jsonb({'street': hotel['street'], 'city': hotel['city'], 'country': 'Việt Nam',
+                                'latitude': hotel['latitude'], 'longitude': hotel['longitude'],
+                                'coordinateSource': 'OWNER_PROVIDED'}),
+                 contact_email=f'booking{number}@seed-hotels.checkinn.test', contact_phone=hotel['phone'],
+                 business_license_number=f'SEED-BL-{number:04d}', tax_id=f'03{number:08d}',
+                 operation_license_number=f'SEED-OL-{number:04d}',
+                 owner_identity_number=f"000{int(hotel['owner']):02d}{number:07d}", **documents(),
+                 is_active=True, approved_status='APPROVED', created_at=created, updated_at=reviewed)
+        photo_rows(rows, hotel_id, 'HOTEL', (seed, 'hotel-photo', key), hotel['photos'], created)
+
+        for group, titles in hotel['amenities'].items():
+            if not titles:
                 continue
-            category_id = sid(seed, 'amenity-category', index, group)
-            rows.append(
-                "INSERT INTO hotel_amenity_categories(id,hotel_id,title,is_active,created_at,updated_at) VALUES "
-                f"({q(category_id)},{q(hotel_id)},{q(group)},true,{q(created.isoformat())},{q(created.isoformat())}) "
-                "ON CONFLICT (id) DO NOTHING;")
-            for title, codes in chosen:
-                amenity_id = sid(seed, 'amenity', index, title)
-                request_id = sid(seed, 'amenity-request', index, title)
-                rows.append(
-                    "INSERT INTO hotel_amenities(id,category_id,title,is_active,created_at) VALUES "
-                    f"({q(amenity_id)},{q(category_id)},{q(title)},true,{q(created.isoformat())}) ON CONFLICT (id) DO NOTHING;")
-                rows.append(
-                    "INSERT INTO amenity_mapping_requests(id,hotel_id,amenity_id,title_snapshot,requested_by,requested_at,note,"
-                    "status,reviewed_by,reviewed_at,review_reason) VALUES "
-                    f"({q(request_id)},{q(hotel_id)},{q(amenity_id)},{q(title)},{q(owner_id)},{q(requested.isoformat())},"
-                    f"{q('Tiện nghi có sẵn tại khách sạn')},'APPROVED',{q(admin_id)},{q(reviewed.isoformat())},"
-                    f"{q('Đã xác minh khi duyệt hồ sơ khách sạn')}) ON CONFLICT (id) DO NOTHING;")
-                for code in codes:
-                    rows.append(f"INSERT INTO amenity_mapping_request_codes(request_id,code) SELECT {q(request_id)},{q(code)} "
-                                f"WHERE NOT EXISTS (SELECT 1 FROM amenity_mapping_request_codes WHERE request_id={q(request_id)} AND code={q(code)});")
+            category_id = sid(seed, 'amenity-category', key, group)
+            rows.add('hotel_amenity_categories', id=category_id, hotel_id=hotel_id, title=group, is_active=True,
+                     created_at=created, updated_at=created)
+            for title in titles:
+                amenity_id, request_id = sid(seed, 'amenity', key, title), sid(seed, 'amenity-request', key, title)
+                rows.add('hotel_amenities', id=amenity_id, category_id=category_id, title=title, is_active=True,
+                         created_at=created)
+                if not codes[title]:
+                    continue
+                rows.add('amenity_mapping_requests', id=request_id, hotel_id=hotel_id, amenity_id=amenity_id,
+                         title_snapshot=title, requested_by=owner_id, requested_at=requested,
+                         note='Tiện nghi có sẵn tại khách sạn', status='APPROVED', reviewed_by=admin_id,
+                         reviewed_at=reviewed, review_reason='Đã xác minh khi duyệt hồ sơ khách sạn')
+                for code in codes[title]:
+                    rows.add('amenity_mapping_request_codes', request_id=request_id, code=code)
                 # Revision 2 mirrors one proposal plus one review through the API.
-                rows.append(
-                    "INSERT INTO amenity_mapping_states(amenity_id,hotel_id,revision,latest_request_id,approved_request_id) VALUES "
-                    f"({q(amenity_id)},{q(hotel_id)},2,{q(request_id)},{q(request_id)}) ON CONFLICT DO NOTHING;")
+                rows.add('amenity_mapping_states', amenity_id=amenity_id, hotel_id=hotel_id, revision=2,
+                         latest_request_id=request_id, approved_request_id=request_id)
 
-        for order, category in enumerate(POLICY_CATEGORIES):
-            text = POLICY_TEXT[category]
-            if category == 'Thú cưng' and 'VILLA' == kind:
-                text = 'Cho phép thú cưng nhỏ dưới 10 kg, phụ thu 200.000đ/đêm.'
-            rows.append(
-                "INSERT INTO hotel_policies(id,hotel_id,category_id,content,is_active,created_at,updated_at) "
-                f"SELECT {q(sid(seed, 'policy', index, category))},{q(hotel_id)},p.id,{q(text)},true,"
-                f"{q(created.isoformat())},{q(created.isoformat())} FROM policy_category_types p WHERE p.name={q(category)} "
-                "ORDER BY p.id LIMIT 1 ON CONFLICT (id) DO NOTHING;")
+        for category, content in hotel['policies'].items():
+            rows.add('hotel_policies', id=sid(seed, 'policy', key, category), hotel_id=hotel_id,
+                     category_id=policy_ids[category], content=content, is_active=True, created_at=created, updated_at=created)
+        for order, faq in enumerate(hotel['faqs']):
+            rows.add('hotel_questions', id=sid(seed, 'question', key, order), hotel_id=hotel_id, question=faq['question'],
+                     answer=faq['answer'], is_active=True, created_at=created, updated_at=created)
 
-        for order, (question, answer) in enumerate(QUESTIONS):
-            rows.append(
-                "INSERT INTO hotel_questions(id,hotel_id,question,answer,is_active,created_at,updated_at) VALUES "
-                f"({q(sid(seed, 'question', index, order))},{q(hotel_id)},{q(question)},{q(answer)},true,"
-                f"{q(created.isoformat())},{q(created.isoformat())}) ON CONFLICT (id) DO NOTHING;")
-
-        for room_index, (room_name, price, adults, children, bed, size, breakfast, breakfast_qty, total) in enumerate(ROOM_PLANS[plan]):
-            room_id = sid(seed, 'room', index, room_index)
-            request_id = sid(seed, 'inventory-request', index, room_index)
-            capacity = {'adults': adults, 'children': children, 'bedType': bed, 'roomSize': size,
-                        'breakfastIncluded': breakfast, 'breakfastQuantity': breakfast_qty}
-            room_amenities = ROOM_AMENITIES[:6 + room_index * 2]
-            room_description = (f'{room_name} rộng {size} m², {bed}, tối đa {adults} người lớn'
-                                + (f' và {children} trẻ em' if children else '') + '.'
-                                + (' Đã bao gồm bữa sáng.' if breakfast else ' Không bao gồm bữa sáng.'))
-            rows.append(
-                "INSERT INTO room_types(id,hotel_id,name,description,base_price,capacity,amenities,is_active,total_rooms,"
-                "created_at,updated_at) VALUES "
-                f"({q(room_id)},{q(hotel_id)},{q(room_name)},{q(room_description)},{price},{qj(capacity)},"
-                f"{qj(room_amenities)},true,{total},{q(created.isoformat())},{q(created.isoformat())}) ON CONFLICT (id) DO NOTHING;")
-            rows.append(
-                "INSERT INTO room_inventory_review_requests(id,room_id,hotel_id,previous_quantity,proposed_quantity,source,"
-                "requested_by,requested_at,status,reviewed_by,reviewed_at,review_reason) VALUES "
-                f"({q(request_id)},{q(room_id)},{q(hotel_id)},NULL,{total},{q(SEED_SOURCE)},{q(owner_id)},"
-                f"{q(requested.isoformat())},'APPROVED',{q(admin_id)},{q(reviewed.isoformat())},"
-                f"{q('Số phòng khớp hồ sơ đăng ký')}) ON CONFLICT (id) DO NOTHING;")
+        for order, room in enumerate(hotel['rooms']):
+            room_id, request_id = sid(seed, 'room', key, order), sid(seed, 'inventory-request', key, order)
+            rows.add('room_types', id=room_id, hotel_id=hotel_id, name=room['name'], description=room['description'],
+                     base_price=room['basePrice'],
+                     capacity=jsonb({'adults': room['adults'], 'children': room['children'], 'bedType': room['bedType'],
+                                     'roomSize': room['roomSize'], 'breakfastIncluded': room['breakfastQuantity'] > 0,
+                                     'breakfastQuantity': room['breakfastQuantity']}),
+                     amenities=jsonb(room['amenities']), is_active=True, total_rooms=room['totalRooms'],
+                     created_at=created, updated_at=created)
+            rows.add('room_inventory_review_requests', id=request_id, room_id=room_id, hotel_id=hotel_id,
+                     previous_quantity=None, proposed_quantity=room['totalRooms'], source=SEED_SOURCE, requested_by=owner_id,
+                     requested_at=requested, status='APPROVED', reviewed_by=admin_id, reviewed_at=reviewed,
+                     review_reason='Số phòng khớp hồ sơ đăng ký')
             # hasEffectiveInventoryApproval requires revision >= 2 (one proposal plus one review).
-            rows.append(
-                "INSERT INTO room_inventory_review_states(room_id,revision,latest_request_id,approved_request_id) VALUES "
-                f"({q(room_id)},2,{q(request_id)},{q(request_id)}) ON CONFLICT (room_id) DO NOTHING;")
-            for order in range(2):
-                photo = ROOM_PHOTOS[room_photo_cursor % len(ROOM_PHOTOS)]
-                room_photo_cursor += 1
-                rows.append(
-                    "INSERT INTO media_assets(id,target_id,target_type,url,is_thumbnail,sort_order,created_at,updated_at) VALUES "
-                    f"({q(sid(seed, 'room-photo', index, room_index, order))},{q(room_id)},'ROOM_TYPE',"
-                    f"{q(UNSPLASH.format(photo))},{q(order == 0)},{order},{q(created.isoformat())},{q(created.isoformat())}) "
-                    "ON CONFLICT (id) DO NOTHING;")
-    return rows, city_counts
+            rows.add('room_inventory_review_states', room_id=room_id, revision=2, latest_request_id=request_id,
+                     approved_request_id=request_id)
+            photo_rows(rows, room_id, 'ROOM_TYPE', (seed, 'room-photo', key, order), room['photos'], created)
+
+        for review in hotel['reviews']:
+            # A guest reviews a hotel once, so the pair identifies the review.
+            review_id = sid(seed, 'review', key, review['guest'])
+            rows.add('hotel_reviews', id=review_id, hotel_id=hotel_id, guest_id=sid(seed, 'guest', review['guest']),
+                     booking_id=None, rating=review['rating'], staff_rating=review['staff'],
+                     amenities_rating=review['amenities'], cleanliness_rating=review['cleanliness'],
+                     comfort_rating=review['comfort'], value_for_money_rating=review['valueForMoney'],
+                     location_rating=review['location'], title=review['title'], content=review['content'],
+                     helpful_count=0, unhelpful_count=0, status='PUBLISHED', created_at=review['createdAt'],
+                     updated_at=review['createdAt'])
+            if 'reply' in review:
+                rows.add('review_responses', id=sid(seed, 'review-reply', key, review['guest']), review_id=review_id,
+                         owner_id=owner_id, content=review['reply']['content'], created_at=review['reply']['createdAt'],
+                         updated_at=review['reply']['createdAt'])
+    return list(rows.sql())
 
 
-def adjust_counts(city_counts, sign):
+def correction_rows(seed, hotels):
+    """Brings hotels seeded by the first version of this script in line; text edited since then is left alone."""
     rows = []
-    for city, count in city_counts.items():
-        rows.append(f"UPDATE cities SET hotel_count=GREATEST(hotel_count{sign}{count},0) WHERE name={q(city)};")
-        rows.append(f"UPDATE provinces SET hotel_count=GREATEST(hotel_count{sign}{count},0) "
-                    f"WHERE id=(SELECT parent_id FROM cities WHERE name={q(city)});")
+    for hotel in (h for h in hotels if 'originalCover' in h):
+        key, hotel_id = hotel['key'], sid(seed, 'hotel', hotel['key'])
+        rows.append(f"UPDATE media_assets SET url={q(hotel['photos'][0])} WHERE id={q(sid(seed, 'hotel-photo', key, 0))} "
+                    f"AND url={q(hotel['originalCover'])};")
+        rows.append(f"UPDATE hotel_questions SET answer={q(hotel['faqs'][0]['answer'])} "
+                    f"WHERE id={q(sid(seed, 'question', key, 0))} AND answer={q(QUESTIONS[0][1])};")
+        assignments = ','.join(f'{column}={q(path)}' for column, path in documents().items())
+        rows.append(f"UPDATE hotels SET {assignments} WHERE id={q(hotel_id)} "
+                    f"AND business_license_file_path={q(f'seed/hotel-documents/{hotel_id}/business-license.pdf')};")
+        for order, room in enumerate(hotel['rooms']):
+            original = ROOM_AMENITIES[:6 + order * 2]
+            if room['amenities'] != original:
+                rows.append(f"UPDATE room_types SET amenities={qj(room['amenities'])} "
+                            f"WHERE id={q(sid(seed, 'room', key, order))} AND amenities={qj(original)};")
     return rows
 
 
-def purge(seed):
-    hotel_ids = ','.join(q(sid(seed, 'hotel', i)) for i in range(len(HOTELS)))
-    existing = psql('checkinn_hotel', f"SELECT c.name, count(*) FROM hotels h JOIN cities c ON c.id=h.city_id "
-                                      f"WHERE h.id IN ({hotel_ids}) GROUP BY c.name;")
-    counts = {line.split('|')[0]: int(line.split('|')[1]) for line in existing.splitlines() if line}
+def refresh_counts(cities):
+    """No service maintains hotel_count, so it is set from the public hotels instead of being incremented."""
+    names = ','.join(map(q, sorted(cities)))
+    return [f"UPDATE cities c SET hotel_count=(SELECT count(*) FROM hotels h WHERE h.city_id=c.id AND h.is_active "
+            f"AND h.approved_status='APPROVED') WHERE c.name IN ({names});",
+            f"UPDATE provinces p SET hotel_count=(SELECT coalesce(sum(c.hotel_count),0) FROM cities c WHERE c.parent_id=p.id) "
+            f"WHERE p.id IN (SELECT parent_id FROM cities WHERE name IN ({names}));"]
+
+
+def id_list(ids):
+    return ','.join(map(q, ids))
+
+
+def purge(seed, hotels):
+    hotel_ids = id_list(sid(seed, 'hotel', hotel['key']) for hotel in hotels)
+    removed = psql('checkinn_hotel', f'SELECT count(*) FROM hotels WHERE id IN ({hotel_ids});')
     rooms = f"SELECT id FROM room_types WHERE hotel_id IN ({hotel_ids})"
     amenities = (f"SELECT a.id FROM hotel_amenities a JOIN hotel_amenity_categories c ON c.id=a.category_id "
                  f"WHERE c.hotel_id IN ({hotel_ids})")
     psql('checkinn_hotel', '\n'.join([
+        f"DELETE FROM hotel_reviews WHERE hotel_id IN ({hotel_ids});",
         f"DELETE FROM room_inventory_review_states WHERE room_id IN ({rooms});",
         f"DELETE FROM room_inventory_review_requests WHERE hotel_id IN ({hotel_ids});",
         f"DELETE FROM room_availability WHERE room_type_id IN ({rooms});",
@@ -402,12 +524,38 @@ def purge(seed):
         f"DELETE FROM hotel_policies WHERE hotel_id IN ({hotel_ids});",
         f"DELETE FROM hotel_questions WHERE hotel_id IN ({hotel_ids});",
         f"DELETE FROM hotels WHERE id IN ({hotel_ids});",
-        *adjust_counts(counts, '-'),
+        *refresh_counts({hotel['city'] for hotel in hotels}),
     ]))
-    owner_ids = ','.join(q(sid(seed, 'owner', o['key'])) for o in OWNERS)
-    psql('checkinn_user', f"DELETE FROM user_profiles WHERE user_id IN ({owner_ids});\n"
-                          f"DELETE FROM users WHERE id IN ({owner_ids}) AND username LIKE '{OWNER_USERNAME_PREFIX}%';")
-    print(f'Removed seeded hotels: {sum(counts.values())}; owners: {len(OWNERS)}')
+    user_ids = id_list([*(sid(seed, 'owner', owner['key']) for owner in OWNERS),
+                        *(sid(seed, 'guest', index) for index in range(len(CATALOG['guests'])))])
+    psql('checkinn_user', f"DELETE FROM user_profiles WHERE user_id IN ({user_ids});\n"
+                          f"DELETE FROM users WHERE id IN ({user_ids}) AND (username LIKE '{OWNER_USERNAME_PREFIX}%' "
+                          f"OR username LIKE '{GUEST_USERNAME_PREFIX}%');")
+    print(f"Removed seeded hotels: {removed}; owners: {len(OWNERS)}; guests: {len(CATALOG['guests'])}")
+
+
+def upload_documents():
+    # The storage key stays inside the media-service container: it is read there and passed to curl on a descriptor.
+    script = ('curl -sS -o /dev/null -w "%{http_code}" -X POST -H "Content-Type: image/jpeg" -H "x-upsert: true" '
+              '-H @/dev/fd/3 --data-binary @- "${SUPABASE_URL%/}/storage/v1/object/$SUPABASE_PRIVATE_BUCKET/$1" 3<<KEY\n'
+              'Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY\nKEY\n')
+    for path in documents().values():
+        result = subprocess.run(['docker', 'exec', '-i', 'checkinn-media-service-1', 'sh', '-c', script, 'sh', path],
+                                input=(DOCUMENTS / Path(path).name).read_bytes(), capture_output=True, timeout=60)
+        if result.returncode or result.stdout.strip() != b'200':
+            raise RuntimeError(f'Upload of {Path(path).name} failed (HTTP {result.stdout.decode()[:3]})')
+    print(f'Uploaded sample documents: {len(documents())}')
+
+
+def seeded_password(seed):
+    """The stored hash of an owner seeded earlier, or a new hash when there is none."""
+    stored = psql('checkinn_user', f"SELECT password FROM users WHERE id={q(sid(seed, 'owner', OWNERS[0]['key']))};")
+    if stored:
+        return stored
+    password = os.environ.get('SEED_OWNER_PASSWORD') or getpass.getpass('Password for seeded owner accounts: ')
+    if len(password) < 8:
+        raise RuntimeError('Use an owner password of at least 8 characters')
+    return bcrypt_hash(password)
 
 
 def main():
@@ -415,44 +563,49 @@ def main():
     parser.add_argument('--seed', default='checkinn-demo-hotels-v1')
     parser.add_argument('--purge', action='store_true')
     parser.add_argument('--supabase', action='store_true', help='use the hosted databases of docker/.env')
+    parser.add_argument('--documents', action='store_true', help='only upload the sample documents (with --supabase)')
     args = parser.parse_args()
     global HOSTED
     HOSTED = args.supabase
+    if args.documents:
+        if not HOSTED or args.purge:
+            parser.error('--documents needs --supabase and no --purge: the test stack has no document storage')
+        upload_documents()
+        return
     if not HOSTED:
         verify_isolated()
+    hotels = all_hotels()
     if args.purge:
-        purge(args.seed)
+        purge(args.seed, hotels)
         return
 
     admin_id = psql('checkinn_user', "SELECT id FROM users WHERE role='ADMIN' AND is_active ORDER BY created_at LIMIT 1;")
     if not admin_id:
         raise RuntimeError('An active ADMIN user is required as the reviewer of seeded approvals')
     uuid.UUID(admin_id)
-    missing = psql('checkinn_hotel', 'SELECT string_agg(n, \', \') FROM (VALUES '
-                   + ','.join(f'({q(h[4])})' for h in HOTELS) + ') v(n) WHERE NOT EXISTS (SELECT 1 FROM cities WHERE name=n);')
+    city_ids = lookup('checkinn_hotel', 'SELECT name, id FROM cities;')
+    missing = sorted({hotel['city'] for hotel in hotels} - city_ids.keys())
     if missing:
-        raise RuntimeError('Cities missing from checkinn_hotel; run init-test-canonical.py first: ' + missing)
+        raise RuntimeError('Cities missing from checkinn_hotel; run init-test-canonical.py first: ' + ', '.join(missing))
 
-    already = psql('checkinn_hotel', f"SELECT count(*) FROM hotels WHERE id={q(sid(args.seed, 'hotel', 0))};") == '1'
-    password = os.environ.get('SEED_OWNER_PASSWORD') or getpass.getpass('Password for seeded owner accounts: ')
-    if len(password) < 8:
-        raise RuntimeError('Use an owner password of at least 8 characters')
-    psql('checkinn_user', '\n'.join(owner_rows(args.seed, bcrypt_hash(password))))
+    psql('checkinn_user', '\n'.join(account_rows(args.seed, seeded_password(args.seed))))
+    psql('checkinn_hotel', '\n'.join(reference_rows(args.seed, admin_id)))
+    policy_ids = lookup('checkinn_hotel', 'SELECT name, id FROM policy_category_types;')
+    hotel_ids = {sid(args.seed, 'hotel', hotel['key']): hotel for hotel in hotels}
+    present = set(psql('checkinn_hotel', f'SELECT id FROM hotels WHERE id IN ({id_list(hotel_ids)});').splitlines())
+    psql('checkinn_hotel', '\n'.join(hotel_rows(args.seed, admin_id, hotels, city_ids, policy_ids)
+                                     + correction_rows(args.seed, hotels) + refresh_counts({hotel['city'] for hotel in hotels})))
 
-    base_time = datetime(2026, 11, 1, 8, 0, tzinfo=timezone.utc)
-    rows, city_counts = hotel_rows(args.seed, admin_id, base_time)
-    psql('checkinn_hotel', '\n'.join(reference_rows(args.seed, admin_id) + rows
-                                     + ([] if already else adjust_counts(city_counts, '+'))))
-
-    hotel_ids = ','.join(q(sid(args.seed, 'hotel', i)) for i in range(len(HOTELS)))
+    ids = id_list(hotel_ids)
     summary = psql('checkinn_hotel',
-                   f"SELECT (SELECT count(*) FROM hotels WHERE id IN ({hotel_ids})),"
-                   f"(SELECT count(*) FROM room_types WHERE hotel_id IN ({hotel_ids})),"
-                   f"(SELECT count(*) FROM media_assets WHERE target_id IN ({hotel_ids}) OR target_id IN "
-                   f"(SELECT id FROM room_types WHERE hotel_id IN ({hotel_ids})));")
-    hotels, rooms, photos = summary.split('|')
-    print(f'Seeded owners: {len(OWNERS)} ({OWNER_USERNAME_PREFIX}1..{len(OWNERS)}); hotels: {hotels}; '
-          f'room types: {rooms}; photos: {photos}')
+                   f"SELECT (SELECT count(*) FROM hotels WHERE id IN ({ids})),"
+                   f"(SELECT count(*) FROM room_types WHERE hotel_id IN ({ids})),"
+                   f"(SELECT count(*) FROM media_assets WHERE target_id IN ({ids}) OR target_id IN "
+                   f"(SELECT id FROM room_types WHERE hotel_id IN ({ids}))),"
+                   f"(SELECT count(*) FROM hotel_reviews WHERE hotel_id IN ({ids}));")
+    total, rooms, photos, reviews = summary.split('|')
+    print(f"Seeded owners: {len(OWNERS)}; guests: {len(CATALOG['guests'])}; hotels: {total} ({len(hotels) - len(present)} new); "
+          f'room types: {rooms}; photos: {photos}; reviews: {reviews}')
 
 
 if __name__ == '__main__':

@@ -2882,3 +2882,28 @@ Status 23/12/2026, after following the migration and seed steps above on the Tes
 `order-saga-smoke.py` 6/6 scenarios (95 checks, throwaway VNPay secret), `agent-smoke.py --phase9` pass with a synthetic account; the
 second-account case was skipped. `agent-smoke.py --phase7` with dates passes too: the agent used to refuse the catalog's name-based
 (version 5) UUIDs and answered every hotel search with `INVALID_RESPONSE`; it now accepts all standard UUID versions.
+
+## Demo hotels and reviews (27/12/2026)
+
+`hotel-seed.py` creates 129 public hotels: 25 in each of Hà Nội, Đà Nẵng, Huế, TP. Hồ Chí Minh and Đà Lạt, and one each in Hội An, Nha Trang,
+Phú Quốc and Hạ Long. They come with 328 room types, 1,102 reviews, 15 owners and 60 guests that cannot log in.
+
+```powershell
+python -X utf8 docker/hotel-seed.py                          # test stack
+python -X utf8 docker/hotel-seed.py --purge                  # removes the seeded hotels and accounts, and everything attached to those hotels
+python -X utf8 docker/hotel-seed.py --supabase --documents   # uploads the four sample documents; media-service must be running
+python -X utf8 docker/hotel-seed.py --supabase               # hosted databases
+```
+
+- **All of it is sample data.** Names and house numbers are invented; streets are real, and a few coordinates are only
+  approximate. 509 reviews were written one by one, the other 593 were
+  combined from a list of sentences that fit the hotel's amenities. Reviews have no booking id. Say so wherever the data is evaluated.
+- The data is in `seed-data/hotels.json`. A second run changes nothing. Editing the JSON does not change rows that already exist: purge first,
+  which also deletes real reviews of the seeded hotels.
+- Photos are links to Unsplash and Pexels. The four verification documents are drawings marked "MẪU", shared by all seeded hotels.
+- The search index picks the hotels up within five minutes. On the test stack that run took about 50 seconds.
+- The smoke fixtures (`Test fixture hotel`, `vnpay-smoke-fixture-hotel` and similar) stay on the test database because smoke scripts use
+  them. Leave them out when evaluating search.
+
+`search-offers-smoke.py`, `search-pagination-smoke.py` and `location-search-smoke.py` failed on 27/12/2026. The likely cause is that their
+fixtures have no approved room inventory, which dated searches have required since 17/11/2026.
