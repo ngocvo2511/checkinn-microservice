@@ -168,6 +168,7 @@ public final class ExtractionValidator {
      */
     public static List<String> unusedWishes(HybridExtraction.Draft draft, String maskedUtterance) {
         if (draft.unsupported().stream().anyMatch(u -> u.category() == HybridExtraction.UnsupportedCategory.EXISTING_BOOKING)) return List.of();
+        draft = withHotelAttributes(draft, hotelAttributes(maskedUtterance));
         String sentence = normalize(maskedUtterance);
         var items = draft.unsupported().stream().filter(u -> {
             String span = normalize(u.span());
@@ -175,6 +176,40 @@ public final class ExtractionValidator {
                     && (u.category() != HybridExtraction.UnsupportedCategory.DISTANCE || DISTANCE_RELATION.matcher(span).find());
         }).toList();
         return wishes(withoutGenericTypes(draft), items, maskedUtterance).stream().map(u -> u.span().strip()).distinct().toList();
+    }
+    /**
+     * Words that always describe the hotel ({@code hotelAttributes}) and are asked for in this sentence. The model sometimes takes
+     * "cho mang theo thú cưng" for the purpose of the trip (OTHER), which is ignored, or leaves it out.
+     */
+    static List<String> hotelAttributes(String maskedUtterance) {
+        String text = comparable(maskedUtterance);
+        return NluVocabulary.REVIEWED.hotelAttributes().stream().filter(attribute -> {
+            String phrase = PriceExpressions.accented(text) ? attribute : normalize(attribute);
+            for (int at = text.indexOf(phrase); at >= 0; at = text.indexOf(phrase, at + 1))
+                if (wholeWords(text, at, at + phrase.length()) && !refusedNear(text.substring(0, at))) return true;
+            return false;
+        }).toList();
+    }
+    /** "không mang theo thú cưng", "ko cần chỗ cho thú cưng": the guest does not ask for it. */
+    private static boolean refusedNear(String before) {
+        String clause = before.substring(Math.max(Math.max(before.lastIndexOf(','), before.lastIndexOf('.')), Math.max(before.lastIndexOf('?'), before.lastIndexOf('\n'))) + 1);
+        var words = Collections.list(new StringTokenizer(clause, WORD_SPACE));
+        return words.subList(Math.max(0, words.size() - REFUSAL_REACH), words.size()).stream()
+                .anyMatch(word -> NluVocabulary.REVIEWED.refusalWords().contains((String) word));
+    }
+    private static final int REFUSAL_REACH = 4;
+    private static String comparable(String text) { return java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFC).toLowerCase(Locale.ROOT); }
+    private static boolean holds(String span, String attribute) { return normalize(span).contains(normalize(attribute)); }
+    private static boolean wholeWords(String text, int from, int to) {
+        return (from == 0 || !Character.isLetterOrDigit(text.charAt(from - 1))) && (to == text.length() || !Character.isLetterOrDigit(text.charAt(to)));
+    }
+    /** An OTHER item that names such a word is a property of the hotel, whatever the model called it. */
+    private static HybridExtraction.Draft withHotelAttributes(HybridExtraction.Draft draft, List<String> attributes) {
+        if (attributes.isEmpty()) return draft;
+        var items = draft.unsupported().stream().map(u -> u.category() == HybridExtraction.UnsupportedCategory.OTHER
+                && attributes.stream().anyMatch(attribute -> holds(u.span(), attribute))
+                ? new HybridExtraction.Unsupported(u.span(), HybridExtraction.UnsupportedCategory.AMENITY) : u).toList();
+        return new HybridExtraction.Draft(draft.action(), draft.intent(), draft.slots(), draft.stay(), items, draft.accommodationTypes(), draft.amenities(), draft.v4());
     }
     /** "không cần" right before the wish: a refusal word, then only words that may stand between it and what is refused. */
     static boolean endsRefused(String before) {
@@ -219,7 +254,8 @@ public final class ExtractionValidator {
     /** @param preferenceSearch false keeps every outcome as it was before wishes could order a search */
     public static Outcome validate(HybridExtraction.Draft draft, String maskedUtterance, SearchCriteriaState criteria, Clock clock, boolean preferenceSearch) {
         String sentence = normalize(maskedUtterance);
-        draft = withoutGenericTypes(draft);
+        var attributes = hotelAttributes(maskedUtterance);
+        draft = withHotelAttributes(withoutGenericTypes(draft), attributes);
         // Spans first: anything not literally in the sentence makes the whole draft untrustworthy.
         var spans = ReportedSpans.of(draft);
         if (!allWithin(spans, EnumSet.of(ReportedSpans.Source.UNSUPPORTED), sentence)) return Outcome.rejected("SPAN_NOT_IN_SENTENCE");
@@ -336,6 +372,19 @@ public final class ExtractionValidator {
             if (reportedItems.stream().noneMatch(u -> normalize(u.span()).contains(constraint))
                     && catalogPhrases(reported.intent().question() ? reported : draft).stream().noneMatch(p -> normalize(p).contains(constraint))
                     && (!v4 || draft.v4().corrections().stream().noneMatch(c -> normalize(c).contains(constraint)))) return Outcome.rejected("UNREPORTED_CONSTRAINT");
+        }
+        if (!v4Question && !attributes.isEmpty()) {
+            var reportedItems = reported.intent().question() ? reported.unsupported() : unsupportedItems;
+            var catalog = catalogPhrases(reported.intent().question() ? reported : draft);
+            var leftOut = attributes.stream().filter(attribute -> reportedItems.stream().noneMatch(u -> holds(u.span(), attribute))
+                    && catalog.stream().noneMatch(p -> holds(p, attribute))).toList();
+            // The words are a closed list and stand in the sentence, so they may order the search; without that they are asked again.
+            boolean orders = preferenceSearch && v4 && !draft.intent().question() && draft.action() == HybridExtraction.Action.CRITERIA
+                    && draft.v4().target() == null && draft.v4().compare().isEmpty();
+            if (!leftOut.isEmpty() && !orders) return Outcome.rejected("UNREPORTED_CONSTRAINT");
+            var items = new ArrayList<>(unsupportedItems);
+            leftOut.forEach(attribute -> items.add(new HybridExtraction.Unsupported(attribute, HybridExtraction.UnsupportedCategory.AMENITY)));
+            unsupportedItems = List.copyOf(items);
         }
         // Same rule as the regex grammar: generic people are ambiguous; the whole sentence is asked again.
         String numbers = v4 ? PriceText.of(maskedUtterance).numbers() : sentence;

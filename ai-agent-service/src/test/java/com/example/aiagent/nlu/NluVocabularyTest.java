@@ -34,6 +34,7 @@ class NluVocabularyTest {
         assertThat(v.refusalWords()).containsExactly("không", "khong", "ko", "đừng", "chẳng", "bỏ", "khỏi", "tránh");
         assertThat(v.refusalLinks()).containsExactly("cần", "can", "muốn", "muon", "thích", "thich", "phải", "phai", "có", "co", "ở", "o");
         assertThat(v.refusedPositions()).containsExactly("gần", "gan");
+        assertThat(v.hotelAttributes()).containsExactly("thú cưng", "chó mèo");
         assertThat(VietnameseParser.FILLERS).containsExactlyInAnyOrderElementsOf(v.fillers());
         for (var words : List.of(v.fillers(), v.unsupportedCriteria(), v.guestGroups(), v.soloGuests(), v.positionWords(), v.reportedWords(),
                 v.reportedFragments(), v.distanceWords(), v.contactWords(), v.accommodationNouns()))
@@ -47,7 +48,7 @@ class NluVocabularyTest {
 
     /** Every list is checked the same way: without it, or with it empty, the file does not load. */
     @ParameterizedTest @ValueSource(strings = {"destinations", "fillers", "unsupportedCriteria", "guestGroups", "soloGuests", "positionWords", "reportedWords",
-            "reportedFragments", "distanceWords", "contactWords", "accommodationNouns", "ceilingBefore", "ceilingAfter", "ceilingBlockers", "floorWords", "guestCompanions", "refusalWords", "refusalLinks", "refusedPositions"}) void everyListIsRequired(String name) {
+            "reportedFragments", "distanceWords", "contactWords", "accommodationNouns", "ceilingBefore", "ceilingAfter", "ceilingBlockers", "floorWords", "guestCompanions", "refusalWords", "refusalLinks", "refusedPositions", "hotelAttributes"}) void everyListIsRequired(String name) {
         String missing = VALID.replaceFirst(",\"" + name + "\":\\[[^]]*]", ""), empty = VALID.replaceFirst("(\"" + name + "\":)\\[[^]]*]", "$1[]");
         for (String text : List.of(missing, empty)) {
             assertThat(text).isNotEqualTo(VALID);
@@ -58,7 +59,7 @@ class NluVocabularyTest {
             + "\"guestGroups\":[\"vo chong\"],\"soloGuests\":[\"mot minh\"]"
             + ",\"positionWords\":[\"gan\"],\"reportedWords\":[\"be boi\"],\"reportedFragments\":[\"sap xep\"],\"distanceWords\":[\"cach\"],\"contactWords\":[\"sdt\"],\"accommodationNouns\":[\"villa\"]"
             + ",\"ceilingBefore\":[\"cao nhất\"],\"ceilingAfter\":[\"đổ lại\"],\"ceilingBlockers\":[\"diem\"],\"floorWords\":[\"từ\"],\"guestCompanions\":[\"ba mẹ\"]"
-            + ",\"refusalWords\":[\"không\"],\"refusalLinks\":[\"cần\"],\"refusedPositions\":[\"gần\"]}";
+            + ",\"refusalWords\":[\"không\"],\"refusalLinks\":[\"cần\"],\"refusedPositions\":[\"gần\"],\"hotelAttributes\":[\"thú cưng\"]}";
     static InputStream json(String text) { return new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)); }
     @Test void validFileLoads() { assertThat(NluVocabulary.load(json(VALID)).unsupportedCriteria()).containsExactly("ho boi"); }
     @Test void missingFileFails() {

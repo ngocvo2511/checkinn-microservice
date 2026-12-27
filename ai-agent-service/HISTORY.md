@@ -1,3 +1,10 @@
+## Pet wishes no longer lost (2026-12-28)
+
+"tìm khách sạn ở Đà Lạt cho mang theo thú cưng" listed Đà Lạt without a word about pets. The kept criteria held only the city, so the draft had
+the wish as OTHER (trip purpose, ignored) or not at all; the reply itself is not logged. New vocabulary list `hotelAttributes` ("thú cưng", "chó
+mèo", with accents, not after a refusal): such an OTHER item counts as AMENITY; one the model leaves out becomes a wish when preference search is
+on and is asked again otherwise. The prompt is unchanged. 0 Gemini requests, so not yet checked with a live reply.
+
 ## Preference search fix (2026-12-27)
 
 Three faults of preference search (PR #91), found by replaying recorded model output; the flag stays off by default. F1: only AMENITY and DISTANCE
