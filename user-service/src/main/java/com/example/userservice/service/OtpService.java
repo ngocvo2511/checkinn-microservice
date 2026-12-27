@@ -9,6 +9,7 @@ import com.example.userservice.model.OtpIssueLog;
 import com.example.userservice.repository.OtpFailureLogRepository;
 import com.example.userservice.repository.OtpIssueLogRepository;
 import com.example.userservice.repository.OtpRepository;
+import com.example.userservice.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import lombok.extern.slf4j.Slf4j;
@@ -32,6 +33,7 @@ public class OtpService {
     private final RabbitTemplate rabbitTemplate;
     private final OtpIssueLogRepository issueLog;
     private final OtpFailureLogRepository failureLog;
+    private final UserRepository users;
     private final Clock clock;
 
     private static final int OTP_EXPIRY_MINUTES = 10;
@@ -43,26 +45,32 @@ public class OtpService {
 
     @Autowired
     public OtpService(OtpRepository otpRepository, RabbitTemplate rabbitTemplate,
-                      OtpIssueLogRepository issueLog, OtpFailureLogRepository failureLog) {
-        this(otpRepository, rabbitTemplate, issueLog, failureLog, Clock.systemDefaultZone());
+                      OtpIssueLogRepository issueLog, OtpFailureLogRepository failureLog, UserRepository users) {
+        this(otpRepository, rabbitTemplate, issueLog, failureLog, users, Clock.systemDefaultZone());
     }
 
     OtpService(OtpRepository otpRepository, RabbitTemplate rabbitTemplate,
-               OtpIssueLogRepository issueLog, OtpFailureLogRepository failureLog, Clock clock) {
+               OtpIssueLogRepository issueLog, OtpFailureLogRepository failureLog, UserRepository users, Clock clock) {
         this.otpRepository = otpRepository;
         this.rabbitTemplate = rabbitTemplate;
         this.issueLog = issueLog;
         this.failureLog = failureLog;
+        this.users = users;
         this.clock = clock;
     }
 
+    /** Without an account nothing is sent, but the caller gets the same answer and limits, so it cannot tell which emails exist. */
     @Transactional
-    public String generateAndSendOtp(String email) {
+    public void generateAndSendOtp(String email) {
         var now = LocalDateTime.now(clock);
         var emailHash = hash(email);
         issueLog.lockEmail(emailHash);
         enforceIssueLimits(emailHash, now);
         issueLog.save(new OtpIssueLog(emailHash, now));
+        if (!users.existsByEmail(email)) {
+            log.info("[OTP_GENERATE_AND_SEND] No account for this email; nothing sent");
+            return;
+        }
         String otpCode = generateOtp();
 
         // Delete old OTP for this email if exists
@@ -84,7 +92,6 @@ public class OtpService {
         sendOtpViaRabbitMQ(email, otpCode);
 
         log.info("[OTP_GENERATE_AND_SEND] OTP generated and sent to notification service");
-        return otpCode;
     }
 
     // Each cap is measured from the oldest event still in the window, so the caller learns when a slot frees up.

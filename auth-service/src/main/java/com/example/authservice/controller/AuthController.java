@@ -145,7 +145,7 @@ public class AuthController {
             log.info("[FORGOT_PASSWORD] OTP notification request accepted");
             return ResponseEntity.ok(Map.of(
                 "success", true,
-                "message", "Mã xác thực đã được gửi đến email của bạn"
+                "message", "Nếu email đã có tài khoản, mã xác thực sẽ được gửi đến email đó"
             ));
         } catch (Exception e) {
             log.error("[FORGOT_PASSWORD] Forgot password failed - errorType: {}", e.getClass().getSimpleName());
