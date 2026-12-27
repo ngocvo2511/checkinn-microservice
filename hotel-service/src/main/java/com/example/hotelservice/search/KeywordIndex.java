@@ -2,9 +2,11 @@ package com.example.hotelservice.search;
 
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -25,6 +27,8 @@ final class KeywordIndex {
     // Pairs must not join words across punctuation.
     private static final Pattern PHRASE_GAP = Pattern.compile("[^\\p{L}\\p{N}\\s]+|\\R+");
     private static final Pattern MARKS = Pattern.compile("\\p{M}+");
+    // WORD_GAP removes this character from every text, so it cannot clash with a word.
+    private static final String NEGATED = "!";
 
     record Text(UUID hotelId, SourceType type, String content) {}
 
@@ -69,13 +73,12 @@ final class KeywordIndex {
     /** Only hotels that contain at least one query term. */
     Map<UUID, Hit> search(String query, Set<UUID> hotelIds) {
         var terms = new LinkedHashSet<>(terms(query));
-        boolean typedWithoutAccents = terms.stream().allMatch(t -> t.equals(withoutAccents(t)));
-        var vocabulary = typedWithoutAccents ? plain : accented;
+        var vocabulary = vocabulary(terms);
         Map<UUID, Double> scores = new HashMap<>();
         Map<UUID, Map<SourceType, Double>> evidence = new HashMap<>();
         for (String term : terms) {
             var postings = vocabulary.postings.getOrDefault(term, Map.of());
-            double rarity = Math.log(1 + (lengths.size() - postings.size() + 0.5) / (postings.size() + 0.5));
+            double rarity = rarity(postings.size());
             postings.forEach((hotelId, posting) -> {
                 if (!hotelIds.contains(hotelId)) return;
                 double length = K1 * (1 - B + B * lengths.get(hotelId) / averageLength);
@@ -86,6 +89,52 @@ final class KeywordIndex {
         Map<UUID, Hit> hits = new HashMap<>();
         scores.forEach((hotelId, score) -> hits.put(hotelId, new Hit(score, strongest(evidence.get(hotelId)))));
         return hits;
+    }
+
+    /**
+     * How much of a wish the hotel's own texts deny, from 0 to 1: "không có hồ bơi" for "có hồ bơi", and also "ồn ào"
+     * for "không ồn ào". A hotel that never mentions the wish is missing from the map.
+     */
+    Map<UUID, Double> denials(String wish, Set<UUID> hotelIds) {
+        var terms = new LinkedHashSet<>(terms(wish));
+        var vocabulary = vocabulary(terms);
+        // Single syllables are too ambiguous when the wish has pairs.
+        if (terms.stream().anyMatch(KeywordIndex::isPair)) terms.removeIf(term -> !isPair(term));
+        Map<UUID, Double> denials = new HashMap<>();
+        double total = 0;
+        for (String term : terms) {
+            var stated = vocabulary.postings.getOrDefault(term, Map.of());
+            var denied = vocabulary.postings.getOrDefault(opposite(term), Map.of());
+            var known = new HashSet<>(stated.keySet());
+            known.addAll(denied.keySet());
+            if (known.isEmpty()) continue;
+            double rarity = rarity(known.size());
+            total += rarity;
+            denied.forEach((hotelId, posting) -> {
+                if (!hotelIds.contains(hotelId)) return;
+                int same = stated.containsKey(hotelId) ? stated.get(hotelId).count : 0;
+                denials.merge(hotelId, rarity * posting.count / (posting.count + same), Double::sum);
+            });
+        }
+        double all = total;
+        denials.replaceAll((hotelId, weight) -> weight / all);
+        return denials;
+    }
+
+    private Vocabulary vocabulary(Set<String> terms) {
+        return terms.stream().allMatch(t -> t.equals(withoutAccents(t))) ? plain : accented;
+    }
+
+    private double rarity(int hotels) {
+        return Math.log(1 + (lengths.size() - hotels + 0.5) / (hotels + 0.5));
+    }
+
+    private static boolean isPair(String term) {
+        return term.indexOf(' ') > 0;
+    }
+
+    private static String opposite(String term) {
+        return term.startsWith(NEGATED) ? term.substring(NEGATED.length()) : NEGATED + term;
     }
 
     /** Common words occur in every source, so only sources close to the best one explain the match. */
@@ -102,16 +151,36 @@ final class KeywordIndex {
         posting.sources.add(text.type());
     }
 
-    /** Syllables and pairs of neighbouring syllables, because most Vietnamese words are two syllables: "ban công". */
+    /**
+     * Syllables and pairs of neighbouring syllables, because most Vietnamese words are two syllables: "ban công". Denied
+     * ones are other terms than stated ones, so "không có hồ bơi" is not found by "hồ bơi".
+     */
     static List<String> terms(String text) {
+        String normalized = Normalizer.normalize(text, Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
+        List<List<String>> phrases = new ArrayList<>();
+        List<Boolean> answered = new ArrayList<>();
+        var gap = PHRASE_GAP.matcher(normalized);
+        int from = 0;
+        while (from <= normalized.length()) {
+            boolean found = gap.find(from);
+            var words = WORD_GAP.splitAsStream(normalized.substring(from, found ? gap.start() : normalized.length())).filter(w -> !w.isEmpty()).toList();
+            if (!words.isEmpty()) {
+                phrases.add(words);
+                answered.add(found && (gap.group().contains("?") || gap.group().contains(":")));
+            }
+            if (!found) break;
+            from = gap.end();
+        }
         List<String> terms = new ArrayList<>();
-        for (String phrase : PHRASE_GAP.split(Normalizer.normalize(text, Normalizer.Form.NFC).toLowerCase(Locale.ROOT))) {
-            String previous = null;
-            for (String word : WORD_GAP.split(phrase)) {
-                if (word.isEmpty()) continue;
-                terms.add(word);
-                if (previous != null) terms.add(previous + " " + word);
-                previous = word;
+        for (int i = 0; i < phrases.size(); i++) {
+            var words = phrases.get(i);
+            var negated = NegatedWords.in(words);
+            // "Có thang máy không? Không có." and "Thú cưng: Không cho phép." deny what the question or heading names.
+            if (answered.get(i) && i + 1 < phrases.size() && NegatedWords.opensWithDenial(phrases.get(i + 1))) Arrays.fill(negated, true);
+            for (int w = 0; w < negated.length; w++) {
+                String mark = negated[w] ? NEGATED : "";
+                terms.add(mark + words.get(w));
+                if (w > 0 && negated[w - 1] == negated[w]) terms.add(mark + words.get(w - 1) + " " + words.get(w));
             }
         }
         return terms;

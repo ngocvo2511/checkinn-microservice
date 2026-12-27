@@ -43,8 +43,16 @@ class TextRankerTest {
     @Test
     void keywordEvidenceOfAWishOutweighsATinyDifferenceInMeaning() {
         var fused = List.of(scored(b, 0.03), scored(a, 0.03));
-        var wish = new Wish(Map.of(a, scored(a, 0.850), b, scored(b, 0.856)), Map.of(a, scored(a, 4)));
+        var wish = new Wish(Map.of(a, scored(a, 0.850), b, scored(b, 0.856)), Map.of(a, scored(a, 4)), Map.of());
         assertThat(ids(TextRanker.rerank(fused, List.of(wish), Map.of()))).containsExactly(a, b);
+    }
+
+    @Test
+    void aHotelThatDeniesTheWishFallsBehindOneThatDoesNotMentionIt() {
+        var fused = List.of(scored(b, 0.033), scored(a, 0.032), scored(c, 0.031));
+        var meaning = Map.of(a, scored(a, 0.90), b, scored(b, 0.89), c, scored(c, 0.80));
+        var wish = new Wish(meaning, Map.of(b, scored(b, 4)), Map.of(a, 1.0));
+        assertThat(ids(TextRanker.rerank(fused, List.of(wish), Map.of()))).containsExactly(b, c, a);
     }
 
     @Test
@@ -74,13 +82,13 @@ class TextRankerTest {
     @Test
     void aHotelWithoutVectorsCanStillBeRanked() {
         var fused = List.of(scored(a, 0.03), scored(b, 0.02));
-        var result = TextRanker.rerank(fused, List.of(new Wish(Map.of(b, scored(b, 0.9)), Map.of(b, scored(b, 2)))), Map.of());
+        var result = TextRanker.rerank(fused, List.of(new Wish(Map.of(b, scored(b, 0.9)), Map.of(b, scored(b, 2)), Map.of())), Map.of());
         assertThat(ids(result)).containsExactly(b, a);
         assertThat(TextRanker.rerank(List.of(), List.of(), Map.of())).isEmpty();
     }
 
     private Wish similar(double forA, double forB, double forC) {
-        return new Wish(Map.of(a, scored(a, forA), b, scored(b, forB), c, scored(c, forC)), Map.of());
+        return new Wish(Map.of(a, scored(a, forA), b, scored(b, forB), c, scored(c, forC)), Map.of(), Map.of());
     }
 
     private static Scored scored(UUID id, double score) {

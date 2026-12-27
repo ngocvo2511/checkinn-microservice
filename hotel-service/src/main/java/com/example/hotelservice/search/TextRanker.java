@@ -22,6 +22,7 @@ final class TextRanker {
     private static final double FUSED_WEIGHT = 0.3;
     private static final double RATING_WEIGHT = 0.1;
     private static final double WISH_KEYWORD_SHARE = 0.5;
+    private static final double DENIAL_PENALTY = 0.5;
     // E5 similarities of unrelated texts differ by a few hundredths; stretching less than this would rank by noise.
     private static final double MIN_SPREAD = 0.05;
     // A hotel needs about this many reviews before its own average counts more than the common one.
@@ -33,8 +34,8 @@ final class TextRanker {
 
     record Rating(long reviews, double average) {}
 
-    /** How well hotels fit one wish; a hotel without evidence is missing from the map. */
-    record Wish(Map<UUID, Scored> meaning, Map<UUID, Scored> keywords) {}
+    /** How well hotels fit one wish and how much they deny it; a hotel without evidence is missing from the map. */
+    record Wish(Map<UUID, Scored> meaning, Map<UUID, Scored> keywords, Map<UUID, Double> denials) {}
 
     private TextRanker() {}
 
@@ -80,7 +81,10 @@ final class TextRanker {
             for (int i = 0; i < wishes.size(); i++) {
                 var keyword = wishes.get(i).keywords().get(id);
                 double words = keyword == null ? 0 : keyword.score() / bestKeyword[i];
-                fit += (WISH_KEYWORD_SHARE * words + (1 - WISH_KEYWORD_SHARE) * meaning.get(i).getOrDefault(id, 0.0)) / wishes.size();
+                double evidenceForWish = WISH_KEYWORD_SHARE * words + (1 - WISH_KEYWORD_SHARE) * meaning.get(i).getOrDefault(id, 0.0);
+                // A denial is as close in meaning as a confirmation, so the similarity counts for nothing here.
+                double denied = wishes.get(i).denials().getOrDefault(id, 0.0);
+                fit += (evidenceForWish * (1 - denied) - DENIAL_PENALTY * denied) / wishes.size();
                 for (var evidence : List.of(wishes.get(i).meaning(), wishes.get(i).keywords()))
                     if (evidence.containsKey(id)) sources.addAll(evidence.get(id).sources());
             }

@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.entry;
 
 class KeywordIndexTest {
     private final UUID a = new UUID(0, 1);
@@ -66,6 +67,29 @@ class KeywordIndexTest {
                 new Text(a, SourceType.ROOM, "Phòng có bồn tắm"), new Text(b, SourceType.HOTEL, "Khách sạn có phòng"),
                 new Text(c, SourceType.HOTEL, "Khách sạn có phòng")));
         assertThat(index.search("khách sạn có bồn tắm", Set.of(a)).get(a).sources()).containsExactly(SourceType.ROOM);
+    }
+
+    @Test
+    void aDeniedAmenityIsNotFound() {
+        var index = index("Thú cưng: Không cho phép mang theo thú cưng.", "Có thang máy không? Không có thang máy.", "Cho mang thú cưng, có thang máy");
+        assertThat(index.search("thú cưng", Set.of(a, b, c))).containsOnlyKeys(c);
+        assertThat(index.search("thang máy", Set.of(a, b, c))).containsOnlyKeys(c);
+        assertThat(index.search("thu cung", Set.of(a, b, c))).containsOnlyKeys(c);
+    }
+
+    @Test
+    void denialsCompareWhatAHotelStatesAndDenies() {
+        var index = index("Hợp nhóm thích tiệc tùng hơn là người cần yên tĩnh", "Phòng yên tĩnh. Hồ bơi không yên tĩnh", "Gần biển");
+        assertThat(index.denials("yên tĩnh", Set.of(a, b, c))).containsOnly(entry(a, 1.0), entry(b, 0.5));
+        assertThat(index.denials("yên tĩnh", Set.of(b))).containsOnlyKeys(b);
+        assertThat(index.denials("lò sưởi", Set.of(a, b, c))).isEmpty();
+    }
+
+    @Test
+    void aWishCanItselfBeADenial() {
+        var index = index("Buổi tối ồn ào", "Buổi tối không ồn ào", "Hồ bơi");
+        assertThat(index.search("không ồn ào", Set.of(a, b, c))).containsOnlyKeys(b);
+        assertThat(index.denials("không ồn ào", Set.of(a, b, c))).containsOnlyKeys(a);
     }
 
     @Test

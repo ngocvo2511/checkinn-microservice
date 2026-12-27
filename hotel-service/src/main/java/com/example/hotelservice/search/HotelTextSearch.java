@@ -81,7 +81,7 @@ public class HotelTextSearch {
         for (var hotel : order.subList(0, Math.min(TextRanker.RERANKED, order.size()))) top.add(hotel.hotelId());
         List<Wish> wishes = new ArrayList<>();
         for (String wish : TextRanker.wishes(search.query()))
-            wishes.add(new Wish(byHotel(byMeaning(search, wishes.size() + 1, top)), byHotel(byKeyword(index, wish, top))));
+            wishes.add(new Wish(byHotel(byMeaning(search, wishes.size() + 1, top)), byHotel(byKeyword(index, wish, top)), index.denials(wish, top)));
         Map<UUID, Rating> ratings = new HashMap<>();
         for (var hotel : hotels) {
             var reviews = hotel.reviews();
