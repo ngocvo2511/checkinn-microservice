@@ -84,6 +84,13 @@ services:
       SPRING_FLYWAY_USER: ${REGULATIONS_DB_MIGRATION_USERNAME:?Set REGULATIONS_DB_MIGRATION_USERNAME in docker/.env}
       SPRING_FLYWAY_PASSWORD: ${REGULATIONS_DB_MIGRATION_PASSWORD:?Set REGULATIONS_DB_MIGRATION_PASSWORD in docker/.env}
 
+  tour-service:
+    environment:
+      # Supabase's automatic-RLS option puts rls_auto_enable() in public, so Flyway sees a non-empty schema.
+      # Baseline 0 still runs every migration from V1.
+      SPRING_FLYWAY_BASELINE_ON_MIGRATE: "true"
+      SPRING_FLYWAY_BASELINE_VERSION: "0"
+
   mailpit:
     image: axllent/mailpit:v1.20
     restart: unless-stopped
