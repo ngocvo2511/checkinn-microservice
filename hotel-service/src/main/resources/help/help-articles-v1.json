@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "articles": [
+    {
+      "id": "tim-khach-san",
+      "group": "Tìm và đặt phòng",
+      "title": "Làm sao để tìm khách sạn phù hợp?",
+      "body": "Bạn tìm khách sạn bằng cách nhập điểm đến, ngày nhận phòng, ngày trả phòng và số khách ở ô tìm kiếm trên trang chủ. Trang kết quả cho bạn lọc tiếp theo giá, hạng sao, loại chỗ nghỉ và tiện nghi.\n\nBạn cũng có thể nhắn cho trợ lý AI bằng câu bình thường, ví dụ \"khách sạn ở Đà Lạt cuối tuần này cho 2 người dưới 1 triệu\". Trợ lý hỏi lại khi còn thiếu ngày hoặc số khách, rồi đưa ra danh sách để bạn chọn.\n\nGiá hiện trong kết quả là giá tham khảo theo đêm. Tổng tiền được tính lại khi bạn mở trang đặt phòng, dựa trên loại phòng, số đêm và số phòng bạn chọn."
+    },
+    {
+      "id": "cach-dat-phong",
+      "group": "Tìm và đặt phòng",
+      "title": "Đặt phòng khách sạn như thế nào?",
+      "body": "Bạn đặt phòng trên trang của khách sạn: chọn ngày, số khách và loại phòng, rồi mở trang đặt phòng để điền thông tin khách và chọn cách thanh toán. Bạn cần đăng nhập để hoàn tất đơn.\n\nTrước khi xác nhận, trang đặt phòng hiện tổng tiền và chính sách hủy; bạn cần đánh dấu đồng ý với chính sách này. Mỗi đơn khách sạn kéo dài tối đa 30 đêm.\n\nSau khi đặt, đơn nằm trong trang \"Đặt chỗ của tôi\". Ở đó bạn xem được trạng thái, mở chi tiết, thanh toán tiếp đơn chưa trả tiền hoặc hủy đơn. Trợ lý AI có thể tìm phòng và mở sẵn trang đặt phòng cho bạn, nhưng bước xác nhận luôn do bạn bấm."
+    },
+    {
+      "id": "giu-phong",
+      "group": "Tìm và đặt phòng",
+      "title": "Phòng được giữ trong bao lâu khi chưa thanh toán?",
+      "body": "Phòng chỉ được giữ trong một khoảng thời gian ngắn khi bạn chọn trả trước qua VNPay mà chưa thanh toán xong. Hết thời gian đó, đơn chưa trả tiền sẽ tự động bị hủy và phòng được mở lại cho khách khác.\n\nMở trang VNPay không làm thời gian giữ phòng dài thêm, nên bạn hãy hoàn tất thanh toán ngay sau khi đặt. Thời gian giữ do CheckInn cấu hình và có thể thay đổi.\n\nVới đơn chọn thanh toán tại khách sạn, phòng được xác nhận mà không cần trả tiền trước. Việc xem phòng, hỏi trợ lý AI hoặc thêm khách sạn vào lịch trình chưa giữ phòng cho bạn; phòng chỉ được giữ khi bạn tạo đơn."
+    },
+    {
+      "id": "doi-ngay-dat-phong",
+      "group": "Tìm và đặt phòng",
+      "title": "Có đổi được ngày hoặc loại phòng sau khi đặt không?",
+      "body": "CheckInn chưa có chức năng đổi ngày, đổi loại phòng hay đổi số khách trên một đơn đã đặt. Muốn thay đổi, bạn hủy đơn cũ rồi đặt đơn mới với thông tin đúng.\n\nTrước khi hủy, bạn nên làm hai việc. Thứ nhất, tìm lại khách sạn với ngày mới để chắc chắn còn phòng và xem giá hiện tại, vì giá có thể khác lúc bạn đặt. Thứ hai, mở phần hủy của đơn cũ để xem đơn còn trong hạn hủy miễn phí hay không.\n\nNếu đơn đã trả tiền và còn trong hạn, hủy sẽ tạo yêu cầu hoàn tiền cho đơn cũ. Đơn mới vẫn phải thanh toán riêng, không tự trừ từ tiền của đơn cũ."
+    },
+    {
+      "id": "hinh-thuc-thanh-toan",
+      "group": "Thanh toán",
+      "title": "CheckInn nhận những hình thức thanh toán nào?",
+      "body": "Đơn khách sạn có hai cách thanh toán: trả trước qua VNPay hoặc trả tại khách sạn khi đến nhận phòng. Bạn chọn một trong hai ở bước thanh toán của trang đặt phòng.\n\nVới VNPay, bạn được chuyển sang trang của VNPay để trả tiền, sau đó quay lại CheckInn để xem kết quả. Với cách trả tại khách sạn, bạn không cần nhập thẻ khi đặt.\n\nGói chuyến đi gồm khách sạn, xe khách hoặc tour được thanh toán một lần qua VNPay cho cả gói; cách trả tại khách sạn không áp dụng cho gói này. Bạn có thể dùng điểm thưởng để giảm một phần số tiền trước khi thanh toán. Mã giảm giá hiện chưa dùng được."
+    },
+    {
+      "id": "thanh-toan-chua-xong",
+      "group": "Thanh toán",
+      "title": "Thanh toán bị lỗi hoặc chưa xong thì làm gì?",
+      "body": "Bạn mở trang \"Đặt chỗ của tôi\" để xem trạng thái mới nhất của đơn trước khi thử trả tiền lại. Nếu đơn vẫn chờ thanh toán và còn trong thời gian giữ phòng, nút \"Thanh toán\" sẽ hiện để bạn làm lại.\n\nNếu đơn đã chuyển sang đã xác nhận thì khoản tiền đã được ghi nhận và bạn không cần trả lần nữa. Nếu đơn đã bị hủy vì hết thời gian giữ phòng, bạn cần đặt đơn mới.\n\nKhi ngân hàng báo đã trừ tiền mà đơn chưa đổi trạng thái, bạn hãy tải lại trang chi tiết đơn sau ít phút và đừng trả lại ngay. Trợ lý AI không nhận thông tin thẻ; bạn đừng gửi số thẻ hay mã OTP vào khung chat."
+    },
+    {
+      "id": "chinh-sach-huy-phong",
+      "group": "Hủy và hoàn tiền",
+      "title": "Chính sách hủy phòng khách sạn thế nào, có mất phí không?",
+      "body": "Đơn khách sạn đã thanh toán được hủy miễn phí nếu bạn hủy trước giờ nhận phòng ít nhất 24 giờ. Giờ nhận phòng dùng để tính hạn này là 14:00 của ngày nhận phòng, theo giờ Việt Nam. Ví dụ nhận phòng ngày 20 thì hạn hủy miễn phí là 14:00 ngày 19.\n\nĐơn chưa thanh toán, gồm cả đơn chọn trả tại khách sạn, được hủy không mất phí đến trước 14:00 của ngày nhận phòng.\n\nKhi đã quá hạn, bạn không tự hủy được trên trang nữa; đơn cần quản trị viên xem xét. Đơn đã nhận phòng, đã trả phòng hoặc bị ghi nhận không đến thì không hủy được. Chính sách này áp dụng chung cho các khách sạn trên CheckInn."
+    },
+    {
+      "id": "cach-huy-phong",
+      "group": "Hủy và hoàn tiền",
+      "title": "Hủy đặt phòng ở đâu và làm thế nào?",
+      "body": "Bạn hủy đơn khách sạn trong trang \"Đặt chỗ của tôi\": tìm đơn cần hủy, bấm \"Hủy đặt phòng\", đọc phần xem trước rồi bấm \"Xác nhận hủy\". Phần xem trước cho biết đơn có hủy được không, số tiền được yêu cầu hoàn và hạn hủy miễn phí.\n\nChỉ sau khi bạn bấm \"Xác nhận hủy\" thì đơn mới bị hủy. Nếu đổi ý, bạn bấm \"Giữ đặt phòng\" và đơn không thay đổi.\n\nNút hủy chỉ hiện với đơn đang chờ xác nhận, chờ thanh toán hoặc đã xác nhận. Đơn khách sạn nằm trong một gói chuyến đi thì hủy ở trang chi tiết của gói đó, không hủy riêng ở đây."
+    },
+    {
+      "id": "hoan-tien",
+      "group": "Hủy và hoàn tiền",
+      "title": "Hủy phòng rồi thì được hoàn tiền thế nào?",
+      "body": "Khi bạn hủy một đơn khách sạn đã thanh toán và còn trong hạn miễn phí, hệ thống tạo yêu cầu hoàn toàn bộ số tiền bạn đã trả. Yêu cầu này do quản trị viên xử lý, nên tiền không về ngay lúc bạn bấm hủy. CheckInn chưa công bố một thời hạn hoàn tiền cố định.\n\nSố tiền sẽ được yêu cầu hoàn hiện trong phần xem trước, trước khi bạn xác nhận hủy. Sau khi hủy, bạn theo dõi đơn trong trang \"Đặt chỗ của tôi\".\n\nĐơn chưa trả tiền hoặc đơn trả tại khách sạn thì không phát sinh hoàn tiền. Điểm thưởng đã dùng cho đơn được trả lại, còn điểm đã tích từ đơn đó sẽ bị thu hồi."
+    },
+    {
+      "id": "huy-goi-chuyen-di",
+      "group": "Hủy và hoàn tiền",
+      "title": "Hủy gói chuyến đi hoặc một dịch vụ trong gói được không?",
+      "body": "Bạn hủy được cả gói chuyến đi hoặc từng dịch vụ trong gói, tại trang chi tiết đơn của gói. Nút \"Hủy dịch vụ này\" chỉ hủy một dịch vụ; nút \"Hủy toàn bộ đơn\" hủy các dịch vụ đã xác nhận còn lại. Trang hiện số tiền được hoàn trước khi bạn xác nhận.\n\nMỗi dịch vụ tính theo chính sách riêng của khách sạn, xe khách hoặc tour, nên số tiền hoàn có thể khác nhau. Dịch vụ đã bắt đầu thì không hủy được nữa.\n\nNếu gói chưa thanh toán, hủy đơn sẽ nhả toàn bộ chỗ đang giữ, trả lại điểm đã dùng và bạn không bị trừ tiền."
+    },
+    {
+      "id": "nhan-phong",
+      "group": "Nhận và trả phòng",
+      "title": "Nhận phòng lúc mấy giờ và cần mang gì?",
+      "body": "Giờ nhận phòng cụ thể do từng khách sạn quy định, bạn xem ở phần chính sách trên trang khách sạn. CheckInn dùng mốc 14:00 để tính hạn hủy, mốc này không thay cho quy định của khách sạn.\n\nTrang đặt phòng nhắc bạn mang CMND hoặc CCCD khi đến nhận phòng. Bạn cũng nên mở sẵn chi tiết đơn trong trang \"Đặt chỗ của tôi\" để đối chiếu tên khách sạn, ngày ở và loại phòng.\n\nKhách sạn là bên ghi nhận bạn đã nhận phòng, và chỉ ghi nhận được từ ngày nhận phòng trở đi. Muốn đến sớm hơn trong ngày hoặc gửi hành lý, bạn cần hỏi trực tiếp khách sạn vì CheckInn không có chức năng đặt trước việc này."
+    },
+    {
+      "id": "tra-phong-va-khong-den",
+      "group": "Nhận và trả phòng",
+      "title": "Trả phòng thế nào, và nếu không đến thì sao?",
+      "body": "Bạn trả phòng trực tiếp tại khách sạn, và khách sạn ghi nhận trả phòng trên CheckInn. Giờ trả phòng do từng khách sạn quy định, xem ở phần chính sách trên trang khách sạn.\n\nSau khi khách sạn ghi nhận bạn đã trả phòng, bạn viết được đánh giá cho lần ở đó. Nếu bạn đã rời đi mà đơn vẫn chưa đổi trạng thái, hãy nhờ khách sạn cập nhật.\n\nNếu bạn không đến, đơn đã xác nhận có thể bị ghi nhận là khách không đến, kể từ ngày nhận phòng. Đơn ở trạng thái này không hủy được nữa. Vì vậy khi kế hoạch thay đổi, bạn nên hủy đơn trước hạn thay vì để đơn tự qua ngày."
+    },
+    {
+      "id": "tich-diem",
+      "group": "Điểm thưởng",
+      "title": "Điểm thưởng được tích như thế nào?",
+      "body": "Bạn được tích điểm từ đơn đã thanh toán đủ, và số điểm tính theo số tiền của đơn. Đơn khách sạn chưa trả tiền thì chưa có điểm; đơn trả tại khách sạn chỉ được tính sau khi khoản tiền được ghi nhận.\n\nVới gói chuyến đi, điểm được cộng theo từng dịch vụ khi dịch vụ đó diễn ra: vé xe sau giờ khởi hành, tour từ ngày bắt đầu, khách sạn khi trả phòng.\n\nTỷ lệ tích điểm do CheckInn đặt và có thể thay đổi, nên bài này không ghi con số. Bạn xem tổng điểm đã tích và điểm đã dùng ở trang \"Hồ sơ của tôi\". Nếu đơn bị hủy, điểm đã tích từ đơn đó sẽ bị thu hồi."
+    },
+    {
+      "id": "dung-diem",
+      "group": "Điểm thưởng",
+      "title": "Dùng điểm thưởng để giảm giá thế nào?",
+      "body": "Bạn nhập số điểm muốn dùng ở phần \"Sử dụng điểm giảm giá\" trên trang đặt phòng, trước khi thanh toán. Trang hiện ngay số tiền được giảm và giá trị quy đổi của mỗi điểm tại thời điểm đó.\n\nĐiểm chỉ giảm được tối đa 50% tổng tiền của đơn khách sạn, và không vượt quá số điểm bạn đang có. Phần còn lại vẫn thanh toán như bình thường. Điểm đang giữ cho một đơn khác thì chưa dùng được cho đơn mới.\n\nVới gói chuyến đi, bạn áp dụng hoặc bỏ điểm ở bước thanh toán, khi đơn còn đang chờ trả tiền. Giá trị quy đổi có thể thay đổi, nên hãy xem con số trên trang đặt phòng."
+    },
+    {
+      "id": "viet-danh-gia",
+      "group": "Đánh giá",
+      "title": "Khi nào và ở đâu thì viết được đánh giá?",
+      "body": "Bạn viết được đánh giá khách sạn sau khi khách sạn ghi nhận bạn đã trả phòng, bằng nút \"Viết đánh giá\" trong trang \"Đặt chỗ của tôi\". Chỉ người đặt đơn mới đánh giá được, và mỗi đơn chỉ được đánh giá một lần.\n\nVới xe khách, bạn đánh giá được sau khi chuyến xe tới nơi. Với tour, bạn đánh giá được sau khi tour kết thúc. Dịch vụ đã hủy thì không đánh giá được.\n\nBạn xem lại và xóa đánh giá khách sạn của mình ở trang đánh giá. Đánh giá có thể được tặng điểm nếu CheckInn đang bật chương trình này; khi bạn xóa đánh giá, điểm đã tặng cho nó sẽ bị thu hồi."
+    },
+    {
+      "id": "dang-ky-tai-khoan",
+      "group": "Tài khoản",
+      "title": "Đăng ký tài khoản và nhận mã xác thực thế nào?",
+      "body": "Bạn đăng ký bằng email và mật khẩu, sau đó nhập mã xác thực 6 số được gửi tới email đó. Mật khẩu cần ít nhất 12 ký tự. Đăng nhập bằng Google hiện chưa được hỗ trợ.\n\nMã xác thực có hiệu lực trong 10 phút. Nếu chưa thấy mã, bạn kiểm tra hộp thư rác rồi yêu cầu gửi lại; mỗi lần gửi cách nhau ít nhất 60 giây và có giới hạn số lần trong một giờ. Mã mới sẽ thay mã cũ, nên hãy dùng mã trong email gần nhất.\n\nNhập sai nhiều lần sẽ bị tạm chặn, khi đó bạn chờ một lúc rồi thử lại. Đừng gửi mã này cho người khác hoặc cho trợ lý AI."
+    },
+    {
+      "id": "mat-khau",
+      "group": "Tài khoản",
+      "title": "Quên mật khẩu hoặc muốn đổi mật khẩu thì làm sao?",
+      "body": "Nếu quên mật khẩu, bạn bấm \"Quên mật khẩu?\" ở cửa sổ đăng nhập, nhập email, nhập mã xác thực được gửi tới email rồi đặt mật khẩu mới. Mật khẩu mới cần ít nhất 12 ký tự.\n\nNếu vẫn nhớ mật khẩu và chỉ muốn đổi, bạn đăng nhập, mở \"Hồ sơ của tôi\", chọn mục \"Mật khẩu & Bảo mật\", rồi nhập mật khẩu hiện tại và mật khẩu mới.\n\nSau khi đổi mật khẩu, các phiên đăng nhập cũ không còn hiệu lực, nên bạn có thể phải đăng nhập lại trên các thiết bị khác. Trợ lý AI không đổi mật khẩu giúp bạn và không bao giờ cần biết mật khẩu của bạn."
+    },
+    {
+      "id": "dat-tour-xe-khach",
+      "group": "Tour và di chuyển",
+      "title": "Đặt tour và vé xe khách như thế nào?",
+      "body": "Bạn đặt tour và vé xe khách bằng cách thêm chúng vào một chuyến đi, rồi bấm \"Đặt gói chuyến đi\" để thanh toán tất cả trong một lần. Trang \"Tour và trải nghiệm\" cho bạn tìm tour theo điểm đến; trang \"Vé xe khách liên tỉnh\" cho bạn tìm chuyến theo điểm đi, điểm đến, ngày và chọn ghế.\n\nViệc chọn ghế hoặc thêm tour vào lịch trình chưa giữ chỗ. Chỗ chỉ được giữ khi bạn đặt gói, và bạn cần thanh toán qua VNPay trước khi hết thời gian giữ chỗ.\n\nNếu một dịch vụ không giữ được chỗ, trang thanh toán cho bạn chọn dịch vụ khác, bỏ dịch vụ không bắt buộc hoặc hủy đơn."
+    },
+    {
+      "id": "huy-tour-xe-khach",
+      "group": "Tour và di chuyển",
+      "title": "Hủy tour hoặc vé xe khách được hoàn bao nhiêu?",
+      "body": "Mức hoàn phụ thuộc vào thời điểm bạn hủy và chính sách của từng dịch vụ, được ghi trên trang tour hoặc trang chuyến xe.\n\nVé xe khách: hoàn 100% khi hủy trước giờ khởi hành từ 24 giờ, hoàn 50% khi hủy trước từ 4 giờ, sau đó không hoàn tiền.\n\nTour chính sách Linh hoạt: hoàn 100% khi hủy trước ngày khởi hành từ 7 ngày, hoàn 50% khi hủy trước từ 2 ngày, sau đó không hoàn tiền. Tour chính sách Nghiêm ngặt: hoàn 100% khi hủy trước từ 14 ngày, sau đó không hoàn tiền.\n\nBạn hủy ở trang chi tiết đơn của gói chuyến đi, và số tiền hoàn hiện ra trước khi bạn xác nhận. Khi tour bị hủy vì không đủ số khách tối thiểu, bạn được hoàn tiền đầy đủ."
+    },
+    {
+      "id": "tro-ly-ai",
+      "group": "Trợ lý AI",
+      "title": "Trợ lý AI làm được gì và không làm được gì?",
+      "body": "Trợ lý AI giúp bạn tìm khách sạn, xem phòng, giá tham khảo, phòng trống, đánh giá và chính sách hủy, và gợi ý lịch trình tham quan. Bạn nhắn bằng tiếng Việt bình thường, có dấu hoặc không dấu.\n\nTrợ lý không đặt phòng, không hủy đơn, không thanh toán và không hoàn tiền chỉ vì một tin nhắn của bạn. Những việc này luôn cần bạn tự bấm nút xác nhận.\n\nTrợ lý có thể hiểu sai, nên bạn hãy xem lại ngày, số khách và giá trước khi đặt. Cuộc trò chuyện chỉ được lưu tạm và hết hạn sau 30 phút không dùng. Đừng gửi mật khẩu, mã OTP hay thông tin thẻ vào khung chat."
+    }
+  ]
+}

@@ -58,7 +58,7 @@ public class TextEmbedder {
         }
     }
 
-    /** For the single indexing thread only; it does not compete with guests for a query slot. */
+    /** For background indexing threads only; they do not compete with guests for a query slot. */
     public float[] embedPassage(String text) {
         requireModel();
         return model.embed(PASSAGE + text);
