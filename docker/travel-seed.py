@@ -15,6 +15,7 @@ prints ids, emails or passwords.
     python docker/travel-seed.py
     python docker/travel-seed.py --days 21 --transport-email someone@example.com
     python docker/travel-seed.py --purge          # same --seed/--days/--weeks as the seeding run
+    python docker/travel-seed.py --supabase       # hosted databases of docker/.env; also accepts --purge
 """
 import argparse
 from datetime import date, datetime, time, timedelta, timezone
@@ -23,6 +24,8 @@ import subprocess
 import sys
 import uuid
 
+import supabase_db
+
 ROOT = Path(__file__).resolve().parent
 COMPOSE = ['docker', 'compose', '-p', 'checkinn-test', '--project-directory', str(ROOT),
            '--env-file', str(ROOT / '.env.test'),
@@ -30,14 +33,15 @@ COMPOSE = ['docker', 'compose', '-p', 'checkinn-test', '--project-directory', st
 NAMESPACE = uuid.UUID('0b8f5a7e-3c2d-4e1f-9a6b-7d4c3b2a1908')
 FIELD_SEPARATOR = '\x1f'
 VIETNAM = timezone(timedelta(hours=7))
+HOSTED = False
 
 # (origin, destination, hours, VND per seat, layout)
 ROUTES = [
     ('Hà Nội', 'Sa Pa', 6, 350_000, 'SLEEPER_34_V1'),
     ('Hà Nội', 'Hạ Long', 3, 200_000, 'COACH_45_V1'),
     ('Đà Nẵng', 'Hội An', 1, 90_000, 'COACH_45_V1'),
-    ('Hồ Chí Minh', 'Đà Lạt', 7, 320_000, 'SLEEPER_34_V1'),
-    ('Hồ Chí Minh', 'Vũng Tàu', 2, 160_000, 'COACH_45_V1'),
+    ('TP. Hồ Chí Minh', 'Đà Lạt', 7, 320_000, 'SLEEPER_34_V1'),
+    ('TP. Hồ Chí Minh', 'Vũng Tàu', 2, 160_000, 'COACH_45_V1'),
 ]
 DEPARTURE_TIMES = [time(7, 0), time(21, 30)]
 
@@ -62,10 +66,14 @@ def seeded_id(seed, kind, *parts):
 
 
 def psql(database, query=None, script=None):
-    args = COMPOSE + ['exec', '-T', 'postgres-test', 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1',
-                      '-U', 'checkinn_test', '-d', database, '-At', '-F', FIELD_SEPARATOR]
-    args += ['-c', query] if query else ['-1', '-f', '-']
-    result = subprocess.run(args, input=script, capture_output=True, text=True, encoding='utf-8', timeout=120)
+    options = ['-At', '-F', FIELD_SEPARATOR] + (['-c', query] if query else ['-1', '-f', '-'])
+    if HOSTED:
+        result = supabase_db.run_psql(database, options, script)
+    else:
+        args = COMPOSE + ['exec', '-T', 'postgres-test', 'psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1',
+                          '-U', 'checkinn_test', '-d', database]
+        result = subprocess.run(args + options, input=script, capture_output=True, text=True, encoding='utf-8',
+                                timeout=120)
     if result.returncode:
         sys.exit(f'psql on {database} failed: {result.stderr.strip().splitlines()[-1:]}')
     return [line.split(FIELD_SEPARATOR) for line in result.stdout.splitlines() if line]
@@ -99,11 +107,18 @@ def load_cities(names):
 
 
 def load_places(city_id, city_name, limit=3):
+    # The place catalog is keyed by province, so destinations such as Sa Pa or Hội An are matched by coordinates.
+    center = psql('checkinn_hotel', f'select latitude, longitude from cities where id = {literal(str(city_id))} '
+                                    'and latitude is not null and longitude is not null')
+    nearby = 'false'
+    if center:
+        latitude, longitude = map(float, center[0])
+        nearby = f'(abs(latitude - {latitude}) < 0.2 and abs(longitude - {longitude}) < 0.2)'
     rows = psql('checkinn_place', f"""
         select id, cover_image_url from places
-        where (city_id = {literal(str(city_id))} or province_name ilike {literal('%' + city_name + '%')})
-          and cover_image_url like 'https://%'
-        order by md5(id::text) limit {int(limit)}""")
+        where (city_id = {literal(str(city_id))} or province_name ilike {literal('%' + city_name + '%')} or {nearby})
+          and cover_image_url like 'https://%' and not hidden
+        order by (theme is null), md5(id::text) limit {int(limit)}""")
     return [(uuid.UUID(r[0]), r[1]) for r in rows]
 
 
@@ -226,7 +241,10 @@ def main():
     parser.add_argument('--transport-email', help='existing account that owns the first bus operator listings')
     parser.add_argument('--tour-email', help='existing account that owns the first tour operator listings')
     parser.add_argument('--purge', action='store_true', help='remove the rows created with the same --seed')
+    parser.add_argument('--supabase', action='store_true', help='use the hosted databases of docker/.env')
     args = parser.parse_args()
+    global HOSTED
+    HOSTED = args.supabase
     if not 1 <= args.days <= 60 or not 1 <= args.weeks <= 26:
         sys.exit('--days must be 1..60 and --weeks 1..26.')
     require_schema('checkinn_transport', 'departures')
