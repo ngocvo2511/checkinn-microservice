@@ -2,6 +2,7 @@
 # The five canonical owners connect with their own runtime role and apply db/canonical with Flyway at startup
 # through the owner's migrator role (tables stay owned by the migrator; the app role only reads/writes data).
 # A migration that creates a table or sequence must also GRANT the app role what it needs (see docker/README.md).
+# docker/certs (gitignored) is mounted at /etc/checkinn/db-ca for URLs using sslmode=verify-full&sslrootcert=/etc/checkinn/db-ca/supabase-ca.crt.
 # Mail goes to the local Mailpit (http://localhost:8025), never to a real SMTP server.
 services:
   user-service:
@@ -19,6 +20,7 @@ services:
       SPRING_FLYWAY_ENABLED: "true"
       SPRING_FLYWAY_USER: ${USER_DB_MIGRATION_USERNAME:?Set USER_DB_MIGRATION_USERNAME in docker/.env}
       SPRING_FLYWAY_PASSWORD: ${USER_DB_MIGRATION_PASSWORD:?Set USER_DB_MIGRATION_PASSWORD in docker/.env}
+    volumes: [./certs:/etc/checkinn/db-ca:ro]
 
   hotel-service:
     environment:
@@ -35,6 +37,7 @@ services:
       SPRING_FLYWAY_ENABLED: "true"
       SPRING_FLYWAY_USER: ${HOTEL_DB_MIGRATION_USERNAME:?Set HOTEL_DB_MIGRATION_USERNAME in docker/.env}
       SPRING_FLYWAY_PASSWORD: ${HOTEL_DB_MIGRATION_PASSWORD:?Set HOTEL_DB_MIGRATION_PASSWORD in docker/.env}
+    volumes: [./certs:/etc/checkinn/db-ca:ro]
 
   booking-service:
     environment:
@@ -51,6 +54,7 @@ services:
       SPRING_FLYWAY_ENABLED: "true"
       SPRING_FLYWAY_USER: ${BOOKING_DB_MIGRATION_USERNAME:?Set BOOKING_DB_MIGRATION_USERNAME in docker/.env}
       SPRING_FLYWAY_PASSWORD: ${BOOKING_DB_MIGRATION_PASSWORD:?Set BOOKING_DB_MIGRATION_PASSWORD in docker/.env}
+    volumes: [./certs:/etc/checkinn/db-ca:ro]
 
   revenue-service:
     environment:
@@ -67,6 +71,7 @@ services:
       SPRING_FLYWAY_ENABLED: "true"
       SPRING_FLYWAY_USER: ${REVENUE_DB_MIGRATION_USERNAME:?Set REVENUE_DB_MIGRATION_USERNAME in docker/.env}
       SPRING_FLYWAY_PASSWORD: ${REVENUE_DB_MIGRATION_PASSWORD:?Set REVENUE_DB_MIGRATION_PASSWORD in docker/.env}
+    volumes: [./certs:/etc/checkinn/db-ca:ro]
 
   regulations-service:
     environment:
@@ -83,6 +88,7 @@ services:
       SPRING_FLYWAY_ENABLED: "true"
       SPRING_FLYWAY_USER: ${REGULATIONS_DB_MIGRATION_USERNAME:?Set REGULATIONS_DB_MIGRATION_USERNAME in docker/.env}
       SPRING_FLYWAY_PASSWORD: ${REGULATIONS_DB_MIGRATION_PASSWORD:?Set REGULATIONS_DB_MIGRATION_PASSWORD in docker/.env}
+    volumes: [./certs:/etc/checkinn/db-ca:ro]
 
   tour-service:
     environment:
