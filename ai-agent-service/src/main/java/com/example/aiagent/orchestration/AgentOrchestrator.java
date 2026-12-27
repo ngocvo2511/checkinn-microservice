@@ -273,6 +273,7 @@ public final class AgentOrchestrator implements AutoCloseable {
     private Result runTurn(Request request, NluMode mode, String owner, ResultSelection uiSelection, MessageIngress ingress, UiRead uiRead, String typed) {
         boolean context = mode == NluMode.CONTEXT || mode == NluMode.UI_RESULT_HOTEL || mode == NluMode.UI_READ;
         var budget = new TurnBudget(properties, request.cancelled()); String requestId = budget.requestId();
+        var stated = new ArrayList<String>(); // wishes the model read in this message; whatever happens next, the answer names each one
         if (!properties.enabled()) return result(requestId, request.expectedRevision(), grounding.safe("DISABLED"), budget, 0);
         if (request.message() == null || request.message().isBlank() || request.message().getBytes(StandardCharsets.UTF_8).length > 4096)
             return result(requestId, request.expectedRevision(), grounding.safe("INVALID_REQUEST"), budget, 0);
@@ -283,11 +284,12 @@ public final class AgentOrchestrator implements AutoCloseable {
                 return itineraryTurn(request, previous, lease, budget, requestId, typed);
             CriteriaStep step;
             try {
-                var plan = resolveNlu(request, mode, previous, uiSelection, uiRead, budget);
+                var plan = resolveNlu(request, mode, previous, uiSelection, uiRead, budget, stated);
                 step = applyCriteria(plan, mode, previous);
-            } catch (EarlyAnswer early) { return result(requestId, previous.revision(), early.answer, budget, 0); }
+            } catch (EarlyAnswer early) { return result(requestId, previous.revision(), withStatedWishes(early.answer, stated, previous.criteria()), budget, 0); }
             var plan = step.plan(); var criteria = step.criteria();
             var read = withPartialNote(withDeclinedAction(withDroppedPrice(withApproximatePrice(withPreferenceNote(executeReads(plan, criteria, previous, requestId, budget), plan, criteria), request.message(), plan.request().criteriaPatch(), criteria), previous.criteria(), criteria), plan.declinedAction()), plan.partialNote());
+            read = new ReadOutcome(withStatedWishes(read.answer(), stated, criteria), read.completed(), read.evidence(), read.observations(), read.history());
             var next = buildNextState(previous, plan, criteria, read, context, typed);
             if (context) {
                 // Last cancellation/deadline observation after the complete next state is built; the store re-checks
@@ -299,10 +301,26 @@ public final class AgentOrchestrator implements AutoCloseable {
         } catch (TurnBudget.Stop denied) {
             // Local execution ended without a commit; an already dispatched READ/model exchange may still finish remotely.
             if (ingress != null && denied.category().equals("CANCELLED")) ingress.event("CANCELLATION_OBSERVED_NO_COMMIT");
-            return result(requestId, request.expectedRevision(), grounding.safe(denied.category()), budget, 0);
+            return result(requestId, request.expectedRevision(), withStatedWishes(grounding.safe(denied.category()), stated, SearchCriteriaState.empty()), budget, 0);
         }
         catch (ProviderException failure) { return result(requestId, request.expectedRevision(), grounding.safe("MODEL_" + failure.category().name()), budget, 0); }
-        catch (IllegalArgumentException invalid) { return result(requestId, request.expectedRevision(), grounding.safe("INVALID_REQUEST"), budget, 0); }
+        catch (IllegalArgumentException invalid) { return result(requestId, request.expectedRevision(), withStatedWishes(grounding.safe("INVALID_REQUEST"), stated, SearchCriteriaState.empty()), budget, 0); }
+    }
+    /**
+     * A wish read in this message is never lost without a word: one the answer does not name yet is said to be noted when the
+     * criteria hold it, and not used otherwise.
+     */
+    private static GroundingGate.Answer withStatedWishes(GroundingGate.Answer answer, List<String> stated, SearchCriteriaState criteria) {
+        if (stated.isEmpty() || answer == null) return answer;
+        var held = criteria.preferences().stream().map(w -> w.toLowerCase(Locale.ROOT)).toList();
+        String message = answer.message().toLowerCase(Locale.ROOT);
+        var noted = new LinkedHashSet<String>(); var unused = new LinkedHashSet<String>();
+        for (String wish : stated) {
+            String text = SearchCriteriaState.preferences(null, List.of(wish)).value().get(0).textValue(); // the form the criteria hold
+            if (!message.contains(quoted(List.of(text)).toLowerCase(Locale.ROOT))) (held.contains(text.toLowerCase(Locale.ROOT)) ? noted : unused).add(text);
+        }
+        return new GroundingGate.Answer(answer.category(), (noted.isEmpty() ? "" : "Mình đã ghi nhận mong muốn " + quoted(List.copyOf(noted)) + ". ") + answer.message()
+                + (unused.isEmpty() ? "" : " Mình chưa dùng mong muốn " + quoted(List.copyOf(unused)) + "; bạn nhắc lại trong câu sau nhé."), answer.facts());
     }
     /** An itinerary turn replaces the hotel NLU and READs of this message; criteria, evidence and selection stay as they are. */
     private Result itineraryTurn(Request request, ConversationState previous, ConversationStore.Lease lease, TurnBudget budget, String requestId, String typed) {
@@ -318,13 +336,13 @@ public final class AgentOrchestrator implements AutoCloseable {
         return result(requestId, next.revision(), new GroundingGate.Answer(outcome.category(), outcome.message(), List.of()), budget, 0);
     }
     /** Mode-specific NLU (UI selection, context resolver or deterministic extraction). No READ, no commit. */
-    private TurnPlan resolveNlu(Request request, NluMode mode, ConversationState previous, ResultSelection uiSelection, UiRead uiRead, TurnBudget budget) {
+    private TurnPlan resolveNlu(Request request, NluMode mode, ConversationState previous, ResultSelection uiSelection, UiRead uiRead, TurnBudget budget, List<String> stated) {
         var plan = new TurnPlan(request, null, null, false, false, false, null, false);
         return switch (mode) {
             case NONE -> plan;
             case UI_RESULT_HOTEL -> uiSelection(plan, previous, uiSelection, budget);
             case UI_READ -> uiRead(plan, previous, uiRead, budget);
-            case CONTEXT -> contextNlu(plan, previous, budget);
+            case CONTEXT -> contextNlu(plan, previous, budget, stated);
             case DETERMINISTIC -> utteranceNlu(plan, budget);
         };
     }
@@ -377,7 +395,7 @@ public final class AgentOrchestrator implements AutoCloseable {
             return SelectedTarget.bind(previous, candidate.evidenceId(), candidate.type(), candidate.ordinal(), clock).scope(previous, intent, clock).orElse(null);
         } catch (IllegalArgumentException stale) { return null; }
     }
-    private TurnPlan contextNlu(TurnPlan plan, ConversationState previous, TurnBudget budget) {
+    private TurnPlan contextNlu(TurnPlan plan, ConversationState previous, TurnBudget budget, List<String> stated) {
         var request = plan.request();
         GroundingGate.Answer nluClarification = null;
         SelectedTarget retainedSelection = null; // 10B.5C-R: identity kept across a stay-date-only change
@@ -413,7 +431,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                 // Phase 4 routing: the safety filter above already ran; a complete regex reading is used as is (0 model
                 // calls); only a sentence the grammar could not interpret goes to the v2 extraction + code validator.
                 if (hybridCandidate(resolved, request.message(), hybridV4)) {
-                    var hybrid = hybrid(request.message(), previous, resolved, budget);
+                    var hybrid = hybrid(request.message(), previous, resolved, budget, stated);
                     resolved = hybrid.resolution();
                     declinedAction = hybrid.declinedAction();
                     catalog = hybrid.catalog(); catalogLabels = hybrid.labels();
@@ -635,8 +653,9 @@ public final class AgentOrchestrator implements AutoCloseable {
     /**
      * One bounded v2 extraction call (shared model budget and deadline). Model failure, timeout, malformed or rejected
      * output falls back to the regex resolution (its clarification); cancellation and turn deadline still propagate.
+     * @param stated receives every wish of the answer, used or not
      */
-    private HybridStep hybrid(String message, ConversationState previous, VietnameseContextResolver.Resolution fallback, TurnBudget budget) {
+    private HybridStep hybrid(String message, ConversationState previous, VietnameseContextResolver.Resolution fallback, TurnBudget budget, List<String> stated) {
         var criteria = previous.criteria();
         ExtractionValidator.Outcome outcome = null;
         ModelAnswer answer = null;
@@ -655,6 +674,7 @@ public final class AgentOrchestrator implements AutoCloseable {
             var draft = hybridV4 ? namedCardRead(HybridExtraction.parseV4(raw), previous, sentence)
                     : hybridV3 ? HybridExtraction.parseV3(raw) : HybridExtraction.parse(raw);
             outcome = ExtractionValidator.validate(draft, sentence, criteria, clock, preferenceSearch);
+            if (preferenceSearch) stated.addAll(outcome.kind() == ExtractionValidator.Kind.ACCEPTED ? outcome.preferences() : ExtractionValidator.unusedWishes(draft, sentence));
         } catch (ProviderException failure) { hybridOutcome("MODEL_FAILED"); return new HybridStep(fallback, null); }
         catch (IllegalArgumentException malformed) { hybridOutcome("MODEL_MALFORMED"); return new HybridStep(fallback, null); }
         // One line per answered call, whatever happened after the answer: the validator's codes, never the sentence or a value.
@@ -738,12 +758,21 @@ public final class AgentOrchestrator implements AutoCloseable {
         if (outcome.catalogPhrases()) {
             // A06 + A07/A08 + A01 would need three READ rounds (limit two): ask for the destination first instead.
             if (destination != null) { hybridOutcome("CATALOG_WITH_DESTINATION"); return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION", CATALOG_DESTINATION_FIRST, List.of())).noted(note); }
-            mapped = mapCatalog(outcome, criteria, budget);
+            mapped = mapCatalog(outcome, criteria, budget); stated.addAll(mapped.wishes());
             if (mapped.answer() != null) return new HybridStep(NOTHING, mapped.answer(), false, List.of(), Map.of()).noted(note);
             patch.putAll(mapped.patch());
         }
         var wishes = new ArrayList<>(outcome.preferences());
         if (mapped != null) wishes.addAll(mapped.wishes());
+        // A new wish order would replace the list the selected hotel came from. The state decides, never the words of the sentence.
+        if (!wishes.isEmpty() && destination == null && STAY_GROUP.containsAll(patch.keySet()) && selectionCurrent(previous)) {
+            if (patch.isEmpty()) {
+                hybridOutcome("PREFERENCES_WITH_SELECTION");
+                var parts = new ArrayList<>(wishes); parts.addAll(outcome.unsupportedParts());
+                return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION", selectionWishQuestion(parts), List.of()));
+            }
+            wishes.clear(); // new dates keep the selected hotel, as they do without a wish
+        }
         if (!wishes.isEmpty()) {
             hybridOutcome("PREFERENCES");
             patch.put(SearchCriteriaState.PREFERENCES, SearchCriteriaState.preferences(
@@ -762,6 +791,13 @@ public final class AgentOrchestrator implements AutoCloseable {
         // proposal questions: proposalAnswer, after carrying held proposals
         return (mapped == null ? new HybridStep(resolution, null, outcome.declinedAction())
                 : new HybridStep(resolution, null, outcome.declinedAction(), mapped.records(), mapped.labels())).noted(note);
+    }
+    private boolean selectionCurrent(ConversationState state) {
+        return state.selection() != null && state.selection().scope(state, PolicyExecutor.Intent.DETAIL, clock).isPresent();
+    }
+    private static String selectionWishQuestion(List<String> parts) {
+        return "Mình chưa lọc phòng theo " + quoted(parts) + " được. Bạn muốn xem danh sách phòng của khách sạn đang chọn, hay tìm khách sạn khác theo "
+                + "mong muốn này? Nếu tìm khách sạn khác, bạn nêu cả nơi muốn đến và mong muốn trong một câu nhé.";
     }
     /** The catalog's spelling with the origin the model's reading had, so an inferred city is still confirmed by the guest. */
     private static SearchCriteriaState.Slot cityName(String name, Map<String, SearchCriteriaState.Slot> patch) {
@@ -964,7 +1000,7 @@ public final class AgentOrchestrator implements AutoCloseable {
         if (!questions.isEmpty()) {
             hybridOutcome("CATALOG_ASKED");
             return new CatalogStep(Map.of(), new GroundingGate.Answer("NLU_CLARIFICATION",
-                    catalogQuestion(String.join("; ", questions), catalogs, " Bạn chọn mục có trong danh mục hoặc bỏ tiêu chí này nhé."), List.of()), List.of(), Map.of());
+                    catalogQuestion(String.join("; ", questions), catalogs, " Bạn chọn mục có trong danh mục hoặc bỏ tiêu chí này nhé."), List.of()), List.of(), Map.of(), wishes);
         }
         var patch = new HashMap<String, SearchCriteriaState.Slot>();
         var labels = new HashMap<String, String>();
@@ -1187,8 +1223,10 @@ public final class AgentOrchestrator implements AutoCloseable {
                 && STAY_AND_GROUP.stream().anyMatch(k -> criteria.confirmed(k) != null))
             request = new Request(request.conversationId(), request.expectedRevision(), request.message(),
                     new PolicyExecutor.Scope(PolicyExecutor.Intent.SEARCH, null, null), request.criteriaPatch(), request.cancelled());
-        // Wishes are answered with a list right away, as a plain destination is; dates and guests can follow.
-        boolean preferences = criteria.hasPreferences() && request.scope().intent() == PolicyExecutor.Intent.SEARCH
+        // Wishes are answered with a list right away, as a plain destination is; dates and guests can follow. Held wishes alone never
+        // turn a message that changes nothing into a new list while a hotel is selected.
+        boolean preferences = criteria.hasPreferences()
+                && !(criteria.revision() == previous.criteria().revision() && selectionCurrent(previous)) && request.scope().intent() == PolicyExecutor.Intent.SEARCH
                 && plan.comparison() == null && !plan.contextReset();
         if ((plan.automaticBrowse() && criteria.hasDestination() || preferences) && nluClarification == null
                 && criteria.confirmed("hotelName") == null

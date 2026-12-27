@@ -152,30 +152,65 @@ public final class ExtractionValidator {
     }
 
     /**
-     * Reported parts that may order a search instead of being refused. {@code OTHER} (the trip mood) joins only a search that
-     * is made anyway. Sort, actions, questions, comparisons and resets keep their rules.
+     * Reported parts that may order a search instead of being refused: AMENITY and DISTANCE only. {@code OTHER} (trip purpose, time
+     * phrase) keeps the rule it has without preference search, as do sort, actions, questions, comparisons and resets.
      */
     private static List<HybridExtraction.Unsupported> wishes(HybridExtraction.Draft draft, List<HybridExtraction.Unsupported> items, String maskedUtterance) {
         var v4 = draft.v4();
         if (v4 == null || draft.intent().question() || draft.action() == HybridExtraction.Action.RESET || v4.target() != null || !v4.compare().isEmpty()) return List.of();
-        boolean content = content(draft);
-        if (content ? draft.action() == HybridExtraction.Action.CLARIFY
-                : items.stream().anyMatch(u -> u.category() == HybridExtraction.UnsupportedCategory.WRITE_ACTION)) return List.of();
-        var wishes = new ArrayList<>(items.stream().filter(u -> (u.category() == HybridExtraction.UnsupportedCategory.AMENITY
-                || u.category() == HybridExtraction.UnsupportedCategory.DISTANCE) && wish(u.span(), maskedUtterance)).toList());
-        if (content || !wishes.isEmpty()) for (var u : draft.unsupported())
-            if (u.category() == HybridExtraction.UnsupportedCategory.OTHER && !noFilterContent(normalize(u.span())) && wish(u.span(), maskedUtterance)) wishes.add(u);
-        return wishes;
+        if (!content(draft) && items.stream().anyMatch(u -> u.category() == HybridExtraction.UnsupportedCategory.WRITE_ACTION)) return List.of();
+        return items.stream().filter(u -> (u.category() == HybridExtraction.UnsupportedCategory.AMENITY
+                || u.category() == HybridExtraction.UnsupportedCategory.DISTANCE) && wish(u.span(), maskedUtterance)).toList();
     }
-    private static final Pattern REFUSAL = Pattern.compile("(?iu)(?<!\\p{L})(?:không|khong|ko|đừng|chẳng|bỏ|khỏi|tránh)(?:\\s+(?:cần|can|muốn|muon|thích|thich|phải|phai|có|co|ở|o))*$");
-    private static final Pattern STARTS_REFUSED = Pattern.compile("(?iu)^(?:không|khong|ko|đừng|chẳng|bỏ|khỏi|tránh)\\s+(?:cần|can|muốn|muon|thích|thich|phải|phai|có|co|gần|gan|ở|o)(?!\\p{L})");
+    /**
+     * Wishes of a draft that applied nothing, so the answer can say they were not used. The rest of such a draft may be wrong, so
+     * each wish must stand in the sentence by itself.
+     */
+    public static List<String> unusedWishes(HybridExtraction.Draft draft, String maskedUtterance) {
+        if (draft.unsupported().stream().anyMatch(u -> u.category() == HybridExtraction.UnsupportedCategory.EXISTING_BOOKING)) return List.of();
+        String sentence = normalize(maskedUtterance);
+        var items = draft.unsupported().stream().filter(u -> {
+            String span = normalize(u.span());
+            return u.category() == HybridExtraction.UnsupportedCategory.WRITE_ACTION || sentence.contains(span) && !maskedPiiOnly(u.span()) && !noFilterContent(span)
+                    && (u.category() != HybridExtraction.UnsupportedCategory.DISTANCE || DISTANCE_RELATION.matcher(span).find());
+        }).toList();
+        return wishes(withoutGenericTypes(draft), items, maskedUtterance).stream().map(u -> u.span().strip()).distinct().toList();
+    }
+    /** "không cần" right before the wish: a refusal word, then only words that may stand between it and what is refused. */
+    static boolean endsRefused(String before) {
+        var words = new StringTokenizer(before.stripTrailing().toLowerCase(Locale.ROOT), WORD_SPACE);
+        boolean refused = false;
+        while (words.hasMoreTokens()) {
+            String word = words.nextToken();
+            if (!refused || !NluVocabulary.REVIEWED.refusalLinks().contains(word)) refused = NluVocabulary.REVIEWED.refusalWords().contains(lastLetters(word));
+        }
+        return refused;
+    }
+    /** The wish itself starts with a refusal: "không cần gần biển". "không ồn" and "không khí trong lành" are wishes. */
+    static boolean startsRefused(String wish) {
+        var words = new StringTokenizer(wish.toLowerCase(Locale.ROOT), WORD_SPACE);
+        if (words.countTokens() < 2 || !NluVocabulary.REVIEWED.refusalWords().contains(words.nextToken())) return false;
+        String next = firstLetters(words.nextToken());
+        return NluVocabulary.REVIEWED.refusalLinks().contains(next) || NluVocabulary.REVIEWED.refusedPositions().contains(next);
+    }
+    private static final String WORD_SPACE = " \t\n\u000B\f\r";
+    private static String firstLetters(String word) {
+        int end = 0;
+        while (end < word.length() && Character.isLetter(word.codePointAt(end))) end += Character.charCount(word.codePointAt(end));
+        return word.substring(0, end);
+    }
+    private static String lastLetters(String word) {
+        int start = word.length();
+        while (start > 0 && Character.isLetter(word.codePointBefore(start))) start -= Character.charCount(word.codePointBefore(start));
+        return word.substring(start);
+    }
     /** An order by meaning cannot honour a measured distance, a date or a refusal ("không cần gần biển"); masked contact data is never searched. */
     public static boolean wish(String span, String maskedUtterance) {
         String text = span.strip();
         if (text.length() < 2 || text.contains(PiiRedactor.PHONE_MASK) || text.contains(PiiRedactor.EMAIL_MASK)
-                || DIGITS.matcher(text).find() || RelativeDateResolver.mentionsDate(normalize(text)) || STARTS_REFUSED.matcher(text).find()) return false;
+                || DIGITS.matcher(text).find() || RelativeDateResolver.mentionsDate(normalize(text)) || startsRefused(text)) return false;
         int at = maskedUtterance.toLowerCase(Locale.ROOT).indexOf(text.toLowerCase(Locale.ROOT));
-        return at < 0 || !REFUSAL.matcher(maskedUtterance.substring(0, at).stripTrailing()).find();
+        return at < 0 || !endsRefused(maskedUtterance.substring(0, at));
     }
 
     public static Outcome validate(HybridExtraction.Draft draft, String maskedUtterance, SearchCriteriaState criteria, Clock clock) {
@@ -325,7 +360,8 @@ public final class ExtractionValidator {
         // v4 (decision 2026-12-15): AMENITY/DISTANCE/SORT no longer refuse the whole sentence. The supported part is validated
         // as usual and the answer must name every unsupported part; a write action next to criteria is declined as in v5.
         // With nothing supported left, the sentence stays UNSUPPORTED.
-        var wishes = preferenceSearch ? wishes(draft, unsupportedItems, maskedUtterance) : List.<HybridExtraction.Unsupported>of();
+        boolean asks = draft.action() == HybridExtraction.Action.CLARIFY && content(draft); // the model asks; nothing is applied
+        var wishes = preferenceSearch && !asks ? wishes(draft, unsupportedItems, maskedUtterance) : List.<HybridExtraction.Unsupported>of();
         var preferences = wishes.stream().map(u -> u.span().strip()).distinct().toList();
         unsupportedItems = unsupportedItems.stream().filter(u -> !wishes.contains(u)).toList();
         boolean searchable = content(draft) || !preferences.isEmpty();
