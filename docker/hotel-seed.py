@@ -1,8 +1,8 @@
 """Seeds demo hotel owners, published hotels and guest reviews into the isolated test stack (postgres-test).
 
-Creates 15 OWNER accounts and 60 guests in checkinn_user, and 129 APPROVED hotels in checkinn_hotel with photos,
+Creates 15 OWNER accounts and 60 guests in checkinn_user, and 155 APPROVED hotels in checkinn_hotel with photos,
 room types, reviewed room inventory, reviewed amenity mappings, policies, FAQs and reviews. The hotels appear in
-public search and can be booked. 10 hotels are described in this file; the other 119, the guests and all reviews
+public search and can be booked. 10 hotels are described in this file; the other 145, the guests and all reviews
 come from seed-data/hotels.json. Row ids are derived from --seed, so a re-run inserts nothing new and --purge
 removes the seeded accounts and hotels, with everything attached to those hotels. Shared reference rows (amenity
 catalog codes, amenity/policy category types) are inserted only when missing and kept on purge.
