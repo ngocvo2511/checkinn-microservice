@@ -27,7 +27,7 @@ final class PassageRanker {
     private PassageRanker() {}
 
     static <T> List<Ranked<T>> rank(String question, Collection<Candidate<T>> candidates, int limit) {
-        var asked = new LinkedHashSet<>(KeywordIndex.terms(question));
+        var asked = new LinkedHashSet<>(KeywordIndex.topicTerms(question));
         boolean typedWithoutAccents = typedWithoutAccents(question);
         List<Set<String>> terms = candidates.stream().map(c -> terms(c.text(), typedWithoutAccents)).toList();
         Map<String, Double> rarity = new HashMap<>();
@@ -52,7 +52,7 @@ final class PassageRanker {
 
     private static Set<String> terms(String text, boolean withoutAccents) {
         Set<String> terms = new HashSet<>();
-        for (String term : KeywordIndex.terms(text)) terms.add(withoutAccents ? KeywordIndex.withoutAccents(term) : term);
+        for (String term : KeywordIndex.topicTerms(text)) terms.add(withoutAccents ? KeywordIndex.withoutAccents(term) : term);
         return terms;
     }
 }

@@ -186,6 +186,13 @@ final class KeywordIndex {
         return terms;
     }
 
+    /**
+     * The terms without the difference between stated and denied: "không nhận thú cưng" does answer a question about pets.
+     */
+    static List<String> topicTerms(String text) {
+        return terms(text).stream().map(term -> term.startsWith(NEGATED) ? term.substring(NEGATED.length()) : term).toList();
+    }
+
     static String withoutAccents(String text) {
         return MARKS.matcher(Normalizer.normalize(text, Normalizer.Form.NFD)).replaceAll("").replace('đ', 'd').replace('Đ', 'D');
     }

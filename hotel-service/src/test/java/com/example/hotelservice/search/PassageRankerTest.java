@@ -27,6 +27,14 @@ class PassageRankerTest {
     }
 
     @Test
+    void aPassageThatDeniesSomethingAnswersAQuestionAboutIt() {
+        var noPool = new Candidate<>("no pool", "Khách sạn không có hồ bơi.", 0.84);
+        var parking = new Candidate<>("parking", "Có bãi đỗ xe miễn phí.", 0.84);
+        assertThat(rank("có hồ bơi không", parking, noPool).get(0).passage()).isEqualTo("no pool");
+        assertThat(rank("co ho boi khong", parking, noPool).get(0).passage()).isEqualTo("no pool");
+    }
+
+    @Test
     void theScoreIsAbsoluteSoTheBestOfUnrelatedPassagesStaysLow() {
         var unrelated = List.of(new Candidate<>("a", "Bãi đỗ xe miễn phí.", 0.7), new Candidate<>("b", "Lễ tân 24 giờ.", 0.75));
         assertThat(PassageRanker.rank("spa", unrelated, 3)).allSatisfy(r -> assertThat(r.score()).isZero());
