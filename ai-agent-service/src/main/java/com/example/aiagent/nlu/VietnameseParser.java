@@ -36,11 +36,17 @@ public final class VietnameseParser {
     static final Pattern DATE_WORDS = Pattern.compile("cuoi tuan|thang sau|ngay kia");
     /** The grammar's question for a date it does not read (v6: also asked by HYBRID for a date the model left out). */
     public static final String DATE_QUESTION = "Câu này chưa được áp dụng. Bạn gửi lại các thay đổi kèm ngày nhận và trả phòng cụ thể, gồm cả năm.";
+    /** The grammar's question for a budget it does not read. */
+    static final String BUDGET_QUESTION = "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm, ví dụ \"tối đa 900k/đêm\".";
     /**
      * "number + people / rooms": one rule for reading a count and for removing what was read, so a count the first does not read
      * stays in the remainder and is asked. The number may follow punctuation ("/đêm,2 phòng") but not a digit and its separator.
      */
     private static final String COUNTED = "(?<![0-9/-])(?<![0-9][.,])([0-9]+) (nguoi lon|tre em|phong)\\b";
+    static final String QUOTED_HOTEL = "(?:khach san ten|khach san) [\"“][^\"”]{1,200}[\"”]";
+    private static final String BUDGET = "(?:gia )?(toi da|khong qua|tu|den|(?<!khong )duoi) ([0-9]+(?:[.,][0-9]+)?) ?(trieu|tr|nghin|ngan|k|vnd|dong)\\b"
+            // "1tr.2", "800k,2": digits stuck to a unit typed without a space may belong to the amount.
+            + "(?!(?<! (?:trieu|tr|nghin|ngan|k|vnd|dong))[.,][0-9])";
     private static ExtractionProposal ask(Intent intent, String question) { return new ExtractionProposal(intent, Map.of(), question); }
     public ExtractionProposal extract(String raw, Clock clock) {
         if (raw == null || raw.isBlank() || raw.getBytes(StandardCharsets.UTF_8).length > 4096
@@ -85,9 +91,9 @@ public final class VietnameseParser {
         // v3 (08/12/2026): an approximate price ("tầm/khoảng/cỡ... X") is no longer read by the regex grammar. It yields: in
         // HYBRID the model reads it and code computes the range (PriceExpressions, validator); DETERMINISTIC asks.
         if (!PriceExpressions.approximate(raw).isEmpty() || PriceExpressions.hedgedDirection(raw))
-            return ask(intent, "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm, ví dụ \"tối đa 900k/đêm\".");
+            return ask(intent, BUDGET_QUESTION);
         // "1 triệu tư" is no 1 triệu: without accents "tư" is the filler "tu", which the remainder check below would drop.
-        if (PriceExpressions.compoundFloorInWords(text) || PriceExpressions.digitWordAfterAmount(raw) || ExtractionValidator.spokenTenths(raw)) return ask(intent, "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm, ví dụ \"tối đa 900k/đêm\".");
+        if (PriceExpressions.compoundFloorInWords(text) || PriceExpressions.digitWordAfterAmount(raw) || ExtractionValidator.spokenTenths(raw)) return ask(intent, BUDGET_QUESTION);
         text = VietnameseNumbers.normalizeGrammar(text);
         text = RegexCache.replaceAll(text.replace("moi phong moi dem", "/phong/dem"),
                 "([0-9]+(?:[.,][0-9]+)? (?:trieu|tr|nghin|ngan|k)) vnd\\b", "$1");
@@ -97,7 +103,7 @@ public final class VietnameseParser {
         int correction = text.lastIndexOf("doi sang ");
         if (correction >= 0) locationText = text.substring(correction + 9);
         if (text.contains("doi tu ") && text.contains(" sang ")) locationText = text.substring(text.lastIndexOf(" sang ") + 6);
-        String namesOnly = RegexCache.replaceAll(locationText, "(?:khach san ten|khach san) [\"“][^\"”]{1,200}[\"”]", " ");
+        String namesOnly = RegexCache.replaceAll(locationText, QUOTED_HOTEL, " ");
         for (var city : destinations.matches(namesOnly).entrySet()) put(fields, "cityName", city.getValue());
         var query = match("(?iu)(?:ở|o|tại|tai|đổi sang|doi sang)\\s+[\"“]([^\"”]{1,120})[\"”]", raw);
         if (query.find()) {
@@ -147,18 +153,22 @@ public final class VietnameseParser {
             numbers = numbers.replace("gia tham khao duoi", "gia toi da");
             put(fields, "referencePriceExclusive", true);
         }
-        var budget = match("(?:gia )?(toi da|khong qua|tu|den|(?<!khong )duoi) ([0-9]+(?:[.,][0-9]+)?) (trieu|tr|nghin|ngan|k|vnd|dong)\\b", numbers);
+        numbers = PriceExpressions.directionWordsBeforeAmount(numbers);
+        // A quoted hotel name may hold an amount ("Từ 800k"); it is no budget.
+        var budget = match(BUDGET, RegexCache.replaceAll(numbers, QUOTED_HOTEL, " "));
         while (budget.find()) {
             if (!referenceBelow && !text.contains("mot dem") && !text.contains("1 dem") && !text.contains("/dem") && !text.contains("moi dem"))
-                return ask(intent, "Ngân sách này tính cho một phòng mỗi đêm hay tổng chuyến đi?");
+                return ask(intent, PriceExpressions.scopeQuestion(raw));
             if (budget.group(2).length() > 18) throw new IllegalArgumentException("Invalid budget size");
             // An amount in đồng is whole: the validator's reader takes "900.000 dong" as 900.000 and refuses "900.5 dong", asked here.
             var amount = switch (budget.group(3)) {
                 case "vnd", "dong" -> PriceExpressions.money(budget.group(2) + " " + budget.group(3)); default -> PriceExpressions.scaled(budget.group(2), budget.group(3)); };
-            if (amount == null) return ask(intent, "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm, ví dụ \"tối đa 900k/đêm\".");
+            if (amount == null) return ask(intent, BUDGET_QUESTION);
             // v5: a price bound is strictly positive ("tối đa 0 đồng/đêm", "dưới 0 triệu/đêm" were applied as maxPrice 0).
             if (amount.signum() <= 0) return ask(intent, PriceExpressions.POSITIVE_BUDGET_QUESTION);
-            put(fields, budget.group(1).equals("tu") ? "minPrice" : "maxPrice", amount);
+            String bound = budget.group(1).equals("tu") ? "minPrice" : "maxPrice";
+            if (fields.containsKey(bound)) return ask(intent, PriceExpressions.SCOPE_QUESTION);
+            put(fields, bound, amount);
         }
         if (text.contains("gia") && !text.contains("gia tham khao") && !fields.containsKey("maxPrice") && !fields.containsKey("minPrice"))
             // v4 (review v3): the question names the real reason. A range keeps the min/max explanation; an amount without
@@ -167,14 +177,14 @@ public final class VietnameseParser {
                     ? "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm. Giá tối thiểu không được lớn hơn giá tối đa."
                     : !Objects.requireNonNullElse(PriceExpressions.amounts(numbers), List.of()).isEmpty()
                     ? "Mức giá này là tối đa hay tối thiểu cho một phòng mỗi đêm? Bạn ghi rõ, ví dụ \"tối đa 2 triệu/đêm\" hoặc \"từ 2 triệu/đêm\"."
-                    : "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm, ví dụ \"tối đa 900k/đêm\".");
+                    : BUDGET_QUESTION);
         var stars = match("([0-9]+) sao", text); while (stars.find()) put(fields, "starRatings", List.of(Integer.parseInt(stars.group(1))));
         // Fail closed on unconsumed constraints instead of silently dropping an unknown filter.
-        String remainder = RegexCache.replaceAll(numbers, "(?:khach san ten|khach san) [\"“][^\"”]{1,200}[\"”]", " ");
+        // Budgets go before counts: without the count, "duoi 1tr5 phong" would leave "duoi 1tr", a budget the loop above never read.
+        String remainder = RegexCache.replaceAll(RegexCache.replaceAll(numbers, QUOTED_HOTEL, " "), BUDGET, " ");
         remainder = RegexCache.replaceAll(destinations.remove(remainder), "(?:o|tai|doi sang) [\"“][^\"”]{1,120}[\"”]", " ");
         remainder = RegexCache.replaceAll(remainder, "(?:ngay )?[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}|ngay mai", " ");
         remainder = RegexCache.replaceAll(remainder, COUNTED + "|khong (?:co )?tre em|[0-9]+ sao", " ");
-        remainder = RegexCache.replaceAll(remainder, "(?:gia )?(?:toi da|khong qua|tu|den|(?<!khong )duoi) [0-9]+(?:[.,][0-9]+)? (?:trieu|tr|nghin|ngan|k|vnd|dong)\\b", " ");
         remainder = RegexCache.replaceAll(remainder, "(?:1|moi) dem|/phong/dem|/dem|khong phai|doi sang|doi thanh|doi ngay|doi tu|giu lich va so khach|theo lich da xac nhan|theo cityid da xac nhan|gia co so|gia tham khao|(?:ngay )?(?:nhan|tra) phong|\\bsang\\b", " ");
         for (String token : RegexCache.split(remainder, "[\\s.,!?;:]+")) if (!token.isEmpty() && !FILLERS.contains(token))
             return ask(intent, "Câu này chưa được áp dụng vì còn phần chưa hiểu. Bạn vui lòng tách riêng từng thay đổi và ghi rõ giá trị cần sửa.");
