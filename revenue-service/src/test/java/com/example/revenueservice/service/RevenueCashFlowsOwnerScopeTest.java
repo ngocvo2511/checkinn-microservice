@@ -25,4 +25,29 @@ class RevenueCashFlowsOwnerScopeTest {
         assertThat(new RevenueCashFlows(jdbc, hotels, "Asia/Ho_Chi_Minh").readOwner("owner", LocalDate.of(2027, 3, 1), LocalDate.of(2027, 3, 2))).isEmpty();
         verifyNoInteractions(jdbc);
     }
+    @Test void anotherOwnersUnsettledDataDoesNotBlockTheOwner() {
+        var jdbc = mock(JdbcTemplate.class); var hotels = mock(HotelGrpcClient.class);
+        when(hotels.ownerHotels("owner")).thenReturn(List.of(new InternalHotelReportClient.OwnerHotel(wire("own"), "Own", null)));
+        // Only the foreign hotel is unsettled: a probe answers true unless it is restricted to other hotels than that one.
+        when(jdbc.queryForObject(anyString(), eq(Boolean.class), any(Object[].class))).thenAnswer(call -> {
+            String sql = call.getArgument(0);
+            var scope = java.util.Arrays.stream(call.getRawArguments()[2] instanceof Object[] args ? args : new Object[0])
+                    .map(String::valueOf).toList();
+            return !(sql.contains("hotel_id") || sql.contains("hotelId")) || scope.contains(wire("foreign"));
+        });
+        var flows = new RevenueCashFlows(jdbc, hotels, "Asia/Ho_Chi_Minh");
+        assertThat(flows.readOwner("owner", LocalDate.of(2027, 3, 1), LocalDate.of(2027, 3, 2))).isEmpty();
+        verify(jdbc, times(3)).queryForObject(anyString(), eq(Boolean.class), any(Object[].class));
+    }
+    @Test void ownUnsettledDataRefusesTheOwnerAndTheHotelReport() {
+        var jdbc = mock(JdbcTemplate.class); var hotels = mock(HotelGrpcClient.class);
+        when(hotels.ownerHotels("owner")).thenReturn(List.of(new InternalHotelReportClient.OwnerHotel(wire("own"), "Own", null)));
+        when(jdbc.queryForObject(anyString(), eq(Boolean.class), any(Object[].class))).thenReturn(true);
+        var flows = new RevenueCashFlows(jdbc, hotels, "Asia/Ho_Chi_Minh");
+        var from = LocalDate.of(2027, 3, 1);
+        assertThatThrownBy(() -> flows.readOwner("owner", from, from))
+                .isInstanceOf(com.example.revenueservice.exception.ReportReconciliationRequiredException.class);
+        assertThatThrownBy(() -> flows.read(wire("own"), from, from))
+                .isInstanceOf(com.example.revenueservice.exception.ReportReconciliationRequiredException.class);
+    }
 }

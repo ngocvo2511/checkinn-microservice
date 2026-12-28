@@ -114,6 +114,7 @@ class OperatorRevenueServiceTest {
         var admin = mock(AdminSummaryResponse.class);
         when(admin.totalRevenue()).thenReturn(new BigDecimal("2000000"));
         when(admin.totalCommission()).thenReturn(new BigDecimal("200000"));
+        when(admin.coverage()).thenReturn(new Coverage(true, 0, 0));
         when(hotel.adminSummary(any(), any())).thenReturn(admin);
         when(transport.summary(any(), any())).thenThrow(new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE));
         when(tour.summary(any(), any())).thenReturn(new ProviderSales.Totals(null, null, 1, 1000, 1, 400, 300, 0, 0));
@@ -124,5 +125,28 @@ class OperatorRevenueServiceTest {
         assertThat(r.verticals().get(1).revenue()).isNull();
         assertThat(r.verticals().get(2).revenue()).isEqualTo(1100);
         assertThat(r.verticals().get(2).commission()).isEqualTo(110);
+    }
+
+    @Test void unsettledHotelDataMarksOnlyTheHotelLineIncomplete() {
+        var admin = mock(AdminSummaryResponse.class);
+        when(admin.totalRevenue()).thenReturn(new BigDecimal("2000000"));
+        when(admin.totalCommission()).thenReturn(new BigDecimal("200000"));
+        when(admin.coverage()).thenReturn(new Coverage(false, 9, 3));
+        when(hotel.adminSummary(any(), any())).thenReturn(admin);
+        var totals = new ProviderSales.Totals(null, null, 1, 1000, 0, 0, 0, 0, 0);
+        when(transport.summary(any(), any())).thenReturn(totals);
+        when(tour.summary(any(), any())).thenReturn(totals);
+        var r = service.verticals(d("2027-03-01"), d("2027-03-31"));
+        assertThat(r.verticals()).extracting(VerticalSummaryResponse.Line::incomplete).containsExactly(true, false, false);
+        assertThat(r.verticals().get(0).unavailable()).isFalse();
+        assertThat(r.verticals().get(0).revenue()).isEqualTo(2000000);
+    }
+
+    @Test void realHotelFailureStillMarksTheHotelLineUnavailable() {
+        when(hotel.adminSummary(any(), any())).thenThrow(new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE));
+        var line = service.verticals(d("2027-03-01"), d("2027-03-31")).verticals().get(0);
+        assertThat(line.unavailable()).isTrue();
+        assertThat(line.incomplete()).isFalse();
+        assertThat(line.revenue()).isNull();
     }
 }

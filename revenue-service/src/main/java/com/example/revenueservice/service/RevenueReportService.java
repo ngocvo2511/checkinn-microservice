@@ -425,7 +425,8 @@ public class RevenueReportService {
         LocalDateTime start = windowStart(from);
         LocalDateTime end = windowEnd(to);
         
-        List<PaymentRecord> allPayments = cashFlows.read(null, from, to);
+        RevenueCashFlows.PlatformRead platform = cashFlows.readPlatform(from, to);
+        List<PaymentRecord> allPayments = platform.payments();
         List<BookingStatusRecord> allStatuses = withinWindow(bookingStatusRecordRepository.findByEventAtBetween(start, end), start, end);
         
         BigDecimal totalRevenue = BigDecimal.ZERO;
@@ -467,7 +468,7 @@ public class RevenueReportService {
                 monthlyGrowth,
                 yearlyGrowth,
                 customerAnalytics,
-                null
+                platform.coverage()
         );
     }
 
@@ -475,7 +476,8 @@ public class RevenueReportService {
     public AdminRevenueResponse adminRevenue(LocalDate from, LocalDate to, GroupBy groupBy) {
         LocalDateTime start = windowStart(from);
         LocalDateTime end = windowEnd(to);
-        List<PaymentRecord> payments = cashFlows.read(null, from, to);
+        RevenueCashFlows.PlatformRead platform = cashFlows.readPlatform(from, to);
+        List<PaymentRecord> payments = platform.payments();
         HotelLookup lookup = new HotelLookup(from, to);
         
         RevenueResponse systemRevenue = buildRevenueFromRecords(payments, groupBy);
@@ -497,7 +499,7 @@ public class RevenueReportService {
         
         return new AdminRevenueResponse(systemRevenue.data().stream()
                 .map(RevenuePoint::amount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add), systemRevenue.data(), hotelBreakdown, null);
+                .reduce(BigDecimal.ZERO, BigDecimal::add), systemRevenue.data(), hotelBreakdown, platform.coverage());
     }
 
     @Transactional(readOnly = true)
@@ -579,7 +581,7 @@ public class RevenueReportService {
     }
 
     private GrowthMetrics periodGrowth(BigDecimal currRevenue, LocalDate previousFrom, LocalDate previousTo) {
-        BigDecimal prevRevenue = netRevenue(cashFlows.read(null, previousFrom, previousTo));
+        BigDecimal prevRevenue = netRevenue(cashFlows.readPlatform(previousFrom, previousTo).payments());
         BigDecimal growth = currRevenue.subtract(prevRevenue);
         Double growthRate = prevRevenue.signum() == 0
                 ? null
