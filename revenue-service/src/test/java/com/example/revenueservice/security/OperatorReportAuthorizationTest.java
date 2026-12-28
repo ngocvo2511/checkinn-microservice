@@ -125,8 +125,8 @@ class OperatorReportAuthorizationTest {
 
     @Test void adminVerticalsReturnsUnavailableLine() throws Exception {
         when(service.verticals(any(), any())).thenReturn(new VerticalSummaryResponse(LocalDate.parse("2027-03-01"), LocalDate.parse("2027-03-31"),
-                new BigDecimal("0.10"), List.of(new VerticalSummaryResponse.Line("HOTEL", false, 10L, 1L, 9L),
-                new VerticalSummaryResponse.Line("BUS", true, null, null, null))));
+                new BigDecimal("0.10"), List.of(new VerticalSummaryResponse.Line("HOTEL", false, 10L, 1L, 9L, false),
+                new VerticalSummaryResponse.Line("BUS", true, null, null, null, false))));
         mvc.perform(get("/api/reports/admin/verticals" + RANGE).header("Authorization", "Bearer admin"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.verticals[1].unavailable").value(true))
                 .andExpect(jsonPath("$.verticals[1].revenue").value(org.hamcrest.Matchers.nullValue()));

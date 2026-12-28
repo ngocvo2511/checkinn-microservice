@@ -84,10 +84,10 @@ public class OperatorRevenueService {
     private VerticalSummaryResponse.Line line(Vertical vertical, java.util.function.Supplier<long[]> source) {
         try {
             long[] a = source.get();
-            return new VerticalSummaryResponse.Line(vertical.name(), false, a[0], a[1], a[2]);
+            return new VerticalSummaryResponse.Line(vertical.name(), false, a[0], a[1], a[2], false);
         } catch (RuntimeException ex) {
             log.warn("[REVENUE_VERTICAL_UNAVAILABLE] vertical={}", vertical);
-            return new VerticalSummaryResponse.Line(vertical.name(), true, null, null, null);
+            return new VerticalSummaryResponse.Line(vertical.name(), true, null, null, null, false);
         }
     }
 

@@ -466,7 +466,8 @@ public class RevenueReportService {
                 regionalBreakdown,
                 monthlyGrowth,
                 yearlyGrowth,
-                customerAnalytics
+                customerAnalytics,
+                null
         );
     }
 
@@ -496,7 +497,7 @@ public class RevenueReportService {
         
         return new AdminRevenueResponse(systemRevenue.data().stream()
                 .map(RevenuePoint::amount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add), systemRevenue.data(), hotelBreakdown);
+                .reduce(BigDecimal.ZERO, BigDecimal::add), systemRevenue.data(), hotelBreakdown, null);
     }
 
     @Transactional(readOnly = true)
