@@ -142,7 +142,7 @@ class PublicReadAmplificationPostgresTest {
         var availability = new com.example.hotelservice.Room.availability.service.AvailabilityService(rooms, hotels,
                 repos.getRepository(com.example.hotelservice.Room.availability.repository.RoomAvailabilityRepository.class),
                 repos.getRepository(com.example.hotelservice.Room.availability.repository.RoomHoldRepository.class),
-                new com.example.hotelservice.config.HoldExpiryProperties());
+                () -> 15);
         var hotelService = mock(HotelService.class);
         when(hotelService.getByCities(any())).thenAnswer(c -> hotels.findByCityIdInAndIsActiveTrueAndApprovedStatus(c.getArgument(0), HotelApprovalStatus.APPROVED));
         var summaries = mock(com.example.hotelservice.Review.service.ReviewSummaryService.class);

@@ -9,7 +9,7 @@ import com.example.hotelservice.Room.availability.repository.RoomAvailabilityRep
 import com.example.hotelservice.Room.availability.repository.RoomHoldRepository;
 import com.example.hotelservice.Room.entity.RoomType;
 import com.example.hotelservice.Room.repository.RoomTypeRepository;
-import com.example.hotelservice.config.HoldExpiryProperties;
+import com.example.hotelservice.config.HoldTime;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -41,7 +41,7 @@ public class AvailabilityService {
     private final com.example.hotelservice.Hotel.repository.HotelRepository hotelRepository;
     private final RoomAvailabilityRepository roomAvailabilityRepository;
     private final RoomHoldRepository roomHoldRepository;
-    private final HoldExpiryProperties holdExpiryProperties;
+    private final HoldTime holdTime;
 
     @Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public boolean isAvailable(UUID roomTypeId, LocalDate checkIn, LocalDate checkOut, int quantity) {
@@ -101,6 +101,8 @@ public class AvailabilityService {
     public HoldResponse checkAndHold(HoldRequest request) {
         validateDates(request.checkInDate(), request.checkOutDate());
         validateQuantity(request.quantity());
+        // Read before any row is locked: it may wait for another service.
+        int holdMinutes = holdTime.minutes();
         if (request.commandId() != null) {
             // Lock the command before room/hold rows, including first-row and cross-room races.
             roomHoldRepository.lockCreationCommand(request.commandId());
@@ -148,7 +150,7 @@ public class AvailabilityService {
         hold.setCheckOutDate(request.checkOutDate());
         hold.setQuantity(request.quantity());
         hold.setStatus(HoldStatus.HELD);
-        hold.setExpiresAt(calculateExpiryTime());
+        hold.setExpiresAt(expiryAfter(holdMinutes));
         hold = roomHoldRepository.save(hold);
 
         return new HoldResponse(hold.getId(), hold.getStatus(), hold.getExpiresAt());
@@ -319,9 +321,9 @@ public class AvailabilityService {
         return checkIn.datesUntil(checkOut).toList();
     }
 
-    private Instant calculateExpiryTime() {
+    private static Instant expiryAfter(int minutes) {
         // PostgreSQL timestamps have less precision than Instant. Persist and return the same deadline.
-        return Instant.now().plusSeconds((long) holdExpiryProperties.getMinutes() * 60)
+        return Instant.now().plusSeconds(minutes * 60L)
                 .truncatedTo(java.time.temporal.ChronoUnit.MILLIS);
     }
 

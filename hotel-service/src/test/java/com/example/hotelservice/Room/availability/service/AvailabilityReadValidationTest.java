@@ -1,7 +1,6 @@
 package com.example.hotelservice.Room.availability.service;
 
 import com.example.hotelservice.Hotel.repository.HotelRepository;
-import com.example.hotelservice.config.HoldExpiryProperties;
 import com.example.hotelservice.Room.availability.repository.RoomAvailabilityRepository;
 import com.example.hotelservice.Room.availability.repository.RoomHoldRepository;
 import com.example.hotelservice.Room.repository.RoomTypeRepository;
@@ -21,7 +20,7 @@ class AvailabilityReadValidationTest {
     final HotelRepository hotels = mock(HotelRepository.class);
     final RoomAvailabilityRepository counters = mock(RoomAvailabilityRepository.class);
     final RoomHoldRepository holds = mock(RoomHoldRepository.class);
-    final AvailabilityService service = new AvailabilityService(rooms, hotels, counters, holds, new HoldExpiryProperties());
+    final AvailabilityService service = new AvailabilityService(rooms, hotels, counters, holds, () -> 15);
     final UUID room = UUID.randomUUID();
     final LocalDate day = LocalDate.of(2030, 1, 10);
 

@@ -9,7 +9,6 @@ import com.example.hotelservice.Room.availability.repository.RoomAvailabilityRep
 import com.example.hotelservice.Room.availability.repository.RoomHoldRepository;
 import com.example.hotelservice.Room.entity.RoomType;
 import com.example.hotelservice.Room.repository.RoomTypeRepository;
-import com.example.hotelservice.config.HoldExpiryProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -31,7 +30,7 @@ class AvailabilityServiceTest {
     private final RoomAvailabilityRepository availability = mock(RoomAvailabilityRepository.class);
     private final RoomHoldRepository holds = mock(RoomHoldRepository.class);
     private final com.example.hotelservice.Hotel.repository.HotelRepository hotels = mock(com.example.hotelservice.Hotel.repository.HotelRepository.class);
-    private final AvailabilityService service = new AvailabilityService(rooms, hotels, availability, holds, new HoldExpiryProperties());
+    private final AvailabilityService service = new AvailabilityService(rooms, hotels, availability, holds, () -> 15);
     private final UUID roomId = UUID.randomUUID();
     private final LocalDate checkIn = LocalDate.of(2027, 1, 10);
     private final LocalDate checkOut = checkIn.plusDays(2);
@@ -97,6 +96,16 @@ class AvailabilityServiceTest {
         assertThat(service.getAvailableRoomCount(roomId, checkIn, checkOut)).isEqualTo(10);
         assertThat(service.isAvailable(roomId, checkIn, checkOut, 10)).isTrue();
         assertThat(service.isAvailable(roomId, checkIn, checkOut, 11)).isFalse();
+    }
+
+    @Test void aNewHoldLastsAsLongAsTheCurrentSettingSays() {
+        room.setTotalRooms(10);
+        when(availability.save(any())).thenAnswer(call -> call.getArgument(0));
+        when(holds.save(any())).thenAnswer(call -> call.getArgument(0));
+        var before = java.time.Instant.now();
+        var response = new AvailabilityService(rooms, hotels, availability, holds, () -> 40)
+                .checkAndHold(new HoldRequest(roomId, checkIn, checkOut, 1, UUID.randomUUID()));
+        assertThat(response.expiresAt()).isBetween(before.plusSeconds(2399), java.time.Instant.now().plusSeconds(2400));
     }
 
     @Test void newHoldDeadlineUsesDatabaseSafePrecisionBeforeItsFirstResponse() {

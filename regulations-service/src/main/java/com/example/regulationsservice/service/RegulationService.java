@@ -26,6 +26,9 @@ public class RegulationService {
     private static final String POINTS_EARN_CONVERSION_RATE_KEY = "POINTS_EARN_CONVERSION_RATE";
     private static final String POINTS_REDEMPTION_CONVERSION_RATE_KEY = "POINTS_REDEMPTION_CONVERSION_RATE";
     private static final String REVIEW_REWARD_POINTS_KEY = "REVIEW_REWARD_POINTS";
+    private static final String HOLD_EXPIRY_MINUTES_KEY = "HOLD_EXPIRY_MINUTES";
+    private static final int MIN_HOLD_MINUTES = 5;
+    private static final int MAX_HOLD_MINUTES = 60;
     private static final java.util.regex.Pattern WHOLE_NUMBER = java.util.regex.Pattern.compile("^\\d+$");
 
     private final RegulationProvider regulationProvider;
@@ -59,6 +62,10 @@ public class RegulationService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "REVIEW_REWARD_POINTS must be a whole number of points >= 0");
         }
+        if (HOLD_EXPIRY_MINUTES_KEY.equals(regulationKey) && !validHoldMinutes(request.getValue())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "HOLD_EXPIRY_MINUTES must be a whole number from " + MIN_HOLD_MINUTES + " to " + MAX_HOLD_MINUTES);
+        }
         Regulation regulation = new Regulation(
                 regulationKey,
                 request.getName(),
@@ -80,6 +87,13 @@ public class RegulationService {
                     .collect(Collectors.toList());
             log.info("[REGULATION_SERVICE_SNAPSHOTS] Loaded snapshots - count: {}", snapshots.size());
             return snapshots;
+    }
+
+    private static boolean validHoldMinutes(String value) {
+        String trimmed = value == null ? "" : value.trim();
+        if (trimmed.length() > 2 || !WHOLE_NUMBER.matcher(trimmed).matches()) return false;
+        int minutes = Integer.parseInt(trimmed);
+        return minutes >= MIN_HOLD_MINUTES && minutes <= MAX_HOLD_MINUTES;
     }
 
     public CommissionRateDto getCommissionRateDto() {

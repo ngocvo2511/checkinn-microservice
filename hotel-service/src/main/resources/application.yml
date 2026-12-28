@@ -84,6 +84,7 @@ app:
 
 hold:
   expiry:
+    # Used until HOLD_EXPIRY_MINUTES can be read from regulations-service.
     minutes: 15
 
 hotel:

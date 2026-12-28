@@ -127,6 +127,17 @@ class RegulationServiceTest {
     }
 
     @Test
+    void holdTimeMustBeAWholeNumberOfMinutesWithinTheLimits() {
+        for (String bad : new String[]{null, "", "4", "61", "15.5", "-15", "abc", "100"}) {
+            assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                    () -> regulationService.upsertRegulation("HOLD_EXPIRY_MINUTES", rewardRequest("HOLD_EXPIRY_MINUTES", bad), "admin"), bad);
+        }
+        when(regulationProvider.saveRegulation(any(), any())).thenAnswer(call -> call.getArgument(0));
+        for (String good : new String[]{"5", " 20 ", "60"})
+            regulationService.upsertRegulation("HOLD_EXPIRY_MINUTES", rewardRequest("HOLD_EXPIRY_MINUTES", good), "admin");
+    }
+
+    @Test
     void upsertAcceptsWholeReviewRewardValue() {
         when(regulationProvider.saveRegulation(any(), any())).thenAnswer(i -> i.getArgument(0));
         regulationService.upsertRegulation("REVIEW_REWARD_POINTS", rewardRequest("REVIEW_REWARD_POINTS", "20"), "admin");

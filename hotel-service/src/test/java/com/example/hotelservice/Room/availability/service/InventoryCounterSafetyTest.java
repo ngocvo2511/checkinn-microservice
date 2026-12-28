@@ -11,7 +11,6 @@ import com.example.hotelservice.Room.availability.repository.RoomAvailabilityRep
 import com.example.hotelservice.Room.availability.repository.RoomHoldRepository;
 import com.example.hotelservice.Room.entity.RoomType;
 import com.example.hotelservice.Room.repository.RoomTypeRepository;
-import com.example.hotelservice.config.HoldExpiryProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -31,7 +30,7 @@ class InventoryCounterSafetyTest {
     final HotelRepository hotels=mock(HotelRepository.class);
     final RoomAvailabilityRepository counters=mock(RoomAvailabilityRepository.class);
     final RoomHoldRepository holds=mock(RoomHoldRepository.class);
-    final AvailabilityService service=new AvailabilityService(rooms,hotels,counters,holds,new HoldExpiryProperties());
+    final AvailabilityService service=new AvailabilityService(rooms,hotels,counters,holds,() -> 15);
     final UUID roomId=UUID.randomUUID(),hotelId=UUID.randomUUID(),holdId=UUID.randomUUID();
     final LocalDate start=LocalDate.of(2028,2,1),end=start.plusDays(1);
     final RoomAvailability row=new RoomAvailability();
