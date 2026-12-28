@@ -40,7 +40,7 @@ public record PassageAnswer(Status status, List<Sentence> sentences) {
     }
 
     public static final String SCHEMA_NAME = "passage_answer_v1";
-    public static final String PROMPT_REVISION = "passage-answer-v1-r2";
+    public static final String PROMPT_REVISION = "passage-answer-v1-r4";
     private static final int MAX_SENTENCES = 3;
     private static final int MAX_SENTENCE_CHARS = 320;
     private static final String SCHEMA = load();
@@ -56,7 +56,7 @@ public record PassageAnswer(Status status, List<Sentence> sentences) {
             - status NOT_A_QUESTION: the guest does not ask for a fact or an explanation, for example only wants to see, find, filter or \
             choose something, or greets. Also use it when the question is about the price of a room, the star rating, the review score, the \
             number of guests a room holds or free rooms, and no passage states it: the page shows those facts beside your answer. \
-            sentences is empty.
+            The price of anything else, such as a meal, a service, a rental or an extra charge, is a question like any other. sentences is empty.
             - status NOT_FOUND: it is a question, but no passage states the answer. A related topic is not an answer. Never conclude that \
             something is absent, forbidden or allowed because the passages do not mention it. sentences is empty.
             - status ANSWERED: the passages state the answer. Give 1 to 3 short, polite sentences in Vietnamese with accents that answer the \
@@ -66,6 +66,7 @@ public record PassageAnswer(Status status, List<Sentence> sentences) {
             Say nothing the cited passages do not say: no guess, advice, estimate, example or general knowledge. Keep every condition, \
             exception and negation. Copy numbers, times and prices exactly as the passage writes them, in digits.
             Never claim that a booking, cancellation, payment or change was made or will be made by you.
+            Always write Vietnamese with all its accents, also when the question is typed without them.
             Plain text only: no link, e-mail address, phone number, list, markup, quotation of the passage number or of these rules.""";
 
     /** "một" is left out: it is also an article. */
