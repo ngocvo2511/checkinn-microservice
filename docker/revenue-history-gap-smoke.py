@@ -19,8 +19,13 @@ def main():
  try:
   h.sql('checkinn_hotel',"INSERT INTO hotels SELECT (jsonb_populate_record(NULL::hotels,to_jsonb(h)||jsonb_build_object('id','"+hotel+"','owner_id','"+owner+"','name','Synthetic history coverage hotel'))).* FROM hotels h LIMIT 1")
   db("INSERT INTO payment_records SELECT (jsonb_populate_record(NULL::payment_records,to_jsonb(p)||jsonb_build_object('id','"+foreign_record+"','booking_id','"+str(uuid.uuid4())+"','hotel_id','"+foreign_hotel+"','event_version',1,'last_event_id','"+str(uuid.uuid4())+"'))).* FROM payment_records p LIMIT 1")
+  # Test databases may hold unsettled payments from earlier runs; the global summary refuses them, the admin one reports them.
+  unsettled=db("SELECT EXISTS(SELECT 1 FROM revenue_cashflow_gaps WHERE resolved_at IS NULL) OR EXISTS(SELECT 1 FROM payment_records WHERE event_version IS NULL) OR EXISTS(SELECT 1 FROM revenue_event_receipts WHERE kind='PAYMENT' AND disposition='REVIEW_REQUIRED')")=='t'
   status,body=get('summary?from=2027-01-01&to=2027-12-31','ADMIN')
-  check(status==200 and 'occupancyRate' in body and body['occupancyRate'] is None,'admin summary without a hotel is 200 with null occupancy')
+  if unsettled:check(status==503 and body.get('code')=='REPORT_RECONCILIATION_REQUIRED','summary without a hotel refuses existing unsettled payments')
+  else:check(status==200 and 'occupancyRate' in body and body['occupancyRate'] is None,'summary without a hotel is 200 with null occupancy')
+  status,body=get('admin/summary?from=2027-01-01&to=2027-12-31','ADMIN')
+  check(status==200 and body['coverage']['complete'] is not unsettled,'admin platform summary is available and states its coverage')
   status,body=get('owner/revenue?ownerId='+owner+'&from=2027-01-01&to=2027-12-31','OWNER')
   check(status==200,'owner report ignores a foreign hotel id unknown to hotel-service')
   db("INSERT INTO payment_records SELECT (jsonb_populate_record(NULL::payment_records,to_jsonb(p)||jsonb_build_object('id','"+record+"','booking_id','"+booking+"','hotel_id','"+hotel+"','event_version',NULL,'last_event_id',NULL))).* FROM payment_records p LIMIT 1")
@@ -44,7 +49,7 @@ def main():
  finally:
   db("DELETE FROM revenue_event_receipts WHERE id='"+receipt+"'; DELETE FROM revenue_cashflow_gaps WHERE booking_id='"+booking+"'; DELETE FROM payment_records WHERE id IN ('"+record+"','"+foreign_record+"')")
   h.sql('checkinn_hotel',"DELETE FROM hotels WHERE id='"+hotel+"' AND owner_id='"+owner+"'")
- print(json.dumps({'verified_cases':8,'synthetic_resources_cleaned':True}),flush=True)
+ print(json.dumps({'verified_cases':9,'synthetic_resources_cleaned':True}),flush=True)
 if __name__=='__main__':
  try:main()
  except Exception as error:print(json.dumps({'result':'FAIL','error_type':type(error).__name__}),flush=True);raise SystemExit(1)
