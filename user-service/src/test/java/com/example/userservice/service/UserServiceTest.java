@@ -197,7 +197,7 @@ class UserServiceTest {
 
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.NullAndEmptySource
-    @org.junit.jupiter.params.provider.ValueSource(strings = {"khongphaiemail", "@example.invalid", "guest@", "guest@example", "guest @example.invalid", "a@b@example.invalid"})
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"khongphaiemail", "@example.invalid", "guest@", "guest@example", "guest @example.invalid", "guest\u00a0@example.invalid", "a@b@example.invalid"})
     void registrationWithAnInvalidEmailCreatesNoAccount(String email) {
         var otp = mock(OtpService.class);
         var svc = new UserService(users, mock(UserProfileRepository.class), otp, sessions);
