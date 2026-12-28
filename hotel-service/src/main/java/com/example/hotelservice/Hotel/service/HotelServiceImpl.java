@@ -542,6 +542,7 @@ public class HotelServiceImpl implements HotelService {
     @Override @Transactional
     public void rejectHotel(UUID hotelId, Long expectedRevision, String note) {
         log.info("[REJECT_HOTEL] Rejecting hotel - hotelId: {}", hotelId);
+        String reason = RejectionReason.require(note);
         Hotel hotel = accommodationTypes.lockHotel(hotelId);
         if (expectedRevision == null)
             log.warn("[REJECT_HOTEL] Reject without revision accepted for legacy clients - hotelId: {}", hotelId);
@@ -549,7 +550,7 @@ public class HotelServiceImpl implements HotelService {
                 || (expectedRevision != null && hotel.getRevision() != expectedRevision))
             throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"Thông tin đã thay đổi. Hãy tải lại trước khi từ chối.");
         hotel.setApprovedStatus(HotelApprovalStatus.REJECTED);
-        hotel.setRejectionReason(note);
+        hotel.setRejectionReason(reason);
         hotel.setIsActive(false);
         log.info("[REJECT_HOTEL] Hotel rejected successfully - hotelId: {}", hotelId);
     }

@@ -112,6 +112,9 @@ def approval_integrity(api, check, owner, admin, pending_hotel, approved_hotel):
           'stale approve after policy edit refused')
     check(api('/hotels/' + pending_hotel + '/reject?revision=' + str(loaded), admin, 'ADMIN', method='POST',
               json_body={'approve': False, 'note': 'Synthetic note'})[0] == 409, 'stale reject after policy edit refused')
+    check(api('/hotels/' + pending_hotel + '/reject?revision=' + str(revision(pending_hotel)), admin, 'ADMIN', method='POST',
+              json_body={'approve': False, 'note': ''})[0] == 400, 'reject without a reason refused')
+    check(revision(pending_hotel) > loaded, 'hotel stays PENDING after refused reject')
     check(api('/hotels/' + pending_hotel + '/approve?revision=' + str(revision(pending_hotel)), admin, 'ADMIN', method='PUT')[0] == 200,
           'approve with reloaded revision')
 
