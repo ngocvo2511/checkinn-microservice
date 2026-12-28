@@ -2108,7 +2108,7 @@ Smoke checks (test overlay only, synthetic fixtures removed afterwards): `python
 and `python -X utf8 docker/tour-smoke.py` after `./stack.ps1 -Test -Action Up -Scope App`. They call the LegProvider
 gRPC ports through `fullstorydev/grpcurl` with a synthetic `ORDER_SERVICE` token. Their provider-cancellation events stay
 in `order.leg-cancellations` until order-service consumes and ignores them. Demo listings: `python docker/travel-seed.py`
-(`--purge` removes them).
+(`--purge` removes them), described under "Demo bookings, community, buses and tours".
 
 Run the module tests from the backend root (`mvn -pl transport-service,tour-service test`). The inventory and gRPC
 integration tests start a disposable `postgres:16-alpine` through Testcontainers 1.21.4 (1.20.x cannot talk to
@@ -2902,8 +2902,8 @@ second-account case was skipped. `agent-smoke.py --phase7` with dates passes too
 
 ## Demo hotels and reviews (27/12/2026)
 
-`hotel-seed.py` creates 129 public hotels: 25 in each of Hà Nội, Đà Nẵng, Huế, TP. Hồ Chí Minh and Đà Lạt, and one each in Hội An, Nha Trang,
-Phú Quốc and Hạ Long. They come with 328 room types, 1,102 reviews, 15 owners and 60 guests that cannot log in.
+`hotel-seed.py` creates 155 public hotels: 25 in each of Hà Nội, Đà Nẵng, Huế, TP. Hồ Chí Minh and Đà Lạt, and 5 in each of Hội An, Nha Trang,
+Phú Quốc, Hạ Long, Sa Pa and Vũng Tàu. They come with 393 room types, 1,310 reviews, 15 owners and 60 guests that cannot log in.
 
 ```powershell
 python -X utf8 docker/hotel-seed.py                          # test stack
@@ -2913,10 +2913,10 @@ python -X utf8 docker/hotel-seed.py --supabase               # hosted databases
 ```
 
 - **All of it is sample data.** Names and house numbers are invented; streets are real, and a few coordinates are only
-  approximate. 509 reviews were written one by one, the other 593 were
+  approximate. 561 reviews were written one by one, the other 749 were
   combined from a list of sentences that fit the hotel's amenities. Reviews have no booking id. Say so wherever the data is evaluated.
 - The data is in `seed-data/hotels.json`. A second run changes nothing. Editing the JSON does not change rows that already exist: purge first,
-  which also deletes real reviews of the seeded hotels.
+  which also deletes real reviews of the seeded hotels. New hotels go at the end of the list, because positions are used by the other seeds.
 - Photos are links to Unsplash and Pexels. The four verification documents are drawings marked "MẪU", shared by all seeded hotels.
 - The search index picks the hotels up within five minutes. On the test stack that run took about 50 seconds.
 - The smoke fixtures (`Test fixture hotel`, `vnpay-smoke-fixture-hotel` and similar) stay on the test database because smoke scripts use
@@ -2924,3 +2924,30 @@ python -X utf8 docker/hotel-seed.py --supabase               # hosted databases
 
 `search-offers-smoke.py`, `search-pagination-smoke.py` and `location-search-smoke.py` failed on 27/12/2026. The likely cause is that their
 fixtures have no approved room inventory, which dated searches have required since 17/11/2026.
+
+## Demo bookings, community, buses and tours (28/12/2026)
+
+Three more seeds fill the reports, the community page and the travel pages. They build on the hotels and guests of `hotel-seed.py`, so run them
+in this order. Each one accepts `--purge` and `--supabase`, and a second run changes nothing.
+
+```powershell
+python -X utf8 docker/hotel-seed.py
+python -X utf8 docker/booking-seed.py
+python -X utf8 docker/community-seed.py
+python -X utf8 docker/travel-seed.py --start 2026-12-27 --days 52 --weeks 12
+```
+
+| Script | Result |
+|---|---|
+| `booking-seed.py` | 463 bookings in 30 hotels over 12 months (351 checked out, 44 cancelled, 8 no-show, 60 upcoming) and their 367 payments in booking and revenue |
+| `community-seed.py` | 141 posts (66 attractions, 35 general, 40 verified stays), 194 comments, about 1,750 likes, 3 open reports |
+| `travel-seed.py` | 26 bus routes with 2,704 departures up to 17/02/2027, 26 tours with 312 departures up to 21/03/2027 |
+
+- **All of it is sample data.** Do not present the revenue, the bookings or the posts as real use of the system.
+- Attraction posts never carry a star rating, because the places are real. Places and tours get no invented reviews.
+- Purge in the reverse order: verified-stay posts point at bookings, and bookings point at hotels.
+- `--start` matters when an earlier `travel-seed.py` run is extended. Row ids count days from that date, so another date adds a second set of
+  departures. The hosted listings started from 27/12/2026.
+- `travel-seed.py` also replaces the stock description and the wrong photos that its first version gave six tours.
+- Loaded into the test databases and the hosted ones on 28/12/2026. Checked on both: no guest is in two hotels at once, no room type is oversold, and booking
+  and revenue hold the same total.
