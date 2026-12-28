@@ -109,7 +109,7 @@ class PriceAndDayRangeFormatTest {
         priceIs("det", "maxPrice", amount);
         validatorApplies(sentence, draft(price("MAX", span, amount)), null, amount);
     }
-    /** Forms the fast path does not read (several groups): asked there, read back by the validator. */
+    /** Forms the fast path does not read (digits after the unit, two thousands separators, "đ"): asked there, read back by the validator. */
     @ParameterizedTest @CsvSource(delimiter = '|', value = {"1tr05|1050000", "1.050.000 đồng|1050000", "1.050.000đ|1050000"})
     void unspacedFormsAreReadByTheValidatorOnly(String text, long amount) {
         String span = "tối đa " + text + "/đêm", sentence = "khách sạn ở Huế " + span;

@@ -99,6 +99,50 @@ class VietnameseNluTest {
     @Test void aZeroBudgetKeepsThePositiveBudgetQuestion() {
         assertThat(PriceExpressions.scopeQuestion("tối đa 0 đồng")).isEqualTo(PriceExpressions.POSITIVE_BUDGET_QUESTION);
     }
+    @ParameterizedTest @ValueSource(strings = {"khách sạn ở Huế dưới 1tr5 phòng/đêm", "tối đa 1tr2 phòng/đêm", "max 1tr2 phòng mỗi đêm",
+            "từ 500k đến 1tr2 phòng/đêm", "dưới 1tr5 sao/đêm", "dưới 1tr2 người lớn/đêm", "tối đa 800k2 phòng/đêm",
+            "tối đa 1tr2 trẻ em/đêm", "tối đa 2 nghìn5 phòng/đêm", "tối đa 2 triệu5 phòng/đêm", "tối đa 900000vnd2 phòng/đêm", "tối đa 900000 đồng2 phòng/đêm",
+            "tối đa 2tr rưỡi/đêm", "tối đa 800k rưỡi/đêm", "tối đa 1tr05 phòng/đêm", "giá tham khảo dưới 1tr5 phòng/đêm",
+            "tối đa 1tr.2 phòng/đêm", "tối đa 1tr,2 sao/đêm"})
+    void anAmountReadOnlyInPartIsAskedAbout(String text) {
+        var proposal = parser.extract(text, CLOCK);
+        assertThat(proposal.clarification()).isNotBlank(); assertThat(proposal.fields()).isEmpty();
+    }
+    @ParameterizedTest @ValueSource(strings = {"max 1tr2", "tối đa 1tr05", "tối đa 1tr25", "dưới 1tr5", "từ 1tr2", "max 2tr rưỡi", "tối đa 800k rưỡi",
+            "tối đa 800k2", "tối đa 1tr200", "từ 2 triệu5", "dưới 1tr5 phòng", "max 1tr2 người lớn", "tối đa 900000đ5", "tối đa 1trruoi", "tối đa 1tr rươi", "tối đa 1tr nửa",
+            "tối đa 1tr.2", "tối đa 1tr,2", "tối đa 1tr/2", "tối đa 1 triệu mấy", "tối đa 1tr mấy"})
+    void anAmountReadOnlyInPartIsNeverSuggested(String text) {
+        assertThat(PriceExpressions.scopeQuestion(text)).isEqualTo(GENERAL_SCOPE_QUESTION);
+    }
+    @ParameterizedTest @ValueSource(strings = {"max 1,2tr|1200k", "max 1tr200k|1200k", "max 2 triệu rưỡi|2500k", "max 1.200.000đ|1200k"})
+    void aFullyReadAmountKeepsItsSuggestion(String sample) {
+        var parts = sample.split("\\|");
+        assertThat(PriceExpressions.scopeQuestion(parts[0])).contains("bạn gửi: tối đa " + parts[1] + "/đêm.");
+    }
+    @ParameterizedTest @ValueSource(strings = {"tối đa 1tr/đêm, tối đa 800k là nhầm", "đổi từ tối đa 800k thành tối đa 1tr/đêm",
+            "tối đa 800k/đêm, cả chuyến tối đa 3tr", "max 800k/đêm à nhầm max 1tr/đêm", "tối đa 800k hoặc tối đa 1tr/đêm",
+            "tối đa 800k/đêm, ăn sáng tối đa 100k", "từ 1 triệu/đêm, từ 2 triệu/đêm"})
+    void twoAmountsForOneBoundAreAskedAbout(String text) {
+        var proposal = parser.extract(text, CLOCK);
+        assertThat(proposal.clarification()).isEqualTo(GENERAL_SCOPE_QUESTION); assertThat(proposal.fields()).isEmpty();
+    }
+    @Test void aCountAfterASpacedUnitOrASpacedCommaIsStillRead() {
+        for (String text : java.util.List.of("tối đa 1 triệu,2 phòng/đêm", "tối đa 1tr, 2 phòng/đêm", "tối đa 1tr 2 phòng/đêm")) {
+            var state = criteria(text);
+            assertThat(state.confirmed("maxPrice").decimalValue()).as(text).isEqualByComparingTo("1000000");
+            assertThat(state.confirmed("rooms").intValue()).as(text).isEqualTo(2);
+        }
+    }
+    @Test void aQuotedHotelNameIsNoBudget() {
+        var named = criteria("khách sạn \"Từ 800k\" ở Huế tối đa 1 triệu/đêm");
+        assertThat(named.confirmed("maxPrice").decimalValue()).isEqualByComparingTo("1000000");
+        assertThat(named.confirmed("minPrice")).isNull();
+        for (String text : java.util.List.of("khách sạn \"ABC từ 90k\" ở Huế", "khách sạn \"Max 1 triệu\" ở Huế mỗi đêm")) {
+            var proposal = parser.extract(text, CLOCK);
+            assertThat(proposal.clarification()).as(text).isNull();
+            assertThat(proposal.fields()).as(text).containsKeys("hotelName", "cityName").doesNotContainKeys("minPrice", "maxPrice");
+        }
+    }
     @Test void clearAndReplaceHaveDifferentRepresentations() {
         // Batch 3e: the grammar no longer reads a removal by name; it asks and proposes nothing. CLEAR itself is unchanged.
         var asked = parser.extract("bỏ bộ lọc giá", CLOCK);

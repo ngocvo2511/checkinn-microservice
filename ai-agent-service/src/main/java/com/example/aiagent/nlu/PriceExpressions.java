@@ -67,6 +67,8 @@ public final class PriceExpressions {
     private static final Pattern TEEN_MAX = Pattern.compile("(?<![a-z])max(?![a-z])");
     private static final Pattern AMOUNT_AHEAD = Pattern.compile(" ?[0-9]{1,12}(?:[.,][0-9]{1,3})* ?(?:trieu|tr|nghin|ngan|k|vnd|dong|d)(?![a-z])");
     private static final Pattern BOUND_BEFORE = Pattern.compile("(?<![a-z])(toi da|khong qua|khong vuot qua|duoi|tu|toi thieu|it nhat|tren)(?: gia)?$");
+    /** "1tr2", "1tr.2", "1tr rưỡi", "1 triệu mấy": the matched amount is only a part of the stated one. */
+    private static final Pattern PART_LEFT = Pattern.compile("[^a-z\\s]?[0-9]| ?(?:ruoi|nua|may)(?![a-z])");
     private PriceExpressions() {}
     /**
      * v5 (live-eval v4 ADV4-009): every applied minPrice/maxPrice is strictly positive. A zero or negative amount is never
@@ -75,7 +77,7 @@ public final class PriceExpressions {
     public static final String POSITIVE_BUDGET_QUESTION = "Bạn vui lòng cho biết ngân sách tối đa cho một phòng mỗi đêm, ví dụ \"tối đa 900k/đêm\".";
 
     private static final String TRIP_TOTAL_NOTE = " Hiện chưa lọc theo tổng tiền cả chuyến đi.";
-    private static final String SCOPE_QUESTION = "Ngân sách này tính cho một phòng mỗi đêm hay tổng chuyến đi?" + TRIP_TOTAL_NOTE;
+    static final String SCOPE_QUESTION = "Ngân sách này tính cho một phòng mỗi đêm hay tổng chuyến đi?" + TRIP_TOTAL_NOTE;
 
     static String directionWords(String normalized) {
         return TEEN_MAX.matcher(TEEN_NOT_OVER.matcher(normalized).replaceAll("khong qua")).replaceAll("toi da");
@@ -109,6 +111,7 @@ public final class PriceExpressions {
         if (all.size() != 1 || !money.find() || all.getFirst().stripTrailingZeros().scale() > 0 || digitWordAfterAmount(raw)
                 || unreadTail(text) || compoundFloorInWords(text) || ExtractionValidator.spokenTenths(raw)) return SCOPE_QUESTION;
         String before = text.substring(0, money.start()).stripTrailing(), after = text.substring(money.end()).strip();
+        if (PART_LEFT.matcher(text.substring(money.end())).lookingAt()) return SCOPE_QUESTION;
         var bound = BOUND_BEFORE.matcher(before);
         String prefix = bound.find() && !before.substring(0, bound.start()).stripTrailing().endsWith("khong") ? bound.group(1) : null;
         boolean floorAfter = after.startsWith("tro len"), ceilingAfter = after.startsWith("tro xuong");
