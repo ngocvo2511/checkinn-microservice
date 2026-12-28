@@ -2103,6 +2103,8 @@ contract (`src/main/proto/leg_provider.proto`, one copy per service, append-only
 - **Concurrency invariants:** a bus seat is never held or sold twice (partial unique index on active
   `seat_allocations`); tour `held + sold` never exceeds capacity (guarded UPDATE plus CHECK). Every write path locks
   departure → holds → allocations.
+- **End of sale:** a bus leaves search, seat map, quote and hold 30 minutes before departure (`TRANSPORT_SALES_CUTOFF`, default `30m`), while its
+  status stays `SCHEDULED`. A seat held before that can still be confirmed until the bus leaves. A tour sells until the end of its cutoff day.
 
 Smoke checks (test overlay only, synthetic fixtures removed afterwards): `python -X utf8 docker/transport-smoke.py`
 and `python -X utf8 docker/tour-smoke.py` after `./stack.ps1 -Test -Action Up -Scope App`. They call the LegProvider
