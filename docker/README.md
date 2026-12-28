@@ -2384,9 +2384,9 @@ Endpoints in revenue-service (gateway `/api/reports/**`, path unchanged):
   role `TRANSPORT_OPERATOR` reads BUS, `TOUR_OPERATOR` reads TOUR; the operator is the JWT `sub`.
 - `GET /api/reports/admin/operators/{operatorId}/revenue?vertical=BUS|TOUR&from&to&groupBy` (ADMIN).
 - `GET /api/reports/admin/verticals?from&to` (ADMIN): one line per HOTEL, BUS, TOUR. A failing vertical returns
-  `unavailable: true` with null amounts and the others are still served. The hotel line comes from the unchanged hotel admin
-  aggregation, so it is unavailable whenever `/api/reports/admin/summary` answers 503 (for example
-  `REPORT_RECONCILIATION_REQUIRED` on a clone with historical cash rows).
+  `unavailable: true` with null amounts and the others are still served. The hotel line comes from the hotel admin
+  aggregation: unsettled payment data keeps its recorded amounts and sets `incomplete: true`; it is `unavailable` only
+  when that aggregation fails (see "Unsettled payment data in admin reports").
 - Ranges: `from <= to`, at most 366 days, else 400. Provider down or commission regulation unavailable: 503 for operator
   reports.
 
@@ -2953,3 +2953,61 @@ python -X utf8 docker/travel-seed.py --start 2026-12-27 --days 52 --weeks 12
 - `travel-seed.py` also replaces the stock description and the wrong photos that its first version gave six tours.
 - Loaded into the test databases and the hosted ones on 28/12/2026. Checked on both: no guest is in two hotels at once, no room type is oversold, and booking
   and revenue hold the same total.
+
+## Unsettled payment data in admin reports (keep-admin-reports-available, 28/12/2026)
+
+`GET /api/reports/admin/summary` and `/admin/revenue` return the recorded transactions plus
+`coverage: {complete, unresolvedBookings, unresolvedHotels}`; the hotel line of `/admin/verticals` carries `incomplete`.
+The counts ignore the date range, because unsettled records have no trusted transaction date. Hotel and owner reports,
+`/admin/top-hotels`, and `/revenue` and `/summary` without a hotel still answer 503 `REPORT_RECONCILIATION_REQUIRED`.
+
+No migration. Deploy revenue-service first, then the frontend that shows the warning.
+
+### List the affected records
+
+Read-only; run on the revenue database.
+
+```sql
+BEGIN READ ONLY;
+SELECT 'GAP' AS source, booking_id::text AS record_key, booking_id::text AS booking, hotel_id::text AS hotel,
+       reason, detected_at AS noticed_at
+  FROM revenue_cashflow_gaps WHERE resolved_at IS NULL
+UNION ALL
+SELECT 'LEGACY_PAYMENT', id::text, booking_id::text, hotel_id::text, 'NO_EVENT_VERSION', created_at
+  FROM payment_records WHERE event_version IS NULL
+UNION ALL
+SELECT 'RECEIPT', id::text, booking_id::text, payload->>'hotelId', reason, received_at
+  FROM revenue_event_receipts WHERE kind = 'PAYMENT' AND disposition = 'REVIEW_REQUIRED'
+ORDER BY 1, 6;
+COMMIT;
+```
+
+### Settle a record
+
+This is a reviewed manual step: nothing does it automatically. Check the booking and payment evidence first, have a
+second person review the statement, and run it for one record at a time. Each statement must report `UPDATE 1`.
+
+A gap needs `resolved_at`, `resolved_by` (the reviewer's user id) and non-empty `resolution_evidence`:
+
+```sql
+UPDATE revenue_cashflow_gaps
+   SET resolved_at = now(), resolved_by = :'reviewer_id', resolution_evidence = :'evidence'
+ WHERE booking_id = :'booking_id' AND resolved_at IS NULL;
+```
+
+A `REVIEW_REQUIRED` receipt becomes `IGNORED` with a reason (at most 64 characters), only for an event proven to be
+test data. A `REVIEW_REQUIRED` receipt for a genuine payment has no settling step yet; it stays counted.
+
+Run this statement as the table owner (the migrator role): `runtime-grants.sql` revokes `UPDATE` on the receipts from
+the runtime role. Do not widen the runtime grants.
+
+```sql
+UPDATE revenue_event_receipts
+   SET disposition = 'IGNORED', reason = :'reason'
+ WHERE id = :'receipt_id' AND kind = 'PAYMENT' AND disposition = 'REVIEW_REQUIRED';
+```
+
+A `LEGACY_PAYMENT` row has no statement here: resolving its gap does not clear it, and it stays counted until a
+versioned payment event for that booking replaces the row. Only a `COMPLETED` or `REFUNDED` event with full transaction
+facts replaces it; any other versioned event becomes a `REVIEW_REQUIRED` receipt. The booking's gap stays open after
+the replacement and must then be settled as above. Do not delete or edit the row by hand.

@@ -23,9 +23,14 @@ class RevenueReportServiceTest {
         hotels = mock(HotelGrpcClient.class); regulation = mock(RegulationClient.class);
         when(regulation.getCommissionRate()).thenReturn(new BigDecimal("0.10"));
         when(flows.read(any(), any(), any())).thenReturn(List.of());
+        when(flows.readPlatform(any(), any())).thenReturn(platform(List.of()));
         when(hotels.getHotelById(anyString())).thenReturn(com.example.revenueservice.grpc.GetHotelByIdResponse.newBuilder()
                 .addRoomTypes(com.example.revenueservice.grpc.RoomTypeBasic.newBuilder().setTotal(5)).build());
         service = new RevenueReportService(flows, bookings, mock(HotelCapacityClient.class), hotels, regulation, "Asia/Ho_Chi_Minh");
+    }
+
+    RevenueCashFlows.PlatformRead platform(List<PaymentRecord> rows) {
+        return new RevenueCashFlows.PlatformRead(rows, new com.example.revenueservice.dto.Coverage(true, 0, 0));
     }
 
     PaymentRecord payment(String hotel, String booking, String amount, String status) {
@@ -81,7 +86,7 @@ class RevenueReportServiceTest {
 
     @Test void unknownHotelInAdminListsIsLabelledInsteadOfFailing() {
         var known = payment("known", "b1", "200", "COMPLETED"); var gone = payment("gone", "b2", "100", "COMPLETED");
-        when(flows.read(isNull(), any(), any())).thenReturn(List.of(known, gone));
+        when(flows.readPlatform(any(), any())).thenReturn(platform(List.of(known, gone)));
         when(hotels.getHotelInfo(wire("known"))).thenReturn(new HotelGrpcClient.HotelOwnerInfo("Known", "owner", "City"));
         when(hotels.getHotelInfo(wire("gone"))).thenThrow(new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
         when(hotels.getHotelById(wire("known"))).thenReturn(com.example.revenueservice.grpc.GetHotelByIdResponse.newBuilder()
@@ -94,7 +99,7 @@ class RevenueReportServiceTest {
     }
 
     @Test void unknownHotelIsLookedUpOnceAcrossRowsAndSections() {
-        when(flows.read(isNull(), any(), any())).thenReturn(List.of(payment("gone", "b1", "10", "COMPLETED"), payment("gone", "b2", "10", "COMPLETED")));
+        when(flows.readPlatform(any(), any())).thenReturn(platform(List.of(payment("gone", "b1", "10", "COMPLETED"), payment("gone", "b2", "10", "COMPLETED"))));
         var notFound = new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND);
         when(hotels.getHotelInfo(wire("gone"))).thenThrow(notFound);
         when(hotels.getHotelById(wire("gone"))).thenThrow(notFound);
@@ -104,7 +109,7 @@ class RevenueReportServiceTest {
     }
 
     @Test void adminSummaryLooksUpEachDistinctHotelOnce() {
-        when(flows.read(isNull(), any(), any())).thenReturn(List.of(payment("a", "b1", "10", "COMPLETED"), payment("a", "b2", "10", "COMPLETED"), payment("b", "b3", "10", "COMPLETED")));
+        when(flows.readPlatform(any(), any())).thenReturn(platform(List.of(payment("a", "b1", "10", "COMPLETED"), payment("a", "b2", "10", "COMPLETED"), payment("b", "b3", "10", "COMPLETED"))));
         when(hotels.getHotelInfo(anyString())).thenReturn(new HotelGrpcClient.HotelOwnerInfo("H", "owner", "City"));
         when(hotels.getHotelById(anyString())).thenReturn(com.example.revenueservice.grpc.GetHotelByIdResponse.newBuilder()
                 .addRoomTypes(com.example.revenueservice.grpc.RoomTypeBasic.newBuilder().setTotal(5)).build());
@@ -128,11 +133,11 @@ class RevenueReportServiceTest {
     }
 
     @Test void tenDayRangeIsComparedWithTheTenDaysBeforeIt() {
-        when(flows.read(isNull(), any(), any())).thenAnswer(call -> {
-            LocalDate f = call.getArgument(1); LocalDate t = call.getArgument(2);
-            if (f.equals(LocalDate.of(2027, 3, 11)) && t.equals(LocalDate.of(2027, 3, 20))) return List.of(payment("hotel", "cur", "150", "COMPLETED"));
-            if (f.equals(LocalDate.of(2027, 3, 1)) && t.equals(LocalDate.of(2027, 3, 10))) return List.of(payment("hotel", "prev", "100", "COMPLETED"));
-            return List.of();
+        when(flows.readPlatform(any(), any())).thenAnswer(call -> {
+            LocalDate f = call.getArgument(0); LocalDate t = call.getArgument(1);
+            if (f.equals(LocalDate.of(2027, 3, 11)) && t.equals(LocalDate.of(2027, 3, 20))) return platform(List.of(payment("hotel", "cur", "150", "COMPLETED")));
+            if (f.equals(LocalDate.of(2027, 3, 1)) && t.equals(LocalDate.of(2027, 3, 10))) return platform(List.of(payment("hotel", "prev", "100", "COMPLETED")));
+            return platform(List.of());
         });
         when(hotels.getHotelInfo(anyString())).thenReturn(new HotelGrpcClient.HotelOwnerInfo("H", "o", "C"));
         var result = service.adminSummary(LocalDate.of(2027, 3, 11), LocalDate.of(2027, 3, 20));
@@ -144,14 +149,14 @@ class RevenueReportServiceTest {
 
     @Test void monthRangeUsesPreviousPeriodOfEqualLengthAndYearlyUsesSameDatesLastYear() {
         var seen = new ArrayList<String>();
-        when(flows.read(isNull(), any(), any())).thenAnswer(call -> { seen.add(call.getArgument(1) + ".." + call.getArgument(2)); return List.of(); });
+        when(flows.readPlatform(any(), any())).thenAnswer(call -> { seen.add(call.getArgument(0) + ".." + call.getArgument(1)); return platform(List.of()); });
         service.adminSummary(LocalDate.of(2027, 3, 1), LocalDate.of(2027, 3, 31));
         assertThat(seen).contains("2027-01-29..2027-02-28", "2026-03-01..2026-03-31");
     }
 
     @Test void zeroBaseGivesNullRate() {
-        when(flows.read(isNull(), any(), any())).thenAnswer(call ->
-                LocalDate.of(2027, 3, 1).equals(call.getArgument(1)) ? List.of(payment("hotel", "cur", "80", "COMPLETED")) : List.of());
+        when(flows.readPlatform(any(), any())).thenAnswer(call ->
+                platform(LocalDate.of(2027, 3, 1).equals(call.getArgument(0)) ? List.of(payment("hotel", "cur", "80", "COMPLETED")) : List.of()));
         when(hotels.getHotelInfo(anyString())).thenReturn(new HotelGrpcClient.HotelOwnerInfo("H", "o", "C"));
         var result = service.adminSummary(LocalDate.of(2027, 3, 1), LocalDate.of(2027, 3, 31));
         assertThat(result.monthlyGrowth().growthRate()).isNull();

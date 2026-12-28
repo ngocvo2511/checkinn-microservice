@@ -65,29 +65,28 @@ public class OperatorRevenueService {
         lines.add(line(Vertical.HOTEL, () -> {
             var admin = hotelReports.adminSummary(from, to);
             long revenue = whole(admin.totalRevenue());
-            return amounts(revenue, whole(admin.totalCommission()));
+            return new Amounts(revenue, whole(admin.totalCommission()), !admin.coverage().complete());
         }));
         lines.add(line(Vertical.BUS, () -> providerTotals(transport.summary(from, to), rate)));
         lines.add(line(Vertical.TOUR, () -> providerTotals(tour.summary(from, to), rate)));
         return new VerticalSummaryResponse(from, to, rate, lines);
     }
 
-    private long[] providerTotals(ProviderSales.Totals t, BigDecimal rate) {
+    private record Amounts(long revenue, long commission, boolean incomplete) {}
+
+    private Amounts providerTotals(ProviderSales.Totals t, BigDecimal rate) {
         long revenue = revenueOf(t.confirmedAmount(), t.guestCancelledAmount(), t.guestRefundedAmount());
-        return amounts(revenue, commission(revenue, rate));
+        return new Amounts(revenue, commission(revenue, rate), false);
     }
 
-    private static long[] amounts(long revenue, long commission) {
-        return new long[]{revenue, commission, revenue - commission};
-    }
-
-    private VerticalSummaryResponse.Line line(Vertical vertical, java.util.function.Supplier<long[]> source) {
+    private VerticalSummaryResponse.Line line(Vertical vertical, java.util.function.Supplier<Amounts> source) {
         try {
-            long[] a = source.get();
-            return new VerticalSummaryResponse.Line(vertical.name(), false, a[0], a[1], a[2]);
+            Amounts a = source.get();
+            return new VerticalSummaryResponse.Line(vertical.name(), false, a.revenue(), a.commission(),
+                    a.revenue() - a.commission(), a.incomplete());
         } catch (RuntimeException ex) {
             log.warn("[REVENUE_VERTICAL_UNAVAILABLE] vertical={}", vertical);
-            return new VerticalSummaryResponse.Line(vertical.name(), true, null, null, null);
+            return new VerticalSummaryResponse.Line(vertical.name(), true, null, null, null, false);
         }
     }
 

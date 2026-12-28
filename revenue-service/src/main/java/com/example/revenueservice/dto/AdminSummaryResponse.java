@@ -13,5 +13,6 @@ public record AdminSummaryResponse(
         List<RegionalRevenue> regionalBreakdown,
         GrowthMetrics monthlyGrowth,
         GrowthMetrics yearlyGrowth,
-        CustomerAnalytics customerAnalytics
+        CustomerAnalytics customerAnalytics,
+        Coverage coverage
 ) {}
