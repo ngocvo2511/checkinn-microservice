@@ -67,8 +67,9 @@ public final class PriceExpressions {
     private static final Pattern TEEN_MAX = Pattern.compile("(?<![a-z])max(?![a-z])");
     private static final Pattern AMOUNT_AHEAD = Pattern.compile(" ?[0-9]{1,12}(?:[.,][0-9]{1,3})* ?(?:trieu|tr|nghin|ngan|k|vnd|dong|d)(?![a-z])");
     private static final Pattern BOUND_BEFORE = Pattern.compile("(?<![a-z])(toi da|khong qua|khong vuot qua|duoi|tu|toi thieu|it nhat|tren)(?: gia)?$");
-    /** "1tr2", "1tr.2", "1tr rưỡi", "1 triệu mấy": the matched amount is only a part of the stated one. */
-    private static final Pattern PART_LEFT = Pattern.compile("[^a-z\\s]?[0-9]| ?(?:ruoi|nua|may)(?![a-z])");
+    /** "1tr2", "1tr.2", "1tr rưỡi", "1 triệu mấy", "1 triệu, rưỡi", "1tr, 2/đêm": the matched amount is only a part of the stated one. */
+    private static final Pattern PART_LEFT = Pattern.compile("[^a-z\\s]?[0-9]| ?(?:ruoi|nua|may|lam)(?![a-z])"
+            + "|(?: ?[,;]| va) ?(?:ruoi(?![a-z])|[0-9]+ ?(?:/ ?dem|moi dem|$))");
     private PriceExpressions() {}
     /**
      * v5 (live-eval v4 ADV4-009): every applied minPrice/maxPrice is strictly positive. A zero or negative amount is never
@@ -101,7 +102,10 @@ public final class PriceExpressions {
      */
     public static String scopeQuestion(String raw) {
         String text;
-        try { text = directionWordsBeforeAmount(VietnameseNumbers.normalizeGrammar(VietnameseParser.normalize(withoutApproximateWord(raw)))); }
+        try {
+            String unnamed = RegexCache.replaceAll(VietnameseParser.normalize(withoutApproximateWord(raw)), VietnameseParser.QUOTED_HOTEL, " ");
+            text = directionWordsBeforeAmount(VietnameseNumbers.normalizeGrammar(unnamed));
+        }
         catch (IllegalArgumentException | ArithmeticException invalid) { return SCOPE_QUESTION; }
         var all = amounts(text);
         if (all == null || all.isEmpty()) return SCOPE_QUESTION;

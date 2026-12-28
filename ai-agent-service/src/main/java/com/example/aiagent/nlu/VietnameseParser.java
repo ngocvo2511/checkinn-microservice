@@ -41,7 +41,7 @@ public final class VietnameseParser {
      * stays in the remainder and is asked. The number may follow punctuation ("/đêm,2 phòng") but not a digit and its separator.
      */
     private static final String COUNTED = "(?<![0-9/-])(?<![0-9][.,])([0-9]+) (nguoi lon|tre em|phong)\\b";
-    private static final String QUOTED_HOTEL = "(?:khach san ten|khach san) [\"“][^\"”]{1,200}[\"”]";
+    static final String QUOTED_HOTEL = "(?:khach san ten|khach san) [\"“][^\"”]{1,200}[\"”]";
     private static final String BUDGET = "(?:gia )?(toi da|khong qua|tu|den|(?<!khong )duoi) ([0-9]+(?:[.,][0-9]+)?) ?(trieu|tr|nghin|ngan|k|vnd|dong)\\b"
             // "1tr.2", "800k,2": digits stuck to a unit typed without a space may belong to the amount.
             + "(?!(?<! (?:trieu|tr|nghin|ngan|k|vnd|dong))[.,][0-9])";
