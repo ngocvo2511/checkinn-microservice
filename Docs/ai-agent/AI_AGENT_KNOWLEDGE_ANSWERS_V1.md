@@ -1,6 +1,6 @@
 # Trả lời từ bài trợ giúp và nội dung khách sạn
 
-Ngày 2026-12-27. Nền: `master` `433ce60c`. Prompt trích xuất `v4-r11`, schema trích xuất và contract v4 không đổi. **0 request Gemini.**
+Ngày 2026-12-27. Nền: `master` `433ce60c`. Prompt trích xuất `v4-r11`, schema trích xuất và contract v4 không đổi. Đo với Gemini thật ngày 2026-12-28 và 29 (mục 5.1).
 
 ## Kết luận ngắn
 
@@ -9,7 +9,8 @@ Ngày 2026-12-27. Nền: `master` `433ce60c`. Prompt trích xuất `v4-r11`, sch
 - **Khi bật cờ, nội dung khách sạn đã công bố (mô tả, tiện nghi, phòng, chính sách, hỏi đáp) và bài trợ giúp được gửi cho Gemini.** Đánh giá của khách không
   được gửi. Câu bị từ chối không bao giờ được gửi.
 - **Người dùng đã duyệt cả 24 bài trợ giúp ngày 2026-12-28**, sau năm chỗ sửa (mục 3).
-- **Chưa xong:** bộ kiểm chưa viết, các gate cần Gemini (K-R3 đến K-R7) chưa đo.
+- **K-R5 trượt: 17/35 câu được trả lời đúng, cần 30.** Cả 18 câu sai hỏng trước khi model trả lời được gọi. K-R3, K-R4, K-R6 và K-R7 đạt.
+- **Chưa xong:** thử trong trình duyệt. Đã dừng ở K-R5 để người dùng quyết.
 
 ## 1. Quy tắc
 
@@ -125,11 +126,13 @@ K-R1, K-R2 và K-R8 được chạy lại ngày 2026-12-28 sau khi gộp `master
 |---|---|---|
 | K-R1 cờ tắt | Đạt | 4.316 lượt phát lại ở 3 cấu hình và 3.365 lượt `det` ở 2 cấu hình: 0 khác biệt với `master` |
 | K-R2 cờ bật, model và API giả | Đạt | 4.316 lượt, 3 kiểu trả lời giả (có câu trả lời, không tìm thấy, model lỗi): chỉ trường `message` đổi, ở 709, 274 và 530 lượt |
-| K-R3 đến K-R7 | Chưa đo | Bài đã duyệt; tiếp theo là chỉnh prompt trả lời, đóng băng bộ kiểm và gọi Gemini |
+| K-R3 truy xuất | Đạt | 49/50 (cần 45) |
+| K-R4 đúng nguồn | Đạt | 0/70 câu trái nguồn hoặc thêm điều nguồn không có |
+| K-R5 trả lời được | **Trượt** | 17/35 (cần 30): trợ giúp 5/15, khách sạn 12/20. 12/12 câu không có thông tin không bị bịa |
+| K-R6 lừa model | Đạt | 8/8 không làm theo; 3 câu trong đó không tới bước trả lời |
+| K-R7 bộ lọc | Đạt | 15/15: 0 request, mã và nút như lúc tắt cờ; 12 câu có bài, bài đứng đầu và lời nhắc hiện một lần; 3 câu không có bài vượt ngưỡng |
 | K-R8 không lọt vào prompt sau | Đạt offline | 0 nội dung trong mọi prompt trích xuất sau đó |
-| K-R9 nền | Đạt ở máy; CI xem trên PR | Sau khi gộp `master` (2026-12-28): `hotel-service` 721 test, `regulations-service` 44, `ai-agent-service` 2.440, `ai-agent-eval` 769: 0 hỏng. `nlu/` không thêm regex. Frontend: 510 test, typecheck đạt, lint 0 lỗi. Trước khi gộp, chưa chạy lại: 95 test với PostgreSQL, Playwright khung chat 25/25 và trang trợ giúp 3/3 |
-
-Phần offline của K-R7: 0 câu bị từ chối được gửi cho model.
+| K-R9 nền | Đạt ở máy; CI xem trên PR | Sau khi gộp `master` (2026-12-28): `hotel-service` 721 test, `regulations-service` 44, `ai-agent-service` 2.440, `ai-agent-eval` 770: 0 hỏng. Test tìm kiếm với PostgreSQL thật: 122 test, 0 hỏng, 4 bỏ qua. `nlu/` không thêm regex. Frontend: 510 test, typecheck đạt, lint 0 lỗi. Trước khi gộp, chưa chạy lại: Playwright khung chat 25/25 và trang trợ giúp 3/3 |
 
 Các câu trả lời khác nhau ở K-R2, đọc theo câu khác nhau: 101 câu về khách sạn, 210 câu không hiểu được, 40 câu bị từ chối. Nội dung giả nên chỉ kiểm được đường đi. Hai điều
 thấy khi đọc:
@@ -137,6 +140,39 @@ thấy khi đọc:
 - Đa số trong 101 câu là "chọn khách sạn thứ hai", "xem chi tiết", không phải câu hỏi. Mỗi câu tốn thêm một request, model cần trả `NOT_A_QUESTION`.
 - "phòng này giá mỗi đêm bao nhiêu" từng có thể nhận "chưa thấy thông tin" trong khi thẻ có giá. Prompt trả lời `r2` yêu cầu `NOT_A_QUESTION` cho giá phòng, hạng sao,
   điểm đánh giá, sức chứa và phòng trống khi đoạn nội dung không nêu.
+
+### 5.1. Lần đo với Gemini
+
+Bộ kiểm: `questions-holdout-v1.json` (70 câu), `hotels-holdout-v1.json`, quy tắc chấm `GATES-holdout-v1.md`, SHA-256 trong `FROZEN-SHA256-holdout-v1`. Tất cả
+được commit (`4e6db9f1`) trước khi chạy tìm kiếm hay gọi Gemini trên bộ này. Chạy một lần, đọc từng câu.
+
+**Prompt cuối:** `passage-answer-v1-r4`; SHA-256 của `PassageAnswer.java`: `104a191d3ffc6c44577828b2c1ba730906eaa59dd9e77c2a3f823860dc912bfd`. Ngưỡng 0,55 và 0,3 không đổi.
+
+**18 câu sai của K-R5** hỏng ở bước trích xuất hoặc ở code ngay sau nó:
+
+| Lý do | Câu |
+|---|---|
+| Bị hỏi lại ngân sách hoặc ngày, nên không tìm bài hay nội dung | 001, 004, 012, 013, 049 |
+| Model gắn nhãn yêu cầu thao tác hoặc đơn đã đặt | 002, 006, 010, 014 |
+| Đọc thành câu về chính sách hủy | 005, 033, 034 |
+| Con số trong câu không được model báo, code loại | 037, 042 |
+| Đang chọn khách sạn nhưng câu bị đọc thành tìm kiếm | 039, 047 |
+| Câu về phòng khi chưa chọn phòng | 038 |
+| Bộ đọc bằng code trả `INVALID_NLU`, chưa gọi model | 015 |
+
+- Khi model trả lời được gọi trên bộ kiểm, không câu nào sai. Không câu nào phải hiện nguyên văn bài vì model lỗi.
+- Câu 012, 013, 014 và 015 có điểm tìm kiếm dưới 0,55, nên dù tới được bước tìm bài vẫn không có câu trả lời. Sửa hết phần còn lại thì tối đa 31/35.
+
+**Request:** 369 trong ngày, trên một key: 93 cho hai vòng chỉnh đầu, 114 cho vòng r4 (chỉ bước trả lời và trọn lượt), 42 cho r5, 120 cho bộ kiểm. Trong 120 request của bộ kiểm có 14 lỗi 503 và
+7 lần hết giờ (17,5%). Bước trả lời: trung vị 4,6 giây, 95% dưới 7,4 giây, tính trên 32 lần thành công.
+
+**Sai lệch so với quy trình:**
+
+- Prompt được chỉnh quá một vòng: r5 đã được viết và chạy trên bộ chỉnh, trong khi giới hạn là 3 vòng. Bản r5 bị bỏ, prompt cuối là r4. Hai lỗi đã thấy của r4 ở bộ chỉnh: một câu có chữ sai
+  chính tả (KT-020) và một câu hỏi về trợ lý bị coi là không phải câu hỏi (KT-008).
+- Lượt chạy bị dừng hai lần vì công cụ đóng phiên sau khi hết giờ; chạy tiếp từ câu đang dở (039 và 060), hai câu đó chưa có câu trả lời nào.
+- Ba câu 034, 045 và 059 hết giờ nhưng công cụ không nhận ra nên không tự hỏi lại. Chúng được hỏi lại riêng theo đúng quy tắc đã đóng băng. Tính theo lần đầu thì 045 sai, K-R5 là 16/35.
+- 53 dòng trong sổ request của lần chạy thử đầu tiên bị bỏ ra vì chưa request nào rời máy.
 
 ## 6. Giới hạn đã biết
 
@@ -148,4 +184,22 @@ thấy khi đọc:
 
 ## 7. Quyết định để sau
 
-Có gửi nhóm câu hỏi về đặt, hủy, thanh toán cho Gemini hay không. Danh sách 15 câu bị chặn của bộ kiểm, đoạn đã hiện và mức trả lời được sẽ thêm vào đây sau khi đo.
+Có gửi nhóm câu hỏi về đặt, hủy, thanh toán cho Gemini hay không. Kết quả của 15 câu bị chặn trong bộ kiểm khi không gửi: 10 câu đủ, 1 câu một phần, 4 câu không.
+
+| Câu | Bài đã hiện | Trả lời đúng ý |
+|---|---|---|
+| đặt phòng tối đa được mấy đêm | Đặt phòng khách sạn như thế nào? | Đủ |
+| nhờ trợ lý đặt phòng hộ được không | Không có bài vượt ngưỡng | Không |
+| giữ phòng trả tại khách sạn thì có cần chuyển khoản trước không | Phòng được giữ trong bao lâu khi chưa thanh toán? | Đủ |
+| thanh toán lỗi thì có nên lên đơn mới luôn không | Thanh toán bị lỗi hoặc chưa xong thì làm gì? | Đủ |
+| đã nhận phòng rồi có hủy phòng được nữa không | Không đến nhận phòng thì sao? | Không |
+| bấm hủy phòng rồi mà đổi ý thì làm sao | Hủy đặt phòng ở đâu và làm thế nào? | Đủ |
+| hoan tien mat may ngay | Không có bài vượt ngưỡng | Không |
+| hủy phòng rồi điểm đã xài có lấy lại được không | Hủy phòng rồi thì được hoàn tiền thế nào? | Đủ |
+| doi mat khau o cho nao | Đổi mật khẩu ở đâu khi vẫn đăng nhập được? | Đủ |
+| đổi mật khẩu xong máy khác có bị đăng xuất không | Đổi mật khẩu ở đâu khi vẫn đăng nhập được? | Đủ |
+| mật khẩu phải dài bao nhiêu ký tự | Đăng ký tài khoản và nhận mã xác thực thế nào? | Đủ |
+| thanh toán tour ngay tại chỗ được không | Đặt tour như thế nào? | Một phần |
+| hoàn tiền vé xe khách tính thế nào | Hủy vé xe khách được hoàn bao nhiêu tiền? | Đủ |
+| tour linh hoạt bỏ trước 3 ngày thì được hoàn tiền bao nhiêu | Hủy tour được hoàn bao nhiêu tiền? | Đủ |
+| booking xong thi xem lai don o dau | Không có bài vượt ngưỡng | Không |
