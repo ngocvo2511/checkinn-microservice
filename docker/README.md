@@ -2973,8 +2973,13 @@ SELECT 'GAP' AS source, booking_id::text AS record_key, booking_id::text AS book
        reason, detected_at AS noticed_at
   FROM revenue_cashflow_gaps WHERE resolved_at IS NULL
 UNION ALL
-SELECT 'LEGACY_PAYMENT', id::text, booking_id::text, hotel_id::text, 'NO_EVENT_VERSION', created_at
-  FROM payment_records WHERE event_version IS NULL
+SELECT 'LEGACY_PAYMENT', p.id::text, p.booking_id::text, p.hotel_id::text, 'NO_EVENT_VERSION', p.created_at
+  FROM payment_records p WHERE p.event_version IS NULL AND NOT EXISTS (
+       SELECT 1 FROM revenue_cashflow_gaps g
+        WHERE lower(g.booking_id::text) = lower(p.booking_id::text) AND lower(g.hotel_id::text) = lower(p.hotel_id::text)
+          AND g.resolved_at IS NOT NULL AND NOT EXISTS (
+              SELECT 1 FROM revenue_event_receipts a WHERE a.kind = 'PAYMENT' AND a.disposition = 'APPLIED'
+                 AND lower(a.booking_id::text) = lower(p.booking_id::text) AND a.received_at > g.resolved_at))
 UNION ALL
 SELECT 'RECEIPT', id::text, booking_id::text, payload->>'hotelId', reason, received_at
   FROM revenue_event_receipts WHERE kind = 'PAYMENT' AND disposition = 'REVIEW_REQUIRED'
@@ -2986,6 +2991,10 @@ COMMIT;
 
 This is a reviewed manual step: nothing does it automatically. Check the booking and payment evidence first, have a
 second person review the statement, and run it for one record at a time. Each statement must report `UPDATE 1`.
+
+Resolve a gap only if no money moved for the booking, or if its payment and refund are fully in
+`revenue_cash_transactions`. Otherwise leave it open: the total would be called complete while money is missing.
+SQL cannot check this.
 
 A gap needs `resolved_at`, `resolved_by` (the reviewer's user id) and non-empty `resolution_evidence`:
 
@@ -3007,7 +3016,22 @@ UPDATE revenue_event_receipts
  WHERE id = :'receipt_id' AND kind = 'PAYMENT' AND disposition = 'REVIEW_REQUIRED';
 ```
 
-A `LEGACY_PAYMENT` row has no statement here: resolving its gap does not clear it, and it stays counted until a
-versioned payment event for that booking replaces the row. Only a `COMPLETED` or `REFUNDED` event with full transaction
-facts replaces it; any other versioned event becomes a `REVIEW_REQUIRED` receipt. The booking's gap stays open after
-the replacement and must then be settled as above. Do not delete or edit the row by hand.
+A `LEGACY_PAYMENT` row (a payment row without `event_version`) is settled when the gap of the same booking and hotel
+is resolved, and no `APPLIED` payment receipt for the booking was received after `resolved_at`. Resolve its gap with the
+statement above, under the same condition. A row with no gap record for its booking and hotel stays counted;
+`docker/sql/revenue-history-gaps-v1-20261107.sql` creates missing gap records, but does not move the gap of another
+hotel. Never set `event_version` by hand: the row would look like a verified source event.
+
+A payment event without a version that is applied after the review makes the row count again. Review the booking once
+more, then set the new review on the same gap and append the evidence, keeping the earlier text:
+
+```sql
+UPDATE revenue_cashflow_gaps
+   SET resolved_at = now(), resolved_by = :'reviewer_id', resolution_evidence = resolution_evidence || E'\n' || :'evidence'
+ WHERE booking_id = :'booking_id' AND resolved_at IS NOT NULL;
+```
+
+A versioned event replaces the row only if it is `COMPLETED` or `REFUNDED` with full transaction facts; any other
+versioned event becomes a `REVIEW_REQUIRED` receipt. The gap of a replaced row stays open and must then be resolved.
+
+After settling, run the listing query again and compare the payment row with the reviewed evidence.

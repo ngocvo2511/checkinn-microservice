@@ -32,18 +32,28 @@ public class RevenueCashFlows {
     }
     public record PlatformRead(List<PaymentRecord> payments,Coverage coverage) {}
 
+    // Old payment rows carry no event version and count until reviewed. Versionless events update the same row and
+    // leave the resolved gap untouched, so a payment applied after the review reopens it.
+    private static final String UNSETTLED_LEGACY_PAYMENTS="""
+            FROM payment_records p WHERE p.event_version IS NULL AND NOT EXISTS(
+              SELECT 1 FROM revenue_cashflow_gaps g
+              WHERE lower(g.booking_id::text)=lower(p.booking_id::text) AND lower(g.hotel_id::text)=lower(p.hotel_id::text)
+                AND g.resolved_at IS NOT NULL AND NOT EXISTS(
+                  SELECT 1 FROM revenue_event_receipts a WHERE a.kind='PAYMENT' AND a.disposition='APPLIED'
+                    AND lower(a.booking_id::text)=lower(p.booking_id::text) AND a.received_at>g.resolved_at))""";
+
     // One statement: under READ COMMITTED, separate queries could report a coverage that does not match the movements.
     // Coverage ignores the range because unsettled records have no trusted transaction date.
     private static final String PLATFORM_SQL="""
             WITH unsettled(booking,hotel) AS (
               SELECT lower(booking_id::text),lower(hotel_id::text) FROM revenue_cashflow_gaps WHERE resolved_at IS NULL
-              UNION SELECT lower(booking_id::text),lower(hotel_id::text) FROM payment_records WHERE event_version IS NULL
+              UNION SELECT lower(p.booking_id::text),lower(p.hotel_id::text) %s
               UNION SELECT lower(coalesce(nullif(trim(booking_id::text),''),id::text)),lower(nullif(trim(payload->>'hotelId'),'')) FROM revenue_event_receipts
                     WHERE kind='PAYMENT' AND disposition='REVIEW_REQUIRED')
             SELECT c.unresolved_bookings,c.unresolved_hotels,t.*
             FROM (SELECT count(DISTINCT booking) unresolved_bookings,count(DISTINCT hotel) unresolved_hotels FROM unsettled) c
             LEFT JOIN revenue_cash_transactions t ON t.occurred_at>=? AND t.occurred_at<?
-            ORDER BY t.occurred_at,t.id""";
+            ORDER BY t.occurred_at,t.id""".formatted(UNSETTLED_LEGACY_PAYMENTS);
 
     /** Recorded movements of all hotels; unsettled data is reported instead of refused. */
     public PlatformRead readPlatform(LocalDate from,LocalDate to) {
@@ -66,7 +76,7 @@ public class RevenueCashFlows {
         Object[] scope=ids==null?new Object[0]:ids.stream().map(com.example.revenueservice.contract.UuidContract::required).toArray();
         if(Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM revenue_cashflow_gaps WHERE resolved_at IS NULL"+clause+")",Boolean.class,scope)))
             throw new ReportReconciliationRequiredException();
-        if(Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM payment_records WHERE event_version IS NULL"+clause+")",Boolean.class,scope)))
+        if(Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 "+UNSETTLED_LEGACY_PAYMENTS+clause+")",Boolean.class,scope)))
             throw new ReportReconciliationRequiredException();
         String reviews=ids==null?"":" AND lower(payload->>'hotelId') IN ("+String.join(",",Collections.nCopies(ids.size(),"?"))+")";
         if(Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM revenue_event_receipts WHERE kind='PAYMENT' AND disposition='REVIEW_REQUIRED'"+reviews+")",Boolean.class,ids==null?new Object[0]:ids.stream().map(v -> required(v).toString()).toArray())))

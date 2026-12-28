@@ -33,7 +33,8 @@ class RevenueCashFlowsOwnerScopeTest {
             String sql = call.getArgument(0);
             var scope = java.util.Arrays.stream(call.getRawArguments()[2] instanceof Object[] args ? args : new Object[0])
                     .map(String::valueOf).toList();
-            return !(sql.contains("hotel_id") || sql.contains("hotelId")) || scope.contains(wire("foreign"));
+            // The hotel filter itself, not a join column that merely mentions the hotel id.
+            return !(sql.contains("hotel_id IN (") || sql.contains("'hotelId') IN (")) || scope.contains(wire("foreign"));
         });
         var flows = new RevenueCashFlows(jdbc, hotels, "Asia/Ho_Chi_Minh");
         assertThat(flows.readOwner("owner", LocalDate.of(2027, 3, 1), LocalDate.of(2027, 3, 2))).isEmpty();
