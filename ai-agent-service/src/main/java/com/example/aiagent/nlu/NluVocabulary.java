@@ -17,7 +17,7 @@ record NluVocabulary(int version, List<String> destinations, List<String> filler
                      List<String> guestGroups, List<String> soloGuests, List<String> positionWords, List<String> reportedWords,
                      List<String> reportedFragments, List<String> distanceWords, List<String> contactWords, List<String> accommodationNouns,
                      List<String> ceilingBefore, List<String> ceilingAfter, List<String> ceilingBlockers, List<String> floorWords, List<String> guestCompanions,
-                     List<String> refusalWords, List<String> refusalLinks, List<String> refusedPositions) {
+                     List<String> refusalWords, List<String> refusalLinks, List<String> refusedPositions, List<String> hotelAttributes) {
     static final String RESOURCE = "/nlu/vietnamese-vocabulary-v1.json";
     static final NluVocabulary REVIEWED = load(NluVocabulary.class.getResourceAsStream(RESOURCE));
 
@@ -44,6 +44,8 @@ record NluVocabulary(int version, List<String> destinations, List<String> filler
         refusalWords = checked("refusalWords", refusalWords, false);
         refusalLinks = checked("refusalLinks", refusalLinks, false);
         refusedPositions = checked("refusedPositions", refusedPositions, false);
+        // With accents: "thú cưng" is told from "(mùa) thu cũng" where the sentence has accents.
+        hotelAttributes = checked("hotelAttributes", hotelAttributes, false);
     }
     static NluVocabulary load(InputStream resource) {
         if (resource == null) throw new IllegalStateException("Missing NLU vocabulary " + RESOURCE);
