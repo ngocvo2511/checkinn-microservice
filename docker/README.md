@@ -188,6 +188,17 @@ These numbers only guided the formula. With 11 hotels one query moves an average
 share words with the hotel texts, which favours `KEYWORD`. They are not evidence for the thesis comparison. Full precision
 instead of int8 changed the re-ranked nDCG@5 from 0.934 to 0.938, so int8 stays.
 
+**Denials** (27/12/2026). "Không có thang máy" used to be the best match for "có thang máy". `NegatedWords` now marks denied
+words, so `KEYWORD` and `HYBRID` no longer match them, and re-ranking lowers hotels that deny a wish. Vectors are unchanged:
+no rebuild is needed, and `SEMANTIC` alone still mixes up denials. Measured on the 119 seeded hotels, all together and per
+city, with labels taken from their amenities, policies and descriptions; `HYBRID` with re-ranking:
+
+| Queries | nDCG@5 before | after | Wrong hotels in the top 5 before | after |
+| --- | --- | --- | --- | --- |
+| 3 used for tuning (18 runs) | 0.543 | 0.878 | 1.83 | 0.06 |
+| 13 held out (78 runs) | 0.543 | 0.848 | 1.77 | 0.15 |
+| 6 controls, only the pool query meets denials (34 runs) | 0.844 | 0.850 | 0.12 | 0.06 |
+
 **Supabase runbook** (applied to the hosted hotel project on 27/12/2026; rehearsed by `HostedDatabaseRehearsalTest`, which
 `text-search-schema-test.py` runs with separate owner and application roles and a pool of three):
 
