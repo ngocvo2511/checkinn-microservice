@@ -79,6 +79,10 @@ public final class VietnameseContextResolver {
     private static void put(Map<String, SearchCriteriaState.Slot> patch, String field, Object value) {
         if (patch.putIfAbsent(field, slot(value)) != null) throw new IllegalArgumentException("Conflicting operations");
     }
+    private static boolean onePricePerNight(String literal) {
+        var amounts = PriceExpressions.amounts(VietnameseParser.normalize(literal));
+        return amounts != null && amounts.size() == 1 && !ExtractionValidator.missingPerNight(literal);
+    }
     /** Retains the existing absolute-criteria error category and safe validator messages. */
     public static final class ValidationFailure extends RuntimeException {
         public ValidationFailure(RuntimeException cause) { super(cause); }
@@ -130,7 +134,7 @@ public final class VietnameseContextResolver {
             // Clauses are read one by one and without accents: a budget unclear in the whole sentence would look complete there.
             else if (whole != null && PriceExpressions.SCOPE_QUESTION.equals(whole.clarification())) return ask(PriceExpressions.SCOPE_QUESTION);
             else if (PriceExpressions.digitWordAfterAmount(literal) || ExtractionValidator.spokenTenths(literal))
-                return ask(whole == null ? PriceExpressions.SCOPE_QUESTION : whole.clarification());
+                return ask(whole != null ? whole.clarification() : onePricePerNight(literal) ? VietnameseParser.BUDGET_QUESTION : PriceExpressions.SCOPE_QUESTION);
             for (String clause : clauses) {
                 if (clause.isBlank()) continue;
                 if (clause.equals("con lai giu nguyen")) { keepOnly = true; continue; }

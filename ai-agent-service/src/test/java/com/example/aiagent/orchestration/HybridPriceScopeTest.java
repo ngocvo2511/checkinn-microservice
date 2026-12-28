@@ -106,6 +106,21 @@ class HybridPriceScopeTest {
         assertThat(f.store.findById("accent").orElseThrow().criteria().slots()).isEqualTo(before.criteria().slots());
     }
 
+    @ParameterizedTest @ValueSource(strings = {"đổi ngày 5-7/12/2027, tối đa 1 triệu tư/đêm", "chuyển lịch sang 8/12/2027 đến 10/12/2027, từ 1 triệu mốt mỗi đêm"})
+    void anUnreadAmountPerNightNextToAStayChangeIsNotAskedForItsScope(String text) {
+        var resolved = new VietnameseContextResolver().resolve(text, f.store.create("stay"), f.clock);
+        assertThat(resolved.clarification()).isEqualTo("Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm, ví dụ \"tối đa 900k/đêm\".");
+        assertThat(resolved.patch()).isEmpty();
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"đổi ngày 5-7/12/2027, tối đa 1 triệu tư", "đổi ngày 5-7/12/2027, tối đa 1 triệu tư/đêm, tối đa 800k/đêm",
+            "đổi ngày 5-7/12/2027, tối đa 800k/đêm, tối đa 1 triệu mốt/đêm"})
+    void aStayChangeWithoutPerNightOrWithTwoAmountsKeepsTheGeneralQuestion(String text) {
+        var resolved = new VietnameseContextResolver().resolve(text, f.store.create("stay"), f.clock);
+        assertThat(resolved.clarification()).isEqualTo(GENERAL);
+        assertThat(resolved.patch()).isEmpty();
+    }
+
     @Test void otherRepeatedFieldsAreStillRefused() {
         var agent = f.agent();
         assertThat(turn(agent, "dates", 0, "đổi ngày 5-7/12/2026, đổi ngày 8-9/12/2026").answer().category()).isEqualTo("INVALID_NLU");

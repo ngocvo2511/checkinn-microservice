@@ -36,6 +36,8 @@ public final class VietnameseParser {
     static final Pattern DATE_WORDS = Pattern.compile("cuoi tuan|thang sau|ngay kia");
     /** The grammar's question for a date it does not read (v6: also asked by HYBRID for a date the model left out). */
     public static final String DATE_QUESTION = "Câu này chưa được áp dụng. Bạn gửi lại các thay đổi kèm ngày nhận và trả phòng cụ thể, gồm cả năm.";
+    /** The grammar's question for a budget it does not read. */
+    static final String BUDGET_QUESTION = "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm, ví dụ \"tối đa 900k/đêm\".";
     /**
      * "number + people / rooms": one rule for reading a count and for removing what was read, so a count the first does not read
      * stays in the remainder and is asked. The number may follow punctuation ("/đêm,2 phòng") but not a digit and its separator.
@@ -89,9 +91,9 @@ public final class VietnameseParser {
         // v3 (08/12/2026): an approximate price ("tầm/khoảng/cỡ... X") is no longer read by the regex grammar. It yields: in
         // HYBRID the model reads it and code computes the range (PriceExpressions, validator); DETERMINISTIC asks.
         if (!PriceExpressions.approximate(raw).isEmpty() || PriceExpressions.hedgedDirection(raw))
-            return ask(intent, "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm, ví dụ \"tối đa 900k/đêm\".");
+            return ask(intent, BUDGET_QUESTION);
         // "1 triệu tư" is no 1 triệu: without accents "tư" is the filler "tu", which the remainder check below would drop.
-        if (PriceExpressions.compoundFloorInWords(text) || PriceExpressions.digitWordAfterAmount(raw) || ExtractionValidator.spokenTenths(raw)) return ask(intent, "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm, ví dụ \"tối đa 900k/đêm\".");
+        if (PriceExpressions.compoundFloorInWords(text) || PriceExpressions.digitWordAfterAmount(raw) || ExtractionValidator.spokenTenths(raw)) return ask(intent, BUDGET_QUESTION);
         text = VietnameseNumbers.normalizeGrammar(text);
         text = RegexCache.replaceAll(text.replace("moi phong moi dem", "/phong/dem"),
                 "([0-9]+(?:[.,][0-9]+)? (?:trieu|tr|nghin|ngan|k)) vnd\\b", "$1");
@@ -161,7 +163,7 @@ public final class VietnameseParser {
             // An amount in đồng is whole: the validator's reader takes "900.000 dong" as 900.000 and refuses "900.5 dong", asked here.
             var amount = switch (budget.group(3)) {
                 case "vnd", "dong" -> PriceExpressions.money(budget.group(2) + " " + budget.group(3)); default -> PriceExpressions.scaled(budget.group(2), budget.group(3)); };
-            if (amount == null) return ask(intent, "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm, ví dụ \"tối đa 900k/đêm\".");
+            if (amount == null) return ask(intent, BUDGET_QUESTION);
             // v5: a price bound is strictly positive ("tối đa 0 đồng/đêm", "dưới 0 triệu/đêm" were applied as maxPrice 0).
             if (amount.signum() <= 0) return ask(intent, PriceExpressions.POSITIVE_BUDGET_QUESTION);
             String bound = budget.group(1).equals("tu") ? "minPrice" : "maxPrice";
@@ -175,7 +177,7 @@ public final class VietnameseParser {
                     ? "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm. Giá tối thiểu không được lớn hơn giá tối đa."
                     : !Objects.requireNonNullElse(PriceExpressions.amounts(numbers), List.of()).isEmpty()
                     ? "Mức giá này là tối đa hay tối thiểu cho một phòng mỗi đêm? Bạn ghi rõ, ví dụ \"tối đa 2 triệu/đêm\" hoặc \"từ 2 triệu/đêm\"."
-                    : "Bạn vui lòng ghi rõ ngân sách VND cho một phòng mỗi đêm, ví dụ \"tối đa 900k/đêm\".");
+                    : BUDGET_QUESTION);
         var stars = match("([0-9]+) sao", text); while (stars.find()) put(fields, "starRatings", List.of(Integer.parseInt(stars.group(1))));
         // Fail closed on unconsumed constraints instead of silently dropping an unknown filter.
         // Budgets go before counts: without the count, "duoi 1tr5 phong" would leave "duoi 1tr", a budget the loop above never read.
