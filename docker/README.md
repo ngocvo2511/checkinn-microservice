@@ -2996,11 +2996,18 @@ Resolve a gap only if no money moved for the booking, or if its payment and refu
 `revenue_cash_transactions`. Otherwise leave it open: the total would be called complete while money is missing.
 SQL cannot check this.
 
-A gap needs `resolved_at`, `resolved_by` (the reviewer's user id) and non-empty `resolution_evidence`:
+Before reading any evidence, run this and keep the value as `evidence_read_at`:
+
+```sql
+SELECT now();
+```
+
+A gap needs `resolved_at`, `resolved_by` (the reviewer's user id) and non-empty `resolution_evidence`. `resolved_at` is
+`evidence_read_at`, not the time of the update, so that a payment applied during the review does not count as reviewed:
 
 ```sql
 UPDATE revenue_cashflow_gaps
-   SET resolved_at = now(), resolved_by = :'reviewer_id', resolution_evidence = :'evidence'
+   SET resolved_at = :'evidence_read_at', resolved_by = :'reviewer_id', resolution_evidence = :'evidence'
  WHERE booking_id = :'booking_id' AND resolved_at IS NULL;
 ```
 
@@ -3019,19 +3026,24 @@ UPDATE revenue_event_receipts
 A `LEGACY_PAYMENT` row (a payment row without `event_version`) is settled when the gap of the same booking and hotel
 is resolved, and no `APPLIED` payment receipt for the booking was received after `resolved_at`. Resolve its gap with the
 statement above, under the same condition. A row with no gap record for its booking and hotel stays counted;
-`docker/sql/revenue-history-gaps-v1-20261107.sql` creates missing gap records, but does not move the gap of another
-hotel. Never set `event_version` by hand: the row would look like a verified source event.
+`docker/sql/revenue-history-gaps-v1-20261107.sql` creates the missing gap records for all old rows, not for one booking,
+and must run as the table owner (the migrator role). It does not move the gap of another hotel. Never set `event_version` by hand: the row would look like a verified source event.
 
 A payment event without a version that is applied after the review makes the row count again. Review the booking once
-more, then set the new review on the same gap and append the evidence, keeping the earlier text:
+more, starting with a new `evidence_read_at`, then set the new review on the same gap and append the evidence, keeping
+the earlier text:
 
 ```sql
 UPDATE revenue_cashflow_gaps
-   SET resolved_at = now(), resolved_by = :'reviewer_id', resolution_evidence = resolution_evidence || E'\n' || :'evidence'
+   SET resolved_at = :'evidence_read_at', resolved_by = :'reviewer_id', resolution_evidence = resolution_evidence || E'\n' || :'evidence'
  WHERE booking_id = :'booking_id' AND resolved_at IS NOT NULL;
 ```
 
 A versioned event replaces the row only if it is `COMPLETED` or `REFUNDED` with full transaction facts; any other
 versioned event becomes a `REVIEW_REQUIRED` receipt. The gap of a replaced row stays open and must then be resolved.
 
-After settling, run the listing query again and compare the payment row with the reviewed evidence.
+After settling, run the listing query again and compare the payment row with the reviewed evidence:
+
+```sql
+SELECT * FROM payment_records WHERE lower(booking_id::text) = lower(:'booking_id');
+```

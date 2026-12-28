@@ -163,6 +163,14 @@ class RevenueCashFlowsPlatformIntegrationTest {
         }, true);
     }
 
+    @Test void bookingReceiptAfterTheReviewStaysSettled() {
+        oldPayment((booking, hotel) -> {
+            resolvedGap(booking, hotel);
+            receipt("BOOKING", "APPLIED", booking.toString(), hotel.toString());
+            jdbc.update("UPDATE revenue_event_receipts SET received_at=?::timestamptz WHERE booking_id=?", AFTER_REVIEW, booking.toString());
+        }, true);
+    }
+
     private void oldPayment(BiConsumer<UUID, UUID> review, boolean settled) {
         rolledBack(t -> {
             UUID booking = UUID.randomUUID(), hotel = UUID.randomUUID();
