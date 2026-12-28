@@ -113,13 +113,16 @@ public class BookingScheduledTask {
         if (checkedOut > 0) log.info("Processed {} auto check-outs", checkedOut);
     }
 
-    /** Marks NO_SHOW for CONFIRMED bookings whose arrival date has passed without a check-in. */
+    /**
+     * Marks NO_SHOW for CONFIRMED bookings from their departure date on. Until then the host can still record a late or
+     * forgotten check-in, which NO_SHOW would rule out for good; the host may mark a no-show earlier.
+     */
     @Scheduled(cron = "0 0 2 * * *", zone = CancellationPolicy.ZONE_ID)
     public void processNoShow() {
         LocalDate today = today();
         int noShows = drain("no-show", page -> bookingRepository.findNoShowDueIds(today, page), booking -> {
             if (booking.getOnsiteReservationStatus() != null || booking.getStatus() != BookingStatus.CONFIRMED
-                    || booking.getCheckInDate() == null || !booking.getCheckInDate().isBefore(today)) return false;
+                    || booking.getCheckOutDate() == null || booking.getCheckOutDate().isAfter(today)) return false;
             return transition(booking, BookingStatus.NO_SHOW);
         });
         if (noShows > 0) log.info("Processed {} no-show bookings", noShows);

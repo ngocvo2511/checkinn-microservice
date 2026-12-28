@@ -76,15 +76,15 @@ class BookingScheduledTaskTest {
     }
 
     @Test void calendarJobsUseVietnamDateNotUtc() {
-        Booking arrivedYesterday = stored("arrived-4-june", BookingStatus.CONFIRMED, VN_TODAY.minusDays(1), VN_TODAY.plusDays(1));
-        when(bookingRepository.findNoShowDueIds(eq(VN_TODAY), any(Pageable.class))).thenReturn(List.of(id("arrived-4-june")));
+        Booking neverArrived = stored("never-arrived", BookingStatus.CONFIRMED, VN_TODAY.minusDays(1), VN_TODAY);
+        when(bookingRepository.findNoShowDueIds(eq(VN_TODAY), any(Pageable.class))).thenReturn(List.of(id("never-arrived")));
         Booking departedYesterday = stored("left-4-june", BookingStatus.CHECKED_IN, VN_TODAY.minusDays(2), VN_TODAY.minusDays(1));
         when(bookingRepository.findCheckOutDueIds(eq(VN_TODAY), any(Pageable.class))).thenReturn(List.of(id("left-4-june")));
 
         bookingScheduledTask.processNoShow();
         bookingScheduledTask.processAutoCheckOut();
 
-        assertThat(arrivedYesterday.getStatus()).isEqualTo(BookingStatus.NO_SHOW);
+        assertThat(neverArrived.getStatus()).isEqualTo(BookingStatus.NO_SHOW);
         assertThat(departedYesterday.getStatus()).isEqualTo(BookingStatus.CHECKED_OUT);
     }
 
@@ -97,6 +97,16 @@ class BookingScheduledTaskTest {
         bookingScheduledTask.processAutoCheckOut();
 
         assertThat(arrivingToday.getStatus()).isEqualTo(BookingStatus.CONFIRMED);
+        verify(bookingRepository, never()).save(any());
+    }
+
+    @Test void missedArrivalStaysConfirmedUntilTheDepartureDate() {
+        Booking late = stored("late", BookingStatus.CONFIRMED, VN_TODAY.minusDays(3), VN_TODAY.plusDays(1));
+        when(bookingRepository.findNoShowDueIds(eq(VN_TODAY), any(Pageable.class))).thenReturn(List.of(id("late")));
+
+        bookingScheduledTask.processNoShow();
+
+        assertThat(late.getStatus()).isEqualTo(BookingStatus.CONFIRMED);
         verify(bookingRepository, never()).save(any());
     }
 
@@ -120,13 +130,13 @@ class BookingScheduledTaskTest {
     }
 
     @Test void oneFailingBookingDoesNotStopTheOthersAndStaysDue() {
-        Booking first = stored("first", BookingStatus.CONFIRMED, VN_TODAY.minusDays(1), VN_TODAY.plusDays(1));
+        Booking first = stored("first", BookingStatus.CONFIRMED, VN_TODAY.minusDays(1), VN_TODAY);
         Booking failing = Booking.builder().id(id("failing")).status(BookingStatus.CONFIRMED)
-                .checkInDate(VN_TODAY.minusDays(1)).checkOutDate(VN_TODAY.plusDays(1)).build();
+                .checkInDate(VN_TODAY.minusDays(1)).checkOutDate(VN_TODAY).build();
         when(bookingRepository.findByIdForUpdate(id("failing")))
                 .thenThrow(new org.springframework.dao.PessimisticLockingFailureException("lock timeout"))
                 .thenReturn(Optional.of(failing));
-        Booking last = stored("last", BookingStatus.CONFIRMED, VN_TODAY.minusDays(1), VN_TODAY.plusDays(1));
+        Booking last = stored("last", BookingStatus.CONFIRMED, VN_TODAY.minusDays(1), VN_TODAY);
         when(bookingRepository.findNoShowDueIds(eq(VN_TODAY), any(Pageable.class)))
                 .thenReturn(List.of(id("first"), id("failing"), id("last")))
                 .thenReturn(List.of(id("failing")));
@@ -152,9 +162,9 @@ class BookingScheduledTaskTest {
     }
 
     @Test void backlogLargerThanOneBatchDrainsInTheSameRun() {
-        Booking a = stored("a", BookingStatus.CONFIRMED, VN_TODAY.minusDays(1), VN_TODAY.plusDays(1));
-        Booking b = stored("b", BookingStatus.CONFIRMED, VN_TODAY.minusDays(1), VN_TODAY.plusDays(1));
-        Booking c = stored("c", BookingStatus.CONFIRMED, VN_TODAY.minusDays(1), VN_TODAY.plusDays(1));
+        Booking a = stored("a", BookingStatus.CONFIRMED, VN_TODAY.minusDays(1), VN_TODAY);
+        Booking b = stored("b", BookingStatus.CONFIRMED, VN_TODAY.minusDays(1), VN_TODAY);
+        Booking c = stored("c", BookingStatus.CONFIRMED, VN_TODAY.minusDays(1), VN_TODAY);
         when(bookingRepository.findNoShowDueIds(eq(VN_TODAY), any(Pageable.class)))
                 .thenReturn(List.of(id("a"), id("b")))
                 .thenReturn(List.of(id("c")));
@@ -176,7 +186,7 @@ class BookingScheduledTaskTest {
     }
 
     @Test void statusEventIsStampedInVietnamLocalTime() {
-        stored("no-show", BookingStatus.CONFIRMED, VN_TODAY.minusDays(1), VN_TODAY.plusDays(1));
+        stored("no-show", BookingStatus.CONFIRMED, VN_TODAY.minusDays(1), VN_TODAY);
         when(bookingRepository.findNoShowDueIds(eq(VN_TODAY), any(Pageable.class))).thenReturn(List.of(id("no-show")));
         bookingScheduledTask.processNoShow();
         ArgumentCaptor<BookingStatusEvent> event = ArgumentCaptor.forClass(BookingStatusEvent.class);

@@ -42,7 +42,7 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
     List<UUID> findCheckOutDueIds(LocalDate today, org.springframework.data.domain.Pageable page);
     @Query("""
             SELECT b.id FROM Booking b WHERE b.status = com.example.bookingservice.booking.enums.BookingStatus.CONFIRMED
-              AND b.onsiteReservationStatus IS NULL AND b.checkInDate < ?1 ORDER BY b.checkInDate, b.id""")
+              AND b.onsiteReservationStatus IS NULL AND b.checkOutDate <= ?1 ORDER BY b.checkOutDate, b.id""")
     List<UUID> findNoShowDueIds(LocalDate today, org.springframework.data.domain.Pageable page);
     List<Booking> findByUserId(UUID userId);
     List<Booking> findByHotelId(UUID hotelId);

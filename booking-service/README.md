@@ -228,6 +228,10 @@ hold confirmation. Transport/unknown outcomes keep intent pending with five-seco
 backoff. Missing/terminal/inconsistent source needs review; no new hold is guessed.
 A local completion commit failure leaves the intent retryable after process restart.
 
+Prepaid bookings: at 02:00 Vietnam time a job marks a confirmed booking without a
+check-in as no-show from its departure date on (28/12/2026; before, one day after
+arrival). Until then the host can still record a late or forgotten check-in.
+
 V1 bookings bypass calendar expiry/auto check-in/check-out/no-show jobs. Host
 records attendance explicitly; no-show cannot be recorded before the arrival
 date. Cancellation/no-show commit their source decision and queue an idempotent
