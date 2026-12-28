@@ -8,7 +8,8 @@ Ngày 2026-12-27. Nền: `master` `433ce60c`. Prompt trích xuất `v4-r11`, sch
 - Khi bật, agent trả lời ba loại câu: câu hỏi về khách sạn hoặc phòng đang chọn, câu bị bộ lọc an toàn từ chối, và câu không hiểu được.
 - **Khi bật cờ, nội dung khách sạn đã công bố (mô tả, tiện nghi, phòng, chính sách, hỏi đáp) và bài trợ giúp được gửi cho Gemini.** Đánh giá của khách không
   được gửi. Câu bị từ chối không bao giờ được gửi.
-- **Chưa xong:** 24 bài trợ giúp chờ người dùng duyệt. Bộ kiểm chưa viết, các gate cần Gemini (K-R3 đến K-R7) chưa đo.
+- **Người dùng đã duyệt cả 24 bài trợ giúp ngày 2026-12-28**, sau năm chỗ sửa (mục 3).
+- **Chưa xong:** bộ kiểm chưa viết, các gate cần Gemini (K-R3 đến K-R7) chưa đo.
 
 ## 1. Quy tắc
 
@@ -86,6 +87,10 @@ Response công khai có thêm trường tuỳ chọn `sources`: `title`, `type` 
 | `huy-tour`, `huy-ve-xe-khach` | Mức hoàn theo mốc; tour thiếu khách hoàn đủ | tour `CancellationPolicy`, `service/SlotInventoryService`; transport `CancellationPolicy` |
 | `tro-ly-ai` | Không thao tác theo tin nhắn; hết hạn sau 30 phút | ai-agent-service README, mục 3 |
 
+Năm chỗ sửa khi duyệt (2026-12-28): `tra-phong` nêu việc tự ghi nhận trả phòng vào hôm sau, trừ đơn trả tại khách sạn (`BookingScheduledTask`); `viet-danh-gia` nói theo trạng thái "Đã trả phòng";
+`dat-ve-xe-khach` nêu vé ngừng bán 30 phút trước giờ chạy (`transport.sales-cutoff`); `huy-goi-chuyen-di` nêu hạn 14:00 ngày trước của khách sạn (`ProviderCancellationPolicies`);
+`hinh-thuc-thanh-toan` nêu chưa hỗ trợ ví MoMo, ZaloPay (`PaymentMethod`).
+
 **Code và giao diện lệch nhau** (bài viết theo code):
 
 - Trang thanh toán ghi hủy tùy chính sách khách sạn; code dùng một quy tắc chung 24 giờ.
@@ -95,13 +100,16 @@ Response công khai có thêm trường tuỳ chọn `sources`: `title`, `type` 
 
 Bộ chỉnh: `ai-agent-eval/src/test/resources/knowledge/questions-tuning-v1.json`, 46 câu, và ba khách sạn giả trong `hotels-tuning-v1.json`. Bộ này không dùng để chấm gate.
 
-| | Cách đầu tiên | 20 bài | 24 bài (hiện tại) |
-|---|---|---|---|
-| Bài đúng đứng đầu | 10/18 | 14/18 | 14/18 |
-| Bài đúng trong 3 bài trả về | 15/18 | 17/18 | 17/18 |
-| Đoạn khách sạn đúng trong 4 đoạn trả về | 14/14 | 14/14 | Không đổi cách tìm |
+| | Cách đầu tiên | 20 bài | 24 bài | 24 bài đã duyệt, đã gộp `master` (hiện tại) |
+|---|---|---|---|---|
+| Bài đúng đứng đầu | 10/18 | 14/18 | 14/18 | 15/18 |
+| Bài đúng trong 3 bài trả về | 15/18 | 17/18 | 17/18 | 17/18 |
+| Đoạn khách sạn đúng trong 4 đoạn trả về | 14/14 | 14/14 | 14/14 | 14/14 |
 
-- Ở ngưỡng 0,55, với 24 bài: hiện 12 bài đúng, 2 bài sai, 4 câu không hiện gì. Với 20 bài là 12, 1 và 5.
+- Ở ngưỡng 0,55, hiện tại: 13 bài đúng, 2 bài sai, 3 câu không hiện gì. Trước khi duyệt là 12, 2 và 4; với 20 bài là 12, 1 và 5.
+- Câu tăng thêm là "thanh toán bằng ví momo được không" (0,38 thành 0,68). Bài được sửa sau khi thấy câu này trượt, nên đây không phải bằng chứng chung về chất lượng tìm kiếm.
+- PR #100 đánh dấu từ bị phủ định để tìm khách sạn không khớp nhầm "không có hồ bơi". Xếp hạng đoạn bỏ dấu đó (`KeywordIndex.topicTerms`): đoạn "không nhận thú cưng" vẫn trả lời câu hỏi
+  về thú cưng. Tìm khách sạn không đổi.
 - Sai: "dung diem thuong nhu the nao" hiện bài tích điểm (0,68) thay vì bài dùng điểm (0,66); "dat phong ks lam sao" hiện bài tìm khách sạn (0,56; với 20 bài là 0,549, dưới ngưỡng). Không tìm được: "mình có thể trả bằng tiền mặt lúc tới nơi không".
 - Bốn bài gộp được tách đôi (nhãn của bộ chỉnh đổi theo). Lần đo đầu với 24 bài kém hơn (13/18, 3 bài sai) vì bài tour nhắc "hết thời gian giữ chỗ"; đã đổi câu.
 - Số liệu với 20 bài, chưa đo lại: 210 câu "không hiểu được" trong bộ phát lại, đều không phải câu hỏi trợ giúp: 15 câu vượt ngưỡng, tốn thêm một request mỗi câu.
@@ -111,13 +119,15 @@ Bộ chỉnh: `ai-agent-eval/src/test/resources/knowledge/questions-tuning-v1.js
 
 ## 5. Gate
 
+K-R1, K-R2 và K-R8 được chạy lại ngày 2026-12-28 sau khi gộp `master` `0afc1140`: số liệu không đổi.
+
 | Gate | Kết quả | Số liệu |
 |---|---|---|
 | K-R1 cờ tắt | Đạt | 4.316 lượt phát lại ở 3 cấu hình và 3.365 lượt `det` ở 2 cấu hình: 0 khác biệt với `master` |
 | K-R2 cờ bật, model và API giả | Đạt | 4.316 lượt, 3 kiểu trả lời giả (có câu trả lời, không tìm thấy, model lỗi): chỉ trường `message` đổi, ở 709, 274 và 530 lượt |
-| K-R3 đến K-R7 | Chưa đo | Chờ duyệt bài, sau đó đóng băng bộ kiểm và gọi Gemini |
+| K-R3 đến K-R7 | Chưa đo | Bài đã duyệt; tiếp theo là chỉnh prompt trả lời, đóng băng bộ kiểm và gọi Gemini |
 | K-R8 không lọt vào prompt sau | Đạt offline | 0 nội dung trong mọi prompt trích xuất sau đó |
-| K-R9 nền | Đạt ở máy; CI xem trên PR | `hotel-service` 683 test, thêm 95 test với PostgreSQL; `ai-agent-service` 2.436; `ai-agent-eval` 769: 0 hỏng. `nlu/` không thêm regex. Frontend: 504 test, typecheck, build đạt, lint 0 lỗi; Playwright khung chat 25/25, trang trợ giúp 3/3 |
+| K-R9 nền | Đạt ở máy; CI xem trên PR | Sau khi gộp `master` (2026-12-28): `hotel-service` 721 test, `regulations-service` 44, `ai-agent-service` 2.440, `ai-agent-eval` 769: 0 hỏng. `nlu/` không thêm regex. Frontend: 510 test, typecheck đạt, lint 0 lỗi. Trước khi gộp, chưa chạy lại: 95 test với PostgreSQL, Playwright khung chat 25/25 và trang trợ giúp 3/3 |
 
 Phần offline của K-R7: 0 câu bị từ chối được gửi cho model.
 
