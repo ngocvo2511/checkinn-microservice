@@ -29,7 +29,7 @@
       "id": "hinh-thuc-thanh-toan",
       "group": "Thanh toán",
       "title": "CheckInn nhận những hình thức thanh toán nào?",
-      "body": "Đơn khách sạn có hai cách thanh toán: trả trước qua VNPay hoặc trả tại khách sạn khi đến nhận phòng. Bạn chọn một trong hai ở bước thanh toán của trang đặt phòng.\n\nVới VNPay, bạn được chuyển sang trang của VNPay để trả tiền, sau đó quay lại CheckInn để xem kết quả. Với cách trả tại khách sạn, bạn không cần nhập thẻ khi đặt.\n\nGói chuyến đi gồm khách sạn, xe khách hoặc tour được thanh toán một lần qua VNPay cho cả gói; cách trả tại khách sạn không áp dụng cho gói này. Bạn có thể dùng điểm thưởng để giảm một phần số tiền trước khi thanh toán. Mã giảm giá hiện chưa dùng được."
+      "body": "Đơn khách sạn có hai cách thanh toán: trả trước qua VNPay hoặc trả tại khách sạn khi đến nhận phòng. Bạn chọn một trong hai ở bước thanh toán của trang đặt phòng.\n\nVới VNPay, bạn được chuyển sang trang của VNPay để trả tiền, sau đó quay lại CheckInn để xem kết quả. Với cách trả tại khách sạn, bạn không cần nhập thẻ khi đặt. CheckInn chưa hỗ trợ thanh toán trực tiếp bằng ví MoMo hoặc ZaloPay.\n\nGói chuyến đi gồm khách sạn, xe khách hoặc tour được thanh toán một lần qua VNPay cho cả gói; cách trả tại khách sạn không áp dụng cho gói này. Bạn có thể dùng điểm thưởng để giảm một phần số tiền trước khi thanh toán. Mã giảm giá hiện chưa dùng được."
     },
     {
       "id": "thanh-toan-chua-xong",
@@ -59,7 +59,7 @@
       "id": "huy-goi-chuyen-di",
       "group": "Hủy và hoàn tiền",
       "title": "Hủy gói chuyến đi hoặc một dịch vụ trong gói được không?",
-      "body": "Bạn có thể hủy cả gói chuyến đi hoặc từng dịch vụ trong gói, tại trang chi tiết đơn của gói. Nút \"Hủy dịch vụ này\" chỉ hủy một dịch vụ; nút \"Hủy toàn bộ đơn\" hủy các dịch vụ đã xác nhận còn lại. Trang hiện số tiền được hoàn trước khi bạn xác nhận.\n\nMỗi dịch vụ tính theo chính sách riêng của khách sạn, xe khách hoặc tour, nên số tiền hoàn có thể khác nhau. Dịch vụ đã bắt đầu thì không thể hủy.\n\nNếu gói chưa thanh toán, các chỗ đang được giữ sẽ được giải phóng khi bạn hủy đơn. Điểm đã dùng được trả lại và bạn không bị trừ tiền."
+      "body": "Bạn có thể hủy cả gói chuyến đi hoặc từng dịch vụ trong gói, tại trang chi tiết đơn của gói. Nút \"Hủy dịch vụ này\" chỉ hủy một dịch vụ; nút \"Hủy toàn bộ đơn\" hủy các dịch vụ đã xác nhận còn lại. Trang hiện số tiền được hoàn trước khi bạn xác nhận.\n\nMỗi dịch vụ tính theo chính sách riêng của khách sạn, xe khách hoặc tour, nên số tiền hoàn có thể khác nhau. Riêng khách sạn trong gói đã thanh toán, bạn chỉ tự hủy được đến 14:00 của ngày trước ngày nhận phòng. Dịch vụ đã bắt đầu thì không thể hủy.\n\nNếu gói chưa thanh toán, các chỗ đang được giữ sẽ được giải phóng khi bạn hủy đơn. Điểm đã dùng được trả lại và bạn không bị trừ tiền."
     },
     {
       "id": "nhan-phong",
@@ -71,7 +71,7 @@
       "id": "tra-phong",
       "group": "Nhận và trả phòng",
       "title": "Trả phòng như thế nào và lúc mấy giờ?",
-      "body": "Bạn trả phòng trực tiếp tại khách sạn, và khách sạn ghi nhận việc trả phòng trên CheckInn. Giờ trả phòng do từng khách sạn quy định, bạn có thể xem ở phần chính sách trên trang khách sạn.\n\nSau khi khách sạn ghi nhận bạn đã trả phòng, bạn có thể viết đánh giá cho lần ở đó. Nếu bạn đã rời đi mà đơn vẫn chưa đổi trạng thái, vui lòng nhờ khách sạn cập nhật."
+      "body": "Bạn trả phòng trực tiếp tại khách sạn, và khách sạn ghi nhận việc trả phòng trên CheckInn. Giờ trả phòng do từng khách sạn quy định, bạn có thể xem ở phần chính sách trên trang khách sạn.\n\nSau khi khách sạn ghi nhận bạn đã trả phòng, bạn có thể viết đánh giá cho lần ở đó. Nếu khách sạn chưa cập nhật, hệ thống tự ghi nhận trả phòng vào đầu ngày hôm sau ngày trả phòng, với đơn trả trước đã được ghi nhận nhận phòng. Với đơn trả tại khách sạn, vui lòng nhờ khách sạn cập nhật."
     },
     {
       "id": "khong-den-nhan-phong",
@@ -95,7 +95,7 @@
       "id": "viet-danh-gia",
       "group": "Đánh giá",
       "title": "Khi nào và ở đâu thì viết được đánh giá?",
-      "body": "Bạn có thể viết đánh giá khách sạn sau khi khách sạn ghi nhận bạn đã trả phòng, bằng nút \"Viết đánh giá\" trong trang \"Đặt chỗ của tôi\". Chỉ người đặt đơn mới có thể đánh giá, và mỗi đơn chỉ được đánh giá một lần.\n\nVới xe khách, bạn có thể đánh giá sau khi chuyến xe tới nơi. Với tour, bạn có thể đánh giá sau khi tour kết thúc. Dịch vụ đã hủy thì không thể đánh giá.\n\nBạn có thể xem lại và xóa đánh giá khách sạn của mình ở trang đánh giá. [[Hiện tại, mỗi đánh giá được đăng có thể nhận thêm {REVIEW_POINTS} điểm thưởng.|Bạn có thể nhận thêm điểm thưởng nếu chương trình thưởng điểm cho đánh giá đang được áp dụng.]] Khi bạn xóa đánh giá, điểm đã tặng cho nó sẽ bị thu hồi."
+      "body": "Bạn có thể viết đánh giá khách sạn sau khi đơn chuyển sang trạng thái \"Đã trả phòng\", bằng nút \"Viết đánh giá\" trong trang \"Đặt chỗ của tôi\". Chỉ người đặt đơn mới có thể đánh giá, và mỗi đơn chỉ được đánh giá một lần.\n\nVới xe khách, bạn có thể đánh giá sau khi chuyến xe tới nơi. Với tour, bạn có thể đánh giá sau khi tour kết thúc. Dịch vụ đã hủy thì không thể đánh giá.\n\nBạn có thể xem lại và xóa đánh giá khách sạn của mình ở trang đánh giá. [[Hiện tại, mỗi đánh giá được đăng có thể nhận thêm {REVIEW_POINTS} điểm thưởng.|Bạn có thể nhận thêm điểm thưởng nếu chương trình thưởng điểm cho đánh giá đang được áp dụng.]] Khi bạn xóa đánh giá, điểm đã tặng cho nó sẽ bị thu hồi."
     },
     {
       "id": "dang-ky-tai-khoan",
@@ -125,7 +125,7 @@
       "id": "dat-ve-xe-khach",
       "group": "Tour và di chuyển",
       "title": "Đặt vé xe khách như thế nào?",
-      "body": "Bạn có thể tìm chuyến theo điểm đi, điểm đến và ngày ở trang \"Vé xe khách liên tỉnh\", chọn ghế, thêm vé vào một chuyến đi, rồi bấm \"Đặt gói chuyến đi\" để thanh toán tất cả trong một lần.\n\nViệc chọn ghế chưa giữ chỗ. Ghế chỉ được giữ khi bạn đặt gói, và gói cần được thanh toán qua VNPay trong hạn hiện trên trang thanh toán.\n\nNếu một dịch vụ không giữ được chỗ, trang thanh toán cho bạn chọn dịch vụ khác, bỏ dịch vụ không bắt buộc hoặc hủy đơn."
+      "body": "Bạn có thể tìm chuyến theo điểm đi, điểm đến và ngày ở trang \"Vé xe khách liên tỉnh\", chọn ghế, thêm vé vào một chuyến đi, rồi bấm \"Đặt gói chuyến đi\" để thanh toán tất cả trong một lần.\n\nVé ngừng bán 30 phút trước giờ khởi hành. Việc chọn ghế chưa giữ chỗ. Ghế chỉ được giữ khi bạn đặt gói, và gói cần được thanh toán qua VNPay trong hạn hiện trên trang thanh toán.\n\nNếu một dịch vụ không giữ được chỗ, trang thanh toán cho bạn chọn dịch vụ khác, bỏ dịch vụ không bắt buộc hoặc hủy đơn."
     },
     {
       "id": "huy-tour",
