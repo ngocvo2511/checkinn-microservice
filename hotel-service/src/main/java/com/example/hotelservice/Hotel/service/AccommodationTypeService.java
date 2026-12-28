@@ -62,10 +62,10 @@ public class AccommodationTypeService {
         if (change.getStatus()==target && actor.equals(change.getReviewerId())) return change; // same reviewer retry, no replayed write
         if (change.getStatus()!=AccommodationChangeStatus.PENDING || hotel.getApprovedStatus()!=HotelApprovalStatus.APPROVED
             || hotel.getAccommodationType()!=change.getPreviousType()) throw conflict();
-        if (!approve && (reason==null || reason.isBlank() || reason.length()>1000)) throw new IllegalArgumentException("Cần lý do từ chối (1–1000 ký tự)");
+        var rejectionReason=approve ? null : RejectionReason.require(reason);
         if (approve) hotel.setAccommodationType(change.getRequestedType());
         change.setStatus(target); change.setReviewedAt(Instant.now()); change.setReviewerId(actor);
-        change.setRejectionReason(approve ? null : reason.trim());
+        change.setRejectionReason(rejectionReason);
         return change;
     }
 }

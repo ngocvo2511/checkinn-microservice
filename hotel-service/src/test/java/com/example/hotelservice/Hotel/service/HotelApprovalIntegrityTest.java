@@ -283,6 +283,29 @@ class HotelApprovalIntegrityTest {
         assertThat(hotel.getIsActive()).isTrue();
     }
 
+    static Stream<String> invalidReasons() {
+        return Stream.of(null, "", "   ", "a".repeat(1001));
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidReasons")
+    void rejectingWithoutAValidReasonLeavesTheHotelUntouchedAndUnlocked(String note) {
+        hotel.setRejectionReason("Earlier reason");
+        assertThatThrownBy(() -> service.rejectHotel(hotelId, hotel.getRevision() - 1, note))
+                .isInstanceOf(IllegalArgumentException.class).hasMessage("Cần lý do từ chối (1–1000 ký tự)");
+        assertThat(hotel.getApprovedStatus()).isEqualTo(HotelApprovalStatus.PENDING);
+        assertThat(hotel.getIsActive()).isFalse();
+        assertThat(hotel.getRejectionReason()).isEqualTo("Earlier reason");
+        verify(hotels, never()).findForUpdate(any());
+    }
+
+    @Test
+    void rejectStoresTheTrimmedReason() {
+        service.rejectHotel(hotelId, hotel.getRevision(), "  Ảnh giấy phép bị mờ  ");
+        assertThat(hotel.getApprovedStatus()).isEqualTo(HotelApprovalStatus.REJECTED);
+        assertThat(hotel.getRejectionReason()).isEqualTo("Ảnh giấy phép bị mờ");
+    }
+
     // ----- legal field routing -----
 
     @ParameterizedTest
