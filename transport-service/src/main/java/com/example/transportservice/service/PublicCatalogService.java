@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Public reads: only scheduled, future departures on active approved routes exist for anonymous callers. */
+/** Public reads: only scheduled departures still on sale, on active approved routes, exist for anonymous callers. */
 @Service
 @RequiredArgsConstructor
 public class PublicCatalogService {
@@ -60,7 +60,7 @@ public class PublicCatalogService {
         Instant dayStart = date.atStartOfDay(properties.zone()).toInstant();
         Instant dayEnd = date.plusDays(1).atStartOfDay(properties.zone()).toInstant();
         String filter = " AND r.origin_city_id = ? AND r.destination_city_id = ? AND d.departure_at >= ? AND d.departure_at < ?";
-        Object[] args = {Timestamp.from(now), originCityId, destinationCityId, Timestamp.from(dayStart), Timestamp.from(dayEnd)};
+        Object[] args = {onSaleAfter(now), originCityId, destinationCityId, Timestamp.from(dayStart), Timestamp.from(dayEnd)};
         Long total = jdbc.queryForObject("SELECT count(*) " + PUBLIC_FROM + filter, Long.class, args);
         List<Object> pageArgs = new ArrayList<>(List.of(args));
         pageArgs.add(size);
@@ -92,8 +92,12 @@ public class PublicCatalogService {
         return layouts.all().stream().map(SeatMaps::layout).toList();
     }
 
+    private Timestamp onSaleAfter(Instant now) {
+        return Timestamp.from(now.plus(properties.salesCutoff()));
+    }
+
     private Row publicRow(UUID departureId) {
-        List<Row> rows = jdbc.query(COLUMNS + PUBLIC_FROM + " AND d.id = ?", ROW, Timestamp.from(Instant.now(clock)), departureId);
+        List<Row> rows = jdbc.query(COLUMNS + PUBLIC_FROM + " AND d.id = ?", ROW, onSaleAfter(Instant.now(clock)), departureId);
         if (rows.isEmpty()) throw ApiException.notFound();
         return rows.getFirst();
     }

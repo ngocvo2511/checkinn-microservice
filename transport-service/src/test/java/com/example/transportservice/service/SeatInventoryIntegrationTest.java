@@ -192,6 +192,21 @@ class SeatInventoryIntegrationTest {
     }
 
     @Test
+    void salesStopThirtyMinutesBeforeDeparture() {
+        Quote early = quote(1);
+        db.clock.advance(Duration.ofDays(3).minusMinutes(31));
+        assertThat(tx(() -> inventory.quote(trip.departureId(), seatCodes(1)))).isPresent();
+        HoldResult lastMinute = hold(List.of("A14"));
+        assertThat(lastMinute.outcome()).isEqualTo(HoldOutcome.HELD);
+
+        db.clock.advance(Duration.ofMinutes(1));
+        assertThat(tx(() -> inventory.quote(trip.departureId(), seatCodes(1)))).isEmpty();
+        assertThat(tx(() -> inventory.hold(new HoldCommand(UUID.randomUUID(), UUID.randomUUID(), trip.departureId(), seatCodes(1), early)))
+                .outcome()).isEqualTo(HoldOutcome.NOT_SELLABLE);
+        assertThat(tx(() -> inventory.confirm(lastMinute.holdRef()))).isEqualTo(ConfirmOutcome.CONFIRMED);
+    }
+
+    @Test
     void guestCancellationFollowsTheCapturedPolicy() {
         HoldResult held = hold(List.of("A10", "A11"));
         tx(() -> inventory.confirm(held.holdRef()));

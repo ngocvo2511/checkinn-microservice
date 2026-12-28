@@ -42,7 +42,7 @@ public final class TransportDatabase {
     public final ObjectMapper json = new ObjectMapper().findAndRegisterModules().disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
     public final SeatLayoutCatalog layouts;
     public final TransportProperties properties = new TransportProperties("http://unused", ZoneId.of("Asia/Ho_Chi_Minh"),
-            Duration.ofMinutes(10), Duration.ofMinutes(15), 10, 50, new TransportProperties.Client(Duration.ofSeconds(1), Duration.ofSeconds(1)));
+            Duration.ofMinutes(10), Duration.ofMinutes(15), Duration.ofMinutes(30), 10, 50, new TransportProperties.Client(Duration.ofSeconds(1), Duration.ofSeconds(1)));
 
     public TransportDatabase() throws Exception {
         String url = "jdbc:postgresql://" + POSTGRES.getHost() + ":" + POSTGRES.getMappedPort(5432) + "/transport_test";
