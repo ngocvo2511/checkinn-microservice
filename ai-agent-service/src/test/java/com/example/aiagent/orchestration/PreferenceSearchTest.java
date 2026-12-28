@@ -203,6 +203,43 @@ class PreferenceSearchTest {
         assertThat(view.status()).as(view.message()).isEqualTo("GROUNDED");
         assertThat(searches.getLast()).containsEntry("q", "bàn làm việc").containsEntry("amenityCodes", "POOL");
     }
+    static final String PETS = "tìm khách sạn ở Đà Lạt cho mang theo thú cưng";
+    static String other(String slots, String span) {
+        return "{\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"slots\":{" + slots + "},\"unsupported\":[{\"span\":\"" + span + "\",\"category\":\"OTHER\"}]}";
+    }
+    @Test void aHotelAttributeTheModelTookForTheTripPurposeStillOrdersTheSearch() {
+        for (String category : List.of("OTHER", "AMENITY")) {
+            var app = app(true); String id = app.create(OWNER).conversationId();
+            model.add(other(city("Đà Lạt"), "cho mang theo thú cưng").replace("OTHER", category));
+            var view = app.message(OWNER, id, 0, PETS);
+            assertThat(searches.getLast()).as(view.message()).containsEntry("cityName", "Đà Lạt").containsEntry("q", "cho mang theo thú cưng");
+            assertThat(view.message()).contains("\"cho mang theo thú cưng\"");
+        }
+    }
+    @Test void aHotelAttributeTheModelLeavesOutOrdersTheSearchOrIsAsked() {
+        String leftOut = "{\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"slots\":{" + city("Đà Lạt") + "}}";
+        for (String sentence : List.of(PETS, "tìm khách sạn ở Đà Lạt cho dẫn chó mèo theo")) {
+            var app = app(true); String id = app.create(OWNER).conversationId();
+            model.add(leftOut);
+            var view = app.message(OWNER, id, 0, sentence);
+            String attribute = sentence.equals(PETS) ? "thú cưng" : "chó mèo";
+            assertThat(searches.getLast()).as(view.message()).containsEntry("cityName", "Đà Lạt").containsEntry("q", attribute);
+            assertThat(view.message()).contains("\"" + attribute + "\"");
+        }
+        searches.clear();
+        var off = app(false); String id = off.create(OWNER).conversationId();
+        model.add(leftOut);
+        assertThat(off.message(OWNER, id, 0, PETS).status()).isEqualTo("NLU_CLARIFICATION");
+        assertThat(searches).isEmpty();
+    }
+    @Test void aRefusedOrLookAlikeAttributeIsNoWish() {
+        for (String sentence : List.of("tìm khách sạn ở Đà Lạt, mình không mang theo thú cưng", "tìm khách sạn ở Đà Lạt mùa thu cũng được")) {
+            var app = app(true); String id = app.create(OWNER).conversationId();
+            model.add(other(city("Đà Lạt"), sentence.contains("mùa") ? "mùa thu cũng được" : "không mang theo thú cưng"));
+            var view = app.message(OWNER, id, 0, sentence);
+            assertThat(searches.getLast()).as(view.message()).containsEntry("cityName", "Đà Lạt").doesNotContainKey("q");
+        }
+    }
     @Test void anUnavailableTextSearchFallsBackInTheSameRoundAfterACatalogueRead() {
         for (String code : List.of("SEARCH_NOT_READY", "SEARCH_BUSY")) {
             textSearchError = code; searches.clear();

@@ -257,6 +257,8 @@ class PublicReadAmplificationPostgresTest {
             var catalogResult = new ArrayList<List<HotelResponse>>(); var detail = new ArrayList<HotelResponse>();
             perEndpoint.put("search_undated", measure(name, "search_undated", () -> controller.search(criteria(shape.city(), false)), undated));
             perEndpoint.put("search_dated", measure(name, "search_dated", () -> controller.search(criteria(shape.city(), true)), dated));
+            perEndpoint.put("page_undated", measure(name, "page_undated", () -> controller.searchPage(criteria(shape.city(), false),
+                    new HotelOfferPageCriteria(0, 1, "PRICE_ASC", null, null, null), new org.springframework.mock.web.MockHttpServletRequest()), new ArrayList<>()));
             perEndpoint.put("public_catalog", measure(name, "public_catalog", () -> mapper.toPublicHotelResponses(hotels.findByCityIdInAndIsActiveTrueAndApprovedStatus(List.of(shape.city()), HotelApprovalStatus.APPROVED)), catalogResult));
             perEndpoint.put("hotel_detail", measure(name, "hotel_detail", () -> mapper.toPublicHotelResponse(hotels.findById(shape.hotels().get(0)).orElseThrow()), detail));
             counts.put(name, perEndpoint);
@@ -277,7 +279,7 @@ class PublicReadAmplificationPostgresTest {
             assertPublic(detail.get(0), shape);
         }
         // Read amplification: identical statement counts regardless of hotel/room counts.
-        for (var endpoint : List.of("search_undated", "search_dated", "public_catalog"))
+        for (var endpoint : List.of("search_undated", "search_dated", "page_undated", "public_catalog"))
             assertThat(counts.values().stream().map(c -> c.get(endpoint)).distinct().toList()).as(endpoint + " " + counts).hasSize(1);
         assertThat(counts.values().stream().map(c -> c.get("hotel_detail")).distinct().toList()).as("detail " + counts).hasSize(1);
         System.out.println("BATCH8D_SQL_COUNT_SUMMARY " + counts);

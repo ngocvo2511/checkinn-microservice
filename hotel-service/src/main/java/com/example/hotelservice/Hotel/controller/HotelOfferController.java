@@ -73,8 +73,9 @@ public class HotelOfferController {
         List<HotelOfferResponse> candidates=new ArrayList<>();
         var eligibility=candidateReader.read(new ArrayList<>(entities.values()));
         var inventory=offers.availabilityFor(eligibility,criteria);
+        var approved=offers.approvalFor(eligibility,criteria);
         for(var facts:eligibility) {
-            offers.match(facts,criteria,inventory).ifPresent(offer->candidates.add(new HotelOfferResponse(facts,offer)));
+            offers.match(facts,criteria,inventory,approved).ifPresent(offer->candidates.add(new HotelOfferResponse(facts,offer)));
         }
         var reviewIds=candidates.stream().map(c->c.hotel().id()).distinct().toList();
         Map<UUID,com.example.hotelservice.Review.dto.response.ReviewSummaryResponse> facts=new HashMap<>();

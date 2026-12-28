@@ -17,6 +17,8 @@ spec.loader.exec_module(h)
 GATEWAY = 'http://localhost:8080/api/hotel'
 ADMIN = '00000000-0000-0000-0000-0000000000ad'
 QUERY = 'yên tĩnh gần biển, có ban công ngắm hoàng hôn'
+# One page must hold every candidate, so the search stays within one city.
+CITY = 'Đà Nẵng'
 passed = 0
 
 
@@ -40,7 +42,7 @@ def call(path, token=None, method='GET', **params):
 
 
 def search(**params):
-    code, body = call('/hotels/offers/page', size=50, **params)
+    code, body = call('/hotels/offers/page', size=50, cityName=CITY, **params)
     if code != 200:
         raise AssertionError(f'search answered {code}')
     return body

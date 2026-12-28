@@ -16,7 +16,10 @@ ALLOWED_HOST = re.compile(r'[a-z0-9.-]+\.supabase\.(com|co)')
 OWNERS = {
     'checkinn_user': ('USER_DB', 'USER_DB_MIGRATION'),
     'checkinn_hotel': ('HOTEL_DB', 'HOTEL_DB_MIGRATION'),
+    'checkinn_booking': ('BOOKING_DB', 'BOOKING_DB_MIGRATION'),
+    'checkinn_revenue': ('REVENUE_DB', 'REVENUE_DB_MIGRATION'),
     'checkinn_place': ('PLACE_DB', 'PLACE_DB'),
+    'checkinn_social': ('SOCIAL_DB', 'SOCIAL_DB'),
     'checkinn_transport': ('TRANSPORT_DB', 'TRANSPORT_DB'),
     'checkinn_tour': ('TOUR_DB', 'TOUR_DB'),
 }

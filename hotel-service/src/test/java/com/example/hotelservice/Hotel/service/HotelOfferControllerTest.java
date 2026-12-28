@@ -59,7 +59,7 @@ class HotelOfferControllerTest {
             when(mapper.toSearchCandidateResponseWithFacts(eq(entity),anyList(),anyList())).thenReturn(dto);
             when(amenities.matches(id,null)).thenReturn(true);
             var price=java.math.BigDecimal.valueOf(300-i*100);
-            when(offers.match(eq(dto),any(),anyMap())).thenReturn(java.util.Optional.of(new com.example.hotelservice.Hotel.dto.response.HotelOfferResponse.RoomOffer(UUID.randomUUID(),1,price,price,null,null,null,null)));
+            when(offers.match(eq(dto),any(),anyMap(),any())).thenReturn(java.util.Optional.of(new com.example.hotelservice.Hotel.dto.response.HotelOfferResponse.RoomOffer(UUID.randomUUID(),1,price,price,null,null,null,null)));
             facts.add(new com.example.hotelservice.Review.dto.response.ReviewSummaryResponse(id,0,null));
         }
         when(hotels.searchByName("Fixture")).thenReturn(entities);
@@ -69,6 +69,7 @@ class HotelOfferControllerTest {
                 new org.springframework.mock.web.MockHttpServletRequest());
         assertEquals(3,result.totalElements());
         assertEquals(entities.get(2).getId(),result.content().get(0).hotel().id());
+        verify(offers,times(1)).approvalFor(anyList(),any());
         // Detail mapping budget follows page size: one batched call containing only the selected hotel.
         verify(mapper,times(1)).toPublicHotelResponses(anyList());
         verify(mapper).toPublicHotelResponses(List.of(entities.get(2)));
@@ -81,7 +82,7 @@ class HotelOfferControllerTest {
         when(dto.amenityCategories()).thenReturn(List.of(com.example.hotelservice.Amenity.dto.response.AmenityResponse.builder().items(List.of(com.example.hotelservice.Amenity.dto.response.AmenityItemResponse.builder().title("Pool, Indoor").build())).build()));
         when(hotels.searchByName("Fixture")).thenReturn(List.of(entity));when(amenities.matches(id,null)).thenReturn(true);when(mapper.toPublicHotelResponses(List.of(entity))).thenReturn(List.of(dto));
         when(mapper.toSearchCandidateResponseWithFacts(eq(entity),anyList(),anyList())).thenReturn(dto);
-        when(offers.match(eq(dto),any(),anyMap())).thenReturn(java.util.Optional.of(new com.example.hotelservice.Hotel.dto.response.HotelOfferResponse.RoomOffer(UUID.randomUUID(),1,java.math.BigDecimal.TEN,java.math.BigDecimal.TEN,null,null,null,null)));
+        when(offers.match(eq(dto),any(),anyMap(),any())).thenReturn(java.util.Optional.of(new com.example.hotelservice.Hotel.dto.response.HotelOfferResponse.RoomOffer(UUID.randomUUID(),1,java.math.BigDecimal.TEN,java.math.BigDecimal.TEN,null,null,null,null)));
         when(summaries.summarize(List.of(id))).thenReturn(List.of(new com.example.hotelservice.Review.dto.response.ReviewSummaryResponse(id,0,null)));
         var mvc=MockMvcBuilders.standaloneSetup(controller).setControllerAdvice(new GlobalExceptionHandler()).build();
         mvc.perform(get("/hotels/offers/page").param("hotelName","Fixture").param("amenities","Pool, Indoor"))

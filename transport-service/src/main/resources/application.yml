@@ -53,6 +53,8 @@ transport:
   zone: Asia/Ho_Chi_Minh
   hold-ttl: ${TRANSPORT_HOLD_TTL:15m}
   quote-ttl: ${TRANSPORT_QUOTE_TTL:15m}
+  # Keep this longer than hold-ttl, so a hold ends before the bus leaves.
+  sales-cutoff: ${TRANSPORT_SALES_CUTOFF:30m}
   max-seats-per-hold: 10
   search-page-max: 50
   sweeper-delay-ms: ${TRANSPORT_SWEEPER_DELAY_MS:60000}

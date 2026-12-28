@@ -1,0 +1,521 @@
+[
+ {
+  "operator": 0,
+  "city": "Sa Pa",
+  "title": "Chinh phục Fansipan và bản Cát Cát",
+  "days": 2,
+  "price": 1890000,
+  "policy": "TOUR_FLEX",
+  "description": "Ngày 1: đi bộ xuống bản Cát Cát, xem dệt vải và thác nước, chiều dạo quanh nhà thờ đá. Ngày 2: đi cáp treo lên Fansipan, leo khoảng 600 bậc cuối tới đỉnh. Trên đỉnh lạnh và gió, cần áo ấm.",
+  "included": [
+   "Xe đưa đón",
+   "Hướng dẫn viên",
+   "Bữa trưa",
+   "Vé tham quan"
+  ],
+  "places": [
+   "Phan Si Păng",
+   "Cát Cát",
+   "Nhà thờ đá Sapa"
+  ]
+ },
+ {
+  "operator": 1,
+  "city": "Hạ Long",
+  "title": "Du thuyền vịnh Hạ Long một ngày",
+  "days": 1,
+  "price": 1250000,
+  "policy": "TOUR_FLEX",
+  "description": "Lên thuyền lúc 8 giờ, thăm hang Sửng Sốt, leo đảo Ti Tốp và chèo kayak. Ăn trưa hải sản trên thuyền, về bến khoảng 16 giờ.",
+  "included": [
+   "Vé du thuyền",
+   "Hướng dẫn viên",
+   "Bữa trưa hải sản",
+   "Kayak",
+   "Vé tham quan"
+  ],
+  "places": [
+   "Vịnh Hạ Long",
+   "Hang Sửng Sốt",
+   "Bảo tàng Quảng Ninh"
+  ]
+ },
+ {
+  "operator": 0,
+  "city": "Hội An",
+  "title": "Phố cổ Hội An về đêm và làng rau Trà Quế",
+  "days": 1,
+  "price": 650000,
+  "policy": "TOUR_FLEX",
+  "description": "Chiều đạp xe ra làng rau Trà Quế, thử trồng rau và học làm một món. Tối đi bộ trong phố cổ, qua Chùa Cầu và các hội quán, thả hoa đăng trên sông Hoài.",
+  "included": [
+   "Xe đạp",
+   "Hướng dẫn viên",
+   "Bữa tối",
+   "Vé phố cổ"
+  ],
+  "places": [
+   "Chùa Cầu",
+   "Tan Ky Old House",
+   "Bảo tàng Hội An"
+  ]
+ },
+ {
+  "operator": 1,
+  "city": "Đà Lạt",
+  "title": "Săn mây Đà Lạt và đồi chè Cầu Đất",
+  "days": 2,
+  "price": 1450000,
+  "policy": "TOUR_STRICT",
+  "description": "Ngày 1: thăm Thiền viện Trúc Lâm, thác Datanla và chợ đêm. Ngày 2: đón lúc 4 giờ sáng đi săn mây ở Cầu Đất, uống trà giữa đồi chè, trưa về lại trung tâm. Có mây hay không còn tùy thời tiết.",
+  "included": [
+   "Xe đưa đón",
+   "Hướng dẫn viên",
+   "Bữa trưa",
+   "Vé tham quan"
+  ],
+  "places": [
+   "Thiền viện Trúc Lâm Đà Lạt",
+   "Thác Datanla",
+   "Chợ Đà Lạt"
+  ]
+ },
+ {
+  "operator": 0,
+  "city": "Đà Nẵng",
+  "title": "Bà Nà Hills và cầu Vàng",
+  "days": 1,
+  "price": 1150000,
+  "policy": "TOUR_FLEX",
+  "description": "Đi cáp treo lên Bà Nà từ chuyến sớm để tới cầu Vàng trước giờ đông. Buổi chiều tự do ở làng Pháp, về trung tâm khoảng 17 giờ và dừng ngắm cầu Rồng.",
+  "included": [
+   "Xe đưa đón",
+   "Hướng dẫn viên",
+   "Buffet trưa",
+   "Vé cáp treo"
+  ],
+  "places": [
+   "Cầu Vàng",
+   "Cầu Rồng",
+   "Cầu Sông Hàn"
+  ]
+ },
+ {
+  "operator": 1,
+  "city": "Vũng Tàu",
+  "title": "Biển Vũng Tàu và ngọn hải đăng",
+  "days": 1,
+  "price": 590000,
+  "policy": "TOUR_FLEX",
+  "description": "Khởi hành từ TP. Hồ Chí Minh lúc 7 giờ. Leo tượng Chúa Kitô Vua, lên hải đăng nhìn toàn thành phố, chiều tắm biển Bãi Sau. Về tới nơi khoảng 19 giờ.",
+  "included": [
+   "Xe đưa đón",
+   "Hướng dẫn viên",
+   "Bữa trưa",
+   "Vé tham quan"
+  ],
+  "places": [
+   "Hải đăng Vũng Tàu",
+   "Tượng Chúa Kitô Vua",
+   "Bãi Trước",
+   "Bạch Dinh"
+  ]
+ },
+ {
+  "operator": 2,
+  "city": "Hà Nội",
+  "title": "Hà Nội một ngày: Văn Miếu, hồ Gươm và phố cổ",
+  "days": 1,
+  "price": 690000,
+  "policy": "TOUR_FLEX",
+  "description": "Sáng thăm lăng Bác, chùa Một Cột và Văn Miếu. Trưa ăn bún chả. Chiều đi bộ quanh hồ Gươm, đền Ngọc Sơn và các phố nghề, kết thúc bằng một ly cà phê trứng.",
+  "included": [
+   "Xe đưa đón",
+   "Hướng dẫn viên",
+   "Bữa trưa",
+   "Vé tham quan"
+  ],
+  "places": [
+   "Văn Miếu – Quốc Tử Giám",
+   "Hoàn Kiếm hồ",
+   "Chùa Một Cột",
+   "Đền Ngọc Sơn"
+  ]
+ },
+ {
+  "operator": 3,
+  "city": "Hà Nội",
+  "title": "Hoàng thành Thăng Long và hồ Tây buổi chiều",
+  "days": 1,
+  "price": 450000,
+  "policy": "TOUR_FLEX",
+  "description": "Nửa ngày dành cho người thích lịch sử: khu khảo cổ Hoàng Diệu, cột cờ, rồi sang chùa Trấn Quốc ngắm hoàng hôn trên hồ Tây.",
+  "included": [
+   "Hướng dẫn viên",
+   "Vé tham quan",
+   "Nước uống"
+  ],
+  "places": [
+   "Hoàng thành Thăng Long",
+   "Cột cờ Hà Nội",
+   "Chùa Trấn Quốc",
+   "Hồ Tây"
+  ]
+ },
+ {
+  "operator": 2,
+  "city": "Hà Nội",
+  "title": "Bảo tàng Hà Nội cho ngày mưa",
+  "days": 1,
+  "price": 520000,
+  "policy": "TOUR_FLEX",
+  "description": "Ba bảo tàng trong một ngày: Mỹ thuật, Phụ nữ và Lịch sử. Nhịp đi chậm, nhiều chỗ ngồi nghỉ, hợp với gia đình có trẻ từ 8 tuổi.",
+  "included": [
+   "Xe đưa đón",
+   "Hướng dẫn viên",
+   "Bữa trưa",
+   "Vé tham quan"
+  ],
+  "places": [
+   "Bảo tàng Mỹ thuật Việt Nam",
+   "Bảo tàng Phụ nữ Việt Nam",
+   "Viện Bảo tàng Lịch sử Việt Nam"
+  ]
+ },
+ {
+  "operator": 3,
+  "city": "Huế",
+  "title": "Đại Nội Huế và chùa Thiên Mụ",
+  "days": 1,
+  "price": 720000,
+  "policy": "TOUR_FLEX",
+  "description": "Buổi sáng đi hết trục chính Hoàng Thành từ Ngọ Môn tới điện Thái Hòa. Chiều đi thuyền rồng trên sông Hương lên chùa Thiên Mụ, về lại bến lúc hoàng hôn.",
+  "included": [
+   "Hướng dẫn viên",
+   "Vé tham quan",
+   "Bữa trưa",
+   "Vé thuyền rồng"
+  ],
+  "places": [
+   "Hoàng Thành",
+   "Ngọ Môn",
+   "Điện Thái Hòa",
+   "Chùa Thiên Mụ"
+  ]
+ },
+ {
+  "operator": 2,
+  "city": "Huế",
+  "title": "Ba lăng vua Nguyễn",
+  "days": 1,
+  "price": 790000,
+  "policy": "TOUR_FLEX",
+  "description": "Lăng Tự Đức giữa rừng thông, lăng Minh Mạng đối xứng bên hồ và lăng Khải Định khảm sành sứ. Mỗi nơi dừng khoảng 75 phút, có xe đưa giữa các điểm.",
+  "included": [
+   "Xe đưa đón",
+   "Hướng dẫn viên",
+   "Bữa trưa",
+   "Vé tham quan"
+  ],
+  "places": [
+   "Lăng Tự Đức",
+   "Lăng Minh Mạng",
+   "Khai Dinh"
+  ]
+ },
+ {
+  "operator": 3,
+  "city": "Huế",
+  "title": "Đi bộ rừng Bạch Mã",
+  "days": 2,
+  "price": 1650000,
+  "policy": "TOUR_STRICT",
+  "description": "Ngày 1: lên vườn quốc gia, đi đường mòn Ngũ Hồ, ngủ lại trên núi. Ngày 2: ngắm bình minh ở Hải Vọng Đài, xuống thác Đỗ Quyên. Cần giày bám tốt và sức khỏe trung bình trở lên.",
+  "included": [
+   "Xe đưa đón",
+   "Hướng dẫn viên",
+   "3 bữa ăn",
+   "Chỗ ngủ",
+   "Vé vào vườn"
+  ],
+  "places": [
+   "Vườn quốc gia Bạch Mã"
+  ]
+ },
+ {
+  "operator": 2,
+  "city": "TP. Hồ Chí Minh",
+  "title": "Sài Gòn xưa và nay",
+  "days": 1,
+  "price": 680000,
+  "policy": "TOUR_FLEX",
+  "description": "Dinh Độc Lập, nhà thờ Đức Bà nhìn từ bên ngoài, Bưu điện trung tâm và chợ Bến Thành. Cuối ngày lên đài quan sát Bitexco ngắm thành phố lên đèn.",
+  "included": [
+   "Xe đưa đón",
+   "Hướng dẫn viên",
+   "Bữa trưa",
+   "Vé tham quan"
+  ],
+  "places": [
+   "Dinh Độc Lập",
+   "Nhà thờ Đức Bà Sài Gòn",
+   "Bưu điện Trung tâm Sài Gòn",
+   "Chợ Bến Thành",
+   "Bitexco Financial Tower"
+  ]
+ },
+ {
+  "operator": 3,
+  "city": "TP. Hồ Chí Minh",
+  "title": "Địa đạo Củ Chi nửa ngày",
+  "days": 1,
+  "price": 550000,
+  "policy": "TOUR_FLEX",
+  "description": "Rời trung tâm lúc 7 giờ, xem cách người dân sống dưới lòng đất và thử đi một đoạn hầm ngắn. Có lối đi trên mặt đất cho người không muốn xuống hầm.",
+  "included": [
+   "Xe đưa đón",
+   "Hướng dẫn viên",
+   "Vé tham quan",
+   "Khoai mì và trà"
+  ],
+  "places": [
+   "Địa đạo Củ Chi"
+  ]
+ },
+ {
+  "operator": 2,
+  "city": "TP. Hồ Chí Minh",
+  "title": "Chợ Lớn và các hội quán người Hoa",
+  "days": 1,
+  "price": 480000,
+  "policy": "TOUR_FLEX",
+  "description": "Đi bộ và xe buýt trong khu Chợ Lớn: chùa Bà Thiên Hậu, chợ Bình Tây, phố đông y. Có ba điểm dừng ăn thử món địa phương.",
+  "included": [
+   "Hướng dẫn viên",
+   "3 món ăn thử",
+   "Vé xe buýt"
+  ],
+  "places": [
+   "Chùa Bà Thiên Hậu",
+   "Chợ Bình Tây"
+  ]
+ },
+ {
+  "operator": 3,
+  "city": "Đà Nẵng",
+  "title": "Ngũ Hành Sơn, Sơn Trà và biển Mỹ Khê",
+  "days": 1,
+  "price": 620000,
+  "policy": "TOUR_FLEX",
+  "description": "Sáng lên bán đảo Sơn Trà thăm chùa Linh Ứng, trưa ăn hải sản, chiều vào các hang của Ngũ Hành Sơn rồi tắm biển Mỹ Khê.",
+  "included": [
+   "Xe đưa đón",
+   "Hướng dẫn viên",
+   "Bữa trưa",
+   "Vé tham quan"
+  ],
+  "places": [
+   "Ngũ Hành Sơn",
+   "Núi Sơn Trà",
+   "Chùa Linh Ứng",
+   "Bãi biển Mỹ Khê"
+  ]
+ },
+ {
+  "operator": 2,
+  "city": "Hội An",
+  "title": "Bình minh ở thánh địa Mỹ Sơn",
+  "days": 1,
+  "price": 750000,
+  "policy": "TOUR_FLEX",
+  "description": "Đón lúc 5 giờ để vào khu tháp khi trời còn mát và vắng. Hướng dẫn viên giải thích từng nhóm tháp, về lại Hội An trước bữa trưa.",
+  "included": [
+   "Xe đưa đón",
+   "Hướng dẫn viên",
+   "Bữa sáng",
+   "Vé tham quan"
+  ],
+  "places": [
+   "Thánh địa Mỹ Sơn"
+  ]
+ },
+ {
+  "operator": 3,
+  "city": "Đà Lạt",
+  "title": "Thác, hồ và nhà thờ Đà Lạt",
+  "days": 1,
+  "price": 590000,
+  "policy": "TOUR_FLEX",
+  "description": "Một ngày thong thả: nhà thờ Con Gà, nhà thờ Domaine de Marie, thác Prenn và hồ Tuyền Lâm. Có thời gian uống cà phê bên hồ Xuân Hương.",
+  "included": [
+   "Xe đưa đón",
+   "Hướng dẫn viên",
+   "Bữa trưa",
+   "Vé tham quan"
+  ],
+  "places": [
+   "Nhà thờ chính tòa Đà Lạt",
+   "Nhà thờ Domaine de Marie",
+   "Thác Prenn",
+   "Hồ Xuân Hương"
+  ]
+ },
+ {
+  "operator": 2,
+  "city": "Nha Trang",
+  "title": "Vịnh Nha Trang bằng cano",
+  "days": 1,
+  "price": 890000,
+  "policy": "TOUR_FLEX",
+  "description": "Ra ba đảo trong vịnh, lặn ngắm san hô bằng ống thở và ăn trưa trên bè. Biển động thì đổi ngày hoặc hoàn tiền theo chính sách.",
+  "included": [
+   "Cano",
+   "Hướng dẫn viên",
+   "Bữa trưa",
+   "Đồ lặn ống thở"
+  ],
+  "places": [
+   "Vịnh Nha Trang",
+   "Hòn Chồng"
+  ]
+ },
+ {
+  "operator": 3,
+  "city": "Nha Trang",
+  "title": "Tháp Bà Po Nagar và thành phố biển",
+  "days": 1,
+  "price": 520000,
+  "policy": "TOUR_FLEX",
+  "description": "Tháp Bà, chùa Long Sơn với tượng Phật trắng, nhà thờ Đá và bảo tàng Alexandre Yersin. Buổi trưa thử bún cá và nem nướng.",
+  "included": [
+   "Xe đưa đón",
+   "Hướng dẫn viên",
+   "Bữa trưa",
+   "Vé tham quan"
+  ],
+  "places": [
+   "Tháp Po Nagar",
+   "Chùa Long Sơn",
+   "Nhà thờ Chính tòa Nha Trang",
+   "Bào Tàng Alexandre Yersin"
+  ]
+ },
+ {
+  "operator": 2,
+  "city": "Phú Quốc",
+  "title": "Cáp treo Hòn Thơm và nam đảo",
+  "days": 1,
+  "price": 1290000,
+  "policy": "TOUR_FLEX",
+  "description": "Đi cáp treo vượt biển ra Hòn Thơm, chơi công viên nước, chiều về ngắm hoàng hôn ở thị trấn Địa Trung Hải.",
+  "included": [
+   "Xe đưa đón",
+   "Hướng dẫn viên",
+   "Buffet trưa",
+   "Vé cáp treo"
+  ],
+  "places": [
+   "Cáp treo Hòn Thơm",
+   "Công viên nước Aquatopia"
+  ]
+ },
+ {
+  "operator": 3,
+  "city": "Phú Quốc",
+  "title": "Rừng nguyên sinh và bãi Cửa Cạn",
+  "days": 1,
+  "price": 690000,
+  "policy": "TOUR_FLEX",
+  "description": "Sáng đi bộ đường mòn trong vườn quốc gia, trưa ăn ở làng chài, chiều tắm biển vắng ở bãi Cửa Cạn phía bắc đảo.",
+  "included": [
+   "Xe đưa đón",
+   "Hướng dẫn viên",
+   "Bữa trưa",
+   "Vé tham quan"
+  ],
+  "places": [
+   "Vườn quốc gia Phú Quốc",
+   "Bãi Cửa Cạn"
+  ]
+ },
+ {
+  "operator": 2,
+  "city": "Ninh Bình",
+  "title": "Tràng An, Hoa Lư và Tam Cốc",
+  "days": 1,
+  "price": 850000,
+  "policy": "TOUR_FLEX",
+  "description": "Khởi hành từ Hà Nội lúc 7 giờ. Thăm cố đô Hoa Lư, đi thuyền Tràng An khoảng ba tiếng, chiều đạp xe giữa đồng lúa Tam Cốc.",
+  "included": [
+   "Xe đưa đón",
+   "Hướng dẫn viên",
+   "Bữa trưa",
+   "Vé tham quan"
+  ],
+  "places": [
+   "Quần thể Danh thắng Tràng An",
+   "Cố đô Hoa Lư",
+   "Tam Cốc"
+  ]
+ },
+ {
+  "operator": 3,
+  "city": "Cần Thơ",
+  "title": "Chợ nổi Cái Răng và miệt vườn",
+  "days": 2,
+  "price": 1350000,
+  "policy": "TOUR_FLEX",
+  "description": "Ngày 1: nhà cổ và vườn trái cây, tối nghe đờn ca tài tử. Ngày 2: xuống ghe lúc 5 giờ ra chợ nổi Cái Răng, ăn sáng trên sông.",
+  "included": [
+   "Xe đưa đón",
+   "Hướng dẫn viên",
+   "Bữa trưa",
+   "Vé tham quan"
+  ],
+  "places": [
+   "Chợ nổi Cái Răng",
+   "Chợ Cần Thơ"
+  ]
+ },
+ {
+  "operator": 2,
+  "city": "Phong Nha",
+  "title": "Động Phong Nha và động Thiên Đường",
+  "days": 2,
+  "price": 1790000,
+  "policy": "TOUR_FLEX",
+  "description": "Ngày 1: đi thuyền vào động Phong Nha, đạp xe trong làng. Ngày 2: đi bộ 1 km trên cầu gỗ trong động Thiên Đường. Trong động mát quanh năm.",
+  "included": [
+   "Xe đưa đón",
+   "Hướng dẫn viên",
+   "3 bữa ăn",
+   "Vé tham quan",
+   "Chỗ ngủ"
+  ],
+  "places": [
+   "Động Phong Nha",
+   "Hang Thiên Đường",
+   "Vườn quốc gia Phong Nha - Kẻ Bàng"
+  ]
+ },
+ {
+  "operator": 3,
+  "city": "Quy Nhơn",
+  "title": "Tháp Chăm và biển Quy Nhơn",
+  "days": 1,
+  "price": 640000,
+  "policy": "TOUR_FLEX",
+  "description": "Ghé tháp Đôi giữa lòng thành phố, tháp Bánh Ít trên đồi và Tiểu chủng viện Làng Sông. Chiều tự do tắm biển.",
+  "included": [
+   "Xe đưa đón",
+   "Hướng dẫn viên",
+   "Bữa trưa",
+   "Vé tham quan"
+  ],
+  "places": [
+   "Tháp Đôi",
+   "Tháp Bánh Ít",
+   "Tiểu chủng viện Làng Sông"
+  ]
+ }
+]

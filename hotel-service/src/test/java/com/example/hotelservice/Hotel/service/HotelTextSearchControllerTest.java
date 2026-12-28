@@ -114,7 +114,7 @@ class HotelTextSearchControllerTest {
     void aFilteredHotelNeverReachesTheRanking() throws Exception {
         var closed = entities.get(0);
         closed.setIsActive(false);
-        when(offers.match(eq(response(entities.get(2))), any(), anyMap())).thenReturn(Optional.empty());
+        when(offers.match(eq(response(entities.get(2))), any(), anyMap(), any())).thenReturn(Optional.empty());
         mvc.perform(get(PAGE).param("q", "yên tĩnh").param("maxPrice", "101")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(1))
                 .andExpect(jsonPath("$.content[0].hotel.id").value(entities.get(1).getId().toString()));
@@ -185,7 +185,7 @@ class HotelTextSearchControllerTest {
         when(response.id()).thenReturn(entity.getId());
         responses.put(entity.getId(), response);
         when(mapper.toSearchCandidateResponseWithFacts(eq(entity), anyList(), anyList())).thenReturn(response);
-        when(offers.match(eq(response), any(), anyMap())).thenReturn(Optional.of(
+        when(offers.match(eq(response), any(), anyMap(), any())).thenReturn(Optional.of(
                 new RoomOffer(UUID.randomUUID(), 1, BigDecimal.valueOf(price), BigDecimal.valueOf(price), null, null, null, null)));
         entities.add(entity);
     }

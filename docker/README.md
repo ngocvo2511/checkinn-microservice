@@ -188,7 +188,18 @@ These numbers only guided the formula. With 11 hotels one query moves an average
 share words with the hotel texts, which favours `KEYWORD`. They are not evidence for the thesis comparison. Full precision
 instead of int8 changed the re-ranked nDCG@5 from 0.934 to 0.938, so int8 stays.
 
-**Supabase runbook** (not applied to a real project yet; rehearsed by `HostedDatabaseRehearsalTest`, which
+**Denials** (27/12/2026). "Không có thang máy" used to be the best match for "có thang máy". `NegatedWords` now marks denied
+words, so `KEYWORD` and `HYBRID` no longer match them, and re-ranking lowers hotels that deny a wish. Vectors are unchanged:
+no rebuild is needed, and `SEMANTIC` alone still mixes up denials. Measured on the 119 seeded hotels, all together and per
+city, with labels taken from their amenities, policies and descriptions; `HYBRID` with re-ranking:
+
+| Queries | nDCG@5 before | after | Wrong hotels in the top 5 before | after |
+| --- | --- | --- | --- | --- |
+| 3 used for tuning (18 runs) | 0.543 | 0.878 | 1.83 | 0.06 |
+| 13 held out (78 runs) | 0.543 | 0.848 | 1.77 | 0.15 |
+| 6 controls, only the pool query meets denials (34 runs) | 0.844 | 0.850 | 0.12 | 0.06 |
+
+**Supabase runbook** (applied to the hosted hotel project on 27/12/2026; rehearsed by `HostedDatabaseRehearsalTest`, which
 `text-search-schema-test.py` runs with separate owner and application roles and a pool of three):
 
 1. In the hotel project, as `postgres` in the SQL editor, with the role names without the `.<project-ref>` suffix that the pooler login needs:
@@ -207,7 +218,11 @@ instead of int8 changed the re-ranked nDCG@5 from 0.934 to 0.938, so int8 stays.
 4. Run `docker/fetch-search-model.py`, set `HOTEL_TEXT_SEARCH_ENABLED=true`, then rebuild and restart hotel-service.
 5. Read `GET /api/hotel/admin/search-index` until a run has finished, then try one search per `mode`.
 6. Only then set `CHECKINN_AGENT_PREFERENCE_SEARCH_ENABLED=true` and `NEXT_PUBLIC_TEXT_SEARCH_ENABLED=true`, and rebuild
-   the frontend.
+   the frontend. The chat extracts wishes only in `HYBRID` mode, so ai-agent-service also needs the Gemini key and the
+   five attestations; in `DETERMINISTIC` mode the flag has no effect.
+
+On the hosted database (about 105 ms per round trip, 129 hotels, 3,376 chunks) the first index run took 4 minutes and a
+search over all hotels 3-4 seconds in every mode, with `HOTEL_DB_POOL_MAX=3`.
 
 To go back, set the flags to `false`. Schema `search` is derived data and can stay.
 
@@ -2105,12 +2120,14 @@ contract (`src/main/proto/leg_provider.proto`, one copy per service, append-only
 - **Concurrency invariants:** a bus seat is never held or sold twice (partial unique index on active
   `seat_allocations`); tour `held + sold` never exceeds capacity (guarded UPDATE plus CHECK). Every write path locks
   departure → holds → allocations.
+- **End of sale:** a bus leaves search, seat map, quote and hold 30 minutes before departure (`TRANSPORT_SALES_CUTOFF`, default `30m`), while its
+  status stays `SCHEDULED`. A seat held before that can still be confirmed until the bus leaves. A tour sells until the end of its cutoff day.
 
 Smoke checks (test overlay only, synthetic fixtures removed afterwards): `python -X utf8 docker/transport-smoke.py`
 and `python -X utf8 docker/tour-smoke.py` after `./stack.ps1 -Test -Action Up -Scope App`. They call the LegProvider
 gRPC ports through `fullstorydev/grpcurl` with a synthetic `ORDER_SERVICE` token. Their provider-cancellation events stay
 in `order.leg-cancellations` until order-service consumes and ignores them. Demo listings: `python docker/travel-seed.py`
-(`--purge` removes them).
+(`--purge` removes them), described under "Demo bookings, community, buses and tours".
 
 Run the module tests from the backend root (`mvn -pl transport-service,tour-service test`). The inventory and gRPC
 integration tests start a disposable `postgres:16-alpine` through Testcontainers 1.21.4 (1.20.x cannot talk to
@@ -2780,6 +2797,8 @@ Smoke result (12/12/2026, integration @ 7ac6c6d, Test overlay): PASS. revenue-hi
 - user-service: password-first login with a dummy hash, session rotation on password change and account lock, and OTP
   limits: 60 s cooldown per email, 5 issues per hour, 10 failed verifies per hour (429 `OTP_RATE_LIMITED` with
   `Retry-After`). A daily job prunes the limit tables (`otp.limits.prune-cron`).
+  Since 27/12/2026 an email without an account gets the same answer and limits but no code and no mail; a code entered
+  for it is refused as invalid (it was a 503 before).
 - `/api/otp/**` on user-service accepts only an AUTH_SERVICE service token (sub `auth-service`, aud `user-service`,
   at most 5 min); `/api/user/count` needs ADMIN. Token-less OTP calls now get 401.
 - auth-service `auth.register.issue-session` (default `false` since the 13/12/2026 cutover below). With `false`,
@@ -2899,3 +2918,55 @@ Status 23/12/2026, after following the migration and seed steps above on the Tes
 `order-saga-smoke.py` 6/6 scenarios (95 checks, throwaway VNPay secret), `agent-smoke.py --phase9` pass with a synthetic account; the
 second-account case was skipped. `agent-smoke.py --phase7` with dates passes too: the agent used to refuse the catalog's name-based
 (version 5) UUIDs and answered every hotel search with `INVALID_RESPONSE`; it now accepts all standard UUID versions.
+
+## Demo hotels and reviews (27/12/2026)
+
+`hotel-seed.py` creates 155 public hotels: 25 in each of Hà Nội, Đà Nẵng, Huế, TP. Hồ Chí Minh and Đà Lạt, and 5 in each of Hội An, Nha Trang,
+Phú Quốc, Hạ Long, Sa Pa and Vũng Tàu. They come with 393 room types, 1,310 reviews, 15 owners and 60 guests that cannot log in.
+
+```powershell
+python -X utf8 docker/hotel-seed.py                          # test stack
+python -X utf8 docker/hotel-seed.py --purge                  # removes the seeded hotels and accounts, and everything attached to those hotels
+python -X utf8 docker/hotel-seed.py --supabase --documents   # uploads the four sample documents; media-service must be running
+python -X utf8 docker/hotel-seed.py --supabase               # hosted databases
+```
+
+- **All of it is sample data.** Names and house numbers are invented; streets are real, and a few coordinates are only
+  approximate. 561 reviews were written one by one, the other 749 were
+  combined from a list of sentences that fit the hotel's amenities. Reviews have no booking id. Say so wherever the data is evaluated.
+- The data is in `seed-data/hotels.json`. A second run changes nothing. Editing the JSON does not change rows that already exist: purge first,
+  which also deletes real reviews of the seeded hotels. New hotels go at the end of the list, because positions are used by the other seeds.
+- Photos are links to Unsplash and Pexels. The four verification documents are drawings marked "MẪU", shared by all seeded hotels.
+- The search index picks the hotels up within five minutes. On the test stack that run took about 50 seconds.
+- The smoke fixtures (`Test fixture hotel`, `vnpay-smoke-fixture-hotel` and similar) stay on the test database because smoke scripts use
+  them. Leave them out when evaluating search.
+
+`search-offers-smoke.py`, `search-pagination-smoke.py` and `location-search-smoke.py` failed on 27/12/2026. The likely cause is that their
+fixtures have no approved room inventory, which dated searches have required since 17/11/2026.
+
+## Demo bookings, community, buses and tours (28/12/2026)
+
+Three more seeds fill the reports, the community page and the travel pages. They build on the hotels and guests of `hotel-seed.py`, so run them
+in this order. Each one accepts `--purge` and `--supabase`, and a second run changes nothing.
+
+```powershell
+python -X utf8 docker/hotel-seed.py
+python -X utf8 docker/booking-seed.py
+python -X utf8 docker/community-seed.py
+python -X utf8 docker/travel-seed.py --start 2026-12-27 --days 52 --weeks 12
+```
+
+| Script | Result |
+|---|---|
+| `booking-seed.py` | 463 bookings in 30 hotels over 12 months (351 checked out, 44 cancelled, 8 no-show, 60 upcoming) and their 367 payments in booking and revenue |
+| `community-seed.py` | 141 posts (66 attractions, 35 general, 40 verified stays), 194 comments, about 1,750 likes, 3 open reports |
+| `travel-seed.py` | 26 bus routes with 2,704 departures up to 17/02/2027, 26 tours with 312 departures up to 21/03/2027 |
+
+- **All of it is sample data.** Do not present the revenue, the bookings or the posts as real use of the system.
+- Attraction posts never carry a star rating, because the places are real. Places and tours get no invented reviews.
+- Purge in the reverse order: verified-stay posts point at bookings, and bookings point at hotels.
+- `--start` matters when an earlier `travel-seed.py` run is extended. Row ids count days from that date, so another date adds a second set of
+  departures. The hosted listings started from 27/12/2026.
+- `travel-seed.py` also replaces the stock description and the wrong photos that its first version gave six tours.
+- Loaded into the test databases and the hosted ones on 28/12/2026. Checked on both: no guest is in two hotels at once, no room type is oversold, and booking
+  and revenue hold the same total.

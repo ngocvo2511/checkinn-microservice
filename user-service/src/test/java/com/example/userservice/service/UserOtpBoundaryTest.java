@@ -24,7 +24,7 @@ class UserOtpBoundaryTest {
             case "delivery" -> new RuntimeException("Wrapper",new org.springframework.amqp.AmqpException(PRIVATE));
             default -> new RuntimeException(PRIVATE);
         };
-        when(otp.verifyOtp(any(),any())).thenThrow(fault);when(otp.generateAndSendOtp(any())).thenThrow(fault);
+        when(otp.verifyOtp(any(),any())).thenThrow(fault);doThrow(fault).when(otp).generateAndSendOtp(any());
         var response=switch(action) {
             case "verify" -> controller.verifyOtp(VerifyOtpRequest.builder().email(EMAIL).otpCode("synthetic-proof").build());
             case "generate" -> controller.generateAndSendOtp(EMAIL);

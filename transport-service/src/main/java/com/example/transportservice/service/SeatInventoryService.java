@@ -321,7 +321,10 @@ public class SeatInventoryService {
                         .orElseThrow(() -> new IllegalStateException("Unknown captured cancellation policy")), holdId);
     }
 
-    /** The caller must already hold the departure lock taken by {@link #lockDepartureThenHold}. */
+    /**
+     * Compares with the departure time, not the sales cutoff: a seat held in time can still be paid for.
+     * The caller must already hold the departure lock taken by {@link #lockDepartureThenHold}.
+     */
     private boolean departureStillRuns(UUID departureId, Instant now) {
         return jdbc.query("SELECT status, departure_at FROM departures WHERE id = ?",
                 (rs, i) -> "SCHEDULED".equals(rs.getString(1)) && rs.getTimestamp(2).toInstant().isAfter(now), departureId)
@@ -338,7 +341,7 @@ public class SeatInventoryService {
                 (rs, i) -> new SellableDeparture(rs.getObject(1, UUID.class), rs.getString(2), rs.getTimestamp(3).toInstant(),
                         rs.getLong(4), rs.getString(5), rs.getString(6), rs.getInt(7), rs.getBoolean(8)), departureId);
         return rows.stream().findFirst()
-                .filter(d -> "SCHEDULED".equals(d.status()) && d.departureAt().isAfter(now) && d.routePublic());
+                .filter(d -> "SCHEDULED".equals(d.status()) && d.departureAt().isAfter(now.plus(properties.salesCutoff())) && d.routePublic());
     }
 
     private List<String> seats(List<String> requested, SeatLayout layout) {

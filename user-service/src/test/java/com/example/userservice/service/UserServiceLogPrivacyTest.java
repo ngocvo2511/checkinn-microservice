@@ -39,7 +39,7 @@ class UserServiceLogPrivacyTest {
                 default -> {
                     var rabbit=mock(org.springframework.amqp.rabbit.core.RabbitTemplate.class);
                     if(action.equals("otpFailure"))doThrow(new org.springframework.amqp.AmqpException(DETAIL)).when(rabbit).convertAndSend(anyString(),anyString(),any(Object.class));
-                    var realOtp=new OtpService(mock(OtpRepository.class),rabbit,mock(com.example.userservice.repository.OtpIssueLogRepository.class),mock(com.example.userservice.repository.OtpFailureLogRepository.class));
+                    var realOtp=new OtpService(mock(OtpRepository.class),rabbit,mock(com.example.userservice.repository.OtpIssueLogRepository.class),mock(com.example.userservice.repository.OtpFailureLogRepository.class),users);when(users.existsByEmail(EMAIL)).thenReturn(true);
                     if(action.equals("otpFailure"))assertThatThrownBy(()->realOtp.generateAndSendOtp(EMAIL)).isInstanceOf(RuntimeException.class);else realOtp.generateAndSendOtp(EMAIL);
                 }
             }
