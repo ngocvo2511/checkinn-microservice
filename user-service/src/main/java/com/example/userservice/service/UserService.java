@@ -13,16 +13,20 @@ import com.example.userservice.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -31,6 +35,7 @@ public class UserService {
 
     private static final Logger logger = LoggerFactory.getLogger(UserService.class);
     private static final int MIN_PASSWORD_LENGTH = 12;
+    private static final Pattern PHONE = Pattern.compile("^\\+?[0-9]{7,15}$");
 
     private final UserRepository userRepository;
     private final UserProfileRepository userProfileRepository;
@@ -177,17 +182,33 @@ public class UserService {
         return userProfileRepository.save(newProfile);
     }
 
+    /** Returns null when the stored number is to be kept. */
+    private static String phoneToSave(String requested, String stored) {
+        // Numbers saved before the format rule must not block edits from clients that send them back.
+        if (requested == null || requested.equals(stored)) {
+            return null;
+        }
+        String phone = requested.trim();
+        if (!phone.isEmpty() && !phone.equals(stored) && !PHONE.matcher(phone).matches()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Số điện thoại không hợp lệ: chỉ gồm 7 đến 15 chữ số, có thể bắt đầu bằng dấu +, hoặc để trống");
+        }
+        return phone;
+    }
+
     public UserProfileDto updateUserProfile(UUID userId, UpdateProfileDto dto) {
         logger.info("[PROFILE_UPDATE] Update profile request received - userId: {}", userId);
         User user = getUserById(userId);
-        UserProfile profile = userProfileRepository.findByUserId(userId)
-                .orElseGet(() -> createEmptyProfile(user));
+        Optional<UserProfile> existing = userProfileRepository.findByUserId(userId);
+        // Validated before createEmptyProfile, which saves: a refused request must leave nothing behind.
+        String phone = phoneToSave(dto.getPhone(), existing.map(UserProfile::getPhone).orElse(null));
+        UserProfile profile = existing.orElseGet(() -> createEmptyProfile(user));
 
         if (dto.getFullName() != null) {
             profile.setFullName(dto.getFullName());
         }
-        if (dto.getPhone() != null) {
-            profile.setPhone(dto.getPhone());
+        if (phone != null) {
+            profile.setPhone(phone);
         }
         if (dto.getGender() != null) {
             profile.setGender(dto.getGender());

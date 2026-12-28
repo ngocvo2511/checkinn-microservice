@@ -1,14 +1,18 @@
 package com.example.userservice.service;
 
+import com.example.userservice.dto.UpdateProfileDto;
 import com.example.userservice.exception.UserBusinessException;
 import com.example.userservice.model.Role;
 import com.example.userservice.model.User;
+import com.example.userservice.model.UserProfile;
 import com.example.userservice.repository.UserProfileRepository;
 import com.example.userservice.repository.UserRepository;
 import com.example.userservice.security.TokenRevocationService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -25,7 +29,8 @@ class UserServiceTest {
     private final UserRepository users = mock(UserRepository.class);
     private final Map<String, String> generations = new HashMap<>();
     private final TokenRevocationService sessions = revocation();
-    private final UserService service = new UserService(users, mock(UserProfileRepository.class), mock(OtpService.class), sessions);
+    private final UserProfileRepository profiles = mock(UserProfileRepository.class);
+    private final UserService service = new UserService(users, profiles, mock(OtpService.class), sessions);
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
     @SuppressWarnings("unchecked")
@@ -61,6 +66,74 @@ class UserServiceTest {
         when(users.findByIdForUpdate(user.getId())).thenReturn(Optional.of(user));
         when(users.findIdentityForUpdate("fixture@example.invalid")).thenReturn(Optional.of(user));
         return user;
+    }
+
+    private UserProfile storedProfile(User user, String phone) {
+        var profile = UserProfile.builder().user(user).fullName("Fixture Name").phone(phone).build();
+        when(users.findById(user.getId())).thenReturn(Optional.of(user));
+        when(profiles.findByUserId(user.getId())).thenReturn(Optional.of(profile));
+        return profile;
+    }
+
+    private static UpdateProfileDto update(String fullName, String phone) {
+        var dto = new UpdateProfileDto();
+        dto.setFullName(fullName);
+        dto.setPhone(phone);
+        return dto;
+    }
+
+    @Test void invalidPhoneIsRefusedAndNoFieldChanges() {
+        var user = user(true, true);
+        var profile = storedProfile(user, "+84900000000");
+        for (String phone : new String[]{"abc12", "123456", "1234567890123456", "84+900000000", "090 000 0000"}) {
+            var failure = assertThrows(ResponseStatusException.class,
+                    () -> service.updateUserProfile(user.getId(), update("New Name", phone)));
+            assertEquals(HttpStatus.BAD_REQUEST, failure.getStatusCode());
+        }
+        assertEquals("+84900000000", profile.getPhone());
+        assertEquals("Fixture Name", profile.getFullName());
+        verify(profiles, never()).save(any());
+    }
+
+    @Test void invalidPhoneCreatesNoProfileForAnAccountWithoutOne() {
+        var user = user(true, true);
+        when(users.findById(user.getId())).thenReturn(Optional.of(user));
+        assertThrows(ResponseStatusException.class, () -> service.updateUserProfile(user.getId(), update(null, "abc12")));
+        assertNull(user.getProfile());
+        verify(profiles, never()).save(any());
+    }
+
+    @Test void validPhoneIsTrimmedAndSaved() {
+        var user = user(true, true);
+        var profile = storedProfile(user, null);
+        assertEquals("+84900000000", service.updateUserProfile(user.getId(), update(null, " +84900000000 ")).getPhone());
+        verify(profiles).save(profile);
+    }
+
+    @Test void emptyPhoneClearsTheNumber() {
+        var user = user(true, true);
+        var profile = storedProfile(user, "+84900000000");
+        service.updateUserProfile(user.getId(), update(null, "  "));
+        assertEquals("", profile.getPhone());
+        verify(profiles).save(profile);
+    }
+
+    @Test void absentPhoneKeepsTheNumber() {
+        var user = user(true, true);
+        var profile = storedProfile(user, "+84900000000");
+        service.updateUserProfile(user.getId(), update("New Name", null));
+        assertEquals("+84900000000", profile.getPhone());
+        assertEquals("New Name", profile.getFullName());
+    }
+
+    @Test void unchangedOldPhoneDoesNotBlockOtherChanges() {
+        var user = user(true, true);
+        for (String[] stored : new String[][]{{"abc12", "abc12"}, {" abc12 ", " abc12 "}, {"abc12", " abc12 "}}) {
+            var profile = storedProfile(user, stored[0]);
+            service.updateUserProfile(user.getId(), update("New Name", stored[1]));
+            assertEquals(stored[0], profile.getPhone());
+            assertEquals("New Name", profile.getFullName());
+        }
     }
 
     @Test void changePasswordRotatesGenerationAndRejectsEarlierTokens() throws Exception {
