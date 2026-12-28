@@ -84,6 +84,16 @@ class RevenueCashFlowsPlatformIntegrationTest {
             assertThat(flows.readPlatform(FROM, TO).coverage()).isEqualTo(new Coverage(false, 2, 0));
         });
         rolledBack(t -> {
+            receipt("PAYMENT", "REVIEW_REQUIRED", "", "");
+            receipt("PAYMENT", "REVIEW_REQUIRED", "", "");
+            assertThat(flows.readPlatform(FROM, TO).coverage()).isEqualTo(new Coverage(false, 2, 0));
+        });
+        rolledBack(t -> {
+            gap(booking, hotel);
+            receipt("PAYMENT", "REVIEW_REQUIRED", booking.toString(), other.toString());
+            assertThat(flows.readPlatform(FROM, TO).coverage()).isEqualTo(new Coverage(false, 1, 2));
+        });
+        rolledBack(t -> {
             gap(booking, hotel);
             jdbc.update("UPDATE revenue_cashflow_gaps SET resolved_at=now(),resolved_by=?,resolution_evidence='synthetic'", UUID.randomUUID());
             receipt("PAYMENT", "IGNORED", UUID.randomUUID().toString(), hotel.toString());

@@ -38,7 +38,7 @@ public class RevenueCashFlows {
             WITH unsettled(booking,hotel) AS (
               SELECT lower(booking_id::text),lower(hotel_id::text) FROM revenue_cashflow_gaps WHERE resolved_at IS NULL
               UNION SELECT lower(booking_id::text),lower(hotel_id::text) FROM payment_records WHERE event_version IS NULL
-              UNION SELECT lower(coalesce(booking_id::text,id::text)),lower(payload->>'hotelId') FROM revenue_event_receipts
+              UNION SELECT lower(coalesce(nullif(trim(booking_id::text),''),id::text)),lower(nullif(trim(payload->>'hotelId'),'')) FROM revenue_event_receipts
                     WHERE kind='PAYMENT' AND disposition='REVIEW_REQUIRED')
             SELECT c.unresolved_bookings,c.unresolved_hotels,t.*
             FROM (SELECT count(DISTINCT booking) unresolved_bookings,count(DISTINCT hotel) unresolved_hotels FROM unsettled) c

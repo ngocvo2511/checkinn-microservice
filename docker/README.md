@@ -2996,7 +2996,10 @@ UPDATE revenue_cashflow_gaps
 ```
 
 A `REVIEW_REQUIRED` receipt becomes `IGNORED` with a reason (at most 64 characters), only for an event proven to be
-test data:
+test data. A `REVIEW_REQUIRED` receipt for a genuine payment has no settling step yet; it stays counted.
+
+Run this statement as the table owner (the migrator role): `runtime-grants.sql` revokes `UPDATE` on the receipts from
+the runtime role. Do not widen the runtime grants.
 
 ```sql
 UPDATE revenue_event_receipts
@@ -3005,4 +3008,6 @@ UPDATE revenue_event_receipts
 ```
 
 A `LEGACY_PAYMENT` row has no statement here: resolving its gap does not clear it, and it stays counted until a
-versioned payment event for that booking replaces the row. Do not delete or edit it by hand.
+versioned payment event for that booking replaces the row. Only a `COMPLETED` or `REFUNDED` event with full transaction
+facts replaces it; any other versioned event becomes a `REVIEW_REQUIRED` receipt. The booking's gap stays open after
+the replacement and must then be settled as above. Do not delete or edit the row by hand.
