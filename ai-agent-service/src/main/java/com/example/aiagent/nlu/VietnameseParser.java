@@ -147,10 +147,11 @@ public final class VietnameseParser {
             numbers = numbers.replace("gia tham khao duoi", "gia toi da");
             put(fields, "referencePriceExclusive", true);
         }
-        var budget = match("(?:gia )?(toi da|khong qua|tu|den|(?<!khong )duoi) ([0-9]+(?:[.,][0-9]+)?) (trieu|tr|nghin|ngan|k|vnd|dong)\\b", numbers);
+        numbers = PriceExpressions.directionWordsBeforeAmount(numbers);
+        var budget = match("(?:gia )?(toi da|khong qua|tu|den|(?<!khong )duoi) ([0-9]+(?:[.,][0-9]+)?) ?(trieu|tr|nghin|ngan|k|vnd|dong)\\b", numbers);
         while (budget.find()) {
             if (!referenceBelow && !text.contains("mot dem") && !text.contains("1 dem") && !text.contains("/dem") && !text.contains("moi dem"))
-                return ask(intent, "Ngân sách này tính cho một phòng mỗi đêm hay tổng chuyến đi?");
+                return ask(intent, PriceExpressions.scopeQuestion(raw));
             if (budget.group(2).length() > 18) throw new IllegalArgumentException("Invalid budget size");
             // An amount in đồng is whole: the validator's reader takes "900.000 dong" as 900.000 and refuses "900.5 dong", asked here.
             var amount = switch (budget.group(3)) {
@@ -174,7 +175,7 @@ public final class VietnameseParser {
         remainder = RegexCache.replaceAll(destinations.remove(remainder), "(?:o|tai|doi sang) [\"“][^\"”]{1,120}[\"”]", " ");
         remainder = RegexCache.replaceAll(remainder, "(?:ngay )?[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}|ngay mai", " ");
         remainder = RegexCache.replaceAll(remainder, COUNTED + "|khong (?:co )?tre em|[0-9]+ sao", " ");
-        remainder = RegexCache.replaceAll(remainder, "(?:gia )?(?:toi da|khong qua|tu|den|(?<!khong )duoi) [0-9]+(?:[.,][0-9]+)? (?:trieu|tr|nghin|ngan|k|vnd|dong)\\b", " ");
+        remainder = RegexCache.replaceAll(remainder, "(?:gia )?(?:toi da|khong qua|tu|den|(?<!khong )duoi) [0-9]+(?:[.,][0-9]+)? ?(?:trieu|tr|nghin|ngan|k|vnd|dong)\\b", " ");
         remainder = RegexCache.replaceAll(remainder, "(?:1|moi) dem|/phong/dem|/dem|khong phai|doi sang|doi thanh|doi ngay|doi tu|giu lich va so khach|theo lich da xac nhan|theo cityid da xac nhan|gia co so|gia tham khao|(?:ngay )?(?:nhan|tra) phong|\\bsang\\b", " ");
         for (String token : RegexCache.split(remainder, "[\\s.,!?;:]+")) if (!token.isEmpty() && !FILLERS.contains(token))
             return ask(intent, "Câu này chưa được áp dụng vì còn phần chưa hiểu. Bạn vui lòng tách riêng từng thay đổi và ghi rõ giá trị cần sửa.");

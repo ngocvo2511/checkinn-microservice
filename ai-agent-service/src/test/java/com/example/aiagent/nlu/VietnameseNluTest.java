@@ -61,6 +61,44 @@ class VietnameseNluTest {
         var proposal = parser.extract(text, CLOCK);
         assertThat(proposal.clarification()).isNotBlank(); assertThat(proposal.fields()).isEmpty();
     }
+    static final String GENERAL_SCOPE_QUESTION = "Ngân sách này tính cho một phòng mỗi đêm hay tổng chuyến đi? Hiện chưa lọc theo tổng tiền cả chuyến đi.";
+    @ParameterizedTest @ValueSource(strings = {"max 800k/đêm", "ko quá 800k/đêm", "k quá 800k/đêm", "giá max 800k/đêm"})
+    void shortUpperLimitWords(String text) {
+        assertThat(criteria(text).confirmed("maxPrice").decimalValue()).isEqualByComparingTo("800000");
+    }
+    @ParameterizedTest @ValueSource(strings = {"khách sạn Max", "Tìm khách sạn Max ở Đà Nẵng", "800k quá đắt", "800 k quá đắt"})
+    void maxInANameAndAPriceComplaintAreNoUpperLimit(String text) {
+        var proposal = parser.extract(text, CLOCK);
+        assertThat(proposal.fields()).doesNotContainKeys("minPrice", "maxPrice");
+        assertThat(proposal.clarification()).isNotBlank().doesNotContain("tối đa 800k", "Bạn muốn tối đa");
+    }
+    @ParameterizedTest @ValueSource(strings = {"max 800k", "tối đa 800k", "ko quá 800k", "k quá 800k", "hong quá 800k"})
+    void budgetWithoutPerNightIsAskedWithTheAmount(String text) {
+        var proposal = parser.extract(text, CLOCK);
+        assertThat(proposal.fields()).isEmpty();
+        assertThat(proposal.clarification()).isEqualTo(
+                "Bạn muốn tối đa 800.000đ cho một phòng mỗi đêm? Nếu đúng, bạn gửi: tối đa 800k/đêm. Hiện chưa lọc theo tổng tiền cả chuyến đi.");
+    }
+    @ParameterizedTest @ValueSource(strings = {
+            "max 800k|maxPrice|800000", "tối đa 1,5 triệu|maxPrice|1500000", "không vượt quá 2 triệu|maxPrice|2000000", "dưới 900k|maxPrice|900000",
+            "800k trở xuống|maxPrice|800000", "từ 800k|minPrice|800000", "ít nhất 500 nghìn|minPrice|500000", "800k trở lên|minPrice|800000",
+            "tối đa 850.500 đồng|maxPrice|850500", "tối đa 1.250.500đ|maxPrice|1250500", "tối đa 1 triệu 200 nghìn|maxPrice|1200000",
+            "Huế giá tối đa hai triệu|maxPrice|2000000"})
+    void theSuggestedSentenceAppliesTheBudget(String sample) {
+        var parts = sample.split("\\|");
+        String question = PriceExpressions.scopeQuestion(parts[0]);
+        var suggestion = java.util.regex.Pattern.compile("bạn gửi: (.+/đêm)\\. ").matcher(question);
+        assertThat(suggestion.find()).as(question).isTrue();
+        assertThat(criteria(suggestion.group(1)).confirmed(parts[1]).decimalValue()).isEqualByComparingTo(parts[2]);
+    }
+    @ParameterizedTest @ValueSource(strings = {"từ 500k đến 1 triệu", "500-800k", "tối đa 500-800k", "tối đa 800k hoặc 1 triệu", "800k",
+            "không dưới 800k", "tầm 800k", "max tầm 800k", "800k quá đắt", "800 k quá đắt", "tối đa 800k trở lên", "tối đa 1 triệu tư", "giá rẻ"})
+    void anUnclearBudgetGetsTheGeneralQuestion(String text) {
+        assertThat(PriceExpressions.scopeQuestion(text)).isEqualTo(GENERAL_SCOPE_QUESTION);
+    }
+    @Test void aZeroBudgetKeepsThePositiveBudgetQuestion() {
+        assertThat(PriceExpressions.scopeQuestion("tối đa 0 đồng")).isEqualTo(PriceExpressions.POSITIVE_BUDGET_QUESTION);
+    }
     @Test void clearAndReplaceHaveDifferentRepresentations() {
         // Batch 3e: the grammar no longer reads a removal by name; it asks and proposes nothing. CLEAR itself is unchanged.
         var asked = parser.extract("bỏ bộ lọc giá", CLOCK);
