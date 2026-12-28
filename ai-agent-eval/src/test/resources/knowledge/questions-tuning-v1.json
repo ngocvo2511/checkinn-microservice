@@ -22,7 +22,7 @@
    "group": "HELP_OPEN",
    "text": "mk của mình quên mất rồi thì lấy lại kiểu gì",
    "expect": [
-    "mat-khau"
+    "quen-mat-khau"
    ]
   },
   {
@@ -70,7 +70,7 @@
    "group": "HELP_OPEN",
    "text": "mua ve xe khach tren web nay kieu gi",
    "expect": [
-    "dat-tour-xe-khach"
+    "dat-ve-xe-khach"
    ]
   },
   {
@@ -78,7 +78,7 @@
    "group": "HELP_OPEN",
    "text": "không tới nhận phòng có bị gì không",
    "expect": [
-    "tra-phong-va-khong-den"
+    "khong-den-nhan-phong"
    ]
   },
   {
@@ -127,7 +127,7 @@
    "group": "HELP_BLOCKED",
    "text": "hủy tour có được trả lại tiền không",
    "expect": [
-    "huy-tour-xe-khach",
+    "huy-tour",
     "huy-goi-chuyen-di"
    ]
   },

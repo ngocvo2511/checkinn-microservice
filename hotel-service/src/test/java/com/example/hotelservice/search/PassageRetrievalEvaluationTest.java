@@ -31,7 +31,7 @@ class PassageRetrievalEvaluationTest {
         var embedder = new TextEmbedder(model, 1, Duration.ofSeconds(1));
         var beans = new DefaultListableBeanFactory();
         beans.registerSingleton("textEmbedder", embedder);
-        var articles = new HelpArticles(json, beans.getBeanProvider(TextEmbedder.class));
+        var articles = new HelpArticles(json, beans.getBeanProvider(TextEmbedder.class), HelpArticlesTest.settings(15));
         articles.prepare(embedder);
         Map<String, List<Text>> hotels = new HashMap<>();
         for (JsonNode hotel : json.readTree(Path.of(System.getenv("PASSAGE_HOTELS")).toFile()).get("hotels")) {

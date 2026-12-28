@@ -8,7 +8,7 @@ Ngày 2026-12-27. Nền: `master` `433ce60c`. Prompt trích xuất `v4-r11`, sch
 - Khi bật, agent trả lời ba loại câu: câu hỏi về khách sạn hoặc phòng đang chọn, câu bị bộ lọc an toàn từ chối, và câu không hiểu được.
 - **Khi bật cờ, nội dung khách sạn đã công bố (mô tả, tiện nghi, phòng, chính sách, hỏi đáp) và bài trợ giúp được gửi cho Gemini.** Đánh giá của khách không
   được gửi. Câu bị từ chối không bao giờ được gửi.
-- **Chưa xong:** 20 bài trợ giúp chờ người dùng duyệt. Bộ kiểm chưa viết, các gate cần Gemini (K-R3 đến K-R7) chưa đo.
+- **Chưa xong:** 24 bài trợ giúp chờ người dùng duyệt. Bộ kiểm chưa viết, các gate cần Gemini (K-R3 đến K-R7) chưa đo.
 
 ## 1. Quy tắc
 
@@ -50,18 +50,23 @@ Response công khai có thêm trường tuỳ chọn `sources`: `title`, `type` 
 
 - `q` dài 2–300 ký tự. Lỗi: 400 `q` sai, 404 khách sạn không công khai, 503 `SEARCH_NOT_READY` hoặc `SEARCH_BUSY`.
 - Bài trợ giúp nằm trong `src/main/resources/help/help-articles-v1.json`. Vector của bài giữ trong bộ nhớ. Đoạn khách sạn lấy từ chỉ mục tìm theo mô tả.
+- Bài chứa chỗ điền: `{HOLD_MINUTES}`, `{EARN_AMOUNT}`, `{POINT_VALUE}`, `{REVIEW_POINTS}`. `[[a|b]]` hiện `a` khi biết mọi giá trị trong đó, không thì `b`. Bài được điền mỗi lần đọc; vector
+  tính một lần với số mẫu.
+- Giá trị lấy từ `GET /api/regulations` của regulations-service, đọc lại tối đa mỗi phút một lần (`BusinessSettings`). Khi không đọc được, tỷ lệ điểm bị bỏ khỏi bài.
+- `HOLD_EXPIRY_MINUTES` nay quyết định hạn của lượt giữ phòng mới: số nguyên 5–60, kiểm ở regulations-service. Không đọc được thì dùng giá trị đọc gần nhất; chưa có, bị tắt hoặc ngoài khoảng thì
+  dùng `hold.expiry.minutes` (15). Lượt giữ đã tạo không đổi. Tour và xe khách có cấu hình riêng.
 - Điểm = 0,3 × tỷ lệ từ khoá khớp + 0,7 × độ gần nghĩa. Bài trợ giúp được so theo từng đoạn văn kèm tiêu đề. Câu không dấu được so với bản bỏ dấu của bài.
 - Bài chỉ được dùng khi điểm từ **0,55**. Câu hỏi về khách sạn không có ngưỡng: model quyết định đoạn nào trả lời được.
 
 ## 3. Nguồn của bài trợ giúp
 
-Đường dẫn tính từ `src/main/java` của từng service. Giá trị quản trị viên đổi được (thời gian giữ phòng, tỷ lệ tích và đổi điểm, điểm thưởng đánh giá) không ghi số.
+Đường dẫn tính từ `src/main/java` của từng service. Giá trị quản trị viên đổi được lấy từ quy định hiện hành.
 
 | Bài | Quy tắc | Nguồn |
 |---|---|---|
 | `tim-khach-san` | Bộ lọc giá, sao, loại, tiện nghi; giá tham khảo | frontend `app/page.tsx`, trang `/search` |
 | `cach-dat-phong` | Cần đăng nhập; đồng ý chính sách; tối đa 30 đêm | booking `BookingService` (`MAX_NIGHTS`); frontend `app/booking/page.tsx` |
-| `giu-phong` | Đơn VNPay quá hạn giữ tự hủy; hạn do quản trị viên đặt; đơn trả tại khách sạn được xác nhận ngay | booking `BookingScheduledTask`, `OnsiteReservationService`; regulations `HOLD_EXPIRY_MINUTES` |
+| `giu-phong` | Đơn VNPay quá hạn giữ tự hủy; hạn do quản trị viên đặt; đơn trả tại khách sạn được xác nhận ngay | hotel `AvailabilityService`, `BusinessSettings`; booking `BookingScheduledTask`, `OnsiteReservationService` |
 | `doi-ngay-dat-phong` | Không có chức năng đổi ngày, phòng, số khách | booking `BookingService`: không có endpoint |
 | `hinh-thuc-thanh-toan` | VNPay hoặc trả tại khách sạn; gói chỉ VNPay | booking `PaymentMethod`; order-service |
 | `thanh-toan-chua-xong` | Trả lại khi còn hạn giữ; xem trạng thái trước | booking `BookingScheduledTask`; frontend `app/booking/history/page.tsx` |
@@ -69,37 +74,37 @@ Response công khai có thêm trường tuỳ chọn `sources`: `title`, `type` 
 | `cach-huy-phong` | Xem trước rồi xác nhận; trạng thái nào hủy được | frontend `CancelBookingControl.tsx`, `lib/booking/cancellation-preview.ts` |
 | `hoan-tien` | Yêu cầu hoàn toàn bộ, quản trị viên xử lý; điểm trả lại hoặc thu hồi | booking `CancellationDecision`, `LoyaltySettlementService` |
 | `huy-goi-chuyen-di` | Hủy từng dịch vụ hoặc cả gói | order `refund/ProviderCancellationPolicies`, `order/RefundQuoteService`; frontend `app/orders/[id]` |
-| `nhan-phong` | Khách sạn ghi nhận, từ ngày nhận phòng; nhắc CMND, CCCD | booking `BookingService`; frontend `app/booking/page.tsx` |
-| `tra-phong-va-khong-den` | Trả phòng, không đến | booking `BookingScheduledTask`, `BookingService` |
+| `nhan-phong` | Nên mang giấy tờ tùy thân; yêu cầu tùy khách sạn | frontend `app/booking/page.tsx` |
+| `tra-phong` | Khách sạn ghi nhận trả phòng | booking `BookingService` |
+| `khong-den-nhan-phong` | Đánh dấu được từ ngày nhận phòng; không hoàn tác, không hủy | booking `BookingScheduledTask`, `BookingService` |
 | `tich-diem` | Tích khi đã trả đủ; gói tính theo từng dịch vụ | booking `LoyaltySettlementService`; order `LegCompletionService`; user `LoyaltyPointsService` |
 | `dung-diem` | Giảm tối đa 50% | booking `BookingService`; frontend `PointsDiscountSection.tsx` |
 | `viet-danh-gia` | Sau khi trả phòng, chuyến tới nơi, tour kết thúc; mỗi đơn một lần | hotel `Review/service/ReviewService`; tour `review/ReviewService`; transport `service/ReviewService` |
 | `dang-ky-tai-khoan` | Mã 6 số, 10 phút, gửi lại sau 60 giây; mật khẩu từ 12 ký tự; chưa có Google | user `OtpService`, `UserService`; auth `AuthService` |
-| `mat-khau` | Quên và đổi mật khẩu; phiên cũ hết hiệu lực | auth `AuthController`; user `UserService`; frontend `PersonalDataForm.tsx` |
-| `dat-tour-xe-khach` | Đặt qua gói chuyến đi; chọn ghế chưa giữ chỗ | order-service; frontend `app/tours`, `app/transport` |
-| `huy-tour-xe-khach` | Mức hoàn theo mốc; tour thiếu khách hoàn đủ | tour `CancellationPolicy`, `service/SlotInventoryService`; transport `CancellationPolicy` |
+| `quen-mat-khau`, `doi-mat-khau` | Quên và đổi mật khẩu; phiên cũ hết hiệu lực | auth `AuthController`; user `UserService`; frontend `PersonalDataForm.tsx` |
+| `dat-tour`, `dat-ve-xe-khach` | Đặt qua gói chuyến đi; chọn ghế chưa giữ chỗ | order-service; frontend `app/tours`, `app/transport` |
+| `huy-tour`, `huy-ve-xe-khach` | Mức hoàn theo mốc; tour thiếu khách hoàn đủ | tour `CancellationPolicy`, `service/SlotInventoryService`; transport `CancellationPolicy` |
 | `tro-ly-ai` | Không thao tác theo tin nhắn; hết hạn sau 30 phút | ai-agent-service README, mục 3 |
 
-**Code và giao diện lệch nhau** (bài viết theo code, chưa sửa giao diện):
+**Code và giao diện lệch nhau** (bài viết theo code):
 
 - Trang thanh toán ghi hủy tùy chính sách khách sạn; code dùng một quy tắc chung 24 giờ.
 - Giao diện bảo "liên hệ hỗ trợ" và chân trang có số điện thoại, email; code không có kênh nào đứng sau.
-- CMND, CCCD chỉ là lời nhắc trên giao diện.
-- Trang đơn hiện mã trạng thái thô như `CHECKED_OUT`.
 
 ## 4. Chọn ngưỡng (bộ chỉnh, model embedding thật)
 
 Bộ chỉnh: `ai-agent-eval/src/test/resources/knowledge/questions-tuning-v1.json`, 46 câu, và ba khách sạn giả trong `hotels-tuning-v1.json`. Bộ này không dùng để chấm gate.
 
-| | Cách đầu tiên | Cách hiện tại |
-|---|---|---|
-| Bài đúng đứng đầu | 10/18 | 14/18 |
-| Bài đúng trong 3 bài trả về | 15/18 | 17/18 |
-| Đoạn khách sạn đúng trong 4 đoạn trả về | 14/14 | 14/14 |
+| | Cách đầu tiên | 20 bài | 24 bài (hiện tại) |
+|---|---|---|---|
+| Bài đúng đứng đầu | 10/18 | 14/18 | 14/18 |
+| Bài đúng trong 3 bài trả về | 15/18 | 17/18 | 17/18 |
+| Đoạn khách sạn đúng trong 4 đoạn trả về | 14/14 | 14/14 | Không đổi cách tìm |
 
-- Ở ngưỡng 0,55: hiện 12 bài đúng, 1 bài sai, 5 câu không hiện gì.
-- Sai: "dung diem thuong nhu the nao" hiện bài tích điểm (0,68) thay vì bài dùng điểm (0,66). Không tìm được: "mình có thể trả bằng tiền mặt lúc tới nơi không".
-- 210 câu "không hiểu được" trong bộ phát lại, đều không phải câu hỏi trợ giúp: 15 câu vượt ngưỡng, tốn thêm một request mỗi câu.
+- Ở ngưỡng 0,55, với 24 bài: hiện 12 bài đúng, 2 bài sai, 4 câu không hiện gì. Với 20 bài là 12, 1 và 5.
+- Sai: "dung diem thuong nhu the nao" hiện bài tích điểm (0,68) thay vì bài dùng điểm (0,66); "dat phong ks lam sao" hiện bài tìm khách sạn (0,56; với 20 bài là 0,549, dưới ngưỡng). Không tìm được: "mình có thể trả bằng tiền mặt lúc tới nơi không".
+- Bốn bài gộp được tách đôi (nhãn của bộ chỉnh đổi theo). Lần đo đầu với 24 bài kém hơn (13/18, 3 bài sai) vì bài tour nhắc "hết thời gian giữ chỗ"; đã đổi câu.
+- Số liệu với 20 bài, chưa đo lại: 210 câu "không hiểu được" trong bộ phát lại, đều không phải câu hỏi trợ giúp: 15 câu vượt ngưỡng, tốn thêm một request mỗi câu.
 - Tiêu đề bài hủy phòng được đổi vì "Chính sách hủy phòng thế nào?" chọn nhầm bài trả phòng.
 
 Đo lại: đặt `TEXT_SEARCH_MODEL_DIR`, `PASSAGE_QUESTIONS`, `PASSAGE_HOTELS`, `PASSAGE_OUTPUT` rồi chạy `PassageRetrievalEvaluationTest` của hotel-service.

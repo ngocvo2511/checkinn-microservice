@@ -1,5 +1,6 @@
 package com.example.hotelservice.search;
 
+import com.example.hotelservice.config.BusinessSettings;
 import com.example.hotelservice.config.SecurityConfig;
 import com.example.hotelservice.search.PassageSearch.Passage;
 import com.example.hotelservice.search.TextSearchUnavailableException.Reason;
@@ -37,6 +38,7 @@ class PassageEndpointTest {
     @MockBean JwtDecoder decoder;
     @MockBean TokenRevocationService revocation;
     @MockBean PassageSearch search;
+    @MockBean BusinessSettings settings;
 
     @Test
     void anyoneReadsTheArticlesWithoutTextSearch() throws Exception {

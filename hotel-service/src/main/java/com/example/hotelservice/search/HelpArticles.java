@@ -1,5 +1,6 @@
 package com.example.hotelservice.search;
 
+import com.example.hotelservice.config.BusinessSettings;
 import com.example.hotelservice.search.PassageRanker.Candidate;
 import com.example.hotelservice.search.TextSearchUnavailableException.Reason;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -19,7 +20,8 @@ import java.util.stream.Stream;
 
 /**
  * The reviewed help texts. There are about twenty, so they and their vectors stay in memory. The texts are always
- * available; finding passages also needs the embedding model of the hotel text search.
+ * available, with the current business settings in them; finding passages also needs the embedding model of the hotel
+ * text search.
  */
 @Slf4j
 @Component
@@ -36,22 +38,29 @@ public class HelpArticles {
      */
     private record Vectors(List<float[]> accented, List<float[]> plain) {}
 
-    private final Catalog catalog;
+    private final Catalog written;
+    private final BusinessSettings settings;
     private final ObjectProvider<TextEmbedder> embedder;
     private volatile List<Vectors> vectors;
     private volatile Thread worker;
 
-    public HelpArticles(ObjectMapper json, ObjectProvider<TextEmbedder> embedder) {
+    public HelpArticles(ObjectMapper json, ObjectProvider<TextEmbedder> embedder, BusinessSettings settings) {
+        this.settings = settings;
         this.embedder = embedder;
         try (var file = new ClassPathResource(FILE).getInputStream()) {
-            catalog = json.readValue(file, Catalog.class);
+            written = json.readValue(file, Catalog.class);
         } catch (IOException e) {
             throw new UncheckedIOException(FILE + " cannot be read", e);
         }
     }
 
     public Catalog catalog() {
-        return catalog;
+        return filled(HelpValues.of(settings));
+    }
+
+    private Catalog filled(HelpValues values) {
+        return new Catalog(written.version(), written.articles().stream()
+                .map(a -> new Article(a.id(), a.group(), a.title(), values.fill(a.body()))).toList());
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -63,10 +72,10 @@ public class HelpArticles {
 
     void prepare(TextEmbedder model) {
         try {
-            vectors = catalog.articles().stream()
+            vectors = filled(HelpValues.SAMPLE).articles().stream()
                     .map(a -> new Vectors(parts(a).map(model::embedPassage).toList(),
                             parts(a).map(KeywordIndex::withoutAccents).map(model::embedPassage).toList())).toList();
-            log.info("[HELP_ARTICLES_READY] articles={}", catalog.articles().size());
+            log.info("[HELP_ARTICLES_READY] articles={}", written.articles().size());
         } catch (RuntimeException e) {
             log.warn("[HELP_ARTICLES_FAILED] type={}", e.getClass().getSimpleName());
         }
@@ -79,9 +88,10 @@ public class HelpArticles {
     List<Candidate<Article>> candidates(String question, float[] vector) {
         requireReady();
         var ready = vectors;
+        var current = catalog().articles();
         boolean plain = PassageRanker.typedWithoutAccents(question);
         return IntStream.range(0, ready.size()).mapToObj(i -> {
-            var article = catalog.articles().get(i);
+            var article = current.get(i);
             var parts = plain ? ready.get(i).plain() : ready.get(i).accented();
             return new Candidate<>(article, article.title() + "\n" + article.body(),
                     parts.stream().mapToDouble(part -> cosine(vector, part)).max().orElse(0));
