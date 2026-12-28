@@ -35,6 +35,7 @@ public class UserService {
 
     private static final Logger logger = LoggerFactory.getLogger(UserService.class);
     private static final int MIN_PASSWORD_LENGTH = 12;
+    private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
     private static final Pattern PHONE = Pattern.compile("^\\+?[0-9]{7,15}$");
 
     private final UserRepository userRepository;
@@ -50,6 +51,12 @@ public class UserService {
     public User registerUser(RegisterRequest request, Role role) {
         logger.info("[REGISTER] User registration attempt");
         try {
+            // An account with an unreachable address could never be verified and would keep its username.
+            if (request.getEmail() == null || !EMAIL.matcher(request.getEmail()).matches()) {
+                logger.warn("[REGISTER] Registration failed - invalid email");
+                throw new com.example.userservice.exception.UserBusinessException("Email không hợp lệ");
+            }
+
             if (userRepository.existsByUsername(request.getUsername())) {
             logger.warn("[REGISTER] Registration failed - username already exists");
             throw new com.example.userservice.exception.UserBusinessException("Tên đăng nhập đã tồn tại");

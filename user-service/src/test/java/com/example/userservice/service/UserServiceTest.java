@@ -195,6 +195,19 @@ class UserServiceTest {
         assertThrows(UserBusinessException.class, () -> service.verifyUserEmail("missing@example.invalid"));
     }
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.NullAndEmptySource
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"khongphaiemail", "@example.invalid", "guest@", "guest@example", "guest @example.invalid", "a@b@example.invalid"})
+    void registrationWithAnInvalidEmailCreatesNoAccount(String email) {
+        var otp = mock(OtpService.class);
+        var svc = new UserService(users, mock(UserProfileRepository.class), otp, sessions);
+        var request = com.example.userservice.dto.RegisterRequest.builder().username("fixture").email(email).password(PASSWORD).fullName("Synthetic").build();
+        var refused = assertThrows(UserBusinessException.class, () -> svc.registerUser(request, Role.CUSTOMER));
+        assertEquals("Email không hợp lệ", refused.getMessage());
+        verify(users, never()).save(any());
+        verifyNoInteractions(otp);
+    }
+
     @Test void registrationCompletesWhenTheFirstCodeIsRateLimited() {
         var otp = mock(OtpService.class);
         doThrow(new com.example.userservice.exception.OtpRateLimitedException(30)).when(otp).generateAndSendOtp(any());
