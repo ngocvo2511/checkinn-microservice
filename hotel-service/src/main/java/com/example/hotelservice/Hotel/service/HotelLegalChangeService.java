@@ -32,7 +32,6 @@ import java.util.stream.Stream;
 public class HotelLegalChangeService {
     private static final int SIGNED_URL_EXPIRY_SECONDS = 300;
     private static final int MAX_VALUE_LENGTH = 50;
-    private static final int MAX_REASON_LENGTH = 1000;
 
     private final HotelRepository hotels;
     private final HotelLegalChangeRequestRepository requests;
@@ -124,9 +123,7 @@ public class HotelLegalChangeService {
     private View decide(UUID id, boolean approve, String reason, UUID actor, boolean isAdmin) {
         requireAdmin(isAdmin);
         if (actor == null) throw new AccessDeniedException("Authentication required");
-        String trimmedReason = reason == null ? null : reason.trim();
-        if (!approve && (trimmedReason == null || trimmedReason.isEmpty() || trimmedReason.length() > MAX_REASON_LENGTH))
-            throw new IllegalArgumentException("Cần lý do từ chối (1–1000 ký tự)");
+        String rejectionReason = approve ? null : RejectionReason.require(reason);
         HotelLegalChangeRequest decided = transaction().execute(status -> {
             UUID hotelId = requests.hotelIdFor(id).orElseThrow(() -> new EntityNotFoundException("Không tìm thấy yêu cầu"));
             // Global order: hotel, then request.
@@ -141,7 +138,7 @@ public class HotelLegalChangeService {
                 apply(hotel, request);
             }
             request.setStatus(target);
-            request.setReason(approve ? null : trimmedReason);
+            request.setReason(rejectionReason);
             request.setDecidedAt(Instant.now());
             request.setDecidedBy(actor);
             return request;

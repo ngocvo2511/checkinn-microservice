@@ -60,6 +60,22 @@ class AuthServiceTest {
         );
     }
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.EnumSource(value = com.checkinn.user.grpc.UserRole.class, names = {"USER", "OWNER"})
+    void aMissingEmailReachesUserServiceAsEmptyAndItsRefusalIsABadRequest(com.checkinn.user.grpc.UserRole role) {
+        RegisterRequestDto request = new RegisterRequestDto();
+        request.setUsername("rtm-user");
+        request.setPassword("synthetic-password");
+        request.setFullName("RTM User");
+        org.mockito.Mockito.when(userGrpcClient.register("rtm-user", "", "synthetic-password", "RTM User", role))
+                .thenThrow(io.grpc.Status.INVALID_ARGUMENT.withDescription("Email không hợp lệ").asRuntimeException());
+
+        var failure = org.junit.jupiter.api.Assertions.assertThrows(ResponseStatusException.class, () -> authService.register(request, role));
+
+        org.junit.jupiter.api.Assertions.assertEquals(400, failure.getStatusCode().value());
+        org.junit.jupiter.api.Assertions.assertEquals("Đăng ký thất bại: Email không hợp lệ", failure.getReason());
+    }
+
     @Test
     void resetPasswordRejectsPasswordShorterThanPolicy() {
         assertThatThrownBy(() -> authService.resetPassword("rtm@example.com", "123456"))

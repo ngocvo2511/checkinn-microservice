@@ -38,7 +38,8 @@ public class AuthService {
             logger.debug("[REGISTER] Calling user-service to create user account");
             UserResponse user = userGrpcClient.register(
                     request.getUsername(),
-                    request.getEmail(),
+                    // Protobuf setters throw on null; user-service refuses an empty address with a clear message.
+                    request.getEmail() == null ? "" : request.getEmail(),
                     request.getPassword(),
                     request.getFullName(),
                     userRole

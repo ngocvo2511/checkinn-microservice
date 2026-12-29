@@ -267,7 +267,7 @@ public class HotelController {
         }
         log.info("[HOTEL_CONTROLLER_REJECT] Reject hotel request received - hotelId: {}", hotelId);
         hotelService.rejectHotel(hotelId, revision, request.note());
-        return ResponseEntity.ok("Hotel rejected: " + request.note());
+        return ResponseEntity.ok("Hotel rejected");
     }
 
     // Admin activate
