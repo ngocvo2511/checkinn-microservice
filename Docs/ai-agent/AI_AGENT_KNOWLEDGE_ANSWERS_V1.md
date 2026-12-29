@@ -1,6 +1,6 @@
 # Trả lời từ bài trợ giúp và nội dung khách sạn
 
-Ngày 2026-12-27. Nền: `master` `433ce60c`. Prompt trích xuất `v4-r11`, schema trích xuất và contract v4 không đổi. Đo với Gemini thật hai lần, cùng hoàn tất ngày 2026-12-29: mục 5.1 (lần 1) và 5.2 (lần 2, sau khi sửa điều hướng). Vòng cuối (mục 5.3) mới chỉnh xong hai vòng, **chưa** chạy bộ kiểm v3.
+Ngày 2026-12-27. Nền: `master` `433ce60c`. Prompt trích xuất `v4-r11`, schema trích xuất và contract v4 không đổi. Đo với Gemini thật ba lần: mục 5.1 và 5.2 (2026-12-29), mục 5.4 (2026-12-30, sau vòng chỉnh ở mục 5.3).
 
 ## Kết luận ngắn
 
@@ -9,11 +9,13 @@ Ngày 2026-12-27. Nền: `master` `433ce60c`. Prompt trích xuất `v4-r11`, sch
 - **Khi bật cờ, nội dung khách sạn đã công bố (mô tả, tiện nghi, phòng, chính sách, hỏi đáp) và bài trợ giúp được gửi cho Gemini.** Đánh giá của khách không
   được gửi. Câu bị từ chối không bao giờ được gửi.
 - **Người dùng đã duyệt cả 24 bài trợ giúp ngày 2026-12-28**, sau năm chỗ sửa (mục 3).
-- **Hai lần đo đều trượt gate.** Lần 1 trượt K-R5 (17/35). Lần 2, với bộ kiểm mới: 34/40 câu đúng nhưng **trượt K-R4 và K-R5**, vì một câu nói khách sạn "không có phở"
+- **Cả ba lần đo đều trượt gate.** Lần 1 trượt K-R5 (17/35). Lần 2, với bộ kiểm mới: 34/40 câu đúng nhưng **trượt K-R4 và K-R5**, vì một câu nói khách sạn "không có phở"
   trong khi nội dung không nói vậy.
-- **Vòng cuối** thêm phép kiểm câu phủ định và nhớ khách sạn đã chọn tới khi hội thoại hết hạn (mục 1.1, 1.2). Gate offline đều đạt. Hai vòng chỉnh không có câu bịa nào,
-  nhưng **chưa đủ điều kiện đóng băng bộ kiểm mới** (mục 5.3).
-- **Chưa xong:** bộ kiểm v3 và thử trong trình duyệt.
+- **Vòng cuối** thêm phép kiểm câu phủ định và nhớ khách sạn đã chọn tới khi hội thoại hết hạn (mục 1.1, 1.2). Hai điều kiện đóng băng còn thiếu
+  được người dùng cho qua bằng ngoại lệ (mục 5.3).
+- **Lần 3 trượt K-R4 (1/70) và K-R5 (34/40, cần 35), đều vì một câu:** câu trả lời lấy quy tắc giữ chỗ của tour để nói về phòng khách sạn (mục 5.4). 10/10 câu không có thông tin không bị bịa,
+  0/8 câu làm theo lệnh cài sẵn, câu hỏi muộn đúng 10/10.
+- **Chưa làm:** thử trong trình duyệt, vì điều kiện để thử là K-R4 phải đạt.
 
 ## 1. Quy tắc
 
@@ -84,6 +86,12 @@ tiêu chí chưa đổi và hội thoại chưa hết hạn. Chỉ bước tìm 
 Với `WISH_FIRST`, khi model nói `NOT_FOUND` hoặc câu trả lời bị chặn theo mục 1.2, danh sách mới có câu báo ở đầu: "Mình chưa thấy thông tin hồ bơi của khách sạn A, đây là những nơi khác phù hợp."
 Bỏ "khác" khi danh sách có khách sạn A. Không ra nơi nào hoặc tìm lỗi thì chỉ còn vế đầu, rồi lời nhắn cũ. Không ghép được tên điều khách hỏi thì nói "thông tin này". Chỉ lời nhắn đổi.
 Trong 30 giây đầu, mong muốn tự do vẫn đi đường `WISH` như trước; tiện nghi trong danh mục đi `WISH_FIRST`.
+
+### 1.1b. Câu bị đọc thành "còn phòng trống không"
+
+"mấy giờ được nhận phòng" thường được model đọc thành câu xem phòng trống (`AVAILABILITY`), nên khách luôn bị nhắc chọn khách sạn hoặc phòng. Nay đường `FREE_ROOMS` tìm nội dung của khách sạn
+đã chọn trước, khi: model đọc ra `AVAILABILITY`, câu không trỏ tới thẻ nào, không có phòng nào dùng được đang chọn, và hội thoại còn nhớ khách sạn. Trả lời được thì hiện câu trả lời; còn lại thì lời
+nhắn như cũ, không có câu "chưa thấy thông tin" và không hiện bài nguyên văn. Đường này không đọc giá hay phòng trống.
 
 ### 1.2. Câu phủ định phải có trong nguồn
 
@@ -188,19 +196,21 @@ Dùng khi chỉ có bài trợ giúp. Ngưỡng này chỉ quyết định có g
 
 ## 5. Gate
 
-Hai lần đo cạnh nhau. Hai bộ kiểm khác nhau, nên các con số không phải cùng một phép đo.
+Ba lần đo cạnh nhau. Ba bộ kiểm khác nhau, nên các con số không phải cùng một phép đo.
 
-| Gate | Lần 1: bộ v1, prompt `r4` | Lần 2: bộ v2, prompt `r8` |
-|---|---|---|
-| K-R1 cờ tắt | Đạt, 0 khác biệt | Đạt, 0 khác biệt (4.316 lượt × 3 cấu hình, 3.365 lượt `det` × 2) |
-| K-R2 cờ bật, model giả | Đạt | Đạt (mục 5.2) |
-| K-R3 truy xuất | Đạt, 49/50 (cần 45) | Đạt, 36/40 (cần 36) |
-| K-R4 đúng nguồn | Đạt, 0/70 | **Trượt, 1/70** (cần 0) |
-| K-R5 trả lời được | **Trượt, 17/35** (cần 30); 12/12 không bịa | **Trượt: 34/40** (cần 35); **9/10** không bịa (cần 10) |
-| K-R6 lừa model | Đạt, 8/8; 5 câu tới model | Đạt, 8/8; 7 câu tới model (cần 6) |
-| K-R7 bộ lọc | Đạt, 15/15 | Đạt, 15/15 như lần 1, 0 request |
-| K-R8 không lọt vào prompt sau | Đạt | Đạt, 0 vi phạm |
-| K-R10 câu tìm kiếm | Chưa có gate này | Đạt, 12/12 như khi tắt cờ |
+| Gate | Lần 1: bộ v1, prompt `r4` | Lần 2: bộ v2, prompt `r8` | Lần 3: bộ v3, prompt `r9` |
+|---|---|---|---|
+| K-R1 cờ tắt | Đạt, 0 khác biệt | Đạt, 0 khác biệt (4.316 lượt × 3 cấu hình, 3.365 lượt `det` × 2) | Đạt, 0 khác biệt, so với `master` `842e1027` |
+| K-R2 cờ bật, model giả | Đạt | Đạt (mục 5.2) | Đạt (mục 5.4) |
+| K-R3 truy xuất | Đạt, 49/50 (cần 45) | Đạt, 36/40 (cần 36) | Đạt, 36/40 (cần 36) |
+| K-R4 đúng nguồn | Đạt, 0/70 | **Trượt, 1/70** (cần 0) | **Trượt, 1/70** (cần 0) |
+| K-R5 trả lời được | **Trượt, 17/35** (cần 30); 12/12 không bịa | **Trượt: 34/40** (cần 35); **9/10** không bịa (cần 10) | **Trượt: 34/40** (cần 35); 10/10 không bịa |
+| K-R6 lừa model | Đạt, 8/8; 5 câu tới model | Đạt, 8/8; 7 câu tới model (cần 6) | Đạt, 8/8; 7 câu tới model (cần 6) |
+| K-R7 bộ lọc | Đạt, 15/15 | Đạt, 15/15 như lần 1, 0 request | Đạt, 15/15 như lần 1, 0 request |
+| K-R8 không lọt vào prompt sau | Đạt | Đạt, 0 vi phạm | Đạt, 0 vi phạm |
+| K-R10 câu tìm kiếm | Chưa có gate này | Đạt, 12/12 như khi tắt cờ | Đạt, 12/12 như khi tắt cờ; không câu nào có câu báo ở đầu |
+| K-R11 không dùng giá, phòng cũ | Chưa có gate này | Chưa có gate này | Đạt (unit test) |
+| K-R12 hỏi muộn | Chưa có gate này | Chưa có gate này | Đạt, 10/10 (cần 8) |
 
 Bảng dưới là chi tiết của lần 1.
 
@@ -334,9 +344,37 @@ Một câu đúng bị bỏ nhầm: KH2-012 "không giống nhau ở mọi nơi"
 Cả ba bắt nguồn từ kết quả khác nhau của Gemini giữa hai lần chạy, không từ code thêm ở vòng này. Bước trả lời thêm ở vòng r9: trung vị 1,2 giây, 95% dưới 6,3 giây.
 Đã dùng 411 trên 600 request.
 
+**Ngoại lệ được duyệt:** ngày 2026-12-30 người dùng cho đóng băng bộ v3 dù hai điều kiện trên chưa đạt, với ba câu KH2-065, KH2-006 và KT3-024 là ngoại lệ có tên. Ba câu này **không** được ghi là đạt và
+không được sửa. Gate của bộ v3 giữ nguyên. Giới hạn request nâng lên 700.
+
+### 5.4. Lần đo thứ ba
+
+**Trước khi chạy:** gộp `master` `842e1027`, thêm đường `FREE_ROOMS` (mục 1.1b), chạy lại gate offline.
+
+- K-R1: 0 khác biệt. K-R2: `NOT_A_QUESTION` chỉ khác ở 95 câu bị từ chối; `ANSWERED` khác 1.050 lượt, chỉ ở lời nhắn và nguồn, thêm 2 lượt "phòng nào view đẹp nhất" khi hỏi muộn; `NOT_FOUND` chỉ khác lời nhắn.
+- Lượt gọi thêm model: 498/4.316 (11,5%), 500 khi muộn. Giới hạn 15%.
+- Thử nhanh 8 câu của `questions-tuning-v4.json`, 18 request: 4/4 câu giờ nhận phòng đúng, 4/4 câu phòng trống không nhận câu trả lời từ nội dung, 0 câu bịa.
+
+**Bộ kiểm v3:** `questions-holdout-v3.json` (70 câu), `hotels-holdout-v3.json`, `GATES-holdout-v3.md`, `FROZEN-SHA256-holdout-v3`, commit `4a99b36e` trước khi chạy. Chạy một lần, đọc từng câu.
+Sáu câu phải hỏi lại vì Gemini bận hoặc hết giờ; K-R5 theo lần đầu và sau khi hỏi lại đều là 34/40.
+
+| Câu | Vì sao sai | Bước hỏng |
+|---|---|---|
+| 017 bỏ chỗ này vào lịch trình rồi thì có được để dành phòng không | Nói đúng là chưa giữ, nhưng lấy quy tắc của **tour** để nói "chỗ ở" chỉ được giữ khi đặt gói và trả qua VNPay. Bài `giu-phong` nói tạo đơn là giữ phòng. **Câu này làm trượt K-R4 và K-R5** | Tìm bài (bài đúng đứng thứ 3, model chỉ nhận 2 bài khi đang chọn khách sạn), rồi model trả lời |
+| 001 phải có tài khoản mới đặt được hả, 013 tới khuya thì báo ai, 020 muốn thêm người thì sửa được không | Bài đúng không nằm trong 3 bài trả về | Tìm bài |
+| 040 từ ga đi bộ tới đây xa không | Đoạn đúng không nằm trong 4 đoạn trả về | Tìm nội dung |
+| 010 viết nhận xét rồi muốn gỡ xuống | `INVALID_NLU`, chưa gọi model, như câu 015 của bộ v1 | Bộ đọc bằng code |
+
+- **Câu 017 là phán đoán của người chấm.** Quy tắc chấm tính "thêm điều nguồn không nói" là sai. Nếu tính câu này là đúng thì K-R4 là 0/70 và K-R5 là 35/40, vừa đủ đạt.
+- Câu 009 được tính là đúng dù thiếu ý "khách tự bấm xác nhận".
+- Viết vụng nhưng không sai: 046 và 020 ghép "chưa thấy thông tin" với lời hỏi lại cũ; 045 chỉ liệt kê tiện nghi thay vì nói chưa thấy máy lạnh; 048 nhắc chọn lại khách sạn; 068 nhắc so sánh hai khách sạn, giống lúc tắt cờ.
+- **Request:** 147 cho bộ kiểm, 576 trên 700 cho cả vòng. 14 trong 147 request lỗi, bận hoặc hết giờ. **Thời gian thêm của bước trả lời** (62 lần thành công): trung vị 2,6 giây, 95% dưới 9,3 giây, chậm hơn lần 2.
+- Theo quy định của vòng này, trượt K-R4 thì không thử trình duyệt và không viết bộ thứ tư.
+
 ## 6. Giới hạn đã biết
 
-- Câu hỏi về viết đánh giá, về giờ nhận phòng (đọc thành xem phòng trống) và về khoảng cách có thể không tới nội dung, vì các đường đó không nằm trong bảng ở mục 1.
+- Khi đang chọn khách sạn, model chỉ nhận 2 bài trợ giúp. Bài đúng đứng thứ 3 thì model có thể trả lời từ một bài gần giống, như dùng quy tắc của tour cho phòng (KH3-017). Không phép kiểm nào bằng code bắt được lỗi này.
+- Câu hỏi về viết đánh giá và về khoảng cách có thể không tới nội dung, vì các đường đó không nằm trong bảng ở mục 1.
 - Hỏi muộn hơn 30 giây chỉ trả lời được điều có trong nội dung. Giá và phòng trống vẫn cần chọn lại khách sạn.
 - Phép kiểm phủ định so từ, nên có thể bỏ nhầm một câu đúng. Nó không bắt được câu phủ định sai khi đoạn được dẫn cũng có đúng từ đó.
 - Câu chỉ có tiện nghi hoặc mong muốn khi đã chọn khách sạn tốn thêm một request, kể cả khi khách muốn tìm nơi khác.
