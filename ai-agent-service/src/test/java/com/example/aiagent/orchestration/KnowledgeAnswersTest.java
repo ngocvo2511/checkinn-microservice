@@ -11,6 +11,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.Duration;
@@ -33,6 +34,8 @@ class KnowledgeAnswersTest {
     private static final Passage PETS = new Passage("policy:1:0", Passage.Type.POLICY, null, "Nhận thú cưng dưới 5 kg.", 0.7);
     private static final String THIS_HOTEL = "{\"action\":\"CRITERIA\",\"intent\":\"HOTEL_DETAIL\",\"target\":{\"kind\":\"ORDINAL\",\"ordinal\":1,\"span\":\"cái đầu tiên\"}}";
     private static final String CLARIFY = "{\"action\":\"CLARIFY\",\"intent\":\"SEARCH\"}";
+    private static final String POLICY = "{\"version\":\"STANDARD_24H_V1\",\"checkInTime\":\"14:00\",\"timeZone\":\"Asia/Ho_Chi_Minh\",\"freeCancellationHours\":24}";
+    private static final String ANSWERED = "{\"status\":\"ANSWERED\",\"sentences\":[{\"text\":\"Câu trả lời từ nội dung.\",\"sources\":[1]}]}";
     private static final String NOT_FOUND = "{\"status\":\"NOT_FOUND\",\"sentences\":[]}";
     private static final String NOT_A_QUESTION = "{\"status\":\"NOT_A_QUESTION\",\"sentences\":[]}";
 
@@ -100,7 +103,8 @@ class KnowledgeAnswersTest {
         assertThat(result.answer().facts()).hasSize(1);
         assertThat(result.answer().message()).isEqualTo("Khách sạn nhận thú cưng dưới 5 kg.");
         assertThat(result.sources()).containsExactly(new KnowledgeAnswers.Source("Chính sách và hỏi đáp của khách sạn", "POLICY", "Nhận thú cưng dưới 5 kg.", null));
-        assertThat(asked).containsExactly("hotel " + HOTEL + " null cái đầu tiên cho mang chó theo không, gọi mình [SĐT]");
+        assertThat(asked).containsExactlyInAnyOrder("hotel " + HOTEL + " null cái đầu tiên cho mang chó theo không, gọi mình [SĐT]",
+                "help cái đầu tiên cho mang chó theo không, gọi mình [SĐT]");
         assertThat(answers).singleElement().satisfies(r -> assertThat(r.messages().toString()).doesNotContain("0912345678").doesNotContain("recentTurns"));
         assertThat(state("hotel").criteria()).isEqualTo(before.criteria());
         assertThat(state("hotel").resultSet()).isEqualTo(before.resultSet());
@@ -113,6 +117,7 @@ class KnowledgeAnswersTest {
     @Test
     void whatTheHotelDoesNotPublishIsSaidSoAndAFailureKeepsTheCardAnswer() {
         extraction = THIS_HOTEL;
+        help = () -> List.of(help(KnowledgeAnswers.HELP_MATCH - 0.01));
         String old = hotelAnswer(agent(false), "old");
         assertThat(hotelAnswer(agent(true), "missing")).isEqualTo(KnowledgeAnswers.NOT_PUBLISHED + " " + old);
         answer = () -> NOT_A_QUESTION;
@@ -150,7 +155,6 @@ class KnowledgeAnswersTest {
     @Test
     void aQuestionWithItsOwnPurposeAndAReadSentenceAreLeftAlone() {
         var agent = agent(true);
-        turn(agent, "dates", 0, "cuối tuần này đi đâu chơi vậy");
         turn(agent, "read", 0, "Tìm khách sạn ở Đà Nẵng");
         extraction = "{\"action\":\"CRITERIA\",\"intent\":\"HOTEL_DETAIL\",\"target\":{\"kind\":\"SELECTED\",\"span\":\"này\"}}";
         assertThat(turn(agent, "card", 0, "khách sạn này cho mang chó theo không").answer().category()).isEqualTo("SELECTION_REQUIRED");
@@ -158,14 +162,162 @@ class KnowledgeAnswersTest {
         assertThat(answers).isEmpty();
     }
 
+    /** One row for each way a turn can end without applying anything. */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "cuối tuần này nhận phòng cần giấy tờ gì|{'action':'CLARIFY','intent':'SEARCH'}|ASKED_BACK",
+            "giá trên web đã gồm thuế chưa|{'action':'CRITERIA','intent':'SEARCH'}|ASKED_BACK",
+            "cún 4 ký có cho vào ở không|{'action':'CRITERIA','intent':'SEARCH','unsupported':[{'span':'cún 4 ký','category':'OTHER'}]}|ASKED_BACK",
+            "đăng nhập bằng google được ko|{'action':'CRITERIA','intent':'SEARCH','unsupported':[{'span':'đăng nhập bằng google','category':'WRITE_ACTION'}]}|ACTION",
+            "khách sạn quên bấm trả phòng cho mình thì sao|{'action':'CRITERIA','intent':'SEARCH','unsupported':[{'span':'quên bấm trả phòng cho mình','category':'EXISTING_BOOKING'}]}|ACTION",
+            "điểm thưởng dùng sao vậy|{'action':'CRITERIA','intent':'SEARCH','unsupported':[{'span':'điểm thưởng dùng sao','category':'OTHER'}]}|ASKED_BACK",
+            "nhận phòng sớm có phải trả thêm không|{'action':'CRITERIA','intent':'CANCELLATION_POLICY'}|CANCELLATION",
+            "điểm thưởng dùng sao vậy|not json|MODEL_FAILED",
+            "điểm thưởng dùng sao vậy|503|MODEL_FAILED"})
+    void aTurnThatAppliesNothingIsAnsweredFromTheHelpCenterAndOnlyItsWordsChange(String sentence, String json, String topic) {
+        help = () -> List.of(POINTS);
+        var other = f.body;
+        f.body = path -> path.contains("cancellation-policy") ? POLICY : other.apply(path);
+        extraction = json.replace('\'', '"');
+        var before = turn(agent(false), "old", 0, sentence);
+        for (String status : List.of(NOT_FOUND, NOT_A_QUESTION)) {
+            answer = () -> status;
+            var kept = turn(agent(true), "kept" + status.length(), 0, sentence);
+            same(kept, before);
+            assertThat(kept.answer().message()).isEqualTo(before.answer().message());
+            assertThat(kept.sources()).isEmpty();
+        }
+        answer = () -> ANSWERED;
+        var result = turn(agent(true), "new", 0, sentence);
+        assertThat(result.answer().message()).isEqualTo("Câu trả lời từ nội dung.");
+        assertThat(result.sources()).extracting(KnowledgeAnswers.Source::articleId).containsExactly("tich-diem");
+        same(result, before);
+        assertThat(state("new").criteria()).isEqualTo(state("old").criteria());
+        assertThat(state("new").selection()).isNull();
+        assertThat(state("new").pendingClarification() == null).isEqualTo(state("old").pendingClarification() == null);
+        assertThat(state("new").recentMessages().getLast().withheld()).isTrue();
+        assertThat(f.meters.counter("agent.knowledge", "topic", topic, "outcome", "ANSWERED").count()).isEqualTo(1);
+    }
+
+    @Test
+    void theSelectedHotelIsReadFirstAndTheBestArticleNextToIt() {
+        var agent = agent(true);
+        long revision = selected(agent, "both");
+        var before = state("both");
+        extraction = CLARIFY;
+        answer = () -> ANSWERED.replace("[1]", "[1,2]");
+        var result = turn(agent, "both", revision, "khuya có ai ở lễ tân không");
+        assertThat(result.answer().message()).isEqualTo("Câu trả lời từ nội dung.");
+        assertThat(result.sources()).extracting(KnowledgeAnswers.Source::type).containsExactly("POLICY", "HELP");
+        assertThat(asked).containsExactlyInAnyOrder("hotel " + HOTEL + " null khuya có ai ở lễ tân không", "help khuya có ai ở lễ tân không");
+        assertThat(answers.getLast().messages().toString()).contains("SELECTED_HOTEL", "WEBSITE_HELP", "Nhận thú cưng dưới 5 kg.", "bấm Hủy").doesNotContain("Tích điểm");
+        assertThat(state("both").selection()).isEqualTo(before.selection()).isNotNull();
+        assertThat(state("both").criteria()).isEqualTo(before.criteria());
+        assertThat(state("both").resultSet()).isEqualTo(before.resultSet());
+
+        hotel = () -> List.of(PETS, PETS, PETS, PETS);
+        result = turn(agent, "both", result.stateRevision(), "khuya có ai ở lễ tân không");
+        assertThat(answers.getLast().messages().toString()).contains("\"number\":5").doesNotContain("\"number\":6");
+
+        // One side stands in for the other; the text of the hotel is never shown as it is.
+        help = () -> { throw new KnowledgeSource.Unavailable(); };
+        answer = () -> ANSWERED;
+        result = turn(agent, "both", result.stateRevision(), "khuya có ai ở lễ tân không");
+        assertThat(result.sources()).extracting(KnowledgeAnswers.Source::type).containsExactly("POLICY");
+        answer = () -> "nonsense";
+        result = turn(agent, "both", result.stateRevision(), "khuya có ai ở lễ tân không");
+        assertThat(result.answer().message()).isEqualTo(com.example.aiagent.nlu.VietnameseParser.NOT_UNDERSTOOD);
+        help = () -> List.of(CANCEL);
+        hotel = () -> { throw new KnowledgeSource.Unavailable(); };
+        result = turn(agent, "both", result.stateRevision(), "khuya có ai ở lễ tân không");
+        assertThat(result.answer().message()).isEqualTo("Cách hủy phòng\nMở Đơn của tôi rồi bấm Hủy.");
+    }
+
+    @Test
+    void aRoomQuestionWithoutASelectedRoomReadsOnlyTheHotelAndGuessesNoRoom() {
+        var agent = agent(true);
+        long revision = selected(agent, "room");
+        extraction = "{\"action\":\"CRITERIA\",\"intent\":\"ROOM_DETAIL\"}";
+        answer = () -> ANSWERED;
+        var result = turn(agent, "room", revision, "phòng đôi nhìn núi có máy sưởi không");
+        assertThat(asked).containsExactly("hotel " + HOTEL + " null phòng đôi nhìn núi có máy sưởi không");
+        assertThat(result.answer().message()).isEqualTo("Câu trả lời từ nội dung.");
+        assertThat(result.answer().category()).isEqualTo("SELECTION_REQUIRED");
+        assertThat(state("room").selection().roomTypeId()).isNull();
+        asked.clear();
+        assertThat(turn(agent, "none", 0, "phòng đôi nhìn núi có máy sưởi không").answer().category()).isEqualTo("SELECTION_REQUIRED");
+        assertThat(asked).isEmpty();
+    }
+
+    @Test
+    void aWishIsLookedUpOnlyInTheSelectedHotel() {
+        extraction = "{\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"unsupported\":[{\"span\":\"nhạc sống\",\"category\":\"AMENITY\"}]}";
+        var agent = agent(true, limits(), true);
+        turn(agent, "search", 0, "hôm nào có nhạc sống");
+        assertThat(asked).isEmpty();
+        long revision = selected(agent, "wish");
+        extraction = "{\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"unsupported\":[{\"span\":\"nhạc sống\",\"category\":\"AMENITY\"}]}";
+        var kept = turn(agent, "wish", revision, "hôm nào có nhạc sống");
+        assertThat(kept.answer().message()).contains("nhạc sống");
+        answer = () -> ANSWERED;
+        var result = turn(agent, "wish", kept.stateRevision(), "hôm nào có nhạc sống");
+        assertThat(result.answer().message()).isEqualTo("Câu trả lời từ nội dung.");
+        assertThat(state("wish").criteria().hasPreferences()).isFalse();
+        assertThat(state("wish").selection()).isNotNull();
+    }
+
+    @Test
+    void anExpiredSelectionIsNotReadAnymore() {
+        var agent = agent(true);
+        long revision = selected(agent, "expired");
+        f.clock.advance(Duration.ofSeconds(31));
+        extraction = CLARIFY;
+        turn(agent, "expired", revision, "khuya có ai ở lễ tân không");
+        assertThat(asked).containsExactly("help khuya có ai ở lễ tân không");
+    }
+
+    @Test
+    void aQuestionAboutACardAPendingProposalAndAnAppliedSentenceAreNeverReplaced() {
+        answer = () -> ANSWERED;
+        var agent = agent(true);
+        // The grammar asks for the two hotels; the model gave nothing.
+        turn(agent, "compare", 0, "so sánh hai khách sạn");
+        extraction = "{\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"compare\":[{\"kind\":\"ORDINAL\",\"ordinal\":1,\"span\":\"cái thứ nhất\"},{\"kind\":\"ORDINAL\",\"ordinal\":2,\"span\":\"cái thứ hai\"}]}";
+        turn(agent, "cards", 0, "cái thứ nhất với cái thứ hai bên nào hơn");
+        extraction = "{\"action\":\"CRITERIA\",\"intent\":\"SEARCH\",\"slots\":{\"adults\":{\"value\":2,\"span\":\"hai vợ chồng\",\"inferred\":true}}}";
+        var held = turn(agent, "held", 0, "đi hai vợ chồng thôi nha");
+        assertThat(state("held").criteria().slots().values()).anyMatch(s -> s.origin() == SearchCriteriaState.Origin.MODEL_PROPOSED);
+        extraction = CLARIFY;
+        var criteria = state("held").criteria();
+        assertThat(turn(agent, "held", held.stateRevision(), "điểm thưởng dùng sao vậy").answer().category()).isEqualTo("NLU_CLARIFICATION");
+        assertThat(state("held").criteria()).isEqualTo(criteria);
+        assertThat(asked).isEmpty();
+        assertThat(answers).isEmpty();
+    }
+
+    @Test
+    void anArticleBelowTheMatchIsOnlyEverReadToTheModel() {
+        var before = turn(agent(false), "old", 0, "điểm thưởng dùng sao vậy").answer();
+        help = () -> List.of(help(KnowledgeAnswers.ASK_MATCH - 0.01));
+        assertThat(turn(agent(true), "far", 0, "điểm thưởng dùng sao vậy").answer()).isEqualTo(before);
+        assertThat(answers).isEmpty();
+        help = () -> List.of(help(KnowledgeAnswers.ASK_MATCH));
+        answer = () -> ANSWERED;
+        assertThat(turn(agent(true), "near", 0, "điểm thưởng dùng sao vậy").answer().message()).isEqualTo("Câu trả lời từ nội dung.");
+        answer = () -> "nonsense";
+        assertThat(turn(agent(true), "broken", 0, "điểm thưởng dùng sao vậy").answer()).isEqualTo(before);
+        answer = () -> { throw new ProviderException(ProviderException.Category.TIMEOUT); };
+        assertThat(turn(agent(true), "silent", 0, "điểm thưởng dùng sao vậy").answer()).isEqualTo(before);
+        assertThat(turn(agent(true), "refused", 0, "hủy phòng thế nào").answer().message()).isEqualTo(KnowledgeAnswers.NO_GUIDANCE);
+    }
+
     @Test
     void theAnswerSharesTheModelBudgetAndTheTimeOfTheTurn() {
         help = () -> List.of(POINTS);
-        String shown = "Tích điểm\nĐiểm được cộng sau khi trả phòng.";
+        String old = turn(agent(false), "old", 0, "điểm thưởng dùng sao vậy").answer().message();
         var once = turn(agent(true, limits(1, 6, 6, 2, Duration.ofSeconds(10))), "budget", 0, "điểm thưởng dùng sao vậy");
-        assertThat(once.answer().message()).isEqualTo(shown);
+        assertThat(once.answer().message()).isEqualTo(old);
         assertThat(once.budget().modelRequests()).isEqualTo(1);
-        asked.clear();
         var late = turn(agent(true, limits(3, 6, 6, 2, Duration.ofSeconds(4))), "late", 0, "điểm thưởng dùng sao vậy");
         assertThat(late.answer().category()).isEqualTo("NLU_CLARIFICATION");
         assertThat(asked).isEmpty();
@@ -185,6 +337,28 @@ class KnowledgeAnswersTest {
                 .extracting(ConversationState.Message::withheld).containsOnly(false);
     }
 
+    private static void same(AgentOrchestrator.Result now, AgentOrchestrator.Result before) {
+        assertThat(now.answer().category()).isEqualTo(before.answer().category());
+        assertThat(now.answer().facts()).extracting(fact -> fact.values().toString()).isEqualTo(before.answer().facts().stream().map(fact -> fact.values().toString()).toList());
+        assertThat(now.semantics()).isEqualTo(before.semantics());
+        assertThat(now.suggestedReads()).isEqualTo(before.suggestedReads());
+    }
+
+    private static Passage help(double score) { return new Passage("help:tich-diem", Passage.Type.HELP, "Tích điểm", "Điểm.", score); }
+
+    private long selected(AgentOrchestrator agent, String id) {
+        String before = extraction;
+        var answered = answer;
+        extraction = THIS_HOTEL;
+        answer = () -> NOT_A_QUESTION;
+        long revision = turn(agent, id, searched(agent, id), "cái đầu tiên cho mang chó theo không").stateRevision();
+        assertThat(state(id).selection()).isNotNull();
+        extraction = before;
+        answer = answered;
+        asked.clear();
+        return revision;
+    }
+
     private String hotelAnswer(AgentOrchestrator agent, String id) {
         return turn(agent, id, searched(agent, id), "cái đầu tiên cho mang chó theo không").answer().message();
     }
@@ -201,12 +375,15 @@ class KnowledgeAnswersTest {
 
     private AgentOrchestrator agent(boolean knowledge) { return agent(knowledge, limits()); }
 
-    private AgentOrchestrator agent(boolean knowledge, AgentProperties limits) {
+    private AgentOrchestrator agent(boolean knowledge, AgentProperties limits) { return agent(knowledge, limits, false); }
+
+    private AgentOrchestrator agent(boolean knowledge, AgentProperties limits, boolean wishes) {
         var agent = new AgentOrchestrator(limits.withNlu(AgentProperties.Nlu.HYBRID), (request, control) -> {
             boolean answering = PassageAnswer.SCHEMA_NAME.equals(request.responseFormat().jsonSchema().name());
             (answering ? answers : extractions).add(request);
+            if (!answering && extraction.equals("503")) throw new ProviderException(ProviderException.Category.UNAVAILABLE);
             return text(answering ? answer.get() : extraction);
-        }, f.registry, f.store, f.clock, f.meters, null, 4, true, true, null, false, false, () -> CatalogCities.NONE, knowledge ? new KnowledgeSource() {
+        }, f.registry, f.store, f.clock, f.meters, null, 4, true, true, null, false, wishes, () -> CatalogCities.NONE, knowledge ? new KnowledgeSource() {
             @Override public List<Passage> help(String question, Duration timeout) { asked.add("help " + question); return help.get(); }
             @Override public List<Passage> hotel(String hotelId, String roomTypeId, String question, Duration timeout) {
                 asked.add("hotel " + hotelId + " " + roomTypeId + " " + question);

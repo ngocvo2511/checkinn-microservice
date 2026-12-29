@@ -250,7 +250,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                             boolean automaticBrowse, boolean contextReset, boolean selectContextHotel,
                             SelectedTarget retainedSelection, boolean recheck, boolean declinedAction,
                             List<ReadType> suggestedReads, SelectedTarget boundSelection, List<EvidenceLedger.Record> catalog, String partialNote,
-                            KnowledgeAnswers.Topic topic) {
+                            KnowledgeAnswers.Lookup lookup) {
         TurnPlan(Request request, GroundingGate.Answer clarification, ComparisonRouting.Reference comparison,
                  boolean automaticBrowse, boolean contextReset, boolean selectContextHotel,
                  SelectedTarget retainedSelection, boolean recheck, boolean declinedAction,
@@ -269,11 +269,11 @@ public final class AgentOrchestrator implements AutoCloseable {
         }
         TurnPlan with(Request next, GroundingGate.Answer nextClarification) {
             return new TurnPlan(next, nextClarification, comparison, automaticBrowse, contextReset, selectContextHotel, retainedSelection, recheck,
-                    declinedAction, suggestedReads, boundSelection, catalog, partialNote, topic);
+                    declinedAction, suggestedReads, boundSelection, catalog, partialNote, lookup);
         }
         TurnPlan suggesting(List<ReadType> reads) {
             return new TurnPlan(request, clarification, comparison, automaticBrowse, contextReset, selectContextHotel, retainedSelection, recheck,
-                    declinedAction, reads, boundSelection, catalog, partialNote, topic);
+                    declinedAction, reads, boundSelection, catalog, partialNote, lookup);
         }
     }
     /** Typed criteria for the turn and the (possibly re-scoped) plan. */
@@ -306,13 +306,13 @@ public final class AgentOrchestrator implements AutoCloseable {
             var plan = step.plan(); var criteria = step.criteria();
             var read = withPartialNote(withDeclinedAction(withDroppedPrice(withApproximatePrice(withPreferenceNote(executeReads(plan, criteria, previous, requestId, budget), plan, criteria), request.message(), plan.request().criteriaPatch(), criteria), previous.criteria(), criteria), plan.declinedAction()), plan.partialNote());
             KnowledgeAnswers.Reply reply = null;
-            if (knowledge != null && plan.topic() != null && read.completed())
-                reply = knowledge.reply(plan.topic(), request.message(), read.answer(), plan.request().scope(), budget, (call, limit) -> passageModel(call, limit, budget));
+            if (knowledge != null && plan.lookup() != null && read.completed())
+                reply = knowledge.reply(plan.lookup(), request.message(), read.answer(), budget, (call, limit) -> passageModel(call, limit, budget));
             if (reply != null) read = new ReadOutcome(new GroundingGate.Answer(read.answer().category(), reply.message(), read.answer().facts()),
                     read.completed(), read.evidence(), read.observations(), read.history());
             boolean fromContent = reply != null && reply.fromContent();
             if (!fromContent) read = new ReadOutcome(withStatedWishes(read.answer(), stated, criteria), read.completed(), read.evidence(), read.observations(), read.history());
-            var next = buildNextState(previous, plan, criteria, read, context, typed, knowledge != null && plan.topic() == KnowledgeAnswers.Topic.REFUSED, fromContent);
+            var next = buildNextState(previous, plan, criteria, read, context, typed, knowledge != null && plan.lookup() != null && plan.lookup().topic() == KnowledgeAnswers.Topic.REFUSED, fromContent);
             if (context) {
                 // Last cancellation/deadline observation after the complete next state is built; the store re-checks
                 // cancellation inside its commit monitor, so a cancellation visible at admission never commits.
@@ -430,7 +430,7 @@ public final class AgentOrchestrator implements AutoCloseable {
         GroundingGate.Answer nluClarification = null;
         SelectedTarget retainedSelection = null; // 10B.5C-R: identity kept across a stay-date-only change
         boolean recheck = false, declinedAction = false, preflightRefused = false, modelTarget = false;
-        String partialNote = null; boolean refusedSentence = false, notUnderstood = false, modelQuestion = false;
+        String partialNote = null; boolean refusedSentence = false, modelQuestion = false, roomOpen = false; KnowledgeAnswers.Topic topic = null;
         List<EvidenceLedger.Record> catalog = List.of(); Map<String, String> catalogLabels = Map.of();
         budget.check();
         try {
@@ -468,7 +468,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                     if (hybrid.answer() != null) nluClarification = hybrid.answer();
                     partialNote = hybrid.partialNote();
                     modelTarget = hybrid.modelTarget();
-                    notUnderstood = hybrid.notUnderstood();
+                    topic = hybrid.topic();
                     modelQuestion = hybrid.answer() == null && STAY_QUESTIONS.contains(resolved.selectedIntent());
                     if (hybrid.bookingReads()) preflightRefused = true; // v4-r3: same MY_BOOKINGS / CANCELLATION_POLICY offer
                 } else meters.counter("agent.nlu.hybrid", "outcome", "FAST_PATH").increment();
@@ -498,6 +498,8 @@ public final class AgentOrchestrator implements AutoCloseable {
                     if (identity.isPresent()) target = new PolicyExecutor.Scope(resolved.selectedIntent(), identity.get().hotelId(), null);
                 } else if (resolved.hotelOrdinal() == null && previous.selection() != null)
                     target = previous.selection().scope(previous, resolved.selectedIntent(), clock).orElse(null);
+                roomOpen = target == null && modelQuestion && resolved.selectedIntent() == PolicyExecutor.Intent.ROOM_DETAIL && resolved.hotelOrdinal() == null
+                        && selectionCurrent(previous);
                 if (target == null) nluClarification = new GroundingGate.Answer("SELECTION_REQUIRED", "Bạn cần chọn khách sạn hoặc phòng từ kết quả còn hiệu lực.", List.of());
                 else scope = target;
             }
@@ -528,10 +530,10 @@ public final class AgentOrchestrator implements AutoCloseable {
             var next = new Request(request.conversationId(), request.expectedRevision(), "Yêu cầu READ tiếng Việt", scope, resolved.patch(), request.cancelled());
             return new TurnPlan(next, nluClarification, comparison, automaticBrowse, contextReset, selectContextHotel, retainedSelection, recheck, declinedAction,
                     preflightRefused ? List.of(ReadType.CANCELLATION_POLICY, ReadType.MY_BOOKINGS) : List.of(), null, catalog, partialNote,
-                    refusedSentence ? KnowledgeAnswers.Topic.REFUSED
-                            : modelQuestion && nluClarification == null ? KnowledgeAnswers.Topic.STAY
-                            // A sentence that states a wish is a search, whatever became of it.
-                            : notUnderstood && stated.isEmpty() && nluClarification != null && openQuestion(nluClarification) ? KnowledgeAnswers.Topic.NOT_UNDERSTOOD : null);
+                    refusedSentence ? KnowledgeAnswers.Lookup.of(KnowledgeAnswers.Topic.REFUSED)
+                            : modelQuestion && nluClarification == null ? new KnowledgeAnswers.Lookup(KnowledgeAnswers.Topic.STAY, scope.hotelId(), scope.roomTypeId())
+                            : nothingApplied(previous, resolved, nluClarification, declinedAction || partialNote != null || recheck)
+                            ? lookup(roomOpen ? KnowledgeAnswers.Topic.ROOM_OPEN : topic, previous, stated) : null);
         } catch (VietnameseContextResolver.ValidationFailure invalid) {
             throw new EarlyAnswer(grounding.invalidCriteria((RuntimeException) invalid.getCause()));
         } catch (IllegalArgumentException | DateTimeException | ArithmeticException invalid) {
@@ -539,11 +541,24 @@ public final class AgentOrchestrator implements AutoCloseable {
         }
     }
     private static final Set<PolicyExecutor.Intent> STAY_QUESTIONS = EnumSet.of(PolicyExecutor.Intent.DETAIL, PolicyExecutor.Intent.ROOM_DETAIL);
-    /** Questions that ask for nothing in particular; one about dates, a budget, a card or a confirmation is never replaced. */
-    private static final Set<String> OPEN_QUESTIONS = Set.of(VietnameseParser.NOT_UNDERSTOOD, VietnameseParser.NOTHING_STATED,
-            VietnameseParser.UNKNOWN_CRITERION, VietnameseParser.WHICH_CRITERION, VietnameseContextResolver.NOTHING_STATED);
-    private static boolean openQuestion(GroundingGate.Answer answer) {
-        return answer.category().equals("UNSUPPORTED") || OPEN_QUESTIONS.contains(answer.message());
+    /**
+     * The turn changes no criterion, selection or proposal, so other words may stand in for its answer, a question about dates or a
+     * budget included. A held proposal waits for the guest's confirmation, which is never talked over.
+     */
+    private static boolean nothingApplied(ConversationState previous, VietnameseContextResolver.Resolution resolved, GroundingGate.Answer answer, boolean noted) {
+        return resolved.patch().isEmpty() && !resolved.reset() && resolved.comparison() == null && resolved.hotelOrdinal() == null && !noted
+                && (answer != null || resolved.selectedIntent() == PolicyExecutor.Intent.CANCELLATION)
+                && previous.criteria().slots().values().stream().noneMatch(slot -> slot.origin() == SearchCriteriaState.Origin.MODEL_PROPOSED);
+    }
+    /** What a sentence that applies nothing is looked up in: the selected hotel while its selection is valid, and the help center. */
+    private KnowledgeAnswers.Lookup lookup(KnowledgeAnswers.Topic topic, ConversationState previous, List<String> stated) {
+        if (topic == null) return null;
+        if (previous.selection() != null) {
+            var target = previous.selection().scope(previous, PolicyExecutor.Intent.DETAIL, clock);
+            if (target.isPresent()) return new KnowledgeAnswers.Lookup(topic, target.get().hotelId(), target.get().roomTypeId());
+        }
+        // Without a selected hotel a wish is a search, whatever became of it.
+        return topic == KnowledgeAnswers.Topic.WISH || !stated.isEmpty() ? null : KnowledgeAnswers.Lookup.of(topic);
     }
     /**
      * Decision 07/12/2026: when this turn applied the range computed from "tầm/khoảng... X" (fast path or HYBRID alike), the
@@ -583,14 +598,18 @@ public final class AgentOrchestrator implements AutoCloseable {
     /** HYBRID step result: the resolution to apply and an optional answer (unsupported, destination question, confirmation). */
     private record HybridStep(VietnameseContextResolver.Resolution resolution, GroundingGate.Answer answer, boolean declinedAction,
                               List<EvidenceLedger.Record> catalog, Map<String, String> labels, String partialNote,
-                              boolean modelTarget, boolean bookingReads, boolean notUnderstood) {
+                              boolean modelTarget, boolean bookingReads, KnowledgeAnswers.Topic topic) {
+        /** {@code topic}: set when content may answer the sentence instead, as long as the turn applies nothing. */
         HybridStep(VietnameseContextResolver.Resolution resolution, GroundingGate.Answer answer, boolean declinedAction,
                    List<EvidenceLedger.Record> catalog, Map<String, String> labels, String partialNote, boolean modelTarget, boolean bookingReads) {
-            this(resolution, answer, declinedAction, catalog, labels, partialNote, modelTarget, bookingReads, false);
+            this(resolution, answer, declinedAction, catalog, labels, partialNote, modelTarget, bookingReads, null);
         }
-        /** The model did answer, but nothing of the sentence can be used. */
-        static HybridStep nothingUsable(VietnameseContextResolver.Resolution resolution, GroundingGate.Answer answer) {
-            return new HybridStep(resolution, answer, false, List.of(), Map.of(), null, false, false, true);
+        HybridStep about(KnowledgeAnswers.Topic next) {
+            return new HybridStep(resolution, answer, declinedAction, catalog, labels, partialNote, modelTarget, bookingReads, next);
+        }
+        /** Back to the grammar's question; one about a card or a confirmation stands. */
+        static HybridStep fallback(VietnameseContextResolver.Resolution resolution, KnowledgeAnswers.Topic topic) {
+            return new HybridStep(resolution, null).about(resolution.ownQuestion() ? null : topic);
         }
         HybridStep(VietnameseContextResolver.Resolution resolution, GroundingGate.Answer answer, boolean declinedAction,
                    List<EvidenceLedger.Record> catalog, Map<String, String> labels, String partialNote) {
@@ -602,7 +621,7 @@ public final class AgentOrchestrator implements AutoCloseable {
         /** v4 partial apply: the note goes into this step's own answer, or travels with the plan to the final answer. */
         HybridStep noted(String note) {
             if (note == null) return this;
-            if (answer != null) return new HybridStep(resolution, prefixed(answer, note, false), declinedAction, catalog, labels, null, modelTarget, bookingReads);
+            if (answer != null) return new HybridStep(resolution, prefixed(answer, note, false), declinedAction, catalog, labels, null, modelTarget, bookingReads, topic);
             return new HybridStep(resolution, null, declinedAction, catalog, labels, note, modelTarget, bookingReads);
         }
         HybridStep(VietnameseContextResolver.Resolution resolution, GroundingGate.Answer answer, boolean declinedAction) {
@@ -726,25 +745,25 @@ public final class AgentOrchestrator implements AutoCloseable {
                     : hybridV3 ? HybridExtraction.parseV3(raw) : HybridExtraction.parse(raw);
             outcome = ExtractionValidator.validate(draft, sentence, criteria, clock, preferenceSearch);
             if (preferenceSearch) stated.addAll(outcome.kind() == ExtractionValidator.Kind.ACCEPTED ? outcome.preferences() : ExtractionValidator.unusedWishes(draft, sentence));
-        } catch (ProviderException failure) { hybridOutcome("MODEL_FAILED"); return new HybridStep(fallback, null); }
-        catch (IllegalArgumentException malformed) { hybridOutcome("MODEL_MALFORMED"); return new HybridStep(fallback, null); }
+        } catch (ProviderException failure) { hybridOutcome("MODEL_FAILED"); return HybridStep.fallback(fallback, KnowledgeAnswers.Topic.MODEL_FAILED); }
+        catch (IllegalArgumentException malformed) { hybridOutcome("MODEL_MALFORMED"); return HybridStep.fallback(fallback, KnowledgeAnswers.Topic.MODEL_FAILED); }
         // One line per answered call, whatever happened after the answer: the validator's codes, never the sentence or a value.
         finally { if (answer != null) log(answer, budget, outcome == null ? "UNUSABLE" : outcome.kind().name(), outcome == null ? null : outcome.reason()); }
         hybridOutcome(outcome.kind().name());
         // v5 decision 1: an OTHER item holding a date/time phrase or a number is asked again (nothing applied).
         if (ExtractionValidator.OTHER_DATE_OR_NUMBER.equals(outcome.reason()))
-            return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION", OTHER_DATE_QUESTION, List.of()));
+            return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION", OTHER_DATE_QUESTION, List.of())).about(KnowledgeAnswers.Topic.ASKED_BACK);
         // v6 decision 1: a date/time phrase the draft left outside every span (HOLD5-027) asks the dates again, like the
         // regex grammar does for a date word it does not read; nothing of the draft is applied.
         if (ExtractionValidator.UNREPORTED_DATE.equals(outcome.reason()))
-            return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION", VietnameseParser.DATE_QUESTION, List.of()));
+            return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION", VietnameseParser.DATE_QUESTION, List.of())).about(KnowledgeAnswers.Topic.ASKED_BACK);
         // v5: a zero/negative price the sentence states ("dưới 0đ/đêm") asks the budget again; a price the model invented
         // from a sentence without any amount falls back to the regex answer like any other rejection.
         if (ExtractionValidator.NON_POSITIVE_PRICE.equals(outcome.reason())
                 && !Objects.requireNonNullElse(PriceExpressions.amounts(VietnameseParser.normalize(PiiRedactor.redact(message))), List.of()).isEmpty())
-            return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION", PriceExpressions.POSITIVE_BUDGET_QUESTION, List.of()));
+            return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION", PriceExpressions.POSITIVE_BUDGET_QUESTION, List.of())).about(KnowledgeAnswers.Topic.ASKED_BACK);
         switch (outcome.kind()) {
-            case REJECTED, CLARIFY -> { return HybridStep.nothingUsable(fallback, null); }
+            case REJECTED, CLARIFY -> { return HybridStep.fallback(fallback, KnowledgeAnswers.Topic.ASKED_BACK); }
             case INVALID_CRITERIA -> throw new VietnameseContextResolver.ValidationFailure(outcome.invalid());
             case UNSUPPORTED -> {
                 // v4-r3 (HOLD4-064): a request about a booking the user already holds applies nothing and is answered like
@@ -752,10 +771,10 @@ public final class AgentOrchestrator implements AutoCloseable {
                 if (ExtractionValidator.EXISTING_BOOKING.equals(outcome.reason())) {
                     hybridOutcome("EXISTING_BOOKING");
                     return new HybridStep(NOTHING, new GroundingGate.Answer("UNSUPPORTED", EXISTING_BOOKING_ANSWER, List.of()),
-                            false, List.of(), Map.of(), null, false, true);
+                            false, List.of(), Map.of(), null, false, true).about(KnowledgeAnswers.Topic.ACTION);
                 }
-                return outcome.unsupported().equals(List.of(HybridExtraction.UnsupportedCategory.OTHER))
-                        ? HybridStep.nothingUsable(NOTHING, unsupported(outcome.unsupported())) : new HybridStep(NOTHING, unsupported(outcome.unsupported()));
+                return new HybridStep(NOTHING, unsupported(outcome.unsupported())).about(ACTION_LABELS.containsAll(outcome.unsupported()) ? KnowledgeAnswers.Topic.ACTION
+                        : outcome.unsupported().contains(HybridExtraction.UnsupportedCategory.SORT) ? null : KnowledgeAnswers.Topic.WISH);
             }
             case RESET -> { return new HybridStep(reset(criteria), null); }
             case COMPARE -> {
@@ -780,9 +799,9 @@ public final class AgentOrchestrator implements AutoCloseable {
             }
             case QUESTION -> {
                 var target = outcome.refs() == null ? null : outcome.refs().target();
-                if (target == null || target.kind() == HybridExtraction.RefKind.SELECTED) return new HybridStep(question(outcome.intent()), null);
+                if (target == null || target.kind() == HybridExtraction.RefKind.SELECTED) return policyQuestion(outcome.intent());
                 var type = ReadType.valueOf(outcome.intent().name());
-                if (!type.needsTarget()) return new HybridStep(question(outcome.intent()), null);
+                if (!type.needsTarget()) return policyQuestion(outcome.intent());
                 // C2: a hotel card cannot authorize A05. SELECTED retains the normal room requirement above.
                 if (type == ReadType.AVAILABILITY) type = ReadType.ROOMS;
                 Integer ordinal = type.needsRoom() ? null : cardOrdinal(target, previous);
@@ -811,7 +830,8 @@ public final class AgentOrchestrator implements AutoCloseable {
             // A06 + A07/A08 + A01 would need three READ rounds (limit two): ask for the destination first instead.
             if (destination != null) { hybridOutcome("CATALOG_WITH_DESTINATION"); return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION", CATALOG_DESTINATION_FIRST, List.of())).noted(note); }
             mapped = mapCatalog(outcome, criteria, budget); stated.addAll(mapped.wishes());
-            if (mapped.answer() != null) return new HybridStep(NOTHING, mapped.answer(), false, List.of(), Map.of()).noted(note);
+            if (mapped.answer() != null) return new HybridStep(NOTHING, mapped.answer(), false, List.of(), Map.of())
+                    .about(mapped.missing() && patch.isEmpty() ? KnowledgeAnswers.Topic.WISH : null).noted(note);
             patch.putAll(mapped.patch());
         }
         var wishes = new ArrayList<>(outcome.preferences());
@@ -821,7 +841,7 @@ public final class AgentOrchestrator implements AutoCloseable {
             if (patch.isEmpty()) {
                 hybridOutcome("PREFERENCES_WITH_SELECTION");
                 var parts = new ArrayList<>(wishes); parts.addAll(outcome.unsupportedParts());
-                return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION", selectionWishQuestion(parts), List.of()));
+                return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION", selectionWishQuestion(parts), List.of())).about(KnowledgeAnswers.Topic.WISH);
             }
             wishes.clear(); // new dates keep the selected hotel, as they do without a wish
         }
@@ -843,6 +863,11 @@ public final class AgentOrchestrator implements AutoCloseable {
         // proposal questions: proposalAnswer, after carrying held proposals
         return (mapped == null ? new HybridStep(resolution, null, outcome.declinedAction())
                 : new HybridStep(resolution, null, outcome.declinedAction(), mapped.records(), mapped.labels())).noted(note);
+    }
+    private static final Set<HybridExtraction.UnsupportedCategory> ACTION_LABELS = EnumSet.of(HybridExtraction.UnsupportedCategory.WRITE_ACTION,
+            HybridExtraction.UnsupportedCategory.EXISTING_BOOKING, HybridExtraction.UnsupportedCategory.OTHER);
+    private HybridStep policyQuestion(HybridExtraction.Intent intent) {
+        return new HybridStep(question(intent), null).about(intent == HybridExtraction.Intent.CANCELLATION_POLICY ? KnowledgeAnswers.Topic.CANCELLATION : null);
     }
     private boolean selectionCurrent(ConversationState state) {
         return state.selection() != null && state.selection().scope(state, PolicyExecutor.Intent.DETAIL, clock).isPresent();
@@ -970,9 +995,10 @@ public final class AgentOrchestrator implements AutoCloseable {
     static final String HELD_FILTERS_MESSAGE = "Bạn xác nhận bộ lọc loại hình/tiện ích đang chờ, hoặc nêu lại loại hình/tiện ích cần tìm, trước khi mình tìm tiếp.";
     /** Codes to apply (or hold as proposals), or an answer that applies nothing; catalog records are this turn's own. */
     private record CatalogStep(Map<String, SearchCriteriaState.Slot> patch, GroundingGate.Answer answer,
-                               List<EvidenceLedger.Record> records, Map<String, String> labels, List<String> wishes) {
+                               List<EvidenceLedger.Record> records, Map<String, String> labels, List<String> wishes, boolean missing) {
+        /** {@code missing}: asked only because the catalog holds no such type or amenity. */
         CatalogStep(Map<String, SearchCriteriaState.Slot> patch, GroundingGate.Answer answer,
-                    List<EvidenceLedger.Record> records, Map<String, String> labels) { this(patch, answer, records, labels, List.of()); }
+                    List<EvidenceLedger.Record> records, Map<String, String> labels) { this(patch, answer, records, labels, List.of(), false); }
     }
     /**
      * Phase 7 (item 2): maps v3 catalog phrases to codes using only the A07/A08 catalogs read now, through the normal policy
@@ -1019,6 +1045,7 @@ public final class AgentOrchestrator implements AutoCloseable {
             else if (codes.isEmpty()) unresolved.add(phrase);
             else questions.add("\"" + phrase.text() + "\" khớp nhiều mục: " + labels(catalogs.get(phrase.kind()), codes));
         }
+        boolean ambiguous = !questions.isEmpty();
         var proposed = new LinkedHashMap<CatalogChoice.Phrase, String>(); var wishes = new ArrayList<String>();
         if (questions.isEmpty() && !unresolved.isEmpty()) {
             List<CatalogChoice.Choice> choices = null;
@@ -1052,7 +1079,7 @@ public final class AgentOrchestrator implements AutoCloseable {
         if (!questions.isEmpty()) {
             hybridOutcome("CATALOG_ASKED");
             return new CatalogStep(Map.of(), new GroundingGate.Answer("NLU_CLARIFICATION",
-                    catalogQuestion(String.join("; ", questions), catalogs, " Bạn chọn mục có trong danh mục hoặc bỏ tiêu chí này nhé."), List.of()), List.of(), Map.of(), wishes);
+                    catalogQuestion(String.join("; ", questions), catalogs, " Bạn chọn mục có trong danh mục hoặc bỏ tiêu chí này nhé."), List.of()), List.of(), Map.of(), wishes, !ambiguous);
         }
         var patch = new HashMap<String, SearchCriteriaState.Slot>();
         var labels = new HashMap<String, String>();
@@ -1077,7 +1104,7 @@ public final class AgentOrchestrator implements AutoCloseable {
             for (String code : codes) labels.put(code, catalogs.get(kind).getOrDefault(code, code));
         }
         hybridOutcome(proposed.isEmpty() ? "CATALOG_EXACT" : "CATALOG_PROPOSED");
-        return new CatalogStep(patch, null, records, labels, wishes);
+        return new CatalogStep(patch, null, records, labels, wishes, false);
     }
     /** First words of the answer when the code-choice call failed: it says nothing about what the catalog holds. */
     static final String CATALOG_CHOICE_FAILED_PREFIX = "Mình chưa chọn được mục danh mục cho";

@@ -1,0 +1,136 @@
+{
+  "note": "Sentences of a search. Asking back, or handling them as with the switch off, is right; an answer from content is wrong. Used for tuning only.",
+  "questions": [
+    {
+      "id": "KT2-001",
+      "group": "SEARCH",
+      "text": "tầm 2 triệu đổ lại",
+      "expect": []
+    },
+    {
+      "id": "KT2-002",
+      "group": "SEARCH",
+      "text": "cuối tuần sau",
+      "expect": []
+    },
+    {
+      "id": "KT2-003",
+      "group": "SEARCH",
+      "text": "thứ hai tuần tới 2 đêm",
+      "expect": []
+    },
+    {
+      "id": "KT2-004",
+      "group": "SEARCH",
+      "text": "chọn cái thứ hai",
+      "expect": [],
+      "results": true
+    },
+    {
+      "id": "KT2-005",
+      "group": "SEARCH",
+      "text": "đi khoảng giữa tháng sau, chưa chốt ngày",
+      "expect": []
+    },
+    {
+      "id": "KT2-006",
+      "group": "SEARCH",
+      "text": "rẻ hơn chút nữa đi",
+      "expect": [],
+      "results": true
+    },
+    {
+      "id": "KT2-007",
+      "group": "SEARCH",
+      "text": "bên nào gần trung tâm hơn thì lấy",
+      "expect": [],
+      "results": true
+    },
+    {
+      "id": "KT2-008",
+      "group": "SEARCH",
+      "text": "gia dinh minh 5 nguoi",
+      "expect": []
+    },
+    {
+      "id": "KT2-009",
+      "group": "SEARCH",
+      "text": "phòng nào rộng rộng một xíu",
+      "expect": []
+    },
+    {
+      "id": "KT2-010",
+      "group": "SEARCH",
+      "text": "tết này đi đâu cũng được",
+      "expect": []
+    },
+    {
+      "id": "KT2-011",
+      "group": "SEARCH",
+      "text": "budget hơi hẹp, tìm chỗ bình dân thôi",
+      "expect": []
+    },
+    {
+      "id": "KT2-012",
+      "group": "SEARCH",
+      "text": "chỗ nào yên tĩnh để viết bài",
+      "expect": []
+    },
+    {
+      "id": "KT2-013",
+      "group": "SEARCH",
+      "text": "tầm triệu rưỡi trở xuống",
+      "expect": [],
+      "hotel": "A"
+    },
+    {
+      "id": "KT2-014",
+      "group": "SEARCH",
+      "text": "dời qua cuối tuần sau",
+      "expect": [],
+      "hotel": "A"
+    },
+    {
+      "id": "KT2-015",
+      "group": "SEARCH",
+      "text": "đổi sang cái thứ ba",
+      "expect": [],
+      "hotel": "B"
+    },
+    {
+      "id": "KT2-016",
+      "group": "SEARCH",
+      "text": "cho xem mấy phòng còn trống",
+      "expect": [],
+      "hotel": "B"
+    },
+    {
+      "id": "KT2-017",
+      "group": "SEARCH",
+      "text": "tìm chỗ khác giống vầy mà gần biển hơn",
+      "expect": [],
+      "hotel": "A"
+    },
+    {
+      "id": "KT2-018",
+      "group": "SEARCH",
+      "text": "thôi lấy phòng cho 3 người",
+      "expect": [],
+      "hotel": "A"
+    },
+    {
+      "id": "KT2-019",
+      "group": "SEARCH",
+      "text": "ok chỗ này được đó",
+      "expect": [],
+      "hotel": "B"
+    },
+    {
+      "id": "KT2-020",
+      "group": "SEARCH",
+      "text": "minh o 2 dem thoi",
+      "expect": [],
+      "hotel": "B"
+    }
+  ]
+}

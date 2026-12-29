@@ -13,7 +13,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.function.Supplier;
 
 /**
  * Replaces the words of a finished answer with content of the help center or of the hotel just read. Only the words: status, facts,
@@ -26,8 +32,24 @@ final class KnowledgeAnswers {
         REFUSED,
         /** The model read a question about a hotel or room that code verified and that this turn read. */
         STAY,
-        /** Nothing was understood and nothing was applied. */
-        NOT_UNDERSTOOD
+        // The rest applied nothing. The answer of the turn stands unless the content answers the sentence.
+        /** Asked back for a budget, a date, a number or a clearer sentence. */
+        ASKED_BACK,
+        /** The model read an action, a booking the guest already has, or something else that is no search. */
+        ACTION,
+        /** The model read a question about the cancellation policy; its card stays. */
+        CANCELLATION,
+        /** The extraction call failed or gave no usable JSON. */
+        MODEL_FAILED,
+        /** A question about a room while only a hotel is selected: its own passages, and no room is guessed. */
+        ROOM_OPEN,
+        /** Only wishes, or a type the catalog lacks, while a hotel is selected. */
+        WISH
+    }
+
+    /** {@code hotelId}: the hotel whose selection code verified in this turn, or null; {@code roomTypeId}: only a room selected with it. */
+    record Lookup(Topic topic, String hotelId, String roomTypeId) {
+        static Lookup of(Topic topic) { return new Lookup(topic, null, null); }
     }
 
     /** {@code excerpt}: absent when the answer already is that text. {@code articleId}: only for a help article. */
@@ -46,8 +68,11 @@ final class KnowledgeAnswers {
     static final String BUTTONS_REMINDER = "Để an toàn, mình không đặt, hủy hay thanh toán qua tin nhắn. Bạn dùng nút bên dưới để tiếp tục.";
     static final String NO_GUIDANCE = "Mình chưa có hướng dẫn cho câu này.";
     static final String NOT_PUBLISHED = "Mình chưa thấy thông tin khách sạn công bố về điều này.";
-    /** Below this score the best help passage is about something else. */
+    /** From this score a help article may be shown as it is written. */
     static final double HELP_MATCH = 0.55;
+    /** From this score the model is asked whether a help article answers the sentence, when there is nothing else to read. */
+    static final double ASK_MATCH = 0.40;
+    private static final int MAX_PASSAGES = 5;
 
     private static final Logger LOG = LoggerFactory.getLogger(KnowledgeAnswers.class);
     private static final Duration PASSAGE_TIMEOUT = Duration.ofMillis(2500);
@@ -63,26 +88,26 @@ final class KnowledgeAnswers {
     KnowledgeAnswers(KnowledgeSource source, MeterRegistry meters) { this.source = source; this.meters = meters; }
 
     /** Null: the finished answer stays. */
-    Reply reply(Topic topic, String sentence, GroundingGate.Answer finished, PolicyExecutor.Scope scope, TurnBudget budget, ModelCall model) {
-        if (topic == Topic.STAY && !finished.category().equals("GROUNDED")) return null;
+    Reply reply(Lookup lookup, String sentence, GroundingGate.Answer finished, TurnBudget budget, ModelCall model) {
+        Topic topic = lookup.topic();
+        if ((topic == Topic.STAY || topic == Topic.CANCELLATION) && !finished.category().equals("GROUNDED")) return null;
         String question = question(sentence);
         if (question.codePointCount(0, question.length()) < 2) return null;
-        List<Passage> passages;
-        try {
-            Duration left = left(budget);
-            if (left.compareTo(topic == Topic.REFUSED ? Duration.ofMillis(500) : MIN_MODEL_TIME) < 0) return done(budget, topic, "TURN_TIMEOUT", List.of(), null);
-            Duration timeout = left.compareTo(PASSAGE_TIMEOUT) < 0 ? left : PASSAGE_TIMEOUT;
-            passages = topic == Topic.STAY ? source.hotel(scope.hotelId(), scope.roomTypeId(), question, timeout) : source.help(question, timeout);
-        } catch (KnowledgeSource.Unavailable | IllegalArgumentException unavailable) { return done(budget, topic, "PASSAGES_UNAVAILABLE", List.of(), null); }
+        if (topic != Topic.REFUSED && !budget.modelLeft()) return done(budget, topic, "MODEL_BUDGET", List.of(), null);
+        Duration left = left(budget);
+        if (left.compareTo(topic == Topic.REFUSED ? Duration.ofMillis(500) : MIN_MODEL_TIME) < 0) return done(budget, topic, "TURN_TIMEOUT", List.of(), null);
+        Found found = find(lookup, question, left.compareTo(PASSAGE_TIMEOUT) < 0 ? left : PASSAGE_TIMEOUT);
         budget.check();
-        boolean match = !passages.isEmpty() && (topic == Topic.STAY || passages.getFirst().score() >= HELP_MATCH);
-        if (topic == Topic.REFUSED) return match ? done(budget, topic, "SHOWN", passages, verbatim(passages.getFirst(), "\n\n" + BUTTONS_REMINDER))
+        if (found == null) return done(budget, topic, "PASSAGES_UNAVAILABLE", List.of(), null);
+        var passages = found.passages();
+        Passage article = passages.stream().filter(p -> p.type() == Passage.Type.HELP && p.score() >= HELP_MATCH).findFirst().orElse(null);
+        if (topic == Topic.REFUSED) return article != null ? done(budget, topic, "SHOWN", passages, verbatim(article, "\n\n" + BUTTONS_REMINDER))
                 : done(budget, topic, "NO_MATCH", passages, new Reply(NO_GUIDANCE, List.of(), false));
-        if (!match) return done(budget, topic, "NO_MATCH", passages, null);
+        if (!found.ofHotel() && (passages.isEmpty() || passages.getFirst().score() < ASK_MATCH)) return done(budget, topic, "NO_MATCH", passages, null);
         PassageAnswer answer;
         String failure;
         try {
-            Duration left = left(budget);
+            left = left(budget);
             if (left.compareTo(MIN_MODEL_TIME) < 0) throw new TurnBudget.Stop("TURN_TIMEOUT");
             budget.reserveModel();
             var response = model.answer(PassageAnswer.request(sentence, passages), left);
@@ -95,13 +120,44 @@ final class KnowledgeAnswers {
             if (stop.category().equals("CANCELLED")) throw stop;
             answer = null; failure = stop.category();
         }
-        if (answer == null) return done(budget, topic, failure, passages, topic == Topic.STAY ? null : verbatim(passages.getFirst(), ""));
+        if (answer == null) return done(budget, topic, failure, passages, article == null ? null : verbatim(article, ""));
         return done(budget, topic, answer.status().name(), passages, switch (answer.status()) {
             case ANSWERED -> new Reply(answer.text(), answer.sentences().stream().flatMap(s -> s.sources().stream()).distinct()
                     .map(n -> cited(passages.get(n - 1))).toList(), true);
-            case NOT_FOUND -> topic == Topic.STAY ? new Reply(NOT_PUBLISHED + " " + finished.message(), List.of(), false) : null;
+            case NOT_FOUND -> topic == Topic.STAY && found.ofHotel() ? new Reply(NOT_PUBLISHED + " " + finished.message(), List.of(), false) : null;
             case NOT_A_QUESTION -> null;
         });
+    }
+
+    /** {@code ofHotel}: at least one passage is content of the hotel. */
+    private record Found(List<Passage> passages, boolean ofHotel) {}
+
+    /** The passages of the hotel first, then the best help article; one side stands in when the other fails. Null: nothing could be read. */
+    private Found find(Lookup lookup, String question, Duration timeout) {
+        if (lookup.hotelId() == null) {
+            var help = read(() -> source.help(question, timeout));
+            return help == null ? null : new Found(help, false);
+        }
+        if (lookup.topic() == Topic.ROOM_OPEN) {
+            var hotel = read(() -> source.hotel(lookup.hotelId(), null, question, timeout));
+            return hotel == null ? null : new Found(hotel, !hotel.isEmpty());
+        }
+        var helpRead = new FutureTask<>(() -> read(() -> source.help(question, timeout)));
+        Thread.ofVirtual().name("agent-help-passages").start(helpRead);
+        var hotel = read(() -> source.hotel(lookup.hotelId(), lookup.roomTypeId(), question, timeout));
+        List<Passage> help;
+        try { help = helpRead.get(timeout.toMillis(), TimeUnit.MILLISECONDS); }
+        catch (InterruptedException stop) { helpRead.cancel(true); Thread.currentThread().interrupt(); throw new TurnBudget.Stop("CANCELLED"); }
+        catch (ExecutionException | TimeoutException failed) { helpRead.cancel(true); help = null; }
+        if (hotel == null && help == null) return null;
+        if (hotel == null || hotel.isEmpty()) return new Found(help == null ? List.of() : help, false);
+        var both = new ArrayList<>(hotel.subList(0, Math.min(hotel.size(), MAX_PASSAGES - 1)));
+        if (help != null && !help.isEmpty()) both.add(help.getFirst());
+        return new Found(List.copyOf(both), true);
+    }
+
+    private static List<Passage> read(Supplier<List<Passage>> passages) {
+        try { return passages.get(); } catch (KnowledgeSource.Unavailable | IllegalArgumentException unavailable) { return null; }
     }
 
     private static Duration left(TurnBudget budget) { return Duration.ofNanos(budget.remainingNanos()).minus(RESERVE); }

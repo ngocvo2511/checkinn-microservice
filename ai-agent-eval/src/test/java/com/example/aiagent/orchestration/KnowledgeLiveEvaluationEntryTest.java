@@ -32,17 +32,19 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.TreeMap;
 
 /**
  * Opt-in measurement of the answers from help articles and hotel content, with the request, checks and orchestration of the
  * application. The passages come from a file written by {@code PassageRetrievalEvaluationTest} with the real embedding model.
  *
- * <p>System property {@code knowledgeLive.args}: {@code <answer|turn> <dry|live> <questions> <passages> <output> <ledger account> <max requests>}.
- * {@code answer} asks only the answering model; {@code turn} runs a whole turn from the typed sentence. A live run also needs
+ * <p>System property {@code knowledgeLive.args}: {@code <dry|live> <questions> <passages> <output> <ledger account> <max requests>}.
+ * Every question is a whole turn from the typed sentence. A question may hold {@code hotel}: its hotel is selected first, or
+ * {@code results}: a search was shown first. The sentences of a search and the refused ones are repeated with the switch off, with the
+ * extraction answers just recorded and no request. A live run also needs
  * {@code CHECKINN_HYBRID_LIVE_TEST=1} and the {@code AGENT_GEMINI_*} guards. One JSON line per question; a question that is already in
- * the output is not asked again. A question is repeated, at most twice, only when Gemini gave no answer. The output belongs below {@code .local}.</p>
+ * the output is not asked again. A question is repeated, at most twice, only when Gemini gave no answer to a
+ * step of the turn and the guest got no answer from content. The output belongs below {@code .local}.</p>
  */
 class KnowledgeLiveEvaluationEntryTest {
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -57,11 +59,8 @@ class KnowledgeLiveEvaluationEntryTest {
     private Path ledger;
     private int left;
     private long nextStart;
-    /** Only these mean that Gemini gave no answer. */
-    private static final Set<String> SILENT = Set.of("QUOTA_EXCEEDED", "UNAVAILABLE", "TIMEOUT", "PROVIDER_TIMEOUT", "CANCELLED");
-
     private HybridLiveGemini.LiveModel gemini;
-    private boolean quota;
+    private boolean quota, reopen;
     private String broken;
     /** The question of this turn is about a selected hotel; used by dry runs only. */
     private boolean stay;
@@ -71,33 +70,28 @@ class KnowledgeLiveEvaluationEntryTest {
         String args = System.getProperty("knowledgeLive.args");
         Assumptions.assumeTrue(args != null && !args.isBlank(), "knowledgeLive.args not set: not requested");
         String[] a = args.strip().split("\\s+");
-        boolean whole = a[0].equals("turn");
-        live = a[1].equals("live");
-        Path output = Path.of(a[4]);
-        ledger = Path.of(".local/hybrid-nlu-live-v1/quota-ledger-" + a[5] + ".log");
-        left = Integer.parseInt(a[6]);
+        live = a[0].equals("live");
+        Path output = Path.of(a[3]);
+        ledger = Path.of(".local/hybrid-nlu-live-v1/quota-ledger-" + a[4] + ".log");
+        left = Integer.parseInt(a[5]);
         if (live) {
             Assumptions.assumeTrue("1".equals(System.getenv("CHECKINN_HYBRID_LIVE_TEST")), "live flag absent: skipped, no network");
             Files.createDirectories(ledger.getParent());
-            Path journals = Path.of(".local/hybrid-nlu-live-v1/journals/knowledge-" + System.currentTimeMillis()).toAbsolutePath();
-            Files.createDirectories(journals);
-            gemini = HybridLiveGemini.open(HybridLiveEvaluation.liveProperties(MODEL, AgentProperties.Nlu.HYBRID), HybridLiveGemini.properties(System::getenv),
-                    new SimpleMeterRegistry(), journals,
-                    () -> System.getenv(HybridLiveGemini.KEY_VARIABLE));
+            open();
         }
         Map<String, JsonNode> found = new TreeMap<>();
-        for (JsonNode row : JSON.readTree(Path.of(a[3]).toFile())) found.put(row.get("id").asText(), row);
+        for (JsonNode row : JSON.readTree(Path.of(a[2]).toFile())) found.put(row.get("id").asText(), row);
         var done = new ArrayList<String>();
         if (Files.exists(output)) for (String line : Files.readAllLines(output)) done.add(JSON.readTree(line).get("id").asText());
         String stop = "COMPLETED";
-        for (JsonNode q : JSON.readTree(Path.of(a[2]).toFile()).get("questions")) {
+        for (JsonNode q : JSON.readTree(Path.of(a[1]).toFile()).get("questions")) {
             if (done.contains(q.get("id").asText())) continue;
             var attempts = JSON.createArrayNode();
             ObjectNode last;
             do {
                 if (live && left < 4) { stop = "MAX_REQUESTS"; break; }
                 pause();
-                last = whole ? wholeTurn(q, found.get(q.get("id").asText())) : answerOnly(q, found.get(q.get("id").asText()));
+                last = wholeTurn(q, found.get(q.get("id").asText()));
                 attempts.add(last);
             } while (!quota && broken == null && last.get("noAnswer").asBoolean() && attempts.size() <= REPEATS);
             if (broken != null) throw new AssertionError("The tool is not set up: " + broken);
@@ -111,6 +105,16 @@ class KnowledgeLiveEvaluationEntryTest {
         }
         if (gemini != null) gemini.close();
         System.out.println("KNOWLEDGE_LIVE stop=" + stop + " left=" + left);
+    }
+
+    /** A timed-out exchange closes the session of the model, so each turn after one gets a new session. */
+    private void open() throws IOException {
+        if (gemini != null) gemini.close();
+        Path journals = Path.of(".local/hybrid-nlu-live-v1/journals/knowledge-" + System.currentTimeMillis()).toAbsolutePath();
+        Files.createDirectories(journals);
+        gemini = HybridLiveGemini.open(HybridLiveEvaluation.liveProperties(MODEL, AgentProperties.Nlu.HYBRID), HybridLiveGemini.properties(System::getenv),
+                new SimpleMeterRegistry(), journals, () -> System.getenv(HybridLiveGemini.KEY_VARIABLE));
+        reopen = false;
     }
 
     private static void append(Path file, JsonNode question, ArrayNode attempts) throws IOException {
@@ -134,59 +138,44 @@ class KnowledgeLiveEvaluationEntryTest {
         return List.copyOf(found);
     }
 
-    private ObjectNode answerOnly(JsonNode q, JsonNode found) {
-        var row = JSON.createObjectNode();
-        String text = q.get("text").asText();
-        var passages = passages(found.get("passages"));
-        row.set("passages", JSON.valueToTree(passages));
-        var calls = row.putArray("calls");
-        if (VietnameseSecurityPreflight.refused(text)) return row.put("path", "BLOCKED").put("noAnswer", false);
-        if (!q.hasNonNull("hotel") && passages.getFirst().score() < KnowledgeAnswers.HELP_MATCH) return row.put("path", "NO_MATCH").put("noAnswer", false);
-        try {
-            var response = call(PassageAnswer.request(text, passages), new LlmProviderAdapter.CallControl(HybridLiveEvaluation.MODEL_TIMEOUT), calls, passages);
-            var answer = PassageAnswer.parse(response.aiMessage().text(), passages);
-            return row.put("path", answer.status().name()).put("message", answer.text()).put("noAnswer", false);
-        } catch (PassageAnswer.Refused refused) { return row.put("path", "REFUSED_" + refused.getMessage()).put("noAnswer", false); }
-        catch (ProviderException failed) { return row.put("path", "MODEL_" + failed.category().name()).put("noAnswer", SILENT.contains(failed.category().name())); }
-    }
-
     private ObjectNode wholeTurn(JsonNode q, JsonNode found) throws Exception {
-        var row = turn(q, found, true);
-        if (!VietnameseSecurityPreflight.refused(q.get("text").asText())) return row;
-        // What a refused sentence gets with the switch off, to compare the code and the buttons.
-        row.set("switchedOff", turn(q, found, false));
+        if (live && reopen) open();
+        var row = turn(q, found, null);
+        if (VietnameseSecurityPreflight.refused(q.get("text").asText()) || q.get("group").asText().equals("SEARCH")) row.set("switchedOff", turn(q, found, row.get("calls")));
         return row;
     }
 
-    private ObjectNode turn(JsonNode q, JsonNode found, boolean on) throws Exception {
+    /** {@code recorded}: null for a turn with the switch on; the calls of that turn for the same turn with the switch off. */
+    private ObjectNode turn(JsonNode q, JsonNode found, JsonNode recorded) throws Exception {
         var row = JSON.createObjectNode();
         String text = q.get("text").asText();
         stay = q.hasNonNull("hotel");
         var calls = JSON.createArrayNode();
-        var read = JSON.createArrayNode();
-        var used = new ArrayList<Passage>();
+        var read = java.util.Collections.synchronizedList(new ArrayList<String>());
         KnowledgeSource source = new KnowledgeSource() {
             @Override public List<Passage> help(String question, Duration timeout) { return read("help", question); }
             @Override public List<Passage> hotel(String hotel, String room, String question, Duration timeout) { return read("passages", question); }
             private List<Passage> read(String kind, String question) {
                 if (!question.equals(PiiRedactor.redact(text).strip())) throw new AssertionError("Another question");
                 read.add(kind);
-                used.clear(); used.addAll(passages(found.get(kind)));
-                return List.copyOf(used);
+                return passages(found.get(kind));
             }
         };
         try (var f = new HybridLiveEvaluation.Fixture(Instant.parse("2026-12-28T03:00:00Z"), Map.of(), true, true)) {
             var properties = HybridLiveEvaluation.liveProperties(MODEL, AgentProperties.Nlu.HYBRID);
-            var agent = new AgentOrchestrator(properties, (request, control) -> call(request, control, calls, used), f.registry, f.store, f.clock, f.meters, null, 4,
-                    true, true, null, true, true, () -> CatalogCities.NONE, on ? source : null);
+            var agent = new AgentOrchestrator(properties, (request, control) -> recorded == null ? call(request, control, calls) : replay(recorded, calls), f.registry, f.store, f.clock, f.meters, null, 4,
+                    true, true, null, true, true, () -> CatalogCities.NONE, recorded == null ? source : null);
             f.agents.add(agent);
             var app = new PublicAgentApplication(properties, agent, f.store, f.clock);
             String id = app.create(OWNER).conversationId();
             long revision = 0;
             PublicAgentView.Conversation view = null;
-            if (q.hasNonNull("hotel")) {
+            if (q.hasNonNull("hotel") || q.path("results").asBoolean()) {
                 view = app.message(OWNER, id, revision, SEARCH);
                 f.clock.advance(Duration.ofSeconds(1));
+                revision = view.revision();
+            }
+            if (q.hasNonNull("hotel")) {
                 view = app.select(OWNER, id, view.revision(), HybridLiveEvaluation.cardReference(view, 1));
                 f.clock.advance(Duration.ofSeconds(1));
                 revision = view.revision();
@@ -202,21 +191,38 @@ class KnowledgeLiveEvaluationEntryTest {
             f.meters.find("agent.nlu.hybrid").counters().forEach(c -> path.add("NLU_" + c.getId().getTag("outcome")));
             f.meters.find("agent.knowledge").counters().forEach(c -> path.add(c.getId().getTag("topic") + "_" + c.getId().getTag("outcome")));
         }
-        row.set("passagesRead", read);
-        row.set("passages", JSON.valueToTree(used));
-        row.set("calls", calls);
-        boolean failed = !calls.isEmpty() && SILENT.contains(calls.get(calls.size() - 1).path("failure").asText());
-        return row.put("noAnswer", failed);
+        row.set("passagesRead", JSON.valueToTree(read));
+        boolean silent = false;
+        synchronized (this) {
+            row.set("calls", calls.deepCopy()); // a call cut by the timeout of the turn may still be running
+            for (String purpose : List.of("EXTRACTION", "CHOICE", "ANSWER")) {
+                JsonNode last = null;
+                for (JsonNode call : calls) if (call.get("purpose").asText().equals(purpose)) last = call;
+                if (last != null && !last.has("raw")) { silent = true; reopen |= !last.has("failure") || !last.path("failure").asText().equals("UNAVAILABLE"); }
+            }
+        }
+        boolean answered = false;
+        for (JsonNode step : row.get("path")) answered |= step.asText().endsWith("_ANSWERED");
+        return row.put("noAnswer", silent && !answered);
     }
 
-    private synchronized ChatResponse call(ChatRequest request, LlmProviderAdapter.CallControl control, ArrayNode calls, List<Passage> passages) {
-        boolean answering = PassageAnswer.SCHEMA_NAME.equals(request.responseFormat().jsonSchema().name());
-        var call = calls.addObject().put("purpose", answering ? "ANSWER" : "EXTRACTION");
+    private ChatResponse replay(JsonNode recorded, ArrayNode calls) {
+        var call = recorded.get(calls.size());
+        calls.addObject().put("purpose", "REPLAYED");
+        if (call != null && call.has("raw") && !call.get("purpose").asText().equals("ANSWER")) return OrchestrationTest.text(call.get("raw").asText());
+        throw new ProviderException(ProviderException.Category.UNAVAILABLE);
+    }
+
+    private ChatResponse call(ChatRequest request, LlmProviderAdapter.CallControl control, ArrayNode calls) {
+        String schema = request.responseFormat().jsonSchema().name();
+        boolean answering = PassageAnswer.SCHEMA_NAME.equals(schema);
+        ObjectNode call;
+        synchronized (this) { call = calls.addObject().put("purpose", answering ? "ANSWER" : schema.contains("choice") ? "CHOICE" : "EXTRACTION"); }
         call.put("sent", ((UserMessage) request.messages().getLast()).singleText());
         if (!live) {
             String raw = answering ? "{\"status\":\"ANSWERED\",\"sentences\":[{\"text\":\"Câu trả lời giả.\",\"sources\":[1]}]}"
                     : stay ? "{\"action\":\"CRITERIA\",\"intent\":\"HOTEL_DETAIL\"}" : "{\"action\":\"CLARIFY\",\"intent\":\"SEARCH\"}";
-            call.put("raw", raw);
+            synchronized (this) { call.put("raw", raw); }
             return OrchestrationTest.text(raw);
         }
         if (left <= 0) throw new IllegalStateException("The request limit of the run is used up");
@@ -226,19 +232,19 @@ class KnowledgeLiveEvaluationEntryTest {
         long started = System.nanoTime();
         try {
             var response = gemini.generate(request, control);
-            call.put("raw", HybridLiveEvaluation.scrub(response.aiMessage().text(), gemini));
-            if (response.tokenUsage() != null) call.put("inputTokens", response.tokenUsage().inputTokenCount()).put("outputTokens", response.tokenUsage().outputTokenCount());
-            if (answering) try { call.put("check", PassageAnswer.parse(response.aiMessage().text(), passages).status().name()); }
-            catch (PassageAnswer.Refused refused) { call.put("check", "REFUSED_" + refused.getMessage()); }
+            synchronized (this) {
+                call.put("raw", HybridLiveEvaluation.scrub(response.aiMessage().text(), gemini));
+                if (response.tokenUsage() != null) call.put("inputTokens", response.tokenUsage().inputTokenCount()).put("outputTokens", response.tokenUsage().outputTokenCount());
+            }
             return response;
         } catch (ProviderException failure) {
             if (failure.category() == ProviderException.Category.CONFIGURATION || failure.category() == ProviderException.Category.BUDGET_EXCEEDED)
                 broken = failure.category().name(); // nothing was sent
             var detail = gemini.lastFailure();
-            call.put("failure", failure.category().name()).put("httpStatus", detail == null ? 0 : detail.httpStatus());
+            synchronized (this) { call.put("failure", failure.category().name()).put("httpStatus", detail == null ? 0 : detail.httpStatus()); }
             if (detail != null && detail.quota()) { quota = true; call.put("quotaId", detail.quotaId()); }
             throw failure;
-        } finally { call.put("millis", (System.nanoTime() - started) / 1_000_000); }
+        } finally { synchronized (this) { call.put("millis", (System.nanoTime() - started) / 1_000_000); } }
     }
 
     /** Written before the request leaves, in the format of the other ledgers. */

@@ -13,8 +13,14 @@ import java.util.regex.*;
 public final class VietnameseContextResolver {
     public record Resolution(Map<String, SearchCriteriaState.Slot> patch, boolean reset, boolean automaticBrowse,
                              PolicyExecutor.Intent selectedIntent, Integer hotelOrdinal,
-                             ComparisonRouting.Reference comparison, String clarification, boolean retainSelection) {
+                             ComparisonRouting.Reference comparison, String clarification, boolean retainSelection, boolean ownQuestion) {
+        /** {@code ownQuestion}: the clarification asks which card is meant or asks for a confirmation; nothing may stand in for it. */
         public Resolution { patch = Map.copyOf(patch); }
+        public Resolution(Map<String, SearchCriteriaState.Slot> patch, boolean reset, boolean automaticBrowse,
+                          PolicyExecutor.Intent selectedIntent, Integer hotelOrdinal, ComparisonRouting.Reference comparison, String clarification,
+                          boolean retainSelection) {
+            this(patch, reset, automaticBrowse, selectedIntent, hotelOrdinal, comparison, clarification, retainSelection, false);
+        }
         public Resolution(Map<String, SearchCriteriaState.Slot> patch, boolean reset, boolean automaticBrowse,
                           PolicyExecutor.Intent selectedIntent, Integer hotelOrdinal, ComparisonRouting.Reference comparison, String clarification) {
             this(patch, reset, automaticBrowse, selectedIntent, hotelOrdinal, comparison, clarification, false);
@@ -76,6 +82,7 @@ public final class VietnameseContextResolver {
     }
     public static final String NOTHING_STATED = "Bạn nêu rõ tiêu chí cần tìm hoặc thay đổi.";
     private static Resolution ask(String question) { return new Resolution(Map.of(), false, false, null, null, null, question); }
+    private static Resolution askOwn(String question) { return new Resolution(Map.of(), false, false, null, null, null, question, false, true); }
     private static void put(Map<String, SearchCriteriaState.Slot> patch, String field, Object value) {
         if (patch.putIfAbsent(field, slot(value)) != null) throw new IllegalArgumentException("Conflicting operations");
     }
@@ -91,7 +98,7 @@ public final class VietnameseContextResolver {
         String text = VietnameseParser.normalize(literal).replaceAll("[.?!]+$", "");
         // Phase 10 contract C1: the comparison grammar (inventory R026-R030 and its literals) is retired; a comparison sentence
         // asks again here (the question the grammar gave every comparison it could not read), and HYBRID v4 reads it as compare.
-        if (ComparisonRouting.candidate(literal)) return ask("Bạn nêu đúng hai khách sạn và thuộc tính thực tế cần so sánh.");
+        if (ComparisonRouting.candidate(literal)) return askOwn("Bạn nêu đúng hai khách sạn và thuộc tính thực tế cần so sánh.");
         // C2: unresolved card and selection questions fall through to clarification and HYBRID v4.
         // Phase 10 step 3 batch 2: the reset sentences (inventory R118) are no longer read here; they ask again, and
         // HYBRID v4 reads them as action RESET (AgentOrchestrator.reset clears the same slots with the same question).
@@ -107,7 +114,7 @@ public final class VietnameseContextResolver {
             else if (text.matches("[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}") && Set.of(PendingClarification.Slot.CHECK_IN, PendingClarification.Slot.CHECK_OUT).contains(pending.slot()))
                 literal = label + text;
         }
-        if (text.matches("dung roi|u, vay di|giu nguyen")) return ask("Bạn gửi rõ trọn nhóm người lớn, trẻ em và số phòng để xác nhận; câu trả lời này chưa xác nhận nhóm khách.");
+        if (text.matches("dung roi|u, vay di|giu nguyen")) return askOwn("Bạn gửi rõ trọn nhóm người lớn, trẻ em và số phòng để xác nhận; câu trả lời này chưa xác nhận nhóm khách.");
         var patch = new HashMap<String, SearchCriteriaState.Slot>();
         var criteria = state.criteria();
         boolean explicitBrowse = false;
@@ -164,7 +171,7 @@ public final class VietnameseContextResolver {
             }
             if (patch.containsKey("cityName") && criteria.confirmed("hotelName") != null
                     && !Objects.equals(criteria.confirmed("cityName"), patch.get("cityName").value()))
-                return ask("Tên khách sạn hiện tại có thể không thuộc điểm đến mới. Bạn xác nhận bỏ tên khách sạn hoặc bắt đầu tìm mới.");
+                return askOwn("Tên khách sạn hiện tại có thể không thuộc điểm đến mới. Bạn xác nhận bỏ tên khách sạn hoặc bắt đầu tìm mới.");
             if (patch.containsKey("maxPrice") && !patch.containsKey("referencePriceExclusive")
                     && patch.get("maxPrice").value().isNull()) patch.put("referencePriceExclusive", slot(null));
             try { criteria.update(patch, clock); } // independent business validation before returning any operation
