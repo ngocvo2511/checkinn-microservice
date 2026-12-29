@@ -461,7 +461,7 @@ public final class AgentOrchestrator implements AutoCloseable {
         GroundingGate.Answer nluClarification = null;
         SelectedTarget retainedSelection = null; // 10B.5C-R: identity kept across a stay-date-only change
         boolean recheck = false, declinedAction = false, preflightRefused = false, modelTarget = false;
-        String partialNote = null; boolean refusedSentence = false, modelQuestion = false; KnowledgeAnswers.Topic topic = null; var said = new Said();
+        String partialNote = null; boolean refusedSentence = false, modelQuestion = false, modelAvailability = false; KnowledgeAnswers.Topic topic = null; var said = new Said();
         List<EvidenceLedger.Record> catalog = List.of(); Map<String, String> catalogLabels = Map.of();
         budget.check();
         try {
@@ -501,6 +501,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                     modelTarget = hybrid.modelTarget();
                     topic = hybrid.topic();
                     modelQuestion = hybrid.answer() == null && STAY_QUESTIONS.contains(resolved.selectedIntent());
+                    modelAvailability = hybrid.answer() == null && resolved.selectedIntent() == PolicyExecutor.Intent.AVAILABILITY;
                     if (hybrid.bookingReads()) preflightRefused = true; // v4-r3: same MY_BOOKINGS / CANCELLATION_POLICY offer
                 } else meters.counter("agent.nlu.hybrid", "outcome", "FAST_PATH").increment();
                 if (nluClarification == null) {
@@ -533,6 +534,7 @@ public final class AgentOrchestrator implements AutoCloseable {
                 if (target == null && modelQuestion && resolved.hotelOrdinal() == null && kept != null)
                     topic = resolved.selectedIntent() == PolicyExecutor.Intent.ROOM_DETAIL && kept.roomTypeId() == null ? KnowledgeAnswers.Topic.ROOM_OPEN
                             : KnowledgeAnswers.Topic.STAY_LATER;
+                else if (target == null && modelAvailability && resolved.hotelOrdinal() == null && kept != null) topic = KnowledgeAnswers.Topic.FREE_ROOMS;
                 if (target == null) nluClarification = new GroundingGate.Answer("SELECTION_REQUIRED", "Bạn cần chọn khách sạn hoặc phòng từ kết quả còn hiệu lực.", List.of());
                 else scope = target;
             }
@@ -595,7 +597,7 @@ public final class AgentOrchestrator implements AutoCloseable {
         private String facility;
     }
     private static final Set<KnowledgeAnswers.Topic> HOTEL_ONLY = EnumSet.of(KnowledgeAnswers.Topic.STAY_LATER, KnowledgeAnswers.Topic.ROOM_OPEN,
-            KnowledgeAnswers.Topic.WISH, KnowledgeAnswers.Topic.WISH_FIRST);
+            KnowledgeAnswers.Topic.FREE_ROOMS, KnowledgeAnswers.Topic.WISH, KnowledgeAnswers.Topic.WISH_FIRST);
     /** What a sentence is looked up in: the selected hotel, unless the guest speaks about another card, and the help center. */
     private KnowledgeAnswers.Lookup lookup(KnowledgeAnswers.Topic topic, ConversationState previous, List<String> stated, String message, Said said) {
         if (topic == null) return null;

@@ -321,7 +321,85 @@ class KnowledgeAnswersTest {
             assertThat(on.requiredActions()).isEqualTo(off.requiredActions());
             assertThat(on.suggestedReads()).isEqualTo(off.suggestedReads());
         }
-        if (!intent.endsWith("DETAIL")) assertThat(asked).isEmpty();
+        if (intent.equals("ROOMS") || intent.equals("REVIEWS")) assertThat(asked).isEmpty();
+    }
+
+    private static final String FREE_ROOMS = "{\"action\":\"CRITERIA\",\"intent\":\"AVAILABILITY\"}";
+
+    /** "mấy giờ được nhận phòng" is read as a question about free rooms; right after the selection and five minutes later. */
+    @ParameterizedTest
+    @ValueSource(longs = {0, 300})
+    void aQuestionReadAsFreeRoomsIsAnsweredFromContentOrAskedBackAsBefore(long seconds) {
+        String sentence = "mấy giờ được nhận phòng";
+        var before = later(false, "old", seconds, FREE_ROOMS, sentence);
+        assertThat(before.answer().message()).isEqualTo(AgentOrchestrator.SELECTION_REQUIRED_MESSAGE);
+        asked.clear();
+        answer = () -> ANSWERED;
+        var result = later(true, "new", seconds, FREE_ROOMS, sentence);
+        assertThat(asked).contains("hotel " + HOTEL + " null " + sentence);
+        assertThat(result.answer().message()).isEqualTo("Câu trả lời từ nội dung.");
+        assertThat(result.sources()).extracting(KnowledgeAnswers.Source::title).containsExactly("Synthetic A: Chính sách và hỏi đáp của khách sạn");
+        assertThat(f.meters.counter("agent.knowledge", "topic", "FREE_ROOMS", "outcome", "ANSWERED").count()).isEqualTo(1);
+        same(result, before);
+        assertThat(result.budget().httpAttempts()).isEqualTo(before.budget().httpAttempts()).isZero();
+        assertThat(state("new").criteria()).isEqualTo(state("old").criteria());
+        assertThat(state("new").selection().roomTypeId()).isNull();
+        var on = PublicAgentView.snapshot(state("new"), "SNAPSHOT", f.clock); var off = PublicAgentView.snapshot(state("old"), "SNAPSHOT", f.clock);
+        assertThat(on.selection()).isEqualTo(off.selection());
+        assertThat(on.requiredActions()).isEqualTo(off.requiredActions());
+        // An article that matches well is in the input every time, and is never shown as it is written.
+        int n = 0;
+        for (String other : List.of(NOT_FOUND, NOT_A_QUESTION, "nonsense",
+                "{\"status\":\"ANSWERED\",\"sentences\":[{\"text\":\"Khách sạn không còn phòng.\",\"sources\":[1]}]}",
+                "{\"status\":\"ANSWERED\",\"sentences\":[{\"text\":\"Nhận phòng từ 14:00.\",\"sources\":[1]}]}")) {
+            answer = () -> other;
+            var kept = later(true, "kept" + n++, seconds, FREE_ROOMS, sentence);
+            assertThat(kept.answer()).isEqualTo(before.answer());
+            assertThat(kept.sources()).isEmpty();
+        }
+        answer = () -> { throw new ProviderException(ProviderException.Category.TIMEOUT); };
+        assertThat(later(true, "silent", seconds, FREE_ROOMS, sentence).answer()).isEqualTo(before.answer());
+        hotel = () -> { throw new KnowledgeSource.Unavailable(); };
+        help = () -> { throw new KnowledgeSource.Unavailable(); };
+        assertThat(later(true, "down", seconds, FREE_ROOMS, sentence).answer()).isEqualTo(before.answer());
+    }
+
+    @Test
+    void freeRoomsAreLookedUpNowhereForASelectedRoomAnotherCardOrNoHotel() {
+        answer = () -> ANSWERED;
+        String sentence = "còn phòng trống không vậy";
+        assertThat(turn(agent(true), "none", 0, sentence).answer().category()).isNotEqualTo("GROUNDED");
+        extraction = FREE_ROOMS;
+        assertThat(turn(agent(true), "nothing", 0, sentence).answer().category()).isEqualTo("SELECTION_REQUIRED");
+        asked.clear();
+        later(true, "card", 60, FREE_ROOMS.replace("}", ",\"target\":{\"kind\":\"ORDINAL\",\"ordinal\":2,\"span\":\"khách sạn thứ hai\"}}"), "khách sạn thứ hai còn phòng không vậy");
+        assertThat(asked).noneMatch(call -> call.startsWith("hotel "));
+
+        // A selected room is handled as with the switch off while the selection is usable, and only its texts are read later.
+        extraction = FREE_ROOMS.replace("}", ",\"target\":{\"kind\":\"SELECTED\",\"span\":\"phòng này\"}}");
+        var read = new ArrayList<GroundingGate.Answer>();
+        for (boolean knowledge : new boolean[]{false, true}) {
+            var agent = agent(knowledge); String id = "room" + knowledge;
+            long revision = roomSelected(agent, id);
+            asked.clear();
+            var now = turn(agent, id, revision, "phòng này còn trống không");
+            assertThat(now.answer().category()).isNotIn("SELECTION_REQUIRED", "NLU_CLARIFICATION");
+            read.add(now.answer());
+            assertThat(asked).isEmpty();
+            f.clock.advance(Duration.ofSeconds(31));
+            var old = turn(agent, id, now.stateRevision(), "phòng này còn trống không");
+            assertThat(old.answer().category()).isEqualTo("SELECTION_REQUIRED");
+            assertThat(old.answer().facts()).isEmpty();
+            assertThat(old.budget().httpAttempts()).isZero();
+            assertThat(asked.stream().anyMatch(call -> call.startsWith("hotel " + HOTEL + " " + OrchestrationTest.R + " "))).isEqualTo(knowledge);
+        }
+        assertThat(read.get(1).message()).isEqualTo(read.get(0).message());
+        assertThat(read.get(1).category()).isEqualTo(read.get(0).category());
+    }
+
+    private long roomSelected(AgentOrchestrator agent, String id) {
+        var read = agent.turn(f.request(id, 0, PolicyExecutor.Intent.ROOM_DETAIL, full()));
+        return agent.selectTarget(id, read.stateRevision(), read.answer().facts().getFirst().evidenceId(), SelectedTarget.Type.ROOM, 0);
     }
 
     @Test

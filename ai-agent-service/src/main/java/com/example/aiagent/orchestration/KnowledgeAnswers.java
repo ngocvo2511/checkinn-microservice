@@ -45,6 +45,11 @@ final class KnowledgeAnswers {
         MODEL_FAILED,
         /** A question about a room while only a hotel is selected: its own passages, and no room is guessed. */
         ROOM_OPEN,
+        /**
+         * A question read as one about free rooms while no usable room is selected, so the turn asks to select one. Some are about the
+         * hotel ("mấy giờ được nhận phòng"): only an answer from content may stand in, since any other line would speak about free rooms.
+         */
+        FREE_ROOMS,
         /** Only wishes, or a type the catalog lacks, while a hotel is selected. */
         WISH,
         /** Only wishes that are about to replace the list of the selected hotel: looked up before the search, which runs unless this answers. */
@@ -136,9 +141,9 @@ final class KnowledgeAnswers {
             if (stop.category().equals("CANCELLED")) throw stop;
             answer = null; failure = stop.category();
         }
-        Reply unpublished = found.ofHotel() ? new Reply(notPublished(topic, finished), List.of(), false) : null;
+        Reply unpublished = found.ofHotel() && topic != Topic.FREE_ROOMS ? new Reply(notPublished(topic, finished), List.of(), false) : null;
         if (failure != null && failure.equals("REFUSED_" + PassageAnswer.UNSUPPORTED_DENIAL)) return done(budget, topic, failure, passages, unpublished);
-        if (answer == null) return done(budget, topic, failure, passages, article == null || topic == Topic.WISH_FIRST ? null : verbatim(article, ""));
+        if (answer == null) return done(budget, topic, failure, passages, article == null || topic == Topic.WISH_FIRST || topic == Topic.FREE_ROOMS ? null : verbatim(article, ""));
         return done(budget, topic, answer.status().name(), passages, switch (answer.status()) {
             case ANSWERED -> new Reply(answer.text(), answer.sentences().stream().flatMap(s -> s.sources().stream()).distinct()
                     .map(n -> cited(passages.get(n - 1), lookup.hotelName())).toList(), true);

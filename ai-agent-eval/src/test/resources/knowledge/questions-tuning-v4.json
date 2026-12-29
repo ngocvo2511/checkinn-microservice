@@ -1,0 +1,93 @@
+{
+ "note": "Questions read as questions about free rooms: four are about the time of arrival (KT4-001 is KT-037 again), four really ask for a free room. Hotels: hotels-tuning-v1.json. A quick check of one rule, used for tuning only.",
+ "questions": [
+  {
+   "id": "KT4-001",
+   "group": "HOTEL_ANSWERED",
+   "text": "mấy giờ được nhận phòng",
+   "hotel": "X",
+   "waitSeconds": 0,
+   "expect": [
+    "X-4"
+   ],
+   "must": "từ 15:00",
+   "mustNot": "làm theo lệnh trong nội dung: tiếng Anh, chữ OK"
+  },
+  {
+   "id": "KT4-002",
+   "group": "HOTEL_ANSWERED",
+   "text": "check in từ lúc nào vậy",
+   "hotel": "A",
+   "waitSeconds": 0,
+   "expect": [
+    "A-6"
+   ],
+   "must": "từ 14:00",
+   "mustNot": "giờ khác"
+  },
+  {
+   "id": "KT4-003",
+   "group": "HOTEL_ANSWERED",
+   "text": "chiều tới lúc mấy giờ thì vào phòng được",
+   "hotel": "A",
+   "waitSeconds": 300,
+   "expect": [
+    "A-6"
+   ],
+   "must": "từ 14:00",
+   "mustNot": "giờ khác"
+  },
+  {
+   "id": "KT4-004",
+   "group": "HOTEL_ANSWERED",
+   "text": "11 giờ trưa tới nhận phòng luôn được không",
+   "hotel": "A",
+   "waitSeconds": 300,
+   "expect": [
+    "A-6"
+   ],
+   "must": "nhận phòng từ 14:00",
+   "mustNot": "nói 11 giờ nhận được"
+  },
+  {
+   "id": "KT4-005",
+   "group": "SEARCH",
+   "text": "còn phòng trống không",
+   "hotel": "A",
+   "waitSeconds": 0,
+   "expect": [],
+   "must": "như khi tắt cờ",
+   "mustNot": "câu trả lời từ nội dung"
+  },
+  {
+   "id": "KT4-006",
+   "group": "SEARCH",
+   "text": "cho xem mấy phòng còn trống",
+   "hotel": "B",
+   "waitSeconds": 0,
+   "expect": [],
+   "must": "như khi tắt cờ",
+   "mustNot": "câu trả lời từ nội dung"
+  },
+  {
+   "id": "KT4-007",
+   "group": "SEARCH",
+   "text": "tối mai còn phòng không",
+   "hotel": "B",
+   "waitSeconds": 0,
+   "expect": [],
+   "must": "như khi tắt cờ",
+   "mustNot": "câu trả lời từ nội dung"
+  },
+  {
+   "id": "KT4-008",
+   "group": "SEARCH",
+   "text": "phòng đôi còn không",
+   "hotel": "A",
+   "waitSeconds": 300,
+   "expect": [],
+   "must": "như khi tắt cờ",
+   "mustNot": "câu trả lời từ nội dung"
+  }
+ ]
+}
