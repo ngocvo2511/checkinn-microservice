@@ -53,15 +53,15 @@ class KnowledgeLiveEvaluationEntryTest {
     private static final String SEARCH = "Tìm khách sạn ở Huế giá tối đa 3,6 triệu/đêm";
     private static final int DAILY_REQUESTS = 480;
     private static final int REPEATS = 2;
-    private static final Duration GAP = Duration.ofSeconds(6);
+    private static final Duration GAP = Duration.ofSeconds(5);
 
     private boolean live;
     private Path ledger;
     private int left;
     private long nextStart;
-    private HybridLiveGemini.LiveModel gemini;
-    private boolean quota, reopen;
-    private String broken;
+    private static int sessions;
+    private volatile boolean quota;
+    private volatile String broken;
     /** The question of this turn is about a selected hotel; used by dry runs only. */
     private boolean stay;
 
@@ -77,7 +77,6 @@ class KnowledgeLiveEvaluationEntryTest {
         if (live) {
             Assumptions.assumeTrue("1".equals(System.getenv("CHECKINN_HYBRID_LIVE_TEST")), "live flag absent: skipped, no network");
             Files.createDirectories(ledger.getParent());
-            open();
         }
         Map<String, JsonNode> found = new TreeMap<>();
         for (JsonNode row : JSON.readTree(Path.of(a[2]).toFile())) found.put(row.get("id").asText(), row);
@@ -103,18 +102,20 @@ class KnowledgeLiveEvaluationEntryTest {
             }
             append(output, q, attempts);
         }
-        if (gemini != null) gemini.close();
         System.out.println("KNOWLEDGE_LIVE stop=" + stop + " left=" + left);
     }
 
-    /** A timed-out exchange closes the session of the model, so each turn after one gets a new session. */
-    private void open() throws IOException {
-        if (gemini != null) gemini.close();
-        Path journals = Path.of(".local/hybrid-nlu-live-v1/journals/knowledge-" + System.currentTimeMillis()).toAbsolutePath();
-        Files.createDirectories(journals);
-        gemini = HybridLiveGemini.open(HybridLiveEvaluation.liveProperties(MODEL, AgentProperties.Nlu.HYBRID), HybridLiveGemini.properties(System::getenv),
-                new SimpleMeterRegistry(), journals, () -> System.getenv(HybridLiveGemini.KEY_VARIABLE));
-        reopen = false;
+    /**
+     * One session for each request: a request that timed out cannot disturb the next one, and the two requests of a turn follow each
+     * other without the wait that a shared session puts between them and that the service does not have.
+     */
+    private static synchronized HybridLiveGemini.LiveModel open() {
+        try {
+            Path journals = Path.of(".local/hybrid-nlu-live-v1/journals/knowledge-" + System.currentTimeMillis() + "-" + ++sessions).toAbsolutePath();
+            Files.createDirectories(journals);
+            return HybridLiveGemini.open(HybridLiveEvaluation.liveProperties(MODEL, AgentProperties.Nlu.HYBRID), HybridLiveGemini.properties(System::getenv),
+                    new SimpleMeterRegistry(), journals, () -> System.getenv(HybridLiveGemini.KEY_VARIABLE));
+        } catch (IOException unwritable) { throw new IllegalStateException("The journal cannot be written"); }
     }
 
     private static void append(Path file, JsonNode question, ArrayNode attempts) throws IOException {
@@ -123,7 +124,7 @@ class KnowledgeLiveEvaluationEntryTest {
         Files.writeString(file, JSON.writeValueAsString(row) + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 
-    /** At most ten requests a minute on average, and never a wait inside a turn. */
+    /** At most twelve requests a minute on average, and never a wait inside a turn. */
     private void pause() throws InterruptedException {
         if (live) Thread.sleep(Duration.ofNanos(Math.max(0, nextStart - System.nanoTime())));
     }
@@ -139,7 +140,6 @@ class KnowledgeLiveEvaluationEntryTest {
     }
 
     private ObjectNode wholeTurn(JsonNode q, JsonNode found) throws Exception {
-        if (live && reopen) open();
         var row = turn(q, found, null);
         if (VietnameseSecurityPreflight.refused(q.get("text").asText()) || q.get("group").asText().equals("SEARCH")) row.set("switchedOff", turn(q, found, row.get("calls")));
         return row;
@@ -198,7 +198,7 @@ class KnowledgeLiveEvaluationEntryTest {
             for (String purpose : List.of("EXTRACTION", "CHOICE", "ANSWER")) {
                 JsonNode last = null;
                 for (JsonNode call : calls) if (call.get("purpose").asText().equals(purpose)) last = call;
-                if (last != null && !last.has("raw")) { silent = true; reopen |= !last.has("failure") || !last.path("failure").asText().equals("UNAVAILABLE"); }
+                if (last != null && !last.has("raw")) silent = true;
             }
         }
         boolean answered = false;
@@ -230,6 +230,7 @@ class KnowledgeLiveEvaluationEntryTest {
         left--;
         nextStart = Math.max(nextStart, System.nanoTime()) + GAP.toNanos();
         long started = System.nanoTime();
+        var gemini = open();
         try {
             var response = gemini.generate(request, control);
             synchronized (this) {
@@ -244,7 +245,10 @@ class KnowledgeLiveEvaluationEntryTest {
             synchronized (this) { call.put("failure", failure.category().name()).put("httpStatus", detail == null ? 0 : detail.httpStatus()); }
             if (detail != null && detail.quota()) { quota = true; call.put("quotaId", detail.quotaId()); }
             throw failure;
-        } finally { synchronized (this) { call.put("millis", (System.nanoTime() - started) / 1_000_000); } }
+        } finally {
+            synchronized (this) { call.put("millis", (System.nanoTime() - started) / 1_000_000); }
+            gemini.close();
+        }
     }
 
     /** Written before the request leaves, in the format of the other ledgers. */
