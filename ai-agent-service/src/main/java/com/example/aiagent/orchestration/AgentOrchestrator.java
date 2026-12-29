@@ -829,6 +829,12 @@ public final class AgentOrchestrator implements AutoCloseable {
         if (ExtractionValidator.NON_POSITIVE_PRICE.equals(outcome.reason())
                 && !Objects.requireNonNullElse(PriceExpressions.amounts(VietnameseParser.normalize(PiiRedactor.redact(message))), List.of()).isEmpty())
             return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION", PriceExpressions.POSITIVE_BUDGET_QUESTION, List.of())).about(KnowledgeAnswers.Topic.ASKED_BACK);
+        if ("PRICE_SCOPE".equals(outcome.reason())) {
+            String redacted = PiiRedactor.redact(message);
+            // The same code is also used for a reference price that does say "per night".
+            if (ExtractionValidator.missingPerNight(redacted) && PriceExpressions.statesAmount(redacted))
+                return new HybridStep(NOTHING, new GroundingGate.Answer("NLU_CLARIFICATION", PriceExpressions.scopeQuestion(redacted), List.of())).about(KnowledgeAnswers.Topic.ASKED_BACK);
+        }
         switch (outcome.kind()) {
             case REJECTED, CLARIFY -> { return HybridStep.fallback(fallback, KnowledgeAnswers.Topic.ASKED_BACK); }
             case INVALID_CRITERIA -> throw new VietnameseContextResolver.ValidationFailure(outcome.invalid());

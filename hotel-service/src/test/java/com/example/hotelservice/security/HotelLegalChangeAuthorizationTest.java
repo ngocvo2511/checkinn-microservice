@@ -5,6 +5,7 @@ import com.example.hotelservice.Hotel.controller.HotelLegalChangeController;
 import com.example.hotelservice.Hotel.mapper.HotelMapper;
 import com.example.hotelservice.Hotel.service.HotelLegalChangeService;
 import com.example.hotelservice.Hotel.service.HotelService;
+import com.example.hotelservice.Hotel.service.HotelServiceImpl;
 import com.example.hotelservice.Hotel.service.LegalChangeReviewRequiredException;
 import com.example.hotelservice.config.SecurityConfig;
 import org.junit.jupiter.api.BeforeEach;
@@ -91,6 +92,22 @@ class HotelLegalChangeAuthorizationTest {
                         .contentType(MediaType.APPLICATION_JSON).content("{\"taxId\":\"TAX-NEW\"}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("LEGAL_CHANGE_REVIEW_REQUIRED"));
+    }
+
+    @Test void rejectWithoutAReasonIsBadRequestForAnAdminAndForbiddenForOthers() throws Exception {
+        var validating = mock(HotelServiceImpl.class, CALLS_REAL_METHODS);
+        doAnswer(call -> {
+            validating.rejectHotel(call.getArgument(0), call.getArgument(1), call.getArgument(2));
+            return null;
+        }).when(hotels).rejectHotel(any(), any(), any());
+        for (String body : new String[]{"{}", "{\"note\":\"\"}", "{\"note\":\"   \"}", "{\"note\":\"" + "a".repeat(1001) + "\"}"}) {
+            mvc.perform(post("/hotels/" + HOTEL + "/reject").header("Authorization", "Bearer admin")
+                    .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isBadRequest());
+        }
+        clearInvocations(hotels);
+        mvc.perform(post("/hotels/" + HOTEL + "/reject").header("Authorization", "Bearer owner")
+                .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isForbidden());
+        verifyNoInteractions(hotels);
     }
 
     @Test void rejectForwardsTheRevisionAndToleratesLegacyClients() throws Exception {

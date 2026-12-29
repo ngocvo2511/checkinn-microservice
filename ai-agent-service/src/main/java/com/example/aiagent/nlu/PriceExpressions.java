@@ -62,12 +62,79 @@ public final class PriceExpressions {
     private static final Pattern BELOW_WORD = Pattern.compile("(?<![a-z])duoi(?![a-z])");
     private static final List<String> PREFIXES = List.of("khong vuot qua", "khong qua", "toi da", "toi thieu", "it nhat", "tu", "tren", "duoi");
     private static final Pattern SUFFIX = Pattern.compile("^(?: ?(?:moi dem|/ ?dem|mot dem|1 dem|moi phong moi dem|/phong/dem))? (tro len|tro xuong)(?![a-z])");
+    /** Teencode spellings of a price direction rewritten to the words {@link #direction} reads ("ko qua" → "khong qua"). */
+    private static final Pattern TEEN_NOT_OVER = Pattern.compile("(?<![a-z0-9])(?:ko|k|hong|hok|khong) qua(?![a-z])");
+    private static final Pattern TEEN_MAX = Pattern.compile("(?<![a-z])max(?![a-z])");
+    private static final Pattern AMOUNT_AHEAD = Pattern.compile(" ?[0-9]{1,12}(?:[.,][0-9]{1,3})* ?(?:trieu|tr|nghin|ngan|k|vnd|dong|d)(?![a-z])");
+    private static final Pattern BOUND_BEFORE = Pattern.compile("(?<![a-z])(toi da|khong qua|khong vuot qua|duoi|tu|toi thieu|it nhat|tren)(?: gia)?$");
+    /** "1tr2", "1tr.2", "1tr rưỡi", "1 triệu mấy", "1 triệu, rưỡi", "1tr, 2/đêm": the matched amount is only a part of the stated one. */
+    private static final Pattern PART_LEFT = Pattern.compile("[^a-z\\s]?[0-9]| ?(?:ruoi|nua|may|lam)(?![a-z])"
+            + "|(?: ?[,;]| va) ?(?:ruoi(?![a-z])|[0-9]+ ?(?:/ ?dem|moi dem|$))");
     private PriceExpressions() {}
     /**
      * v5 (live-eval v4 ADV4-009): every applied minPrice/maxPrice is strictly positive. A zero or negative amount is never
      * applied, on the regex fast path or from a model draft; the budget is asked again with this question.
      */
     public static final String POSITIVE_BUDGET_QUESTION = "Bạn vui lòng cho biết ngân sách tối đa cho một phòng mỗi đêm, ví dụ \"tối đa 900k/đêm\".";
+
+    private static final String TRIP_TOTAL_NOTE = " Hiện chưa lọc theo tổng tiền cả chuyến đi.";
+    static final String SCOPE_QUESTION = "Ngân sách này tính cho một phòng mỗi đêm hay tổng chuyến đi?" + TRIP_TOTAL_NOTE;
+
+    static String directionWords(String normalized) {
+        return TEEN_MAX.matcher(TEEN_NOT_OVER.matcher(normalized).replaceAll("khong qua")).replaceAll("toi da");
+    }
+    /** {@link #directionWords} only right before an amount: "khách sạn Max" is a name and "800 k quá đắt" is no upper bound. */
+    static String directionWordsBeforeAmount(String normalized) {
+        return beforeAmount(TEEN_MAX, "toi da", beforeAmount(TEEN_NOT_OVER, "khong qua", normalized));
+    }
+    private static String beforeAmount(Pattern word, String replacement, String text) {
+        var ahead = AMOUNT_AHEAD.matcher(text);
+        return word.matcher(text).replaceAll(found -> ahead.region(found.end(), text.length()).lookingAt() ? replacement : found.group());
+    }
+    /** True when code can read an amount of money in the sentence. */
+    public static boolean statesAmount(String raw) {
+        var all = amounts(VietnameseParser.normalize(withoutApproximateWord(raw)));
+        return all != null && !all.isEmpty();
+    }
+    /**
+     * The question for a budget that does not say "per night". It suggests a sentence only for one amount whose direction
+     * stands right at it; anything less certain gets the general question, so that the suggestion never changes the budget.
+     */
+    public static String scopeQuestion(String raw) {
+        String text;
+        try {
+            String unnamed = RegexCache.replaceAll(VietnameseParser.normalize(withoutApproximateWord(raw)), VietnameseParser.QUOTED_HOTEL, " ");
+            text = directionWordsBeforeAmount(VietnameseNumbers.normalizeGrammar(unnamed));
+        }
+        catch (IllegalArgumentException | ArithmeticException invalid) { return SCOPE_QUESTION; }
+        var all = amounts(text);
+        if (all == null || all.isEmpty()) return SCOPE_QUESTION;
+        if (all.stream().anyMatch(amount -> amount.signum() <= 0)) return POSITIVE_BUDGET_QUESTION;
+        var money = MONEY.matcher(text);
+        // A partly read amount ("1 triệu tư") must not come back as a smaller one.
+        if (all.size() != 1 || !money.find() || all.getFirst().stripTrailingZeros().scale() > 0 || digitWordAfterAmount(raw)
+                || unreadTail(text) || compoundFloorInWords(text) || ExtractionValidator.spokenTenths(raw)) return SCOPE_QUESTION;
+        String before = text.substring(0, money.start()).stripTrailing(), after = text.substring(money.end()).strip();
+        if (PART_LEFT.matcher(text.substring(money.end())).lookingAt()) return SCOPE_QUESTION;
+        var bound = BOUND_BEFORE.matcher(before);
+        String prefix = bound.find() && !before.substring(0, bound.start()).stripTrailing().endsWith("khong") ? bound.group(1) : null;
+        boolean floorAfter = after.startsWith("tro len"), ceilingAfter = after.startsWith("tro xuong");
+        if (negatedBelow(text) || after.startsWith("den ") || after.startsWith("toi ") || after.startsWith("-") || after.startsWith("–")) return SCOPE_QUESTION;
+        String word;
+        if (prefix == null) word = floorAfter ? "từ" : ceilingAfter ? "tối đa" : null;
+        else word = switch (prefix) {
+            case "toi da", "khong qua", "khong vuot qua" -> floorAfter ? null : "tối đa";
+            case "duoi" -> floorAfter || ceilingAfter ? null : "dưới";
+            default -> ceilingAfter ? null : "từ";
+        };
+        if (word == null) return SCOPE_QUESTION;
+        BigDecimal amount = all.getFirst();
+        // No thousands separators: the fast path reads at most one separator in an amount.
+        String typed = amount.remainder(BigDecimal.valueOf(1_000)).signum() == 0
+                ? amount.divide(BigDecimal.valueOf(1_000)).toBigInteger() + "k" : amount.toBigInteger() + " đồng";
+        return "Bạn muốn " + word + " " + format(amount.setScale(0)) + "đ cho một phòng mỗi đêm? Nếu đúng, bạn gửi: "
+                + word + " " + typed + "/đêm." + TRIP_TOTAL_NOTE;
+    }
 
     /** X × 0.8 and X × 1.2, each rounded half-up to the nearest 10.000 VND. */
     public static Range range(BigDecimal amount) {

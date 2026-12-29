@@ -137,9 +137,6 @@ public final class ExtractionValidator {
     private static final Pattern CORRECTION_WORD = Pattern.compile("(?<![a-z])(?:khong|nham|sai)(?![a-z])");
     /** "N sao trở lên" / "từ N sao" / "ít nhất N sao": the lower-bound word of a star floor. */
     private static final Pattern STARS_FLOOR = Pattern.compile("(?<![a-z])(?:tro len|tu|it nhat|toi thieu|tren)(?![a-z])");
-    /** Teencode spellings of a price direction rewritten to the words {@link PriceExpressions#direction} reads ("ko qua" → "khong qua"). */
-    private static final Pattern TEEN_NOT_OVER = Pattern.compile("(?<![a-z0-9])(?:ko|k|hong|hok|khong) qua(?![a-z])");
-    private static final Pattern TEEN_MAX = Pattern.compile("(?<![a-z])max(?![a-z])");
     /** "X-Y triệu", "từ X đến/tới Y nghìn": a bare first amount takes the unit of the second. */
     private static final Pattern SHARED_UNIT_RANGE = Pattern.compile("(?<![0-9.,])([0-9]{1,9}(?:[.,][0-9]{1,3})?) ?(trieu|tr|nghin|ngan|k)? ?(?:-|–|den|toi(?! da)) ?([0-9]{1,9}(?:[.,][0-9]{1,3})?) ?(trieu|tr|nghin|ngan|k)(?![a-z])");
     /** A bare count ("3") in a corrected occupancy ("không phải 2 người lớn mà là 3"). */
@@ -248,6 +245,10 @@ public final class ExtractionValidator {
         return at < 0 || !endsRefused(maskedUtterance.substring(0, at));
     }
 
+    /** True when the sentence does not say that a price is per night. */
+    public static boolean missingPerNight(String maskedUtterance) {
+        return !PER_NIGHT.matcher(normalize(maskedUtterance)).find();
+    }
     public static Outcome validate(HybridExtraction.Draft draft, String maskedUtterance, SearchCriteriaState criteria, Clock clock) {
         return validate(draft, maskedUtterance, criteria, clock, false);
     }
@@ -681,9 +682,6 @@ public final class ExtractionValidator {
         for (String correction : corrections) if (count(field, VietnameseNumbers.normalizeGrammar(normalize(correction))) >= 0) return Integer.parseInt(bare.group(1));
         return -1;
     }
-    static String directionWords(String normalized) {
-        return TEEN_MAX.matcher(TEEN_NOT_OVER.matcher(normalized).replaceAll("khong qua")).replaceAll("toi da");
-    }
     /**
      * "tu nam tram den 800 nghin" with the bare first amount in digits: the shared grammar only reads number words before a unit. A first
      * "tam" that is no part of the number is "tầm". Anything that is not one whole number stays as it is.
@@ -864,7 +862,7 @@ public final class ExtractionValidator {
             }
             case MAX, MIN -> {
                 if (!approximates.isEmpty()) return "PRICE_CONFLICT";
-                String phrase = directionWords(PriceExpressions.phrase(directionWords(span), directionWords(sentence)));
+                String phrase = PriceExpressions.directionWords(PriceExpressions.phrase(PriceExpressions.directionWords(span), PriceExpressions.directionWords(sentence)));
                 var direction = PriceExpressions.direction(phrase);
                 if (direction == PriceExpressions.Direction.BELOW) {
                     if (sentence.contains("gia tham khao")) return "PRICE_SCOPE";

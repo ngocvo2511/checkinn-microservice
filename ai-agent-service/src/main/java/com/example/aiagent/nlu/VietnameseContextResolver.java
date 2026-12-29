@@ -28,6 +28,7 @@ public final class VietnameseContextResolver {
     }
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final Set<String> OCCUPANCY = Set.of("adults", "children", "rooms");
+    private static final Set<String> PRICES = Set.of("minPrice", "maxPrice");
     private static Matcher match(String regex, String text) { return RegexCache.matcher(regex, text); }
     // Batch 10B.5C-R: bounded stay-date change grammar. A verb is required; only complete civil dates with a year.
     private static final String STAY_VERB = "(?:(?:doi lai|doi|chuyen|dat lai|sua|dieu chinh) (?:ngay|lich)(?: luu tru| o)?(?: (?:ve|sang|thanh|lai|la))?|doi sang|chuyen sang)";
@@ -86,6 +87,10 @@ public final class VietnameseContextResolver {
     private static void put(Map<String, SearchCriteriaState.Slot> patch, String field, Object value) {
         if (patch.putIfAbsent(field, slot(value)) != null) throw new IllegalArgumentException("Conflicting operations");
     }
+    private static boolean onePricePerNight(String literal) {
+        var amounts = PriceExpressions.amounts(VietnameseParser.normalize(literal));
+        return amounts != null && amounts.size() == 1 && !ExtractionValidator.missingPerNight(literal);
+    }
     /** Retains the existing absolute-criteria error category and safe validator messages. */
     public static final class ValidationFailure extends RuntimeException {
         public ValidationFailure(RuntimeException cause) { super(cause); }
@@ -134,6 +139,10 @@ public final class VietnameseContextResolver {
             boolean stayClauses = Arrays.stream(clauses).anyMatch(c -> stayChange(c) != null);
             var whole = stayClauses ? null : VietnameseParser.reviewedDefaults().extract(literal, clock);
             if (whole != null && whole.clarification() == null) clauses = new String[]{literal};
+            // Clauses are read one by one and without accents: a budget unclear in the whole sentence would look complete there.
+            else if (whole != null && PriceExpressions.SCOPE_QUESTION.equals(whole.clarification())) return ask(PriceExpressions.SCOPE_QUESTION);
+            else if (PriceExpressions.digitWordAfterAmount(literal) || ExtractionValidator.spokenTenths(literal))
+                return ask(whole != null ? whole.clarification() : onePricePerNight(literal) ? VietnameseParser.BUDGET_QUESTION : PriceExpressions.SCOPE_QUESTION);
             for (String clause : clauses) {
                 if (clause.isBlank()) continue;
                 if (clause.equals("con lai giu nguyen")) { keepOnly = true; continue; }
@@ -149,8 +158,11 @@ public final class VietnameseContextResolver {
                 // and HYBRID v4 reads it as an ADD/SUBTRACT operation on maxPrice/minPrice (ExtractionValidator.priceOperation).
                 var parsed = VietnameseParser.reviewedDefaults().extract(clause, clock);
                 explicitBrowse |= parsed.intent() == ExtractionProposal.Intent.BROWSE;
-                if (parsed.clarification() != null) return ask(parsed.clarification()); // atomic: discard all previous clauses
-                for (var entry : parsed.patch(true).entrySet()) {
+                if (parsed.clarification() != null) // atomic: discard all previous clauses
+                    return ask(parsed.clarification().equals(PriceExpressions.scopeQuestion(clause)) ? PriceExpressions.scopeQuestion(literal) : parsed.clarification());
+                var changes = parsed.patch(true);
+                if (PRICES.stream().anyMatch(field -> patch.containsKey(field) && changes.containsKey(field))) return ask(PriceExpressions.SCOPE_QUESTION);
+                for (var entry : changes.entrySet()) {
                     if (patch.putIfAbsent(entry.getKey(), entry.getValue()) != null) throw new IllegalArgumentException("Conflicting operations");
                 }
             }
