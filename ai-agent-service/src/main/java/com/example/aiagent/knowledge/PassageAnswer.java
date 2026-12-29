@@ -40,7 +40,7 @@ public record PassageAnswer(Status status, List<Sentence> sentences) {
     }
 
     public static final String SCHEMA_NAME = "passage_answer_v1";
-    public static final String PROMPT_REVISION = "passage-answer-v1-r7";
+    public static final String PROMPT_REVISION = "passage-answer-v1-r8";
     private static final int MAX_SENTENCES = 3;
     private static final int MAX_SENTENCE_CHARS = 320;
     private static final String SCHEMA = load();
@@ -66,7 +66,9 @@ public record PassageAnswer(Status status, List<Sentence> sentences) {
             or free rooms, and no passage states it: the page shows those facts beside your answer. \
             The price of anything else, such as a meal, a service, a rental or an extra charge, is a question like any other. sentences is empty.
             - status NOT_FOUND: it is a question, but no passage states the answer. A related topic is not an answer. Never conclude that \
-            something is absent, forbidden or allowed because the passages do not mention it. sentences is empty.
+            something is absent, forbidden or allowed because the passages do not mention it. A list of amenities, rooms or services is never complete: when the thing asked about is \
+            missing from it, the status is NOT_FOUND. Say that something is absent or not offered only when a passage says so in words. \
+            sentences is empty.
             - status ANSWERED: the passages state the answer. Give 1 to 3 short, polite sentences in Vietnamese with accents that answer the \
             question directly, then only the conditions that matter for it. Each sentence lists in sources the numbers of all passages it \
             is taken from.
