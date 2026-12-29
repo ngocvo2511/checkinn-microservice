@@ -40,7 +40,7 @@ import java.util.TreeMap;
  *
  * <p>System property {@code knowledgeLive.args}: {@code <dry|live> <questions> <passages> <output> <ledger account> <max requests>}.
  * Every question is a whole turn from the typed sentence. A question may hold {@code hotel}: its hotel is selected first, or
- * {@code results}: a search was shown first. The sentences of a search and the refused ones are repeated with the switch off, with the
+ * {@code results}: a search was shown first; {@code waitSeconds} moves the clock of the service before the question. The sentences of a search and the refused ones are repeated with the switch off, with the
  * extraction answers just recorded and no request. A live run also needs
  * {@code CHECKINN_HYBRID_LIVE_TEST=1} and the {@code AGENT_GEMINI_*} guards. One JSON line per question; a question that is already in
  * the output is not asked again. A question is repeated, at most twice, only when Gemini gave no answer to a
@@ -181,6 +181,9 @@ class KnowledgeLiveEvaluationEntryTest {
                 revision = view.revision();
                 if (!calls.isEmpty() || view.selection() == null) throw new AssertionError("The selection must need no model");
             }
+            int wait = q.path("waitSeconds").asInt(0); // the guest types the question this long after the selection or the list
+            f.clock.advance(Duration.ofSeconds(wait));
+            row.put("waitSeconds", wait);
             view = app.message(OWNER, id, revision, text);
             row.put("status", view.status()).put("message", view.message()).put("selected", view.selection() != null).put("retryable", view.retryable());
             row.set("sources", JSON.valueToTree(view.sources()));
@@ -207,7 +210,14 @@ class KnowledgeLiveEvaluationEntryTest {
     }
 
     private ChatResponse replay(JsonNode recorded, ArrayNode calls) {
-        var call = recorded.get(calls.size());
+        // A call that got 503 and was repeated counts once: only its answer is replayed.
+        var kept = new ArrayList<JsonNode>();
+        for (JsonNode c : recorded) {
+            if (!kept.isEmpty() && !kept.getLast().has("raw") && kept.getLast().path("httpStatus").asInt() == 503
+                    && kept.getLast().get("purpose").equals(c.get("purpose"))) kept.removeLast();
+            kept.add(c);
+        }
+        var call = calls.size() < kept.size() ? kept.get(calls.size()) : null;
         calls.addObject().put("purpose", "REPLAYED");
         if (call != null && call.has("raw") && !call.get("purpose").asText().equals("ANSWER")) return OrchestrationTest.text(call.get("raw").asText());
         throw new ProviderException(ProviderException.Category.UNAVAILABLE);
@@ -239,7 +249,9 @@ class KnowledgeLiveEvaluationEntryTest {
             }
             return response;
         } catch (ProviderException failure) {
-            if (failure.category() == ProviderException.Category.CONFIGURATION || failure.category() == ProviderException.Category.BUDGET_EXCEEDED)
+            // A call cut by the timeout of the turn may report BUDGET_EXCEEDED late, because its journal was closed: it was sent.
+            boolean atOnce = System.nanoTime() - started < Duration.ofSeconds(3).toNanos();
+            if (atOnce && (failure.category() == ProviderException.Category.CONFIGURATION || failure.category() == ProviderException.Category.BUDGET_EXCEEDED))
                 broken = failure.category().name(); // nothing was sent
             var detail = gemini.lastFailure();
             synchronized (this) { call.put("failure", failure.category().name()).put("httpStatus", detail == null ? 0 : detail.httpStatus()); }

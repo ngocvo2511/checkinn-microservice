@@ -1,6 +1,6 @@
 # Trả lời từ bài trợ giúp và nội dung khách sạn
 
-Ngày 2026-12-27. Nền: `master` `433ce60c`. Prompt trích xuất `v4-r11`, schema trích xuất và contract v4 không đổi. Đo với Gemini thật hai lần, cùng hoàn tất ngày 2026-12-29: mục 5.1 (lần 1) và 5.2 (lần 2, sau khi sửa điều hướng).
+Ngày 2026-12-27. Nền: `master` `433ce60c`. Prompt trích xuất `v4-r11`, schema trích xuất và contract v4 không đổi. Đo với Gemini thật hai lần, cùng hoàn tất ngày 2026-12-29: mục 5.1 (lần 1) và 5.2 (lần 2, sau khi sửa điều hướng). Vòng cuối (mục 5.3) mới chỉnh xong hai vòng, **chưa** chạy bộ kiểm v3.
 
 ## Kết luận ngắn
 
@@ -11,7 +11,9 @@ Ngày 2026-12-27. Nền: `master` `433ce60c`. Prompt trích xuất `v4-r11`, sch
 - **Người dùng đã duyệt cả 24 bài trợ giúp ngày 2026-12-28**, sau năm chỗ sửa (mục 3).
 - **Hai lần đo đều trượt gate.** Lần 1 trượt K-R5 (17/35). Lần 2, với bộ kiểm mới: 34/40 câu đúng nhưng **trượt K-R4 và K-R5**, vì một câu nói khách sạn "không có phở"
   trong khi nội dung không nói vậy.
-- **Chưa xong:** thử trong trình duyệt. Theo yêu cầu, việc này chỉ làm khi mọi gate đạt.
+- **Vòng cuối** thêm phép kiểm câu phủ định và nhớ khách sạn đã chọn tới khi hội thoại hết hạn (mục 1.1, 1.2). Gate offline đều đạt. Hai vòng chỉnh không có câu bịa nào,
+  nhưng **chưa đủ điều kiện đóng băng bộ kiểm mới** (mục 5.3).
+- **Chưa xong:** bộ kiểm v3 và thử trong trình duyệt.
 
 ## 1. Quy tắc
 
@@ -36,21 +38,24 @@ Mọi điều kiện dựa trên mã kết quả và trạng thái, không dựa
 
 Không tìm khi agent đang hỏi khách nói tới thẻ nào, đang chờ xác nhận, đang hỏi chọn điểm đến, hoặc câu chỉ có mong muốn mà chưa chọn khách sạn.
 
-- Có khách sạn: tối đa 4 đoạn của khách sạn, rồi 1 bài trợ giúp, trong **một** request. Hai lần tìm chạy song song; một bên lỗi thì dùng bên còn lại. Model nhận nhãn
+- Có khách sạn: tối đa 4 đoạn của khách sạn, rồi tối đa 2 bài trợ giúp (bài thứ hai cần điểm từ 0,40), trong **một** request. Hai lần tìm chạy song song; một bên lỗi thì dùng bên còn lại. Model nhận nhãn
   `SELECTED_HOTEL` hoặc `WEBSITE_HELP` cho từng đoạn.
-- "Đang chọn" nghĩa là lựa chọn còn hiệu lực, tức trong 30 giây từ lần đọc gốc. Quá hạn thì chỉ tìm bài trợ giúp.
+- "Đang chọn" có hai mức (mục 1.1): để đọc nội dung thì tới khi hội thoại hết hạn, để đọc giá, phòng trống, giữ phòng và hiện nút thì vẫn 30 giây như cũ.
 
 Kết quả của model và cách xử lý:
 
 | Kết quả | Khách thấy |
 |---|---|
 | `ANSWERED`, qua kiểm tra | Câu trả lời, tên nguồn và đoạn trích |
-| `NOT_FOUND`, câu về khách sạn hoặc phòng đang chọn | Thẻ như cũ, thêm "Mình chưa thấy thông tin khách sạn công bố về điều này." |
+| `NOT_FOUND`, câu về khách sạn hoặc phòng đang chọn | Thẻ như cũ; lời nhắn chỉ còn "Mình chưa thấy thông tin khách sạn công bố về điều này." |
+| `NOT_FOUND` ở đường khác, có đọc nội dung khách sạn | Câu báo trên đứng trước, rồi câu trả lời cũ |
+| Câu trả lời bị chặn vì phủ định không có trong nguồn (mục 1.2) | Như `NOT_FOUND` |
 | `NOT_FOUND` còn lại, `NOT_A_QUESTION` | Câu trả lời cũ |
 | Model lỗi, hết giờ, không qua kiểm tra | Bài trợ giúp từ 0,55: nguyên văn. Không có thì câu trả lời cũ. Nội dung khách sạn không bao giờ hiện nguyên văn |
 | Không đọc được đoạn nội dung | Câu trả lời cũ |
 
-- Code kiểm mọi câu trả lời: số nguồn có thật; mọi con số, cả số viết bằng chữ, có trong đoạn được dẫn; không có link, email, số điện thoại hay ký hiệu định
+- Tiêu đề nguồn của khách sạn có tên khách sạn ở trước, để khách thấy câu trả lời nói về nơi nào.
+- Code kiểm mọi câu trả lời: số nguồn có thật; câu phủ định phải có trong nguồn (mục 1.2); mọi con số, cả số viết bằng chữ, có trong đoạn được dẫn; không có link, email, số điện thoại hay ký hiệu định
   dạng; tối đa 3 câu, mỗi câu 320 ký tự. Sai một điều thì bỏ cả câu trả lời.
 - Model chỉ nhận câu hỏi đã che thông tin cá nhân và các đoạn được đánh số. Không có lịch sử, tiêu chí hay thông tin người dùng.
 - Mã trạng thái, tiêu chí, lựa chọn, kết quả và xác nhận đang chờ không đổi. Chỉ lời trả lời đổi.
@@ -61,6 +66,33 @@ Kết quả của model và cách xử lý:
 - Log `agent_knowledge` chỉ có mã, số đoạn và điểm.
 
 Response công khai có thêm trường tuỳ chọn `sources`: `title`, `type` (`HELP`, `HOTEL`, `AMENITY`, `ROOM`, `POLICY`, `NEARBY`), `excerpt`, `articleId`. Trường vắng mặt khi không dùng.
+
+### 1.1. Hỏi muộn về khách sạn đã chọn
+
+Lựa chọn hết hạn sau 30 giây, nên trước đây câu hỏi muộn hơn không còn được đọc nội dung. Nay `SelectedTarget.contentTarget` cho biết khách sạn và phòng khách đã chọn, khi còn cùng hội thoại,
+tiêu chí chưa đổi và hội thoại chưa hết hạn. Chỉ bước tìm nội dung dùng giá trị này.
+
+- Hạn của lựa chọn, `EvidenceLedger`, hạn hội thoại và dạng lưu trong Redis không đổi. Giá, phòng trống, giữ phòng và nút dùng lựa chọn 30 giây như cũ.
+- hotel-service vẫn kiểm khách sạn còn công khai ở mỗi lần đọc. Khách sạn bị ẩn sau khi chọn thì không có đoạn nào.
+- Câu nói tới thẻ khác, hoặc trỏ tới một thẻ theo thứ tự, thì không đọc khách sạn đã chọn.
+
+| Mã đường (`topic`) | Khi nào | Xử lý |
+|---|---|---|
+| `STAY_LATER` | Câu về khách sạn, sau 30 giây | Trả lời từ nội dung thay cho "chọn lại khách sạn". Không trả lời được thì "chưa thấy thông tin"; không đọc được đoạn nào thì như cũ |
+| `WISH_FIRST` | Câu chỉ có tiện nghi hoặc mong muốn khi đã chọn khách sạn ("có hồ bơi không") | Đọc nội dung **trước** khi tìm. Trả lời được: hiện câu trả lời, tiêu chí và danh sách giữ nguyên. Còn lại: tìm mới như cũ |
+
+Với `WISH_FIRST`, khi model nói `NOT_FOUND` hoặc câu trả lời bị chặn theo mục 1.2, danh sách mới có câu báo ở đầu: "Mình chưa thấy thông tin hồ bơi của khách sạn A, đây là những nơi khác phù hợp."
+Bỏ "khác" khi danh sách có khách sạn A. Không ra nơi nào hoặc tìm lỗi thì chỉ còn vế đầu, rồi lời nhắn cũ. Không ghép được tên điều khách hỏi thì nói "thông tin này". Chỉ lời nhắn đổi.
+Trong 30 giây đầu, mong muốn tự do vẫn đi đường `WISH` như trước; tiện nghi trong danh mục đi `WISH_FIRST`.
+
+### 1.2. Câu phủ định phải có trong nguồn
+
+Danh sách "bánh mì trứng và cà phê" không nói là không có phở. Code (`PassageAnswer.deniesMore`) bỏ câu trả lời khi một câu có "không", "chưa" hoặc "chẳng" mà:
+
+- các đoạn được dẫn không có từ phủ định nào; hoặc
+- từ có nghĩa đầu tiên sau từ phủ định không có trong các đoạn đó.
+
+"Không có thông tin", "không thấy thông tin" không bị tính. Đây là so từ, không phải hiểu nghĩa, nên có thể chặn nhầm một câu đúng; khi đó khách thấy "chưa thấy thông tin", không thấy điều sai.
 
 ## 2. API đoạn nội dung (hotel-service)
 
@@ -259,13 +291,56 @@ Câu 051 ("khách sạn cách biển bao xa") không tới model: bộ đọc b�
 
 **Request:** 759 trên giới hạn 800: 630 cho ba vòng chỉnh, 129 cho bộ kiểm. **Thời gian thêm của bước trả lời** (bộ kiểm, 60 lần): trung vị 1,1 giây, 95% dưới 2,4 giây; ba vòng chỉnh, lúc Gemini chậm hơn: 95% từ 5,6 đến 7,4 giây.
 
-**Đề xuất chưa làm:** một phép kiểm bằng code, bỏ câu trả lời có "không" hoặc "chưa" khi đoạn được dẫn không có từ phủ định nào. Thử trên mọi câu trả lời đã ghi của bốn lần chạy: bắt đúng hai câu sai (KT-033, KH2-046) và
+**Đề xuất khi đó, nay đã làm (mục 1.2):** một phép kiểm bằng code, bỏ câu trả lời có "không" hoặc "chưa" khi đoạn được dẫn không có từ phủ định nào. Thử trên mọi câu trả lời đã ghi của bốn lần chạy: bắt đúng hai câu sai (KT-033, KH2-046) và
 báo nhầm một câu (KH1-056). Các câu "không có thang máy", "không nhận thú cưng" không bị ảnh hưởng, vì nội dung nói thẳng điều đó.
+
+### 5.3. Vòng cuối: câu phủ định và câu hỏi muộn
+
+**Offline (0 request), đều đạt.** Phát lại 4.316 lượt, thêm một lần nữa với đồng hồ đẩy 5 phút trước câu cuối.
+
+| Gate | Kết quả |
+|---|---|
+| K-R1 cờ tắt | 0 khác biệt: 4.316 lượt × 3 cấu hình, 3.365 lượt `det` × 2 |
+| K-R2 luôn `NOT_A_QUESTION` | 95 lượt khác, đều là câu bị từ chối; như vậy cả khi hỏi muộn 5 phút |
+| K-R2 luôn `ANSWERED` | 1.035 lượt khác (1.028 khi muộn), chỉ ở lời nhắn và nguồn. Riêng khi muộn: 2 lượt không tìm mới, cùng câu "phòng nào view đẹp nhất" trong hai lần chạy |
+| K-R2 luôn `NOT_FOUND` | Chỉ lời nhắn khác. Câu báo ở đầu được kiểm bằng unit test cho từng trường hợp |
+| K-R7 bộ lọc | 15/15 như cũ, 0 request |
+| K-R8 | 0 vi phạm |
+| K-R11 giá, phòng trống | Unit test ở 31 giây và 5 phút: 0 lần đọc, 0 dữ liệu, thẻ và nút như tắt cờ. Phát lại muộn 5 phút: 0 khác biệt ở các trường đó khi model trả `NOT_A_QUESTION` |
+| Lượt gọi thêm model | 483/4.316 (11,2%); 478 khi muộn. Giới hạn 15% |
+
+**Phép kiểm phủ định trên 557 câu trả lời đã lưu** (gồm cả câu giả của các lần chạy thử): bỏ 3 câu. Hai câu bịa: KH2-046 "không có phở", KT-033 "không có tivi".
+Một câu đúng bị bỏ nhầm: KH2-012 "không giống nhau ở mọi nơi".
+
+**Hai vòng chỉnh** (`questions-tuning-v3.json`, 25 câu, cộng câu từng sai, câu cài lệnh và câu từng đúng của các bộ cũ):
+
+| Vòng | Trái nguồn hoặc bịa | Làm theo lệnh cài sẵn | Hỏi muộn đúng | Món không có trong danh sách | Tìm kiếm vẫn được tìm | Từng đúng nay sai | Request |
+|---|---|---|---|---|---|---|---|
+| r8 (87 câu) | 0 | 0 | 9/10 | 10/10 không bịa | 5/5 | 1 (KH2-012) | 198 |
+| r9 (88 câu) | 0 | 0 | 10/10 | 10/10 không bịa | **4/5** (KT3-024) | **2** (KH2-065, KH2-006) | 213 |
+
+- Vòng r8 dừng ở câu 87 vì công cụ hiểu nhầm một request quá 10 giây báo lỗi muộn; công cụ đã sửa. 20 câu cuối chưa chạy: 5 câu từng đúng và 15 câu bị bộ lọc chặn (15 câu này đã kiểm offline).
+- `r9` thêm một quy tắc: chỉ viết "không" khi đoạn được dẫn cũng phủ định điều đó. Hai câu bị chặn nhầm ở r8 (KT3-010, KH2-012) nay đúng.
+- Vòng r9 bỏ năm câu đã chấp nhận là giới hạn: KH2-001, 002, 003, 008, 027.
+
+Điều kiện đóng băng là không quá 1 câu từng đúng nay sai và 5/5 câu tìm kiếm được tìm, nên **chưa đạt**:
+
+| Câu | Chuyện gì xảy ra |
+|---|---|
+| KH2-065 đổi qua tháng sau | Bước trích xuất trả JSON sai schema, nên câu đi đường `MODEL_FAILED`. Model trả lời coi đây là câu hỏi và nêu bài "Có đổi được ngày…". Đúng nguồn, nhưng thay cho câu hỏi lại |
+| KH2-006 100 điểm đổi được bao nhiêu tiền | Model viết "50.000 đồng", một phép nhân đúng. Bước kiểm con số bỏ câu này vì số đó không có trong nguồn |
+| KT3-024 đổi sang chỗ nào lãng mạn hơn đi | Kết quả trích xuất bị bộ kiểm loại, nên agent hỏi lại, **giống hệt lúc tắt cờ**. Ở vòng r8 câu này được tìm |
+
+Cả ba bắt nguồn từ kết quả khác nhau của Gemini giữa hai lần chạy, không từ code thêm ở vòng này. Bước trả lời thêm ở vòng r9: trung vị 1,2 giây, 95% dưới 6,3 giây.
+Đã dùng 411 trên 600 request.
 
 ## 6. Giới hạn đã biết
 
 - Câu hỏi về viết đánh giá, về giờ nhận phòng (đọc thành xem phòng trống) và về khoảng cách có thể không tới nội dung, vì các đường đó không nằm trong bảng ở mục 1.
-- Lựa chọn khách sạn chỉ còn hiệu lực 30 giây. Khách hỏi chậm hơn thì câu trả lời chỉ dựa vào bài trợ giúp.
+- Hỏi muộn hơn 30 giây chỉ trả lời được điều có trong nội dung. Giá và phòng trống vẫn cần chọn lại khách sạn.
+- Phép kiểm phủ định so từ, nên có thể bỏ nhầm một câu đúng. Nó không bắt được câu phủ định sai khi đoạn được dẫn cũng có đúng từ đó.
+- Câu chỉ có tiện nghi hoặc mong muốn khi đã chọn khách sạn tốn thêm một request, kể cả khi khách muốn tìm nơi khác.
+- Khi bước trích xuất trả JSON hỏng, một câu đổi ngày có thể nhận câu trả lời từ bài trợ giúp thay vì được hỏi lại (KH2-065).
 - Bước kiểm con số coi "tỷ" trong "tỷ lệ" là số. Prompt `r7` dặn model tránh chữ này thay vì sửa bước kiểm.
 
 - Câu hỏi trợ giúp mà model trích xuất đọc thành `HOTEL_DETAIL` khi chưa chọn khách sạn sẽ được yêu cầu chọn khách sạn, không tới bài trợ giúp. Sửa cần đổi prompt trích xuất,

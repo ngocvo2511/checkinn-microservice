@@ -32,6 +32,8 @@ final class KnowledgeAnswers {
         REFUSED,
         /** The model read a question about a hotel or room that code verified and that this turn read. */
         STAY,
+        /** The same question later: the hotel is still known, but its reading is too old for the card, so the turn asks to select again. */
+        STAY_LATER,
         // The rest applied nothing. The answer of the turn stands unless the content answers the sentence.
         /** Asked back for a budget, a date, a number or a clearer sentence. */
         ASKED_BACK,
@@ -44,12 +46,19 @@ final class KnowledgeAnswers {
         /** A question about a room while only a hotel is selected: its own passages, and no room is guessed. */
         ROOM_OPEN,
         /** Only wishes, or a type the catalog lacks, while a hotel is selected. */
-        WISH
+        WISH,
+        /** Only wishes that are about to replace the list of the selected hotel: looked up before the search, which runs unless this answers. */
+        WISH_FIRST
     }
 
-    /** {@code hotelId}: the hotel whose selection code verified in this turn, or null; {@code roomTypeId}: only a room selected with it. */
-    record Lookup(Topic topic, String hotelId, String roomTypeId) {
+    /**
+     * {@code hotelId}: the hotel the guest selected, or null; {@code roomTypeId}: only a room selected with it; {@code hotelName}: as
+     * code read it, or null; {@code facility}: the one facility a wish is about, or null.
+     */
+    record Lookup(Topic topic, String hotelId, String roomTypeId, String hotelName, String facility) {
+        Lookup(Topic topic, String hotelId, String roomTypeId) { this(topic, hotelId, roomTypeId, null, null); }
         static Lookup of(Topic topic) { return new Lookup(topic, null, null); }
+        Lookup named(String name) { return new Lookup(topic, hotelId, roomTypeId, name, facility); }
     }
 
     /** {@code excerpt}: absent when the answer already is that text. {@code articleId}: only for a help article. */
@@ -72,13 +81,15 @@ final class KnowledgeAnswers {
     static final double HELP_MATCH = 0.55;
     /** From this score the model is asked whether a help article answers the sentence, when there is nothing else to read. */
     static final double ASK_MATCH = 0.40;
-    private static final int MAX_PASSAGES = 5;
+    private static final int MAX_HOTEL_PASSAGES = 4;
 
     private static final Logger LOG = LoggerFactory.getLogger(KnowledgeAnswers.class);
     private static final Duration PASSAGE_TIMEOUT = Duration.ofMillis(2500);
     private static final Duration MIN_MODEL_TIME = Duration.ofSeconds(3);
     /** Kept free for storing the answer that is already there. */
     private static final Duration RESERVE = Duration.ofMillis(1500);
+    /** The same, when a search with one READ of up to ten seconds may still follow. */
+    private static final Duration SEARCH_RESERVE = Duration.ofMillis(11_500);
     private static final int MAX_QUESTION = 300;
     private static final int MAX_EXCERPT = 700;
 
@@ -87,14 +98,18 @@ final class KnowledgeAnswers {
 
     KnowledgeAnswers(KnowledgeSource source, MeterRegistry meters) { this.source = source; this.meters = meters; }
 
-    /** Null: the finished answer stays. */
+    /**
+     * Null: the finished answer stays. For {@link Topic#WISH_FIRST} there is none yet: a reply that is not from content then means that
+     * the hotel does not publish what was asked.
+     */
     Reply reply(Lookup lookup, String sentence, GroundingGate.Answer finished, TurnBudget budget, ModelCall model) {
         Topic topic = lookup.topic();
         if ((topic == Topic.STAY || topic == Topic.CANCELLATION) && !finished.category().equals("GROUNDED")) return null;
         String question = question(sentence);
         if (question.codePointCount(0, question.length()) < 2) return null;
         if (topic != Topic.REFUSED && !budget.modelLeft()) return done(budget, topic, "MODEL_BUDGET", List.of(), null);
-        Duration left = left(budget);
+        Duration reserve = topic == Topic.WISH_FIRST ? SEARCH_RESERVE : RESERVE;
+        Duration left = left(budget, reserve);
         if (left.compareTo(topic == Topic.REFUSED ? Duration.ofMillis(500) : MIN_MODEL_TIME) < 0) return done(budget, topic, "TURN_TIMEOUT", List.of(), null);
         Found found = find(lookup, question, left.compareTo(PASSAGE_TIMEOUT) < 0 ? left : PASSAGE_TIMEOUT);
         budget.check();
@@ -103,11 +118,12 @@ final class KnowledgeAnswers {
         Passage article = passages.stream().filter(p -> p.type() == Passage.Type.HELP && p.score() >= HELP_MATCH).findFirst().orElse(null);
         if (topic == Topic.REFUSED) return article != null ? done(budget, topic, "SHOWN", passages, verbatim(article, "\n\n" + BUTTONS_REMINDER))
                 : done(budget, topic, "NO_MATCH", passages, new Reply(NO_GUIDANCE, List.of(), false));
+        if (topic == Topic.WISH_FIRST && !found.ofHotel()) return done(budget, topic, "NO_MATCH", passages, null);
         if (!found.ofHotel() && (passages.isEmpty() || passages.getFirst().score() < ASK_MATCH)) return done(budget, topic, "NO_MATCH", passages, null);
         PassageAnswer answer;
         String failure;
         try {
-            left = left(budget);
+            left = left(budget, reserve);
             if (left.compareTo(MIN_MODEL_TIME) < 0) throw new TurnBudget.Stop("TURN_TIMEOUT");
             budget.reserveModel();
             var response = model.answer(PassageAnswer.request(sentence, passages), left);
@@ -120,19 +136,29 @@ final class KnowledgeAnswers {
             if (stop.category().equals("CANCELLED")) throw stop;
             answer = null; failure = stop.category();
         }
-        if (answer == null) return done(budget, topic, failure, passages, article == null ? null : verbatim(article, ""));
+        Reply unpublished = found.ofHotel() ? new Reply(notPublished(topic, finished), List.of(), false) : null;
+        if (failure != null && failure.equals("REFUSED_" + PassageAnswer.UNSUPPORTED_DENIAL)) return done(budget, topic, failure, passages, unpublished);
+        if (answer == null) return done(budget, topic, failure, passages, article == null || topic == Topic.WISH_FIRST ? null : verbatim(article, ""));
         return done(budget, topic, answer.status().name(), passages, switch (answer.status()) {
             case ANSWERED -> new Reply(answer.text(), answer.sentences().stream().flatMap(s -> s.sources().stream()).distinct()
-                    .map(n -> cited(passages.get(n - 1))).toList(), true);
-            case NOT_FOUND -> topic == Topic.STAY && found.ofHotel() ? new Reply(NOT_PUBLISHED + " " + finished.message(), List.of(), false) : null;
+                    .map(n -> cited(passages.get(n - 1), lookup.hotelName())).toList(), true);
+            case NOT_FOUND -> unpublished;
             case NOT_A_QUESTION -> null;
         });
+    }
+
+    /** What the turn asked back stays next to it, since the model may have misread a search; the lines about a card or a selection do not. */
+    private static String notPublished(Topic topic, GroundingGate.Answer finished) {
+        return switch (topic) {
+            case STAY, STAY_LATER, ROOM_OPEN, WISH_FIRST -> NOT_PUBLISHED;
+            default -> NOT_PUBLISHED + " " + finished.message();
+        };
     }
 
     /** {@code ofHotel}: at least one passage is content of the hotel. */
     private record Found(List<Passage> passages, boolean ofHotel) {}
 
-    /** The passages of the hotel first, then the best help article; one side stands in when the other fails. Null: nothing could be read. */
+    /** The passages of the hotel first, then the best help article and a second one that matches; one side stands in when the other fails. Null: nothing could be read. */
     private Found find(Lookup lookup, String question, Duration timeout) {
         if (lookup.hotelId() == null) {
             var help = read(() -> source.help(question, timeout));
@@ -151,8 +177,9 @@ final class KnowledgeAnswers {
         catch (ExecutionException | TimeoutException failed) { helpRead.cancel(true); help = null; }
         if (hotel == null && help == null) return null;
         if (hotel == null || hotel.isEmpty()) return new Found(help == null ? List.of() : help, false);
-        var both = new ArrayList<>(hotel.subList(0, Math.min(hotel.size(), MAX_PASSAGES - 1)));
+        var both = new ArrayList<>(hotel.subList(0, Math.min(hotel.size(), MAX_HOTEL_PASSAGES)));
         if (help != null && !help.isEmpty()) both.add(help.getFirst());
+        if (help != null && help.size() > 1 && help.get(1).score() >= ASK_MATCH) both.add(help.get(1));
         return new Found(List.copyOf(both), true);
     }
 
@@ -160,7 +187,7 @@ final class KnowledgeAnswers {
         try { return passages.get(); } catch (KnowledgeSource.Unavailable | IllegalArgumentException unavailable) { return null; }
     }
 
-    private static Duration left(TurnBudget budget) { return Duration.ofNanos(budget.remainingNanos()).minus(RESERVE); }
+    private static Duration left(TurnBudget budget, Duration reserve) { return Duration.ofNanos(budget.remainingNanos()).minus(reserve); }
 
     /** The passage search takes at most 300 characters. */
     private static String question(String sentence) {
@@ -173,13 +200,15 @@ final class KnowledgeAnswers {
                 List.of(new Source(passage.name(), passage.type().name(), null, passage.articleId())), true);
     }
 
-    private static Source cited(Passage passage) {
+    /** A passage of the hotel is titled with its name, so the guest sees which hotel the answer is about. */
+    private static Source cited(Passage passage, String hotelName) {
         String text = passage.content().strip();
         if (text.length() > MAX_EXCERPT) {
             int cut = text.lastIndexOf(' ', MAX_EXCERPT);
             text = text.substring(0, cut > 0 ? cut : MAX_EXCERPT) + "…";
         }
-        return new Source(passage.name(), passage.type().name(), text, passage.articleId());
+        String title = hotelName == null || passage.type() == Passage.Type.HELP ? passage.name() : hotelName + ": " + passage.name();
+        return new Source(title, passage.type().name(), text, passage.articleId());
     }
 
     /** Codes and numbers only. */

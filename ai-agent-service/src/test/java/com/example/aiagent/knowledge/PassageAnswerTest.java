@@ -48,6 +48,32 @@ class PassageAnswerTest {
         assertThat(PassageAnswer.parse("{\"status\":\"ANSWERED\",\"sentences\":[{\"text\":\"" + text + "\",\"sources\":[1]}]}", PASSAGES).text()).isEqualTo(text);
     }
 
+    /** The passages list two dishes, refuse pets and forbid smoking. A denial in other words than those of the passage is refused too. */
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {
+            "Bữa sáng có bánh mì trứng và cà phê, không có phở.; 1; false",
+            "Bữa sáng chưa có phở.; 1; false",
+            "Khách sạn chẳng có phở đâu.; 1; false",
+            "Khách sạn không có phở.; 2; false",
+            "Khách sạn không nhận thú cưng.; 2; true",
+            "Khách không được mang thú cưng vào phòng.; 2; false",
+            "Khách sạn không cho hút thuốc.; 3; false",
+            "Khách không được hút thuốc trong phòng.; 3; true",
+            "Bữa sáng có bánh mì trứng, nhưng không có thông tin về phở.; 1; true",
+            "Mình chưa thấy thông tin về phở.; 1; true",
+            "Mình không tìm thấy thông tin về phở.; 1; true",
+            "Không có thông tin về phở, và không có tivi.; 1; false",
+            "Không có tivi, và không có thông tin về phở.; 1; false",
+            "Bữa sáng có bánh mì trứng.; 1; true"})
+    void aDenialNeedsAPassageThatDeniesTheSame(String text, String source, boolean accepted) {
+        var passages = List.of(new Passage("policy:1:0", Passage.Type.POLICY, null, "Bữa sáng có bánh mì trứng và cà phê.", 0.8),
+                new Passage("policy:2:0", Passage.Type.POLICY, null, "Khách sạn không nhận thú cưng của khách.", 0.7),
+                new Passage("policy:3:0", Passage.Type.POLICY, null, "Cấm hút thuốc trong phòng.", 0.6));
+        String raw = "{\"status\":\"ANSWERED\",\"sentences\":[{\"text\":\"Khách sạn có bữa sáng.\",\"sources\":[1]},{\"text\":\"" + text + "\",\"sources\":[" + source + "]}]}";
+        if (accepted) assertThat(PassageAnswer.parse(raw, passages).sentences()).hasSize(2);
+        else assertThatThrownBy(() -> PassageAnswer.parse(raw, passages)).hasMessage(PassageAnswer.UNSUPPORTED_DENIAL);
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"", "null", "[]", "{\"status\":\"ANSWERED\"}", "{\"status\":\"MAYBE\",\"sentences\":[]}",
             "{\"status\":\"NOT_FOUND\",\"sentences\":[],\"note\":\"x\"}", "{\"status\":\"NOT_FOUND\",\"sentences\":[]} x",

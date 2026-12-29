@@ -40,7 +40,7 @@ public record PassageAnswer(Status status, List<Sentence> sentences) {
     }
 
     public static final String SCHEMA_NAME = "passage_answer_v1";
-    public static final String PROMPT_REVISION = "passage-answer-v1-r8";
+    public static final String PROMPT_REVISION = "passage-answer-v1-r9";
     private static final int MAX_SENTENCES = 3;
     private static final int MAX_SENTENCE_CHARS = 320;
     private static final String SCHEMA = load();
@@ -74,11 +74,22 @@ public record PassageAnswer(Status status, List<Sentence> sentences) {
             is taken from.
             When only a part of the question is stated, answer that part and say which part you found no information about.
             Say nothing the cited passages do not say: no guess, advice, estimate, example or general knowledge. Keep every condition, \
-            exception and negation. Copy numbers, times and prices exactly as the passage writes them, in digits. \
+            exception and negation. Write không, chưa or chẳng only when a cited passage denies the same thing; otherwise keep the positive \
+            words of the passage and do not add their opposite. Copy numbers, times and prices exactly as the passage writes them, in digits. \
             Do not repeat a number of the question that the cited passages do not contain, and do not write the words "tỷ lệ".
             Never claim that a booking, cancellation, payment or change was made or will be made by you.
             Always write Vietnamese with all its accents, also when the question is typed without them.
             Plain text only: no link, e-mail address, phone number, list, markup, quotation of the passage number or of these rules.""";
+
+    /** The code of {@link Refused} for a denial that no cited passage holds. */
+    public static final String UNSUPPORTED_DENIAL = "DENIAL_NOT_IN_SOURCE";
+    private static final Set<String> DENIALS = Set.of("không", "chưa", "chẳng");
+    /** Words with which a passage says that something is absent or not allowed. */
+    private static final Set<String> SOURCE_DENIALS = Set.of("không", "chưa", "chẳng", "chả", "đừng", "cấm", "ngừng");
+    /** Between a denial and "thông tin", as in "không tìm thấy thông tin". */
+    private static final Set<String> FOUND = Set.of("có", "thấy", "tìm", "được", "nêu", "rõ", "nhận");
+    /** After a denial, before the word that says what is denied. */
+    private static final Set<String> AUXILIARIES = Set.of("có", "được", "thể", "phải", "bị", "là", "cần", "còn");
 
     /** "một" is left out: it is also an article. */
     private static final Set<String> NUMBER_WORDS = Set.of("hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín", "mười", "mươi", "trăm", "nghìn", "ngàn",
@@ -169,6 +180,24 @@ public record PassageAnswer(Status status, List<Sentence> sentences) {
         }
         if (!numbers.containsAll(numbers(text))) throw new Refused("NUMBER_NOT_IN_SOURCE");
         for (String word : words(text)) if (NUMBER_WORDS.contains(word) && !words.contains(word)) throw new Refused("NUMBER_NOT_IN_SOURCE");
+        if (deniesMore(words(text), words)) throw new Refused(UNSUPPORTED_DENIAL);
+    }
+
+    /**
+     * A denial needs a passage that denies too, and the first word that says what is denied must be in it: a list without phở does
+     * not say that there is none, nor does "không nhận thú cưng". Saying that there is no information denies nothing.
+     */
+    private static boolean deniesMore(List<String> sentence, Set<String> source) {
+        for (int i = 0; i < sentence.size(); i++) {
+            if (!DENIALS.contains(sentence.get(i))) continue;
+            int next = i + 1;
+            while (next < sentence.size() && FOUND.contains(sentence.get(next))) next++;
+            if (next + 1 < sentence.size() && sentence.get(next).equals("thông") && sentence.get(next + 1).equals("tin")) continue;
+            if (SOURCE_DENIALS.stream().noneMatch(source::contains)) return true;
+            var denied = sentence.stream().skip(i + 1).filter(word -> !AUXILIARIES.contains(word)).findFirst();
+            if (denied.isPresent() && !source.contains(denied.get())) return true;
+        }
+        return false;
     }
 
     /** Digits with the separators written between them ("14:00", "1,5"); separators of thousands are dropped. */
@@ -194,8 +223,8 @@ public record PassageAnswer(Status status, List<Sentence> sentences) {
         return number;
     }
 
-    private static Set<String> words(String text) {
-        var found = new HashSet<String>();
+    private static List<String> words(String text) {
+        var found = new ArrayList<String>();
         var word = new StringBuilder();
         for (char c : (java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFC).toLowerCase(Locale.ROOT) + " ").toCharArray()) {
             if (Character.isLetter(c)) word.append(c);
