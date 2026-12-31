@@ -108,13 +108,28 @@ final class SentenceNumbers {
             if (!sure) continue;
             for (int i = start(number); i < end(number); i++) if (!reported[i]) return true;
         }
+        return loneFourOutside(reported, "tư");
+    }
+    /**
+     * "tư phòng" (four), typed as {@code typed}. Alone it is no number to {@link VietnameseNumbers#read}, because it is mostly "từ".
+     * Only a span that holds the word before it as well reads it as something else ("riêng tư", "thứ tư").
+     */
+    private boolean loneFourOutside(boolean[] reported, String typed) {
+        for (int i = 0; i < words.size(); i++) {
+            if (!words.get(i).raw().equals(typed) || !countedNoun(i + 1)) continue;
+            int start = words.get(i).start();
+            if (i == 0 || !joined(i) || !reported[start] || !reported[start - 1]) return true;
+        }
         return false;
     }
 
-    /** "không trẻ em", "không phòng" outside every reported span: zero of them, or a question word. Not told apart, so criteria ask. */
+    /**
+     * "không trẻ em", "không phòng" outside every reported span: zero of them, or a question word; "tu phong" typed without its accent:
+     * four, or "từ". Not told apart, so criteria ask.
+     */
     boolean noneOutside(boolean[] reported) {
         for (int i = 0; i < words.size(); i++) if (textAt(i).equals("khong") && countedNoun(i + 1) && !reported[words.get(i).start()]) return true;
-        return false;
+        return loneFourOutside(reported, "tu");
     }
     /** "phòng", "người lớn", "trẻ em" or "sao" at this word, joined to the word before. */
     private boolean countedNoun(int at) {
