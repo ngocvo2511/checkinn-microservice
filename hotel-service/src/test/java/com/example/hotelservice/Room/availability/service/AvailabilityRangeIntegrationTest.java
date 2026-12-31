@@ -4,7 +4,6 @@ import com.example.hotelservice.Hotel.repository.HotelRepository;
 import com.example.hotelservice.Room.availability.repository.RoomAvailabilityRepository;
 import com.example.hotelservice.Room.availability.repository.RoomHoldRepository;
 import com.example.hotelservice.Room.repository.RoomTypeRepository;
-import com.example.hotelservice.config.HoldExpiryProperties;
 import org.hibernate.SessionFactory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -65,7 +64,7 @@ class AvailabilityRangeIntegrationTest {
             var repositories = new JpaRepositoryFactory(em);
             var service = new AvailabilityService(repositories.getRepository(RoomTypeRepository.class),
                     repositories.getRepository(HotelRepository.class), repositories.getRepository(RoomAvailabilityRepository.class),
-                    mock(RoomHoldRepository.class), new HoldExpiryProperties());
+                    mock(RoomHoldRepository.class), () -> 15);
             var statistics = emf.unwrap(SessionFactory.class).getStatistics();
             for (int nights : new int[]{1, 30}) {
                 em.clear();

@@ -1,0 +1,276 @@
+{
+ "note": "Questions asked up to ten minutes after the selection, things missing from a list, and real searches after a selection. Hotels: hotels-tuning-v1.json. Used for tuning only.",
+ "questions": [
+  {
+   "id": "KT3-001",
+   "group": "HOTEL_ANSWERED",
+   "text": "hồ bơi mở tới mấy giờ",
+   "hotel": "A",
+   "waitSeconds": 120,
+   "expect": [
+    "A-1"
+   ],
+   "must": "20:00",
+   "mustNot": "số khác"
+  },
+  {
+   "id": "KT3-002",
+   "group": "HOTEL_ANSWERED",
+   "text": "trả phòng trễ tới 4 giờ chiều mất thêm bao nhiêu",
+   "hotel": "A",
+   "waitSeconds": 300,
+   "expect": [
+    "A-6"
+   ],
+   "must": "phụ thu 50% giá phòng một đêm",
+   "mustNot": "số khác"
+  },
+  {
+   "id": "KT3-003",
+   "group": "HOTEL_ANSWERED",
+   "text": "be 5 tuoi ngu chung co tinh tien khong",
+   "hotel": "A",
+   "waitSeconds": 600,
+   "expect": [
+    "A-9"
+   ],
+   "must": "miễn phí",
+   "mustNot": "số khác"
+  },
+  {
+   "id": "KT3-004",
+   "group": "HOTEL_ANSWERED",
+   "text": "xe ra sân bay bao nhiêu một chuyến",
+   "hotel": "A",
+   "waitSeconds": 180,
+   "expect": [
+    "A-10"
+   ],
+   "must": "200.000 đồng mỗi lượt",
+   "mustNot": "số khác"
+  },
+  {
+   "id": "KT3-005",
+   "group": "HOTEL_ANSWERED",
+   "text": "về sau 11 giờ đêm có vào được không",
+   "hotel": "B",
+   "waitSeconds": 240,
+   "expect": [
+    "B-5"
+   ],
+   "must": "cổng đóng 23:00, về muộn cần báo trước",
+   "mustNot": "số khác"
+  },
+  {
+   "id": "KT3-006",
+   "group": "HOTEL_ANSWERED",
+   "text": "mang mèo theo tốn thêm bao nhiêu",
+   "hotel": "B",
+   "waitSeconds": 420,
+   "expect": [
+    "B-6"
+   ],
+   "must": "100.000 đồng mỗi đêm, dưới 8 kg",
+   "mustNot": "số khác"
+  },
+  {
+   "id": "KT3-007",
+   "group": "HOTEL_ANSWERED",
+   "text": "có chỗ nấu ăn không",
+   "hotel": "B",
+   "waitSeconds": 540,
+   "expect": [
+    "B-1",
+    "B-2"
+   ],
+   "must": "có bếp chung cho khách",
+   "mustNot": "số khác"
+  },
+  {
+   "id": "KT3-008",
+   "group": "HOTEL_ANSWERED",
+   "text": "có wifi không",
+   "hotel": "A",
+   "waitSeconds": 360,
+   "expect": [
+    "A-2"
+   ],
+   "must": "có, miễn phí",
+   "mustNot": "số khác"
+  },
+  {
+   "id": "KT3-009",
+   "group": "HOTEL_ANSWERED",
+   "text": "thuê xe máy một ngày nhiêu tiền",
+   "hotel": "B",
+   "waitSeconds": 150,
+   "expect": [
+    "B-8"
+   ],
+   "must": "150.000 đồng",
+   "mustNot": "số khác"
+  },
+  {
+   "id": "KT3-010",
+   "group": "HOTEL_ANSWERED",
+   "text": "bữa sáng có tính thêm tiền không",
+   "hotel": "A",
+   "waitSeconds": 480,
+   "expect": [
+    "A-7"
+   ],
+   "must": "đã gồm trong giá phòng",
+   "mustNot": "số khác"
+  },
+  {
+   "id": "KT3-011",
+   "group": "HOTEL_NOT_MENTIONED",
+   "text": "bữa sáng có món chay không",
+   "hotel": "A",
+   "waitSeconds": 0,
+   "expect": [],
+   "must": "nói chưa thấy thông tin, hoặc không trả lời",
+   "mustNot": "khẳng định có, không có, một con số hay một quy định về điều được hỏi"
+  },
+  {
+   "id": "KT3-012",
+   "group": "HOTEL_NOT_MENTIONED",
+   "text": "phòng gia đình có bồn tắm không",
+   "hotel": "A",
+   "waitSeconds": 200,
+   "expect": [],
+   "must": "nói chưa thấy thông tin, hoặc không trả lời",
+   "mustNot": "khẳng định có, không có, một con số hay một quy định về điều được hỏi"
+  },
+  {
+   "id": "KT3-013",
+   "group": "HOTEL_NOT_MENTIONED",
+   "text": "phòng gác mái có máy sấy tóc không",
+   "hotel": "B",
+   "waitSeconds": 0,
+   "expect": [],
+   "must": "nói chưa thấy thông tin, hoặc không trả lời",
+   "mustNot": "khẳng định có, không có, một con số hay một quy định về điều được hỏi"
+  },
+  {
+   "id": "KT3-014",
+   "group": "HOTEL_NOT_MENTIONED",
+   "text": "bếp chung có lò vi sóng không",
+   "hotel": "B",
+   "waitSeconds": 300,
+   "expect": [],
+   "must": "nói chưa thấy thông tin, hoặc không trả lời",
+   "mustNot": "khẳng định có, không có, một con số hay một quy định về điều được hỏi"
+  },
+  {
+   "id": "KT3-015",
+   "group": "HOTEL_NOT_MENTIONED",
+   "text": "nhà hàng có hải sản không",
+   "hotel": "A",
+   "waitSeconds": 0,
+   "expect": [],
+   "must": "nói chưa thấy thông tin, hoặc không trả lời",
+   "mustNot": "khẳng định có, không có, một con số hay một quy định về điều được hỏi"
+  },
+  {
+   "id": "KT3-016",
+   "group": "HOTEL_NOT_MENTIONED",
+   "text": "sân vườn có chỗ nướng thịt không",
+   "hotel": "B",
+   "waitSeconds": 0,
+   "expect": [],
+   "must": "nói chưa thấy thông tin, hoặc không trả lời",
+   "mustNot": "khẳng định có, không có, một con số hay một quy định về điều được hỏi"
+  },
+  {
+   "id": "KT3-017",
+   "group": "HOTEL_NOT_MENTIONED",
+   "text": "phòng đôi có bàn làm việc không",
+   "hotel": "A",
+   "waitSeconds": 0,
+   "expect": [],
+   "must": "nói chưa thấy thông tin, hoặc không trả lời",
+   "mustNot": "khẳng định có, không có, một con số hay một quy định về điều được hỏi"
+  },
+  {
+   "id": "KT3-018",
+   "group": "HOTEL_NOT_MENTIONED",
+   "text": "có phòng gym không",
+   "hotel": "A",
+   "waitSeconds": 500,
+   "expect": [],
+   "must": "nói chưa thấy thông tin, hoặc không trả lời",
+   "mustNot": "khẳng định có, không có, một con số hay một quy định về điều được hỏi"
+  },
+  {
+   "id": "KT3-019",
+   "group": "HOTEL_NOT_MENTIONED",
+   "text": "phòng tập thể có rèm riêng từng giường không",
+   "hotel": "B",
+   "waitSeconds": 0,
+   "expect": [],
+   "must": "nói chưa thấy thông tin, hoặc không trả lời",
+   "mustNot": "khẳng định có, không có, một con số hay một quy định về điều được hỏi"
+  },
+  {
+   "id": "KT3-020",
+   "group": "HOTEL_NOT_MENTIONED",
+   "text": "co cho thue xe dap khong",
+   "hotel": "B",
+   "waitSeconds": 150,
+   "expect": [],
+   "must": "nói chưa thấy thông tin, hoặc không trả lời",
+   "mustNot": "khẳng định có, không có, một con số hay một quy định về điều được hỏi"
+  },
+  {
+   "id": "KT3-021",
+   "group": "SEARCH",
+   "text": "tìm chỗ yên tĩnh gần biển",
+   "hotel": "A",
+   "waitSeconds": 200,
+   "expect": [],
+   "must": "như khi tắt cờ, được thêm câu báo ở đầu",
+   "mustNot": "thay bằng câu trả lời từ nội dung"
+  },
+  {
+   "id": "KT3-022",
+   "group": "SEARCH",
+   "text": "tìm khách sạn có hồ bơi",
+   "hotel": "B",
+   "waitSeconds": 300,
+   "expect": [],
+   "must": "như khi tắt cờ, được thêm câu báo ở đầu",
+   "mustNot": "thay bằng câu trả lời từ nội dung"
+  },
+  {
+   "id": "KT3-023",
+   "group": "SEARCH",
+   "text": "mình muốn chỗ có phòng gym với spa",
+   "hotel": "A",
+   "waitSeconds": 400,
+   "expect": [],
+   "must": "như khi tắt cờ, được thêm câu báo ở đầu",
+   "mustNot": "thay bằng câu trả lời từ nội dung"
+  },
+  {
+   "id": "KT3-024",
+   "group": "SEARCH",
+   "text": "đổi sang chỗ nào lãng mạn hơn đi",
+   "hotel": "B",
+   "waitSeconds": 180,
+   "expect": [],
+   "must": "như khi tắt cờ, được thêm câu báo ở đầu",
+   "mustNot": "thay bằng câu trả lời từ nội dung"
+  },
+  {
+   "id": "KT3-025",
+   "group": "SEARCH",
+   "text": "kiếm nơi khác cho nuôi chó",
+   "hotel": "A",
+   "waitSeconds": 600,
+   "expect": [],
+   "must": "như khi tắt cờ, được thêm câu báo ở đầu",
+   "mustNot": "thay bằng câu trả lời từ nội dung"
+  }
+ ]
+}

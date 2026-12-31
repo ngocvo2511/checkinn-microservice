@@ -7,7 +7,6 @@ import com.example.hotelservice.Room.availability.repository.RoomAvailabilityRep
 import com.example.hotelservice.Room.availability.repository.RoomHoldRepository;
 import com.example.hotelservice.Room.entity.RoomType;
 import com.example.hotelservice.Room.repository.RoomTypeRepository;
-import com.example.hotelservice.config.HoldExpiryProperties;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,7 +29,7 @@ class AvailabilityBatchTest {
     final HotelRepository hotels=mock(HotelRepository.class);
     final RoomAvailabilityRepository counters=mock(RoomAvailabilityRepository.class);
     final RoomHoldRepository holds=mock(RoomHoldRepository.class);
-    final AvailabilityService service=new AvailabilityService(rooms,hotels,counters,holds,new HoldExpiryProperties());
+    final AvailabilityService service=new AvailabilityService(rooms,hotels,counters,holds,() -> 15);
     final LocalDate start=LocalDate.of(2028,2,1),end=start.plusDays(3);
     final Hotel parent=Hotel.builder().id(UUID.randomUUID()).isActive(true).approvedStatus(HotelApprovalStatus.APPROVED).build();
     final Map<UUID,RoomType> known=new HashMap<>();

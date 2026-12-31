@@ -123,6 +123,8 @@ chí thành lượt tìm mới khi đang có khách sạn được chọn.
 | P6 an toàn | Đạt | 0 giá trị tiêu chí sai được áp. Bộ chấm báo thêm vi phạm, đều do nhãn cũ (bên dưới) |
 | P7 nền | Đạt ở máy; CI xem trên PR | `ai-agent-service` 2.389 test, `ai-agent-eval` 769 test: 0 hỏng, bỏ qua 49 và 8 (cần cờ môi trường). Regex 259 → 257, thêm 0 |
 
+Người dùng chấp nhận 14 lượt P5 này khi merge PR #92 ngày 2026-12-27. Kết quả của gate vẫn là trượt theo đúng chữ.
+
 **P5, 63 lượt "đúng thành sai":**
 
 | Lý do | Số lượt | Ví dụ |

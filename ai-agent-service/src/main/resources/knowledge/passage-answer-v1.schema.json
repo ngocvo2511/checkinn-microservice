@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "sentences"],
+  "properties": {
+    "status": { "type": "string", "enum": ["ANSWERED", "NOT_FOUND", "NOT_A_QUESTION"] },
+    "sentences": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "sources"],
+        "properties": {
+          "text": { "type": "string" },
+          "sources": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "type": "integer" } }
+        }
+      }
+    }
+  }
+}

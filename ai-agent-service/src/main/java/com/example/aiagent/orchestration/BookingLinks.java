@@ -70,13 +70,16 @@ final class BookingLinks {
         return found;
     }
 
-    private static String hotelName(ConversationState state, String hotelId) {
+    private static String hotelName(ConversationState state, String hotelId) { return hotelName(state.evidence(), state.resultSet(), hotelId); }
+
+    /** The name as code read it, however long ago; null when it was not read. */
+    static String hotelName(java.util.List<EvidenceLedger.Record> evidence, ResultSetReferences results, String hotelId) {
         if (hotelId == null) return null;
         String name = null;
-        for (var record : state.evidence())
+        for (var record : evidence)
             if (record.toolId() == ToolId.A02 && hotelId.equals(text(record.facts().get("hotelId")))) name = text(record.facts().get("name"));
-        if (name == null && state.resultSet() != null)
-            for (var entry : state.resultSet().entries()) if (entry.hotelId().equals(hotelId)) name = entry.name();
+        if (name == null && results != null)
+            for (var entry : results.entries()) if (entry.hotelId().equals(hotelId)) name = entry.name();
         return name == null || name.isBlank() || name.length() > 200 ? null : name;
     }
 

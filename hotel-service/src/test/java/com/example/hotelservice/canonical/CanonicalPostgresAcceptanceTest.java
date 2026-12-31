@@ -88,7 +88,7 @@ class CanonicalPostgresAcceptanceTest {
         var type=com.example.hotelservice.Room.entity.RoomType.builder().name("Batch5B room").capacity("{}").basePrice(java.math.BigDecimal.TEN).totalRooms(2).isActive(true).build();
         tx.executeWithoutResult(status->{em.persist(city);em.flush();hotel.setCityId(city.getId());em.persist(hotel);em.flush();type.setHotelId(hotel.getId());em.persist(type);em.flush();});
         verifyEncodingRoundTrips(type);
-        var service=new com.example.hotelservice.Room.availability.service.AvailabilityService(rooms,hotels,availability,holds,new com.example.hotelservice.config.HoldExpiryProperties());
+        var service=new com.example.hotelservice.Room.availability.service.AvailabilityService(rooms,hotels,availability,holds,() -> 15);
         var date=java.time.LocalDate.of(2027,1,10);
         var request=new com.example.hotelservice.Room.availability.dto.HoldRequest(type.getId(),date,date.plusDays(1),2,UUID.randomUUID());
         assertThatThrownBy(()->tx.execute(status->service.checkAndHold(request)))

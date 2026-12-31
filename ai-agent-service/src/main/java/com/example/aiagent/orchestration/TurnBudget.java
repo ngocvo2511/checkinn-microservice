@@ -40,6 +40,7 @@ public final class TurnBudget {
     }
     public long remainingNanos() { check(); return deadline - ticker.getAsLong(); }
     public Duration modelTimeout() { return Duration.ofNanos(Math.min(remainingNanos(), limits.modelTimeout().toNanos())); }
+    public boolean modelLeft() { return models < limits.modelRequests(); }
     public void reserveModel() { check(); if (models >= limits.modelRequests()) throw new Stop("MODEL_BUDGET"); models++; }
     /**
      * The turn's single model retry: false when it was used, when no model request is left, or when the turn would end within

@@ -92,7 +92,7 @@ class ModelRetryTest {
         assertThat(calls).hasValue(1);
         calls.set(0);
         var wired = new OrchestrationConfiguration().agentOrchestrator(limits().withNlu(AgentProperties.Nlu.HYBRID), (request, control) -> { calls.incrementAndGet(); throw failure(ProviderException.Category.UNAVAILABLE, 503); },
-                f.registry, f.store, f.meters, null, f.clock, 4, true, true, false, false, null, null, null, () -> com.example.aiagent.nlu.CatalogCities.NONE);
+                f.registry, f.store, f.meters, null, f.clock, 4, true, true, false, false, false, null, null, null, null, () -> com.example.aiagent.nlu.CatalogCities.NONE);
         f.agents.add(wired); turn(wired, new AtomicBoolean());
         assertThat(calls).hasValue(2);
     }
@@ -144,7 +144,8 @@ class ModelRetryTest {
         assertThat(lines(output)).hasSize(4).allSatisfy(line -> assertThat(line.strip())
                 .matches("agent_model_call requestId=[0-9a-f-]{32,36} attempt=[12] result=[A-Z_]+ http=(-|[0-9]{3}) error=(-|[A-Z_]+) validator=(-|[A-Z_]+) ms=[0-9]+"));
         assertThat(lines(output).get(1)).contains("result=REJECTED").doesNotContain("validator=-");
-        assertThat(output.getAll()).doesNotContain("912", "synthetic-key", "Đà Lạt", "0912345678", "khach@example.com");
+        // The id of a turn is random and may hold "912" by chance.
+        assertThat(output.getAll().replaceAll("requestId=[0-9a-f-]{32,36}", "requestId=")).doesNotContain("912", "synthetic-key", "Đà Lạt", "0912345678", "khach@example.com");
     }
     private static void sleep(long millis) { try { Thread.sleep(millis); } catch (InterruptedException stop) { Thread.currentThread().interrupt(); } }
 }

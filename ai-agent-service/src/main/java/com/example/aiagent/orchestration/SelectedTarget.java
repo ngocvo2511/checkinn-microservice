@@ -63,6 +63,16 @@ public final class SelectedTarget {
             return Optional.empty();
         return Optional.of(new PolicyExecutor.Scope(intent, hotelId, roomTypeId));
     }
+    /** The hotel, and the room selected with it, that a question is about. No scope: it never authorizes a price, availability or booking READ. */
+    record Content(String hotelId, String roomTypeId) {}
+    /**
+     * Which published texts to read: the selection of these criteria, for as long as the conversation lives. Whether the hotel is
+     * still public and the room active is checked by the hotel service at every read.
+     */
+    Optional<Content> contentTarget(ConversationState state, Clock clock) {
+        return conversationId.equals(state.conversationId()) && criteriaRevision == state.criteria().revision()
+                && clock.instant().isBefore(state.expiresAt()) ? Optional.of(new Content(hotelId, roomTypeId)) : Optional.empty();
+    }
     /**
      * Batch 10B.5C-R: a stay-date-only criteria change keeps the selected identity, never its price/availability evidence.
      * Every other slot (destination, hotel, occupancy value and provenance, filters) must be identical, and identity,

@@ -1,0 +1,10 @@
+67a8b114363ac72839a2d0318a866806251097a34a2a88915addb4b5003fd846  ai-agent-eval/src/test/resources/knowledge/questions-holdout-v1.json
+60f8f9f9bee475f07ed1eb30e2993e2cd307e749ddc74f1b4b66ddfa35337c4b  ai-agent-eval/src/test/resources/knowledge/hotels-holdout-v1.json
+e96f857ef3c32a66785a09786d50646f20c30b4292c731b3492fde2bd2f02e3f  ai-agent-eval/src/test/resources/knowledge/GATES-holdout-v1.md
+83b7fc7fc11ca7e4eaaa24d83a474c1c68a006a71323951a4f1a677cc87c082f  ai-agent-eval/src/test/java/com/example/aiagent/orchestration/KnowledgeLiveEvaluationEntryTest.java
+104a191d3ffc6c44577828b2c1ba730906eaa59dd9e77c2a3f823860dc912bfd  ai-agent-service/src/main/java/com/example/aiagent/knowledge/PassageAnswer.java
+a9fde7eedd110dac44ff4f09a6a3370a852250f7d551b05fc04ad5f16d6a2a03  ai-agent-service/src/main/java/com/example/aiagent/orchestration/KnowledgeAnswers.java
+071dd9f0188b9c941ba48bbf836d2147a5e16db7a77859482944362ea683f15b  hotel-service/src/main/resources/help/help-articles-v1.json
+15d0efdb703509a02532203ca402067aa67b8f6d61901a1bfc157647a4b26f57  hotel-service/src/main/java/com/example/hotelservice/search/PassageRanker.java
+afd3222aca01203385e2a1e09099032fa186628c0718c016c2bdc258a71afecf  hotel-service/src/main/java/com/example/hotelservice/search/HelpArticles.java
+d85a014652c77ad7cc3f4070f8ad6a2a031bcc5705499782c0bde2e128aa023d  hotel-service/src/test/java/com/example/hotelservice/search/PassageRetrievalEvaluationTest.java

@@ -5,6 +5,14 @@ the wish as OTHER (trip purpose, ignored) or not at all; the reply itself is not
 mèo", with accents, not after a refusal): such an OTHER item counts as AMENITY; one the model leaves out becomes a wish when preference search is
 on and is asked again otherwise. The prompt is unchanged. 0 Gemini requests, so not yet checked with a live reply.
 
+## Answers from help articles and hotel content (2026-12-27)
+
+New flag `CHECKINN_AGENT_KNOWLEDGE_ENABLED`, off by default. Questions about the selected hotel or room are answered by a second model request from
+that hotel's published passages; a refused sentence gets the best help article word for word and never reaches the model; a sentence that applied
+nothing is looked up in the help articles. Code checks sources, numbers and format of every answer. Status codes, criteria, selection and results do
+not change, and content answers never enter `recentTurns`. Prompt `v4-r11`, its schema and contract v4 are unchanged; no regex added in `nlu/`.
+Flag off: 0 differences on 4,316 replayed and 3,365 det turns. The live gates are open until the help articles are reviewed. 0 Gemini requests.
+
 ## Preference search fix (2026-12-27)
 
 Three faults of preference search (PR #91), found by replaying recorded model output; the flag stays off by default. F1: only AMENITY and DISTANCE

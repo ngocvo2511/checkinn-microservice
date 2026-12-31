@@ -24,7 +24,8 @@ public final class PublicAgentView {
                                Long ingressGeneration, List<PendingProposal> pendingProposals, boolean retryable,
                                List<String> suggestedReads, List<BookingCard> bookings, PendingWriteView pendingWrite,
                                WriteResult writeResult, @JsonInclude(JsonInclude.Include.NON_NULL) List<HistoryEntry> history,
-                               @JsonInclude(JsonInclude.Include.NON_NULL) ItineraryState.View itinerary) {
+                               @JsonInclude(JsonInclude.Include.NON_NULL) ItineraryState.View itinerary,
+                               @JsonInclude(JsonInclude.Include.NON_NULL) List<KnowledgeAnswers.Source> sources) {
         /**
          * Phase 8 shape without the Phase 9B {@code history}: absent (not serialized). {@code history} is set only on the
          * {@code GET /{id}} snapshot (see {@link #withHistory}); every other response keeps its exact previous field set.
@@ -38,7 +39,7 @@ public final class PublicAgentView {
                             WriteResult writeResult) {
             this(conversationId, revision, status, outcome, message, criteria, missingCriteria, pendingClarification, pendingConfirmation,
                     selection, results, requiredActions, disclosures, errors, ingressGeneration, pendingProposals, retryable, suggestedReads,
-                    bookings, pendingWrite, writeResult, null, null);
+                    bookings, pendingWrite, writeResult, null, null, null);
         }
         /**
          * Phase 7 shape without the Phase 8 personal fields: no booking cards, no pending write, no write result. Phase 8:
@@ -96,12 +97,12 @@ public final class PublicAgentView {
     static Conversation withIngress(Conversation c, long generation) {
         return new Conversation(c.conversationId(), c.revision(), c.status(), c.outcome(), c.message(), c.criteria(), c.missingCriteria(),
                 c.pendingClarification(), c.pendingConfirmation(), c.selection(), c.results(), c.requiredActions(), c.disclosures(), c.errors(),
-                generation, c.pendingProposals(), c.retryable(), c.suggestedReads(), c.bookings(), c.pendingWrite(), c.writeResult(), c.history(), c.itinerary());
+                generation, c.pendingProposals(), c.retryable(), c.suggestedReads(), c.bookings(), c.pendingWrite(), c.writeResult(), c.history(), c.itinerary(), c.sources());
     }
     private static Conversation withRetryable(Conversation c, boolean retryable, List<String> suggestedReads) {
         return new Conversation(c.conversationId(), c.revision(), c.status(), c.outcome(), c.message(), c.criteria(), c.missingCriteria(),
                 c.pendingClarification(), c.pendingConfirmation(), c.selection(), c.results(), c.requiredActions(), c.disclosures(), c.errors(),
-                c.ingressGeneration(), c.pendingProposals(), retryable, suggestedReads, c.bookings(), c.pendingWrite(), c.writeResult(), c.history(), c.itinerary());
+                c.ingressGeneration(), c.pendingProposals(), retryable, suggestedReads, c.bookings(), c.pendingWrite(), c.writeResult(), c.history(), c.itinerary(), c.sources());
     }
     /**
      * Phase 9B: the short text history the state already keeps ({@code recentMessages}, at most
@@ -116,7 +117,7 @@ public final class PublicAgentView {
         return new Conversation(c.conversationId(), c.revision(), c.status(), c.outcome(), c.message(), c.criteria(), c.missingCriteria(),
                 c.pendingClarification(), c.pendingConfirmation(), c.selection(), c.results(), c.requiredActions(), c.disclosures(), c.errors(),
                 c.ingressGeneration(), c.pendingProposals(), c.retryable(), c.suggestedReads(), c.bookings(), c.pendingWrite(), c.writeResult(),
-                history, c.itinerary());
+                history, c.itinerary(), c.sources());
     }
     /** Phase 9B: one stored history line; {@code role} is USER or ASSISTANT. */
     public record HistoryEntry(String role, String text) {
@@ -300,7 +301,8 @@ public final class PublicAgentView {
                 result == null ? null : result.semantics().status().name(), message, criteria(criteria), List.copyOf(missing),
                 pendingSlot, pending, selection(state, clock), List.copyOf(cards), List.copyOf(actions),
                 result == null ? List.of() : disclosures(result.answer(), cards), result == null ? List.of() : errors(result), null, proposals,
-                false, List.of(), List.of(), pendingWrite, null, null, state.itinerary() == null ? null : state.itinerary().view());
+                false, List.of(), List.of(), pendingWrite, null, null, state.itinerary() == null ? null : state.itinerary().view(),
+                result == null || result.sources().isEmpty() ? null : result.sources());
     }
 
     /** The stored cancellation awaiting confirmation, only while live at this exact revision. */
@@ -325,7 +327,7 @@ public final class PublicAgentView {
         return new Conversation(base.conversationId(), base.revision(), status, errors.isEmpty() ? "COMPLETE" : "UNAVAILABLE", message,
                 base.criteria(), base.missingCriteria(), base.pendingClarification(), base.pendingConfirmation(), base.selection(), List.of(),
                 List.copyOf(actions), List.copyOf(disclosures), List.copyOf(errors), null, base.pendingProposals(), retryable, List.of(),
-                List.copyOf(bookings), shown, writeResult, null, base.itinerary());
+                List.copyOf(bookings), shown, writeResult, null, base.itinerary(), null);
     }
 
     /**

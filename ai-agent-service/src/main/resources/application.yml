@@ -35,6 +35,9 @@ checkinn:
   # Needs contract v4; off keeps every answer as before.
   preference-search:
     enabled: ${CHECKINN_AGENT_PREFERENCE_SEARCH_ENABLED:false}
+  # Answers from help articles and hotel content. Needs hybrid-v4; passages of hotels are then sent to the model.
+  knowledge:
+    enabled: ${CHECKINN_AGENT_KNOWLEDGE_ENABLED:false}
   # City names of hotel-service for the offline grammar, kept one hour; a city outside the reviewed list then needs no model.
   catalog-cities:
     enabled: ${CHECKINN_AGENT_CATALOG_CITIES_ENABLED:false}
