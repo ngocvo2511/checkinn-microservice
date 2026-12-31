@@ -246,6 +246,36 @@ class KnowledgeAnswersTest {
     }
 
     @Test
+    void upToThreeArticlesStandNextToTheHotelAndEveryOneCanBeCited() {
+        var agent = agent(true);
+        long revision = selected(agent, "three");
+        hotel = () -> List.of(PETS, PETS, PETS, PETS, PETS);
+        var third = new Passage("help:giu-phong", Passage.Type.HELP, "Giữ phòng", "Tạo đơn là giữ phòng.", KnowledgeAnswers.ASK_MATCH);
+        var tooLow = new Passage("help:giu-phong", Passage.Type.HELP, "Giữ phòng", "Tạo đơn là giữ phòng.", KnowledgeAnswers.ASK_MATCH - 0.01);
+        answer = () -> NOT_A_QUESTION;
+        // The best article always, the others only from the score; never a fourth.
+        List<List<Passage>> articles = List.of(List.of(tooLow), List.of(CANCEL, POINTS), List.of(CANCEL, POINTS, tooLow), List.of(CANCEL, POINTS, third),
+                List.of(CANCEL, POINTS, third, CANCEL));
+        int[] passages = {5, 6, 6, 7, 7};
+        for (int i = 0; i < passages.length; i++) {
+            var found = articles.get(i);
+            help = () -> found;
+            revision = turn(agent, "three", revision, "khuya có ai ở lễ tân không").stateRevision();
+            assertThat(answers.getLast().messages().toString()).contains("\"number\":" + passages[i]).doesNotContain("\"number\":" + (passages[i] + 1));
+        }
+
+        help = () -> List.of(CANCEL, POINTS, third);
+        answer = () -> ANSWERED.replace("[1]", "[7]");
+        var result = turn(agent, "three", revision, "khuya có ai ở lễ tân không");
+        assertThat(result.answer().message()).isEqualTo("Câu trả lời từ nội dung.");
+        assertThat(result.sources()).extracting(KnowledgeAnswers.Source::articleId).containsExactly("giu-phong");
+
+        help = () -> { throw new KnowledgeSource.Unavailable(); };
+        turn(agent, "three", result.stateRevision(), "khuya có ai ở lễ tân không");
+        assertThat(answers.getLast().messages().toString()).contains("\"number\":4").doesNotContain("\"number\":5");
+    }
+
+    @Test
     void aRoomQuestionWithoutASelectedRoomReadsOnlyTheHotelAndGuessesNoRoom() {
         var agent = agent(true);
         long revision = selected(agent, "room");
