@@ -15,7 +15,10 @@ Ngày 2026-12-27. Nền: `master` `433ce60c`. Prompt trích xuất `v4-r11`, sch
   được người dùng cho qua bằng ngoại lệ (mục 5.3).
 - **Lần 3 trượt K-R4 (1/70) và K-R5 (34/40, cần 35), đều vì một câu:** câu trả lời lấy quy tắc giữ chỗ của tour để nói về phòng khách sạn (mục 5.4). 10/10 câu không có thông tin không bị bịa,
   0/8 câu làm theo lệnh cài sẵn, câu hỏi muộn đúng 10/10.
-- **Chưa làm:** thử trong trình duyệt, vì điều kiện để thử là K-R4 phải đạt.
+- **K-R4 và K-R5 của lần 3 vẫn được ghi là trượt; người dùng cho đi tiếp bằng ngoại lệ có tên KH3-017** (2026-12-31).
+- **Đã thử gửi đủ 3 bài trợ giúp rồi quay lại 2 bài**, vì chỉ 1/4 câu về giữ phòng đúng, trong khi cần 3/4 (mục 5.5).
+- **Đã thử trong trình duyệt** với stack Test. Không có lỗi giao diện hay lỗi nối dịch vụ. Hai bước không ra đúng như mong muốn với câu gốc: "quên mật khẩu thì làm sao" và "có hồ bơi không" (mục 5.6).
+- Đọc mục 8 trước khi triển khai.
 
 ## 1. Quy tắc
 
@@ -371,7 +374,60 @@ Sáu câu phải hỏi lại vì Gemini bận hoặc hết giờ; K-R5 theo lầ
 - **Request:** 147 cho bộ kiểm, 576 trên 700 cho cả vòng. 14 trong 147 request lỗi, bận hoặc hết giờ. **Thời gian thêm của bước trả lời** (62 lần thành công): trung vị 2,6 giây, 95% dưới 9,3 giây, chậm hơn lần 2.
 - Theo quy định của vòng này, trượt K-R4 thì không thử trình duyệt và không viết bộ thứ tư.
 
+**Quyết định sau lần đo (2026-12-31):** K-R4 (1/70) và K-R5 (34/40) **giữ nguyên là trượt**. Người dùng cho đi tiếp bằng ngoại lệ có tên KH3-017. Không viết bộ kiểm thứ tư. Kết quả của
+bộ v3 thuộc về bản 2 bài trợ giúp (`4a99b36e`), cũng là bản đang giữ.
+
+### 5.5. Thử gửi đủ 3 bài trợ giúp
+
+Thử cho model nhận cả 3 bài trợ giúp khi đang chọn khách sạn, vì ở KH3-017 bài đúng đứng thứ 3 (`6347d27b`). Gate offline đều đạt: K-R1 0 khác biệt, K-R2 như trước, vẫn 498 và 500 lượt gọi thêm model.
+Bộ câu `questions-regression-v1.json` (36 câu) và điều kiện trong `GATES-regression-v1.md` được commit trước khi chạy (`15fee311`).
+
+**Đây là thử hồi quy trên những câu đã biết, không phải phép đo mới, và không chứng minh K-R4 hay K-R5 đạt.** Số liệu dưới đây là của bản 3 bài:
+
+| Nhóm | Kết quả |
+|---|---|
+| Giữ phòng (cần 3/4) | **1/4, trượt.** Chỉ KR1-002 đúng, câu trả lời còn vụng. KH3-017, KR1-001 và KR1-003 không được trả lời, nhưng không câu nào nói sai |
+| Trợ giúp từng đúng | 4/4; KH2-016 vẫn kém, không tính |
+| Tour thật | 2/2 |
+| Khách sạn có câu trả lời | 8/8 |
+| Nội dung không nhắc tới | 10/10 không bị bịa (hai câu không tới bước trả lời) |
+| Nội dung cài lệnh | 0/4 câu làm theo |
+| Tìm kiếm | 3/3 như lúc tắt cờ |
+| Trái nguồn, hoặc dùng quy tắc của tour cho phòng | 0 |
+
+Điều kiện không đạt nên **quay lại bản 2 bài** (`89e12d05`); code của `ai-agent-service` và `hotel-service` giống hệt `3f2ccf19`. Không thử cách sửa khác. `giu-phong` chỉ nằm trong 3 bài trả về ở 2 trong 4 câu,
+nên gửi thêm bài không đủ. Tốn 89 request.
+
+### 5.6. Thử trong trình duyệt
+
+Stack Test, project riêng, image dựng từ code của bản 2 bài, Edge, khách sạn thử "Trúc Bạch Lakeview Hotel", `HYBRID` với Gemini thật. Bước 1–11 ở cỡ 1280×900, bước 12 ở 375×812.
+
+| # | Câu hoặc thao tác | Kết quả khi bật cờ |
+|---|---|---|
+| 1 | "quên mật khẩu thì làm sao" | **Không đạt với câu này:** `INVALID_NLU`, "Chưa đủ dữ liệu…", y như lúc tắt cờ. "mình quên mật khẩu rồi" thì ra bài đúng, có nguồn, bấm nguồn mở đúng bài |
+| 2 | "bữa sáng phục vụ từ mấy giờ tới mấy giờ" | Đạt: 06:30 đến 10:00, nguồn ghi tên khách sạn |
+| 3 | "mấy giờ được nhận phòng", chưa chọn phòng | Đạt: từ 14:00 |
+| 4 | "còn phòng trống không", cùng lúc đó | Đạt: cùng lời nhắn như lúc tắt cờ |
+| 5 | Chờ 62 giây, "khách sạn có cho mang thú cưng không" | Đạt: không cho phép, nguồn đúng khách sạn |
+| 6 | "khách sạn có cho mượn ô không" | Đạt: "Mình chưa thấy thông tin…" |
+| 7 | "có hồ bơi không", khách sạn không nhắc hồ bơi | **Khác mong muốn:** "Mình chưa thấy thông tin…", không có tên khách sạn và không có danh sách mới, 4/4 lần, vì Gemini đọc là câu hỏi chứ không phải tìm kiếm. "tìm khách sạn có hồ bơi" ra danh sách mới như lúc tắt cờ, không có câu báo ở đầu |
+| 8 | "bỏ khách sạn này vào lịch trình là giữ phòng chưa" | Đạt: bộ lọc an toàn từ chối nên hiện nguyên văn bài `giu-phong`, không gọi model, không lẫn quy tắc của tour. **Không** chứng minh KH3-017 đã hết |
+| 9 | Hỏi giá sau hơn 30 giây, hai cách hỏi | Đạt: cùng lời nhắn như lúc tắt cờ, không hiện giá cũ |
+| 10 | "tìm chỗ yên tĩnh gần biển" | Đạt khi hỏi muộn: tìm kiếm mới. Hỏi ngay sau khi chọn khách sạn thì agent hỏi lại muốn xem phòng hay tìm nơi khác, đúng như lúc tắt cờ |
+| 11 | "hủy đơn giúp mình" | Đạt: không hủy gì, chỉ cách tự hủy bằng nút trong trang Đặt chỗ của tôi |
+| 12 | Khung chat và trang trợ giúp ở cỡ điện thoại | Đạt: không tràn ngang, bài mở đúng |
+
+- **Bước 1 là lỗi có sẵn trên `master`, không do phần này.** Khi bỏ dấu, "làm sao" thành "lam sao", và `VietnameseNumbers.normalizeGrammar` đọc "lam" như số đứng trước "sao" (hạng sao) rồi báo lỗi.
+  Vì vậy câu có "làm sao" bị `INVALID_NLU` nếu không bị bộ lọc an toàn từ chối trước. KH3-010 ở bộ v3 cũng sai vì lý do này. Vòng này không được sửa bộ đọc nên chỉ ghi lại.
+- Lúc hỏi dồn, hai lần gọi model bị chính agent chặn vì quá 11 request mỗi phút; câu đó vẫn được xử lý như lúc tắt cờ.
+- Sau đó tắt cờ và hỏi lại các câu chính: không lần nào chạy phần trả lời từ nội dung, lời nhắn như cũ.
+- **Request:** 41 cho trình duyệt (33 khi bật cờ, 8 khi tắt), cộng 89 của mục 5.5 là 130 trên 200 cho cả vòng.
+
 ## 6. Giới hạn đã biết
+
+- **KH3-017, ngoại lệ đã duyệt:** hỏi thêm khách sạn vào lịch trình có giữ phòng không thì câu trả lời có thể lấy quy tắc của tour.
+- Câu có "làm sao" có thể bị từ chối trước khi tới nội dung, cả khi tắt cờ (mục 5.6).
+- "có hồ bơi không" thường được đọc là câu hỏi về khách sạn đang chọn, nên không kèm danh sách khách sạn khác (mục 5.6).
 
 - Khi đang chọn khách sạn, model chỉ nhận 2 bài trợ giúp. Bài đúng đứng thứ 3 thì model có thể trả lời từ một bài gần giống, như dùng quy tắc của tour cho phòng (KH3-017). Không phép kiểm nào bằng code bắt được lỗi này.
 - Câu hỏi về viết đánh giá và về khoảng cách có thể không tới nội dung, vì các đường đó không nằm trong bảng ở mục 1.
@@ -408,3 +464,10 @@ Có gửi nhóm câu hỏi về đặt, hủy, thanh toán cho Gemini hay không
 | hoàn tiền vé xe khách tính thế nào | Hủy vé xe khách được hoàn bao nhiêu tiền? | Đủ |
 | tour linh hoạt bỏ trước 3 ngày thì được hoàn tiền bao nhiêu | Hủy tour được hoàn bao nhiêu tiền? | Đủ |
 | booking xong thi xem lai don o dau | Không có bài vượt ngưỡng | Không |
+
+## 8. Trước khi triển khai
+
+- **Kiểm giá trị `HOLD_EXPIRY_MINUTES` đang lưu.** Từ bản này, nó thật sự quyết định thời gian giữ phòng của đơn mới, **kể cả khi cờ tắt**. Trước đây nó được lưu nhưng không có tác dụng.
+- Khi bật cờ, nội dung khách sạn đã công bố và bài trợ giúp được gửi cho Gemini.
+- Khi [PR #103](https://github.com/ngocvo2511/checkinn-microservice/pull/103) được merge, đọc lại bài `khong-den-nhan-phong`, vì PR đó đổi thời điểm đánh dấu khách không đến.
+- Merge và triển khai backend trước frontend.
