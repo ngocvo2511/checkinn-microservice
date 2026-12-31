@@ -87,8 +87,6 @@ final class KnowledgeAnswers {
     /** From this score the model is asked whether a help article answers the sentence, when there is nothing else to read. */
     static final double ASK_MATCH = 0.40;
     private static final int MAX_HOTEL_PASSAGES = 4;
-    /** Next to passages of the hotel. Three, because a rule for tours may rank above the one for rooms. */
-    private static final int MAX_HELP_PASSAGES = 3;
 
     private static final Logger LOG = LoggerFactory.getLogger(KnowledgeAnswers.class);
     private static final Duration PASSAGE_TIMEOUT = Duration.ofMillis(2500);
@@ -165,7 +163,7 @@ final class KnowledgeAnswers {
     /** {@code ofHotel}: at least one passage is content of the hotel. */
     private record Found(List<Passage> passages, boolean ofHotel) {}
 
-    /** The passages of the hotel first, then the best help article and up to two more that match; one side stands in when the other fails. Null: nothing could be read. */
+    /** The passages of the hotel first, then the best help article and a second one that matches; one side stands in when the other fails. Null: nothing could be read. */
     private Found find(Lookup lookup, String question, Duration timeout) {
         if (lookup.hotelId() == null) {
             var help = read(() -> source.help(question, timeout));
@@ -185,8 +183,8 @@ final class KnowledgeAnswers {
         if (hotel == null && help == null) return null;
         if (hotel == null || hotel.isEmpty()) return new Found(help == null ? List.of() : help, false);
         var both = new ArrayList<>(hotel.subList(0, Math.min(hotel.size(), MAX_HOTEL_PASSAGES)));
-        if (help != null) for (int i = 0; i < Math.min(help.size(), MAX_HELP_PASSAGES); i++)
-            if (i == 0 || help.get(i).score() >= ASK_MATCH) both.add(help.get(i));
+        if (help != null && !help.isEmpty()) both.add(help.getFirst());
+        if (help != null && help.size() > 1 && help.get(1).score() >= ASK_MATCH) both.add(help.get(1));
         return new Found(List.copyOf(both), true);
     }
 
