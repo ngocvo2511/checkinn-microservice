@@ -81,9 +81,12 @@ class OrchestrationConfiguration {
     }
     @Bean PublicAgentApplication publicAgentApplication(AgentProperties properties, LlmProviderAdapter provider,
             AgentOrchestrator orchestrator, ConversationStore store, Clock clock, MeterRegistry meters,
-            com.example.aiagent.tools.PersonalBookings personalBookings) {
+            com.example.aiagent.tools.PersonalBookings personalBookings, ToolRegistry registry) {
+        var policy = new PolicyExecutor(registry);
+        PersonalBookingFlows.RoomReads rooms = properties.write().createsBookings() ? (room, criteria, evidence, cancelled) ->
+                policy.executeBookingRound(room, criteria, evidence, new TurnBudget(properties, cancelled)) : null;
         return new PublicAgentApplication(effective(properties, provider), orchestrator, store, clock,
-                new PersonalBookingFlows(store, personalBookings, clock, meters, properties.write().enabled()));
+                new PersonalBookingFlows(store, personalBookings, clock, meters, properties.write().enabled(), rooms));
     }
     /** v4: HYBRID requested without a usable Gemini provider (see ProviderConfiguration) runs as DETERMINISTIC. */
     static AgentProperties effective(AgentProperties properties, LlmProviderAdapter provider) {

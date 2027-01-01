@@ -66,6 +66,8 @@ class AgentApiController {
             case AgentApiRequests.DestinationConfirmation r -> application.confirmDestination(owner, id, r.expectedRevision(), r.cityName());
             case AgentApiRequests.FiltersConfirmation r -> application.confirmFilters(owner, id, r.expectedRevision(), r.accommodationTypes(), r.amenityCodes());
             case AgentApiRequests.CancelBookingConfirmation r -> application.confirmCancelBooking(owner, id, r.expectedRevision(), r.confirmationId(), bearer(jwt));
+            case AgentApiRequests.CreateBookingConfirmation r -> application.confirmCreateBooking(owner, id, r.expectedRevision(), r.confirmationId(),
+                    r.contact(), r.acceptedCancellationPolicyVersion(), bearer(jwt));
         });
     }
 

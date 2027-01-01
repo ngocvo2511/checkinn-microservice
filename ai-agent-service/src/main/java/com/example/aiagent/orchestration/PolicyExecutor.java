@@ -123,6 +123,22 @@ public final class PolicyExecutor {
                 criteria, evidence, budget, executed));
     }
 
+    /** The fresh reads behind a booking card: the room, its availability for the confirmed stay, then the cancellation policy. */
+    List<Outcome> executeBookingRound(String roomTypeId, SearchCriteriaState criteria, EvidenceLedger evidence, TurnBudget budget) {
+        budget.reserveProposals(3); budget.reserveRound();
+        var executed = new HashSet<String>(); var outcomes = new ArrayList<Outcome>();
+        for (var id : List.of(ToolId.A04, ToolId.A05, ToolId.A10)) {
+            var scope = new Scope(id == ToolId.A10 ? Intent.CANCELLATION : Intent.AVAILABILITY, null, id == ToolId.A10 ? null : roomTypeId);
+            var args = DeterministicReadPlanner.arguments(id, scope, criteria);
+            if (args == null) throw new IllegalArgumentException("Expected a room and a confirmed stay");
+            var proposal = ToolExecutionRequest.builder().id(UUID.randomUUID().toString()).name(id.toolName()).arguments(args.toString()).build();
+            var outcome = execute(proposal, Set.of(id), scope, criteria, evidence, budget, executed);
+            outcomes.add(outcome);
+            if (outcome.evidenceId() == null) break;
+        }
+        return List.copyOf(outcomes);
+    }
+
     /** Bounded server-resolved pair, same turn budget and admission path as the planned READ proposals. */
     List<Outcome> refreshComparisonDetails(List<ResultSetReferences.Identity> identities, SearchCriteriaState criteria,
                                            EvidenceLedger evidence, TurnBudget budget, Set<String> executed) {

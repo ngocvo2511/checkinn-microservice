@@ -14,7 +14,10 @@ phải hướng dẫn hiện hành).
   Gemini được code kiểm lại (`AGENT_NLU=HYBRID`).
 - Agent **chỉ đọc (READ)** dữ liệu qua API Gateway (`AGENT_GATEWAY_ORIGIN`): danh mục, tìm khách sạn, chi tiết, phòng,
   giá tham khảo, tình trạng phòng. Câu trả lời chỉ dùng dữ liệu vừa đọc trong lượt đó.
-- Agent **không tự đặt phòng, không giữ phòng, không thanh toán, không hoàn tiền**. Không DB, không gRPC, không Eureka.
+- Agent **không tự đặt phòng theo chữ chat, không thanh toán, không hoàn tiền**. Không DB, không gRPC, không Eureka.
+- Đặt phòng trong chat (cờ `CHECKINN_AGENT_BOOKING_CREATE_ENABLED`, mặc định `false`, cần cả cờ giai đoạn 8): khách bấm "Đặt trong
+  chat" (`BOOKING_PREVIEW`), nhận thẻ sống 10 phút, rồi bấm "Xác nhận đặt phòng" (`CREATE_BOOKING`): một `POST /api/bookings` với
+  khóa chống trùng giữ ở server. Thông tin liên hệ chỉ sống trong request đó.
 - Giai đoạn 8 (cờ `CHECKINN_AGENT_WRITE_ENABLED`, mặc định `false`): agent đọc **đơn của chính người dùng**
   (`MY_BOOKINGS`, `BOOKING_DETAIL`), xem trước điều kiện hủy (`CANCEL_PREVIEW`, gọi
   `GET /api/bookings/{id}/cancellation-preview`) và chỉ hủy một đơn standalone khi người dùng bấm nút trên thẻ xác nhận
@@ -38,8 +41,8 @@ thêm token bị thu hồi và thế hệ phiên trong Redis như auth/booking/h
 | `GET` | `/api/agent/conversations/{id}` | đọc lại hội thoại (của chính người dùng), kèm `history` (giai đoạn 9B) |
 | `POST` | `/api/agent/conversations/{id}/messages` | gửi câu chat |
 | `POST` | `/api/agent/conversations/{id}/selections` | chọn khách sạn/phòng từ danh sách agent đưa ra |
-| `POST` | `/api/agent/conversations/{id}/confirmations` | xác nhận đề xuất agent đưa ra; giai đoạn 8: `{"confirmationType":"CANCEL_BOOKING","confirmationId":"cf_…"}` của thẻ hủy hiện tại |
-| `POST` | `/api/agent/conversations/{id}/reads` | đọc có kiểu (`readType`: chính sách hủy, chi tiết khách sạn/phòng, danh sách phòng, phòng trống, đánh giá; giai đoạn 8: `MY_BOOKINGS`, `BOOKING_DETAIL`, `CANCEL_PREVIEW` với `reference` của thẻ đơn) |
+| `POST` | `/api/agent/conversations/{id}/confirmations` | xác nhận đề xuất agent đưa ra; giai đoạn 8: `{"confirmationType":"CANCEL_BOOKING","confirmationId":"cf_…"}` của thẻ hủy hiện tại; đặt phòng: `CREATE_BOOKING` với `confirmationId`, `contact {name, email, phone}`, `acceptedCancellationPolicyVersion` |
+| `POST` | `/api/agent/conversations/{id}/reads` | đọc có kiểu (`readType`: chính sách hủy, chi tiết khách sạn/phòng, danh sách phòng, phòng trống, đánh giá; giai đoạn 8: `MY_BOOKINGS`, `BOOKING_DETAIL`, `CANCEL_PREVIEW` với `reference` của thẻ đơn; `BOOKING_PREVIEW` với `previewReference` của thẻ phòng trống hoặc phòng đang chọn) |
 | `DELETE` | `/api/agent/conversations/{id}` | giai đoạn 9: chủ hội thoại đóng hội thoại, trả slot ngay (`204`, không body) |
 
 Giai đoạn 8, lệnh cá nhân: mã đơn không bao giờ ra khỏi server, UI chỉ thấy `reference` (`ref_…`) gắn với hội thoại,
@@ -174,6 +177,7 @@ Mặc định đọc từ [`application.yml`](src/main/resources/application.yml
 | `AGENT_SERVER_ADDRESS` | `127.0.0.1` | cổng cố định `8092` |
 | `AGENT_PROVIDER` / `GEMINI_MODEL_ID` | `FAKE` / `fake-v1` | HYBRID thật cần `GEMINI` / `gemini-3.5-flash-lite` |
 | `CHECKINN_AGENT_WRITE_ENABLED` | `false` | giai đoạn 8: thẻ hủy, `CANCEL_BOOKING` và link "Đặt phòng này"; Docker dev và `run-hybrid-dev.ps1` bật `true` |
+| `CHECKINN_AGENT_BOOKING_CREATE_ENABLED` | `false` | đặt phòng trong chat; chỉ có tác dụng khi `CHECKINN_AGENT_WRITE_ENABLED=true`. Stack Test bật `true`; bật nơi khác sau khi frontend có thẻ đặt phòng đã triển khai |
 | `CHECKINN_AGENT_ITINERARY_ENABLED` | `false` | lập lịch trình trong chat (mục "Lịch trình"); Docker dev bật `true`. Hai API `/api/agent/itineraries` không phụ thuộc cờ này |
 | `CHECKINN_AGENT_CATALOG_CITIES_ENABLED` | `false` | tên thành phố đọc từ `GET /api/hotel/cities`, giữ 1 giờ: câu đơn giản nêu thành phố ngoài 8 tên có sẵn không cần model. Chỉ nhận tên gõ đủ dấu ("hai phòng" cũng là "Hải Phòng" khi bỏ dấu). Tên không dấu cần model đọc trước, rồi so với danh sách này. Docker dev và `run-hybrid-dev.ps1` bật `true` |
 | `CHECKINN_AGENT_KNOWLEDGE_ENABLED` | `false` | trả lời từ bài trợ giúp và từ nội dung đã công bố của khách sạn đang chọn, có dẫn nguồn. Cần `HYBRID` với contract v4 và `HOTEL_TEXT_SEARCH_ENABLED` ở hotel-service. **Khi bật, đoạn nội dung khách sạn và bài trợ giúp được gửi cho Gemini.** Test overlay bật `true`. Xem [`AI_AGENT_KNOWLEDGE_ANSWERS_V1.md`](../Docs/ai-agent/AI_AGENT_KNOWLEDGE_ANSWERS_V1.md) |
@@ -394,6 +398,7 @@ Báo cáo tách module: [AI_AGENT_PHASE6B_EVAL_MODULE_V1.md](../Docs/ai-agent/AI
 - [Phase 10 bước 2: prompt/contract v4](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4_V1.md),
 - [Phase 10 bước 4 PR B: prompt v4-r3 → v4-r7, guard A/B/C](../Docs/ai-agent/AI_AGENT_PHASE10_PROMPT_V4R3_V1.md),
 - [Phase 10 bước 4 PR A: chọn mã catalog thất bại, nhãn BUDGET_EXCEEDED](../Docs/ai-agent/AI_AGENT_PHASE10_FIXES_V1.md),
+- [Đặt phòng trong chat bằng thẻ xác nhận](../Docs/ai-agent/AI_AGENT_CREATE_BOOKING_V1.md)
 - [Phase 8: đơn của tôi, hủy có xác nhận, chuyển sang trang đặt phòng](../Docs/ai-agent/AI_AGENT_PHASE8_BOOKING_WRITE_V1.md),
 - [Phase 7: phủ câu hỏi READ](../Docs/ai-agent/AI_AGENT_PHASE7_READ_COVERAGE_V1.md),
   - [Phase 6A: Docker và `retryable`](../Docs/ai-agent/AI_AGENT_PHASE6A_DOCKER_AND_ERRORS_V1.md),

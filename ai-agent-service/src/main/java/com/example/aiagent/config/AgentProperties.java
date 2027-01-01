@@ -31,7 +31,13 @@ public record AgentProperties(
      * Phase 8 {@code checkinn.agent.write.enabled} (CHECKINN_AGENT_WRITE_ENABLED): the cancellation buttons/commands and the
      * {@code /booking} handoff link. Default false; Docker dev and run-hybrid-dev.ps1 set it true.
      */
-    public record Write(@DefaultValue("false") boolean enabled) {}
+    public record Write(@DefaultValue("false") boolean enabled,
+                        /* CHECKINN_AGENT_BOOKING_CREATE_ENABLED: booking from a confirmation card; no effect unless {@code enabled}. */
+                        @DefaultValue("false") boolean bookingEnabled) {
+        @ConstructorBinding public Write {}
+        public Write(boolean enabled) { this(enabled, false); }
+        public boolean createsBookings() { return enabled && bookingEnabled; }
+    }
     public enum Provider { FAKE, GEMINI, OPENAI }
     /**
      * Phase 4 NLU routing. DETERMINISTIC (default): regex grammar only, no model call on the public path. HYBRID: the

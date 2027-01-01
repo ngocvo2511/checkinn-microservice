@@ -478,6 +478,8 @@ services:
       # Phase 8 agent WRITE (confirmed cancellation of the caller's own standalone booking, /booking link): on for Docker
       # dev; the code default (application.yml) stays false.
       CHECKINN_AGENT_WRITE_ENABLED: ${CHECKINN_AGENT_WRITE_ENABLED:-true}
+      # Booking from a confirmation card in the chat. Turn on only after the frontend that shows the card is deployed.
+      CHECKINN_AGENT_BOOKING_CREATE_ENABLED: ${CHECKINN_AGENT_BOOKING_CREATE_ENABLED:-false}
       # Itineraries in the chat: on for Docker dev; the code default (application.yml) stays false.
       CHECKINN_AGENT_ITINERARY_ENABLED: ${CHECKINN_AGENT_ITINERARY_ENABLED:-true}
       CHECKINN_AGENT_CATALOG_CITIES_ENABLED: ${CHECKINN_AGENT_CATALOG_CITIES_ENABLED:-true}

@@ -2,6 +2,7 @@ package com.example.aiagent.api;
 
 import com.fasterxml.jackson.core.*;
 import com.fasterxml.jackson.databind.*;
+import jakarta.validation.constraints.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
@@ -31,7 +32,18 @@ final class AgentApiRequests {
     record Read(long expectedRevision, com.example.aiagent.orchestration.ReadType readType, String reference) {}
     /** One of the closed confirmation shapes; the confirmationType selects an exact key allowlist. */
     sealed interface Confirmation permits OccupancyConfirmation, StayDatesConfirmation, DestinationConfirmation, FiltersConfirmation,
-            CancelBookingConfirmation {}
+            CancelBookingConfirmation, CreateBookingConfirmation {}
+    /** The live booking card, and the contact typed on it. The contact is used for one call and appears in no text form. */
+    record CreateBookingConfirmation(long expectedRevision, String confirmationId, com.example.aiagent.tools.PersonalBookings.Contact contact,
+                                     String acceptedCancellationPolicyVersion) implements Confirmation {
+        @Override public String toString() { return "CreateBookingConfirmation[revision=" + expectedRevision + "]"; }
+    }
+    /** The contact rules of booking-service's CreateBookingRequest. */
+    private record ContactRules(@NotBlank @Size(max = 255) String name, @NotBlank @Email @Size(max = 255) String email,
+                                @NotBlank @Pattern(regexp = "^\\+?[0-9]{7,15}$") String phone) {
+        @Override public String toString() { return "ContactRules[redacted]"; }
+    }
+    private static final jakarta.validation.Validator VALIDATOR = jakarta.validation.Validation.buildDefaultValidatorFactory().getValidator();
     /** Phase 8: the server-issued confirmation ID of the live cancellation card (never a booking ID). */
     record CancelBookingConfirmation(long expectedRevision, String confirmationId) implements Confirmation {}
     record OccupancyConfirmation(long expectedRevision, int adults, int children, int rooms) implements Confirmation {}
@@ -124,6 +136,17 @@ final class AgentApiRequests {
                 var id = root2.get("confirmationId");
                 if (id == null || !id.isTextual() || !id.textValue().matches("cf_[A-Za-z0-9_-]{22}")) throw new Invalid("VALIDATION_ERROR");
                 yield new CancelBookingConfirmation(revision(root2), id.textValue());
+            }
+            case "CREATE_BOOKING" -> {
+                var root2 = object(body, Set.of("expectedRevision", "confirmationType", "confirmationId", "contact", "acceptedCancellationPolicyVersion"));
+                var id = root2.get("confirmationId"); var contact = root2.get("contact"); var policy = root2.get("acceptedCancellationPolicyVersion");
+                if (!id.isTextual() || !id.textValue().matches("cf_[A-Za-z0-9_-]{22}") || !contact.isObject()
+                        || !policy.isTextual() || policy.textValue().isBlank() || policy.textValue().length() > 100) throw new Invalid("VALIDATION_ERROR");
+                fields(contact, Set.of("name", "email", "phone"));
+                var rules = new ContactRules(contact.get("name").textValue(), contact.get("email").textValue(), contact.get("phone").textValue());
+                if (!VALIDATOR.validate(rules).isEmpty() || rules.name().codePoints().anyMatch(Character::isISOControl)) throw new Invalid("VALIDATION_ERROR");
+                yield new CreateBookingConfirmation(revision(root2), id.textValue(),
+                        new com.example.aiagent.tools.PersonalBookings.Contact(rules.name(), rules.email(), rules.phone()), policy.textValue());
             }
             default -> occupancy(body);
         };

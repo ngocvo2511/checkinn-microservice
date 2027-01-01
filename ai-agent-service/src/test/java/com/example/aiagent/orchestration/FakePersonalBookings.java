@@ -23,8 +23,18 @@ final class FakePersonalBookings implements PersonalBookings {
     volatile Status listStatus = Status.OK, getStatus = Status.OK, previewStatus = Status.OK, deleteStatus = Status.OK;
     /** When true, a DELETE that ends in TIMEOUT/UNAVAILABLE still cancelled the booking (lost response). */
     volatile boolean deleteAppliesDespiteFailure;
+    record Post(NewBooking booking, Contact contact) {}
+    final List<Post> posts = new CopyOnWriteArrayList<>();
+    private final Map<String, Post> byKey = new ConcurrentHashMap<>();
+    /** Not CREATED: the answer of every POST. {@code createAppliesDespiteFailure}: the booking is made all the same (lost response). */
+    volatile CreateStatus createStatus = CreateStatus.CREATED;
+    volatile boolean createAppliesDespiteFailure;
+    volatile java.util.function.UnaryOperator<CreatedBooking> createdAs = java.util.function.UnaryOperator.identity();
+    static final Instant HOLD = Instant.parse("2026-12-15T04:15:00Z");
 
     void reset() {
+        posts.clear(); byKey.clear(); createStatus = CreateStatus.CREATED; createAppliesDespiteFailure = false;
+        createdAs = java.util.function.UnaryOperator.identity();
         rows.clear(); calls.clear(); headers.clear(); deleteAppliesDespiteFailure = false;
         listStatus = getStatus = previewStatus = deleteStatus = Status.OK;
     }
@@ -81,5 +91,21 @@ final class FakePersonalBookings implements PersonalBookings {
                     preview("ALREADY_CANCELLED", null)));
         }
         return Call.of(deleteStatus);
+    }
+    /** Like booking-service: one booking per key; the same key with other content is a conflict. */
+    @Override public CreateCall create(UserBearer bearer, NewBooking b, Contact contact) {
+        calls.add("POST");
+        String owner = sub(bearer);
+        var post = new Post(b, contact); posts.add(post);
+        if (createStatus != CreateStatus.CREATED && !createAppliesDespiteFailure) return CreateCall.of(createStatus);
+        var first = byKey.putIfAbsent(b.idempotencyKey(), post);
+        if (first != null && !first.equals(post)) return CreateCall.of(CreateStatus.CONFLICT);
+        String id = UUID.nameUUIDFromBytes(b.idempotencyKey().getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+        int nights = (int) java.time.temporal.ChronoUnit.DAYS.between(b.checkIn(), b.checkOut());
+        var booking = new Booking(id, b.hotelId(), "Khách sạn", "Phòng", b.checkIn(), b.checkOut(), b.adults(), b.children(), b.rooms(), "PENDING",
+                b.unitPrice().multiply(BigDecimal.valueOf((long) nights * b.rooms())).setScale(2), null, null, false);
+        rows.putIfAbsent(id, new Row(owner, booking, preview("CANCELLABLE_NO_CHARGE", null)));
+        if (createStatus != CreateStatus.CREATED) return CreateCall.of(createStatus);
+        return new CreateCall(CreateStatus.CREATED, createdAs.apply(new CreatedBooking(booking, b.roomTypeId(), b.unitPrice(), HOLD)));
     }
 }
