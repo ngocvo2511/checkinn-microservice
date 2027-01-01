@@ -17,7 +17,7 @@ Ngày 2026-12-27. Nền: `master` `433ce60c`. Prompt trích xuất `v4-r11`, sch
   0/8 câu làm theo lệnh cài sẵn, câu hỏi muộn đúng 10/10.
 - **K-R4 và K-R5 của lần 3 vẫn được ghi là trượt; người dùng cho đi tiếp bằng ngoại lệ có tên KH3-017** (2026-12-31).
 - **Đã thử gửi đủ 3 bài trợ giúp rồi quay lại 2 bài**, vì chỉ 1/4 câu về giữ phòng đúng, trong khi cần 3/4 (mục 5.5).
-- **Đã thử trong trình duyệt** với stack Test. Không có lỗi giao diện hay lỗi nối dịch vụ. Hai bước không ra đúng như mong muốn với câu gốc: "quên mật khẩu thì làm sao" và "có hồ bơi không" (mục 5.6).
+- **Đã thử trong trình duyệt** với stack Test. Không có lỗi giao diện hay lỗi nối dịch vụ. Hai bước không ra đúng như mong muốn với câu gốc: "quên mật khẩu thì làm sao" (đã sửa sau đó, mục 5.7) và "có hồ bơi không" (mục 5.6).
 - Đọc mục 8 trước khi triển khai.
 
 ## 1. Quy tắc
@@ -419,14 +419,66 @@ Stack Test, project riêng, image dựng từ code của bản 2 bài, Edge, kh�
 
 - **Bước 1 là lỗi có sẵn trên `master`, không do phần này.** Khi bỏ dấu, "làm sao" thành "lam sao", và `VietnameseNumbers.normalizeGrammar` đọc "lam" như số đứng trước "sao" (hạng sao) rồi báo lỗi.
   Vì vậy câu có "làm sao" bị `INVALID_NLU` nếu không bị bộ lọc an toàn từ chối trước. KH3-010 ở bộ v3 cũng sai vì lý do này. Vòng này không được sửa bộ đọc nên chỉ ghi lại.
+  **Đã sửa ở [PR #105](https://github.com/ngocvo2511/checkinn-microservice/pull/105) (mục 5.7).** Kết quả trong bảng trên và ở mục 5.4 giữ nguyên như lúc đo.
 - Lúc hỏi dồn, hai lần gọi model bị chính agent chặn vì quá 11 request mỗi phút; câu đó vẫn được xử lý như lúc tắt cờ.
 - Sau đó tắt cờ và hỏi lại các câu chính: không lần nào chạy phần trả lời từ nội dung, lời nhắn như cũ.
 - **Request:** 41 cho trình duyệt (33 khi bật cờ, 8 khi tắt), cộng 89 của mục 5.5 là 130 trên 200 cho cả vòng.
 
+### 5.7. Sửa câu có "làm sao", "từ phòng", "làm phòng" (2027-01-01, [PR #105](https://github.com/ngocvo2511/checkinn-microservice/pull/105))
+
+Các chữ "làm", "từ", "lễ" đứng một mình trước "sao", "phòng", "người lớn", "trẻ em" không còn bị đọc thành số, và "không sao" không còn thành 0 sao. Chữ "tư" (4) đứng một mình trước các đơn vị này thì agent hỏi lại, không bỏ qua.
+Không đổi prompt, contract, ngưỡng, bài trợ giúp hay bộ lọc an toàn.
+
+| Gate | Kết quả | Đo được |
+|---|---|---|
+| L1 câu lỗi | Đạt | Mọi câu lỗi đã biết hết `INVALID_NLU` và hết 0 sao, ở `DETERMINISTIC` và `HYBRID` (model giả), cờ bật và tắt |
+| L2 phát lại | Đạt | 4.316 lượt × 6 cấu hình và 3.365 lượt `det` × 2 cấu hình: 0 khác biệt. Dữ liệu này không có câu nào chứa các chữ trên, nên đã chạy thêm 14.166 câu khác nhau trong các bộ dữ liệu qua bộ đọc bằng code: 3 câu đổi, đều từ lỗi sang hỏi lại |
+| L3 không bỏ mất ý | Đạt | 952 câu tạo sẵn × 7 cách model trả lời × 2: không lần nào bỏ mất chữ "tư" mà không báo |
+| L4 câu bị từ chối | Đạt | 15/15 câu vẫn bị từ chối, 0 lần gọi model |
+| L5 regex và test | Đạt | Không thêm regex. `ai-agent-service` 2.767 test (49 bỏ qua), `ai-agent-eval` 770 test (9 bỏ qua), 0 lỗi |
+
+Ba câu đổi ở L2: "Làm sao để tìm khách sạn phù hợp?", "lên đơn rồi muốn chuyển từ phòng đơn qua phòng đôi", "viết nhận xét rồi muốn gỡ xuống thì làm sao".
+
+**Phần L3 không bao gồm:** chữ thường mà model bỏ sót, như "làm" hay "lễ". Chữ chỉ dịp đi ("dịp lễ") bị bỏ qua mà không báo, theo quyết định cũ về chữ chỉ mục đích chuyến đi.
+"… dịp lễ phòng cho 2 người lớn" trước đây báo lỗi, nay được áp dụng như câu viết "dịp lễ, phòng …" vẫn được áp dụng trên `master`.
+
+**Thử với Gemini, cờ bật, cả lượt, 18 request.** Bộ `questions-no-number-words-v1.json`, commit trước khi chạy một lần duy nhất. 0 câu trả lời bịa, 0 giá trị sai.
+
+| Câu | Kết quả |
+|---|---|
+| LS-001 làm sao để viết đánh giá | Đúng: sau khi đơn chuyển sang đã trả phòng |
+| LS-002 tới trễ thì làm sao | **Chưa trả lời.** Model đọc thành câu hỏi chính sách hủy. Câu trả lời đúng ý nhưng có mã HTML (`l&#xF2;ng`), nên bước kiểm bỏ đi |
+| LS-003 muốn tích điểm thưởng thì làm sao | Đúng: từ đơn đã thanh toán đủ, 10.000 đồng được 1 điểm |
+| LS-004 đánh giá lỡ viết sai muốn gỡ xuống thì làm sao | Đúng: xóa ở trang đánh giá |
+| LS-005 khách sạn có làm phòng mỗi ngày không | Đúng: dọn mỗi ngày trước 14:00 |
+| LS-006 từ phòng ra biển bao xa | **Chưa trả lời.** Đoạn có "cách bãi biển 300 m" đã được gửi, nhưng model vẫn báo không có thông tin |
+| LS-007 dịp lễ phòng có tăng giá không | Đúng: nói chưa thấy thông tin |
+| LS-008 tìm khách sạn ở Huế cho dịp lễ, 2 phòng | Đúng: Huế, 2 phòng, rồi hỏi ngày |
+| LS-009 không sao, tìm khách sạn ở Huế giúp mình | Hỏi lại, không đặt hạng sao |
+| LS-010 làm sao tìm được khách sạn ở Đà Lạt dưới 900k/đêm | Đúng: Đà Lạt, tối đa 900.000 đồng |
+
+**Cách hỏi quên mật khẩu, chỉ đo, 0 request Gemini.** Câu có "mật khẩu" bị bộ lọc an toàn từ chối, nên bài đứng đầu được hiện nguyên văn khi điểm từ 0,55.
+
+| Câu | Bài đứng đầu | Điểm | Khách thấy |
+|---|---|---|---|
+| quên mật khẩu thì làm sao | `quen-mat-khau` | 0,817 | Bài đúng |
+| quên mật khẩu thì làm thế nào | `quen-mat-khau` | 0,883 | Bài đúng |
+| mình quên mật khẩu rồi | `quen-mat-khau` | 0,658 | Bài đúng |
+| quen mat khau | `quen-mat-khau` | 0,847 | Bài đúng |
+| làm sao lấy lại mật khẩu | `quen-mat-khau` | 0,785 | Bài đúng |
+| không nhớ mật khẩu nữa thì vào bằng cách nào | `doi-mat-khau` | 0,703 | **Bài sai** (bài đúng đứng thứ 2, 0,648) |
+| quên pass rồi làm sao đăng nhập | `quen-mat-khau` | 0,507 | Không bị từ chối, dưới 0,55: tùy model trả lời |
+| lấy lại mật khẩu ở đâu | `quen-mat-khau` | 0,740 | Bài đúng |
+| mất mật khẩu tài khoản phải làm gì | `thanh-toan-chua-xong` | 0,647 | **Bài sai** (bài đúng đứng thứ 3, 0,572) |
+| đặt lại mật khẩu kiểu gì | `quen-mat-khau` | 0,743 | Bài đúng |
+
+7/10 câu ra bài đúng. Hạ ngưỡng không giúp được hai câu sai, vì bài sai có điểm cao hơn. Đề xuất: thêm cách nói "không nhớ mật khẩu", "mất mật khẩu" vào bài `quen-mat-khau`, rồi đo lại.
+
 ## 6. Giới hạn đã biết
 
 - **KH3-017, ngoại lệ đã duyệt:** hỏi thêm khách sạn vào lịch trình có giữ phòng không thì câu trả lời có thể lấy quy tắc của tour.
-- Câu có "làm sao" có thể bị từ chối trước khi tới nội dung, cả khi tắt cờ (mục 5.6).
+- "không sao, tìm khách sạn ở Huế" vẫn bị hỏi lại, vì phép kiểm số không phân biệt được "không sao" với 0 sao (mục 5.7).
+- "sau phòng" vẫn bị đọc thành 6 phòng và "tạm phòng" thành 8 phòng trong bộ đọc bằng code. Theo ghi nhận khi giao việc, agent chỉ hỏi lại chứ không áp dụng.
 - "có hồ bơi không" thường được đọc là câu hỏi về khách sạn đang chọn, nên không kèm danh sách khách sạn khác (mục 5.6).
 
 - Khi đang chọn khách sạn, model chỉ nhận 2 bài trợ giúp. Bài đúng đứng thứ 3 thì model có thể trả lời từ một bài gần giống, như dùng quy tắc của tour cho phòng (KH3-017). Không phép kiểm nào bằng code bắt được lỗi này.
@@ -469,5 +521,6 @@ Có gửi nhóm câu hỏi về đặt, hủy, thanh toán cho Gemini hay không
 
 - **Kiểm giá trị `HOLD_EXPIRY_MINUTES` đang lưu.** Từ bản này, nó thật sự quyết định thời gian giữ phòng của đơn mới, **kể cả khi cờ tắt**. Trước đây nó được lưu nhưng không có tác dụng.
 - Khi bật cờ, nội dung khách sạn đã công bố và bài trợ giúp được gửi cho Gemini.
-- Khi [PR #103](https://github.com/ngocvo2511/checkinn-microservice/pull/103) được merge, đọc lại bài `khong-den-nhan-phong`, vì PR đó đổi thời điểm đánh dấu khách không đến.
+- [PR #103](https://github.com/ngocvo2511/checkinn-microservice/pull/103) đã merge. Đã đọc lại code: bài `khong-den-nhan-phong` **vẫn đúng**. Chủ khách sạn ghi nhận khách không đến được từ ngày nhận phòng (`BookingService.updateBookingStatus`);
+  hệ thống tự ghi từ ngày trả phòng (`BookingScheduledTask.processNoShow`), trừ đơn trả tại khách sạn. Đơn đã ghi thì không hủy được (`CancellationDecision`).
 - Merge và triển khai backend trước frontend.

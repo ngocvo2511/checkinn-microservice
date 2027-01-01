@@ -185,6 +185,7 @@ public final class VietnameseParser {
         var stars = match("([0-9]+) sao", text); while (stars.find()) put(fields, "starRatings", List.of(Integer.parseInt(stars.group(1))));
         // Fail closed on unconsumed constraints instead of silently dropping an unknown filter.
         // Budgets go before counts: without the count, "duoi 1tr5 phong" would leave "duoi 1tr", a budget the loop above never read.
+        if (VietnameseNumbers.unreadCount(text)) return ask(intent, NOT_UNDERSTOOD);
         String remainder = RegexCache.replaceAll(RegexCache.replaceAll(numbers, QUOTED_HOTEL, " "), BUDGET, " ");
         remainder = RegexCache.replaceAll(destinations.remove(remainder), "(?:o|tai|doi sang) [\"“][^\"”]{1,120}[\"”]", " ");
         remainder = RegexCache.replaceAll(remainder, "(?:ngay )?[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}|ngay mai", " ");

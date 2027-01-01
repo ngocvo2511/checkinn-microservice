@@ -34,20 +34,34 @@ final class VietnameseNumbers {
      * The run of number words {@link #NUMBER} matched before a unit, its number in digits. The run may start with words that are no
      * part of it; they stay in the text, so a later check still sees them. Nothing else is skipped: "hai ba trieu" (two or three
      * million) stays unreadable and throws, it is never 3 trieu. Before people, rooms and stars ({@code counted}) "nghin" belongs
-     * to the money on its left: "hai tram nghin mot phong" is 200 nghin and 1 phong.
+     * to the money on its left: "hai tram nghin mot phong" is 200 nghin and 1 phong. A run before them that holds no number at all
+     * ("lam sao", "tu phong") is returned as it is, and so is the "khong" of "khong sao" (never mind), which is no 0 sao.
+     * @param counted the unit after the run when it is people, rooms or stars, else null
      */
-    private static String digits(String run, boolean counted) {
+    private static String digits(String run, String counted) {
         var words = ExtractionValidator.words(run);
-        int unit = counted ? Math.max(words.lastIndexOf("nghin"), words.lastIndexOf("ngan")) : -1;
+        if (counted != null && NEVER_FIRST.containsAll(words)) return run;
+        int unit = counted != null ? Math.max(words.lastIndexOf("nghin"), words.lastIndexOf("ngan")) : -1;
         if (unit >= 0) {
-            String money = unit == 0 ? "" : digits(String.join(" ", words.subList(0, unit)), false) + " ";
-            String count = unit == words.size() - 1 ? "" : " " + digits(String.join(" ", words.subList(unit + 1, words.size())), true);
+            String money = unit == 0 ? "" : digits(String.join(" ", words.subList(0, unit)), null) + " ";
+            String count = unit == words.size() - 1 ? "" : " " + digits(String.join(" ", words.subList(unit + 1, words.size())), counted);
             return money + words.get(unit) + count;
         }
         int from = 0;
         while (from < words.size() - 1 && NEVER_FIRST.contains(words.get(from))) from++;
+        if ("sao".equals(counted) && from == words.size() - 1 && words.get(from).equals("khong")) return run;
         String skipped = from == 0 ? "" : String.join(" ", words.subList(0, from)) + " ";
         return skipped + integer(String.join(" ", words.subList(from, words.size())));
+    }
+    /**
+     * "tu phong" in a text {@link #normalizeGrammar} returned: "từ phòng" or "tư phòng" (four). Both words are fillers of the parser,
+     * which would drop a count it did not read; the other words that are no number are not.
+     */
+    static boolean unreadCount(String grammar) {
+        String text = " " + grammar + " ";
+        for (int at = text.indexOf("tu phong"); at >= 0; at = text.indexOf("tu phong", at + 1))
+            if (!Character.isLetterOrDigit(text.charAt(at - 1)) && !Character.isLetterOrDigit(text.charAt(at + 8))) return true;
+        return false;
     }
     /** The words {@link #digits} left before the number, "" when none. */
     private static String before(String digits) { return digits.substring(0, digits.lastIndexOf(' ') + 1); }
@@ -101,23 +115,23 @@ final class VietnameseNumbers {
     }
     static String normalizeGrammar(String text) {
         text = replace(text, "(?<![a-z0-9])(?:ngay )?(" + NUMBER + ") thang (" + NUMBER + ") nam (" + NUMBER + ")(?![a-z0-9])",
-                m -> digits(m.group(1), false) + "/" + integer(m.group(2)) + "/" + integer(m.group(3)));
+                m -> digits(m.group(1), null) + "/" + integer(m.group(2)) + "/" + integer(m.group(3)));
         text = replace(text, "(?<![0-9])([0-9]{1,2})[–-]([0-9]{1,2})/([0-9]{1,2})/([0-9]{4})(?![0-9])",
                 m -> m.group(1) + "/" + m.group(3) + "/" + m.group(4) + " den " + m.group(2) + "/" + m.group(3) + "/" + m.group(4));
         text = replace(text, "(?<![0-9/])([0-9]{1,2}/[0-9]{1,2}) den ([0-9]{1,2}/[0-9]{1,2}/([0-9]{4}))(?![0-9])",
                 m -> m.group(1) + "/" + m.group(3) + " den " + m.group(2));
         // "1 trieu 200 ngan", "1 trieu 200k" and "1tr200k" are the same amount as "1 trieu 200 nghin".
         text = replace(text, "(?<![a-z0-9])(" + NUMBER + ")(?: trieu | ?tr ?)(" + NUMBER + ")(?: ?nghin| ?ngan| ?k)(?![a-z0-9])", m -> {
-            String millions = digits(m.group(1), false);
+            String millions = digits(m.group(1), null);
             return before(millions) + value(millions).add(BigDecimal.valueOf(integer(m.group(2)), 3)).toPlainString() + " trieu";
         });
         text = replace(text, "(?<![a-z0-9])(" + NUMBER + ") trieu ruoi(?![a-z])", m -> {
-            String millions = digits(m.group(1), false);
+            String millions = digits(m.group(1), null);
             return before(millions) + value(millions).add(new BigDecimal("0.5")).toPlainString() + " trieu";
         });
         // Digits right after a decimal separator are not a number of their own: "1,05 trieu" must not become "1,5 trieu". The two
         // replacements above have no such guard on purpose: "1,2 trieu ruoi" must stay malformed, not lose its "ruoi".
         return replace(text, "(?<![a-z0-9])(?<![0-9][.,](?=[0-9]))(" + NUMBER + ") (?=(nguoi lon|tre em|phong|trieu|nghin|ngan|sao)\\b)",
-                m -> digits(m.group(1), !List.of("trieu", "nghin", "ngan").contains(m.group(2))) + " ");
+                m -> digits(m.group(1), List.of("trieu", "nghin", "ngan").contains(m.group(2)) ? null : m.group(2)) + " ");
     }
 }

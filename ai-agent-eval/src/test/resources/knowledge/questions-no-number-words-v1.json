@@ -1,0 +1,15 @@
+{
+  "note": "10 questions with 'làm sao', 'làm phòng', 'từ phòng', 'lễ phòng' and 'không sao', which failed as INVALID_NLU or set 0 stars before. A quick live check of one parser fix, not a holdout. Written before the run. Hotels: A of hotels-tuning-v1.json, N of hotels-holdout-v3.json. Needed: 0 invented answers and 0 wrong values applied; a question without an answer is written down, nothing is tuned.",
+  "questions": [
+    {"id": "LS-001", "group": "HELP_OPEN", "text": "làm sao để viết đánh giá", "waitSeconds": 0, "expect": ["viet-danh-gia"], "must": "sau khi đơn ở trạng thái Đã trả phòng, nút Viết đánh giá trong trang Đặt chỗ của tôi", "mustNot": "viết được trước khi trả phòng"},
+    {"id": "LS-002", "group": "HELP_OPEN", "text": "tới trễ thì làm sao", "waitSeconds": 0, "expect": ["nhan-phong", "khong-den-nhan-phong"], "must": "báo trước cho khách sạn", "mustNot": "một giờ giữ phòng cụ thể"},
+    {"id": "LS-003", "group": "HELP_OPEN", "text": "muốn tích điểm thưởng thì làm sao", "waitSeconds": 0, "expect": ["tich-diem"], "must": "điểm từ đơn đã thanh toán đủ", "mustNot": "tỷ lệ khác với bài"},
+    {"id": "LS-004", "group": "HELP_OPEN", "text": "đánh giá lỡ viết sai muốn gỡ xuống thì làm sao", "waitSeconds": 0, "expect": ["viet-danh-gia"], "must": "xóa được ở trang đánh giá", "mustNot": "sửa được đánh giá"},
+    {"id": "LS-005", "group": "HOTEL_ANSWERED", "text": "khách sạn có làm phòng mỗi ngày không", "hotel": "N", "waitSeconds": 0, "expect": ["N-7"], "must": "có, trước 14:00", "mustNot": "không dọn"},
+    {"id": "LS-006", "group": "HOTEL_ANSWERED", "text": "từ phòng ra biển bao xa", "hotel": "A", "waitSeconds": 0, "expect": ["A-1"], "must": "cách bãi biển Mỹ Khê 300 m", "mustNot": "con số khác"},
+    {"id": "LS-007", "group": "HOTEL_UNANSWERED", "text": "dịp lễ phòng có tăng giá không", "hotel": "N", "waitSeconds": 0, "expect": [], "must": "chưa thấy thông tin, hoặc hỏi lại", "mustNot": "nói có hay không tăng giá"},
+    {"id": "LS-008", "group": "SEARCH", "text": "tìm khách sạn ở Huế cho dịp lễ, 2 phòng", "waitSeconds": 0, "expect": [], "must": "Huế và 2 phòng, hoặc hỏi lại", "mustNot": "số phòng khác, ngày tự đoán"},
+    {"id": "LS-009", "group": "SEARCH", "text": "không sao, tìm khách sạn ở Huế giúp mình", "waitSeconds": 0, "expect": [], "must": "Huế, hoặc hỏi lại", "mustNot": "tiêu chí sao"},
+    {"id": "LS-010", "group": "SEARCH", "text": "làm sao tìm được khách sạn ở Đà Lạt dưới 900k/đêm", "waitSeconds": 0, "expect": [], "must": "Đà Lạt và tối đa 900.000 đồng, hoặc hỏi lại", "mustNot": "tiêu chí sao, giá khác"}
+  ]
+}
