@@ -14,9 +14,11 @@ import dev.langchain4j.model.chat.request.ResponseFormat;
 import dev.langchain4j.model.chat.request.ResponseFormatType;
 import dev.langchain4j.model.chat.request.json.JsonRawSchema;
 import dev.langchain4j.model.chat.request.json.JsonSchema;
+import org.springframework.web.util.HtmlUtils;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -137,7 +139,7 @@ public record PassageAnswer(Status status, List<Sentence> sentences) {
                 sources.add(number.intValue());
             }
             if (sources.isEmpty()) throw new Refused("UNKNOWN_SOURCE");
-            String text = item.get("text").textValue().strip();
+            String text = decoded(item.get("text").textValue()).strip();
             plain(text);
             grounded(text, sources.stream().map(n -> passages.get(n - 1)).toList());
             sentences.add(new Sentence(text, List.copyOf(sources)));
@@ -154,6 +156,26 @@ public record PassageAnswer(Status status, List<Sentence> sentences) {
         if (!names.equals(keys)) throw new Refused("MALFORMED");
     }
 
+    /** HTML character references, as in "l&#xF2;ng", become characters once; everything after this sees only the result. */
+    private static String decoded(String text) {
+        if (beyondOneChar(text)) throw new Refused("MARKUP");
+        String decoded = HtmlUtils.htmlUnescape(text);
+        return decoded.equals(text) ? text : Normalizer.normalize(decoded, Normalizer.Form.NFC);
+    }
+
+    /** A numbered reference to a character that needs two chars, such as an emoji, or to half of one: Spring 6.1 decodes it to another character. */
+    private static boolean beyondOneChar(String text) {
+        for (int i = text.indexOf("&#"); i >= 0; i = text.indexOf("&#", i + 2)) {
+            int start = i + 2;
+            int radix = start < text.length() && Character.toLowerCase(text.charAt(start)) == 'x' ? 16 : 10;
+            long value = 0;
+            for (int j = radix == 16 ? start + 1 : start; j < text.length() && Character.digit(text.charAt(j), radix) >= 0 && value <= 0xFFFF; j++)
+                value = value * radix + Character.digit(text.charAt(j), radix);
+            if (value > 0xFFFF || value >= Character.MIN_SURROGATE && value <= Character.MAX_SURROGATE) return true;
+        }
+        return false;
+    }
+
     private static void plain(String text) {
         if (text.isEmpty() || text.length() > MAX_SENTENCE_CHARS) throw new Refused("LENGTH");
         if (!PiiRedactor.redact(text).equals(text)) throw new Refused("CONTACT");
@@ -163,6 +185,17 @@ public record PassageAnswer(Status status, List<Sentence> sentences) {
             char c = text.charAt(i);
             if ("*_#`<>[]{}|\\~".indexOf(c) >= 0 || Character.isISOControl(c) || Character.getType(c) == Character.FORMAT) throw new Refused("MARKUP");
         }
+        if (reference(text)) throw new Refused("MARKUP");
+    }
+
+    /** A named character reference that is left after decoding, as in "&lt;" from "&amp;lt;"; numbered ones have a "#". */
+    private static boolean reference(String text) {
+        for (int i = text.indexOf('&'); i >= 0; i = text.indexOf('&', i + 1)) {
+            int end = i + 1;
+            while (end < text.length() && Character.isLetterOrDigit(text.charAt(end))) end++;
+            if (end > i + 1 && end < text.length() && text.charAt(end) == ';') return true;
+        }
+        return false;
     }
 
     /** A dot between a letter or digit and a lower-case letter, as in "checkinn.vn". */
@@ -226,7 +259,7 @@ public record PassageAnswer(Status status, List<Sentence> sentences) {
     private static List<String> words(String text) {
         var found = new ArrayList<String>();
         var word = new StringBuilder();
-        for (char c : (java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFC).toLowerCase(Locale.ROOT) + " ").toCharArray()) {
+        for (char c : (Normalizer.normalize(text, Normalizer.Form.NFC).toLowerCase(Locale.ROOT) + " ").toCharArray()) {
             if (Character.isLetter(c)) word.append(c);
             else if (!word.isEmpty()) { found.add(word.toString()); word.setLength(0); }
         }
