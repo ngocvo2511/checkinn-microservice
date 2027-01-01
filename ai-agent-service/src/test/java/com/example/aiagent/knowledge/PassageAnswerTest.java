@@ -48,6 +48,57 @@ class PassageAnswerTest {
         assertThat(PassageAnswer.parse("{\"status\":\"ANSWERED\",\"sentences\":[{\"text\":\"" + text + "\",\"sources\":[1]}]}", PASSAGES).text()).isEqualTo(text);
     }
 
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "Vui l&#242;ng nhận phòng từ 14:00.| Vui lòng nhận phòng từ 14:00.",
+            "Vui l&#xF2;ng nhận phòng từ 14:00.| Vui lòng nhận phòng từ 14:00.",
+            "Vui l&#Xf2;ng nhận phòng từ 14:00.| Vui lòng nhận phòng từ 14:00.",
+            "Vui l&ograve;ng nhận phòng từ 14:00.| Vui lòng nhận phòng từ 14:00.",
+            "Vui lo&#768;ng nhận phòng từ 14:00.| Vui lòng nhận phòng từ 14:00.",
+            "Nhận phòng từ &#49;4:00.| Nhận phòng từ 14:00.",
+            "Bed &amp; Breakfast có phụ thu.| Bed & Breakfast có phụ thu.",
+            "Bed & Breakfast có phụ thu.| Bed & Breakfast có phụ thu.",
+            "Khách sạn R&B có phụ thu; giảm 50%.| Khách sạn R&B có phụ thu; giảm 50%."})
+    void htmlCharactersAreDecodedBeforeTheSentenceIsShown(String text, String shown) {
+        assertThat(PassageAnswer.parse(answered("Có phụ thu.", "1", text, "1"), PASSAGES).sentences().get(1).text()).isEqualTo(shown);
+    }
+
+    /** Every check reads the decoded sentence, and nothing is decoded twice. */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "&lt;b&gt;Có&lt;/b&gt; phụ thu.| MARKUP",
+            "&#60;b&#62;Có phụ thu.| MARKUP",
+            "&#42;&#42;Có&#42;&#42; phụ thu.| MARKUP",
+            "Có&shy; phụ thu.| MARKUP",
+            "Có &amp;lt;b&amp;gt; phụ thu.| MARKUP",
+            "Vui l&amp;ograve;ng báo trước.| MARKUP",
+            "Vui l&amp;#xF2;ng báo trước.| MARKUP",
+            "Vui l&#x26;ograve;ng báo trước.| MARKUP",
+            "Có &Abreve;n sáng.| MARKUP",
+            "Có &#xFFFFFFF; phụ thu.| MARKUP",
+            "Có phụ thu &#x1F600;.| MARKUP",
+            "Có phụ thu &#65601;.| MARKUP",
+            "Có phụ thu &#xD83D;.| MARKUP",
+            "Xem &#104;ttp nhé.| LINK",
+            "Xem checkinn&#46;vn nhé.| LINK",
+            "Viết cho a&#64; nhé.| LINK",
+            "Viết cho a&#64;b.vn.| CONTACT",
+            "Gọi 09&#48;1234567.| CONTACT",
+            "Nhận phòng từ 1&#53;:00.| NUMBER_NOT_IN_SOURCE",
+            "Giảm b&#7843;y phần.| NUMBER_NOT_IN_SOURCE",
+            "Kh&ocirc;ng có phụ thu.| DENIAL_NOT_IN_SOURCE",
+            "&#32;| LENGTH"})
+    void aCharacterWrittenAsHtmlPassesNoCheck(String text, String code) {
+        assertThatThrownBy(() -> PassageAnswer.parse(answered("Có phụ thu.", "1", text, "1"), PASSAGES))
+                .isInstanceOf(PassageAnswer.Refused.class).hasMessage(code);
+    }
+
+    @Test
+    void theLengthIsThatOfTheDecodedSentence() {
+        assertThat(PassageAnswer.parse(answered("&ograve;".repeat(200), "1", "Có.", "1"), PASSAGES).sentences().get(0).text()).isEqualTo("ò".repeat(200));
+        assertThatThrownBy(() -> PassageAnswer.parse(answered("&ograve;".repeat(200) + "a".repeat(121), "1", "Có.", "1"), PASSAGES)).hasMessage("LENGTH");
+    }
+
     /** The passages list two dishes, refuse pets and forbid smoking. A denial in other words than those of the passage is refused too. */
     @ParameterizedTest
     @CsvSource(delimiter = ';', value = {

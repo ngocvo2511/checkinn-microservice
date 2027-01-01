@@ -106,8 +106,8 @@
     {
       "id": "quen-mat-khau",
       "group": "Tài khoản",
-      "title": "Quên mật khẩu thì lấy lại như thế nào?",
-      "body": "Nếu quên mật khẩu, bạn có thể bấm \"Quên mật khẩu?\" ở cửa sổ đăng nhập, nhập email, nhập mã xác thực được gửi tới email đó rồi đặt mật khẩu mới. Mật khẩu mới cần ít nhất 12 ký tự.\n\nSau khi đặt lại mật khẩu, các phiên đăng nhập cũ không còn hiệu lực, nên bạn có thể phải đăng nhập lại trên các thiết bị khác. Trợ lý AI không đổi mật khẩu giúp bạn; vui lòng không gửi mật khẩu hoặc mã xác thực vào khung chat."
+      "title": "Quên, không nhớ hoặc mất mật khẩu thì lấy lại như thế nào?",
+      "body": "Nếu quên, không nhớ, nhập sai hoặc bị mất mật khẩu tài khoản nên không đăng nhập được, bạn có thể bấm \"Quên mật khẩu?\" ở cửa sổ đăng nhập, nhập email, nhập mã xác thực được gửi tới email đó rồi đặt mật khẩu mới. Mật khẩu mới cần ít nhất 12 ký tự.\n\nSau khi đặt lại mật khẩu, các phiên đăng nhập cũ không còn hiệu lực, nên bạn có thể phải đăng nhập lại trên các thiết bị khác. Trợ lý AI không đổi mật khẩu giúp bạn; vui lòng không gửi mật khẩu hoặc mã xác thực vào khung chat."
     },
     {
       "id": "doi-mat-khau",
