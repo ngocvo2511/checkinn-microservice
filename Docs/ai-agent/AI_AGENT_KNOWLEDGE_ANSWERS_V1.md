@@ -486,7 +486,7 @@ Ba câu đổi ở L2: "Làm sao để tìm khách sạn phù hợp?", "lên đ�
 | Gate | Kết quả | Đo được |
 |---|---|---|
 | W1 mật khẩu | Đạt | 10/10 câu của mục 5.7 ra đúng bài từ 0,55 (trước: 7/10). Không câu nào từ đúng thành sai |
-| W2 câu mới | **Trượt** | Đổi mật khẩu 4/4. Quên mật khẩu **5/8**, cần 6/8 (trước khi sửa: 1/8) |
+| W2 câu mới | **Trượt, ngoại lệ đã duyệt** | Đổi mật khẩu 4/4. Quên mật khẩu **5/8**, cần 6/8 (trước khi sửa: 1/8) |
 | W3 câu khác | Đạt | 103 câu nhóm `HELP*`: không câu nào mất bài đúng. Hai câu đổi bài đứng đầu, cả hai trước đó cũng sai |
 | W4 mã HTML | Đạt | 1.293 lần trả lời đã lưu (454 lần là model giả): chỉ LS-002 khác, từ `REFUSED_MARKUP` thành được nhận, với chữ "vui lòng" |
 | W5 test | Đạt | `hotel-service` 731 test (77 bỏ qua), `ai-agent-service` 2.799 (49 bỏ qua), `ai-agent-eval` 770 (9 bỏ qua), 0 lỗi. Lần đầu `GatewayPlanningPlacesTest` có 1 lỗi khi chạy song song (hạn chờ 400 ms, nhiều khả năng do tải); chạy lại riêng thì qua hết |
@@ -509,6 +509,8 @@ Ba câu đổi ở L2: "Làm sao để tìm khách sạn phù hợp?", "lên đ�
 | PN-012 mình vẫn nhớ mật khẩu cũ, giờ đổi cái mới ở đâu | `doi-mat-khau` | `doi-mat-khau` 0,724 | `doi-mat-khau` 0,722 | Có |
 
 Ở PN-005 và PN-006, bài đúng đứng đầu nhưng dưới 0,55. PN-005 trước khi sửa đạt 0,564, nên đây là một câu **kém đi**. Ở PN-003, bài đúng đứng thứ 3 (0,496). Cả ba câu đều dưới ngưỡng, nên khách không nhận bài sai, chỉ không nhận bài nào.
+
+**Ngoại lệ (người dùng duyệt ngày 2027-01-01):** chấp nhận 5/8 cho riêng PR này. Ngưỡng 6/8 và kết quả trượt giữ nguyên. Lý do: số câu đúng tăng từ 1 lên 5, ba câu trượt không hiện bài sai, và sửa câu chữ theo đúng ba câu này sẽ cần một bộ câu mới để đo lại.
 
 **W3, các câu đổi bài đứng đầu**
 
