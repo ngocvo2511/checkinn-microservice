@@ -23,7 +23,7 @@ class CreateBookingStoreFailureTest {
     static PersonalState.PendingWrite pending(long revision) {
         return new PersonalState.PendingWrite(CF, "CREATE_BOOKING", null, null, revision, NOW.plusSeconds(600), "Khách sạn", "Phòng", "2026-12-20", "2026-12-22",
                 "READY", null, "VND", null, new PersonalState.NewBooking(KEY, H, R, 2, 0, 1, 2, new BigDecimal("800000.50"), new BigDecimal("1600001.00"),
-                        "STANDARD_24H_V1", "14:00", "Asia/Ho_Chi_Minh", 24, "OVERLAP"));
+                        "STANDARD_24H_V1", "14:00", "Asia/Ho_Chi_Minh", 24, "OVERLAP", false));
     }
     final InMemoryConversationStore inner = new InMemoryConversationStore(AT);
     final FakePersonalBookings bookings = new FakePersonalBookings();

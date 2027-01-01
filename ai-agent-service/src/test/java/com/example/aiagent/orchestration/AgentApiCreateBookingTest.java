@@ -363,6 +363,25 @@ class AgentApiCreateBookingTest {
         assertThat(FAKE.rows).hasSize(1);
     }
 
+    /** These answers say nothing about the first POST: the outcome stays unknown, and the card and its key stay usable. */
+    @ParameterizedTest @EnumSource(value = CreateStatus.class, names = {"BUSY", "UNAUTHENTICATED", "FORBIDDEN"})
+    void afterAnUnknownOutcomeALaterAnswerNeverSaysNothingWasCreated(CreateStatus later) throws Exception {
+        var card = card();
+        FAKE.createStatus = CreateStatus.UNKNOWN; FAKE.createAppliesDespiteFailure = true;
+        var second = card(confirm(card));
+        FAKE.createStatus = later; FAKE.createAppliesDespiteFailure = false;
+        for (int i = 0; i < 2; i++) {
+            var r = confirm(second);
+            assertThat(outcome(r)).isEqualTo("UNKNOWN");
+            assertThat(r.json().path("message").asText()).startsWith("Mình chưa biết đơn đã được tạo hay chưa");
+            second = card(r);
+        }
+        FAKE.createStatus = CreateStatus.CREATED;
+        assertThat(outcome(confirm(second))).isEqualTo("CREATED");
+        assertThat(FAKE.rows).hasSize(1);
+        assertThat(Set.copyOf(FAKE.posts)).as("same key and content every time").hasSize(1);
+    }
+
     static List<java.util.function.UnaryOperator<CreatedBooking>> mismatches() {
         return List.of(
                 c -> with(c, c.booking().hotelId(), c.booking().checkIn(), c.booking().rooms(), "PENDING", new BigDecimal("1600000.01")),
@@ -370,6 +389,7 @@ class AgentApiCreateBookingTest {
                 c -> with(c, H, c.booking().checkIn().minusDays(1), c.booking().rooms(), "PENDING", c.booking().totalAmount()),
                 c -> with(c, H, c.booking().checkIn(), 2, "PENDING", c.booking().totalAmount()),
                 c -> with(c, H, c.booking().checkIn(), 1, "CANCELLED", c.booking().totalAmount()),
+                c -> new CreatedBooking(c.booking(), c.roomTypeId(), c.unitPrice().add(BigDecimal.ONE), c.holdExpiresAt()),
                 c -> new CreatedBooking(c.booking(), H2, c.unitPrice(), c.holdExpiresAt()));
     }
     private static CreatedBooking with(CreatedBooking c, String hotel, LocalDate in, int rooms, String status, BigDecimal total) {

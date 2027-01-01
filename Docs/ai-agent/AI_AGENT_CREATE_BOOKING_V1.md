@@ -38,6 +38,8 @@ Chữ gõ vào chat không tạo đơn. Model không có đường nào tới l�
 | 409 khác | `NOT_CREATED_CONFLICT` | hết |
 | 429, hoặc agent hết chỗ nên chưa gửi | `BUSY` | cấp lại, **cùng khóa** |
 
+- Thẻ từng có kết quả `UNKNOWN` mà lần bấm sau nhận 429, 401 hoặc 403 thì vẫn báo `UNKNOWN` và cấp lại thẻ với cùng khóa.
+  Các câu trả lời đó không nói gì về lần gửi trước: `booking-service` xét "bận" trước khi tra khóa chống trùng, nên đơn có thể đã có.
 - Gửi lại cùng `confirmationId` trả biên nhận đã ghi, không gọi `POST` nữa.
 - Đơn đã tạo mà state không lưu được: vẫn báo kết quả đã thấy. Thẻ cũ còn khóa cũ nên bấm lại trả đúng đơn đó.
 - Đổi liên hệ sau `UNKNOWN` là nội dung khác dưới cùng khóa: `booking-service` trả 409, không có đơn thứ hai.
@@ -54,8 +56,8 @@ Thứ tự triển khai: merge backend, merge frontend, rồi mới bật cờ.
 | --- | --- | --- |
 | B1 chỉ nút mới tạo đơn | Đạt | test cấu trúc; 7 câu gõ vào chat khi đang có thẻ: 0 `POST` |
 | B2 không tạo trùng | Đạt | bấm đúp, 4 request cùng lúc, gửi lại sau `BUSY`/`UNKNOWN`, lưu state lỗi: mọi `POST` cùng khóa, cùng nội dung |
-| B3 nói đúng kết quả | Đạt | từng dòng của mục 2, cả ở lớp HTTP; 6 kiểu 201 không khớp thẻ đều là `UNKNOWN` |
-| B4 không lộ dữ liệu | **Trượt một điểm theo câu chữ** | xem dưới |
+| B3 nói đúng kết quả | Đạt | từng dòng của mục 2, cả ở lớp HTTP; 7 kiểu 201 không khớp thẻ đều là `UNKNOWN`; sau `UNKNOWN` không câu nào nói chưa có đơn khi chưa chắc |
+| B4 không lộ dữ liệu | Trượt một điểm theo câu chữ, **người dùng chấp nhận ngoại lệ ngày 02/01/2027** | xem dưới |
 | B5 thẻ cũ | Đạt | hết hạn, sai revision, cuộc trò chuyện khác, sai phiên bản chính sách, sai loại: 0 `POST` |
 | B6 cờ tắt | Đạt | test cũ qua, không sửa test cũ; bytes của thẻ hủy không đổi, state cũ đọc được |
 | B7 test | Đạt | mục 6 |
@@ -93,12 +95,12 @@ là bản build production chạy trên máy, cổng 3000.
 
 ## 6. Test
 
-- Backend: `ai-agent-service` 2865 (49 bỏ qua), `ai-agent-eval` 770 (9 bỏ qua), `booking-service` 534 (8 bỏ qua), 0 lỗi. Các test bỏ qua cần
+- Backend: `ai-agent-service` 2869 (49 bỏ qua), `ai-agent-eval` 770 (9 bỏ qua), `booking-service` 534 (8 bỏ qua), 0 lỗi. Các test bỏ qua cần
   Redis, PostgreSQL hoặc Gemini và bị tắt sẵn.
 - Frontend: lint 0 lỗi, typecheck, build, `test:regression` 529, Playwright mặc định (có trang đặt phòng) 260, agent 28; 0 lỗi.
 - `FakePersonalBookings` (fixture) có thêm `create`; không đổi kỳ vọng nào của test cũ.
 
-## 7. Câu chữ tự viết thêm, cần người dùng duyệt
+## 7. Câu chữ tự viết thêm (người dùng duyệt ngày 02/01/2027)
 
 Server (`PersonalBookingFlows`):
 
@@ -129,5 +131,6 @@ Giao diện:
 - Tham chiếu trên nút "Đặt trong chat" sống 10 phút (thẻ và lựa chọn phòng vẫn 30 giây). Nó chỉ nêu loại phòng; giá, phòng trống và chính
   sách luôn được đọc lại. Đổi tiêu chí thì nó hết hiệu lực.
 - Bấm "Đơn của tôi" sau `UNKNOWN` làm thẻ được cấp lại hết hiệu lực, theo quy tắc revision có sẵn. Khách đã xem được đơn nên có thể tự quyết.
+- Nếu kết quả `UNKNOWN` mà state cũng không lưu được, server không nhớ thẻ từng chưa rõ kết quả; khóa vẫn giữ nên không có đơn thứ hai.
 - Tắt cờ khi còn thẻ đang chờ: thẻ còn hiện tới khi hết hạn, nhưng xác nhận trả 403.
 - Sau F5 kết quả `CREATED` chỉ còn câu chữ, không còn nút thanh toán; khách vào "Đặt chỗ của tôi".

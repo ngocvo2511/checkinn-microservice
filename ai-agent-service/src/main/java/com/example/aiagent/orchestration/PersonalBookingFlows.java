@@ -269,7 +269,7 @@ final class PersonalBookingFlows {
                     && offer.hotelId().equalsIgnoreCase(b.hotelId()) && b.checkIn().isBefore(out) && in.isBefore(b.checkOut())) ? "OVERLAP" : "NONE";
             var booking = new PersonalState.NewBooking(UUID.randomUUID().toString(), offer.hotelId(), offer.roomTypeId(), offer.adults(), offer.children(),
                     offer.rooms(), nights, offer.basePrice(), total, policy.path("version").asText(), policy.path("checkInTime").asText(),
-                    policy.path("timeZone").asText(), policy.path("freeCancellationHours").asInt(), existing);
+                    policy.path("timeZone").asText(), policy.path("freeCancellationHours").asInt(), existing, false);
             var issued = bookingCard(state, offer.hotelName(), offer.roomName(), offer.checkIn(), offer.checkOut(), booking);
             String message = "Bạn kiểm tra thông tin trên thẻ, điền liên hệ rồi bấm \"Xác nhận đặt phòng\". Mình chưa tạo đơn nào.";
             var committed = commit(turn, state, "Yêu cầu: Đặt trong chat", message, PersonalState.of(state.personal()).withPending(issued));
@@ -320,6 +320,8 @@ final class PersonalBookingFlows {
                 case BUSY -> "BUSY";
                 case UNKNOWN -> "UNKNOWN";
             };
+            // These answers say nothing about an earlier POST of this key, which may have created the booking: keep the card and its key.
+            if (b.unresolved() && Set.of("BUSY", "NOT_CREATED_UNAUTHENTICATED", "NOT_CREATED_FORBIDDEN").contains(outcome)) outcome = "UNKNOWN";
             return finishCreate(new Turn(lease, owner, null), state, pending, outcome, outcome.equals("CREATED") ? call.value() : null);
         }
     }
@@ -328,7 +330,8 @@ final class PersonalBookingFlows {
         var b = pending.booking(); var got = created.booking();
         return ACTIVE.contains(got.status()) && got.hotelId().equalsIgnoreCase(b.hotelId()) && created.roomTypeId().equalsIgnoreCase(b.roomTypeId())
                 && got.checkIn().toString().equals(pending.checkIn()) && got.checkOut().toString().equals(pending.checkOut())
-                && got.rooms() == b.rooms() && got.totalAmount().compareTo(b.totalAmount()) == 0;
+                && got.rooms() == b.rooms() && got.adults() == b.adults() && got.children() == b.children()
+                && created.unitPrice().compareTo(b.unitPrice()) == 0 && got.totalAmount().compareTo(b.totalAmount()) == 0;
     }
     private PublicAgentView.Conversation finishCreate(Turn turn, ConversationState state, PersonalState.PendingWrite pending, String outcome,
                                                       PersonalBookings.CreatedBooking created) {
@@ -338,7 +341,8 @@ final class PersonalBookingFlows {
                 created == null ? null : created.holdExpiresAt());
         boolean again = outcome.equals("BUSY") || outcome.equals("UNKNOWN");
         // Same key and content: booking-service returns the first booking if that request did create one.
-        var reissued = again ? bookingCard(state, pending.hotelName(), pending.roomName(), pending.checkIn(), pending.checkOut(), pending.booking()) : null;
+        var reissued = again ? bookingCard(state, pending.hotelName(), pending.roomName(), pending.checkIn(), pending.checkOut(),
+                outcome.equals("UNKNOWN") ? pending.booking().asUnresolved() : pending.booking()) : null;
         var next = (created == null ? personal : refresh(personal, state, bookingId)).withReceipt(receipt).withPending(reissued);
         count(CREATE_BOOKING, outcome);
         log.info("agent_personal_write type={} outcome={}", CREATE_BOOKING, outcome); // category only: no ID, token, key or contact

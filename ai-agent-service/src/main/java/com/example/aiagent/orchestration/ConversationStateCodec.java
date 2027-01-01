@@ -117,7 +117,8 @@ final class ConversationStateCodec {
                     .put("adults", b.adults()).put("children", b.children()).put("rooms", b.rooms()).put("nights", b.nights())
                     .put("unitPrice", b.unitPrice().toPlainString()).put("totalAmount", b.totalAmount().toPlainString())
                     .put("policyVersion", b.policyVersion()).put("checkInTime", b.checkInTime()).put("timeZone", b.timeZone())
-                    .put("freeCancellationHours", b.freeCancellationHours()).put("existingBooking", b.existingBooking());
+                    .put("freeCancellationHours", b.freeCancellationHours()).put("existingBooking", b.existingBooking())
+                    .put("unresolved", b.unresolved());
         }
         var receipts = n.putArray("receipts");
         for (var r : p.receipts()) {
@@ -249,7 +250,7 @@ final class ConversationStateCodec {
         return new PersonalState.NewBooking(text(b, "idempotencyKey", false), text(b, "hotelId", false), text(b, "roomTypeId", false),
                 (int) integer(b, "adults"), (int) integer(b, "children"), (int) integer(b, "rooms"), (int) integer(b, "nights"), price, total,
                 text(b, "policyVersion", false), text(b, "checkInTime", false), text(b, "timeZone", false),
-                (int) integer(b, "freeCancellationHours"), text(b, "existingBooking", false));
+                (int) integer(b, "freeCancellationHours"), text(b, "existingBooking", false), b.path("unresolved").asBoolean());
     }
     /** Absent in states without an itinerary, among them every state written before the function existed. */
     private static ItineraryState itinerary(JsonNode n) {

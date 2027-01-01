@@ -53,11 +53,16 @@ public record PersonalState(List<BookingRef> bookings, PendingWrite pendingWrite
 
     /**
      * What the guest saw on a CREATE_BOOKING card, and the key that lets booking-service recognise a repeated POST of it. The key
-     * stays here: no response, log line or metric carries it. A card reissued after BUSY or UNKNOWN keeps this record unchanged.
+     * stays here: no response, log line or metric carries it. A card reissued after BUSY or UNKNOWN keeps this content unchanged.
+     * {@code unresolved}: an earlier POST of this key had an unknown outcome, so a booking may exist.
      */
     public record NewBooking(String idempotencyKey, String hotelId, String roomTypeId, int adults, int children, int rooms, int nights,
                              BigDecimal unitPrice, BigDecimal totalAmount, String policyVersion, String checkInTime, String timeZone,
-                             int freeCancellationHours, String existingBooking) {
+                             int freeCancellationHours, String existingBooking, boolean unresolved) {
+        NewBooking asUnresolved() {
+            return new NewBooking(idempotencyKey, hotelId, roomTypeId, adults, children, rooms, nights, unitPrice, totalAmount, policyVersion,
+                    checkInTime, timeZone, freeCancellationHours, existingBooking, true);
+        }
         @Override public String toString() { return "NewBooking[redacted]"; }
     }
 
