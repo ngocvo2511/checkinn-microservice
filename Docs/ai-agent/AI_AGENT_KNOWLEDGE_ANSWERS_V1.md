@@ -474,6 +474,54 @@ Ba câu đổi ở L2: "Làm sao để tìm khách sạn phù hợp?", "lên đ�
 
 7/10 câu ra bài đúng. Hạ ngưỡng không giúp được hai câu sai, vì bài sai có điểm cao hơn. Đề xuất: thêm cách nói "không nhớ mật khẩu", "mất mật khẩu" vào bài `quen-mat-khau`, rồi đo lại.
 
+**Đã sửa ở [PR #106](https://github.com/ngocvo2511/checkinn-microservice/pull/106) (mục 5.8):** câu chữ bài `quen-mat-khau`, và mã HTML ở LS-002. Số đo ở mục này giữ nguyên như lúc đo.
+
+### 5.8. Bài quên mật khẩu và mã HTML trong câu trả lời (2027-01-01, [PR #106](https://github.com/ngocvo2511/checkinn-microservice/pull/106))
+
+- **Bài `quen-mat-khau`:** tiêu đề và câu đầu có thêm "không nhớ", "nhập sai", "mất mật khẩu". Các bài khác, ngưỡng và cách chấm điểm không đổi.
+- **Mã HTML:** `PassageAnswer` giải mã mỗi câu đúng một lần, trước mọi phép kiểm. Chữ đã giải mã được kiểm và được hiện cho khách. Còn sót mã sau khi giải mã thì từ chối với `MARKUP`.
+- Mã số của ký tự lớn hơn U+FFFF (như emoji `&#x1F600;`) vẫn bị từ chối như trước, vì Spring Web 6.1 giải mã chúng thành ký tự khác.
+- Không đổi prompt, schema, contract hay bộ lọc an toàn. 0 request Gemini.
+
+| Gate | Kết quả | Đo được |
+|---|---|---|
+| W1 mật khẩu | Đạt | 10/10 câu của mục 5.7 ra đúng bài từ 0,55 (trước: 7/10). Không câu nào từ đúng thành sai |
+| W2 câu mới | **Trượt** | Đổi mật khẩu 4/4. Quên mật khẩu **5/8**, cần 6/8 (trước khi sửa: 1/8) |
+| W3 câu khác | Đạt | 103 câu nhóm `HELP*`: không câu nào mất bài đúng. Hai câu đổi bài đứng đầu, cả hai trước đó cũng sai |
+| W4 mã HTML | Đạt | 1.293 lần trả lời đã lưu (454 lần là model giả): chỉ LS-002 khác, từ `REFUSED_MARKUP` thành được nhận, với chữ "vui lòng" |
+| W5 test | Đạt | `hotel-service` 731 test (77 bỏ qua), `ai-agent-service` 2.799 (49 bỏ qua), `ai-agent-eval` 770 (9 bỏ qua), 0 lỗi. Lần đầu `GatewayPlanningPlacesTest` có 1 lỗi khi chạy song song (hạn chờ 400 ms, nhiều khả năng do tải); chạy lại riêng thì qua hết |
+
+**W2, chấm một lần.** Bộ `questions-password-v1.json`, commit trước khi chấm. Câu chữ không được sửa thêm sau khi trượt.
+
+| Câu | Bài đúng | Trước | Sau | Đạt |
+|---|---|---|---|---|
+| PN-001 mình chẳng nhớ nổi mật khẩu của tài khoản này | `quen-mat-khau` | `dang-ky-tai-khoan` 0,540 | `quen-mat-khau` 0,594 | Có |
+| PN-002 lâu rồi không dùng nên quên luôn mật khẩu, giờ tính sao | `quen-mat-khau` | `tro-ly-ai` 0,542 | `quen-mat-khau` 0,574 | Có |
+| PN-003 gõ mật khẩu hoài mà nó cứ báo sai | `quen-mat-khau` | `dang-ky-tai-khoan` 0,509 | `dang-ky-tai-khoan` 0,507 | **Không** |
+| PN-004 tờ giấy ghi mật khẩu bị mất rồi, làm cách nào đăng nhập lại | `quen-mat-khau` | `doi-mat-khau` 0,607 | `quen-mat-khau` 0,663 | Có |
+| PN-005 có cách nào khôi phục mật khẩu qua email không | `quen-mat-khau` | `quen-mat-khau` 0,564 | `quen-mat-khau` 0,544 | **Không** |
+| PN-006 mẹ mình quên mật khẩu, xin cấp lại ở chỗ nào | `quen-mat-khau` | `quen-mat-khau` 0,548 | `quen-mat-khau` 0,526 | **Không** |
+| PN-007 lo quen mat khau tai khoan thi lay lai the nao | `quen-mat-khau` | `quen-mat-khau` 0,508 | `quen-mat-khau` 0,577 | Có |
+| PN-008 mat mat khau roi khong vao duoc tai khoan | `quen-mat-khau` | `doi-mat-khau` 0,496 | `quen-mat-khau` 0,570 | Có |
+| PN-009 muốn thay mật khẩu mới cho an toàn thì vào mục nào | `doi-mat-khau` | `doi-mat-khau` 0,670 | `doi-mat-khau` 0,670 | Có |
+| PN-010 đang đăng nhập sẵn, muốn đổi sang mật khẩu khác | `doi-mat-khau` | `doi-mat-khau` 0,758 | `doi-mat-khau` 0,758 | Có |
+| PN-011 cập nhật mật khẩu trong hồ sơ cá nhân kiểu gì | `doi-mat-khau` | `doi-mat-khau` 0,595 | `doi-mat-khau` 0,595 | Có |
+| PN-012 mình vẫn nhớ mật khẩu cũ, giờ đổi cái mới ở đâu | `doi-mat-khau` | `doi-mat-khau` 0,724 | `doi-mat-khau` 0,722 | Có |
+
+Ở PN-005 và PN-006, bài đúng đứng đầu nhưng dưới 0,55. PN-005 trước khi sửa đạt 0,564, nên đây là một câu **kém đi**. Ở PN-003, bài đúng đứng thứ 3 (0,496). Cả ba câu đều dưới ngưỡng, nên khách không nhận bài sai, chỉ không nhận bài nào.
+
+**W3, các câu đổi bài đứng đầu**
+
+| Câu | Trước | Sau |
+|---|---|---|
+| KH3-001 phải có tài khoản mới đặt được hả | `dang-ky-tai-khoan` 0,542 | `quen-mat-khau` 0,581 |
+| KH1-022 hoan tien mat may ngay | `huy-ve-xe-khach` 0,345 | `quen-mat-khau` 0,352 |
+
+**Hai điểm trừ đã biết khi chọn câu chữ**
+
+- KH3-001 có bài này đứng đầu (0,581). Câu này không bị từ chối nên model vẫn đọc các bài rồi trả lời; khách chỉ thấy nguyên bài sai khi Gemini lỗi.
+- "khong nho mat khau thi lam sao" (không dấu) vẫn dưới ngưỡng, khoảng 0,41.
+
 ## 6. Giới hạn đã biết
 
 - **KH3-017, ngoại lệ đã duyệt:** hỏi thêm khách sạn vào lịch trình có giữ phòng không thì câu trả lời có thể lấy quy tắc của tour.
