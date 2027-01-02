@@ -56,6 +56,9 @@ services:
       REFRESH_GRACE: PT10S
 
   hotel-service:
+    # Shell overrides for load-test comparisons only; see performance/README.md.
+    cpus: ${TEST_HOTEL_CPUS:-${JVM_CPUS:-1.0}}
+    scale: ${TEST_HOTEL_INSTANCES:-1}
     environment:
       HOTEL_TEXT_SEARCH_ENABLED: ${HOTEL_TEXT_SEARCH_ENABLED:-true}
       SPRING_PROFILES_ACTIVE: canonical
@@ -65,7 +68,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-test:5432/checkinn_hotel
       SPRING_DATASOURCE_USERNAME: checkinn_test
       SPRING_DATASOURCE_PASSWORD: ${TEST_POSTGRES_PASSWORD:?Run clone-test-databases.py first}
-      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 4
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: ${TEST_HOTEL_DB_POOL:-4}
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 1
     depends_on:
       postgres-test: {condition: service_healthy}
@@ -75,6 +78,7 @@ services:
       CHECKINN_AGENT_PREFERENCE_SEARCH_ENABLED: ${CHECKINN_AGENT_PREFERENCE_SEARCH_ENABLED:-true}
 
   booking-service:
+    scale: ${TEST_BOOKING_INSTANCES:-1}
     environment:
       LOYALTY_SETTLEMENT_DELAY_MS: "500"
       LOYALTY_SETTLEMENT_INITIAL_DELAY_MS: "5000"
@@ -86,7 +90,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-test:5432/checkinn_booking
       SPRING_DATASOURCE_USERNAME: checkinn_test
       SPRING_DATASOURCE_PASSWORD: ${TEST_POSTGRES_PASSWORD:?Run clone-test-databases.py first}
-      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 4
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: ${TEST_BOOKING_DB_POOL:-4}
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 1
     depends_on:
       postgres-test: {condition: service_healthy}

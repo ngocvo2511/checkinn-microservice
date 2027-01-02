@@ -1,0 +1,551 @@
+[
+ {
+  "step": "3 instances, wait1s-a",
+  "started": "18:23:12",
+  "settings": {
+   "hold_admission_wait": "1s",
+   "services": {
+    "booking-service": {
+     "instances": 3,
+     "image": "26fb35ce135f",
+     "cpus": 1.0,
+     "memory_mb": 640,
+     "pool": "4",
+     "java_options": "-Xmx256m -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k"
+    },
+    "hotel-service": {
+     "instances": 3,
+     "image": "adb644d30433",
+     "cpus": 1.0,
+     "memory_mb": 896,
+     "pool": "4",
+     "java_options": "-Xmx256m -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k"
+    }
+   }
+  },
+  "runs": [
+   {
+    "lock": "on",
+    "measured": false,
+    "attempts": 100,
+    "free_rooms": 1,
+    "created": 1,
+    "conflict_409": 20,
+    "busy_429": 79,
+    "server_errors": 0,
+    "other_errors": 0,
+    "p50_ms": 2046,
+    "p95_ms": 2609,
+    "p99_ms": 2660,
+    "max_ms": 2710,
+    "requests_per_s": 36.8,
+    "p95_target": "MISSED",
+    "hikari_active_max": 0.0,
+    "hikari_pending_max": 0.0,
+    "booking_instances": [
+     {
+      "http_requests": 33,
+      "cpu_s": 2.15
+     },
+     {
+      "http_requests": 34,
+      "cpu_s": 2.1
+     },
+     {
+      "http_requests": 33,
+      "cpu_s": 2.44
+     }
+    ],
+    "booking_rows": 1,
+    "active_room_nights": 1,
+    "overbooked_room_nights": 0,
+    "bookings_without_inventory": 0,
+    "inventory_without_booking": 0,
+    "correct": true
+   },
+   {
+    "lock": "on",
+    "measured": true,
+    "attempts": 100,
+    "free_rooms": 1,
+    "created": 1,
+    "conflict_409": 23,
+    "busy_429": 76,
+    "server_errors": 0,
+    "other_errors": 0,
+    "p50_ms": 1909,
+    "p95_ms": 2145,
+    "p99_ms": 2196,
+    "max_ms": 2240,
+    "requests_per_s": 44.5,
+    "p95_target": "MISSED",
+    "hikari_active_max": 1.0,
+    "hikari_pending_max": 0.0,
+    "booking_instances": [
+     {
+      "http_requests": 33,
+      "cpu_s": 1.84
+     },
+     {
+      "http_requests": 33,
+      "cpu_s": 1.82
+     },
+     {
+      "http_requests": 34,
+      "cpu_s": 1.86
+     }
+    ],
+    "booking_rows": 1,
+    "active_room_nights": 1,
+    "overbooked_room_nights": 0,
+    "bookings_without_inventory": 0,
+    "inventory_without_booking": 0,
+    "correct": true
+   },
+   {
+    "lock": "on",
+    "measured": true,
+    "attempts": 100,
+    "free_rooms": 1,
+    "created": 1,
+    "conflict_409": 28,
+    "busy_429": 71,
+    "server_errors": 0,
+    "other_errors": 0,
+    "p50_ms": 2128,
+    "p95_ms": 2630,
+    "p99_ms": 2681,
+    "max_ms": 2718,
+    "requests_per_s": 36.7,
+    "p95_target": "MISSED",
+    "hikari_active_max": 3.0,
+    "hikari_pending_max": 0.0,
+    "booking_instances": [
+     {
+      "http_requests": 34,
+      "cpu_s": 2.23
+     },
+     {
+      "http_requests": 33,
+      "cpu_s": 2.41
+     },
+     {
+      "http_requests": 33,
+      "cpu_s": 2.01
+     }
+    ],
+    "booking_rows": 1,
+    "active_room_nights": 1,
+    "overbooked_room_nights": 0,
+    "bookings_without_inventory": 0,
+    "inventory_without_booking": 0,
+    "correct": true
+   },
+   {
+    "lock": "on",
+    "measured": true,
+    "attempts": 100,
+    "free_rooms": 1,
+    "created": 1,
+    "conflict_409": 24,
+    "busy_429": 75,
+    "server_errors": 0,
+    "other_errors": 0,
+    "p50_ms": 1787,
+    "p95_ms": 2004,
+    "p99_ms": 2038,
+    "max_ms": 2122,
+    "requests_per_s": 46.9,
+    "p95_target": "MISSED",
+    "hikari_active_max": 1.0,
+    "hikari_pending_max": 0.0,
+    "booking_instances": [
+     {
+      "http_requests": 33,
+      "cpu_s": 1.76
+     },
+     {
+      "http_requests": 33,
+      "cpu_s": 1.69
+     },
+     {
+      "http_requests": 34,
+      "cpu_s": 1.68
+     }
+    ],
+    "booking_rows": 1,
+    "active_room_nights": 1,
+    "overbooked_room_nights": 0,
+    "bookings_without_inventory": 0,
+    "inventory_without_booking": 0,
+    "correct": true
+   }
+  ]
+ },
+ {
+  "step": "3 instances, wait2s",
+  "started": "18:27:54",
+  "settings": {
+   "hold_admission_wait": "2s",
+   "services": {
+    "booking-service": {
+     "instances": 3,
+     "image": "26fb35ce135f",
+     "cpus": 1.0,
+     "memory_mb": 640,
+     "pool": "4",
+     "java_options": "-Xmx256m -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k"
+    },
+    "hotel-service": {
+     "instances": 3,
+     "image": "adb644d30433",
+     "cpus": 1.0,
+     "memory_mb": 896,
+     "pool": "4",
+     "java_options": "-Xmx256m -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k"
+    }
+   }
+  },
+  "runs": [
+   {
+    "lock": "on",
+    "measured": false,
+    "attempts": 100,
+    "free_rooms": 1,
+    "created": 1,
+    "conflict_409": 57,
+    "busy_429": 42,
+    "server_errors": 0,
+    "other_errors": 0,
+    "p50_ms": 2398,
+    "p95_ms": 2826,
+    "p99_ms": 2998,
+    "max_ms": 3068,
+    "requests_per_s": 32.5,
+    "p95_target": "MISSED",
+    "hikari_active_max": 1.0,
+    "hikari_pending_max": 0.0,
+    "booking_instances": [
+     {
+      "http_requests": 33,
+      "cpu_s": 1.93
+     },
+     {
+      "http_requests": 33,
+      "cpu_s": 1.54
+     },
+     {
+      "http_requests": 34,
+      "cpu_s": 1.7
+     }
+    ],
+    "booking_rows": 1,
+    "active_room_nights": 1,
+    "overbooked_room_nights": 0,
+    "bookings_without_inventory": 0,
+    "inventory_without_booking": 0,
+    "correct": true
+   },
+   {
+    "lock": "on",
+    "measured": true,
+    "attempts": 100,
+    "free_rooms": 1,
+    "created": 1,
+    "conflict_409": 57,
+    "busy_429": 42,
+    "server_errors": 0,
+    "other_errors": 0,
+    "p50_ms": 2161,
+    "p95_ms": 2804,
+    "p99_ms": 2896,
+    "max_ms": 2933,
+    "requests_per_s": 33.9,
+    "p95_target": "MISSED",
+    "hikari_active_max": 1.0,
+    "hikari_pending_max": 0.0,
+    "booking_instances": [
+     {
+      "http_requests": 33,
+      "cpu_s": 1.77
+     },
+     {
+      "http_requests": 34,
+      "cpu_s": 1.66
+     },
+     {
+      "http_requests": 33,
+      "cpu_s": 1.76
+     }
+    ],
+    "booking_rows": 1,
+    "active_room_nights": 1,
+    "overbooked_room_nights": 0,
+    "bookings_without_inventory": 0,
+    "inventory_without_booking": 0,
+    "correct": true
+   },
+   {
+    "lock": "on",
+    "measured": true,
+    "attempts": 100,
+    "free_rooms": 1,
+    "created": 1,
+    "conflict_409": 57,
+    "busy_429": 42,
+    "server_errors": 0,
+    "other_errors": 0,
+    "p50_ms": 2527,
+    "p95_ms": 3361,
+    "p99_ms": 3468,
+    "max_ms": 3509,
+    "requests_per_s": 28.2,
+    "p95_target": "MISSED",
+    "hikari_active_max": 1.0,
+    "hikari_pending_max": 0.0,
+    "booking_instances": [
+     {
+      "http_requests": 34,
+      "cpu_s": 2.36
+     },
+     {
+      "http_requests": 33,
+      "cpu_s": 2.11
+     },
+     {
+      "http_requests": 33,
+      "cpu_s": 2.13
+     }
+    ],
+    "booking_rows": 1,
+    "active_room_nights": 1,
+    "overbooked_room_nights": 0,
+    "bookings_without_inventory": 0,
+    "inventory_without_booking": 0,
+    "correct": true
+   },
+   {
+    "lock": "on",
+    "measured": true,
+    "attempts": 100,
+    "free_rooms": 1,
+    "created": 1,
+    "conflict_409": 60,
+    "busy_429": 39,
+    "server_errors": 0,
+    "other_errors": 0,
+    "p50_ms": 2741,
+    "p95_ms": 3654,
+    "p99_ms": 3754,
+    "max_ms": 3788,
+    "requests_per_s": 26.4,
+    "p95_target": "MISSED",
+    "hikari_active_max": 1.0,
+    "hikari_pending_max": 0.0,
+    "booking_instances": [
+     {
+      "http_requests": 33,
+      "cpu_s": 2.58
+     },
+     {
+      "http_requests": 33,
+      "cpu_s": 2.61
+     },
+     {
+      "http_requests": 34,
+      "cpu_s": 2.39
+     }
+    ],
+    "booking_rows": 1,
+    "active_room_nights": 1,
+    "overbooked_room_nights": 0,
+    "bookings_without_inventory": 0,
+    "inventory_without_booking": 0,
+    "correct": true
+   }
+  ]
+ },
+ {
+  "step": "3 instances, wait1s-b",
+  "started": "18:41:56",
+  "settings": {
+   "hold_admission_wait": "1s",
+   "services": {
+    "booking-service": {
+     "instances": 3,
+     "image": "26fb35ce135f",
+     "cpus": 1.0,
+     "memory_mb": 640,
+     "pool": "4",
+     "java_options": "-Xmx256m -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k"
+    },
+    "hotel-service": {
+     "instances": 3,
+     "image": "adb644d30433",
+     "cpus": 1.0,
+     "memory_mb": 896,
+     "pool": "4",
+     "java_options": "-Xmx256m -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k"
+    }
+   }
+  },
+  "runs": [
+   {
+    "lock": "on",
+    "measured": false,
+    "attempts": 100,
+    "free_rooms": 1,
+    "created": 1,
+    "conflict_409": 27,
+    "busy_429": 72,
+    "server_errors": 0,
+    "other_errors": 0,
+    "p50_ms": 1537,
+    "p95_ms": 2014,
+    "p99_ms": 2115,
+    "max_ms": 2116,
+    "requests_per_s": 47.2,
+    "p95_target": "MISSED",
+    "hikari_active_max": 1.0,
+    "hikari_pending_max": 0.0,
+    "booking_instances": [
+     {
+      "http_requests": 34,
+      "cpu_s": 1.69
+     },
+     {
+      "http_requests": 33,
+      "cpu_s": 1.55
+     },
+     {
+      "http_requests": 33,
+      "cpu_s": 1.52
+     }
+    ],
+    "booking_rows": 1,
+    "active_room_nights": 1,
+    "overbooked_room_nights": 0,
+    "bookings_without_inventory": 0,
+    "inventory_without_booking": 0,
+    "correct": true
+   },
+   {
+    "lock": "on",
+    "measured": true,
+    "attempts": 100,
+    "free_rooms": 1,
+    "created": 1,
+    "conflict_409": 26,
+    "busy_429": 73,
+    "server_errors": 0,
+    "other_errors": 0,
+    "p50_ms": 1693,
+    "p95_ms": 2214,
+    "p99_ms": 2292,
+    "max_ms": 2302,
+    "requests_per_s": 43.2,
+    "p95_target": "MISSED",
+    "hikari_active_max": 0.0,
+    "hikari_pending_max": 0.0,
+    "booking_instances": [
+     {
+      "http_requests": 33,
+      "cpu_s": 1.86
+     },
+     {
+      "http_requests": 34,
+      "cpu_s": 1.96
+     },
+     {
+      "http_requests": 33,
+      "cpu_s": 1.87
+     }
+    ],
+    "booking_rows": 1,
+    "active_room_nights": 1,
+    "overbooked_room_nights": 0,
+    "bookings_without_inventory": 0,
+    "inventory_without_booking": 0,
+    "correct": true
+   },
+   {
+    "lock": "on",
+    "measured": true,
+    "attempts": 100,
+    "free_rooms": 1,
+    "created": 1,
+    "conflict_409": 27,
+    "busy_429": 72,
+    "server_errors": 0,
+    "other_errors": 0,
+    "p50_ms": 1834,
+    "p95_ms": 2190,
+    "p99_ms": 2225,
+    "max_ms": 2274,
+    "requests_per_s": 43.5,
+    "p95_target": "MISSED",
+    "hikari_active_max": 0.0,
+    "hikari_pending_max": 0.0,
+    "booking_instances": [
+     {
+      "http_requests": 33,
+      "cpu_s": 1.97
+     },
+     {
+      "http_requests": 33,
+      "cpu_s": 1.87
+     },
+     {
+      "http_requests": 34,
+      "cpu_s": 1.79
+     }
+    ],
+    "booking_rows": 1,
+    "active_room_nights": 1,
+    "overbooked_room_nights": 0,
+    "bookings_without_inventory": 0,
+    "inventory_without_booking": 0,
+    "correct": true
+   },
+   {
+    "lock": "on",
+    "measured": true,
+    "attempts": 100,
+    "free_rooms": 1,
+    "created": 1,
+    "conflict_409": 24,
+    "busy_429": 75,
+    "server_errors": 0,
+    "other_errors": 0,
+    "p50_ms": 2310,
+    "p95_ms": 2687,
+    "p99_ms": 2780,
+    "max_ms": 2809,
+    "requests_per_s": 35.3,
+    "p95_target": "MISSED",
+    "hikari_active_max": 2.0,
+    "hikari_pending_max": 0.0,
+    "booking_instances": [
+     {
+      "http_requests": 34,
+      "cpu_s": 2.38
+     },
+     {
+      "http_requests": 33,
+      "cpu_s": 2.25
+     },
+     {
+      "http_requests": 33,
+      "cpu_s": 2.25
+     }
+    ],
+    "booking_rows": 1,
+    "active_room_nights": 1,
+    "overbooked_room_nights": 0,
+    "bookings_without_inventory": 0,
+    "inventory_without_booking": 0,
+    "correct": true
+   }
+  ]
+ }
+]

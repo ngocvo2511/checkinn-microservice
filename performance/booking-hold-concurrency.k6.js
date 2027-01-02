@@ -40,7 +40,7 @@ export const options = {
     successful_bookings: [`count<=${expectedSuccesses}`],
     server_errors: ["count==0"],
   },
-  summaryTrendStats: ["avg", "med", "p(95)", "max"],
+  summaryTrendStats: ["avg", "med", "p(95)", "p(99)", "max"],
 };
 
 export default function () {
