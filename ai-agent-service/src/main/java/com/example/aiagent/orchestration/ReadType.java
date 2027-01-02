@@ -17,7 +17,9 @@ public enum ReadType {
     /** Phase 8 personal READ (P02): one booking card, by its opaque booking reference only. */
     BOOKING_DETAIL(null),
     /** Phase 8 (P02 + P03): the cancellation confirmation card for a booking reference. Needs write enabled; never writes. */
-    CANCEL_PREVIEW(null);
+    CANCEL_PREVIEW(null),
+    /** The confirmation card for a new booking of the selected or referenced room. Needs booking creation enabled; never writes. */
+    BOOKING_PREVIEW(null);
 
     private final PolicyExecutor.Intent intent;
     ReadType(PolicyExecutor.Intent intent) { this.intent = intent; }

@@ -2,6 +2,7 @@ package com.example.aiagent.orchestration;
 
 import com.example.aiagent.tools.ToolId;
 import com.fasterxml.jackson.databind.JsonNode;
+import java.math.BigDecimal;
 import java.util.*;
 
 /**
@@ -23,34 +24,45 @@ final class BookingLinks {
     static Map<String, PublicAgentView.BookingLink> forTurn(ConversationState state, GroundingGate.Answer answer) {
         if (state == null || answer == null || !answer.category().equals("GROUNDED")) return Map.of();
         var criteria = state.criteria();
-        var checkIn = criteria.confirmed("checkIn"); var checkOut = criteria.confirmed("checkOut");
-        Integer adults = criteria.occupancy("adults"), children = criteria.occupancy("children"), rooms = criteria.occupancy("rooms");
-        if (checkIn == null || checkOut == null || !checkIn.isTextual() || !checkOut.isTextual() || adults == null || children == null || rooms == null)
-            return Map.of();
         var out = new LinkedHashMap<String, PublicAgentView.BookingLink>();
         for (var fact : answer.facts()) {
             if (fact.toolId() != ToolId.A05 || fact.criteriaRevision() != criteria.revision()) continue;
-            var v = fact.values();
-            String roomId = text(v.get("roomTypeId"));
-            if (roomId == null || !v.path("available").isBoolean() || !v.get("available").booleanValue()
-                    || !checkIn.textValue().equals(text(v.get("checkIn"))) || !checkOut.textValue().equals(text(v.get("checkOut")))
-                    || !v.path("quantity").isIntegralNumber() || v.get("quantity").intValue() != rooms) continue;
-            var room = room(state, answer, roomId);
-            if (room == null) continue;
-            String hotelId = text(room.get("hotelId")), roomName = text(room.get("name"));
-            var price = room.get("basePrice");
-            String hotelName = hotelName(state, hotelId);
-            if (hotelId == null || roomName == null || hotelName == null || price == null || !price.isNumber() || price.decimalValue().signum() <= 0) continue;
+            String roomId = text(fact.values().get("roomTypeId"));
+            var offer = roomId == null ? null : offer(state, fact.values(), room(state, answer, roomId));
+            if (offer == null) continue;
             var params = new LinkedHashMap<String, String>();
-            params.put("hotelId", hotelId); params.put("hotelName", hotelName);
-            params.put("roomId", roomId); params.put("roomName", roomName);
-            params.put("roomPrice", price.decimalValue().toPlainString());
-            params.put("checkIn", checkIn.textValue()); params.put("checkOut", checkOut.textValue());
-            params.put("adults", Integer.toString(adults)); params.put("children", Integer.toString(children));
-            params.put("rooms", Integer.toString(rooms)); params.put("quantity", Integer.toString(rooms));
+            params.put("hotelId", offer.hotelId()); params.put("hotelName", offer.hotelName());
+            params.put("roomId", roomId); params.put("roomName", offer.roomName());
+            params.put("roomPrice", offer.basePrice().toPlainString());
+            params.put("checkIn", offer.checkIn()); params.put("checkOut", offer.checkOut());
+            params.put("adults", Integer.toString(offer.adults())); params.put("children", Integer.toString(offer.children()));
+            params.put("rooms", Integer.toString(offer.rooms())); params.put("quantity", Integer.toString(offer.rooms()));
             out.put(roomId, new PublicAgentView.BookingLink("/booking", params));
         }
         return Map.copyOf(out);
+    }
+
+    /** A room that can be booked for the confirmed stay. Every condition above except the age of the two facts, which the caller chose. */
+    record Offer(String hotelId, String hotelName, String roomTypeId, String roomName, BigDecimal basePrice, String checkIn, String checkOut,
+                 int adults, int children, int rooms) {}
+    /** {@code availability}: an A05 projection at the current criteria revision; {@code room}: the same room's A04/A03 projection. */
+    static Offer offer(ConversationState state, JsonNode availability, JsonNode room) {
+        if (availability == null || room == null) return null;
+        var criteria = state.criteria();
+        var checkIn = criteria.confirmed("checkIn"); var checkOut = criteria.confirmed("checkOut");
+        Integer adults = criteria.occupancy("adults"), children = criteria.occupancy("children"), rooms = criteria.occupancy("rooms");
+        if (checkIn == null || checkOut == null || !checkIn.isTextual() || !checkOut.isTextual() || adults == null || children == null || rooms == null)
+            return null;
+        String roomId = text(availability.get("roomTypeId"));
+        if (roomId == null || !availability.path("available").isBoolean() || !availability.get("available").booleanValue()
+                || !checkIn.textValue().equals(text(availability.get("checkIn"))) || !checkOut.textValue().equals(text(availability.get("checkOut")))
+                || !availability.path("quantity").isIntegralNumber() || availability.get("quantity").intValue() != rooms) return null;
+        if (!roomId.equals(text(room.get("roomTypeId")))) return null;
+        String hotelId = text(room.get("hotelId")), roomName = text(room.get("name"));
+        var price = room.get("basePrice");
+        String hotelName = hotelName(state, hotelId);
+        if (hotelId == null || roomName == null || hotelName == null || price == null || !price.isNumber() || price.decimalValue().signum() <= 0) return null;
+        return new Offer(hotelId, hotelName, roomId, roomName, price.decimalValue(), checkIn.textValue(), checkOut.textValue(), adults, children, rooms);
     }
 
     /** A04 projection of the room (or its A03 list entry): this answer first, then stored evidence of the same criteria revision. */

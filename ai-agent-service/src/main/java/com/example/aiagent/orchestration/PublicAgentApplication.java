@@ -100,7 +100,15 @@ public final class PublicAgentApplication {
         if (type.personal()) {
             if (personal == null) throw new Rejected(Reason.UNAVAILABLE);
             if (bearer == null) throw new Rejected(Reason.INVALID_REQUEST);
-            if (type == ReadType.CANCEL_PREVIEW && !personal.writeEnabled()) throw new Rejected(Reason.WRITE_DISABLED);
+            if (type == ReadType.CANCEL_PREVIEW && !personal.writeEnabled()
+                    || type == ReadType.BOOKING_PREVIEW && !personal.createsBookings()) throw new Rejected(Reason.WRITE_DISABLED);
+            if (type == ReadType.BOOKING_PREVIEW) {
+                // A room, not a booking: an availability or room card, or without a reference the current selection.
+                if (reference != null && !reference.matches(PublicAgentView.REFERENCE_PATTERN)) throw new Rejected(Reason.INVALID_REQUEST);
+                var state = current(owned(owner, id), expectedRevision);
+                if (reference != null && PublicAgentView.previewRoom(state, reference, clock).isEmpty()) throw new Rejected(Reason.SELECTION_NOT_ADMITTED);
+                return personal.bookingPreview(owner, id, expectedRevision, reference, bearer);
+            }
             if ((reference == null) == type.needsTarget() || reference != null && !reference.matches(PublicAgentView.REFERENCE_PATTERN))
                 throw new Rejected(Reason.INVALID_REQUEST);
             var state = current(owned(owner, id), expectedRevision);
@@ -205,18 +213,30 @@ public final class PublicAgentApplication {
      */
     public PublicAgentView.Conversation confirmCancelBooking(String owner, String id, long expectedRevision, String confirmationId,
                                                              com.example.aiagent.tools.UserBearer bearer) {
+        return confirmWrite(owner, id, expectedRevision, PersonalBookingFlows.CANCEL_BOOKING, confirmationId, bearer,
+                () -> personal.confirmCancel(owner, id, expectedRevision, confirmationId, bearer));
+    }
+    /** {@code CREATE_BOOKING}: same admission. {@code contact} is passed on to booking-service and kept nowhere. */
+    public PublicAgentView.Conversation confirmCreateBooking(String owner, String id, long expectedRevision, String confirmationId,
+                                                             com.example.aiagent.tools.PersonalBookings.Contact contact, String acceptedPolicyVersion,
+                                                             com.example.aiagent.tools.UserBearer bearer) {
+        return confirmWrite(owner, id, expectedRevision, PersonalBookingFlows.CREATE_BOOKING, confirmationId, bearer,
+                () -> personal.confirmCreate(owner, id, expectedRevision, confirmationId, contact, acceptedPolicyVersion, bearer));
+    }
+    private PublicAgentView.Conversation confirmWrite(String owner, String id, long expectedRevision, String type, String confirmationId,
+                                                      com.example.aiagent.tools.UserBearer bearer, java.util.function.Supplier<PublicAgentView.Conversation> write) {
         enabled(owner);
         if (personal == null) throw new Rejected(Reason.UNAVAILABLE);
-        if (!personal.writeEnabled()) throw new Rejected(Reason.WRITE_DISABLED);
+        if (!(type.equals(PersonalBookingFlows.CREATE_BOOKING) ? personal.createsBookings() : personal.writeEnabled())) throw new Rejected(Reason.WRITE_DISABLED);
         if (bearer == null || confirmationId == null || !confirmationId.matches(PersonalState.CONFIRMATION_PATTERN)) throw new Rejected(Reason.INVALID_REQUEST);
         var state = owned(owner, id);
-        var replayed = personal.replay(state, confirmationId);
+        var replayed = personal.replay(state, type, confirmationId);
         if (replayed.isPresent()) return replayed.get();
         current(state, expectedRevision);
         var pending = PersonalState.of(state.personal()).pendingWrite();
-        if (pending == null || !pending.confirmationId().equals(confirmationId) || !pending.live(state, clock))
+        if (pending == null || !pending.confirmationId().equals(confirmationId) || !pending.type().equals(type) || !pending.live(state, clock))
             throw new Rejected(Reason.CONFIRMATION_NOT_ADMITTED);
-        return personal.confirmCancel(owner, id, expectedRevision, confirmationId, bearer);
+        return write.get();
     }
 
     private static final com.fasterxml.jackson.databind.ObjectMapper JSON = new com.fasterxml.jackson.databind.ObjectMapper();
@@ -244,7 +264,8 @@ public final class PublicAgentApplication {
             };
             if (rejection != null) throw rejection;
         }
-        return PublicAgentView.turn(store.findOwned(id, owner).orElse(null), result.stateRevision(), result, clock, writeEnabled());
+        return PublicAgentView.turn(store.findOwned(id, owner).orElse(null), result.stateRevision(), result, clock, writeEnabled(),
+                personal != null && personal.createsBookings());
     }
     static Rejected rejection(String category) {
         return new Rejected(switch (category) {

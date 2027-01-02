@@ -112,12 +112,20 @@ final class ConversationStateCodec {
             o.put("hotelName", w.hotelName()).put("roomName", w.roomName()).put("checkIn", w.checkIn()).put("checkOut", w.checkOut())
                     .put("outcome", w.outcome()).put("refundAmount", w.refundAmount() == null ? null : w.refundAmount().toPlainString()).put("currency", w.currency());
             instant(o, "freeCancellationUntil", w.freeCancellationUntil());
+            var b = w.booking();
+            if (b != null) o.putObject("booking").put("idempotencyKey", b.idempotencyKey()).put("hotelId", b.hotelId()).put("roomTypeId", b.roomTypeId())
+                    .put("adults", b.adults()).put("children", b.children()).put("rooms", b.rooms()).put("nights", b.nights())
+                    .put("unitPrice", b.unitPrice().toPlainString()).put("totalAmount", b.totalAmount().toPlainString())
+                    .put("policyVersion", b.policyVersion()).put("checkInTime", b.checkInTime()).put("timeZone", b.timeZone())
+                    .put("freeCancellationHours", b.freeCancellationHours()).put("existingBooking", b.existingBooking())
+                    .put("unresolved", b.unresolved());
         }
         var receipts = n.putArray("receipts");
         for (var r : p.receipts()) {
             var o = receipts.addObject().put("confirmationId", r.confirmationId()).put("type", r.type()).put("outcome", r.outcome())
                     .put("refundAmount", r.refundAmount() == null ? null : r.refundAmount().toPlainString()).put("currency", r.currency());
             instant(o, "at", r.at());
+            if (r.bookingId() != null) { o.put("bookingId", r.bookingId()); instant(o, "holdExpiresAt", r.holdExpiresAt()); }
         }
         return n;
     }
@@ -225,14 +233,24 @@ final class ConversationStateCodec {
         for (var b : array(n, "bookings")) bookings.add(new PersonalState.BookingRef(text(b, "bookingId", false), integer(b, "issuedRevision"), instant(b, "expiresAt", false)));
         var w = n.get("pendingWrite");
         if (w == null) throw new Corrupt("FIELD");
+        var created = w.hasNonNull("booking") ? newBooking(object(w, "booking")) : null;
         var pending = w.isNull() ? null : new PersonalState.PendingWrite(text(w, "confirmationId", false), text(w, "type", false),
-                text(w, "bookingId", false), text(w, "fingerprint", false), integer(w, "revision"), instant(w, "expiresAt", false),
+                text(w, "bookingId", created != null), text(w, "fingerprint", created != null), integer(w, "revision"), instant(w, "expiresAt", false),
                 text(w, "hotelName", true), text(w, "roomName", true), text(w, "checkIn", true), text(w, "checkOut", true),
-                text(w, "outcome", false), amount(w, "refundAmount"), text(w, "currency", true), instant(w, "freeCancellationUntil", true));
+                text(w, "outcome", false), amount(w, "refundAmount"), text(w, "currency", true), instant(w, "freeCancellationUntil", true), created);
         var receipts = new ArrayList<PersonalState.WriteReceipt>();
         for (var r : array(n, "receipts")) receipts.add(new PersonalState.WriteReceipt(text(r, "confirmationId", false), text(r, "type", false),
-                text(r, "outcome", false), amount(r, "refundAmount"), text(r, "currency", true), instant(r, "at", false)));
+                text(r, "outcome", false), amount(r, "refundAmount"), text(r, "currency", true), instant(r, "at", false),
+                r.has("bookingId") ? text(r, "bookingId", false) : null, r.has("bookingId") ? instant(r, "holdExpiresAt", true) : null));
         return new PersonalState(bookings, pending, receipts);
+    }
+    private static PersonalState.NewBooking newBooking(JsonNode b) {
+        var price = amount(b, "unitPrice"); var total = amount(b, "totalAmount");
+        if (price == null || total == null) throw new Corrupt("AMOUNT");
+        return new PersonalState.NewBooking(text(b, "idempotencyKey", false), text(b, "hotelId", false), text(b, "roomTypeId", false),
+                (int) integer(b, "adults"), (int) integer(b, "children"), (int) integer(b, "rooms"), (int) integer(b, "nights"), price, total,
+                text(b, "policyVersion", false), text(b, "checkInTime", false), text(b, "timeZone", false),
+                (int) integer(b, "freeCancellationHours"), text(b, "existingBooking", false), b.path("unresolved").asBoolean());
     }
     /** Absent in states without an itinerary, among them every state written before the function existed. */
     private static ItineraryState itinerary(JsonNode n) {

@@ -8,14 +8,15 @@ import java.util.*;
 /**
  * Phase 8 per-conversation personal booking state. Holds no credential: never the bearer token, user identity or contact
  * data. {@code bookings} maps the opaque booking references issued to this conversation to booking IDs of the caller (the
- * booking-service still decides access on every call). {@code pendingWrite} is the one server-issued cancellation awaiting
- * confirmation; {@code receipts} record the outcome of each used confirmation ID so a repeated click never repeats the write.
+ * booking-service still decides access on every call). {@code pendingWrite} is the one server-issued card (a cancellation or a
+ * new booking) awaiting confirmation; {@code receipts} record the outcome of each used confirmation ID so a repeated click never repeats the write.
  */
 public record PersonalState(List<BookingRef> bookings, PendingWrite pendingWrite, List<WriteReceipt> receipts) {
     static final int MAX_BOOKINGS = 10;
     static final int MAX_RECEIPTS = 16;
     static final java.time.Duration REFERENCE_TTL = java.time.Duration.ofMinutes(10);
     static final java.time.Duration CONFIRMATION_TTL = java.time.Duration.ofMinutes(5);
+    static final java.time.Duration BOOKING_TTL = java.time.Duration.ofMinutes(10);
     static final String CONFIRMATION_PATTERN = "cf_[A-Za-z0-9_-]{22}";
 
     public PersonalState {
@@ -36,15 +37,41 @@ public record PersonalState(List<BookingRef> bookings, PendingWrite pendingWrite
      */
     public record PendingWrite(String confirmationId, String type, String bookingId, String fingerprint, long revision, Instant expiresAt,
                                String hotelName, String roomName, String checkIn, String checkOut, String outcome,
-                               BigDecimal refundAmount, String currency, Instant freeCancellationUntil) {
+                               BigDecimal refundAmount, String currency, Instant freeCancellationUntil, NewBooking booking) {
+        /** A cancellation card. */
+        public PendingWrite(String confirmationId, String type, String bookingId, String fingerprint, long revision, Instant expiresAt,
+                            String hotelName, String roomName, String checkIn, String checkOut, String outcome,
+                            BigDecimal refundAmount, String currency, Instant freeCancellationUntil) {
+            this(confirmationId, type, bookingId, fingerprint, revision, expiresAt, hotelName, roomName, checkIn, checkOut, outcome,
+                    refundAmount, currency, freeCancellationUntil, null);
+        }
         @Override public String toString() { return "PendingWrite[type=" + type + ", revision=" + revision + "]"; }
         boolean live(ConversationState state, Clock clock) {
             return revision == state.revision() && clock.instant().isBefore(expiresAt) && clock.instant().isBefore(state.expiresAt());
         }
     }
 
-    /** Outcome of a used confirmation ID (never retried; replayed as is). */
-    public record WriteReceipt(String confirmationId, String type, String outcome, BigDecimal refundAmount, String currency, Instant at) {
+    /**
+     * What the guest saw on a CREATE_BOOKING card, and the key that lets booking-service recognise a repeated POST of it. The key
+     * stays here: no response, log line or metric carries it. A card reissued after BUSY or UNKNOWN keeps this content unchanged.
+     * {@code unresolved}: an earlier POST of this key had an unknown outcome, so a booking may exist.
+     */
+    public record NewBooking(String idempotencyKey, String hotelId, String roomTypeId, int adults, int children, int rooms, int nights,
+                             BigDecimal unitPrice, BigDecimal totalAmount, String policyVersion, String checkInTime, String timeZone,
+                             int freeCancellationHours, String existingBooking, boolean unresolved) {
+        NewBooking asUnresolved() {
+            return new NewBooking(idempotencyKey, hotelId, roomTypeId, adults, children, rooms, nights, unitPrice, totalAmount, policyVersion,
+                    checkInTime, timeZone, freeCancellationHours, existingBooking, true);
+        }
+        @Override public String toString() { return "NewBooking[redacted]"; }
+    }
+
+    /** Outcome of a used confirmation ID (never retried; replayed as is). {@code bookingId}, {@code holdExpiresAt}: a created booking. */
+    public record WriteReceipt(String confirmationId, String type, String outcome, BigDecimal refundAmount, String currency, Instant at,
+                               String bookingId, Instant holdExpiresAt) {
+        public WriteReceipt(String confirmationId, String type, String outcome, BigDecimal refundAmount, String currency, Instant at) {
+            this(confirmationId, type, outcome, refundAmount, currency, at, null, null);
+        }
         @Override public String toString() { return "WriteReceipt[type=" + type + ", outcome=" + outcome + "]"; }
     }
 

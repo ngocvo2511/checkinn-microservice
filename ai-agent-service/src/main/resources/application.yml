@@ -68,6 +68,8 @@ checkinn:
     # "Đặt phòng này" handoff to /booking. Safe default off; Docker dev and run-hybrid-dev.ps1 set CHECKINN_AGENT_WRITE_ENABLED=true.
     write:
       enabled: ${CHECKINN_AGENT_WRITE_ENABLED:false}
+      # Booking from a confirmation card (POST /api/bookings with the caller's own JWT). No effect unless write.enabled is true.
+      booking-enabled: ${CHECKINN_AGENT_BOOKING_CREATE_ENABLED:false}
   gemini:
     live-enabled: ${AGENT_GEMINI_LIVE_ENABLED:false}
     synthetic-only: ${AGENT_GEMINI_SYNTHETIC_ONLY:false}

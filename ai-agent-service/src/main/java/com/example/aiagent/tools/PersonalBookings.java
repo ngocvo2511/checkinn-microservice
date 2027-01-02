@@ -13,7 +13,8 @@ import java.util.*;
  *   <li>P01 {@code GET /api/bookings/user/{sub}}: the caller's bookings ({@code sub} = verified JWT subject)</li>
  *   <li>P02 {@code GET /api/bookings/{id}}</li>
  *   <li>P03 {@code GET /api/bookings/{id}/cancellation-preview}</li>
- *   <li>W01 {@code DELETE /api/bookings/{id}}: the only write; one attempt, never retried here</li>
+ *   <li>W01 {@code DELETE /api/bookings/{id}}: one attempt, never retried here</li>
+ *   <li>W02 {@code POST /api/bookings}: one attempt, never retried here</li>
  * </ul>
  * Projections keep only display fields: no contact name/e-mail/phone, voucher, hold, payment receipt or card data.
  */
@@ -22,6 +23,30 @@ public interface PersonalBookings {
     Call<Booking> get(UserBearer bearer, String bookingId);
     Call<CancellationPreview> preview(UserBearer bearer, String bookingId);
     Call<Void> cancel(UserBearer bearer, String bookingId);
+    CreateCall create(UserBearer bearer, NewBooking booking, Contact contact);
+
+    /** What the server stored on the confirmation card. {@code idempotencyKey} makes a repeated POST return the same booking. */
+    record NewBooking(String idempotencyKey, String hotelId, String roomTypeId, LocalDate checkIn, LocalDate checkOut, int adults,
+                      int children, int rooms, BigDecimal unitPrice, String cancellationPolicyVersion) {
+        @Override public String toString() { return "NewBooking[redacted]"; }
+    }
+    /** Typed by the guest for one request: never stored, logged or returned. */
+    record Contact(String name, String email, String phone) {
+        @Override public String toString() { return "Contact[redacted]"; }
+    }
+    /** {@code value} only when {@link CreateStatus#CREATED}. */
+    record CreateCall(CreateStatus status, CreatedBooking value) {
+        public static CreateCall of(CreateStatus status) { return new CreateCall(status, null); }
+    }
+    /**
+     * CREATED (201 with a valid shape), REJECTED (400), UNAUTHENTICATED (401), FORBIDDEN (403), KEY_RETIRED (409
+     * IDEMPOTENCY_KEY_RETIRED), CONFLICT (other 409), BUSY (429, or never sent), UNKNOWN (anything else: the booking may exist).
+     */
+    enum CreateStatus { CREATED, REJECTED, UNAUTHENTICATED, FORBIDDEN, KEY_RETIRED, CONFLICT, BUSY, UNKNOWN }
+    /** A created booking with exactly one room type. */
+    record CreatedBooking(Booking booking, String roomTypeId, BigDecimal unitPrice, Instant holdExpiresAt) {
+        @Override public String toString() { return "CreatedBooking[status=" + booking.status() + "]"; }
+    }
 
     /** Typed outcome of one exchange. {@code value} only when {@link Status#OK}. */
     record Call<T>(Status status, T value) {
@@ -81,6 +106,16 @@ public interface PersonalBookings {
         return new Booking(id.toLowerCase(Locale.ROOT), hotel == null ? null : hotel.toLowerCase(Locale.ROOT), bounded(text(n, "hotelName", false)),
                 roomName, in, out, count(n, "adults", 1), count(n, "children", 0), rooms, status,
                 money(n, "totalAmount"), money(n, "paidAmount"), code(text(n, "paymentMethod", false)), "ORDER_BACKED".equals(mode));
+    }
+
+    static CreatedBooking created(JsonNode n) {
+        var booking = booking(n);
+        var items = n.get("items");
+        if (booking.hotelId() == null || booking.totalAmount() == null || items == null || items.size() != 1) throw new IllegalArgumentException("shape");
+        String room = text(items.get(0), "roomTypeId", true);
+        var price = money(items.get(0), "unitPrice");
+        if (!room.matches(UUID_PATTERN) || price == null) throw new IllegalArgumentException("shape");
+        return new CreatedBooking(booking, room.toLowerCase(Locale.ROOT), price, instant(n, "holdExpiresAt"));
     }
 
     static CancellationPreview preview(JsonNode n) {

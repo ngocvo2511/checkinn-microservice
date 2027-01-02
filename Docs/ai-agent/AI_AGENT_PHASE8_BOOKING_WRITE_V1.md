@@ -2,6 +2,8 @@
 
 Ngày: 14/12/2026. Nhánh backend `feat/ai-agent-booking-write`, frontend `feat/agent-booking-write`.
 
+Từ 01/01/2027 agent đặt được phòng sau khi khách xác nhận trên thẻ: xem [AI_AGENT_CREATE_BOOKING_V1.md](AI_AGENT_CREATE_BOOKING_V1.md).
+
 Phạm vi: chỉ đơn đặt phòng standalone (`/api/bookings`). Agent **không tự đặt phòng, không giữ phòng, không thanh toán, không
 hoàn tiền**. Ghi duy nhất agent làm được là hủy một đơn của chính người dùng, và chỉ khi người dùng bấm "Xác nhận hủy" trên thẻ
 xác nhận do server cấp. "Đặt phòng này" chỉ mở trang `/booking` có sẵn; người dùng tự đặt và thanh toán trên web như trước.
