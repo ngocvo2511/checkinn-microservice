@@ -67,6 +67,16 @@ class AvailabilityBatchTest {
                 .containsExactlyInAnyOrderEntriesOf(Map.of(a.getId(),3,b.getId(),3));
         verify(counters,never()).save(any());verifyNoInteractions(holds);
     }
+    @Test void snapshotCountsMatchTheFullReadWithoutReadingRoomsAndHotelsAgain() {
+        var free=room(5);var busy=room(3);var unapproved=room(4);
+        when(counters.findPeakOccupiedForRooms(any(),eq(start),eq(end))).thenReturn(List.of(peak(busy.getId(),2)));
+        doReturn(List.of(free.getId(),busy.getId())).when(rooms).findEffectivelyApprovedRoomIds(any());
+        var full=service.getAvailableRoomCounts(List.of(free.getId(),busy.getId(),unapproved.getId()),start,end);
+        clearInvocations(rooms,hotels);
+        assertThat(service.getAvailableRoomCountsInSnapshot(Map.of(free.getId(),5,busy.getId(),3,unapproved.getId(),4),start,end))
+                .isEqualTo(full).isEqualTo(Map.of(free.getId(),5,busy.getId(),1,unapproved.getId(),0));
+        verify(rooms,never()).findAllById(any());verifyNoInteractions(hotels);
+    }
     @Test void missingRoomDoesNotBecomeZeroAvailabilityOrPartialSuccess() {
         var a=room(5);
         assertThatThrownBy(()->service.getAvailableRoomCounts(List.of(a.getId(),UUID.randomUUID()),start,end)).isInstanceOf(EntityNotFoundException.class);

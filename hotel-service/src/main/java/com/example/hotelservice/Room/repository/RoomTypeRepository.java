@@ -29,10 +29,11 @@ public interface RoomTypeRepository extends JpaRepository<RoomType, UUID> {
     boolean hasEffectiveInventoryApproval(UUID roomId);
 
     @Query(value = """
-        SELECT r.id FROM room_types r
+        SELECT r.id FROM unnest(cast(?1 as uuid[])) AS wanted(id)
+        JOIN room_types r ON r.id=wanted.id
         JOIN room_inventory_review_states s ON s.room_id=r.id
         JOIN room_inventory_review_requests a ON a.id=s.approved_request_id
-        WHERE r.id IN (?1) AND r.total_rooms>0 AND s.revision>=2
+        WHERE r.total_rooms>0 AND s.revision>=2
           AND a.room_id=r.id AND a.hotel_id=r.hotel_id
           AND a.status='APPROVED' AND a.proposed_quantity=r.total_rooms
           AND a.requested_by IS NOT NULL AND a.requested_at IS NOT NULL
@@ -42,8 +43,13 @@ public interface RoomTypeRepository extends JpaRepository<RoomType, UUID> {
               WHERE newer.room_id=r.id AND newer.status='APPROVED'
                 AND newer.reviewed_at>a.reviewed_at)
         """, nativeQuery = true)
-    List<UUID> findEffectivelyApprovedRoomIds(java.util.Collection<UUID> roomIds);
+    List<UUID> findEffectivelyApprovedRoomIdsInArray(String distinctRoomIds);
 
+    // One array parameter keeps the SQL text the same for any number of rooms, so PostgreSQL can reuse its plan.
+    default List<UUID> findEffectivelyApprovedRoomIds(java.util.Collection<UUID> roomIds) {
+        return findEffectivelyApprovedRoomIdsInArray(roomIds.stream().distinct().map(UUID::toString)
+                .collect(java.util.stream.Collectors.joining(",", "{", "}")));
+    }
 
     @Query("SELECT r.hotelId FROM RoomType r WHERE r.id = ?1")
     Optional<UUID> findHotelIdById(UUID id);

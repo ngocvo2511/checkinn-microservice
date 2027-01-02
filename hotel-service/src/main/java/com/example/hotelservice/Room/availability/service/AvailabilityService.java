@@ -82,19 +82,39 @@ public class AvailabilityService {
                 requirePublished(room,parents.get(room.getHotelId()));
                 requireTotalRooms(room);
             }
-            var peaks=roomAvailabilityRepository.findPeakOccupiedForRooms(chunk,checkIn,checkOut).stream()
-                    .collect(Collectors.toMap(
-                            OccupiedRoom::getRoomTypeId,
-                            this::requirePeak));
-            var approved = new HashSet<>(roomTypeRepository.findEffectivelyApprovedRoomIds(chunk));
-            for (var id:chunk) {
-                int total=requireTotalRooms(byId.get(id));
-                long peak=peaks.getOrDefault(id,0L);
-                if (!approved.contains(id)) { result.put(id,0); continue; }
-                result.put(id,(int)Math.max(0L,Math.min(total,(long)total-peak)));
-            }
+            var totals=new LinkedHashMap<UUID,Integer>();
+            for (var id:chunk) totals.put(id,requireTotalRooms(byId.get(id)));
+            result.putAll(remainingRooms(totals,checkIn,checkOut));
         }
         return Map.copyOf(result);
+    }
+
+    /**
+     * Same counts for rooms the caller has just read as active, published and configured. The caller's
+     * REPEATABLE_READ transaction is mandatory: only within that snapshot is it safe not to read them again.
+     */
+    @Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ,
+            propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public Map<UUID,Integer> getAvailableRoomCountsInSnapshot(Map<UUID,Integer> totalRoomsById, LocalDate checkIn, LocalDate checkOut) {
+        validateDates(checkIn,checkOut);
+        var result=new LinkedHashMap<UUID,Integer>();
+        var ids=new ArrayList<>(totalRoomsById.keySet());
+        for (int offset=0;offset<ids.size();offset+=READ_BATCH_SIZE) {
+            var totals=new LinkedHashMap<UUID,Integer>();
+            for (var id:ids.subList(offset,Math.min(offset+READ_BATCH_SIZE,ids.size()))) totals.put(id,totalRoomsById.get(id));
+            result.putAll(remainingRooms(totals,checkIn,checkOut));
+        }
+        return Map.copyOf(result);
+    }
+
+    private Map<UUID,Integer> remainingRooms(Map<UUID,Integer> totals, LocalDate checkIn, LocalDate checkOut) {
+        var peaks=roomAvailabilityRepository.findPeakOccupiedForRooms(totals.keySet(),checkIn,checkOut).stream()
+                .collect(Collectors.toMap(OccupiedRoom::getRoomTypeId,this::requirePeak));
+        var approved=new HashSet<>(roomTypeRepository.findEffectivelyApprovedRoomIds(totals.keySet()));
+        var result=new LinkedHashMap<UUID,Integer>();
+        totals.forEach((id,total)->result.put(id,approved.contains(id)
+                ? (int)Math.max(0L,Math.min(total,(long)total-peaks.getOrDefault(id,0L))) : 0));
+        return result;
     }
 
     @Transactional

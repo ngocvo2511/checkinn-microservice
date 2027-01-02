@@ -172,8 +172,10 @@ public class AmenityCatalogService {
                 JOIN hotel_amenity_categories c ON c.id=a.category_id AND c.hotel_id=s.hotel_id AND c.is_active
                 JOIN amenity_mapping_request_codes rc ON rc.request_id=r.id
                 JOIN amenity_catalog k ON k.code=rc.code AND k.active
-                """+" WHERE s.hotel_id IN ("+String.join(",",Collections.nCopies(chunk.size(),"?"))+") ORDER BY a.id,k.code",
-                rs->{ result.computeIfAbsent(rs.getObject(1,UUID.class),id->new ArrayList<>()).add(new Code(rs.getString(2),rs.getString(3))); },chunk.toArray());
+                WHERE s.hotel_id = ANY(cast(? as uuid[])) ORDER BY a.id,k.code
+                """,
+                rs->{ result.computeIfAbsent(rs.getObject(1,UUID.class),id->new ArrayList<>()).add(new Code(rs.getString(2),rs.getString(3))); },
+                chunk.stream().map(UUID::toString).collect(java.util.stream.Collectors.joining(",","{","}")));
         }
         return result;
     }

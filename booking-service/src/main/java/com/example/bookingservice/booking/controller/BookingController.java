@@ -51,7 +51,8 @@ public class BookingController {
         try {
             log.info("[CREATE_BOOKING] Request received - userId: {}, hotelId: {}, checkIn: {}, checkOut: {}",
                 request.getUserId(), request.getHotelId(), request.getCheckInDate(), request.getCheckOutDate());
-            BookingResponse booking = admission.withRoomType(roomTypeOf(request), () -> bookingService.createBooking(request));
+            BookingResponse booking = admission.withStay(com.example.bookingservice.admission.Stay.of(request),
+                () -> bookingService.alreadyCreated(request), () -> bookingService.createBooking(request));
             log.info("[CREATE_BOOKING] Booking created - bookingId: {}, userId: {}, hotelId: {}",
                 booking.getId(), booking.getUserId(), booking.getHotelId());
             return ResponseEntity.status(HttpStatus.CREATED).body(booking);
@@ -73,11 +74,6 @@ public class BookingController {
             log.error("Booking creation failed - type: {}, requestId: {}",e.getClass().getSimpleName(),error.get("requestId"));
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
         }
-    }
-
-    private static String roomTypeOf(CreateBookingRequest request) {
-        return request.getItems() == null || request.getItems().isEmpty() || request.getItems().get(0) == null
-                ? null : request.getItems().get(0).getRoomTypeId();
     }
 
     @GetMapping("/{id}")

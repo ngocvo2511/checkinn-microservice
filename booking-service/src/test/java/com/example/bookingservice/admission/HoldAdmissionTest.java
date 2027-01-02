@@ -8,6 +8,7 @@ import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
@@ -36,7 +37,7 @@ class HoldAdmissionTest {
 
     private HoldAdmission admission(boolean enabled) {
         return new HoldAdmission(store, new CircuitBreakers(registry, true), meters, pacer, enabled,
-                Duration.ofSeconds(2), Duration.ofSeconds(10));
+                Duration.ofSeconds(2), Duration.ofSeconds(10), Duration.ofSeconds(1));
     }
 
     private double count(String result) {
@@ -148,12 +149,99 @@ class HoldAdmissionTest {
             @Override public void sleep(Duration pause) throws InterruptedException { throw new InterruptedException(); }
         };
         var admission = new HoldAdmission(store, new CircuitBreakers(registry, true), meters, interrupting, true,
-                Duration.ofSeconds(2), Duration.ofSeconds(10));
+                Duration.ofSeconds(2), Duration.ofSeconds(10), Duration.ofSeconds(1));
         try {
             assertThatThrownBy(() -> admission.withRoomType(roomType, () -> "created")).isInstanceOf(InventoryBusyException.class);
             assertThat(Thread.currentThread().isInterrupted()).isTrue();
         } finally {
             Thread.interrupted();
         }
+    }
+
+    private Stay stay(int firstDay, int nights, int quantity) {
+        LocalDate in = LocalDate.of(2030, 1, firstDay);
+        return new Stay(roomType, in, in.plusDays(nights), quantity);
+    }
+
+    private void sellOut(HoldAdmission admission, Stay stay) {
+        assertThatThrownBy(() -> admission.withStay(stay, () -> false, () -> { throw new SoldOutException(); }))
+                .isInstanceOf(SoldOutException.class);
+    }
+
+    @Test void afterASoldOutAnswerTheSameStayIsRefusedWithoutWaitingOrRunning() {
+        var admission = admission(true);
+        sellOut(admission, stay(1, 2, 1));
+        store.tryAcquire(key, "other", Duration.ofSeconds(30));
+        var ran = new AtomicInteger();
+        assertThatThrownBy(() -> admission.withStay(stay(1, 2, 1), () -> false, ran::incrementAndGet))
+                .isInstanceOfSatisfying(SoldOutException.class, e -> assertThat(e.getStatusCode().value()).isEqualTo(409));
+        assertThat(ran).hasValue(0);
+        assertThat(pacer.sleeps).isZero();
+        assertThat(count("sold_out")).isEqualTo(1);
+    }
+
+    @Test void requestsAlreadyInLineLeaveAsSoonAsTheStaySellsOut() {
+        store.tryAcquire(key, "other", Duration.ofSeconds(30));
+        var admission = admission(true);
+        pacer.onSleep = () -> {
+            if (pacer.sleeps == 2) store.mark(HoldAdmission.SOLD_OUT_PREFIX + roomType + ":2030-01-01:2030-01-03:1", Duration.ofSeconds(1));
+        };
+        assertThatThrownBy(() -> admission.withStay(stay(1, 2, 1), () -> false, () -> "created")).isInstanceOf(SoldOutException.class);
+        assertThat(pacer.sleeps).isEqualTo(2);
+    }
+
+    @Test void soldOutCountsOnlyForTheSameNightsAndRoomCount() {
+        var admission = admission(true);
+        sellOut(admission, stay(1, 2, 2));
+        assertThat(admission.withStay(stay(1, 2, 1), () -> false, () -> "fewer rooms")).isEqualTo("fewer rooms");
+        assertThat(admission.withStay(stay(1, 1, 2), () -> false, () -> "fewer nights")).isEqualTo("fewer nights");
+        assertThat(admission.withStay(stay(5, 2, 2), () -> false, () -> "other nights")).isEqualTo("other nights");
+    }
+
+    @Test void afterTheTimeToLiveHotelServiceIsAskedAgain() {
+        var admission = admission(true);
+        sellOut(admission, stay(1, 2, 1));
+        pacer.now += Duration.ofMillis(1_001).toNanos();
+        assertThat(admission.withStay(stay(1, 2, 1), () -> false, () -> "room was freed")).isEqualTo("room was freed");
+    }
+
+    @Test void aRetryOfACreatedBookingIsNeverToldSoldOut() {
+        var admission = admission(true);
+        sellOut(admission, stay(1, 2, 1));
+        assertThat(admission.withStay(stay(1, 2, 1), () -> true, () -> "accepted booking")).isEqualTo("accepted booking");
+    }
+
+    @Test void otherConflictsDoNotMarkTheStay() {
+        var admission = admission(true);
+        assertThatThrownBy(() -> admission.withStay(stay(1, 2, 1), () -> false, () -> {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT, "approval required");
+        })).isNotInstanceOf(SoldOutException.class);
+        assertThat(admission.withStay(stay(1, 2, 1), () -> false, () -> "created")).isEqualTo("created");
+    }
+
+    @Test void aStoreOutageNeverTurnsIntoASoldOutAnswer() {
+        var admission = admission(true);
+        sellOut(admission, stay(1, 2, 1));
+        store.down = true;
+        assertThat(admission.withStay(stay(1, 2, 1), () -> false, () -> "created")).isEqualTo("created");
+        assertThat(count("fail_open")).isEqualTo(1);
+    }
+
+    @Test void soldOutMarkHoldsOnlyTheStay() {
+        sellOut(admission(true), stay(1, 2, 1));
+        assertThat(store.keys()).containsExactly(java.util.Map.entry("booking:hold-admission:sold-out:" + roomType + ":2030-01-01:2030-01-03:1", "1"));
+    }
+
+    @Test void checkingTheMarkCostsNoExtraStoreCall() {
+        assertThat(admission(true).withStay(stay(1, 2, 1), () -> false, () -> "created")).isEqualTo("created");
+        assertThat(store.calls).as("acquire and release").isEqualTo(2);
+    }
+
+    @Test void zeroTimeToLiveOrAnIncompleteStayOnlyUsesTheLock() {
+        var off = new HoldAdmission(store, new CircuitBreakers(registry, true), meters, pacer, true,
+                Duration.ofSeconds(2), Duration.ofSeconds(10), Duration.ZERO);
+        sellOut(off, stay(1, 2, 1));
+        sellOut(admission(true), new Stay(roomType, null, null, 1));
+        assertThat(store.keys()).isEmpty();
     }
 }

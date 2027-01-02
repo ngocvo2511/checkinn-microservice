@@ -2568,6 +2568,9 @@ Only outages count: timeouts, connection errors, 5xx, a service with no instance
 booking-service also takes a Redis lock per room type (`booking:hold-admission:room-type:<roomTypeId>`) around hold
 creation on REST `POST /api/bookings`, gRPC `CreateBooking` and LegProvider `Hold`. The lock only queues callers; hotel-service row
 locks still decide inventory. If Redis is down or slow the lock fails open and bookings go ahead without it.
+Since 02/01/2027, a sold-out answer of hotel-service is also kept for 1 second per stay
+(`booking:hold-admission:sold-out:<roomTypeId>:<checkIn>:<checkOut>:<rooms>`), and REST and gRPC `CreateBooking` requests for the same
+stay get 409 at once instead of queueing. A freed room can therefore look sold out for up to 1 second.
 
 | API answer | Meaning | Client |
 | --- | --- | --- |
@@ -2584,11 +2587,12 @@ The gateway exposes `Retry-After` to the browser (`exposedHeaders` in its CORS c
 | `CIRCUIT_BREAKERS_ENABLED` (booking, order) | `true` | `false` calls dependencies directly, as before this change |
 | `HOLD_ADMISSION_ENABLED` (booking) | `true` | `false` skips the lock |
 | `HOLD_ADMISSION_WAIT` / `HOLD_ADMISSION_LEASE` | `2s` / `10s` | how long a caller waits for the lock / when a crashed holder's lock expires |
+| `HOLD_ADMISSION_SOLD_OUT_TTL` | `1s` | how long a sold-out answer is reused for the same stay; `0s` turns it off |
 | `CB_WINDOW_SIZE`, `CB_MINIMUM_CALLS`, `CB_FAILURE_RATE`, `CB_SLOW_CALL_THRESHOLD`, `CB_SLOW_CALL_RATE`, `CB_OPEN_DURATION`, `CB_HALF_OPEN_CALLS` | 20, 10, 50, 3s, 80, 15s, 3 | breaker thresholds |
 | `HOLD_ADMISSION_STORE_SLOW_CALL` | `200ms` | a Redis call slower than this counts as slow |
 | `ORDER_LEG_PROVIDER_DEADLINE` (order) | `5s` | also the slow-call threshold of the `leg-*` breakers |
 
-The compose file passes the first three (and `CIRCUIT_BREAKERS_ENABLED` for order-service); set them in `.env` / `.env.test`.
+The compose file passes the first three and `HOLD_ADMISSION_SOLD_OUT_TTL` (`CIRCUIT_BREAKERS_ENABLED` for order-service too); set them in `.env` / `.env.test`.
 
 ### Reading the state
 
@@ -2599,7 +2603,7 @@ docker compose -p checkinn-test --project-directory docker --env-file docker/.en
 ```
 
 Prometheus (`/actuator/prometheus`): `resilience4j_circuitbreaker_state`, `resilience4j_circuitbreaker_calls_seconds_count`,
-`booking_hold_admission_total{result="acquired|busy|fail_open"}` (registered with the first booking after a start),
+`booking_hold_admission_total{result="acquired|busy|sold_out|fail_open"}` (registered with the first booking after a start),
 `booking_hold_admission_wait_seconds`. State changes
 are logged at WARN (`Circuit breaker <name> changed state ...`); a fail-open lock logs a WARN at most once a minute.
 A lock key exists only while a booking is being created; if the holder crashes, Redis expires it after the lease.
@@ -2622,6 +2626,7 @@ one open period (15 s). On the Test overlay that was 37–54 s after hotel-servi
 python -X utf8 docker/booking-resilience-smoke.py                  # stops and restarts hotel-service
 python -X utf8 docker/booking-resilience-smoke.py --skip-outage    # only the 50-request admission burst
 python -X utf8 docker/booking-hold-burst.py                        # k6 burst, lock on then off (needs grafana/k6)
+python -X utf8 docker/load-test.py                                 # 50/100/200 users, see performance/README.md
 python -X utf8 docker/booking-security-smoke.py
 python -X utf8 docker/order-saga-smoke.py
 ```

@@ -25,15 +25,16 @@ public class HotelOfferSearchService {
         return match(hotel,criteria,null);
     }
 
+    /** {@code hotels} must be published hotels read in the current REPEATABLE_READ transaction. */
     public Map<UUID,Integer> availabilityFor(List<HotelResponse> hotels, HotelOfferCriteria criteria) {
         criteria.validate();
         if (criteria.checkIn() == null) return Map.of();
-        var ids=new java.util.LinkedHashSet<UUID>();
+        var totals=new java.util.LinkedHashMap<UUID,Integer>();
         for(var hotel:hotels)for(var room:eligibleRooms(hotel,criteria)) {
             requireInventory(room);
-            ids.add(room.id());
+            totals.put(room.id(),room.totalRooms());
         }
-        return availability.getAvailableRoomCounts(List.copyOf(ids),criteria.checkIn(),criteria.checkOut());
+        return availability.getAvailableRoomCountsInSnapshot(totals,criteria.checkIn(),criteria.checkOut());
     }
 
     /**

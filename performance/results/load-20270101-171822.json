@@ -1,0 +1,304 @@
+{
+  "environment": {
+    "started_at": "2027-01-01T17:18:22+07:00",
+    "commit": "842e1027",
+    "host_cpus": 16,
+    "host_memory_gb": 15.3,
+    "services": {
+      "api-gateway": {
+        "instances": 1,
+        "image": "4d4739b48c89",
+        "cpus": 1.0,
+        "memory_mb": 640,
+        "pool": null,
+        "java_options": "-Xmx256m -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k"
+      },
+      "hotel-service": {
+        "instances": 1,
+        "image": "adb644d30433",
+        "cpus": 1.0,
+        "memory_mb": 896,
+        "pool": "4",
+        "java_options": "-Xmx256m -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k"
+      },
+      "booking-service": {
+        "instances": 1,
+        "image": "26fb35ce135f",
+        "cpus": 1.0,
+        "memory_mb": 640,
+        "pool": "4",
+        "java_options": "-Xmx256m -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k"
+      },
+      "user-service": {
+        "instances": 1,
+        "image": "e73cfb575a71",
+        "cpus": 1.0,
+        "memory_mb": 640,
+        "pool": "4",
+        "java_options": "-Xmx256m -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k"
+      },
+      "postgres-test": {
+        "instances": 1,
+        "image": "1ea8fa21c4ec",
+        "cpus": null,
+        "memory_mb": null,
+        "pool": null,
+        "java_options": null
+      }
+    },
+    "catalog": {
+      "public_hotels": 159,
+      "reviews": 1312
+    },
+    "hold_admission": {
+      "ENABLED": "true",
+      "WAIT": "2s"
+    },
+    "warmup_s": 60,
+    "duration_s": 120,
+    "think_s": [
+      0.5,
+      1.5
+    ]
+  },
+  "runs": [
+    {
+      "users": 100,
+      "requests": 3992,
+      "requests_per_s": 33.3,
+      "p50_ms": 1285,
+      "p95_ms": 10043,
+      "p99_ms": 19228,
+      "max_ms": 20015,
+      "technical_errors": 130,
+      "technical_error_pct": 3.257,
+      "errors": {
+        "timeout": 0,
+        "5xx": 130,
+        "4xx": 0
+      },
+      "refused": {
+        "409": 0,
+        "429": 64
+      },
+      "endpoints": {
+        "search": {
+          "requests": 1162,
+          "p50_ms": 1407,
+          "p95_ms": 1967,
+          "p99_ms": 2334,
+          "max_ms": 3586
+        },
+        "detail": {
+          "requests": 1175,
+          "p50_ms": 1183,
+          "p95_ms": 1756,
+          "p99_ms": 2194,
+          "max_ms": 4222
+        },
+        "reviews": {
+          "requests": 586,
+          "p50_ms": 1189,
+          "p95_ms": 1702,
+          "p99_ms": 1905,
+          "max_ms": 3089
+        },
+        "availability": {
+          "requests": 707,
+          "p50_ms": 1151,
+          "p95_ms": 1662,
+          "p99_ms": 2101,
+          "max_ms": 3026
+        },
+        "booking": {
+          "requests": 245,
+          "p50_ms": 10045,
+          "p95_ms": 13716,
+          "p99_ms": 15050,
+          "max_ms": 15555
+        },
+        "payment": {
+          "requests": 117,
+          "p50_ms": 18420,
+          "p95_ms": 20006,
+          "p99_ms": 20008,
+          "max_ms": 20015
+        }
+      },
+      "bookings_acknowledged": 172,
+      "booking_rows": 172,
+      "active_room_nights": 172,
+      "overbooked_room_nights": 0,
+      "bookings_without_inventory": 0,
+      "inventory_without_booking": 0,
+      "settled": true,
+      "cleanup": true,
+      "peaks": {
+        "booking-service": {
+          "pool_active": 4.0,
+          "pool_pending": 42.0,
+          "memory_pct": 63.09,
+          "cpu_pct": 37.91
+        },
+        "hotel-service": {
+          "pool_active": 4.0,
+          "pool_pending": 88.0,
+          "memory_pct": 70.9,
+          "cpu_pct": 102.02
+        },
+        "api-gateway": {
+          "memory_pct": 37.74,
+          "cpu_pct": 32.12
+        },
+        "user-service": {
+          "memory_pct": 51.75,
+          "cpu_pct": 27.7
+        },
+        "postgres-test": {
+          "memory_pct": 0.81,
+          "cpu_pct": 34.44
+        }
+      },
+      "instances": {
+        "booking-service": [
+          {
+            "http_requests": 471,
+            "cpu_s": 28.44
+          }
+        ],
+        "hotel-service": [
+          {
+            "http_requests": 5959,
+            "cpu_s": 182.42
+          }
+        ]
+      },
+      "correct": true,
+      "targets": {
+        "requests_per_s": "MISSED",
+        "p95_ms": "MISSED",
+        "p99_ms": "MISSED",
+        "technical_error_pct": "MISSED"
+      }
+    },
+    {
+      "users": 100,
+      "requests": 4070,
+      "requests_per_s": 33.9,
+      "p50_ms": 1313,
+      "p95_ms": 10034,
+      "p99_ms": 18960,
+      "max_ms": 20008,
+      "technical_errors": 119,
+      "technical_error_pct": 2.924,
+      "errors": {
+        "timeout": 0,
+        "5xx": 119,
+        "4xx": 0
+      },
+      "refused": {
+        "409": 0,
+        "429": 71
+      },
+      "endpoints": {
+        "search": {
+          "requests": 1180,
+          "p50_ms": 1450,
+          "p95_ms": 2073,
+          "p99_ms": 2305,
+          "max_ms": 3931
+        },
+        "detail": {
+          "requests": 1182,
+          "p50_ms": 1213,
+          "p95_ms": 1861,
+          "p99_ms": 2028,
+          "max_ms": 2852
+        },
+        "reviews": {
+          "requests": 610,
+          "p50_ms": 1197,
+          "p95_ms": 1807,
+          "p99_ms": 2116,
+          "max_ms": 3090
+        },
+        "availability": {
+          "requests": 735,
+          "p50_ms": 1143,
+          "p95_ms": 1787,
+          "p99_ms": 1967,
+          "max_ms": 2946
+        },
+        "booking": {
+          "requests": 242,
+          "p50_ms": 10111,
+          "p95_ms": 14384,
+          "p99_ms": 15191,
+          "max_ms": 17394
+        },
+        "payment": {
+          "requests": 121,
+          "p50_ms": 14544,
+          "p95_ms": 20005,
+          "p99_ms": 20008,
+          "max_ms": 20008
+        }
+      },
+      "bookings_acknowledged": 189,
+      "booking_rows": 189,
+      "active_room_nights": 189,
+      "overbooked_room_nights": 0,
+      "bookings_without_inventory": 0,
+      "inventory_without_booking": 0,
+      "settled": true,
+      "cleanup": true,
+      "peaks": {
+        "booking-service": {
+          "pool_active": 4.0,
+          "pool_pending": 40.0,
+          "memory_pct": 64.71,
+          "cpu_pct": 26.46
+        },
+        "hotel-service": {
+          "pool_active": 4.0,
+          "pool_pending": 62.0,
+          "memory_pct": 71.93,
+          "cpu_pct": 101.66
+        },
+        "api-gateway": {
+          "memory_pct": 38.6,
+          "cpu_pct": 43.7
+        },
+        "user-service": {
+          "memory_pct": 52.14,
+          "cpu_pct": 13.08
+        },
+        "postgres-test": {
+          "memory_pct": 0.85,
+          "cpu_pct": 33.2
+        }
+      },
+      "instances": {
+        "booking-service": [
+          {
+            "http_requests": 533,
+            "cpu_s": 25.25
+          }
+        ],
+        "hotel-service": [
+          {
+            "http_requests": 6324,
+            "cpu_s": 182.42
+          }
+        ]
+      },
+      "correct": true,
+      "targets": {
+        "requests_per_s": "MISSED",
+        "p95_ms": "MISSED",
+        "p99_ms": "MISSED",
+        "technical_error_pct": "MISSED"
+      }
+    }
+  ]
+}

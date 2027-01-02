@@ -323,6 +323,65 @@ class BookingServiceTest {
     }
 
     @Test
+    @org.junit.jupiter.api.extension.ExtendWith(org.springframework.boot.test.system.OutputCaptureExtension.class)
+    void soldOutHoldIsLoggedWithoutAStackTrace(org.springframework.boot.test.system.CapturedOutput output) {
+        assertHoldFailure(org.springframework.web.client.HttpClientErrorException.create(
+                org.springframework.http.HttpStatus.CONFLICT, "Conflict", new org.springframework.http.HttpHeaders(), new byte[0], null), 409);
+        assertThat(output).contains("Inventory refused the hold").doesNotContain("Failed to hold rooms", "HttpClientErrorException", "\tat ");
+    }
+
+    @Test
+    @org.junit.jupiter.api.extension.ExtendWith(org.springframework.boot.test.system.OutputCaptureExtension.class)
+    void unexpectedHoldFailureKeepsItsStackTrace(org.springframework.boot.test.system.CapturedOutput output) {
+        assertHoldFailure(new org.springframework.web.client.ResourceAccessException("timed out"), 503);
+        assertThat(output).contains("Failed to hold rooms", "ResourceAccessException", "\tat ");
+    }
+
+    @Test
+    void onlyInsufficientInventoryIsReportedAsSoldOut() {
+        assertThat(holdFailure(hotelConflict("{\"code\":\"INSUFFICIENT_INVENTORY\",\"message\":\"Not enough rooms\"}")))
+                .isInstanceOf(com.example.bookingservice.admission.SoldOutException.class);
+        assertThat(holdFailure(hotelConflict("{\"code\":\"INVENTORY_APPROVAL_REQUIRED\",\"message\":\"Review\"}")))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class)
+                .isNotInstanceOf(com.example.bookingservice.admission.SoldOutException.class);
+    }
+
+    @Test
+    void alreadyCreatedFollowsTheIdempotencyKey() {
+        var request = baseBookingRequest(List.of(item(UUID.randomUUID().toString(), 1, BigDecimal.ONE)));
+        request.setIdempotencyKey(null);
+        assertThat(bookingService.alreadyCreated(request)).isFalse();
+        request.setIdempotencyKey(UUID.randomUUID().toString());
+        assertThat(bookingService.alreadyCreated(request)).isFalse();
+        when(bookingRepository.findByIdempotencyKeyHash(BookingIdempotency.keyHash(request)))
+                .thenReturn(java.util.Optional.of(new com.example.bookingservice.booking.entity.Booking()));
+        assertThat(bookingService.alreadyCreated(request)).isTrue();
+    }
+
+    private static RuntimeException hotelConflict(String body) {
+        return org.springframework.web.client.HttpClientErrorException.create(org.springframework.http.HttpStatus.CONFLICT, "Conflict",
+                new org.springframework.http.HttpHeaders(), body.getBytes(java.nio.charset.StandardCharsets.UTF_8), null);
+    }
+
+    private void assertHoldFailure(RuntimeException failure, int status) {
+        assertThat(holdFailure(failure)).isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,
+                e -> assertThat(e.getStatusCode().value()).isEqualTo(status));
+    }
+
+    private Throwable holdFailure(RuntimeException failure) {
+        String room = UUID.randomUUID().toString();
+        String hotel = "11111111-1111-4111-8111-111111111111";
+        when(catalogClient.getRoom(room)).thenReturn(new HotelCatalogClient.Room(room, id(hotel), "Server Room",
+                new BigDecimal("1000000"), new HotelCatalogClient.Capacity(2, 0), true, 10));
+        when(catalogClient.getHotel(hotel)).thenReturn(new HotelCatalogClient.Hotel(hotel, "Server Hotel", true, "APPROVED"));
+        org.mockito.Mockito.doThrow(failure).when(availabilityClient).holdRooms(any());
+        Throwable thrown = org.assertj.core.api.Assertions.catchThrowable(() ->
+                bookingService.createBooking(baseBookingRequest(List.of(item(room, 1, new BigDecimal("1000000"))))));
+        verify(bookingRepository, never()).save(any());
+        return thrown;
+    }
+
+    @Test
     void guestBookingListMarksOrderBackedBookingsWithTheirOrderOnly() throws Exception {
         var orderId = id("order-1");
         var standalone = Booking.builder().id(id("standalone")).userId(id("guest")).status(BookingStatus.CONFIRMED)
