@@ -252,6 +252,31 @@ public final class ExtractionValidator {
     public static Outcome validate(HybridExtraction.Draft draft, String maskedUtterance, SearchCriteriaState criteria, Clock clock) {
         return validate(draft, maskedUtterance, criteria, clock, false);
     }
+    /**
+     * The rest of a draft whose price is unclear only because it does not say "per night" ({@link PriceQuestion#open}): the draft
+     * without its price, held to every check against the sentence without the words of that price. Another amount left in the
+     * sentence rejects it.
+     */
+    public static Outcome validateWithoutPrice(HybridExtraction.Draft draft, String maskedUtterance, SearchCriteriaState criteria, Clock clock, boolean preferenceSearch) {
+        var price = draft.v4() == null ? null : draft.v4().price();
+        int at = price == null ? -1 : maskedUtterance.indexOf(price.span());
+        if (at < 0) return Outcome.rejected("PRICE_SCOPE");
+        var v4 = draft.v4();
+        var rest = new HybridExtraction.Draft(draft.action(), draft.intent(), draft.slots(), draft.stay(), draft.unsupported(), draft.accommodationTypes(), draft.amenities(),
+                new HybridExtraction.V4(null, v4.starsAtLeast(), v4.starsAtLeastSpan(), v4.operations(), v4.corrections(), v4.target(), v4.compare(), v4.resetSpan()));
+        return validate(rest, maskedUtterance.substring(0, at) + " , " + maskedUtterance.substring(at + price.span().length()), criteria, clock, preferenceSearch);
+    }
+    /** The draft only takes the price away, and the sentence holds no number, date or known place the draft left out. */
+    public static boolean onlyRemovesPrice(HybridExtraction.Draft draft, String maskedUtterance) {
+        var v4 = draft.v4();
+        String sentence = normalize(maskedUtterance);
+        return v4 != null && draft.action() == HybridExtraction.Action.CRITERIA && !draft.intent().question() && draft.slots().isEmpty() && draft.stay() == null
+                && !draft.catalogPhrases() && !v4.references() && v4.price() == null && v4.starsAtLeast() == null && v4.operations().size() == 1
+                && v4.operations().getFirst().op() == HybridExtraction.Op.REMOVE && v4.operations().getFirst().field().equals("price")
+                && sentence.contains(normalize(v4.operations().getFirst().span()))
+                && draft.unsupported().stream().allMatch(u -> u.category() == HybridExtraction.UnsupportedCategory.OTHER)
+                && !DIGITS.matcher(VietnameseNumbers.normalizeGrammar(sentence)).find() && !RelativeDateResolver.mentionsDate(sentence) && !unreportedDestination(sentence, draft);
+    }
     /** @param preferenceSearch false keeps every outcome as it was before wishes could order a search */
     public static Outcome validate(HybridExtraction.Draft draft, String maskedUtterance, SearchCriteriaState criteria, Clock clock, boolean preferenceSearch) {
         String sentence = normalize(maskedUtterance);

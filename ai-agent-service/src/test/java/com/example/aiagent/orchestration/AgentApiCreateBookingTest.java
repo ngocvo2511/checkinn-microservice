@@ -295,10 +295,14 @@ class AgentApiCreateBookingTest {
             var start = new CountDownLatch(1); var replies = new ArrayList<Future<Reply>>();
             for (int i = 0; i < 4; i++) replies.add(pool.submit(() -> { start.await(); return confirm(card); }));
             start.countDown();
+            int created = 0;
             for (var f : replies) {
                 var r = f.get(20, TimeUnit.SECONDS);
-                if (r.status() == 200) assertThat(outcome(r)).isEqualTo("CREATED"); else error(r, 409, "SESSION_BUSY");
+                if (r.status() == 200) { assertThat(outcome(r)).isEqualTo("CREATED"); created++; }
+                // A tab that read the card before the first one committed is refused by its revision instead of the lock.
+                else error(r, 409, r.json().path("code").asText().equals("STALE_REVISION") ? "STALE_REVISION" : "SESSION_BUSY");
             }
+            assertThat(created).isPositive();
         }
         assertThat(FAKE.posts).hasSize(1);
     }
@@ -461,6 +465,21 @@ class AgentApiCreateBookingTest {
         assertThat(MODEL_CALLS.get()).isZero();
         if (rev(r) != card.revision()) error(confirm("A", card, b -> b.put("expectedRevision", rev(r))), 409, "CONFIRMATION_NOT_ADMITTED");
         assertThat(FAKE.posts).isEmpty();
+    }
+
+    /** What the answer to "đồng ý, đặt đi" tells the guest to do: check the room again, then open a new card from it. */
+    @Test void aCardCanBeOpenedAgainAfterATypedAgreement() throws Exception {
+        var card = card();
+        var typed = message(card.id(), card.revision(), "đồng ý, đặt đi");
+        assertThat(typed.status()).as(typed.raw()).isEqualTo(200);
+        error(confirm("A", card, b -> b.put("expectedRevision", rev(typed))), 409, "CONFIRMATION_NOT_ADMITTED");
+        var available = read("A", card.id(), rev(typed), "AVAILABILITY", null);
+        ok(available, "GROUNDED");
+        var again = card(read("A", card.id(), rev(available), "BOOKING_PREVIEW", result(available, "AVAILABILITY").path("previewReference").asText()));
+        assertThat(again.confirmation()).isNotEqualTo(card.confirmation());
+        assertThat(FAKE.posts).isEmpty();
+        assertThat(outcome(confirm(again))).isEqualTo("CREATED");
+        assertThat(FAKE.posts).hasSize(1);
     }
 
     @Test void onlyTheConfirmationFlowCallsCreate() throws Exception {

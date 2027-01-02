@@ -10,6 +10,7 @@ import com.example.bookingservice.payment.enums.PaymentMethod;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 @Data
 @NoArgsConstructor
@@ -26,7 +27,7 @@ public class PaymentResponse {
     private String vnpayOrderId;
     private String vnpayResponseCode;
     private String vnpayTransactionNo;
-    private LocalDateTime paidAt;
+    private OffsetDateTime paidAt;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

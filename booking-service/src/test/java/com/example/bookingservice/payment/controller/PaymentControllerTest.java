@@ -50,7 +50,7 @@ class PaymentControllerTest {
         properties.setHashSecret(SECRET);
         properties.setTmnCode(TMN);
         var service = new PaymentService(payments, bookings, properties, mock(BookingService.class), events,
-                mock(PaymentCreationPolicyFactory.class), mock(org.springframework.context.ApplicationEventPublisher.class), refunds);
+                mock(PaymentCreationPolicyFactory.class), mock(org.springframework.context.ApplicationEventPublisher.class), refunds, java.time.Clock.systemUTC());
         var handler = new VnPayCallbackHandler(service, properties, payments);
         mvc = MockMvcBuilders.standaloneSetup(new PaymentController(service, handler))
                 .setControllerAdvice(new com.example.bookingservice.validation.ValidationAdvice(),

@@ -6,6 +6,7 @@ import com.example.bookingservice.booking.entity.Booking;
 import com.example.bookingservice.booking.enums.BookingStatus;
 import com.example.bookingservice.booking.repository.BookingRepository;
 import com.example.bookingservice.booking.service.BookingService;
+import com.example.bookingservice.booking.service.CancellationPolicy;
 import com.example.bookingservice.payment.dto.CreatePaymentRequest;
 import com.example.bookingservice.payment.dto.PaymentResponse;
 import com.example.bookingservice.payment.entity.Payment;
@@ -15,7 +16,6 @@ import com.example.bookingservice.payment.repository.PaymentRepository;
 import com.example.bookingservice.payment.service.factory.PaymentCreationPolicy;
 import com.example.bookingservice.payment.service.factory.PaymentCreationPolicyFactory;
 import com.example.bookingservice.messaging.HotelEventPublisher;
-import com.example.bookingservice.messaging.event.BookingStatusEvent;
 import com.example.bookingservice.messaging.event.PaymentEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,7 +28,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 
 @Service
@@ -53,6 +56,7 @@ public class PaymentService {
     private final PaymentCreationPolicyFactory paymentCreationPolicyFactory;
     private final org.springframework.context.ApplicationEventPublisher applicationEvents;
     private final com.example.bookingservice.payment.refund.RefundRequestService refundRequests;
+    private final Clock clock;
 
     @Transactional
     public PaymentResponse createPayment(CreatePaymentRequest request) {
@@ -221,7 +225,7 @@ public class PaymentService {
         // VNPay response codes: 00 = success
         if ("00".equals(responseCode)) {
             payment.setStatus(PaymentStatus.COMPLETED);
-            payment.setPaidAt(LocalDateTime.now());
+            payment.setPaidAt(LocalDateTime.now(clock.withZone(ZoneId.systemDefault())));
             payment.setTransactionOccurredAt(transactionAt);
             payment.setVnpayResponseCode(responseCode);
             payment.setVnpayTransactionNo(transactionId);
@@ -402,7 +406,7 @@ public class PaymentService {
         }
         // Mark payment as completed
         payment.setStatus(PaymentStatus.COMPLETED);
-        payment.setPaidAt(LocalDateTime.now());
+        payment.setPaidAt(LocalDateTime.now(clock.withZone(ZoneId.systemDefault())));
         payment.setTransactionOccurredAt(java.time.Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS));
         payment = paymentRepository.save(payment);
 
@@ -474,32 +478,11 @@ public class PaymentService {
             .paymentStatus(statusLabel)
             .bookingStatus(booking.getStatus().name())
             .paymentMethod(payment.getMethod().name())
-            .paidAt(payment.getPaidAt())
-            .eventAt(LocalDateTime.now())
+            .paidAt(payment.getPaidAt() == null ? null : paidAt(payment).toLocalDateTime())
+            .eventAt(LocalDateTime.now(clock.withZone(CancellationPolicy.ZONE)))
             .paymentId(text(payment.getId()))
             .transactionId(!PaymentStatus.COMPLETED.name().equals(statusLabel)?null:payment.getMethod()==PaymentMethod.HOTEL?text(payment.getId()):payment.getVnpayTransactionNo())
             .transactionAt(!PaymentStatus.COMPLETED.name().equals(statusLabel)?null:payment.getTransactionOccurredAt())
-            .build();
-    }
-
-    private BookingStatusEvent buildBookingStatusEvent(Booking booking, String statusLabel) {
-        int rooms = booking.getItems() == null ? 0 : booking.getItems().stream()
-            .mapToInt(item -> item.getQuantity() == null ? 0 : item.getQuantity())
-            .sum();
-        UUID roomTypeId = booking.getItems() != null && !booking.getItems().isEmpty()
-            ? booking.getItems().get(0).getRoomTypeId()
-            : null;
-        int nights = (int) ChronoUnit.DAYS.between(booking.getCheckInDate(), booking.getCheckOutDate());
-        return BookingStatusEvent.builder()
-            .bookingId(text(booking.getId()))
-            .hotelId(text(booking.getHotelId()))
-            .roomTypeId(text(roomTypeId))
-            .checkInDate(booking.getCheckInDate())
-            .checkOutDate(booking.getCheckOutDate())
-            .nights(nights)
-            .rooms(rooms)
-            .bookingStatus(statusLabel)
-            .eventAt(LocalDateTime.now())
             .build();
     }
 
@@ -578,6 +561,11 @@ public class PaymentService {
         }
     }
 
+    /** payments.paid_at has no zone and holds the server's own time; everything that leaves this service says Vietnam time. */
+    private static OffsetDateTime paidAt(Payment payment) {
+        return payment.getPaidAt().atZone(ZoneId.systemDefault()).withZoneSameInstant(CancellationPolicy.ZONE).toOffsetDateTime();
+    }
+
     private PaymentResponse toPaymentResponse(Payment payment) {
         return PaymentResponse.builder()
                 .refundExecutionMode(payment.getStatus()==PaymentStatus.REFUNDED ? refundRequests.get(payment.getId()).getExecutionMode() : null)
@@ -590,7 +578,7 @@ public class PaymentService {
                 .vnpayOrderId(payment.getVnpayOrderId())
                 .vnpayResponseCode(payment.getVnpayResponseCode())
                 .vnpayTransactionNo(payment.getVnpayTransactionNo())
-                .paidAt(payment.getPaidAt())
+                .paidAt(payment.getPaidAt() == null ? null : paidAt(payment))
                 .createdAt(payment.getCreatedAt())
                 .updatedAt(payment.getUpdatedAt())
                 .build();

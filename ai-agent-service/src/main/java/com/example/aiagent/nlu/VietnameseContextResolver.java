@@ -81,6 +81,7 @@ public final class VietnameseContextResolver {
                 : value instanceof JsonNode json ? json.deepCopy() : JSON.valueToTree(value);
         return new SearchCriteriaState.Slot(node, SearchCriteriaState.Origin.USER_PROVIDED);
     }
+    static final String CONFIRM_GROUP = "Bạn gửi rõ trọn nhóm người lớn, trẻ em và số phòng để xác nhận; câu trả lời này chưa xác nhận nhóm khách.";
     public static final String NOTHING_STATED = "Bạn nêu rõ tiêu chí cần tìm hoặc thay đổi.";
     private static Resolution ask(String question) { return new Resolution(Map.of(), false, false, null, null, null, question); }
     private static Resolution askOwn(String question) { return new Resolution(Map.of(), false, false, null, null, null, question, false, true); }
@@ -119,7 +120,7 @@ public final class VietnameseContextResolver {
             else if (text.matches("[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}") && Set.of(PendingClarification.Slot.CHECK_IN, PendingClarification.Slot.CHECK_OUT).contains(pending.slot()))
                 literal = label + text;
         }
-        if (text.matches("dung roi|u, vay di|giu nguyen")) return askOwn("Bạn gửi rõ trọn nhóm người lớn, trẻ em và số phòng để xác nhận; câu trả lời này chưa xác nhận nhóm khách.");
+        if (text.matches("dung roi|u, vay di|giu nguyen")) return askOwn(CONFIRM_GROUP);
         var patch = new HashMap<String, SearchCriteriaState.Slot>();
         var criteria = state.criteria();
         boolean explicitBrowse = false;

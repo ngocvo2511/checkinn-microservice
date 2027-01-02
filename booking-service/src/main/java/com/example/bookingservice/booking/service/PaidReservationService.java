@@ -1,6 +1,5 @@
 package com.example.bookingservice.booking.service;
 
-import static com.example.bookingservice.contract.UuidContract.*;
 import java.util.UUID;
 import com.example.bookingservice.booking.entity.Booking;
 import com.example.bookingservice.booking.enums.BookingStatus;
@@ -16,7 +15,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 
 /** Reconcile committed verified payment receipts with their original idempotent inventory hold. */
 @Service
@@ -28,6 +26,7 @@ public class PaidReservationService {
     private final com.example.bookingservice.messaging.HotelEventPublisher events;
     private final BookingService bookingService;
     private final com.example.bookingservice.payment.refund.RefundRequestService refundRequests;
+    private final java.time.Clock clock;
     /** Captured money could not be applied to this booking; a refund request exists for it. */
     public static final String REFUND_PENDING = "V1_REFUND_PENDING";
     public record Requested(UUID bookingId) {}
@@ -73,7 +72,7 @@ public class PaidReservationService {
         b.setPaidReservationNextAttemptAt(null);b.setPaidReservationLastError(null);
         // Cancellation was already published when its source decision committed.
         if(cancelled)return null;
-        var snapshot=event(b);events.publishBookingStatus(snapshot);return snapshot;
+        var snapshot=com.example.bookingservice.messaging.BookingStatusSnapshots.from(b,clock);events.publishBookingStatus(snapshot);return snapshot;
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -95,12 +94,4 @@ public class PaidReservationService {
     }
     private void retry(Booking b) {b.setPaidReservationNextAttemptAt(LocalDateTime.now().plusSeconds(5));b.setPaidReservationLastError("INVENTORY_UNAVAILABLE");}
     private void review(Booking b,String code) {b.setPaidReservationStatus("V1_REVIEW_REQUIRED");b.setPaidReservationNextAttemptAt(null);b.setPaidReservationLastError(code);}
-    private BookingStatusEvent event(Booking b) {
-        return BookingStatusEvent.builder().bookingId(text(b.getId())).hotelId(text(b.getHotelId()))
-            .roomTypeId(b.getItems()==null || b.getItems().isEmpty()?null:text(b.getItems().get(0).getRoomTypeId()))
-            .rooms(b.getItems()==null?0:b.getItems().stream().mapToInt(i -> i.getQuantity()).sum())
-            .checkInDate(b.getCheckInDate()).checkOutDate(b.getCheckOutDate())
-            .nights((int)ChronoUnit.DAYS.between(b.getCheckInDate(),b.getCheckOutDate()))
-            .bookingStatus(b.getStatus().name()).eventAt(LocalDateTime.now()).build();
-    }
 }

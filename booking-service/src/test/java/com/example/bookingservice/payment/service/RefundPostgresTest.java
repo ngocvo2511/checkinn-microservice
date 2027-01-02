@@ -41,7 +41,7 @@ class RefundPostgresTest {
   var repos=new JpaRepositoryFactory(em);var payments=repos.getRepository(PaymentRepository.class);var bookings=repos.getRepository(BookingRepository.class);var requests=repos.getRepository(RefundRequestRepository.class);
   var refunds=proxy(new RefundRequestService(requests,payments,bookings),tm);
   var json=new ObjectMapper().findAndRegisterModules();var outbox=new BookingEventOutbox(jdbc,json);ReflectionTestUtils.setField(outbox,"exchange","hotel.events");
-  var service=new PaymentService(payments,bookings,new com.example.bookingservice.payment.vnpay.VnPayProperties(),null,new HotelEventPublisher(proxy(outbox,tm)),null,e->{},refunds);
+  var service=new PaymentService(payments,bookings,new com.example.bookingservice.payment.vnpay.VnPayProperties(),null,new HotelEventPublisher(proxy(outbox,tm)),null,e->{},refunds,java.time.Clock.systemUTC());
   ReflectionTestUtils.setField(service,"refundJdbc",jdbc);ReflectionTestUtils.setField(service,"sandboxRefundEnabled",true);var app=proxy(service,tm);
   try {
    if(!restart) for(String sql:List.of("manual-refund-v1-20261112.sql","sandbox-internal-refund-v1-20261112.sql","booking-event-outbox-v1-20261107.sql")) jdbc.execute(Files.readString(Path.of("../docker/sql/"+sql)));

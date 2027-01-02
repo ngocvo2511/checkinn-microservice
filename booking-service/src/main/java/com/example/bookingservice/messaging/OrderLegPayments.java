@@ -3,12 +3,12 @@ package com.example.bookingservice.messaging;
 import static com.example.bookingservice.contract.UuidContract.*;
 import com.example.bookingservice.booking.entity.Booking;
 import com.example.bookingservice.booking.entity.BookingItem;
+import com.example.bookingservice.booking.service.CancellationPolicy;
 import com.example.bookingservice.messaging.event.PaymentEvent;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
@@ -68,8 +68,9 @@ public final class OrderLegPayments {
                 .eventAt(local(at));
     }
 
+    // Vietnam time, for the same reason as BookingStatusSnapshots.
     private static LocalDateTime local(Instant at) {
-        return LocalDateTime.ofInstant(at, ZoneId.systemDefault());
+        return LocalDateTime.ofInstant(at, CancellationPolicy.ZONE);
     }
 
     private static UUID nameUuid(String name) {

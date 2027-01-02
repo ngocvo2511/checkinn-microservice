@@ -89,7 +89,8 @@ class PaymentServiceTest {
                 eventPublisher,
                 paymentCreationPolicyFactory,
                 mock(org.springframework.context.ApplicationEventPublisher.class),
-                refundRequests
+                refundRequests,
+                java.time.Clock.systemUTC()
         );
     }
 
