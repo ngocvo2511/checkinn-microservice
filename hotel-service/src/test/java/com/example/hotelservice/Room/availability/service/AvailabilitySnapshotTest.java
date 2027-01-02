@@ -13,7 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AvailabilitySnapshotTest {
     @Test void booleanAndCountMustDescribeOneObservationEvenIfStockChangesBetweenReads() throws Exception {
         var service=mock(AvailabilityService.class);
-        UUID room=UUID.randomUUID(); var in=LocalDate.of(2027,1,1);var out=in.plusDays(1);
+        UUID room=UUID.randomUUID(); var in=LocalDate.now().plusDays(30);var out=in.plusDays(1); // the API rejects past dates
         // Old controller did an independent positive check, then a later zero count.
         when(service.isAvailable(room,in,out,1)).thenReturn(true);
         when(service.getAvailableRoomCount(room,in,out)).thenReturn(0);
@@ -26,7 +26,7 @@ class AvailabilitySnapshotTest {
     @Test void invalidQuantityIsRejectedBeforeReadingStock() throws Exception {
         var service=mock(AvailabilityService.class);
         var mvc=MockMvcBuilders.standaloneSetup(new AvailabilityController(service)).setControllerAdvice(new GlobalExceptionHandler()).build();
-        mvc.perform(get("/api/v1/availability/check").param("roomTypeId",UUID.randomUUID().toString()).param("checkIn","2027-01-01").param("checkOut","2027-01-02").param("quantity","0"))
+        mvc.perform(get("/api/v1/availability/check").param("roomTypeId",UUID.randomUUID().toString()).param("checkIn",LocalDate.now().plusDays(30).toString()).param("checkOut",LocalDate.now().plusDays(31).toString()).param("quantity","0"))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(service);
     }
