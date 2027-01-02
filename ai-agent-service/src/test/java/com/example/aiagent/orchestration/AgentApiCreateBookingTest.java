@@ -467,6 +467,21 @@ class AgentApiCreateBookingTest {
         assertThat(FAKE.posts).isEmpty();
     }
 
+    /** What the answer to "đồng ý, đặt đi" tells the guest to do: check the room again, then open a new card from it. */
+    @Test void aCardCanBeOpenedAgainAfterATypedAgreement() throws Exception {
+        var card = card();
+        var typed = message(card.id(), card.revision(), "đồng ý, đặt đi");
+        assertThat(typed.status()).as(typed.raw()).isEqualTo(200);
+        error(confirm("A", card, b -> b.put("expectedRevision", rev(typed))), 409, "CONFIRMATION_NOT_ADMITTED");
+        var available = read("A", card.id(), rev(typed), "AVAILABILITY", null);
+        ok(available, "GROUNDED");
+        var again = card(read("A", card.id(), rev(available), "BOOKING_PREVIEW", result(available, "AVAILABILITY").path("previewReference").asText()));
+        assertThat(again.confirmation()).isNotEqualTo(card.confirmation());
+        assertThat(FAKE.posts).isEmpty();
+        assertThat(outcome(confirm(again))).isEqualTo("CREATED");
+        assertThat(FAKE.posts).hasSize(1);
+    }
+
     @Test void onlyTheConfirmationFlowCallsCreate() throws Exception {
         var main = Path.of("src/main/java/com/example/aiagent");
         try (var files = Files.walk(main)) {

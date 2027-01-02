@@ -909,6 +909,8 @@ public final class AgentOrchestrator implements AutoCloseable {
                     return new HybridStep(NOTHING, new GroundingGate.Answer("UNSUPPORTED", EXISTING_BOOKING_ANSWER, List.of()),
                             false, List.of(), Map.of(), null, false, true).about(KnowledgeAnswers.Topic.ACTION);
                 }
+                if (bookingCardShown(previous) && Set.of(HybridExtraction.UnsupportedCategory.WRITE_ACTION).containsAll(outcome.unsupported()))
+                    return new HybridStep(NOTHING, new GroundingGate.Answer("UNSUPPORTED", BOOK_ON_THE_CARD, List.of()));
                 return new HybridStep(NOTHING, unsupported(outcome.unsupported())).about(ACTION_LABELS.containsAll(outcome.unsupported()) ? KnowledgeAnswers.Topic.ACTION
                         : outcome.unsupported().contains(HybridExtraction.UnsupportedCategory.SORT) ? null : KnowledgeAnswers.Topic.WISH);
             }
@@ -1008,6 +1010,14 @@ public final class AgentOrchestrator implements AutoCloseable {
         var priceQuestion = priceUnclear ? priceQuestion(message) : null;
         return (mapped == null ? new HybridStep(resolution, priceQuestion, outcome.declinedAction())
                 : new HybridStep(resolution, priceQuestion, outcome.declinedAction(), mapped.records(), mapped.labels())).noted(note);
+    }
+    /** The card ends with this turn, like with any other message. The room choice lives 30 s, so the way back that always works is a new choice. */
+    static final String BOOK_ON_THE_CARD = "Mình không đặt phòng qua tin nhắn. Thẻ xác nhận vừa rồi đã đóng; bạn tìm và chọn lại phòng, "
+            + "bấm \"Đặt trong chat\" để mở thẻ mới, rồi bấm nút trên thẻ để đặt.";
+    /** The previous turn left a booking card that could still be confirmed. */
+    private boolean bookingCardShown(ConversationState previous) {
+        var card = PersonalState.of(previous.personal()).pendingWrite();
+        return properties.write().createsBookings() && card != null && card.type().equals(PersonalBookingFlows.CREATE_BOOKING) && card.live(previous, clock);
     }
     private static final Set<HybridExtraction.UnsupportedCategory> ACTION_LABELS = EnumSet.of(HybridExtraction.UnsupportedCategory.WRITE_ACTION,
             HybridExtraction.UnsupportedCategory.EXISTING_BOOKING, HybridExtraction.UnsupportedCategory.OTHER);
