@@ -295,10 +295,14 @@ class AgentApiCreateBookingTest {
             var start = new CountDownLatch(1); var replies = new ArrayList<Future<Reply>>();
             for (int i = 0; i < 4; i++) replies.add(pool.submit(() -> { start.await(); return confirm(card); }));
             start.countDown();
+            int created = 0;
             for (var f : replies) {
                 var r = f.get(20, TimeUnit.SECONDS);
-                if (r.status() == 200) assertThat(outcome(r)).isEqualTo("CREATED"); else error(r, 409, "SESSION_BUSY");
+                if (r.status() == 200) { assertThat(outcome(r)).isEqualTo("CREATED"); created++; }
+                // A tab that read the card before the first one committed is refused by its revision instead of the lock.
+                else error(r, 409, r.json().path("code").asText().equals("STALE_REVISION") ? "STALE_REVISION" : "SESSION_BUSY");
             }
+            assertThat(created).isPositive();
         }
         assertThat(FAKE.posts).hasSize(1);
     }
