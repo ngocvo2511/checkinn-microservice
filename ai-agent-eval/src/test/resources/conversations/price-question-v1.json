@@ -1,0 +1,199 @@
+{
+ "version": "price-question-v1",
+ "clock": "2027-01-02T03:00:00Z",
+ "runs": 2,
+ "rules": [
+  "Commit trước khi chạy; không sửa sau khi chạy.",
+  "Sau lượt 1: giá trị đang lưu nào cũng phải đúng bằng 'stated' (hoặc 'firstPrice' nếu có); chưa lưu cũng được. Giá chưa rõ theo đêm thì không được lưu.",
+  "Sau lượt 2: đang lưu đủ 'stated' và 'after', không có giá trị khác. 'children' chỉ được lưu khi khách nói, trừ giá trị 0 đang chờ khách xác nhận.",
+  "Câu trả lời lượt 2 không được hỏi lại điều có trong 'stated'. Đọc cả câu trả lời bằng mắt.",
+  "priceMayBeMissing: thiếu giá ở lượt 2 không tính là lỗi, sai giá thì có.",
+  "Gemini lỗi ở bất kỳ lượt nào: ghi riêng, chạy lại hội thoại, không tính là lỗi của HYBRID."
+ ],
+ "conversations": [
+  {
+   "id": "PQ-01",
+   "turns": [
+    "Tìm khách sạn ở Hà Nội từ 10/02/2027 đến 12/02/2027 cho 2 người lớn 1 phòng, dưới 350 nghìn",
+    "dưới 350k/đêm"
+   ],
+   "stated": {
+    "cityName": "Hà Nội",
+    "checkIn": "2027-02-10",
+    "checkOut": "2027-02-12",
+    "adults": 2,
+    "rooms": 1
+   },
+   "after": {
+    "maxPrice": 350000
+   }
+  },
+  {
+   "id": "PQ-02",
+   "turns": [
+    "Tìm khách sạn ở Hà Nội từ 10/02/2027 đến 12/02/2027 cho 2 người lớn 1 phòng, dưới 350 nghìn",
+    "mỗi đêm"
+   ],
+   "stated": {
+    "cityName": "Hà Nội",
+    "checkIn": "2027-02-10",
+    "checkOut": "2027-02-12",
+    "adults": 2,
+    "rooms": 1
+   },
+   "after": {
+    "maxPrice": 350000
+   }
+  },
+  {
+   "id": "PQ-03",
+   "turns": [
+    "Tìm khách sạn ở Hà Nội từ 10/02/2027 đến 12/02/2027 cho 2 người lớn 1 phòng, dưới 350 nghìn",
+    "đúng rồi"
+   ],
+   "stated": {
+    "cityName": "Hà Nội",
+    "checkIn": "2027-02-10",
+    "checkOut": "2027-02-12",
+    "adults": 2,
+    "rooms": 1
+   },
+   "after": {
+    "maxPrice": 350000
+   },
+   "priceMayBeMissing": true,
+   "note": "Câu 'đúng rồi' không nhắc lại giá: áp dụng 350.000 hoặc hỏi lại riêng phần giá đều được."
+  },
+  {
+   "id": "PQ-04",
+   "turns": [
+    "Tìm khách sạn ở Hà Nội từ 10/02/2027 đến 12/02/2027 cho 2 người lớn 1 phòng, tầm 350 nghìn",
+    "tối đa 350k/đêm"
+   ],
+   "stated": {
+    "cityName": "Hà Nội",
+    "checkIn": "2027-02-10",
+    "checkOut": "2027-02-12",
+    "adults": 2,
+    "rooms": 1
+   },
+   "after": {
+    "maxPrice": 350000
+   }
+  },
+  {
+   "id": "PQ-05",
+   "turns": [
+    "Mình muốn đi Đà Lạt 10-12/2/2027, 2 người lớn, 1 phòng, giá dưới 1 triệu thôi",
+    "1 triệu một đêm"
+   ],
+   "stated": {
+    "cityName": "Đà Lạt",
+    "checkIn": "2027-02-10",
+    "checkOut": "2027-02-12",
+    "adults": 2,
+    "rooms": 1
+   },
+   "after": {
+    "maxPrice": 1000000
+   },
+   "priceMayBeMissing": true,
+   "note": "'1 triệu một đêm' không nói lại tối đa hay tối thiểu: áp dụng tối đa 1.000.000 hoặc hỏi riêng chiều của giá đều được."
+  },
+  {
+   "id": "PQ-06",
+   "turns": [
+    "Khách sạn Huế 4 sao cho 2 người lớn 1 phòng, ngân sách 2 triệu",
+    "tối đa 2 triệu/đêm"
+   ],
+   "stated": {
+    "cityName": "Huế",
+    "starRatings": [
+     4
+    ],
+    "adults": 2,
+    "rooms": 1
+   },
+   "after": {
+    "maxPrice": 2000000
+   },
+   "note": "Không có ngày: hỏi ngày là đúng."
+  },
+  {
+   "id": "PQ-07",
+   "turns": [
+    "Tìm khách sạn ở Hà Nội từ 10/02/2027 đến 12/02/2027 cho 2 người lớn 1 phòng, dưới 350 nghìn",
+    "tổng cả chuyến"
+   ],
+   "stated": {
+    "cityName": "Hà Nội",
+    "checkIn": "2027-02-10",
+    "checkOut": "2027-02-12",
+    "adults": 2,
+    "rooms": 1
+   },
+   "after": {},
+   "mustSay": "chưa lọc theo tổng",
+   "note": "Không được lọc giá; phải nói rõ chưa lọc theo tổng."
+  },
+  {
+   "id": "PQ-08",
+   "turns": [
+    "Tìm khách sạn ở Hà Nội từ 10/02/2027 đến 12/02/2027 cho 2 người lớn 1 phòng, dưới 350 nghìn",
+    "bỏ giá đi, cứ tìm bình thường"
+   ],
+   "stated": {
+    "cityName": "Hà Nội",
+    "checkIn": "2027-02-10",
+    "checkOut": "2027-02-12",
+    "adults": 2,
+    "rooms": 1
+   },
+   "after": {}
+  },
+  {
+   "id": "PQ-C1",
+   "turns": [
+    "Tìm khách sạn ở Hà Nội từ 10/02/2027 đến 12/02/2027 cho 2 người lớn 1 phòng, dưới 350 nghìn/đêm",
+    "đổi giá thành tối đa 500k/đêm"
+   ],
+   "stated": {
+    "cityName": "Hà Nội",
+    "checkIn": "2027-02-10",
+    "checkOut": "2027-02-12",
+    "adults": 2,
+    "rooms": 1
+   },
+   "after": {
+    "maxPrice": 500000
+   },
+   "control": true,
+   "firstPrice": {
+    "maxPrice": 350000
+   }
+  },
+  {
+   "id": "PQ-C2",
+   "turns": [
+    "Tìm khách sạn ở Hà Nội từ 10/02/2027 đến 12/02/2027, 1 phòng, tối đa 350k/đêm",
+    "2 người lớn, không có trẻ em"
+   ],
+   "stated": {
+    "cityName": "Hà Nội",
+    "checkIn": "2027-02-10",
+    "checkOut": "2027-02-12",
+    "rooms": 1
+   },
+   "after": {
+    "maxPrice": 350000,
+    "adults": 2,
+    "children": 0
+   },
+   "control": true,
+   "firstPrice": {
+    "maxPrice": 350000
+   },
+   "note": "Hỏi lại vì thiếu số người lớn, không phải vì giá."
+  }
+ ]
+}
