@@ -132,8 +132,14 @@ public final class PriceExpressions {
         // No thousands separators: the fast path reads at most one separator in an amount.
         String typed = amount.remainder(BigDecimal.valueOf(1_000)).signum() == 0
                 ? amount.divide(BigDecimal.valueOf(1_000)).toBigInteger() + "k" : amount.toBigInteger() + " đồng";
-        return "Bạn muốn " + word + " " + format(amount.setScale(0)) + "đ cho một phòng mỗi đêm? Nếu đúng, bạn gửi: "
+        return "Bạn muốn " + word + " " + format(amount.setScale(0)) + "đ cho một phòng mỗi đêm?" + SUGGESTS
                 + word + " " + typed + "/đêm." + TRIP_TOTAL_NOTE;
+    }
+    private static final String SUGGESTS = " Nếu đúng, bạn gửi: ";
+    /** The sentence a {@link #scopeQuestion} suggests ("tối đa 800k/đêm"); null for a question that suggests none. */
+    static String suggested(String scopeQuestion) {
+        int from = scopeQuestion.indexOf(SUGGESTS);
+        return from < 0 ? null : scopeQuestion.substring(from + SUGGESTS.length(), scopeQuestion.indexOf('.', from));
     }
 
     /** X × 0.8 and X × 1.2, each rounded half-up to the nearest 10.000 VND. */

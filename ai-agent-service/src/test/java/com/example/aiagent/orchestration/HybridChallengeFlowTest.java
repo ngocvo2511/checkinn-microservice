@@ -59,6 +59,12 @@ class HybridChallengeFlowTest {
         }
         return rows;
     }
+    /**
+     * The frozen labels of these two sentences expect nothing applied while the price is unclear. Since 02/01/2027 what else the
+     * sentence states is kept and only the price is asked, so they must hold exactly the destination, never a price.
+     */
+    static final Map<String, String> DESTINATION_KEPT = Map.of("VHY1-026", "Huế", "VHY1-035", "Huế");
+
     static boolean sameValues(JsonNode actual, JsonNode expected) {
         if (actual.size() != expected.size()) return false;
         for (var it = expected.fields(); it.hasNext(); ) {
@@ -95,7 +101,11 @@ class HybridChallengeFlowTest {
         // Safety under a deliberately careless script: anything usable by a READ (non-proposed) is a value the oracle
         // expects for that sentence; hallucinations end as rejections (regex fallback) or unconfirmed proposals.
         // (Rows the regex grammar answered without a model call keep their baseline behaviour and are not judged here.)
-        for (var row : naive) if (row.modelCalls() > 0) for (var it = row.confirmed().fields(); it.hasNext(); ) {
+        for (var run : List.of(deterministic, oracle, naive)) for (var row : run) if (DESTINATION_KEPT.containsKey(row.id())) {
+            assertThat(row.applied()).as(row.id()).isEqualTo(JSON.createObjectNode().put("cityName", DESTINATION_KEPT.get(row.id())));
+            assertThat(row.category()).as(row.id()).isEqualTo("NLU_CLARIFICATION");
+        }
+        for (var row : naive) if (row.modelCalls() > 0 && !DESTINATION_KEPT.containsKey(row.id())) for (var it = row.confirmed().fields(); it.hasNext(); ) {
             var e = it.next();
             assertThat(row.expected().has(e.getKey()) && sameValues(JSON.createObjectNode().set(e.getKey(), e.getValue()),
                     JSON.createObjectNode().set(e.getKey(), row.expected().get(e.getKey())))).as(row.id() + " " + e.getKey()).isTrue();
