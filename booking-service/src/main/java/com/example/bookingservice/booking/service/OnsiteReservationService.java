@@ -1,6 +1,5 @@
 package com.example.bookingservice.booking.service;
 
-import static com.example.bookingservice.contract.UuidContract.*;
 import java.util.UUID;
 import com.example.bookingservice.booking.entity.Booking;
 import com.example.bookingservice.booking.enums.BookingStatus;
@@ -15,7 +14,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 
 /** Source-row work queue: remote idempotent reservation starts only after local payment commit. */
 @Service
@@ -25,6 +23,7 @@ public class OnsiteReservationService {
     private final PaymentRepository payments;
     private final HotelAvailabilityClient inventory;
     private final com.example.bookingservice.messaging.HotelEventPublisher events;
+    private final java.time.Clock clock;
 
     public record Requested(UUID bookingId) {}
 
@@ -58,7 +57,7 @@ public class OnsiteReservationService {
             b.setOnsiteLastError(null);
             // Terminal decision already emitted at its source commit; release ACK is not another state transition.
             if(b.getStatus()==BookingStatus.CANCELLED || b.getStatus()==BookingStatus.NO_SHOW)return null;
-            var snapshot=event(b);events.publishBookingStatus(snapshot);return snapshot;
+            var snapshot=com.example.bookingservice.messaging.BookingStatusSnapshots.from(b, clock);events.publishBookingStatus(snapshot);return snapshot;
         } catch (org.springframework.web.client.HttpClientErrorException ex) {
             if (ex.getStatusCode().value() == 400 || ex.getStatusCode().value() == 404 || ex.getStatusCode().value() == 409) review(b, "INVENTORY_RECONCILIATION_REQUIRED");
             else retry(b);
@@ -77,13 +76,5 @@ public class OnsiteReservationService {
     }
     private void review(Booking b, String code) {
         b.setOnsiteReservationStatus("V1_REVIEW_REQUIRED"); b.setOnsiteLastError(code); b.setOnsiteNextAttemptAt(null);
-    }
-    private BookingStatusEvent event(Booking b) {
-        return BookingStatusEvent.builder().bookingId(text(b.getId())).hotelId(text(b.getHotelId()))
-                .roomTypeId(b.getItems() == null || b.getItems().isEmpty() ? null : text(b.getItems().get(0).getRoomTypeId()))
-                .rooms(b.getItems() == null ? 0 : b.getItems().stream().mapToInt(i -> i.getQuantity()).sum())
-                .checkInDate(b.getCheckInDate()).checkOutDate(b.getCheckOutDate())
-                .nights((int) ChronoUnit.DAYS.between(b.getCheckInDate(), b.getCheckOutDate()))
-                .bookingStatus(b.getStatus().name()).eventAt(LocalDateTime.now()).build();
     }
 }

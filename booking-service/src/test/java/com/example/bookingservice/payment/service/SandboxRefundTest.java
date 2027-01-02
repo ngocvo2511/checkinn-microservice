@@ -18,7 +18,7 @@ class SandboxRefundTest {
   var refunds=mock(RefundRequestService.class);
   var events=mock(com.example.bookingservice.messaging.HotelEventPublisher.class);
   var props=new com.example.bookingservice.payment.vnpay.VnPayProperties(); props.setPayUrl("https://sandbox.vnpayment.vn/paymentv2/vpcpay.html");
-  var s=new PaymentService(payments,bookings,props,mock(com.example.bookingservice.booking.service.BookingService.class),events,mock(com.example.bookingservice.payment.service.factory.PaymentCreationPolicyFactory.class),mock(org.springframework.context.ApplicationEventPublisher.class),refunds);
+  var s=new PaymentService(payments,bookings,props,mock(com.example.bookingservice.booking.service.BookingService.class),events,mock(com.example.bookingservice.payment.service.factory.PaymentCreationPolicyFactory.class),mock(org.springframework.context.ApplicationEventPublisher.class),refunds,java.time.Clock.systemUTC());
   var jdbc=mock(org.springframework.jdbc.core.JdbcTemplate.class);
   org.springframework.test.util.ReflectionTestUtils.setField(s,"refundJdbc",jdbc);
   org.springframework.test.util.ReflectionTestUtils.setField(s,"sandboxRefundEnabled",true);
@@ -43,7 +43,7 @@ class SandboxRefundTest {
   var bookings=mock(com.example.bookingservice.booking.repository.BookingRepository.class);
   var events=mock(com.example.bookingservice.messaging.HotelEventPublisher.class);
   var refunds=mock(RefundRequestService.class);
-  var service=new PaymentService(payments,bookings,new com.example.bookingservice.payment.vnpay.VnPayProperties(),mock(com.example.bookingservice.booking.service.BookingService.class),events,mock(com.example.bookingservice.payment.service.factory.PaymentCreationPolicyFactory.class),mock(org.springframework.context.ApplicationEventPublisher.class),refunds);
+  var service=new PaymentService(payments,bookings,new com.example.bookingservice.payment.vnpay.VnPayProperties(),mock(com.example.bookingservice.booking.service.BookingService.class),events,mock(com.example.bookingservice.payment.service.factory.PaymentCreationPolicyFactory.class),mock(org.springframework.context.ApplicationEventPublisher.class),refunds,java.time.Clock.systemUTC());
   org.springframework.test.util.ReflectionTestUtils.setField(service,"sandboxRefundEnabled",true);
   when(payments.findBookingIdById(id("orphan"))).thenReturn(Optional.of(id("missing")));
   when(bookings.findByIdForUpdate(id("missing"))).thenReturn(Optional.empty());
@@ -59,7 +59,7 @@ class SandboxRefundTest {
   var bookings=mock(com.example.bookingservice.booking.repository.BookingRepository.class);
   var refunds=mock(RefundRequestService.class);
   var events=mock(com.example.bookingservice.messaging.HotelEventPublisher.class);
-  var s=new PaymentService(payments,bookings,new com.example.bookingservice.payment.vnpay.VnPayProperties(),mock(com.example.bookingservice.booking.service.BookingService.class),events,mock(com.example.bookingservice.payment.service.factory.PaymentCreationPolicyFactory.class),mock(org.springframework.context.ApplicationEventPublisher.class),refunds);
+  var s=new PaymentService(payments,bookings,new com.example.bookingservice.payment.vnpay.VnPayProperties(),mock(com.example.bookingservice.booking.service.BookingService.class),events,mock(com.example.bookingservice.payment.service.factory.PaymentCreationPolicyFactory.class),mock(org.springframework.context.ApplicationEventPublisher.class),refunds,java.time.Clock.systemUTC());
   org.springframework.test.util.ReflectionTestUtils.setField(s,"refundJdbc",mock(org.springframework.jdbc.core.JdbcTemplate.class));
   org.springframework.test.util.ReflectionTestUtils.setField(s,"sandboxRefundEnabled",true);
   var b=Booking.builder().id(id("b")).status(BookingStatus.CONFIRMED).paidAmount(new BigDecimal("1000000")).checkInDate(LocalDate.of(2026,12,1)).checkOutDate(LocalDate.of(2026,12,2)).build();

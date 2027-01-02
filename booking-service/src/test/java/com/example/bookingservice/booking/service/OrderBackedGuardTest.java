@@ -63,7 +63,7 @@ class OrderBackedGuardTest {
                 refundRequests, creationLock);
         paymentService = new PaymentService(payments, bookings, mock(VnPayProperties.class), mock(BookingService.class),
                 mock(HotelEventPublisher.class), mock(PaymentCreationPolicyFactory.class), mock(ApplicationEventPublisher.class),
-                refundRequests);
+                refundRequests, java.time.Clock.systemUTC());
         booking = Booking.builder().id(id("booking")).userId(id("owner")).bookingMode(BookingMode.ORDER_BACKED).orderLegId(id("leg"))
                 .status(BookingStatus.PENDING).holdId(id("hold")).totalAmount(new BigDecimal("1500000")).paidAmount(BigDecimal.ZERO)
                 .checkInDate(LocalDate.now().plusDays(10)).checkOutDate(LocalDate.now().plusDays(12)).items(List.of()).build();
@@ -144,7 +144,7 @@ class OrderBackedGuardTest {
     void paidReservationRecoverySkipsOrderBackedBookings() {
         booking.setPaidReservationStatus("V1_PENDING");
         booking.setPaidReservationNextAttemptAt(LocalDateTime.now().minusSeconds(1));
-        var reservations = new PaidReservationService(bookings, payments, inventory, mock(HotelEventPublisher.class), mock(BookingService.class), mock(RefundRequestService.class));
+        var reservations = new PaidReservationService(bookings, payments, inventory, mock(HotelEventPublisher.class), mock(BookingService.class), mock(RefundRequestService.class), java.time.Clock.systemUTC());
         assertThat(reservations.process(id("booking"))).isNull();
         assertThat(booking.getPaidReservationStatus()).isEqualTo("V1_REVIEW_REQUIRED");
         assertThat(booking.getStatus()).isEqualTo(BookingStatus.PENDING);

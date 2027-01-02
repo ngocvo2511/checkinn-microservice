@@ -23,7 +23,7 @@ class PaidReservationServiceTest {
     final HotelAvailabilityClient inventory=mock(HotelAvailabilityClient.class);
     final BookingService bookingService=mock(BookingService.class);
     final RefundRequestService refunds=mock(RefundRequestService.class);
-    final PaidReservationService service=new PaidReservationService(bookings,payments,inventory,mock(com.example.bookingservice.messaging.HotelEventPublisher.class),bookingService,refunds);
+    final PaidReservationService service=new PaidReservationService(bookings,payments,inventory,mock(com.example.bookingservice.messaging.HotelEventPublisher.class),bookingService,refunds,Clock.systemUTC());
     Booking b; Payment p;
     @BeforeEach void setup() {
         b=Booking.builder().id(id("booking")).holdId(id("hold")).status(BookingStatus.PENDING_PAYMENT)

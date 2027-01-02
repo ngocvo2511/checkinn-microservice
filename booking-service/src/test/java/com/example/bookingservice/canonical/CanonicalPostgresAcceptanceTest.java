@@ -104,7 +104,7 @@ class CanonicalPostgresAcceptanceTest {
         var refundService=new com.example.bookingservice.payment.refund.RefundRequestService(requests,payments,bookings);
         var outbox=new com.example.bookingservice.messaging.BookingEventOutbox(jdbc,new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules());
         org.springframework.test.util.ReflectionTestUtils.setField(outbox,"exchange","batch5b.isolated");
-        var app=new com.example.bookingservice.payment.service.PaymentService(payments,bookings,new com.example.bookingservice.payment.vnpay.VnPayProperties(),null,new com.example.bookingservice.messaging.HotelEventPublisher(outbox),null,event->{},refundService);
+        var app=new com.example.bookingservice.payment.service.PaymentService(payments,bookings,new com.example.bookingservice.payment.vnpay.VnPayProperties(),null,new com.example.bookingservice.messaging.HotelEventPublisher(outbox),null,event->{},refundService,java.time.Clock.systemUTC());
         org.springframework.test.util.ReflectionTestUtils.setField(app,"refundJdbc",jdbc);
         org.springframework.test.util.ReflectionTestUtils.setField(app,"sandboxRefundEnabled",true);
         tx.executeWithoutResult(status->{var b=em.find(Booking.class,bookingId);b.setStatus(com.example.bookingservice.booking.enums.BookingStatus.CANCELLED);b.setPaidAmount(java.math.BigDecimal.TEN);});

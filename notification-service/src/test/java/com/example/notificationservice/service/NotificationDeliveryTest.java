@@ -83,4 +83,16 @@ class NotificationDeliveryTest {
         verify(mail, never()).send(any(MimeMessage.class));
         assertThat(output.getAll()).doesNotContain(PRIVATE);
     }
+
+    @Test void confirmationShowsThePaidTimeOfTheEventUnchanged() throws Exception {
+        // booking-service sends Vietnam time: 01:30 on 2 January there is 18:30 UTC on 1 January.
+        var event = new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules().readValue("""
+                {"bookingId":"b","userEmail":"guest@example.invalid","userName":"g","hotelName":"h","amount":10,
+                 "checkInDate":"2027-01-10","checkOutDate":"2027-01-11","paidAt":"2027-01-02T01:30:00"}
+                """, BookingNotificationEvent.class);
+        service(false).sendBookingConfirmation(event);
+        var context = org.mockito.ArgumentCaptor.forClass(org.thymeleaf.context.IContext.class);
+        verify(template).process(eq("booking-confirmation"), context.capture());
+        assertThat(context.getValue().getVariable("paymentDate")).isEqualTo("02/01/2027 01:30");
+    }
 }
