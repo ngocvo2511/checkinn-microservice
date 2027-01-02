@@ -122,11 +122,14 @@ public class ReviewService {
         requirePublishedHotel(hotelId);
         Page<HotelReview> reviews = hotelReviewRepository
                 .findByHotelIdAndStatusOrderByCreatedAtDesc(hotelId, ReviewStatus.PUBLISHED, pageable);
+        var feedback = userId == null || reviews.isEmpty() ? java.util.Map.<UUID, String>of()
+                : reviewFeedbackRepository.findByUserIdAndReviewIdIn(userId, reviews.map(HotelReview::getId).getContent()).stream()
+                        .collect(Collectors.toMap(ReviewFeedback::getReviewId, f -> f.getFeedbackType().name()));
 
         return reviews.map(r -> {
             HotelReviewResponse resp = reviewMapper.entityToResponse(r);
             enrichGuestInfo(resp);
-            enrichUserFeedback(resp, userId);
+            resp.setUserFeedback(feedback.get(r.getId()));
             return resp;
         });
     }
@@ -584,16 +587,8 @@ public class ReviewService {
             return;
         }
         try {
-            UserResponse user = userGrpcClient.GetUserById(response.getGuestId());
-            if (user != null) {
-                String fullName = user.getFullName();
-                String username = user.getUsername();
-                if (fullName != null && !fullName.isBlank()) {
-                    response.setGuestName(fullName);
-                } else if (username != null && !username.isBlank()) {
-                    response.setGuestName(username);
-                }
-            }
+            String name = userGrpcClient.findDisplayName(response.getGuestId());
+            if (name != null) response.setGuestName(name);
         } catch (Exception e) {
             // swallow errors to avoid breaking review fetch when user-service is unavailable
         }

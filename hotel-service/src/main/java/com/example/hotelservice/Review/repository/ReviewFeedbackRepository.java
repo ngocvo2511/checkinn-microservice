@@ -13,5 +13,7 @@ public interface ReviewFeedbackRepository extends JpaRepository<ReviewFeedback, 
 
     Optional<ReviewFeedback> findByReviewIdAndUserId(UUID reviewId, UUID userId);
 
+    java.util.List<ReviewFeedback> findByUserIdAndReviewIdIn(UUID userId, java.util.Collection<UUID> reviewIds);
+
     long countByReviewIdAndFeedbackType(UUID reviewId, FeedbackType feedbackType);
 }

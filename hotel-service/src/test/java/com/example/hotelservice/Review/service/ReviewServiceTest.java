@@ -182,11 +182,38 @@ class ReviewServiceTest {
         org.mockito.Mockito.verifyNoInteractions(rewardTasks);
     }
 
+    private ReviewFeedbackRepository reviewFeedbackRepository;
+    private final UserGrpcClient users = mock(UserGrpcClient.class);
+
+    @Test
+    void reviewPageReadsTheCallersFeedbackOnceAndSurvivesAMissingUserService() {
+        UUID hotel = UUID.randomUUID(), caller = UUID.randomUUID(), known = UUID.randomUUID(), unreachable = UUID.randomUUID();
+        var published = com.example.hotelservice.Review.enums.ReviewStatus.PUBLISHED;
+        var first = HotelReview.builder().id(UUID.randomUUID()).hotelId(hotel).guestId(known).status(published).build();
+        var second = HotelReview.builder().id(UUID.randomUUID()).hotelId(hotel).guestId(unreachable).status(published).build();
+        var page = PageRequest.of(0, 10);
+        when(hotelReviewRepository.findByHotelIdAndStatusOrderByCreatedAtDesc(hotel, published, page)).thenReturn(new PageImpl<>(List.of(first, second), page, 2));
+        when(users.findDisplayName(known)).thenReturn("Synthetic Guest");
+        when(users.findDisplayName(unreachable)).thenThrow(new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE));
+        when(reviewFeedbackRepository.findByUserIdAndReviewIdIn(caller, List.of(first.getId(), second.getId()))).thenReturn(List.of(
+                com.example.hotelservice.Review.entity.ReviewFeedback.builder().reviewId(second.getId()).userId(caller)
+                        .feedbackType(com.example.hotelservice.Review.enums.FeedbackType.HELPFUL).build()));
+
+        var rows = reviewService.getHotelReviews(hotel, page, caller).getContent();
+        assertThat(rows.get(0).getGuestName()).isEqualTo("Synthetic Guest");
+        assertThat(rows.get(0).getUserFeedback()).isNull();
+        assertThat(rows.get(1).getUserFeedback()).isEqualTo("HELPFUL");
+        verify(reviewFeedbackRepository, never()).findByReviewIdAndUserId(any(), any());
+
+        reviewService.getHotelReviews(hotel, page);
+        verify(reviewFeedbackRepository, org.mockito.Mockito.times(1)).findByUserIdAndReviewIdIn(any(), any());
+    }
+
     @BeforeEach
     void setUp() {
         hotelReviewRepository = mock(HotelReviewRepository.class);
         reviewResponseRepository = mock(ReviewResponseRepository.class);
-        ReviewFeedbackRepository reviewFeedbackRepository = mock(ReviewFeedbackRepository.class);
+        reviewFeedbackRepository = mock(ReviewFeedbackRepository.class);
         hotelRepository = mock(HotelRepository.class);
         when(hotelRepository.findById(any())).thenReturn(Optional.of(com.example.hotelservice.Hotel.entity.Hotel.builder()
                 .isActive(true).approvedStatus(com.example.hotelservice.Hotel.enums.HotelApprovalStatus.APPROVED).build()));
@@ -198,7 +225,7 @@ class ReviewServiceTest {
                 reviewResponseRepository,
                 reviewFeedbackRepository,
                 new ReviewMapper(),
-                mock(UserGrpcClient.class),
+                users,
                 hotelRepository,
                 eligibility,
                 rewardTasks

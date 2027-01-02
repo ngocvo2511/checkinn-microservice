@@ -5,10 +5,13 @@ import com.checkinn.user.grpc.ReviewRewardRequest;
 import com.checkinn.user.grpc.ReviewRewardResult;
 import com.checkinn.user.grpc.UserResponse;
 import com.checkinn.user.grpc.UserServiceGrpc;
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import lombok.RequiredArgsConstructor;
 import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.util.UUID;
 
 @Service
@@ -20,6 +23,23 @@ public class UserGrpcClient {
 
     @org.springframework.beans.factory.annotation.Value("${clients.user-grpc-deadline-ms:5000}")
     private long deadlineMs = 5000;
+
+    // A review page shows ten guests, and the same guests on every page load. A changed name appears within the TTL.
+    private final Cache<UUID, String> displayNames = Caffeine.newBuilder()
+            .maximumSize(10_000).expireAfterWrite(Duration.ofMinutes(1)).build();
+
+    /** Full name, else username, else null. Unnamed users and failed lookups are not remembered. */
+    public String findDisplayName(UUID userId) {
+        String known = displayNames.getIfPresent(userId);
+        if (known != null) return known;
+        // Not Cache.get(key, loader): it holds a lock during the call, so requests would queue behind a stalled user-service.
+        UserResponse user = GetUserById(userId);
+        if (user == null) return null;
+        String name = user.getFullName().isBlank() ? user.getUsername() : user.getFullName();
+        if (name.isBlank()) return null;
+        displayNames.put(userId, name);
+        return name;
+    }
 
     public UserResponse GetUserById(UUID ownerId) {
 

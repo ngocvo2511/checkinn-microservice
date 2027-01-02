@@ -144,17 +144,20 @@ class HotelOfferSearchServiceTest {
         var cheap=room(100,2,0,3,true);var expensive=room(300,2,0,3,true);
         var h=hotel(wrongCapacity,cheap,expensive);var criteria=criteria(2,4,0,null,null,true);
         var snapshot=java.util.Map.of(cheap.id(),0,expensive.id(),2);
-        when(availability.getAvailableRoomCounts(List.of(cheap.id(),expensive.id()),in,out)).thenReturn(snapshot);
+        var totals=java.util.Map.of(cheap.id(),3,expensive.id(),3);
+        when(availability.getAvailableRoomCountsInSnapshot(totals,in,out)).thenReturn(snapshot);
         assertEquals(snapshot,service.availabilityFor(List.of(h,h),criteria));
         var offer=service.match(h,criteria,snapshot).orElseThrow();
         assertEquals(expensive.id(),offer.roomTypeId());assertEquals(BigDecimal.valueOf(300),offer.unitPrice());assertEquals(2,offer.availableRooms());
-        verify(availability,times(1)).getAvailableRoomCounts(List.of(cheap.id(),expensive.id()),in,out);
+        verify(availability,times(1)).getAvailableRoomCountsInSnapshot(totals,in,out);
+        verify(availability,never()).getAvailableRoomCounts(anyList(),any(),any());
         verify(availability,never()).getAvailableRoomCount(any(),any(),any());
     }
     @Test void incompleteOrFailedBatchReadCannotBecomeAnEmptyOrUndatedOffer() {
         var r=room(100,2,0,3,true);var h=hotel(r);var criteria=criteria(1,1,0,null,null,true);
         assertThrows(IllegalStateException.class,()->service.match(h,criteria,java.util.Map.of()));
         when(availability.getAvailableRoomCounts(anyList(),eq(in),eq(out))).thenThrow(new IllegalStateException("upstream unavailable"));
+        when(availability.getAvailableRoomCountsInSnapshot(anyMap(),eq(in),eq(out))).thenThrow(new IllegalStateException("upstream unavailable"));
         assertThrows(IllegalStateException.class,()->service.availabilityFor(List.of(h),criteria));
     }
     @Test void undatedCandidateCollectionNeverQueriesDatedAvailability() {
