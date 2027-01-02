@@ -41,6 +41,22 @@ public class InMemoryLockStore implements AdmissionLockStore {
         if (current != null && current.token().equals(token)) entries.remove(key);
     }
 
+    @Override
+    public synchronized void mark(String key, Duration ttl) {
+        calls++;
+        if (down) throw new RedisConnectionFailureException("synthetic outage");
+        entries.put(key, new Entry("1", clock.getAsLong() + ttl.toNanos()));
+    }
+
+    @Override
+    public synchronized Attempt tryAcquireUnlessMarked(String key, String mark, String token, Duration lease) {
+        if (!down && live(mark) != null) {
+            calls++;
+            return Attempt.MARKED;
+        }
+        return tryAcquire(key, token, lease) ? Attempt.ACQUIRED : Attempt.TAKEN;
+    }
+
     public synchronized String holder(String key) {
         Entry current = live(key);
         return current == null ? null : current.token();

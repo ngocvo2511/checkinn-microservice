@@ -54,7 +54,7 @@ class RealRedisAdmissionLockTest {
 
     @Test void twoThreadsNeverRunTheSameRoomTypeAtOnce() throws Exception {
         var admission = new HoldAdmission(store, TestBreakers.enabled(), new SimpleMeterRegistry(), true,
-                Duration.ofSeconds(3), Duration.ofSeconds(10));
+                Duration.ofSeconds(3), Duration.ofSeconds(10), Duration.ofSeconds(1));
         String roomType = freshRoomType();
         List<long[]> intervals = Collections.synchronizedList(new ArrayList<>());
         var start = new CountDownLatch(1);
@@ -85,6 +85,20 @@ class RealRedisAdmissionLockTest {
         assertThat(store.tryAcquire(key, "second", Duration.ofSeconds(5))).isFalse();
         Thread.sleep(400);
         assertThat(store.tryAcquire(key, "second", Duration.ofSeconds(5))).isTrue();
+    }
+
+    @Test void soldOutMarkExpiresInRedis() throws Exception {
+        String mark = HoldAdmission.SOLD_OUT_PREFIX + UUID.randomUUID();
+        keys.add(mark);
+        String key = HoldAdmission.KEY_PREFIX + freshRoomType();
+        store.mark(mark, Duration.ofMillis(200));
+        assertThat(store.tryAcquireUnlessMarked(key, mark, "first", Duration.ofMillis(300))).isEqualTo(AdmissionLockStore.Attempt.MARKED);
+        assertThat(redis.hasKey(key)).isFalse();
+        Thread.sleep(400);
+        assertThat(store.tryAcquireUnlessMarked(key, mark, "first", Duration.ofMillis(300))).isEqualTo(AdmissionLockStore.Attempt.ACQUIRED);
+        assertThat(store.tryAcquireUnlessMarked(key, mark, "second", Duration.ofMillis(300))).isEqualTo(AdmissionLockStore.Attempt.TAKEN);
+        Thread.sleep(500);
+        assertThat(store.tryAcquireUnlessMarked(key, mark, "second", Duration.ofMillis(300))).isEqualTo(AdmissionLockStore.Attempt.ACQUIRED);
     }
 
     @Test void releaseOnlyDeletesItsOwnToken() {

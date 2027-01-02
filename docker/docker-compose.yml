@@ -244,6 +244,7 @@ services:
       CIRCUIT_BREAKERS_ENABLED: ${CIRCUIT_BREAKERS_ENABLED:-true}
       HOLD_ADMISSION_ENABLED: ${HOLD_ADMISSION_ENABLED:-true}
       HOLD_ADMISSION_WAIT: ${HOLD_ADMISSION_WAIT:-2s}
+      HOLD_ADMISSION_SOLD_OUT_TTL: ${HOLD_ADMISSION_SOLD_OUT_TTL:-1s}
     depends_on:
       eureka-server: {condition: service_healthy}
       redis: {condition: service_healthy}

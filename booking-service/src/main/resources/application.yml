@@ -146,6 +146,7 @@ booking:
     enabled: ${HOLD_ADMISSION_ENABLED:true}
     wait: ${HOLD_ADMISSION_WAIT:2s}
     lease: ${HOLD_ADMISSION_LEASE:10s}
+    sold-out-ttl: ${HOLD_ADMISSION_SOLD_OUT_TTL:1s}
 
 resilience4j:
   circuitbreaker:

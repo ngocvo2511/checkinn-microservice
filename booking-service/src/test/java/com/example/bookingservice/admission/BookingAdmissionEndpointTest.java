@@ -27,7 +27,7 @@ class BookingAdmissionEndpointTest {
     private final BookingService service = mock(BookingService.class);
 
     private MockMvc mvc() {
-        var admission = new HoldAdmission(store, TestBreakers.enabled(), new SimpleMeterRegistry(), true, Duration.ZERO, Duration.ofSeconds(10));
+        var admission = new HoldAdmission(store, TestBreakers.enabled(), new SimpleMeterRegistry(), true, Duration.ZERO, Duration.ofSeconds(10), Duration.ofSeconds(5));
         var json = org.springframework.http.converter.json.Jackson2ObjectMapperBuilder.json();
         new com.example.bookingservice.config.ApiJsonConfig().strictIntegerInput().customize(json);
         return MockMvcBuilders.standaloneSetup(new BookingController(service, mock(CancellationPolicy.class), admission))
@@ -72,6 +72,18 @@ class BookingAdmissionEndpointTest {
         });
         mvc.perform(post("/api/bookings").principal(guest()).contentType("application/json").content(request))
                 .andExpect(status().isCreated());
+        verify(service, times(1)).createBooking(any());
+        org.assertj.core.api.Assertions.assertThat(store.holder(key)).isNull();
+    }
+
+    @Test void afterOneSoldOutAnswerOtherGuestsGetThe409WithoutReachingTheService() throws Exception {
+        when(service.createBooking(any())).thenThrow(new SoldOutException());
+        var mvc = mvc();
+        for (int guest = 0; guest < 3; guest++) {
+            mvc.perform(post("/api/bookings").principal(guest()).contentType("application/json").content(body(roomType)))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.status").value(409));
+        }
         verify(service, times(1)).createBooking(any());
         org.assertj.core.api.Assertions.assertThat(store.holder(key)).isNull();
     }

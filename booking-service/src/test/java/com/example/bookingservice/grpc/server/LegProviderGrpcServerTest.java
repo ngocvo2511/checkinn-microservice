@@ -118,7 +118,7 @@ class LegProviderGrpcServerTest {
                                                PlatformTransactionManager transactions) {
         var admission = new com.example.bookingservice.admission.HoldAdmission(store,
                 com.example.bookingservice.resilience.TestBreakers.enabled(),
-                new io.micrometer.core.instrument.simple.SimpleMeterRegistry(), true, java.time.Duration.ZERO, java.time.Duration.ofSeconds(10));
+                new io.micrometer.core.instrument.simple.SimpleMeterRegistry(), true, java.time.Duration.ZERO, java.time.Duration.ofSeconds(10), java.time.Duration.ofSeconds(1));
         return new LegProviderGrpcServer(legs, new LegCommandReceipts(receiptRepository, Clock.systemUTC()),
                 new TransactionTemplate(transactions), admission);
     }

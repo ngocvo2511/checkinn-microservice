@@ -88,6 +88,13 @@ public class BookingService {
                         booking.getCheckInDate(), booking.getCheckOutDate()));
     }
 
+    /** True when this idempotency key has a booking, so a retry must be answered with it even if the room is sold out now. */
+    @Transactional(readOnly = true)
+    public boolean alreadyCreated(CreateBookingRequest request) {
+        String keyHash = BookingIdempotency.keyHash(request);
+        return keyHash != null && bookingRepository.findByIdempotencyKeyHash(keyHash).isPresent();
+    }
+
     @Transactional
     public BookingResponse createBooking(CreateBookingRequest request) {
         com.example.bookingservice.validation.InputValidation.require(request);
@@ -151,11 +158,15 @@ public class BookingService {
             log.debug("[CREATE_BOOKING] Inventory hold request returned");
         } catch (Exception e) {
             if (e instanceof com.example.bookingservice.resilience.CircuitOpenException open) throw open.toResponse();
-            log.error("Failed to hold rooms", e);
             if (e instanceof org.springframework.web.client.HttpClientErrorException conflict
                     && conflict.getStatusCode().value() == 409) {
+                // Expected for every guest who loses a sold-out room: a stack trace each would flood the log under contention.
+                log.info("[CREATE_BOOKING] Inventory refused the hold - roomTypeId: {}, quantity: {}", roomTypeId, totalQuantity);
+                if (conflict.getResponseBodyAsString().contains("\"INSUFFICIENT_INVENTORY\""))
+                    throw new com.example.bookingservice.admission.SoldOutException();
                 throw holdConflict("Requested inventory cannot be reserved; refresh availability or request review");
             }
+            log.error("Failed to hold rooms", e);
             throw holdUnavailable();
         }
 
